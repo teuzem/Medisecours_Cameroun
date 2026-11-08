@@ -6,7 +6,11 @@ import {
   ArrowUpRight,
   BadgeCheck,
   Building2,
+  FlaskConical,
+  HeartPulse,
+  Library,
   MapPin,
+  ScanLine,
   Star,
   Stethoscope,
   type LucideIcon,
@@ -27,6 +31,10 @@ const ROLE_ICON: Record<string, LucideIcon> = {
   AIDE_SOIGNANT: Stethoscope,
   PHARMACIEN: Building2,
   AMBULANCIER: MapPin,
+  SAGE_FEMME: HeartPulse,
+  TECHNICIEN_LABO: FlaskConical,
+  MANIPULATEUR_RADIO: ScanLine,
+  ARCHIVISTE: Library,
 }
 
 const ROLE_TONE: Record<string, string> = {
@@ -35,6 +43,10 @@ const ROLE_TONE: Record<string, string> = {
   AIDE_SOIGNANT: 'bg-[#E7F7F0] text-[#14735A]',
   PHARMACIEN: 'bg-[#F1ECFF] text-[#5140A8]',
   AMBULANCIER: 'bg-[#FFEDEA] text-[#B23A2E]',
+  SAGE_FEMME: 'bg-[#FDEBF2] text-[#A02C66]',
+  TECHNICIEN_LABO: 'bg-[#FFF4DA] text-[#8A5A00]',
+  MANIPULATEUR_RADIO: 'bg-[#E7F0FA] text-[#2B5F9E]',
+  ARCHIVISTE: 'bg-[#EFE9DC] text-[#7A5C2E]',
 }
 
 function Stars({ note }: { note: number }) {

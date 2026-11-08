@@ -72,6 +72,9 @@ export function useWebSocket(userId: string, token: string, handlers: {
   onSosSuivi?: (data: any) => void
   /** Canal du centre de contrôle admin : jamais de sirène, juste un rafraîchissement. */
   onSosAdmin?: (data: any) => void
+  onDossierUpdated?: (data: any) => void
+  onSoinUpdated?: (data: any) => void
+  onPharmacieUpdated?: (data: any) => void
 }, role?: string) {
   const wsRef = useRef<WebSocket | null>(null)
   const attemptRef = useRef(0)
@@ -171,6 +174,9 @@ export function useWebSocket(userId: string, token: string, handlers: {
           if (evt === 'sos_relayee' && h.onSosRelayee) h.onSosRelayee(payload)
           if (evt === 'sos_suivi' && h.onSosSuivi) h.onSosSuivi(payload)
     if (evt === 'sos_admin' && h.onSosAdmin) h.onSosAdmin(payload)
+          if (evt === 'dossier_mis_a_jour' && h.onDossierUpdated) h.onDossierUpdated(payload)
+          if (evt === 'soin_mis_a_jour' && h.onSoinUpdated) h.onSoinUpdated(payload)
+          if (evt === 'pharmacie_mise_a_jour' && h.onPharmacieUpdated) h.onPharmacieUpdated(payload)
           if (evt === 'language_changed') {
             const locale = payload?.locale
             if (locale === 'fr' || locale === 'en') {

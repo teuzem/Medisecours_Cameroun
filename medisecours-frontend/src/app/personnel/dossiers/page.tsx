@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ClipboardList, Search, ShieldCheck, Stamp, Lock } from 'lucide-react'
+import { ClipboardList, Download, FileText, HeartPulse, PenLine, Search, ShieldCheck, Stamp, Lock, NotebookPen } from 'lucide-react'
 import api from '../../../api/axios'
 import GlassCard from '../../../components/ui/GlassCard'
 import LoadingSpinner from '../../../components/ui/LoadingSpinner'
 import SignaturePad from '../../../components/ui/SignaturePad'
 import { useToast } from '../../../components/ui/Toast'
+import { useMySignature } from '../../../lib/documentSeals'
 
 type DossierLite = {
   id: number
@@ -31,21 +32,52 @@ type Evenement = {
   createdAt: string
 }
 
+type Vitaux = {
+  id: number
+  recordedAt: string
+  ageAns?: number | null
+  poidsKg?: number | null
+  tailleCm?: number | null
+  temperatureC?: number | null
+  tensionArterialeGauche?: string | null
+  tensionArterialeDroite?: string | null
+  poulsParMin?: number | null
+  spo2?: number | null
+  glycemieMmol?: number | null
+  notes?: string | null
+}
+
+const DOCUMENT_KINDS = ['ARRET_TRAVAIL', 'CERTIFICAT_MEDICAL', 'ATTESTATION', 'COMPTE_RENDU', 'ORDONNANCE_INTERNE', 'AUTRE'] as const
+
 export default function PersonnelDossiersPage() {
   const { t, i18n } = useTranslation()
   const toast = useToast()
   const locale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
+  const { signature: registeredSignature } = useMySignature()
 
   const [query, setQuery] = useState('')
   const [dossiers, setDossiers] = useState<DossierLite[]>([])
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState<DossierLite | null>(null)
   const [evenements, setEvenements] = useState<Evenement[]>([])
+  const [vitaux, setVitaux] = useState<Vitaux[]>([])
+  const [documents, setDocuments] = useState<Evenement[]>([])
   const [timelineLoading, setTimelineLoading] = useState(false)
   const [cachet, setCachet] = useState<string | null>(null)
   const [closing, setClosing] = useState(false)
   const [signature, setSignature] = useState('')
   const [motif, setMotif] = useState('')
+  const [vitalForm, setVitalForm] = useState({ temperatureC: '', tension: '', pouls: '', spo2: '', glycemie: '', poids: '', taille: '', notes: '' })
+  const [savingVitaux, setSavingVitaux] = useState(false)
+  const [noteTitre, setNoteTitre] = useState('')
+  const [noteContenu, setNoteContenu] = useState('')
+  const [noteType, setNoteType] = useState('NOTE')
+  const [savingNote, setSavingNote] = useState(false)
+  const [docKind, setDocKind] = useState<string>('CERTIFICAT_MEDICAL')
+  const [docTitre, setDocTitre] = useState('')
+  const [docContenu, setDocContenu] = useState('')
+  const [docSignature, setDocSignature] = useState('')
+  const [savingDoc, setSavingDoc] = useState(false)
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const load = useCallback((q: string) => {
@@ -70,12 +102,21 @@ export default function PersonnelDossiersPage() {
     setSelected(dossier)
     setTimelineLoading(true)
     setEvenements([])
+    setVitaux([])
+    setDocuments([])
     setSignature('')
     setMotif('')
+    setDocSignature(registeredSignature?.imageData ?? '')
     try {
       const res = await api.get(`/api/personnel/dossiers/${dossier.id}`)
       setEvenements(res.data?.evenements ?? [])
       setCachet(res.data?.cachet ?? null)
+      const [vitalsRes, documentsRes] = await Promise.allSettled([
+        api.get(`/api/personnel/dossiers/${dossier.id}/signes-vitaux`),
+        api.get(`/api/personnel/dossiers/${dossier.id}/documents`),
+      ])
+      if (vitalsRes.status === 'fulfilled') setVitaux(vitalsRes.value.data?.signesVitaux ?? [])
+      if (documentsRes.status === 'fulfilled') setDocuments(documentsRes.value.data?.documents ?? [])
     } catch {
       setEvenements([])
     } finally {
@@ -96,11 +137,106 @@ export default function PersonnelDossiersPage() {
       await load(query.trim())
       toast.success(t('personnel.dossier.clotureReussie'))
     } catch (error: any) {
-      toast.error(error?.response?.data?.detail || t('personnel.dossier.clotureReussie'))
+      toast.error(error?.response?.data?.detail || t('personnel.dossier.clotureSignature'))
     } finally {
       setClosing(false)
     }
   }
+
+  const saveVitaux = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!selected) return
+    const [taGauche, taDroite] = vitalForm.tension.includes('/')
+      ? vitalForm.tension.split('/', 2).map((part) => part.trim())
+      : [vitalForm.tension.trim() || undefined, undefined]
+    const numOrNull = (value: string) => (value.trim() === '' ? null : Number(value))
+    setSavingVitaux(true)
+    try {
+      await api.post(`/api/personnel/dossiers/${selected.id}/signes-vitaux`, {
+        signesVitaux: {
+          poidsKg: numOrNull(vitalForm.poids),
+          tailleCm: numOrNull(vitalForm.taille),
+          temperatureC: numOrNull(vitalForm.temperatureC),
+          tensionArterialeGauche: taGauche,
+          tensionArterialeDroite: taDroite,
+          poulsParMin: numOrNull(vitalForm.pouls),
+          spo2: numOrNull(vitalForm.spo2),
+          glycemieMmol: numOrNull(vitalForm.glycemie),
+          notes: vitalForm.notes.trim() || undefined,
+        },
+      })
+      toast.success(t('personnel.actes.vitauxEnregistre'))
+      setVitalForm({ temperatureC: '', tension: '', pouls: '', spo2: '', glycemie: '', poids: '', taille: '', notes: '' })
+      await openTimeline(selected)
+    } catch (err: any) {
+      toast.error(err?.response?.data?.detail || t('personnel.commun.erreur'))
+    } finally {
+      setSavingVitaux(false)
+    }
+  }
+
+  const saveNote = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!selected) return
+    if (!noteTitre.trim() && !noteContenu.trim()) return
+    setSavingNote(true)
+    try {
+      await api.post(`/api/personnel/dossiers/${selected.id}/notes`, {
+        type: noteType,
+        titre: noteTitre.trim() || undefined,
+        contenu: noteContenu.trim(),
+      })
+      toast.success(t('personnel.actes.noteEnregistree'))
+      setNoteTitre('')
+      setNoteContenu('')
+      await openTimeline(selected)
+    } catch (err: any) {
+      toast.error(err?.response?.data?.detail || t('personnel.commun.erreur'))
+    } finally {
+      setSavingNote(false)
+    }
+  }
+
+  const emitDocument = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!selected || !docSignature) {
+      toast.error(t('personnel.dossier.clotureSignature'))
+      return
+    }
+    setSavingDoc(true)
+    try {
+      await api.post(`/api/personnel/dossiers/${selected.id}/documents`, {
+        kind: docKind,
+        titre: docTitre.trim() || undefined,
+        contenu: docContenu.trim(),
+        signatureImage: docSignature,
+      })
+      toast.success(t('personnel.actes.documentEcrit'))
+      setDocTitre('')
+      setDocContenu('')
+      await openTimeline(selected)
+    } catch (err: any) {
+      toast.error(err?.response?.data?.detail || t('personnel.commun.erreur'))
+    } finally {
+      setSavingDoc(false)
+    }
+  }
+
+  const downloadPdf = (acte: Evenement) => {
+    if (!selected) return
+    void api
+      .get(`/api/personnel/dossiers/${selected.id}/document/${acte.id}/pdf`, { responseType: 'blob' })
+      .then((res) => {
+        const url = URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }))
+        const link = document.createElement('a')
+        link.href = url
+        link.download = `document-${acte.id}.pdf`
+        link.click()
+        URL.revokeObjectURL(url)
+      })
+  }
+
+  const inputCls = 'w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm dark:border-white/10 dark:bg-[#0B1A33] dark:text-white'
 
   return (
     <div className="mx-auto max-w-4xl p-4 sm:p-6">
@@ -185,18 +321,9 @@ export default function PersonnelDossiersPage() {
                       {t(`personnel.dossiers.types.${ev.type}`)}
                       {ev.auteur ? ` · ${ev.auteur}` : ''} · {new Date(ev.createdAt).toLocaleString(locale)}
                     </p>
-                    {ev.details && (
-                      <ul className="mt-1.5 space-y-0.5">
-                        {Object.entries(ev.details)
-                          .filter(([, value]) => value !== null && value !== undefined && value !== '')
-                          .slice(0, 8)
-                          .map(([key, value]) => (
-                            <li key={key} className="text-xs text-[#374151] dark:text-[#D1D5DB]">
-                              <span className="font-medium">{key}</span> : {String(value)}
-                            </li>
-                          ))}
-                      </ul>
-                    )}
+                    {ev.details?.contenu ? (
+                      <p className="mt-1.5 whitespace-pre-wrap text-xs leading-5 text-[#374151] dark:text-[#D1D5DB]">{String(ev.details.contenu).slice(0, 600)}</p>
+                    ) : null}
                     {ev.signatureHash && (
                       <p className="mt-1.5 flex items-center gap-1 text-xs text-mint-700 dark:text-mint-400">
                         <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
@@ -204,7 +331,7 @@ export default function PersonnelDossiersPage() {
                       </p>
                     )}
                     {ev.cachetUrl && (
-                      <p className="mt-1.5 flex items-center gap-1 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                      <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
                         <Stamp className="h-3.5 w-3.5" aria-hidden />
                         {t('personnel.dossier.cachet')}
                         <img
@@ -218,6 +345,120 @@ export default function PersonnelDossiersPage() {
                 ))}
               </ol>
             )}
+          </GlassCard>
+
+          {/* ── Prise en charge : constantes, notes, documents ─────────── */}
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <GlassCard className="p-4">
+              <h4 className="flex items-center gap-2 text-sm font-bold text-[#0F2C52] dark:text-white">
+                <HeartPulse className="h-4 w-4 text-rose-500" aria-hidden="true" />
+                {t('personnel.actes.vitauxHistorique')}
+              </h4>
+              {vitaux.length === 0 ? (
+                <p className="mt-2 text-xs text-[#6B7280] dark:text-[#9CA3AF]">{t('personnel.actes.vitauxAucune')}</p>
+              ) : (
+                <ul className="mt-2 space-y-2">
+                  {vitaux.slice(0, 5).map((v) => (
+                    <li key={v.id} className="rounded-lg bg-[#F8FBFE] px-3 py-2 text-xs dark:bg-white/5">
+                      <p className="font-bold text-[#0F2C52] dark:text-white">
+                        {v.temperatureC != null ? `${v.temperatureC}°C` : '—'}
+                        {v.tensionArterialeGauche || v.tensionArterialeDroite ? ` · ${v.tensionArterialeGauche ?? ''}/${v.tensionArterialeDroite ?? ''}` : ''}
+                        {v.poulsParMin != null ? ` · ${v.poulsParMin} bpm` : ''}
+                        {v.spo2 != null ? ` · SpO₂ ${v.spo2}%` : ''}
+                      </p>
+                      <p className="mt-0.5 text-[#6B7280] dark:text-[#9CA3AF]">{new Date(v.recordedAt).toLocaleString(locale)}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <form onSubmit={saveVitaux} className="mt-3 space-y-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <input value={vitalForm.temperatureC} onChange={(e) => setVitalForm((f) => ({ ...f, temperatureC: e.target.value }))} placeholder={`${t('personnel.accueil.temperature')} (°C)`} inputMode="decimal" className={inputCls} />
+                  <input value={vitalForm.tension} onChange={(e) => setVitalForm((f) => ({ ...f, tension: e.target.value }))} placeholder={`${t('personnel.accueil.taGauche')} (120/80)`} className={inputCls} />
+                  <input value={vitalForm.pouls} onChange={(e) => setVitalForm((f) => ({ ...f, pouls: e.target.value }))} placeholder={t('personnel.accueil.pouls')} inputMode="numeric" className={inputCls} />
+                  <input value={vitalForm.spo2} onChange={(e) => setVitalForm((f) => ({ ...f, spo2: e.target.value }))} placeholder={t('personnel.accueil.spo2')} inputMode="numeric" className={inputCls} />
+                  <input value={vitalForm.glycemie} onChange={(e) => setVitalForm((f) => ({ ...f, glycemie: e.target.value }))} placeholder={t('personnel.accueil.glycemie')} inputMode="decimal" className={inputCls} />
+                  <input value={vitalForm.poids} onChange={(e) => setVitalForm((f) => ({ ...f, poids: e.target.value }))} placeholder={t('personnel.accueil.poids')} inputMode="decimal" className={inputCls} />
+                </div>
+                <button type="submit" disabled={savingVitaux} className="w-full rounded-lg bg-[#0F2C52] px-4 py-2 text-xs font-bold text-white hover:bg-[#16395F] disabled:opacity-60 dark:bg-mint-600">
+                  {savingVitaux ? <LoadingSpinner size="sm" /> : t('personnel.actes.vitauxAjouter')}
+                </button>
+              </form>
+            </GlassCard>
+
+            <GlassCard className="p-4">
+              <h4 className="flex items-center gap-2 text-sm font-bold text-[#0F2C52] dark:text-white">
+                <NotebookPen className="h-4 w-4 text-[#1E3A5F] dark:text-emerald-300" aria-hidden="true" />
+                {t('personnel.actes.noteAjouter')}
+              </h4>
+              <form onSubmit={saveNote} className="mt-3 space-y-2">
+                <select value={noteType} onChange={(e) => setNoteType(e.target.value)} className={inputCls} aria-label={t('personnel.actes.noteType')}>
+                  <option value="NOTE">{t('personnel.dossiers.types.NOTE')}</option>
+                  <option value="LABO">{t('personnel.dossiers.types.LABO')}</option>
+                  <option value="RADIO">{t('personnel.dossiers.types.RADIO')}</option>
+                </select>
+                <input value={noteTitre} onChange={(e) => setNoteTitre(e.target.value)} placeholder={t('personnel.actes.noteTitre')} className={inputCls} />
+                <textarea value={noteContenu} onChange={(e) => setNoteContenu(e.target.value)} placeholder={t('personnel.actes.noteContenu')} rows={3} className={inputCls} />
+                <button type="submit" disabled={savingNote} className="w-full rounded-lg bg-[#0F2C52] px-4 py-2 text-xs font-bold text-white hover:bg-[#16395F] disabled:opacity-60 dark:bg-mint-600">
+                  {savingNote ? <LoadingSpinner size="sm" /> : t('personnel.actes.noteAjouter')}
+                </button>
+              </form>
+
+              <h4 className="mt-5 flex items-center gap-2 text-sm font-bold text-[#0F2C52] dark:text-white">
+                <FileText className="h-4 w-4 text-[#14735A]" aria-hidden="true" />
+                {t('personnel.actes.documentTitre0')}
+              </h4>
+              {documents.length === 0 ? (
+                <p className="mt-2 text-xs text-[#6B7280] dark:text-[#9CA3AF]">{t('personnel.actes.documentAucun')}</p>
+              ) : (
+                <ul className="mt-2 space-y-2">
+                  {documents.map((acte) => (
+                    <li key={acte.id} className="flex items-center justify-between gap-2 rounded-lg bg-[#F8FBFE] px-3 py-2 dark:bg-white/5">
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-bold text-[#0F2C52] dark:text-white">{acte.titre}</p>
+                        <p className="text-[10px] text-[#6B7280] dark:text-[#9CA3AF]">
+                          {new Date(acte.createdAt).toLocaleDateString(locale)}
+                          {typeof acte.details?.reference === 'string' ? ` · ${acte.details.reference}` : ''}
+                        </p>
+                      </div>
+                      <button type="button" onClick={() => downloadPdf(acte)} className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#0F2C52] px-2 py-1 text-[10px] font-bold text-white dark:bg-mint-600">
+                        <Download className="h-3 w-3" aria-hidden="true" />
+                        PDF
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </GlassCard>
+          </div>
+
+          {/* Émission d'un document officiel signé + cacheté */}
+          <GlassCard className="mt-4 p-4 sm:p-5">
+            <h4 className="flex items-center gap-2 text-sm font-bold text-[#0F2C52] dark:text-white">
+              <PenLine className="h-4 w-4 text-[#14735A]" aria-hidden="true" />
+              {t('personnel.actes.documentAjouter')}
+            </h4>
+            <p className="mt-1 text-xs leading-5 text-[#6B7280] dark:text-[#9CA3AF]">{t('personnel.actes.signerIntro')}</p>
+            <form onSubmit={emitDocument} className="mt-3 space-y-3">
+              <div className="grid gap-2 sm:grid-cols-2">
+                <select value={docKind} onChange={(e) => setDocKind(e.target.value)} className={inputCls} aria-label={t('personnel.actes.documentKind')}>
+                  {DOCUMENT_KINDS.map((kind) => (
+                    <option key={kind} value={kind}>{kind.replaceAll('_', ' ')}</option>
+                  ))}
+                </select>
+                <input value={docTitre} onChange={(e) => setDocTitre(e.target.value)} placeholder={t('personnel.actes.noteTitre')} className={inputCls} />
+              </div>
+              <textarea value={docContenu} onChange={(e) => setDocContenu(e.target.value)} placeholder={t('personnel.actes.documentContenu')} rows={3} className={inputCls} />
+              <SignaturePad value={docSignature} onChange={setDocSignature} />
+              <button
+                type="submit"
+                disabled={savingDoc || !docSignature}
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent,#0F2C52)] px-4 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-50"
+              >
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                {savingDoc ? t('personnel.profil.envoi') : t('personnel.actes.signer')}
+              </button>
+            </form>
           </GlassCard>
 
           {/* Clôture signée : l'acte est non répudiable (empreinte SHA-256)

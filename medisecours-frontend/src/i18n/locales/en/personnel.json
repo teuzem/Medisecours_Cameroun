@@ -58,7 +58,11 @@
       "erreurTypeDocument": "Choose the document type.",
       "erreurFichier": "Drop a valid image (max 3 MB).",
       "succes": "Request submitted. A facility manager will review your documents.",
-      "erreur": "Registration failed. Please check your information."
+      "erreur": "Registration failed. Please check your information.",
+      "typeSageFemme": "Midwife",
+      "typeTechnicienLabo": "Laboratory technician (medical lab tests)",
+      "typeManipulateurRadio": "Radiology / imaging technician",
+      "typeArchiviste": "Records clerk / medical records"
     },
     "attente": {
       "titre": "Account awaiting validation",
@@ -86,8 +90,15 @@
         "INFIRMIER": "Nursing care",
         "AIDE_SOIGNANT": "Care — assistant",
         "PHARMACIEN": "Pharmacy",
-        "AMBULANCIER": "Ambulance crew"
-      }
+        "AMBULANCIER": "Ambulance crew",
+        "SAGE_FEMME": "Midwife",
+        "TECHNICIEN_LABO": "Laboratory technician",
+        "MANIPULATEUR_RADIO": "Radiology technician",
+        "ARCHIVISTE": "Records & archives"
+      },
+      "suivi": "Live follow-up",
+      "documents": "Signed documents",
+      "signatures": "Signatures & seals"
     },
     "dashboard": {
       "titre": "Post activity",
@@ -133,7 +144,10 @@
       "heroSousTitre": "An overview of your role and patient trust.",
       "actionsRapides": "Quick actions",
       "pharmacie": "Pharmacy",
-      "dossiers": "Records"
+      "dossiers": "Records",
+      "resultatsJour": "Results today",
+      "documentsJour": "Documents today",
+      "suiviSageFemme": "Pregnancy and postpartum follow-up"
     },
     "parametres": {
       "titre": "Settings",
@@ -201,7 +215,10 @@
         "SOIN": "Care",
         "ORDONNANCE": "Prescription",
         "PHARMACIE": "Pharmacy",
-        "NOTE": "Note"
+        "NOTE": "Note",
+        "DOCUMENT": "Signed document",
+        "LABO": "Laboratory result",
+        "RADIO": "Imaging report"
       },
       "signe": "Signature recorded"
     },
@@ -234,7 +251,9 @@
       "annuleOk": "Care cancelled.",
       "erreurSignature": "The signature is required.",
       "lierDossier": "Patient file",
-      "lierOrdonnance": "Pharmacy prescription no. (optional)"
+      "lierOrdonnance": "Pharmacy prescription no. (optional)",
+      "demarrer": "Start",
+      "demarreOk": "Care started."
     },
     "pharmacie": {
       "titre": "Pharmacy",
@@ -265,7 +284,18 @@
       "medecin": "Doctor",
       "diagnostic": "Diagnosis",
       "factureLe": "Billed on",
-      "payeLe": "Paid on"
+      "payeLe": "Paid on",
+      "detailTitre": "Prescription details",
+      "medicaments": "Prescribed medicines",
+      "voie": "Route",
+      "frequence": "Frequency",
+      "moment": "Timing",
+      "quantite": "Quantity",
+      "instructions": "Instructions",
+      "facturePar": "Billed by",
+      "payePar": "Paid by",
+      "actions": "Actions",
+      "voirDetail": "Details"
     },
     "patient": {
       "ordonnancesTitre": "Pharmacy prescriptions",
@@ -404,8 +434,64 @@
         "INFIRMIER": "Nurse",
         "AIDE_SOIGNANT": "Nursing assistant",
         "PHARMACIEN": "Pharmacist",
-        "AMBULANCIER": "Ambulance staff"
+        "AMBULANCIER": "Ambulance staff",
+        "SAGE_FEMME": "Midwife",
+        "TECHNICIEN_LABO": "Laboratory",
+        "MANIPULATEUR_RADIO": "Radiology",
+        "ARCHIVISTE": "Records"
       }
+    },
+    "suivi": {
+      "titre": "Live follow-up",
+      "sousTitre": "The facility at a glance, live: admissions, care, pharmacy, SOS and the latest logged actions.",
+      "admissionsJour": "Admissions today",
+      "dossiersOuverts": "Open records",
+      "soinsPlanifies": "Scheduled care",
+      "pharmacieEnAttente": "Pharmacy waiting",
+      "sosOuvertes": "Open SOS alerts",
+      "dernieresActions": "Latest logged actions",
+      "vide": "No logged actions yet.",
+      "actualiser": "Refresh",
+      "live": "Live"
+    },
+    "actes": {
+      "titre": "Vitals & notes",
+      "vitauxHistorique": "Vitals history",
+      "vitauxAucune": "No vitals recorded yet.",
+      "vitauxAjouter": "Record vitals",
+      "vitauxEnregistre": "Vitals recorded.",
+      "noteAucune": "No clinical note yet.",
+      "noteAjouter": "Add a note",
+      "noteType": "Note type",
+      "noteTitre": "Title",
+      "noteContenu": "Content",
+      "noteEnregistree": "Note added to the record.",
+      "documentTitre0": "Official documents",
+      "documentAucun": "No document issued for this record yet.",
+      "documentAjouter": "Issue a signed document",
+      "documentKind": "Document type",
+      "documentContenu": "Document content",
+      "documentEcrit": "Document signed and sealed — attached to the record.",
+      "documentTelecharger": "PDF",
+      "documentReference": "Reference",
+      "signer": "Sign the act",
+      "signerIntro": "Your signature is timestamped (SHA-256) and the facility seal is applied: the act is non-repudiable."
+    },
+    "documents": {
+      "titre": "Official documents",
+      "sousTitre": "All signed and sealed documents issued in the facility.",
+      "vide": "No documents issued yet.",
+      "patient": "Patient",
+      "telecharger": "Download PDF"
+    },
+    "signatures": {
+      "titre": "Signatures & seals",
+      "sousTitre": "Your personal digital signature and your facility seals, used on official documents.",
+      "sceaux": "Facility seals",
+      "aucunSceau": "No seals available for your facility.",
+      "cachet": "Official seal",
+      "dirigeant": "Director signature",
+      "personnel": "Your signature"
     }
   }
 }

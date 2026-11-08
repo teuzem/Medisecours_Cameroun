@@ -47,6 +47,10 @@ export const PERSONNEL_TYPES = [
   'AIDE_SOIGNANT',
   'PHARMACIEN',
   'AMBULANCIER',
+  'SAGE_FEMME',
+  'TECHNICIEN_LABO',
+  'MANIPULATEUR_RADIO',
+  'ARCHIVISTE',
 ] as const
 
 export type PersonnelType = (typeof PERSONNEL_TYPES)[number]

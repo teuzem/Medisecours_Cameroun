@@ -116,6 +116,16 @@ export default function PersonnelSoinsPage() {
     }
   }
 
+  const demarrer = async (soin: Soin) => {
+    try {
+      await api.post(`/api/personnel/soins/${soin.id}/demarrer`)
+      toast.success(t('personnel.soins.demarreOk'))
+      load(filter)
+    } catch (err: any) {
+      toast.error(err?.response?.data?.error ?? t('personnel.commun.erreur'))
+    }
+  }
+
   return (
     <div className="mx-auto max-w-4xl p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -147,6 +157,7 @@ export default function PersonnelSoinsPage() {
         >
           <option value="">{t('personnel.soins.tous')}</option>
           <option value="PLANIFIE">{t('personnel.soins.statuts.PLANIFIE')}</option>
+          <option value="EN_COURS">{t('personnel.soins.statuts.EN_COURS')}</option>
           <option value="REALISE">{t('personnel.soins.statuts.REALISE')}</option>
           <option value="ANNULE">{t('personnel.soins.statuts.ANNULE')}</option>
         </select>
@@ -179,6 +190,24 @@ export default function PersonnelSoinsPage() {
                       {t(`personnel.soins.statuts.${soin.statut}`)}
                     </span>
                     {soin.statut === 'PLANIFIE' && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => demarrer(soin)}
+                          className="rounded-lg border border-[#1E3A5F] px-3 py-1.5 text-xs font-semibold text-[#1E3A5F] hover:bg-[#EAF0F7] dark:border-emerald-400 dark:text-emerald-300 dark:hover:bg-emerald-500/10"
+                        >
+                          {t('personnel.soins.demarrer')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => { setRealiseFor(soin); setSignature(registeredSignature?.imageData ?? ''); setObservations('') }}
+                          className="rounded-lg bg-[#0F2C52] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#16395F] dark:bg-mint-600"
+                        >
+                          {t('personnel.soins.realiser')}
+                        </button>
+                      </>
+                    )}
+                    {soin.statut === 'EN_COURS' && (
                       <button
                         type="button"
                         onClick={() => { setRealiseFor(soin); setSignature(registeredSignature?.imageData ?? ''); setObservations('') }}

@@ -205,6 +205,32 @@ function AmbulanceStats({ stats }: { stats: Record<string, any> }) {
   )
 }
 
+function SpecialisedStats({ stats }: { stats: Record<string, any> }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <KpiCard
+        label={t('personnel.dashboard.resultatsJour')}
+        value={stats?.resultatsJour ?? 0}
+        icon={Activity}
+        tone="navy"
+      />
+      <KpiCard
+        label={t('personnel.dashboard.documentsJour')}
+        value={stats?.documentsJour ?? 0}
+        icon={ClipboardList}
+        tone="mint"
+      />
+      <KpiCard
+        label={t('personnel.dashboard.dossiersOuverts')}
+        value={stats?.dossiersOuverts ?? 0}
+        icon={Users}
+        tone="amber"
+      />
+    </>
+  )
+}
+
 /** Courbe d'activité des 14 derniers jours (admissions, soins, consultations). */
 function ActiviteChart({ activite }: { activite: ActivitePoint[] }) {
   const { t, i18n } = useTranslation()
@@ -442,6 +468,27 @@ const QUICK_ACTIONS: Record<string, QuickAction[]> = {
   AMBULANCIER: [
     { href: '/personnel/ambulance', labelKey: 'personnel.layout.ambulance', icon: Ambulance },
   ],
+  SAGE_FEMME: [
+    { href: '/personnel/accueil', labelKey: 'personnel.layout.accueil', icon: Users },
+    { href: '/personnel/dossiers', labelKey: 'personnel.layout.dossiers', icon: ClipboardList },
+    { href: '/personnel/soins', labelKey: 'personnel.layout.soins', icon: Activity },
+    { href: '/personnel/documents', labelKey: 'personnel.layout.documents', icon: ClipboardList },
+  ],
+  TECHNICIEN_LABO: [
+    { href: '/personnel/dossiers', labelKey: 'personnel.layout.dossiers', icon: ClipboardList },
+    { href: '/personnel/documents', labelKey: 'personnel.layout.documents', icon: ClipboardList },
+    { href: '/personnel/suivi', labelKey: 'personnel.layout.suivi', icon: Activity },
+  ],
+  MANIPULATEUR_RADIO: [
+    { href: '/personnel/dossiers', labelKey: 'personnel.layout.dossiers', icon: ClipboardList },
+    { href: '/personnel/documents', labelKey: 'personnel.layout.documents', icon: ClipboardList },
+    { href: '/personnel/suivi', labelKey: 'personnel.layout.suivi', icon: Activity },
+  ],
+  ARCHIVISTE: [
+    { href: '/personnel/dossiers', labelKey: 'personnel.layout.dossiers', icon: ClipboardList },
+    { href: '/personnel/documents', labelKey: 'personnel.layout.documents', icon: ClipboardList },
+    { href: '/personnel/suivi', labelKey: 'personnel.layout.suivi', icon: Activity },
+  ],
 }
 
 export default function PersonnelDashboardPage() {
@@ -562,10 +609,11 @@ export default function PersonnelDashboardPage() {
 
       {/* ── Indicateurs du poste ───────────────────────────────────────── */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {type === 'RECEPTIONNISTE' && <ReceptionStats stats={stats} />}
-        {(type === 'INFIRMIER' || type === 'AIDE_SOIGNANT') && <CareStats stats={stats} />}
+        {(type === 'RECEPTIONNISTE' || type === 'ARCHIVISTE') && <ReceptionStats stats={stats} />}
+        {(type === 'INFIRMIER' || type === 'AIDE_SOIGNANT' || type === 'SAGE_FEMME') && <CareStats stats={stats} />}
         {type === 'PHARMACIEN' && <PharmacyStats stats={stats} />}
         {type === 'AMBULANCIER' && <AmbulanceStats stats={stats} />}
+        {(type === 'TECHNICIEN_LABO' || type === 'MANIPULATEUR_RADIO') && <SpecialisedStats stats={stats} />}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">

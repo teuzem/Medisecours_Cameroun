@@ -331,7 +331,10 @@
       "event_soin": "Care",
       "event_ordonnance": "Prescription",
       "event_pharmacie": "Pharmacy",
-      "event_note": "Note"
+      "event_note": "Note",
+      "event_document": "Signed document",
+      "event_labo": "Laboratory result",
+      "event_radio": "Imaging report"
     }
   }
 }

@@ -9,15 +9,19 @@ use App\Entity\DossierEvenement;
 use App\Entity\DossierMedical;
 use App\Entity\DocumentValidation;
 use App\Entity\EtablissementEquipe;
+use App\Entity\OrdonnancePharmacie;
 use App\Entity\Patient;
 use App\Entity\PersonnelSante;
 use App\Entity\SigneVitaux;
+use App\Entity\SoinAdministre;
 use App\Entity\User;
+use App\Message\WebSocketNotification;
 use App\Repository\CentreDeSanteRepository;
 use App\Repository\DossierMedicalRepository;
 use App\Repository\EtablissementEquipeRepository;
 use App\Repository\UserRepository;
 use App\Service\NotificationService;
+use App\Service\PdfGeneratorService;
 use App\Service\UserSerializer;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -25,9 +29,11 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Annotation\Route;
@@ -60,6 +66,8 @@ class PersonnelController extends AbstractController
         private readonly DossierMedicalRepository $dossiers,
         private readonly NotificationService $notifications,
         private readonly UserSerializer $userSerializer,
+        private readonly MessageBusInterface $messageBus,
+        private readonly PdfGeneratorService $pdfGenerator,
         #[Autowire(service: 'limiter.auth_register')]
         private readonly RateLimiterFactory $registerLimiter,
     ) {
@@ -322,9 +330,11 @@ class PersonnelController extends AbstractController
         $today = new \DateTimeImmutable('today');
         $stats = match ($personnel->getTypePersonnel()) {
             PersonnelSante::TYPE_RECEPTIONNISTE => $this->receptionDashboard($centre, $today),
-            PersonnelSante::TYPE_INFIRMIER, PersonnelSante::TYPE_AIDE_SOIGNANT => $this->careDashboard($centre, $today),
+            PersonnelSante::TYPE_INFIRMIER, PersonnelSante::TYPE_AIDE_SOIGNANT, PersonnelSante::TYPE_SAGE_FEMME => $this->careDashboard($centre, $today),
             PersonnelSante::TYPE_PHARMACIEN => $this->pharmacyDashboard($centre, $today),
             PersonnelSante::TYPE_AMBULANCIER => $this->ambulanceDashboard($centre, $today),
+            PersonnelSante::TYPE_TECHNICIEN_LABO, PersonnelSante::TYPE_MANIPULATEUR_RADIO => $this->specialisedDashboard($centre, $today),
+            PersonnelSante::TYPE_ARCHIVISTE => $this->receptionDashboard($centre, $today),
             default => [],
         };
 
@@ -483,6 +493,7 @@ class PersonnelController extends AbstractController
             PersonnelSante::TYPE_RECEPTIONNISTE,
             PersonnelSante::TYPE_INFIRMIER,
             PersonnelSante::TYPE_AIDE_SOIGNANT,
+            PersonnelSante::TYPE_SAGE_FEMME,
         ], 'Recherche patient réservée à l\'accueil et aux soignants.');
 
         $query = trim((string) $request->query->get('q', ''));
@@ -556,6 +567,7 @@ class PersonnelController extends AbstractController
             PersonnelSante::TYPE_RECEPTIONNISTE,
             PersonnelSante::TYPE_INFIRMIER,
             PersonnelSante::TYPE_AIDE_SOIGNANT,
+            PersonnelSante::TYPE_SAGE_FEMME,
         ], 'Admission réservée à l\'accueil et aux soignants.');
 
         $centre = $personnel->getEtablissement();
@@ -629,6 +641,8 @@ class PersonnelController extends AbstractController
 
             throw new BadRequestHttpException('Impossible d\'enregistrer l\'admission pour le moment.');
         }
+
+        $this->publishDossier($personnel, $dossier, DossierEvenement::TYPE_ACCUEIL, 0);
 
         return new JsonResponse([
             'dossier' => self::serializeDossier($dossier, $patient),
@@ -751,6 +765,395 @@ class PersonnelController extends AbstractController
         ]);
     }
 
+    // ── Suivi temps réel de l'établissement ──────────────────────────────────
+
+    /**
+     * GET /api/personnel/suivi
+     *
+     * Pilote temps réel accessible à tout personnel actif : admissions du
+     * jour, dossiers ouverts, soins en attente, ordonnances pharmacie en
+     * attente, alertes SOS ouvertes et dernières actions tracées au dossier
+     * (avec auteur). Les pages consomment ce payload et se rafraîchissent
+     * via l'événement WebSocket `dossier_mis_a_jour` (polling de secours à
+     * 15 s côté client).
+     */
+    #[Route('/api/personnel/suivi', name: 'api_personnel_suivi', methods: ['GET'])]
+    public function suivi(): JsonResponse
+    {
+        $personnel = $this->requireActivePersonnel();
+        $centre = $personnel->getEtablissement();
+        $today = (new \DateTimeImmutable())->setTime(0, 0, 0);
+
+        $count = function (string $table, string $where, array $params = []) use ($centre): int {
+            return (int) $this->em->createQueryBuilder()
+                ->select('COUNT(1)')
+                ->from($table, 'x')
+                ->where($where)
+                ->setParameter('centre', $centre)
+                ->setParameters($params)
+                ->getQuery()
+                ->getSingleScalarResult();
+        };
+
+        $soinsPlanifies = (int) $this->em->createQueryBuilder()
+            ->select('COUNT(s.id)')
+            ->from(SoinAdministre::class, 's')
+            ->innerJoin('s.dossier', 'd')
+            ->where('d.centre = :centre AND s.statut = :statut')
+            ->setParameter('centre', $centre)
+            ->setParameter('statut', SoinAdministre::STATUT_PLANIFIE)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $actions = $this->em->getRepository(DossierEvenement::class)->createQueryBuilder('e')
+            ->leftJoin('e.patient', 'p')
+            ->addSelect('p')
+            ->where('e.centre = :centre')
+            ->setParameter('centre', $centre)
+            ->orderBy('e.createdAt', 'DESC')
+            ->setMaxResults(15)
+            ->getQuery()
+            ->getResult();
+
+        return new JsonResponse([
+            'compteurs' => [
+                'admissionsJour' => $count(DossierMedical::class, 'x.centre = :centre AND x.createdAt >= :today', ['today' => $today]),
+                'dossiersOuverts' => $count(DossierMedical::class, 'x.centre = :centre AND x.statut = :statut', ['statut' => DossierMedical::STATUT_OUVERT]),
+                'soinsPlanifies' => $soinsPlanifies,
+                'pharmacieEnAttente' => $count(OrdonnancePharmacie::class, 'x.centre = :centre AND x.statut IN (:statuts)', ['statuts' => [OrdonnancePharmacie::STATUT_RECUE, OrdonnancePharmacie::STATUT_FACTUREE]]),
+                'sosOuvertes' => $count(\App\Entity\DemandeSos::class, 'x.etablissement = :centre AND x.statut IN (:statuts)', ['statuts' => ['EN_COURS', 'VERIFIEE', 'EN_PRISE_EN_CHARGE']]),
+            ],
+            'dernieresActions' => array_map(static fn (DossierEvenement $e): array => [
+                'id' => $e->getId(),
+                'type' => $e->getType(),
+                'titre' => $e->getTitre(),
+                'dossierId' => $e->getDossier()?->getId(),
+                'patient' => $e->getPatient() ? trim(($e->getPatient()->getPrenom() ?? '').' '.($e->getPatient()->getNom() ?? '')) : null,
+                'auteur' => $e->getAuteur() ? trim(($e->getAuteur()->getNom() ?? '').' '.($e->getAuteur()->getPrenom() ?? '')) : null,
+                'createdAt' => $e->getCreatedAt()->format('c'),
+            ], $actions),
+        ]);
+    }
+
+    /**
+     * GET /api/personnel/dossiers/{id}/signes-vitaux
+     *
+     * Historique des constantes du dossier (une ligne par passage).
+     */
+    #[Route('/api/personnel/dossiers/{id}/signes-vitaux', name: 'api_personnel_dossier_vitaux_list', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function listSignesVitaux(int $id): JsonResponse
+    {
+        $dossier = $this->resolveOwnDossier($id);
+
+        $rows = $this->em->getRepository(SigneVitaux::class)->createQueryBuilder('s')
+            ->where('s.dossier = :dossier')
+            ->setParameter('dossier', $dossier)
+            ->orderBy('s.recordedAt', 'DESC')
+            ->setMaxResults(50)
+            ->getQuery()
+            ->getResult();
+
+        return new JsonResponse([
+            'signesVitaux' => array_map(static fn (SigneVitaux $s): array => [
+                'id' => $s->getId(),
+                'recordedAt' => $s->getRecordedAt()->format('c'),
+                'saisiPar' => $s->getSaisiPar() ? trim(($s->getSaisiPar()->getNom() ?? '').' '.($s->getSaisiPar()->getPrenom() ?? '')) : null,
+            ] + $s->toSummaryArray(), $rows),
+        ]);
+    }
+
+    /**
+     * POST /api/personnel/dossiers/{id}/signes-vitaux
+     *
+     * Recueil de constantes en cours de prise en charge (soignants, sage-
+     * femmes). Écrit l'événement pertinent et notifie l'équipe + le patient.
+     */
+    #[Route('/api/personnel/dossiers/{id}/signes-vitaux', name: 'api_personnel_dossier_vitaux_add', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function addSignesVitaux(int $id, Request $request): JsonResponse
+    {
+        $personnel = $this->requireActivePersonnel();
+        $this->requirePersonnelTypes($personnel, [
+            PersonnelSante::TYPE_RECEPTIONNISTE,
+            PersonnelSante::TYPE_INFIRMIER,
+            PersonnelSante::TYPE_AIDE_SOIGNANT,
+            PersonnelSante::TYPE_SAGE_FEMME,
+        ], 'Recueil de signes vitaux réservé à l\'accueil et aux soignants.');
+
+        $dossier = $this->resolveOwnDossier($id);
+        $data = $request->toArray();
+        $raw = is_array($data['signesVitaux'] ?? null) ? $data['signesVitaux'] : $data;
+
+        $signes = (new SigneVitaux())
+            ->setDossier($dossier)
+            ->setPatient($dossier->getPatient())
+            ->setCentre($dossier->getCentre())
+            ->setSaisiPar($personnel)
+            ->setAgeAns(self::toIntOrNull($raw['ageAns'] ?? null))
+            ->setPoidsKg(self::toFloatOrNull($raw['poidsKg'] ?? null))
+            ->setTailleCm(self::toFloatOrNull($raw['tailleCm'] ?? null))
+            ->setTemperatureC(self::toFloatOrNull($raw['temperatureC'] ?? null))
+            ->setTensionArterialeGauche(isset($raw['tensionArterialeGauche']) ? trim((string) $raw['tensionArterialeGauche']) : null)
+            ->setTensionArterialeDroite(isset($raw['tensionArterialeDroite']) ? trim((string) $raw['tensionArterialeDroite']) : null)
+            ->setPoulsParMin(self::toIntOrNull($raw['poulsParMin'] ?? null))
+            ->setSpo2(self::toIntOrNull($raw['spo2'] ?? null))
+            ->setGlycemieMmol(self::toFloatOrNull($raw['glycemieMmol'] ?? null))
+            ->setNotes(isset($raw['notes']) ? trim((string) $raw['notes']) : null);
+
+        $evenement = (new DossierEvenement())
+            ->setDossier($dossier)
+            ->setPatient($dossier->getPatient())
+            ->setCentre($dossier->getCentre())
+            ->setType(DossierEvenement::TYPE_SIGNE_VITAUX)
+            ->setTitre('Constantes vitales (suivi)')
+            ->setDetails($signes->toSummaryArray())
+            ->setAuteur($personnel);
+
+        $this->em->persist($signes);
+        $this->em->persist($evenement);
+        $this->em->flush();
+
+        $this->publishDossier($personnel, $dossier, DossierEvenement::TYPE_SIGNE_VITAUX, $evenement->getId());
+
+        return new JsonResponse(['signeVitaux' => $signes->toSummaryArray()], Response::HTTP_CREATED);
+    }
+
+    /**
+     * POST /api/personnel/dossiers/{id}/notes
+     *
+     * Note clinique horodatée et tracée (auteur + établissement) : notes de
+     * soins (NOTE), résultats d'analyses (LABO) ou d'imagerie (RADIO).
+     */
+    #[Route('/api/personnel/dossiers/{id}/notes', name: 'api_personnel_dossier_notes', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function addNote(int $id, Request $request): JsonResponse
+    {
+        $personnel = $this->requireActivePersonnel();
+        $dossier = $this->resolveOwnDossier($id);
+        $data = $request->toArray();
+
+        $type = strtoupper(trim((string) ($data['type'] ?? DossierEvenement::TYPE_NOTE)));
+        if (!in_array($type, [DossierEvenement::TYPE_NOTE, DossierEvenement::TYPE_LABO, DossierEvenement::TYPE_RADIO], true)) {
+            throw new BadRequestHttpException('Type de note invalide (NOTE, LABO ou RADIO).');
+        }
+        if ($type === DossierEvenement::TYPE_LABO && $personnel->getTypePersonnel() !== PersonnelSante::TYPE_TECHNICIEN_LABO) {
+            throw new AccessDeniedHttpException('Les résultats de laboratoire sont réservés au technicien de laboratoire.');
+        }
+        if ($type === DossierEvenement::TYPE_RADIO && $personnel->getTypePersonnel() !== PersonnelSante::TYPE_MANIPULATEUR_RADIO) {
+            throw new AccessDeniedHttpException('Les résultats d\'imagerie sont réservés au manipulateur en radiologie.');
+        }
+
+        $titre = trim((string) ($data['titre'] ?? ''));
+        $contenu = trim((string) ($data['contenu'] ?? ''));
+        if ($titre === '' && $contenu === '') {
+            throw new BadRequestHttpException('Le titre ou le contenu de la note est obligatoire.');
+        }
+
+        $evenement = (new DossierEvenement())
+            ->setDossier($dossier)
+            ->setPatient($dossier->getPatient())
+            ->setCentre($dossier->getCentre())
+            ->setType($type)
+            ->setTitre($titre !== '' ? mb_substr($titre, 0, 200) : $this->noteTitleFor($type))
+            ->setDetails(['contenu' => mb_substr($contenu, 0, 10000)])
+            ->setAuteur($personnel);
+
+        $this->em->persist($evenement);
+        $this->em->flush();
+
+        $this->publishDossier($personnel, $dossier, $type, $evenement->getId());
+
+        return new JsonResponse(['evenement' => self::serializeEvent($evenement)], Response::HTTP_CREATED);
+    }
+
+    /** Nature de documents officiels émis au dossier. */
+    private const DOCUMENT_KINDS = [
+        'ARRET_TRAVAIL' => 'Arrêt de travail',
+        'CERTIFICAT_MEDICAL' => 'Certificat médical',
+        'ATTESTATION' => 'Attestation de passage',
+        'COMPTE_RENDU' => 'Compte rendu',
+        'ORDONNANCE_INTERNE' => 'Ordonnance interne',
+        'AUTRE' => 'Document médical',
+    ];
+
+    /**
+     * POST /api/personnel/dossiers/{id}/documents
+     *
+     * Émission d'un document officiel signé + cacheté : la signature du
+     * personnel (data-URI) est obligatoire, son empreinte SHA-256 est
+     * horodatée dans l'événement, et le cachet de l'établissement est
+     * apposé et conservé tel quel (même si le cachet change plus tard).
+     */
+    #[Route('/api/personnel/dossiers/{id}/documents', name: 'api_personnel_dossier_document_create', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function addDocumentActe(int $id, Request $request): JsonResponse
+    {
+        $personnel = $this->requireActivePersonnel();
+        $dossier = $this->resolveOwnDossier($id);
+        $data = $request->toArray();
+
+        $kind = strtoupper(trim((string) ($data['kind'] ?? 'AUTRE')));
+        if (!array_key_exists($kind, self::DOCUMENT_KINDS)) {
+            throw new BadRequestHttpException('Type de document invalide.');
+        }
+        $titre = trim((string) ($data['titre'] ?? ''));
+        $contenu = trim((string) ($data['contenu'] ?? ''));
+        if ($titre === '' && $contenu === '') {
+            throw new BadRequestHttpException('Le titre ou le contenu du document est obligatoire.');
+        }
+        $signature = trim((string) ($data['signatureImage'] ?? ''));
+        if ($signature === '' || !str_starts_with($signature, 'data:image/')) {
+            throw new BadRequestHttpException('La signature manuscrite (image) est obligatoire pour émettre un document officiel.');
+        }
+        if (strlen($signature) > 1_572_864) {
+            throw new BadRequestHttpException('La signature dépasse la taille maximale de 1,5 Mo.');
+        }
+
+        $centre = $dossier->getCentre();
+        $maintenant = new \DateTimeImmutable();
+        $reference = 'DOC-'.strtoupper(bin2hex(random_bytes(4)));
+        $empreinte = hash('sha256', implode('|', [
+            $signature,
+            (string) $dossier->getId(),
+            $reference,
+            (string) $personnel->getId(),
+            $maintenant->format('c'),
+        ]));
+
+        $evenement = (new DossierEvenement())
+            ->setDossier($dossier)
+            ->setPatient($dossier->getPatient())
+            ->setCentre($centre)
+            ->setType(DossierEvenement::TYPE_DOCUMENT)
+            ->setTitre(self::DOCUMENT_KINDS[$kind].' — '.($titre !== '' ? $titre : $reference))
+            ->setDetails([
+                'kind' => $kind,
+                'reference' => $reference,
+                'contenu' => mb_substr($contenu, 0, 10000),
+                'signatureHash' => $empreinte,
+            ])
+            ->setAuteur($personnel)
+            ->setSignatureHash($empreinte)
+            ->setCachetUrl($centre?->getCachetUrl());
+
+        $this->em->persist($evenement);
+        $this->em->flush();
+
+        $this->publishDossier($personnel, $dossier, DossierEvenement::TYPE_DOCUMENT, $evenement->getId());
+
+        return new JsonResponse([
+            'evenement' => self::serializeEvent($evenement),
+            'reference' => $reference,
+            'signatureHash' => $empreinte,
+            'cachetUrl' => $centre?->getCachetUrl(),
+        ], Response::HTTP_CREATED);
+    }
+
+    /**
+     * GET /api/personnel/dossiers/{id}/documents
+     *
+     * Documents officiels du dossier (signés + cachetés), du plus récent au
+     * plus ancien.
+     */
+    #[Route('/api/personnel/dossiers/{id}/documents', name: 'api_personnel_dossier_documents', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function listDocumentActes(int $id): JsonResponse
+    {
+        $dossier = $this->resolveOwnDossier($id);
+
+        $rows = $this->em->getRepository(DossierEvenement::class)->createQueryBuilder('e')
+            ->where('e.dossier = :dossier AND e.type = :type')
+            ->setParameter('dossier', $dossier)
+            ->setParameter('type', DossierEvenement::TYPE_DOCUMENT)
+            ->orderBy('e.createdAt', 'DESC')
+            ->setMaxResults(100)
+            ->getQuery()
+            ->getResult();
+
+        return new JsonResponse(['documents' => array_map(static fn (DossierEvenement $e): array => self::serializeEvent($e), $rows)]);
+    }
+
+    /**
+     * GET /api/personnel/documents
+     *
+     * Fil des documents officiels de l'établissement (tous dossiers), pour le
+     * poste d'archivage et de contrôle.
+     */
+    #[Route('/api/personnel/documents', name: 'api_personnel_documents_list', methods: ['GET'])]
+    public function listAllDocuments(): JsonResponse
+    {
+        $personnel = $this->requireActivePersonnel();
+        $centre = $personnel->getEtablissement();
+
+        $rows = $this->em->getRepository(DossierEvenement::class)->createQueryBuilder('e')
+            ->leftJoin('e.patient', 'p')
+            ->addSelect('p')
+            ->where('e.centre = :centre AND e.type = :type')
+            ->setParameter('centre', $centre)
+            ->setParameter('type', DossierEvenement::TYPE_DOCUMENT)
+            ->orderBy('e.createdAt', 'DESC')
+            ->setMaxResults(100)
+            ->getQuery()
+            ->getResult();
+
+        return new JsonResponse(['documents' => array_map(static function (DossierEvenement $e): array {
+            $event = self::serializeEvent($e);
+            $event['patient'] = $e->getPatient() ? trim(($e->getPatient()->getPrenom() ?? '').' '.($e->getPatient()->getNom() ?? '')) : null;
+
+            return $event;
+        }, $rows)]);
+    }
+
+    /**
+     * GET /api/personnel/dossiers/{id}/document/{eventId}/pdf
+     *
+     * PDF officiel du document (papier à en-tête, cachet, signature) —
+     * généré à la demande, jamais stocké. Une seule source de vérité :
+     * l'événement signé du dossier.
+     */
+    #[Route('/api/personnel/dossiers/{id}/document/{eventId}/pdf', name: 'api_personnel_dossier_document_pdf', methods: ['GET'], requirements: ['id' => '\d+', 'eventId' => '\d+'])]
+    public function documentPdf(int $id, int $eventId): StreamedResponse
+    {
+        $personnel = $this->requireActivePersonnel();
+        $dossier = $this->resolveOwnDossier($id);
+
+        $evenement = $this->em->getRepository(DossierEvenement::class)->find($eventId);
+        if (!$evenement instanceof DossierEvenement
+            || $evenement->getDossier()?->getId() !== $dossier->getId()
+            || $evenement->getType() !== DossierEvenement::TYPE_DOCUMENT) {
+            throw new NotFoundHttpException('Document introuvable dans ce dossier.');
+        }
+
+        $centre = $dossier->getCentre();
+        $details = $evenement->getDetails() ?? [];
+        // La signature d'origine n'est pas conservée en clair (seule
+        // l'empreinte l'est) : le PDF porte l'empreinte et l'identité du
+        // signataire — c'est elle qui fait foi en cas de contestation.
+        $auteur = $evenement->getAuteur();
+
+        $pdf = $this->pdfGenerator->generateActePdf([
+            'titre' => $evenement->getTitre(),
+            'kind' => (string) ($details['kind'] ?? 'AUTRE'),
+            'reference' => (string) ($details['reference'] ?? ''),
+            'contenu' => (string) ($details['contenu'] ?? ''),
+            'date' => $evenement->getCreatedAt()->format('d/m/Y'),
+            'patientPrenom' => $dossier->getPatient()?->getPrenom() ?? '',
+            'patientNom' => $dossier->getPatient()?->getNom() ?? '',
+            'signatairePrenom' => $auteur?->getPrenom() ?? '',
+            'signataireNom' => $auteur?->getNom() ?? '',
+            'signataireFonction' => $auteur instanceof PersonnelSante ? ($auteur->getFonction() ?? $auteur->getTypePersonnel()) : '',
+            'signatureHash' => $evenement->getSignatureHash(),
+            'etablissementNom' => $centre?->getNom() ?? '',
+            'etablissementVille' => $centre?->getVille() ?? '',
+            'etablissementTelephone' => $centre?->getTelephone() ?? '',
+            'cachetDataUri' => $evenement->getCachetUrl() ?? $centre?->getCachetUrl(),
+        ]);
+
+        return new StreamedResponse(function () use ($pdf): void {
+            echo $pdf;
+        }, Response::HTTP_OK, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="document-'.$evenement->getId().'.pdf"',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
     // ── Helpers ────────────────────────────────────────────────────────────
 
     private function receptionDashboard(CentreDeSante $centre, \DateTimeImmutable $today): array
@@ -826,6 +1229,119 @@ class PersonnelController extends AbstractController
             }
         }
         $this->em->flush();
+    }
+
+    /**
+     * Résultat de réclamation sur un dossier de l'établissement courant.
+     */
+    private function resolveOwnDossier(int $id): DossierMedical
+    {
+        $personnel = $this->requireActivePersonnel();
+        $centre = $personnel->getEtablissement();
+
+        $dossier = $this->dossiers->find($id);
+        if (!$dossier instanceof DossierMedical || $dossier->getCentre()?->getId() !== $centre->getId()) {
+            throw new NotFoundHttpException('Dossier introuvable dans votre établissement.');
+        }
+
+        return $dossier;
+    }
+
+    private function noteTitleFor(string $type): string
+    {
+        return match ($type) {
+            DossierEvenement::TYPE_LABO => 'Résultat d\'analyse',
+            DossierEvenement::TYPE_RADIO => 'Compte rendu d\'imagerie',
+            default => 'Note clinique',
+        };
+    }
+
+    /** @return array<string, mixed> */
+    private static function serializeEvent(DossierEvenement $e): array
+    {
+        return [
+            'id' => $e->getId(),
+            'type' => $e->getType(),
+            'titre' => $e->getTitre(),
+            'details' => $e->getDetails(),
+            'dossierId' => $e->getDossier()?->getId(),
+            'dossierNumero' => $e->getDossier()?->getNumero(),
+            'auteur' => $e->getAuteur() ? trim(($e->getAuteur()->getNom() ?? '').' '.($e->getAuteur()->getPrenom() ?? '')) : null,
+            'signatureHash' => $e->getSignatureHash(),
+            'cachetUrl' => $e->getCachetUrl(),
+            'createdAt' => $e->getCreatedAt()->format('c'),
+        ];
+    }
+
+    /**
+     * Publie l'événement temps réel de mise à jour du dossier vers l'équipe
+     * active de l'établissement et le patient concerné. Le frontend
+     * revalide ses caches SWR à la réception (voir useWebSocket).
+     */
+    private function publishDossier(PersonnelSante $personnel, DossierMedical $dossier, string $type, int $evenementId): void
+    {
+        $centre = $dossier->getCentre();
+        if (!$centre) {
+            return;
+        }
+
+        $targets = [];
+        foreach ($this->equipe->findActiveByCentre($centre->getId()) as $membre) {
+            if ($membre->getUser()) {
+                $targets[] = (string) $membre->getUser()->getId();
+            }
+        }
+        if ($dossier->getPatient()) {
+            $targets[] = (string) $dossier->getPatient()->getId();
+        }
+        $targets = array_values(array_unique($targets));
+        if ($targets === []) {
+            return;
+        }
+
+        $this->messageBus->dispatch(new WebSocketNotification('dossier_mis_a_jour', [
+            'etablissementId' => $centre->getId(),
+            'dossierId' => $dossier->getId(),
+            'numero' => $dossier->getNumero(),
+            'type' => $type,
+            'evenementId' => $evenementId,
+            'auteur' => trim(($personnel->getNom() ?? '').' '.($personnel->getPrenom() ?? '')),
+            'at' => (new \DateTimeImmutable())->format('c'),
+        ], $targets));
+    }
+
+    /**
+     * Tableau de bord des techniciens (laboratoire, radiologie) : volumes
+     * de résultats du jour et dossiers ouverts.
+     */
+    private function specialisedDashboard(CentreDeSante $centre, \DateTimeImmutable $today): array
+    {
+        $countEvents = function (string $type) use ($centre, $today): int {
+            return (int) $this->em->createQueryBuilder()
+                ->select('COUNT(e.id)')
+                ->from(DossierEvenement::class, 'e')
+                ->where('e.centre = :centre AND e.type = :type AND e.createdAt >= :today')
+                ->setParameter('centre', $centre)
+                ->setParameter('type', $type)
+                ->setParameter('today', $today)
+                ->getQuery()
+                ->getSingleScalarResult();
+        };
+
+        $dossiersOuverts = (int) $this->em->createQueryBuilder()
+            ->select('COUNT(d.id)')
+            ->from(DossierMedical::class, 'd')
+            ->where('d.centre = :centre AND d.statut = :statut')
+            ->setParameter('centre', $centre)
+            ->setParameter('statut', DossierMedical::STATUT_OUVERT)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return [
+            'resultatsJour' => $countEvents(DossierEvenement::TYPE_LABO) + $countEvents(DossierEvenement::TYPE_RADIO),
+            'documentsJour' => $countEvents(DossierEvenement::TYPE_DOCUMENT),
+            'dossiersOuverts' => $dossiersOuverts,
+        ];
     }
 
     /** @return array<string, mixed> */

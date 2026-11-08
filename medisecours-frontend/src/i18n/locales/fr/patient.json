@@ -331,7 +331,10 @@
       "event_soin": "Soin",
       "event_ordonnance": "Ordonnance",
       "event_pharmacie": "Pharmacie",
-      "event_note": "Note"
+      "event_note": "Note",
+      "event_document": "Document signé",
+      "event_labo": "Résultat de laboratoire",
+      "event_radio": "Compte rendu d’imagerie"
     }
   }
 }

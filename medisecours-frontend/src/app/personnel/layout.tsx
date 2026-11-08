@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Activity, Ambulance, ClipboardList, LayoutDashboard, LogOut, Menu, Package, Settings, Users,
+  Activity, Ambulance, ClipboardList, FileText, Gauge, LayoutDashboard, LogOut, Menu, Package, PenLine, Settings, Users,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../hooks/useAuth'
@@ -16,11 +16,14 @@ import api from '../../api/axios'
 
 const NAV = [
   { href: '/personnel/tableau-de-bord', key: 'tableauDeBord', icon: LayoutDashboard },
-  { href: '/personnel/accueil', key: 'accueil', icon: Users, types: ['RECEPTIONNISTE', 'INFIRMIER', 'AIDE_SOIGNANT'] },
-  { href: '/personnel/dossiers', key: 'dossiers', icon: ClipboardList, types: ['RECEPTIONNISTE', 'INFIRMIER', 'AIDE_SOIGNANT'] },
-  { href: '/personnel/soins', key: 'soins', icon: Activity, types: ['INFIRMIER', 'AIDE_SOIGNANT'] },
+  { href: '/personnel/suivi', key: 'suivi', icon: Gauge },
+  { href: '/personnel/accueil', key: 'accueil', icon: Users, types: ['RECEPTIONNISTE', 'INFIRMIER', 'AIDE_SOIGNANT', 'SAGE_FEMME'] },
+  { href: '/personnel/dossiers', key: 'dossiers', icon: ClipboardList, types: ['RECEPTIONNISTE', 'INFIRMIER', 'AIDE_SOIGNANT', 'SAGE_FEMME', 'TECHNICIEN_LABO', 'MANIPULATEUR_RADIO', 'ARCHIVISTE'] },
+  { href: '/personnel/soins', key: 'soins', icon: Activity, types: ['INFIRMIER', 'AIDE_SOIGNANT', 'SAGE_FEMME'] },
   { href: '/personnel/pharmacie', key: 'pharmacie', icon: Package, types: ['PHARMACIEN'] },
   { href: '/personnel/ambulance', key: 'ambulance', icon: Ambulance, types: ['AMBULANCIER'] },
+  { href: '/personnel/documents', key: 'documents', icon: FileText, types: ['RECEPTIONNISTE', 'INFIRMIER', 'AIDE_SOIGNANT', 'SAGE_FEMME', 'TECHNICIEN_LABO', 'MANIPULATEUR_RADIO', 'ARCHIVISTE', 'PHARMACIEN'] },
+  { href: '/personnel/signatures', key: 'signatures', icon: PenLine },
   { href: '/personnel/parametres', key: 'parametres', icon: Settings },
 ]
 

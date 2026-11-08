@@ -58,7 +58,11 @@
       "erreurTypeDocument": "Choisissez le type de pièce.",
       "erreurFichier": "Déposez une image valide (max 3 Mo).",
       "succes": "Demande enregistrée. Un manager de l'établissement examinera vos pièces.",
-      "erreur": "L'inscription a échoué. Vérifiez vos informations."
+      "erreur": "L'inscription a échoué. Vérifiez vos informations.",
+      "typeSageFemme": "Sage-femme",
+      "typeTechnicienLabo": "Technicien de laboratoire (analyses médicales)",
+      "typeManipulateurRadio": "Manipulateur en radiologie / imagerie",
+      "typeArchiviste": "Archiviste / gestion des dossiers"
     },
     "attente": {
       "titre": "Compte en attente de validation",
@@ -86,8 +90,15 @@
         "INFIRMIER": "Soins infirmiers",
         "AIDE_SOIGNANT": "Soins — aide-soignant",
         "PHARMACIEN": "Pharmacie",
-        "AMBULANCIER": "Ambulancier"
-      }
+        "AMBULANCIER": "Ambulancier",
+        "SAGE_FEMME": "Sage-femme",
+        "TECHNICIEN_LABO": "Technicien de laboratoire",
+        "MANIPULATEUR_RADIO": "Manipulateur en radiologie",
+        "ARCHIVISTE": "Archives & dossiers"
+      },
+      "suivi": "Suivi en direct",
+      "documents": "Documents signés",
+      "signatures": "Signatures & cachets"
     },
     "dashboard": {
       "titre": "Activité du poste",
@@ -133,7 +144,10 @@
       "heroSousTitre": "Vue d’ensemble de votre poste et de la confiance des patients.",
       "actionsRapides": "Actions rapides",
       "pharmacie": "Pharmacie",
-      "dossiers": "Dossiers"
+      "dossiers": "Dossiers",
+      "resultatsJour": "Résultats du jour",
+      "documentsJour": "Documents du jour",
+      "suiviSageFemme": "Suivi de grossesse et post-partum"
     },
     "parametres": {
       "titre": "Paramètres",
@@ -201,7 +215,10 @@
         "SOIN": "Soin",
         "ORDONNANCE": "Ordonnance",
         "PHARMACIE": "Pharmacie",
-        "NOTE": "Note"
+        "NOTE": "Note",
+        "DOCUMENT": "Document signé",
+        "LABO": "Résultat de laboratoire",
+        "RADIO": "Compte rendu d’imagerie"
       },
       "signe": "Signature enregistrée"
     },
@@ -234,7 +251,9 @@
       "annuleOk": "Soin annulé.",
       "erreurSignature": "La signature est obligatoire.",
       "lierDossier": "Dossier patient",
-      "lierOrdonnance": "N° d'ordonnance pharmacie (optionnel)"
+      "lierOrdonnance": "N° d'ordonnance pharmacie (optionnel)",
+      "demarrer": "Démarrer",
+      "demarreOk": "Soin démarré."
     },
     "pharmacie": {
       "titre": "Pharmacie",
@@ -265,7 +284,18 @@
       "medecin": "Médecin",
       "diagnostic": "Diagnostic",
       "factureLe": "Facturée le",
-      "payeLe": "Payée le"
+      "payeLe": "Payée le",
+      "detailTitre": "Détail de l’ordonnance",
+      "medicaments": "Médicaments prescrits",
+      "voie": "Voie",
+      "frequence": "Fréquence",
+      "moment": "Moment de prise",
+      "quantite": "Quantité",
+      "instructions": "Instructions",
+      "facturePar": "Facturée par",
+      "payePar": "Payée par",
+      "actions": "Actions",
+      "voirDetail": "Détail"
     },
     "patient": {
       "ordonnancesTitre": "Ordonnances pharmacie",
@@ -404,8 +434,64 @@
         "INFIRMIER": "Infirmier",
         "AIDE_SOIGNANT": "Aide-soignant",
         "PHARMACIEN": "Pharmacien",
-        "AMBULANCIER": "Ambulancier"
+        "AMBULANCIER": "Ambulancier",
+        "SAGE_FEMME": "Sage-femme",
+        "TECHNICIEN_LABO": "Laboratoire",
+        "MANIPULATEUR_RADIO": "Radiologie",
+        "ARCHIVISTE": "Archives"
       }
+    },
+    "suivi": {
+      "titre": "Suivi en temps réel",
+      "sousTitre": "L’état de l’établissement, en direct : admissions, soins, pharmacie, SOS et dernières actions tracées.",
+      "admissionsJour": "Admissions du jour",
+      "dossiersOuverts": "Dossiers ouverts",
+      "soinsPlanifies": "Soins planifiés",
+      "pharmacieEnAttente": "Pharmacie en attente",
+      "sosOuvertes": "Alertes SOS ouvertes",
+      "dernieresActions": "Dernières actions tracées",
+      "vide": "Aucune action tracée pour le moment.",
+      "actualiser": "Actualiser",
+      "live": "En direct"
+    },
+    "actes": {
+      "titre": "Constantes & notes",
+      "vitauxHistorique": "Historique des constantes",
+      "vitauxAucune": "Aucune constante enregistrée.",
+      "vitauxAjouter": "Recueillir des constantes",
+      "vitauxEnregistre": "Constantes enregistrées.",
+      "noteAucune": "Aucune note clinique pour le moment.",
+      "noteAjouter": "Ajouter une note",
+      "noteType": "Nature de la note",
+      "noteTitre": "Titre",
+      "noteContenu": "Contenu",
+      "noteEnregistree": "Note enregistrée dans le dossier.",
+      "documentTitre0": "Documents officiels",
+      "documentAucun": "Aucun document émis pour ce dossier.",
+      "documentAjouter": "Émettre un document signé",
+      "documentKind": "Nature du document",
+      "documentContenu": "Contenu du document",
+      "documentEcrit": "Document signé et cacheté — il est joint au dossier.",
+      "documentTelecharger": "PDF",
+      "documentReference": "Référence",
+      "signer": "Signer l’acte",
+      "signerIntro": "Votre signature est horodatée (SHA-256) et le cachet de l’établissement est apposé : l’acte est non répudiable."
+    },
+    "documents": {
+      "titre": "Documents officiels",
+      "sousTitre": "Tous les documents signés et cachetés émis dans l’établissement.",
+      "vide": "Aucun document émis pour le moment.",
+      "patient": "Patient",
+      "telecharger": "Télécharger le PDF"
+    },
+    "signatures": {
+      "titre": "Signatures & cachets",
+      "sousTitre": "Votre signature numérique personnelle et les sceaux de votre établissement, utilisés sur les documents officiels.",
+      "sceaux": "Sceaux de l’établissement",
+      "aucunSceau": "Aucun sceau disponible pour votre établissement.",
+      "cachet": "Cachet officiel",
+      "dirigeant": "Signature du dirigeant",
+      "personnel": "Votre signature"
     }
   }
 }

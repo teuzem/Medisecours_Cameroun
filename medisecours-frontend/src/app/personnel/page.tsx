@@ -346,6 +346,10 @@ function PersonnelLandingInner() {
                       <option value="AIDE_SOIGNANT">{t('personnel.inscription.typeAideSoignant')}</option>
                       <option value="PHARMACIEN">{t('personnel.inscription.typePharmacien')}</option>
                       <option value="AMBULANCIER">{t('personnel.inscription.typeAmbulancier')}</option>
+                      <option value="SAGE_FEMME">{t('personnel.inscription.typeSageFemme')}</option>
+                      <option value="TECHNICIEN_LABO">{t('personnel.inscription.typeTechnicienLabo')}</option>
+                      <option value="MANIPULATEUR_RADIO">{t('personnel.inscription.typeManipulateurRadio')}</option>
+                      <option value="ARCHIVISTE">{t('personnel.inscription.typeArchiviste')}</option>
                     </select>
                   </div>
                   <div>

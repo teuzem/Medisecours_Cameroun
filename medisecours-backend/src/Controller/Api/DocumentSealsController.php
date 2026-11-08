@@ -6,6 +6,7 @@ namespace App\Controller\Api;
 
 use App\Entity\CentreDeSante;
 use App\Entity\Medecin;
+use App\Entity\PersonnelSante;
 use App\Entity\SignatureNumerique;
 use App\Entity\User;
 use App\Repository\AffiliationMedecinRepository;
@@ -76,6 +77,13 @@ class DocumentSealsController extends AbstractController
                     $centres[] = $affiliation->getEtablissement();
                 }
             }
+        }
+
+        // Le personnel d'établissement (infirmier, pharmacien, sage-femme,
+        // techniciens, accueil, archiviste, ambulancier) utilise le cachet et
+        // la signature officielle de son établissement sur ses documents.
+        if ($user instanceof PersonnelSante && $user->getEtablissement() instanceof CentreDeSante) {
+            $centres[] = $user->getEtablissement();
         }
 
         if ($centres === []) {

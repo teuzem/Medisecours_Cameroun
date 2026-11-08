@@ -22,6 +22,9 @@ class DossierEvenement
     public const TYPE_ORDONNANCE = 'ORDONNANCE';
     public const TYPE_PHARMACIE = 'PHARMACIE';
     public const TYPE_NOTE = 'NOTE';
+    public const TYPE_DOCUMENT = 'DOCUMENT';
+    public const TYPE_LABO = 'LABO';
+    public const TYPE_RADIO = 'RADIO';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

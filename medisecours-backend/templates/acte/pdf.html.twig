@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page { margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Helvetica', 'Arial', sans-serif; color: #333; background: #fff; }
+  .table-wrapper { width: 100%; border-collapse: collapse; }
+  .table-wrapper td { vertical-align: top; }
+  .header { background: #F8F9FA; border-bottom: 3px solid #1E3A5F; }
+  .header td { padding: 28px 40px; }
+  .header-left h1 { color: #1E3A5F; font-size: 26px; margin-bottom: 6px; font-weight: bold; }
+  .header-left .ville { font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #888; }
+  .header-right { text-align: right; color: #555; font-size: 11px; line-height: 1.6; }
+  .corps { height: 780px; }
+  .content { padding: 32px 40px; }
+  .titre { font-size: 22px; font-weight: bold; color: #1E3A5F; border-bottom: 2px solid #1E3A5F; display: inline-block; padding-bottom: 4px; margin-bottom: 8px; }
+  .reference { font-size: 11px; color: #888; margin-bottom: 24px; }
+  .info { margin-bottom: 20px; font-size: 13px; line-height: 1.7; }
+  .info td { padding: 3px 8px 3px 0; }
+  .label { font-size: 11px; font-weight: bold; color: #555; white-space: nowrap; }
+  .value { border-bottom: 1px solid #999; font-size: 13px; font-weight: 500; padding-bottom: 2px; }
+  .contenu { font-size: 14px; line-height: 1.8; color: #222; white-space: pre-wrap; margin-bottom: 32px; }
+  .seals-table { width: 100%; margin-top: 40px; border-collapse: collapse; }
+  .seals-table td { vertical-align: bottom; }
+  .seal-etab { width: 50%; text-align: left; }
+  .seal-sig { width: 50%; text-align: right; }
+  .seal-cachet { max-height: 110px; max-width: 150px; }
+  .seal-etab-nom { font-size: 12px; font-weight: bold; color: #1E3A5F; margin-top: 4px; }
+  .seal-etab-ville { font-size: 10px; color: #777; }
+  .signature-line { width: 190px; border-top: 1px solid #333; margin: 4px 0 4px auto; display: block; }
+  .signature-label { font-size: 11px; font-weight: bold; color: #555; }
+  .signature-name { font-size: 12px; font-weight: bold; color: #333; margin-top: 2px; }
+  .signature-role { font-size: 11px; color: #777; margin-top: 1px; }
+  .signature-hash { font-size: 9px; color: #999; margin-top: 4px; }
+  .footer { background: #1E3A5F; color: #fff; padding: 16px 24px; position: absolute; bottom: 0; width: 100%; height: 64px; font-size: 11px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+  <table class="table-wrapper header">
+    <tr>
+      <td class="header-left" style="width: 60%;">
+        <h1>{{ etablissementNom|default('MediSecours') }}</h1>
+        <div class="ville">{{ etablissementVille }}</div>
+      </td>
+      <td class="header-right" style="width: 40%;">
+        {% if etablissementTelephone %}<div>Tél. : {{ etablissementTelephone }}</div>{% endif %}
+        <div>{{ date }}</div>
+      </td>
+    </tr>
+  </table>
+
+  <table class="table-wrapper corps">
+    <tr>
+      <td class="content">
+        <div class="titre">{{ titre }}</div>
+        {% if reference %}<div class="reference">Référence : {{ reference }}</div>{% endif %}
+
+        <table class="info">
+          <tr>
+            <td class="label">Patient :</td>
+            <td class="value">{{ patientPrenom }} {{ patientNom }}</td>
+          </tr>
+          <tr>
+            <td class="label">Date :</td>
+            <td class="value">{{ date }}</td>
+          </tr>
+        </table>
+
+        <div class="contenu">{{ contenu }}</div>
+
+        <table class="seals-table">
+          <tr>
+            <td class="seal-etab">
+              {% if cachetDataUri %}
+                <img src="{{ cachetDataUri }}" alt="Cachet officiel" class="seal-cachet">
+              {% endif %}
+              {% if etablissementNom %}
+                <div class="seal-etab-nom">{{ etablissementNom }}</div>
+                {% if etablissementVille %}<div class="seal-etab-ville">{{ etablissementVille }}</div>{% endif %}
+              {% endif %}
+            </td>
+            <td class="seal-sig">
+              <span class="signature-line"></span>
+              <div class="signature-label">Signature du professionnel</div>
+              <div class="signature-name">{{ signatairePrenom }} {{ signataireNom }}</div>
+              {% if signataireFonction %}<div class="signature-role">{{ signataireFonction }}</div>{% endif %}
+              {% if signatureHash %}
+                <div class="signature-hash">Signé numériquement — empreinte SHA-256 {{ signatureHash|slice(0, 16) }}…</div>
+              {% endif %}
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+
+  <div class="footer">
+    <div>Document officiel MediSecours — émis au dossier patient, non résumé.</div>
+    <div>En cas de contestation, la vérification se fait sur l'empreinte SHA-256 conservée au dossier.</div>
+  </div>
+
+</body>
+</html>

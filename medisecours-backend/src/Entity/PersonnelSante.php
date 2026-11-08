@@ -29,7 +29,12 @@ class PersonnelSante extends User
     public const TYPE_PHARMACIEN = 'PHARMACIEN';
     public const TYPE_AMBULANCIER = 'AMBULANCIER';
 
-    public const TYPES = [self::TYPE_RECEPTIONNISTE, self::TYPE_INFIRMIER, self::TYPE_AIDE_SOIGNANT, self::TYPE_PHARMACIEN, self::TYPE_AMBULANCIER];
+    public const TYPE_SAGE_FEMME = 'SAGE_FEMME';
+    public const TYPE_TECHNICIEN_LABO = 'TECHNICIEN_LABO';
+    public const TYPE_MANIPULATEUR_RADIO = 'MANIPULATEUR_RADIO';
+    public const TYPE_ARCHIVISTE = 'ARCHIVISTE';
+
+    public const TYPES = [self::TYPE_RECEPTIONNISTE, self::TYPE_INFIRMIER, self::TYPE_AIDE_SOIGNANT, self::TYPE_PHARMACIEN, self::TYPE_AMBULANCIER, self::TYPE_SAGE_FEMME, self::TYPE_TECHNICIEN_LABO, self::TYPE_MANIPULATEUR_RADIO, self::TYPE_ARCHIVISTE];
 
     public const VALIDATION_EN_ATTENTE = 'EN_ATTENTE';
     public const VALIDATION_VALIDE = 'VALIDE';
@@ -42,6 +47,10 @@ class PersonnelSante extends User
         self::TYPE_AIDE_SOIGNANT => 'AIDE_SOIGNANT',
         self::TYPE_PHARMACIEN => 'PHARMACIEN',
         self::TYPE_AMBULANCIER => 'AMBULANCIER',
+        self::TYPE_SAGE_FEMME => 'SAGE_FEMME',
+        self::TYPE_TECHNICIEN_LABO => 'TECHNICIEN_LABO',
+        self::TYPE_MANIPULATEUR_RADIO => 'MANIPULATEUR_RADIO',
+        self::TYPE_ARCHIVISTE => 'ARCHIVISTE',
     ];
 
     #[ORM\Column(length: 30)]

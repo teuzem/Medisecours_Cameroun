@@ -775,6 +775,30 @@
         "subtitle": "Structures de santé référencées sur la carte, avec leurs informations et leurs avis publics.",
         "empty": "Les premiers établissements sont en cours de référencement.",
         "seeAll": "Voir tous les établissements"
+      },
+      "liveStats": {
+        "eyebrow": "Le réseau en direct",
+        "titre": "Une plateforme qui vit, pas une brochure",
+        "sousTitre": "Les compteurs ci-dessous sont lus en direct depuis l’API : établissements référencés, professionnels validés et patients suivis.",
+        "etablissements": "Établissements référencés",
+        "professionnels": "Professionnels validés",
+        "medecins": "Médecins inscrits",
+        "misAJour": "Données live · actualisation continue"
+      },
+      "postes": {
+        "eyebrow": "Neuf postes, un seul circuit",
+        "titre": "Chaque professionnel a son espace, ses gestes et ses preuves",
+        "sousTitre": "De l’accueil au laboratoire, de la sage-femme à l’archiviste : tous les postes de l’hôpital de référence travaillent sur le même dossier.",
+        "accueil": "Accueil & réception",
+        "infirmier": "Soins infirmiers",
+        "aideSoignant": "Aide-soignant",
+        "pharmacien": "Pharmacie",
+        "ambulancier": "Ambulance & SOS",
+        "sageFemme": "Sage-femme",
+        "labo": "Laboratoire",
+        "radio": "Radiologie",
+        "archiviste": "Archives & dossiers",
+        "voirEspace": "Ouvrir l’espace personnel"
       }
     },
     "home": {

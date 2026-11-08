@@ -8,6 +8,7 @@ use App\Entity\DossierEvenement;
 use App\Entity\DossierMedical;
 use App\Entity\OrdonnancePharmacie;
 use App\Entity\SoinAdministre;
+use App\Message\WebSocketNotification;
 use App\Repository\DossierMedicalRepository;
 use App\Repository\EtablissementEquipeRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -17,6 +18,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Annotation\Route;
 
 /**
@@ -40,6 +42,7 @@ class SoinsController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly EtablissementEquipeRepository $equipe,
         private readonly DossierMedicalRepository $dossiers,
+        private readonly MessageBusInterface $messageBus,
     ) {
     }
 
@@ -58,6 +61,7 @@ class SoinsController extends AbstractController
         $this->requirePersonnelTypes($personnel, [
             \App\Entity\PersonnelSante::TYPE_INFIRMIER,
             \App\Entity\PersonnelSante::TYPE_AIDE_SOIGNANT,
+            \App\Entity\PersonnelSante::TYPE_SAGE_FEMME,
         ], 'Accès réservé aux infirmiers et aide-soignants.');
 
         $qb = $this->em->getRepository(SoinAdministre::class)->createQueryBuilder('s')
@@ -96,6 +100,7 @@ class SoinsController extends AbstractController
         $this->requirePersonnelTypes($personnel, [
             \App\Entity\PersonnelSante::TYPE_INFIRMIER,
             \App\Entity\PersonnelSante::TYPE_AIDE_SOIGNANT,
+            \App\Entity\PersonnelSante::TYPE_SAGE_FEMME,
         ], 'Création de soin réservée aux infirmiers et aide-soignants.');
 
         $data = $request->toArray();
@@ -144,6 +149,47 @@ class SoinsController extends AbstractController
     }
 
     /**
+     * POST /api/personnel/soins/{id}/demarrer
+     *
+     * PLANIFIE → EN_COURS : le soin entre réellement en cours de prise en
+     * charge (première horodatation de l'intervention, avant la réalisation
+     * signée).
+     */
+    #[Route('/api/personnel/soins/{id}/demarrer', name: 'api_personnel_soins_demarrer', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function demarrer(int $id): JsonResponse
+    {
+        $personnel = $this->requireActivePersonnel();
+        $this->requirePersonnelTypes($personnel, [
+            \App\Entity\PersonnelSante::TYPE_INFIRMIER,
+            \App\Entity\PersonnelSante::TYPE_AIDE_SOIGNANT,
+            \App\Entity\PersonnelSante::TYPE_SAGE_FEMME,
+        ], 'Démarrage de soin réservé aux infirmiers, aide-soignants et sage-femmes.');
+
+        $soin = $this->em->getRepository(SoinAdministre::class)->find($id);
+        if (!$soin instanceof SoinAdministre || $soin->getDossier()?->getCentre()?->getId() !== $personnel->getEtablissement()->getId()) {
+            throw new NotFoundHttpException('Soin introuvable dans votre établissement.');
+        }
+        if ($soin->getStatut() !== SoinAdministre::STATUT_PLANIFIE) {
+            throw new BadRequestHttpException('Seul un soin planifié peut être démarré (statut actuel : '.$soin->getStatut().').');
+        }
+
+        $soin->setStatut(SoinAdministre::STATUT_EN_COURS);
+        $this->em->persist((new DossierEvenement())
+            ->setDossier($soin->getDossier())
+            ->setPatient($soin->getPatient())
+            ->setCentre($personnel->getEtablissement())
+            ->setType(DossierEvenement::TYPE_SOIN)
+            ->setTitre('Soin démarré : '.$soin->getLibelle())
+            ->setDetails(['statut' => SoinAdministre::STATUT_EN_COURS])
+            ->setAuteur($personnel));
+        $this->em->flush();
+
+        $this->publishSoin($personnel, $soin);
+
+        return new JsonResponse(['soin' => self::serializeSoin($soin)]);
+    }
+
+    /**
      * POST /api/personnel/soins/{id}/realiser
      * body: { signatureImage (data-URI), observations? }
      */
@@ -154,6 +200,7 @@ class SoinsController extends AbstractController
         $this->requirePersonnelTypes($personnel, [
             \App\Entity\PersonnelSante::TYPE_INFIRMIER,
             \App\Entity\PersonnelSante::TYPE_AIDE_SOIGNANT,
+            \App\Entity\PersonnelSante::TYPE_SAGE_FEMME,
         ], 'Réalisation de soin réservée aux infirmiers et aide-soignants.');
 
         $soin = $this->em->getRepository(SoinAdministre::class)->find($id);
@@ -213,6 +260,8 @@ class SoinsController extends AbstractController
 
         $this->em->flush();
 
+        $this->publishSoin($personnel, $soin);
+
         return new JsonResponse(['soin' => self::serializeSoin($soin)]);
     }
 
@@ -227,6 +276,7 @@ class SoinsController extends AbstractController
         $this->requirePersonnelTypes($personnel, [
             \App\Entity\PersonnelSante::TYPE_INFIRMIER,
             \App\Entity\PersonnelSante::TYPE_AIDE_SOIGNANT,
+            \App\Entity\PersonnelSante::TYPE_SAGE_FEMME,
         ], 'Annulation de soin réservée aux infirmiers et aide-soignants.');
 
         $soin = $this->em->getRepository(SoinAdministre::class)->find($id);
@@ -250,6 +300,8 @@ class SoinsController extends AbstractController
             ->setAuteur($personnel));
         $this->em->flush();
 
+        $this->publishSoin($personnel, $soin);
+
         return new JsonResponse(['soin' => self::serializeSoin($soin)]);
     }
 
@@ -263,6 +315,42 @@ class SoinsController extends AbstractController
         }
 
         return $dossier;
+    }
+
+    /**
+     * Publie la mise à jour temps réel du soin à l'équipe de l'établissement
+     * et au patient (le frontend revalide ses listes à réception).
+     */
+    private function publishSoin(\App\Entity\PersonnelSante $personnel, SoinAdministre $soin): void
+    {
+        $centre = $soin->getDossier()?->getCentre();
+        if (!$centre) {
+            return;
+        }
+
+        $targets = [];
+        foreach ($this->equipe->findActiveByCentre($centre->getId()) as $membre) {
+            if ($membre->getUser()) {
+                $targets[] = (string) $membre->getUser()->getId();
+            }
+        }
+        if ($soin->getPatient()) {
+            $targets[] = (string) $soin->getPatient()->getId();
+        }
+        $targets = array_values(array_unique($targets));
+        if ($targets === []) {
+            return;
+        }
+
+        $this->messageBus->dispatch(new WebSocketNotification('soin_mis_a_jour', [
+            'etablissementId' => $centre->getId(),
+            'dossierId' => $soin->getDossier()?->getId(),
+            'soinId' => $soin->getId(),
+            'libelle' => $soin->getLibelle(),
+            'statut' => $soin->getStatut(),
+            'auteur' => trim(($personnel->getNom() ?? '').' '.($personnel->getPrenom() ?? '')),
+            'at' => (new \DateTimeImmutable())->format('c'),
+        ], $targets));
     }
 
     /** @return array<string, mixed> */

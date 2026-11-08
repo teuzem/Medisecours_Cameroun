@@ -104,6 +104,32 @@ l'API quand elles existent) :
       l'enferme plus dans le contrôle de validation du personnel connecté.
 - [x] Commande explicite `app:seed-demo-personnels` (idempotente) pour des
       profils de démonstration riches, hors déploiement automatique.
+- [x] **Quatre nouveaux postes** (sans migration : `type_personnel` est une
+      chaîne libre) : `SAGE_FEMME`, `TECHNICIEN_LABO`, `MANIPULATEUR_RADIO`,
+      `ARCHIVISTE` — inscription, annuaire, cartes, tableau de bord et
+      navigation étendus.
+- [x] **Suivi temps réel** : `GET /api/personnel/suivi` (compteurs live +
+      dernières actions) → page `/personnel/suivi` ; événements WebSocket
+      `dossier_mis_a_jour`, `soin_mis_a_jour`, `pharmacie_mise_a_jour`
+      diffusés à l'équipe et au patient, qui revalident les caches SWR
+      (polling 15 s en secours).
+- [x] **Prise en charge au dossier** : historique + recueil des constantes
+      (`signes-vitaux`), notes cliniques horodatées (NOTE / résultats LABO /
+      RADIO réservés aux techniciens), démarrage du soin (PLANIFIE →
+      EN_COURS).
+- [x] **Documents officiels signés + cachetés** : émission au dossier avec
+      signature obligatoire (empreinte SHA-256 horodatée) et cachet
+      d'établissement apposé en permanence (événement `DOCUMENT`), fil
+      `/personnel/documents`, PDF généré à la demande
+      (`templates/acte/pdf.html.twig`, cachet + signataire + empreinte).
+- [x] **Sceaux étendus au personnel** : `/api/documents/seaux` inclut
+      l'établissement du personnel de santé ; page `/personnel/signatures`
+      (signature personnelle + cachet du dirigeant).
+- [x] **Pharmacie** : fiche détaillée de l'ordonnance (médicaments, acteurs,
+      montants) avec diffusion temps réel à chaque transition.
+- [x] **Accueil enrichi** : compteurs live du réseau (établissements,
+      professionnels, médecins, actualisés chaque minute) et grille des
+      9 postes, en FR + EN.
 
 ## 4. Tableaux de bord — À FINALISER
 

@@ -134,6 +134,50 @@ class SeedDemoPersonnelsCommand extends Command
             'couverture' => '/images/landing/hero-equipes.jpg',
             'notes' => [5, 4, 5],
         ],
+        [
+            'email' => 'demo.sagefemme@medisecours.cm',
+            'prenom' => 'Madeleine',
+            'nom' => 'Etoundi',
+            'type' => PersonnelSante::TYPE_SAGE_FEMME,
+            'fonction' => 'Sage-femme diplômée d’État — suivi grossesse et accouchement',
+            'ordre' => 'SF-CM-2026-0031',
+            'photo' => '/images/landing/soins-kangourou.jpg',
+            'couverture' => '/images/landing/hero-equipes.jpg',
+            'notes' => [5, 5, 4],
+        ],
+        [
+            'email' => 'demo.labo@medisecours.cm',
+            'prenom' => 'Didier',
+            'nom' => 'Kuate',
+            'type' => PersonnelSante::TYPE_TECHNICIEN_LABO,
+            'fonction' => 'Technicien de laboratoire — analyses médicales',
+            'ordre' => 'TL-CM-2026-0019',
+            'photo' => '/images/landing/soins-laboratoire.jpg',
+            'couverture' => '/images/landing/hero-consultation.jpg',
+            'notes' => [4, 5, 4],
+        ],
+        [
+            'email' => 'demo.radio@medisecours.cm',
+            'prenom' => 'Aminatou',
+            'nom' => 'Bello',
+            'type' => PersonnelSante::TYPE_MANIPULATEUR_RADIO,
+            'fonction' => 'Manipulateur en radiologie — imagerie et radiographie',
+            'ordre' => 'MR-CM-2026-0024',
+            'photo' => '/images/landing/hero-soins.jpg',
+            'couverture' => '/images/landing/hero-carte.jpg',
+            'notes' => [4, 4, 5],
+        ],
+        [
+            'email' => 'demo.archiviste@medisecours.cm',
+            'prenom' => 'Christelle',
+            'nom' => 'Manga',
+            'type' => PersonnelSante::TYPE_ARCHIVISTE,
+            'fonction' => 'Archiviste — gestion des dossiers médicaux',
+            'ordre' => null,
+            'photo' => '/images/landing/terrain-centre.jpg',
+            'couverture' => '/images/landing/hero-equipes.jpg',
+            'notes' => [5, 4, 4],
+        ],
     ];
 
     /** Avis de démonstration (auteur, note, commentaire). */
@@ -256,7 +300,7 @@ class SeedDemoPersonnelsCommand extends Command
         ));
         $io->listing([
             'Connexion : <info>demo.infirmiere@medisecours.cm</info> / <info>'.self::DEMO_PASSWORD.'</info>',
-            'Autres comptes : demo.aidesoignant@, demo.pharmacienne@, demo.accueil@, demo.ambulancier@, demo.infirmier2@, demo.pharmacien2@, demo.aidesoignante2@ (même mot de passe)',
+            'Autres comptes : demo.aidesoignant@, demo.pharmacienne@, demo.accueil@, demo.ambulancier@, demo.infirmier2@, demo.pharmacien2@, demo.aidesoignante2@, demo.sagefemme@, demo.labo@, demo.radio@, demo.archiviste@ (même mot de passe)',
             'Les profils sont validés, rattachés à un établissement et publiés dans /personnels.',
         ]);
 

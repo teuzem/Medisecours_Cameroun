@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Entity\DossierEvenement;
 use App\Entity\OrdonnancePharmacie;
 use App\Entity\PersonnelSante;
+use App\Message\WebSocketNotification;
 use App\Repository\EtablissementEquipeRepository;
 use App\Repository\OrdonnancePharmacieRepository;
 use App\Service\NotificationService;
@@ -18,6 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Annotation\Route;
 
 /**
@@ -46,6 +48,7 @@ class PharmacieController extends AbstractController
         private readonly EtablissementEquipeRepository $equipe,
         private readonly OrdonnancePharmacieRepository $ordonnances,
         private readonly NotificationService $notifications,
+        private readonly MessageBusInterface $messageBus,
     ) {
     }
 
@@ -85,6 +88,49 @@ class PharmacieController extends AbstractController
     }
 
     /**
+     * GET /api/personnel/pharmacie/ordonnances/{id}
+     *
+     * Fiche détaillée : médicaments (nom, posologie, durée, voie, fréquence,
+     * quantités) et l'acteur de chaque étape du circuit.
+     */
+    #[Route('/api/personnel/pharmacie/ordonnances/{id}', name: 'api_personnel_pharmacie_ordonnance_show', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function show(int $id): JsonResponse
+    {
+        $personnel = $this->requireActivePersonnel();
+        $this->requirePharmacien($personnel);
+
+        $ordonnance = $this->resolveOwnOrdonnance($id, $personnel);
+        $prescription = $ordonnance->getPrescription();
+
+        $medicaments = [];
+        if ($prescription) {
+            foreach ($prescription->getMedicaments() as $item) {
+                $medicaments[] = [
+                    'id' => $item->getId(),
+                    'nom' => $item->getNom(),
+                    'posologie' => $item->getPosologie(),
+                    'duree' => $item->getDuree(),
+                    'forme' => $item->getForme(),
+                    'dosage' => $item->getDosage(),
+                    'unite' => $item->getUnite(),
+                    'voieAdministration' => $item->getVoieAdministration(),
+                    'frequence' => $item->getFrequence(),
+                    'momentPrise' => $item->getMomentPrise(),
+                    'quantite' => $item->getQuantite(),
+                    'instructions' => $item->getInstructions(),
+                ];
+            }
+        }
+
+        $payload = self::serializeOrdonnance($ordonnance);
+        $payload['medicaments'] = $medicaments;
+        $payload['facturePar'] = $ordonnance->getFacturePar() ? trim(($ordonnance->getFacturePar()->getNom() ?? '').' '.($ordonnance->getFacturePar()->getPrenom() ?? '')) : null;
+        $payload['payePar'] = $ordonnance->getPayePar() ? trim(($ordonnance->getPayePar()->getNom() ?? '').' '.($ordonnance->getPayePar()->getPrenom() ?? '')) : null;
+
+        return new JsonResponse(['ordonnance' => $payload]);
+    }
+
+    /**
      * POST /api/personnel/pharmacie/ordonnances/{id}/facturer
      * body: { montantTotal }
      */
@@ -112,6 +158,7 @@ class PharmacieController extends AbstractController
 
         $this->logPharmacie($ordonnance, $personnel, 'Ordonnance facturée', ['montantTotal' => $ordonnance->getMontantTotal()]);
         $this->em->flush();
+        $this->publishPharmacie($ordonnance, $personnel);
 
         return new JsonResponse(['ordonnance' => self::serializeOrdonnance($ordonnance)]);
     }
@@ -157,6 +204,7 @@ class PharmacieController extends AbstractController
             'FCFA'
         ));
         $this->em->flush();
+        $this->publishPharmacie($ordonnance, $personnel);
 
         return new JsonResponse(['ordonnance' => self::serializeOrdonnance($ordonnance)]);
     }
@@ -179,6 +227,7 @@ class PharmacieController extends AbstractController
         $ordonnance->setStatut(OrdonnancePharmacie::STATUT_A_ADMINISTRER);
         $this->logPharmacie($ordonnance, $personnel, 'Ordonnance prête pour administration', null);
         $this->em->flush();
+        $this->publishPharmacie($ordonnance, $personnel);
 
         return new JsonResponse(['ordonnance' => self::serializeOrdonnance($ordonnance)]);
     }
@@ -219,6 +268,7 @@ class PharmacieController extends AbstractController
             );
         }
         $this->em->flush();
+        $this->publishPharmacie($ordonnance, $personnel);
 
         return new JsonResponse(['ordonnance' => self::serializeOrdonnance($ordonnance)]);
     }
@@ -307,6 +357,36 @@ class PharmacieController extends AbstractController
         }
 
         return $ordonnance;
+    }
+
+    private function publishPharmacie(OrdonnancePharmacie $o, \App\Entity\User $auteur): void
+    {
+        $centre = $o->getCentre();
+        if (!$centre) {
+            return;
+        }
+
+        $targets = [];
+        foreach ($this->equipe->findActiveByCentre($centre->getId()) as $membre) {
+            if ($membre->getUser()) {
+                $targets[] = (string) $membre->getUser()->getId();
+            }
+        }
+        if ($o->getPatient()) {
+            $targets[] = (string) $o->getPatient()->getId();
+        }
+        $targets = array_values(array_unique($targets));
+        if ($targets === []) {
+            return;
+        }
+
+        $this->messageBus->dispatch(new WebSocketNotification('pharmacie_mise_a_jour', [
+            'etablissementId' => $centre->getId(),
+            'ordonnanceId' => $o->getId(),
+            'statut' => $o->getStatut(),
+            'auteur' => trim(($auteur->getNom() ?? '').' '.($auteur->getPrenom() ?? '')),
+            'at' => (new \DateTimeImmutable())->format('c'),
+        ], $targets));
     }
 
     private function logPharmacie(OrdonnancePharmacie $o, \App\Entity\User $auteur, string $titre, ?array $details): void

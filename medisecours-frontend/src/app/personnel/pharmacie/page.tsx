@@ -15,6 +15,9 @@ type Ordonnance = {
   statut: string
   montantTotal?: number | null
   cancelMotif?: string | null
+  factureLe?: string | null
+  payeLe?: string | null
+  createdAt: string
   prescription?: {
     id: number
     diagnostic?: string
@@ -22,9 +25,27 @@ type Ordonnance = {
     medecin?: { nom?: string; prenom?: string; specialite?: string } | null
   } | null
   patient?: { id: string; nom: string; prenom: string; telephone?: string } | null
-  factureLe?: string | null
-  payeLe?: string | null
-  createdAt: string
+}
+
+type Medicament = {
+  id: number
+  nom: string
+  posologie: string
+  duree?: string | null
+  forme?: string | null
+  dosage?: number | null
+  unite?: string | null
+  voieAdministration?: string | null
+  frequence?: string | null
+  momentPrise?: string | null
+  quantite?: number | null
+  instructions?: string | null
+}
+
+type OrdonnanceDetail = Ordonnance & {
+  medicaments?: Medicament[]
+  facturePar?: string | null
+  payePar?: string | null
 }
 
 const STATUT_BADGE: Record<string, { bg: string; text: string }> = {
@@ -50,6 +71,8 @@ export default function PersonnelPharmaciePage() {
   const [busy, setBusy] = useState(false)
   const [annuleFor, setAnnuleFor] = useState<Ordonnance | null>(null)
   const [motif, setMotif] = useState('')
+  const [detailFor, setDetailFor] = useState<OrdonnanceDetail | null>(null)
+  const [detailLoading, setDetailLoading] = useState(false)
 
   const load = useCallback((statut: string) => {
     api.get('/api/personnel/pharmacie/ordonnances', { params: statut ? { statut } : {} })
@@ -125,6 +148,18 @@ export default function PersonnelPharmaciePage() {
     }
   }
 
+  const voirDetail = async (o: Ordonnance) => {
+    setDetailLoading(true)
+    try {
+      const res = await api.get(`/api/personnel/pharmacie/ordonnances/${o.id}`)
+      setDetailFor(res.data?.ordonnance ?? null)
+    } catch {
+      toast.error(t('personnel.commun.erreur'))
+    } finally {
+      setDetailLoading(false)
+    }
+  }
+
   return (
     <div className="mx-auto max-w-4xl p-4 sm:p-6">
       <div>
@@ -188,6 +223,14 @@ export default function PersonnelPharmaciePage() {
                       <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${badge.bg} ${badge.text}`}>
                         {t(`personnel.pharmacie.statuts.${o.statut}`)}
                       </span>
+                      <button
+                        type="button"
+                        disabled={detailLoading}
+                        onClick={() => voirDetail(o)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#1E3A5F] px-3 py-1.5 text-xs font-semibold text-[#1E3A5F] hover:bg-[#EAF0F7] disabled:opacity-60 dark:border-emerald-400 dark:text-emerald-300 dark:hover:bg-emerald-500/10"
+                      >
+                        {t('personnel.pharmacie.voirDetail')}
+                      </button>
                       {o.statut === 'RECUE' && (
                         <button
                           type="button"
@@ -234,6 +277,80 @@ export default function PersonnelPharmaciePage() {
           </ul>
         )}
       </GlassCard>
+
+      <Modal isOpen={Boolean(detailFor)} onClose={() => setDetailFor(null)} title={t('personnel.pharmacie.detailTitre')}>
+        {detailFor ? (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-bold text-[#0F2C52] dark:text-white">
+                {detailFor.patient ? `${detailFor.patient.prenom} ${detailFor.patient.nom}` : `#${detailFor.id}`}
+              </p>
+              <span className="rounded-full bg-[#EAF0F7] px-2.5 py-1 text-xs font-bold text-[#1E3A5F] dark:bg-white/10 dark:text-white">
+                {t(`personnel.pharmacie.statuts.${detailFor.statut}`)}
+              </span>
+            </div>
+
+            {detailFor.montantTotal != null ? (
+              <p className="text-lg font-extrabold tabular-nums text-[#0F2C52] dark:text-white">
+                {Number(detailFor.montantTotal).toLocaleString('fr-FR')} FCFA
+              </p>
+            ) : null}
+
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-[0.06em] text-[#8A9BAE] dark:text-white/40">
+                {t('personnel.pharmacie.medicaments')}
+              </h3>
+              {(detailFor.medicaments ?? []).length === 0 ? (
+                <p className="mt-2 text-sm text-[#6B7280] dark:text-[#9CA3AF]">—</p>
+              ) : (
+                <ul className="mt-2 space-y-2">
+                  {(detailFor.medicaments ?? []).map((m, index) => (
+                    <li key={m.id ?? index} className="rounded-xl bg-[#F8FBFE] p-3 dark:bg-white/5">
+                      <p className="text-sm font-bold text-[#0F2C52] dark:text-white">{m.nom}</p>
+                      <p className="mt-1 text-xs leading-5 text-[#6B7280] dark:text-[#9CA3AF]">
+                        {m.posologie}
+                        {m.duree ? ` · ${m.duree}` : ''}
+                        {m.voieAdministration ? ` · ${t('personnel.pharmacie.voie')} : ${m.voieAdministration}` : ''}
+                        {m.frequence ? ` · ${t('personnel.pharmacie.frequence')} : ${m.frequence}` : ''}
+                        {m.momentPrise ? ` · ${t('personnel.pharmacie.moment')} : ${m.momentPrise}` : ''}
+                        {m.quantite != null ? ` · ${t('personnel.pharmacie.quantite')} : ${m.quantite}` : ''}
+                      </p>
+                      {m.instructions ? (
+                        <p className="mt-0.5 text-xs text-[#6B7280] dark:text-[#9CA3AF]">{t('personnel.pharmacie.instructions')} : {m.instructions}</p>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <dl className="grid gap-2 sm:grid-cols-2">
+              {detailFor.facturePar ? (
+                <div className="rounded-lg bg-[#F8FBFE] p-3 dark:bg-white/5">
+                  <dt className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#8A9BAE] dark:text-white/40">{t('personnel.pharmacie.facturePar')}</dt>
+                  <dd className="mt-0.5 text-sm font-bold text-[#0F2C52] dark:text-white">{detailFor.facturePar}</dd>
+                </div>
+              ) : null}
+              {detailFor.payePar ? (
+                <div className="rounded-lg bg-[#F8FBFE] p-3 dark:bg-white/5">
+                  <dt className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#8A9BAE] dark:text-white/40">{t('personnel.pharmacie.payePar')}</dt>
+                  <dd className="mt-0.5 text-sm font-bold text-[#0F2C52] dark:text-white">{detailFor.payePar}</dd>
+                </div>
+              ) : null}
+            </dl>
+
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setDetailFor(null)}
+                className="rounded-lg border border-[#E5E7EB] px-4 py-2 text-sm font-semibold text-[#6B7280] hover:bg-[#F3F4F6] dark:border-white/10 dark:text-[#9CA3AF]"
+              >
+                {t('personnel.commun.annuler')}
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </Modal>
 
       <Modal isOpen={Boolean(factureFor)} onClose={() => setFactureFor(null)} title={t('personnel.pharmacie.facturer')}>
         <div className="space-y-4">

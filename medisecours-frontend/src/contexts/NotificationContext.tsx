@@ -570,6 +570,37 @@ useEffect(() => {
     onSosAdmin: (payload: any) => {
       dispatchSos('sos_admin', payload)
     },
+    // ── Prise en charge temps réel : dossier, soins, pharmacie ──────────
+    // Chaque action tracée au dossier (admission, constantes, notes,
+    // documents signés, soins, pharmacie) revalide les listes concernées de
+    // l'équipe et du patient, sans rechargement de page.
+    onDossierUpdated: (payload: any) => {
+      globalMutate((key: string) => typeof key === 'string' && (
+        key.startsWith('/api/personnel/dossiers')
+        || key.startsWith('/api/personnel/suivi')
+        || key.startsWith('/api/personnel/documents')
+        || key.startsWith('/api/patient/dossiers')
+      ))
+      if (payload?.etablissementId) {
+        globalMutate((key: string) => typeof key === 'string' && key.startsWith('/api/personnel/dashboard'))
+      }
+    },
+    onSoinUpdated: (payload: any) => {
+      globalMutate((key: string) => typeof key === 'string' && (
+        key.startsWith('/api/personnel/soins')
+        || key.startsWith('/api/personnel/suivi')
+        || key.startsWith('/api/personnel/dashboard')
+        || key.startsWith('/api/personnel/dossiers')
+      ))
+    },
+    onPharmacieUpdated: (payload: any) => {
+      globalMutate((key: string) => typeof key === 'string' && (
+        key.startsWith('/api/personnel/pharmacie')
+        || key.startsWith('/api/patient/ordonnances-pharmacie')
+        || key.startsWith('/api/personnel/suivi')
+        || key.startsWith('/api/personnel/dashboard')
+      ))
+    },
   })
 
   // ── Dropdown notifications : fetch ON DEMAND au clic ───────────────────

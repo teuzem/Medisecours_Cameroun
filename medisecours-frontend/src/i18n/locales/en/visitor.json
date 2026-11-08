@@ -775,6 +775,30 @@
         "subtitle": "Healthcare facilities listed on the map, with their details and public reviews.",
         "empty": "The first facilities are being listed.",
         "seeAll": "See all facilities"
+      },
+      "liveStats": {
+        "eyebrow": "The network, live",
+        "titre": "A living platform, not a brochure",
+        "sousTitre": "The counters below are read live from the API: listed facilities, verified professionals and registered doctors.",
+        "etablissements": "Listed facilities",
+        "professionnels": "Verified professionals",
+        "medecins": "Registered doctors",
+        "misAJour": "Live data · continuously refreshed"
+      },
+      "postes": {
+        "eyebrow": "Nine roles, one circuit",
+        "titre": "Every professional has their space, their actions and their proofs",
+        "sousTitre": "From reception to laboratory, from midwives to records clerks: every role in a reference hospital works on the same record.",
+        "accueil": "Reception",
+        "infirmier": "Nursing care",
+        "aideSoignant": "Nursing assistant",
+        "pharmacien": "Pharmacy",
+        "ambulancier": "Ambulance & SOS",
+        "sageFemme": "Midwife",
+        "labo": "Laboratory",
+        "radio": "Radiology",
+        "archiviste": "Records & archives",
+        "voirEspace": "Open the personnel space"
       }
     },
     "home": {

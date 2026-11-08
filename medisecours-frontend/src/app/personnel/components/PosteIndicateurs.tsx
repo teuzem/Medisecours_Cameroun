@@ -49,10 +49,22 @@ export default function PosteIndicateurs() {
             <StatCard label={t('personnel.dashboard.admissionsJour')} value={stats?.admissionsJour ?? 0} icon={Users} tile="mint" />
           </>
         )}
-        {(type === 'INFIRMIER' || type === 'AIDE_SOIGNANT') && (
+        {(type === 'INFIRMIER' || type === 'AIDE_SOIGNANT' || type === 'SAGE_FEMME') && (
           <>
             <StatCard label={t('personnel.dashboard.soinsPlanifies')} value={stats?.soins?.PLANIFIE ?? 0} icon={Activity} tile="blue" />
             <StatCard label={t('personnel.dashboard.soinsRealisesJour')} value={stats?.realisesJour ?? 0} icon={ClipboardList} tile="mint" />
+          </>
+        )}
+        {(type === 'TECHNICIEN_LABO' || type === 'MANIPULATEUR_RADIO') && (
+          <>
+            <StatCard label={t('personnel.dashboard.resultatsJour')} value={stats?.resultatsJour ?? 0} icon={Activity} tile="blue" />
+            <StatCard label={t('personnel.dashboard.documentsJour')} value={stats?.documentsJour ?? 0} icon={ClipboardList} tile="mint" />
+          </>
+        )}
+        {type === 'ARCHIVISTE' && (
+          <>
+            <StatCard label={t('personnel.dashboard.dossiersOuverts')} value={stats?.dossiersOuverts ?? 0} icon={ClipboardList} tile="blue" />
+            <StatCard label={t('personnel.dashboard.admissionsJour')} value={stats?.admissionsJour ?? 0} icon={Users} tile="mint" />
           </>
         )}
         {type === 'PHARMACIEN' && (

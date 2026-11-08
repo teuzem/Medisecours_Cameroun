@@ -4,15 +4,20 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import {
+  Activity,
   ArrowRight,
   BadgeCheck,
   BookOpen,
   Building2,
   ClipboardCheck,
   FileCheck,
+  HeartPulse,
+  Library,
   Lock,
   MapPin,
   MessageSquare,
+  ScanLine,
+  FlaskConical,
   ShieldAlert,
   Siren,
   Stethoscope,
@@ -62,6 +67,18 @@ const TRUST_ITEMS = [
   { key: 'validation', icon: UserCheck },
   { key: 'confidentialite', icon: Lock },
   { key: 'reference', icon: BookOpen },
+] as const
+
+const POSTES = [
+  { key: 'accueil', icon: Users },
+  { key: 'infirmier', icon: Stethoscope },
+  { key: 'aideSoignant', icon: Activity },
+  { key: 'pharmacien', icon: FileCheck },
+  { key: 'ambulancier', icon: Siren },
+  { key: 'sageFemme', icon: HeartPulse },
+  { key: 'labo', icon: FlaskConical },
+  { key: 'radio', icon: ScanLine },
+  { key: 'archiviste', icon: Library },
 ] as const
 
 const PARCOURS = [
@@ -138,6 +155,7 @@ export default function LandingPage() {
   const { t } = useTranslation()
   const [centres, setCentres] = useState<CarteCentre[]>([])
   const [chargement, setChargement] = useState(true)
+  const [compteurs, setCompteurs] = useState({ etablissements: 0, professionnels: 0, medecins: 0 })
 
   useEffect(() => {
     let annule = false
@@ -154,6 +172,38 @@ export default function LandingPage() {
       })
     return () => {
       annule = true
+    }
+  }, [])
+
+  // Compteurs live du réseau : établissements, professionnels et médecins.
+  // Best-effort : en cas d'échec, les compteurs restent à 0 et la section
+  // affiche simplement les tirets — jamais de faux chiffre.
+  useEffect(() => {
+    let annule = false
+    async function chargerCompteurs() {
+      const [etablissements, professionnels, medecins] = await Promise.allSettled([
+        api.get('/api/carte/etablissements', { params: { limit: 100 } }),
+        api.get('/api/personnels-publics', { params: { limit: 1 } }),
+        api.get('/api/medecins-publics', { params: { limit: 1 } }),
+      ])
+      if (annule) return
+      const total = (result: PromiseSettledResult<any>, fallback: number) => {
+        if (result.status !== 'fulfilled') return fallback
+        const d = result.value.data
+        const value = d?.total ?? d?.totalItems ?? extractArray(d)?.length
+        return typeof value === 'number' && Number.isFinite(value) ? value : fallback
+      }
+      setCompteurs({
+        etablissements: total(etablissements, 0),
+        professionnels: total(professionnels, 0),
+        medecins: total(medecins, 0),
+      })
+    }
+    void chargerCompteurs()
+    const interval = setInterval(() => void chargerCompteurs(), 60000)
+    return () => {
+      annule = true
+      clearInterval(interval)
     }
   }, [])
 
@@ -264,6 +314,41 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ═══ Le réseau en direct (compteurs live API) ═══════════════════ */}
+      <section className="bg-[var(--color-sable)] py-16" id="reseau">
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className="text-sm font-bold text-[var(--color-ms-500)]">{t('visitor.landing.liveStats.eyebrow')}</p>
+              <h2 className="ms-display mt-3 text-3xl sm:text-4xl">{t('visitor.landing.liveStats.titre')}</h2>
+              <p className="ms-lede mt-4">{t('visitor.landing.liveStats.sousTitre')}</p>
+            </div>
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1.5 text-[11px] font-bold text-[var(--color-mint-600)]">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--color-mint-500)]" aria-hidden="true" />
+              {t('visitor.landing.liveStats.misAJour')}
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+            {[
+              { icon: Building2, valeur: compteurs.etablissements, label: t('visitor.landing.liveStats.etablissements') },
+              { icon: Users, valeur: compteurs.professionnels, label: t('visitor.landing.liveStats.professionnels') },
+              { icon: Stethoscope, valeur: compteurs.medecins, label: t('visitor.landing.liveStats.medecins') },
+            ].map((stat) => (
+              <div key={stat.label} className="ms-card p-6">
+                <span className="grid h-11 w-11 place-items-center rounded-[var(--radius-ms-md)] bg-[var(--color-ms-100)] text-[var(--color-ms-600)]">
+                  <stat.icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <p className="mt-4 font-display text-4xl font-extrabold tabular-nums tracking-[-0.02em] text-[var(--color-ms-800)]">
+                  {stat.valeur > 0 ? stat.valeur.toLocaleString('fr-FR') : '—'}
+                </p>
+                <p className="mt-1 text-sm font-semibold text-[var(--color-ms-500)]">{stat.label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ═══ Les 4 postes ═══════════════════════════════════════════════ */}
       <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6" id="postes">
         <p className="text-sm font-bold text-[var(--color-ms-500)]">{t('visitor.landing.roles.eyebrow')}</p>
@@ -285,6 +370,32 @@ export default function LandingPage() {
               <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--color-ms-600)]">
                 {t('visitor.landing.roles.discover')}
                 <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden="true" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* ═══ Les 9 postes ══════════════════════════════════════════════ */}
+      <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6" id="postes-pro">
+        <p className="text-sm font-bold text-[var(--color-ms-500)]">{t('visitor.landing.postes.eyebrow')}</p>
+        <h2 className="ms-display mt-3 max-w-2xl text-3xl sm:text-4xl">{t('visitor.landing.postes.titre')}</h2>
+        <p className="ms-lede mt-4 max-w-2xl">{t('visitor.landing.postes.sousTitre')}</p>
+
+        <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {POSTES.map((poste) => (
+            <Link key={poste.key} href="/personnels" className="ms-card ms-card--hover group flex items-center gap-3.5 p-4">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[var(--radius-ms-md)] bg-[var(--color-ms-100)] text-[var(--color-ms-600)] transition group-hover:bg-[var(--color-ms-500)] group-hover:text-white">
+                <poste.icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0">
+                <span className="block font-display text-sm font-bold text-[var(--color-ms-800)]">
+                  {t(`visitor.landing.postes.${poste.key}`)}
+                </span>
+                <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-bold text-[var(--color-ms-600)]">
+                  {t('visitor.landing.postes.voirEspace')}
+                  <ArrowRight className="h-3 w-3 transition group-hover:translate-x-1" aria-hidden="true" />
+                </span>
               </span>
             </Link>
           ))}
