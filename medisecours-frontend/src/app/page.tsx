@@ -2,7 +2,8 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
   Activity,
   ArrowRight,
@@ -151,6 +152,255 @@ function LogoEtablissement({ centre }: { centre: CarteCentre }) {
   )
 }
 
+function subscribeReducedMotion(callback: () => void) {
+  const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+  media.addEventListener('change', callback)
+  return () => media.removeEventListener('change', callback)
+}
+
+function getReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+function getServerSnapshotReducedMotion() {
+  return false
+}
+
+type Slide = {
+  title: string
+  subtitle: string
+  ctaPrimary: string
+  ctaSecondary: string
+}
+
+const SLIDE_HREFS: Array<[string, string]> = [
+  ['/register', '/carte'],
+  ['/sos', '/premiers-soins'],
+  ['/espace-etablissement', '/centres'],
+  ['/premiers-soins', '/maladies'],
+]
+
+const SLIDE_BACKGROUNDS = [
+  'radial-gradient(ellipse 70% 90% at 85% 10%, rgba(52,211,153,0.28), transparent 55%), linear-gradient(135deg, #0B1A33 0%, #1E3A5F 55%, #12305A 100%)',
+  'radial-gradient(ellipse 70% 90% at 85% 10%, rgba(255,255,255,0.18), transparent 55%), linear-gradient(135deg, #5C1720 0%, #8E2B35 55%, #12305A 100%)',
+  'radial-gradient(ellipse 70% 90% at 85% 10%, rgba(52,211,153,0.30), transparent 55%), linear-gradient(135deg, #0F2C52 0%, #1E6B58 60%, #12305A 100%)',
+  'radial-gradient(ellipse 70% 90% at 85% 10%, rgba(255,255,255,0.20), transparent 55%), linear-gradient(135deg, #12365C 0%, #1E3A5F 55%, #1E6B58 100%)',
+]
+
+/**
+ * Carrousel héro façon Apple / lecteur vidéo : segments de progression,
+ * pause au survol, transition directionnelle et panneau produit en verre.
+ */
+function HeroCarousel({ slides }: { slides: Slide[] }) {
+  const { t } = useTranslation()
+  const [index, setIndex] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const reducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotion,
+    getServerSnapshotReducedMotion,
+  )
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  useEffect(() => {
+    if (paused || reducedMotion || slides.length < 2) return
+    timerRef.current = setInterval(() => {
+      setIndex((current) => (current + 1) % slides.length)
+    }, 6000)
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current)
+    }
+  }, [paused, reducedMotion, slides.length])
+
+  const slide = slides[index] ?? slides[0]
+  const hrefs = SLIDE_HREFS[index % SLIDE_HREFS.length] ?? SLIDE_HREFS[0]
+
+  return (
+    <div
+      className="relative overflow-hidden rounded-[2rem] text-white shadow-[0_50px_140px_-50px_rgba(12,26,44,0.9)]"
+      style={{ backgroundImage: SLIDE_BACKGROUNDS[index % SLIDE_BACKGROUNDS.length] }}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+    >
+      <div
+        className="pointer-events-none absolute inset-0 opacity-20"
+        aria-hidden="true"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 16% 15%, rgba(255,255,255,.6) 0, transparent 40%), radial-gradient(circle at 88% 80%, rgba(52,211,153,.45) 0, transparent 42%)',
+        }}
+      />
+
+      {/* Barre de progression segmentée (lecteur vidéo) */}
+      <div className="relative z-10 flex items-center gap-2 px-5 pt-5 sm:px-8" role="tablist" aria-label={t('visitor.landing.hero.badge')}>
+        {slides.map((segment, segmentIndex) => (
+          <button
+            key={segmentIndex}
+            type="button"
+            role="tab"
+            aria-selected={segmentIndex === index}
+            aria-label={t('visitor.landing.hero.goTo', { number: segmentIndex + 1 })}
+            onClick={() => setIndex(segmentIndex)}
+            className="group h-6 flex-1 rounded-full"
+          >
+            <span className="block h-1 overflow-hidden rounded-full bg-white/25">
+              {segmentIndex < index ? (
+                <span className="block h-full w-full rounded-full bg-white" />
+              ) : segmentIndex === index ? (
+                <motion.span
+                  key={index}
+                  className="block h-full rounded-full bg-white"
+                  initial={{ width: '0%' }}
+                  animate={{ width: paused || reducedMotion ? '100%' : '100%' }}
+                  transition={reducedMotion ? { duration: 0 } : { duration: 6, ease: 'linear' }}
+                />
+              ) : null}
+            </span>
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => setPaused((value) => !value)}
+          aria-label={paused ? t('visitor.landing.hero.play') : t('visitor.landing.hero.pause')}
+          aria-pressed={paused}
+          className="ml-1 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/25"
+        >
+          <span aria-hidden="true" className="text-[10px] font-black">{paused ? '▶' : '❚❚'}</span>
+        </button>
+      </div>
+
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={index}
+          initial={{ opacity: 0, x: reducedMotion ? 0 : 28, scale: 0.98 }}
+          animate={{ opacity: 1, x: 0, scale: 1 }}
+          exit={{ opacity: 0, x: reducedMotion ? 0 : -28, scale: 0.98 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-10 grid items-center gap-10 px-5 pb-16 pt-10 sm:px-10 sm:pb-20 lg:min-h-[430px] lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:px-14"
+        >
+          <div className="min-w-0">
+            <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1.5 text-[11px] font-bold text-white/85 ring-1 ring-white/20 backdrop-blur">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" aria-hidden="true" />
+              {t('visitor.landing.hero.badge')} · {index + 1}/{slides.length}
+            </p>
+            <h2 className="ms-display max-w-2xl text-[2.4rem] leading-[1.04] text-white sm:text-[3.3rem] lg:text-[3.6rem]">
+              {slide.title}
+            </h2>
+            <p className="mt-5 max-w-xl text-[1.05rem] leading-7 text-white/70">{slide.subtitle}</p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href={hrefs[0]} className="ms-btn ms-btn--primary">
+                {slide.ctaPrimary}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link href={hrefs[1]} className="ms-btn border border-white/25 bg-white/10 text-white backdrop-blur transition hover:bg-white/20">
+                {slide.ctaSecondary}
+              </Link>
+            </div>
+          </div>
+
+          {/* Panneau produit : la plateforme en action, en verre poli. */}
+          <div className="relative min-w-0 [perspective:1200px]">
+            <motion.div
+              initial={reducedMotion ? {} : { rotateY: -8, rotateX: 3, y: 12 }}
+              animate={{ rotateY: 0, rotateX: 0, y: 0 }}
+              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+              className="relative overflow-hidden rounded-3xl border border-white/25 bg-white/10 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.7)] backdrop-blur-xl"
+            >
+              <div className="flex items-center gap-2 border-b border-white/15 px-5 py-3">
+                <span className="h-2.5 w-2.5 rounded-full bg-white/40" aria-hidden="true" />
+                <span className="h-2.5 w-2.5 rounded-full bg-white/40" aria-hidden="true" />
+                <span className="h-2.5 w-2.5 rounded-full bg-white/40" aria-hidden="true" />
+                <span className="ml-2 text-[11px] font-semibold text-white/50">medisecours.app/dossier</span>
+                <span className="ml-auto inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-emerald-200">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" aria-hidden="true" />
+                  LIVE
+                </span>
+              </div>
+              <div className="p-5 sm:p-6">
+                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-white/45">
+                  {t('visitor.landing.hero.mock.label')}
+                </p>
+                <p className="mt-2 font-display text-lg font-bold text-white">
+                  {t('visitor.landing.hero.mock.title')}
+                </p>
+                <div className="mt-4 space-y-2.5">
+                  {[
+                    { k: 'accueil', tone: 'bg-emerald-300' },
+                    { k: 'consultation', tone: 'bg-white' },
+                    { k: 'soins', tone: 'bg-[#8ECDF0]' },
+                    { k: 'pharmacie', tone: 'bg-[#9BE7C5]' },
+                  ].map((ligne) => (
+                    <div key={ligne.k} className="flex items-center gap-3">
+                      <span className={`h-2 w-2 shrink-0 rounded-full ${ligne.tone}`} aria-hidden="true" />
+                      <span className="text-sm text-white/75">{t(`visitor.landing.hero.mock.steps.${ligne.k}`)}</span>
+                      <span className="ml-auto h-1.5 w-16 overflow-hidden rounded-full bg-white/15">
+                        <motion.span
+                          className="block h-full rounded-full bg-white/70"
+                          initial={{ width: '20%' }}
+                          animate={{ width: ['20%', '85%', '55%'] }}
+                          transition={reducedMotion ? { duration: 0 } : { duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                        />
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-5 flex items-center justify-between border-t border-white/15 pt-4 text-[11px] text-white/55">
+                  <span>{t('visitor.landing.hero.mock.signed')}</span>
+                  <span className="rounded-md bg-white/15 px-2 py-1 font-semibold text-white/80">{t('visitor.landing.hero.mock.sealed')}</span>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Pastilles flottantes : profondeur 3D légère. */}
+            <motion.span
+              aria-hidden="true"
+              className="absolute -left-4 top-8 hidden items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-[11px] font-bold text-white shadow-lg backdrop-blur-xl sm:inline-flex"
+              animate={reducedMotion ? {} : { y: [0, -7, 0] }}
+              transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <BadgeCheck className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+              {t('visitor.landing.hero.point1')}
+            </motion.span>
+            <motion.span
+              aria-hidden="true"
+              className="absolute -right-3 bottom-8 hidden items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-[11px] font-bold text-white shadow-lg backdrop-blur-xl sm:inline-flex"
+              animate={reducedMotion ? {} : { y: [0, 7, 0] }}
+              transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <Lock className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+              {t('visitor.landing.hero.point2')}
+            </motion.span>
+          </div>
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Preuves compactes sous le héro (identiques sur toutes les slides). */}
+      <div className="relative z-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/12 px-5 py-4 text-sm text-white/65 sm:px-10 lg:px-14">
+        <span className="inline-flex items-center gap-1.5">
+          <BadgeCheck className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+          {t('visitor.landing.hero.point1')}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <Lock className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+          {t('visitor.landing.hero.point2')}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <Users className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+          {t('visitor.landing.hero.point3')}
+        </span>
+        <Link href="/personnels" className="ml-auto inline-flex items-center gap-1.5 text-sm font-bold text-emerald-200 transition hover:text-white">
+          {t('visitor.landing.postes.voirEspace')}
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </div>
+    </div>
+  )
+}
+
+
 export default function LandingPage() {
   const { t } = useTranslation()
   const [centres, setCentres] = useState<CarteCentre[]>([])
@@ -209,92 +459,42 @@ export default function LandingPage() {
 
   const partenaires = useMemo(() => centres.slice(0, 12), [centres])
 
+  const slides = useMemo<Slide[]>(() => {
+    const raw = t('visitor.landing.hero.slides', { returnObjects: true }) as unknown
+    if (Array.isArray(raw) && raw.length > 0) {
+      return raw
+        .map((entry) => {
+          if (entry && typeof entry === 'object') {
+            const item = entry as Record<string, unknown>
+            return {
+              title: String(item.title ?? ''),
+              subtitle: String(item.subtitle ?? ''),
+              ctaPrimary: String(item.ctaPrimary ?? ''),
+              ctaSecondary: String(item.ctaSecondary ?? ''),
+            }
+          }
+          return null
+        })
+        .filter((item): item is Slide => Boolean(item && item.title))
+    }
+    return [
+      {
+        title: t('visitor.landing.hero.title'),
+        subtitle: t('visitor.landing.hero.subtitle'),
+        ctaPrimary: t('visitor.landing.hero.primaryCta'),
+        ctaSecondary: t('visitor.landing.hero.secondaryCta'),
+      },
+    ]
+  }, [t])
+
   return (
     <div className="ms-page">
       <h1 className="sr-only">{t('visitor.landing.ariaLabel')}</h1>
 
-      {/* ═══ Hero ═══════════════════════════════════════════════════════ */}
+      {/* ═══ Hero : carrousel produit (style lecteur vidéo) ═════════════ */}
       <section className="ms-mesh relative overflow-hidden">
-        <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pb-20 pt-16 sm:px-6 sm:pt-24 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-          <div className="min-w-0">
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1.5 text-xs font-bold text-[var(--color-ms-600)] shadow-[var(--shadow-ms-sm)] backdrop-blur">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-mint-500)]" />
-              {t('visitor.landing.hero.badge')}
-            </p>
-
-            <h2 className="ms-display text-[2.6rem] leading-[1.03] sm:text-[3.4rem] lg:text-[3.9rem]">
-              {t('visitor.landing.hero.title')}
-            </h2>
-
-            <p className="ms-lede mt-6 max-w-xl">
-              {t('visitor.landing.hero.subtitle')}
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/register" className="ms-btn ms-btn--primary">
-                {t('visitor.landing.hero.primaryCta')}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link href="/carte" className="ms-btn ms-btn--ghost">
-                {t('visitor.landing.hero.secondaryCta')}
-              </Link>
-            </div>
-
-            <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--color-ms-500)]">
-              <span className="inline-flex items-center gap-1.5">
-                <BadgeCheck className="h-4 w-4 text-[var(--color-mint-600)]" aria-hidden="true" />
-                {t('visitor.landing.hero.point1')}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Lock className="h-4 w-4 text-[var(--color-mint-600)]" aria-hidden="true" />
-                {t('visitor.landing.hero.point2')}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Users className="h-4 w-4 text-[var(--color-mint-600)]" aria-hidden="true" />
-                {t('visitor.landing.hero.point3')}
-              </span>
-            </p>
-          </div>
-
-          {/* Maquette produit : la plateforme en action. */}
-          <div className="min-w-0">
-            <div className="ms-code">
-              <div className="ms-code__bar">
-                <span className="ms-code__dot bg-[#ff5f57]" />
-                <span className="ms-code__dot bg-[#febc2e]" />
-                <span className="ms-code__dot bg-[#28c840]" />
-                <span className="ml-2 text-[11px] text-white/40">medisecours.app/dossier</span>
-              </div>
-              <div className="p-5 sm:p-6">
-                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-white/40">
-                  {t('visitor.landing.hero.mock.label')}
-                </p>
-                <p className="mt-2 text-lg font-bold text-white">
-                  {t('visitor.landing.hero.mock.title')}
-                </p>
-                <div className="mt-4 space-y-2.5">
-                  {[
-                    { k: 'accueil', tone: 'bg-[#10B981]' },
-                    { k: 'consultation', tone: 'bg-[#4C5FD5]' },
-                    { k: 'soins', tone: 'bg-[#1E3A5F]' },
-                    { k: 'pharmacie', tone: 'bg-[#0EA274]' },
-                  ].map((ligne) => (
-                    <div key={ligne.k} className="flex items-center gap-3">
-                      <span className={`h-2 w-2 shrink-0 rounded-full ${ligne.tone}`} />
-                      <span className="text-white/75">{t(`visitor.landing.hero.mock.steps.${ligne.k}`)}</span>
-                      <span className="ml-auto h-1.5 w-16 overflow-hidden rounded-full bg-white/10">
-                        <span className="block h-full w-3/4 rounded-full bg-white/35" />
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4 text-[11px] text-white/50">
-                  <span>{t('visitor.landing.hero.mock.signed')}</span>
-                  <span className="rounded bg-white/10 px-2 py-1">{t('visitor.landing.hero.mock.sealed')}</span>
-                </div>
-              </div>
-            </div>
-          </div>
+        <div className="mx-auto w-full max-w-6xl px-4 pb-14 pt-8 sm:px-6 sm:pt-12">
+          <HeroCarousel slides={slides} />
         </div>
       </section>
 

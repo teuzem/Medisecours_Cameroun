@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Entity\AffiliationMedecin;
 use App\Entity\AvisPersonnel;
 use App\Entity\CentreDeSante;
+use App\Entity\DossierEvenement;
 use App\Entity\DossierMedical;
 use App\Entity\EtablissementEquipe;
+use App\Entity\EtablissementManager;
+use App\Entity\Medecin;
 use App\Entity\Patient;
 use App\Entity\PersonnelSante;
+use App\Entity\SignatureNumerique;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -21,28 +26,37 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
- * Profils de démonstration pour l'espace personnel de santé.
+ * Comptes de démonstration pour un usage en recette uniquement.
  *
- * Le commandement est strictement idempotent : chaque compte est retrouvé par
- * son adresse e-mail et mis à jour, jamais dupliqué. Il est prévu pour les
- * environnements de recette et de démonstration ; il n'est jamais appelé par
- * l'entrypoint de production. Les identifiants générés sont affichés à la fin
- * pour permettre de vérifier chaque poste (accueil, soins, pharmacie,
- * ambulance) et le profil public noté par les patients.
+ * Idempotent : chaque compte est retrouvé par son e-mail et mis à jour,
+ * jamais dupliqué. Garanties de robustesse :
+ *
+ *  - chaque profil est traité et commité isolément : un échec sur un profil
+ *    est journalisé puis le seed continue, il ne peut pas annuler tout le
+ *    lot (plus de transaction globale) ;
+ *  - les chaînes sont normalisées (trim, longueurs bornées aux contraintes
+ *    des colonnes) et les champs nullables explicites sont remis à null
+ *    quand ils n'ont pas de valeur (pas de chaîne vide parasite) ;
+ *  - un pré-contrôle vérifie que les colonnes `id` de `avis_personnel` et
+ *    `dossier_medical` sont bien en identité : si le schéma a été créé par
+ *    une vieille révision de `app:repair-schema`, le message indique la
+ *    commande de réparation à rejouer au lieu d'échouer en silence.
+ *
+ * Ce seed n'est jamais appelé par l'entrypoint de production : il est
+ * réservé aux démonstrations. Mot de passe commun : `Demo@2026!`.
  */
 #[AsCommand(
     name: 'app:seed-demo-personnels',
-    description: 'Crée des profils de démonstration riches pour les personnels de santé (idempotent).',
+    description: 'Comptes de démonstration (personnels, médecins, gestionnaire, patients) — idempotent et robuste.',
 )]
 class SeedDemoPersonnelsCommand extends Command
 {
-    /** Mot de passe commun aux comptes de démonstration. */
     private const DEMO_PASSWORD = 'Demo@2026!';
 
+    /** Image de démonstration (PNG 1×1) pour les signatures enregistrées. */
+    private const SIGNATURE_IMAGE_DEMO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
+
     /**
-     * Profils : e-mail, prénom, nom, type, fonction, numéro d'ordre, photo,
-     * couverture et notes reçues (1 à 5) pour les avis de démonstration.
-     *
      * @var array<int, array{email: string, prenom: string, nom: string, type: string, fonction: string, ordre: ?string, photo: string, couverture: string, notes: array<int, int>}>
      */
     private const PROFILS = [
@@ -180,7 +194,29 @@ class SeedDemoPersonnelsCommand extends Command
         ],
     ];
 
-    /** Avis de démonstration (auteur, note, commentaire). */
+    private const MEDECINS = [
+        [
+            'email' => 'demo.medecin.generaliste@medisecours.cm',
+            'prenom' => 'Roger',
+            'nom' => 'Ngono',
+            'specialite' => 'Médecine générale',
+            'fonction' => 'Médecin généraliste',
+            'ordre' => 'MED-CM-2026-1101',
+            'photo' => '/images/landing/home-doctor-visit.jpg',
+            'couverture' => '/images/landing/hero-consultation.jpg',
+        ],
+        [
+            'email' => 'demo.medecin.cardio@medisecours.cm',
+            'prenom' => 'Léa',
+            'nom' => 'Fogue',
+            'specialite' => 'Cardiologie',
+            'fonction' => 'Cardiologue',
+            'ordre' => 'MED-CM-2026-1102',
+            'photo' => '/images/landing/soins-ophtalmologie.jpg',
+            'couverture' => '/images/landing/hero-soins.jpg',
+        ],
+    ];
+
     private const COMMENTAIRES = [
         5 => 'Prise en charge remarquable, explications claires et beaucoup d’attention.',
         4 => 'Très bon accueil, soins réalisés avec professionnalisme et douceur.',
@@ -204,7 +240,8 @@ class SeedDemoPersonnelsCommand extends Command
     {
         $this
             ->addOption('centre', null, InputOption::VALUE_REQUIRED, 'Identifiant de l’établissement cible (par défaut : les trois premiers).')
-            ->addOption('sans-dossiers', null, InputOption::VALUE_NONE, 'Ne pas créer les dossiers médicaux de démonstration.');
+            ->addOption('sans-dossiers', null, InputOption::VALUE_NONE, 'Ne pas créer les dossiers médicaux de démonstration.')
+            ->addOption('sans-medecins', null, InputOption::VALUE_NONE, 'Ne pas créer les comptes médecins ni le gestionnaire de démonstration.');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -218,148 +255,317 @@ class SeedDemoPersonnelsCommand extends Command
             return Command::FAILURE;
         }
 
+        $this->assertIdentityColumns($io);
+
         $patients = $this->seedPatients($io);
+        if ($patients === []) {
+            $io->warning('Aucun patient de démonstration disponible : les avis et dossiers seront sautés.');
+        }
 
-        $this->em->beginTransaction();
-        try {
-            $crees = 0;
-            $misAJour = 0;
-            $personnels = [];
+        $sansDossiers = (bool) $input->getOption('sans-dossiers');
+        $sansMedecins = (bool) $input->getOption('sans-medecins');
 
-            foreach (self::PROFILS as $index => $profil) {
-                $centre = $centres[$index % count($centres)];
-                $personnel = $this->em->getRepository(User::class)->findOneBy(['email' => $profil['email']]);
+        $echecs = 0;
 
-                if ($personnel !== null && !$personnel instanceof PersonnelSante) {
-                    $io->warning(sprintf(
-                        'L’adresse %s appartient à un autre type de compte : profil ignoré.',
-                        $profil['email']
-                    ));
-                    continue;
+        // ── Personnels : isolation par profil ──────────────────────────
+        $personnelStats = ['crees' => 0, 'misAJour' => 0, 'echecs' => 0];
+        foreach (self::PROFILS as $index => $profil) {
+            try {
+                $resultat = $this->seedProfil($profil, $centres[$index % \count($centres)], $patients, $sansDossiers);
+                if ($resultat === 'cree') {
+                    ++$personnelStats['crees'];
+                } elseif ($resultat === 'misAJour') {
+                    ++$personnelStats['misAJour'];
                 }
+                $io->writeln(sprintf('  <info>✓ %s</info> (%s)', $profil['email'], $profil['type']));
+            } catch (\Throwable $e) {
+                ++$echecs;
+                ++$personnelStats['echecs'];
+                $io->warning(sprintf('Profil %s ignoré (%s).', $profil['email'], $e->getMessage()));
+                $this->em->clear();
+                // Recharger les patients après clear pour les profils suivants.
+                $patients = $this->reloadPatients();
+            }
+        }
 
-                $nouveau = $personnel === null;
-                if ($nouveau) {
-                    $personnel = new PersonnelSante();
-                    $personnel->setEmail($profil['email']);
-                    ++$crees;
-                } else {
-                    ++$misAJour;
+        // ── Médecins vérifiés + gestionnaire ───────────────────────────
+        if (!$sansMedecins) {
+            foreach (self::MEDECINS as $medecinDef) {
+                try {
+                    $this->seedMedecin($medecinDef, $centres[0], $patients);
+                    $io->writeln(sprintf('  <info>✓ %s</info> (médecin vérifié)', $medecinDef['email']));
+                } catch (\Throwable $e) {
+                    ++$echecs;
+                    $io->warning(sprintf('Médecin %s ignoré (%s).', $medecinDef['email'], $e->getMessage()));
+                    $this->em->clear();
+                    $patients = $this->reloadPatients();
                 }
-
-                $personnel
-                    ->setPrenom($profil['prenom'])
-                    ->setNom($profil['nom'])
-                    ->setTelephone('+237 6'.str_pad((string) (10_000_000 + $index * 1_111_111), 8, '0', STR_PAD_LEFT))
-                    ->setPassword($this->passwordHasher->hashPassword($personnel, self::DEMO_PASSWORD))
-                    ->setRoles(['ROLE_USER', 'ROLE_PERSONNEL'])
-                    ->setEmailVerified(true)
-                    ->setActif(true)
-                    ->setBanni(false)
-                    ->setBanniMotif(null)
-                    ->setBanniAt(null)
-                    ->setTypePersonnel($profil['type'])
-                    ->setFonction($profil['fonction'])
-                    ->setNumeroOrdre($profil['ordre'])
-                    ->setEtablissement($centre)
-                    ->setStatutValidation(PersonnelSante::VALIDATION_VALIDE)
-                    ->setValidationMotif(null)
-                    ->setValidatedAt(new \DateTimeImmutable('-30 days'))
-                    ->setPhotoProfil($profil['photo'])
-                    ->setPhotoCouverture($profil['couverture'])
-                    ->setEstEnLigne($index % 2 === 0)
-                    ->setDernierePresence(new \DateTimeImmutable('-'.($index + 1).' hours'));
-
-                $this->em->persist($personnel);
-                $this->em->flush();
-
-                $this->linkTeam($personnel, $centre);
-                $this->seedAvis($personnel, $patients, $profil['notes']);
-
-                if (!$input->getOption('sans-dossiers')) {
-                    $this->seedDossiers($personnel, $centre, $patients, $index);
-                }
-
-                $personnels[] = $personnel;
             }
 
-            $this->em->flush();
-            $this->em->commit();
-        } catch (\Throwable $e) {
-            $this->em->rollback();
-            $io->error('Échec du seed, transaction annulée : '.$e->getMessage());
-
-            return Command::FAILURE;
+            try {
+                $this->seedGestionnaire($centres[0]);
+                $io->writeln('  <info>✓ demo.gestionnaire@medisecours.cm</info> (gestionnaire d’établissement)');
+            } catch (\Throwable $e) {
+                ++$echecs;
+                $io->warning(sprintf('Gestionnaire ignoré (%s).', $e->getMessage()));
+                $this->em->clear();
+            }
         }
 
         $io->success(sprintf(
-            'Profils de démonstration prêts : %d créé(s), %d mis à jour, %d patient(s) de démonstration.',
-            $crees,
-            $misAJour,
-            count($patients)
+            'Seed terminé : personnels %d créés / %d mis à jour / %d échecs isolés, médecins + gestionnaire %s, patients %d.',
+            $personnelStats['crees'],
+            $personnelStats['misAJour'],
+            $personnelStats['echecs'],
+            $sansMedecins ? 'sautés' : 'créés',
+            \count($patients)
         ));
-        $io->listing([
-            'Connexion : <info>demo.infirmiere@medisecours.cm</info> / <info>'.self::DEMO_PASSWORD.'</info>',
-            'Autres comptes : demo.aidesoignant@, demo.pharmacienne@, demo.accueil@, demo.ambulancier@, demo.infirmier2@, demo.pharmacien2@, demo.aidesoignante2@, demo.sagefemme@, demo.labo@, demo.radio@, demo.archiviste@ (même mot de passe)',
-            'Les profils sont validés, rattachés à un établissement et publiés dans /personnels.',
-        ]);
 
+        $this->printCredentials($io, $sansMedecins);
+
+        // Le seed est par construction tolérant : les échecs isolés sont
+        // journalisés et comptabilisés, l'exécution globale reste un succès
+        // tant que les établissements ont été résolus.
         return Command::SUCCESS;
     }
 
-    /**
-     * @return CentreDeSante[]
-     */
-    private function resolveCentres(?string $centreOption): array
+    private function printCredentials(SymfonyStyle $io, bool $sansMedecins): void
     {
-        if ($centreOption !== null && $centreOption !== '') {
-            $centre = $this->em->getRepository(CentreDeSante::class)->find((int) $centreOption);
+        $io->title('Identifiants de connexion (démo, mot de passe commun : '.self::DEMO_PASSWORD.')');
 
-            return $centre ? [$centre] : [];
+        $lignes = '';
+        if (!$sansMedecins) {
+            $lignes .= "MÉDECINS (vérifiés, affiliés, /medecin)\n";
+            foreach (self::MEDECINS as $medecin) {
+                $lignes .= sprintf("  %-40s %s — %s\n", $medecin['email'], self::DEMO_PASSWORD, $medecin['fonction']);
+            }
+            $lignes .= "GESTIONNAIRE D’ÉTABLISSEMENT (/espace-etablissement)\n";
+            $lignes .= sprintf("  %-40s %s — Direction et validation\n", 'demo.gestionnaire@medisecours.cm', self::DEMO_PASSWORD);
+        }
+        $lignes .= "PERSONNELS (/personnel, tous validés + équipe active)\n";
+        foreach (self::PROFILS as $profil) {
+            $lignes .= sprintf("  %-40s %s — %s\n", $profil['email'], self::DEMO_PASSWORD, $profil['fonction']);
+        }
+        $lignes .= "PATIENTS (/patient)\n";
+        foreach (self::PATIENTS as $patient) {
+            $lignes .= sprintf("  %-40s %s — %s %s\n", $patient['email'], self::DEMO_PASSWORD, $patient['prenom'], $patient['nom']);
         }
 
-        return $this->em->getRepository(CentreDeSante::class)
-            ->createQueryBuilder('c')
-            ->orderBy('c.id', 'ASC')
-            ->setMaxResults(3)
-            ->getQuery()
-            ->getResult();
+        $io->writeln($lignes);
     }
 
     /**
-     * @return Patient[]
+     * Pré-contrôle de robustesse : les inserts Doctrine (stratégie IDENTITY)
+     * exigent des colonnes `id` en identité. Si un vieux schéma les a créées
+     * en INT simple, on prévient avec la commande de réparation exacte.
      */
-    private function seedPatients(SymfonyStyle $io): array
+    private function assertIdentityColumns(SymfonyStyle $io): void
     {
-        $patients = [];
-        foreach (self::PATIENTS as $index => $definition) {
-            $patient = $this->em->getRepository(User::class)->findOneBy(['email' => $definition['email']]);
-            if ($patient !== null && !$patient instanceof Patient) {
-                $io->warning('Le compte patient de démonstration '.$definition['email'].' existe avec un autre type : ignoré.');
-                continue;
+        foreach (['avis_personnel', 'dossier_medical'] as $table) {
+            try {
+                $isIdentity = $this->em->getConnection()->fetchOne(
+                    'SELECT is_identity FROM information_schema.columns WHERE table_name = :table AND column_name = :col',
+                    ['table' => $table, 'col' => 'id']
+                );
+                if ($isIdentity === 'NO' || $isIdentity === false) {
+                    $io->warning(sprintf(
+                        'Colonne %s.id en INT simple : rejouez `php bin/console app:repair-schema` pour la convertir en identité (les inserts échoueraient en 23502).',
+                        $table
+                    ));
+                }
+            } catch (\Throwable) {
+                // Base inaccessible ou catalogue différent : le seed signalera l'erreur exacte plus bas.
             }
-            if ($patient === null) {
-                $patient = new Patient();
-                $patient->setEmail($definition['email']);
+        }
+    }
+
+    private function seedProfil(array $profil, CentreDeSante $centre, array $patients, bool $sansDossiers): string
+    {
+        $email = $this->cleanEmail($profil['email']);
+        $personnel = $this->em->getRepository(User::class)->findOneBy(['email' => $email]);
+
+        if ($personnel !== null && !$personnel instanceof PersonnelSante) {
+            throw new \RuntimeException('adresse déjà utilisée par un autre type de compte');
+        }
+
+        $cree = $personnel === null;
+        if ($cree) {
+            $personnel = new PersonnelSante();
+            $personnel->setEmail($email);
+        }
+
+        // Normalisation des chaînes : trim + bornes de longueur des colonnes.
+        $personnel
+            ->setPrenom($this->short($profil['prenom'], 255))
+            ->setNom($this->short($profil['nom'], 255))
+            ->setTelephone($this->buildPhone(10_000_000 + abs(crc32($email)) % 89_999_999))
+            ->setPassword($this->passwordHasher->hashPassword($personnel, self::DEMO_PASSWORD))
+            ->setRoles(['ROLE_USER', 'ROLE_PERSONNEL'])
+            ->setEmailVerified(true)
+            ->setActif(true)
+            ->setBanni(false)
+            ->setBanniMotif(null)
+            ->setBanniAt(null)
+            ->setTypePersonnel($profil['type'])
+            ->setFonction($this->short($profil['fonction'], 150))
+            ->setNumeroOrdre($profil['ordre'] !== null ? $this->short($profil['ordre'], 60) : null)
+            ->setEtablissement($centre)
+            ->setStatutValidation(PersonnelSante::VALIDATION_VALIDE)
+            ->setValidationMotif(null)
+            ->setValidatedAt(new \DateTimeImmutable('-30 days'))
+            ->setPhotoProfil($this->safePath($profil['photo']))
+            ->setPhotoCouverture($this->safePath($profil['couverture']))
+            ->setEstEnLigne((abs(crc32($email)) % 2) === 0)
+            ->setDernierePresence(new \DateTimeImmutable('-'.((abs(crc32($email)) % 20) + 1).' hours'));
+
+        $this->em->persist($personnel);
+        $this->em->flush();
+
+        $this->linkTeam($personnel, $centre);
+        $this->seedAvis($personnel, $patients, $profil['notes'] ?? []);
+        $this->seedSignature($personnel, $profil['fonction']);
+
+        if (!$sansDossiers) {
+            $dossiers = $this->seedDossiers($personnel, $centre, $patients);
+            foreach ($dossiers as $dossier) {
+                $this->seedDemoDocument($personnel, $dossier);
             }
-
-            $patient
-                ->setPrenom($definition['prenom'])
-                ->setNom($definition['nom'])
-                ->setTelephone('+237 6'.str_pad((string) (90_000_000 + $index * 1_111_111), 8, '0', STR_PAD_LEFT))
-                ->setPassword($this->passwordHasher->hashPassword($patient, self::DEMO_PASSWORD))
-                ->setRoles(['ROLE_USER', 'ROLE_PATIENT'])
-                ->setEmailVerified(true)
-                ->setActif(true)
-                ->setPhotoProfil($definition['photo']);
-
-            $this->em->persist($patient);
-            $patients[] = $patient;
         }
 
         $this->em->flush();
 
-        return $patients;
+        return $cree ? 'cree' : 'misAJour';
+    }
+
+    private function seedMedecin(array $def, CentreDeSante $centre, array $patients): void
+    {
+        $email = $this->cleanEmail($def['email']);
+        $medecin = $this->em->getRepository(User::class)->findOneBy(['email' => $email]);
+
+        if ($medecin !== null && !$medecin instanceof Medecin) {
+            throw new \RuntimeException('adresse déjà utilisée par un autre type de compte');
+        }
+
+        if ($medecin === null) {
+            $medecin = new Medecin();
+            $medecin->setEmail($email);
+        }
+
+        $planning = [
+            ['jour' => 'lundi', 'debut' => '08:00', 'fin' => '17:00'],
+            ['jour' => 'mardi', 'debut' => '08:00', 'fin' => '17:00'],
+            ['jour' => 'mercredi', 'debut' => '08:00', 'fin' => '13:00'],
+            ['jour' => 'jeudi', 'debut' => '08:00', 'fin' => '17:00'],
+            ['jour' => 'vendredi', 'debut' => '08:00', 'fin' => '17:00'],
+        ];
+
+        $medecin
+            ->setPrenom($this->short($def['prenom'], 255))
+            ->setNom($this->short($def['nom'], 255))
+            ->setTelephone($this->buildPhone(10_000_000 + abs(crc32($email)) % 89_999_999))
+            ->setPassword($this->passwordHasher->hashPassword($medecin, self::DEMO_PASSWORD))
+            ->setRoles(['ROLE_USER'])
+            ->setEmailVerified(true)
+            ->setActif(true)
+            ->setSpecialite($this->short($def['specialite'], 255))
+            ->setNumeroOrdre($this->short($def['ordre'], 100))
+            ->setEstValide(true)
+            ->setDisponibilites($planning)
+            ->setDisponibilitesTexte('Lun–Ven 08:00–17:00, Mer 08:00–13:00')
+            ->setPhotoProfil($this->safePath($def['photo']))
+            ->setPhotoCouverture($this->safePath($def['couverture']))
+            ->setEstEnLigne(true)
+            ->setDernierePresence(new \DateTimeImmutable('-1 hours'));
+
+        $this->em->persist($medecin);
+        $this->em->flush();
+
+        $affiliation = $this->em->getRepository(AffiliationMedecin::class)->findOneBy([
+            'medecin' => $medecin,
+            'etablissement' => $centre,
+        ]);
+        if ($affiliation === null) {
+            $affiliation = (new AffiliationMedecin())
+                ->setMedecin($medecin)
+                ->setEtablissement($centre)
+                ->setCreatedBy($medecin);
+            $this->em->persist($affiliation);
+        }
+        $affiliation
+            ->setFonction($this->short($def['fonction'], 255))
+            ->setPlanning($planning)
+            ->setTeleconsultation(true)
+            ->setStatut('ACCEPTEE')
+            ->setUpdatedAt(new \DateTimeImmutable());
+
+        $this->linkMedecinTeam($medecin, $centre);
+        $this->seedSignature($medecin, 'Dr');
+
+        // Dossier de suivi démo : la consultation rattachée au dossier
+        // incrémente le compteur de visites, via le même circuit réel que
+        // ConsultationProcessor (ici simplifié, sans email ni SOS).
+        if ($patients !== []) {
+            $dossier = $this->em->getRepository(DossierMedical::class)->findOneBy([
+                'centre' => $centre,
+                'patient' => $patients[0],
+            ]);
+            if ($dossier !== null) {
+                $dossier
+                    ->setNombreVisites(max($dossier->getNombreVisites(), 3))
+                    ->setDerniereVisiteAt(new \DateTimeImmutable('-2 days'));
+            }
+        }
+
+        $this->em->flush();
+    }
+
+    private function seedGestionnaire(CentreDeSante $centre): void
+    {
+        $email = 'demo.gestionnaire@medisecours.cm';
+        $manager = $this->em->getRepository(User::class)->findOneBy(['email' => $email]);
+
+        if ($manager !== null && !$manager instanceof EtablissementManager) {
+            throw new \RuntimeException('adresse déjà utilisée par un autre type de compte');
+        }
+
+        if ($manager === null) {
+            $manager = new EtablissementManager();
+            $manager->setEmail($email);
+        }
+
+        $manager
+            ->setPrenom('Nadia')
+            ->setNom('Etoa')
+            ->setTelephone($this->buildPhone(62_000_000))
+            ->setPassword($this->passwordHasher->hashPassword($manager, self::DEMO_PASSWORD))
+            ->setRoles(['ROLE_USER'])
+            ->setEmailVerified(true)
+            ->setActif(true)
+            ->setEtablissementNom($this->short($centre->getNom(), 255))
+            ->setFonction('Gestionnaire d’établissement')
+            ->setPhotoProfil('/images/landing/hero-equipes.jpg');
+
+        $this->em->persist($manager);
+        $this->em->flush();
+
+        $membre = $this->em->getRepository(EtablissementEquipe::class)->findOneBy([
+            'etablissement' => $centre,
+            'user' => $manager,
+        ]);
+        if ($membre === null) {
+            $membre = (new EtablissementEquipe())
+                ->setEtablissement($centre)
+                ->setUser($manager)
+                ->setInvitePar($manager);
+            $this->em->persist($membre);
+        }
+        $membre
+            ->setRole('DIRECTEUR')
+            ->setStatut('ACTIF')
+            ->setUpdatedAt(new \DateTimeImmutable());
+
+        $this->seedSignature($manager, 'Gestionnaire');
+        $this->em->flush();
     }
 
     private function linkTeam(PersonnelSante $personnel, CentreDeSante $centre): void
@@ -374,12 +580,35 @@ class SeedDemoPersonnelsCommand extends Command
             $membre
                 ->setEtablissement($centre)
                 ->setUser($personnel)
-                ->setStatut('ACTIF')
-                ->setRole(PersonnelSante::ROLE_EQUIPE_MAP[$personnel->getTypePersonnel()] ?? 'LECTURE');
+                ->setInvitePar($personnel);
             $this->em->persist($membre);
-        } elseif ($membre->getStatut() !== 'ACTIF') {
-            $membre->setStatut('ACTIF');
         }
+
+        $membre
+            ->setRole(PersonnelSante::ROLE_EQUIPE_MAP[$personnel->getTypePersonnel()] ?? 'LECTURE')
+            ->setStatut('ACTIF')
+            ->setUpdatedAt(new \DateTimeImmutable());
+    }
+
+    private function linkMedecinTeam(Medecin $medecin, CentreDeSante $centre): void
+    {
+        $membre = $this->em->getRepository(EtablissementEquipe::class)->findOneBy([
+            'etablissement' => $centre,
+            'user' => $medecin,
+        ]);
+
+        if ($membre === null) {
+            $membre = (new EtablissementEquipe())
+                ->setEtablissement($centre)
+                ->setUser($medecin)
+                ->setInvitePar($medecin);
+            $this->em->persist($membre);
+        }
+
+        $membre
+            ->setRole('MEDECIN')
+            ->setStatut('ACTIF')
+            ->setUpdatedAt(new \DateTimeImmutable());
     }
 
     /**
@@ -415,9 +644,6 @@ class SeedDemoPersonnelsCommand extends Command
                 ->setUpdatedAt(new \DateTimeImmutable());
         }
 
-        // Les agrégats reflètent tous les avis publiés du soignant (y compris
-        // ceux laissés par de vrais patients), pas seulement le jeu de
-        // démonstration : un second passage ne fausse jamais la note affichée.
         $this->em->flush();
         $avisRepository = $this->em->getRepository(AvisPersonnel::class);
         $personnel
@@ -426,14 +652,16 @@ class SeedDemoPersonnelsCommand extends Command
     }
 
     /**
-     * Crée un dossier par patient pour alimenter les tableaux de bord
-     * (répartition ouverts/clos, nombre de visites) sans toucher aux
-     * consultations réelles.
+     * Crée ou met à jour un dossier par patient pour alimenter les tableaux
+     * de bord et la démo du circuit complet (accueil → constantes → notes →
+     * document signé), sans toucher aux consultations réelles.
      *
      * @param Patient[] $patients
+     * @return DossierMedical[]
      */
-    private function seedDossiers(PersonnelSante $personnel, CentreDeSante $centre, array $patients, int $index): void
+    private function seedDossiers(PersonnelSante $personnel, CentreDeSante $centre, array $patients): array
     {
+        $dossiers = [];
         foreach ($patients as $position => $patient) {
             $dossier = $this->em->getRepository(DossierMedical::class)->findOneBy([
                 'centre' => $centre,
@@ -446,17 +674,182 @@ class SeedDemoPersonnelsCommand extends Command
                     ->setPatient($patient)
                     ->setOpenedBy($personnel);
                 $this->em->persist($dossier);
+                $this->em->flush();
             }
 
-            $clos = ($position + $index) % 3 === 0;
-            $visites = 1 + (($position + $index) % 5);
-            $derniereVisite = new \DateTimeImmutable(sprintf('-%d days', ($position + $index) % 9));
+            $clos = ($position + abs(crc32($personnel->getEmail() ?? ''))) % 3 === 0;
+            $visites = 1 + (($position + 2) % 5);
+            $derniereVisite = new \DateTimeImmutable(sprintf('-%d days', ($position + 1) % 9));
 
             $dossier
                 ->setStatut($clos ? DossierMedical::STATUT_CLOS : DossierMedical::STATUT_OUVERT)
                 ->setNombreVisites($visites)
                 ->setDerniereVisiteAt($derniereVisite)
                 ->setClosedAt($clos ? $derniereVisite : null);
+
+            $dossiers[] = $dossier;
         }
+
+        $this->em->flush();
+
+        return $dossiers;
+    }
+
+    /**
+     * Un document officiel signé + cacheté par dossier permet de démontrer
+     * immédiatement l'émission, le PDF cacheté et la non-répudiation.
+     */
+    private function seedDemoDocument(PersonnelSante $personnel, DossierMedical $dossier): void
+    {
+        $existant = $this->em->getRepository(DossierEvenement::class)->findOneBy([
+            'dossier' => $dossier,
+            'type' => DossierEvenement::TYPE_DOCUMENT,
+        ]);
+        if ($existant !== null) {
+            return;
+        }
+
+        $centre = $dossier->getCentre();
+        $reference = 'DOC-DEMO-'.strtoupper(substr(hash('sha256', (string) $dossier->getId().'|'.$personnel->getEmail()), 0, 8));
+        $empreinte = hash('sha256', 'demo|'.$dossier->getId().'|'.$personnel->getId().'|'.$reference);
+
+        $this->em->persist((new DossierEvenement())
+            ->setDossier($dossier)
+            ->setPatient($dossier->getPatient())
+            ->setCentre($centre)
+            ->setType(DossierEvenement::TYPE_DOCUMENT)
+            ->setTitre('Certificat médical — '.$reference)
+            ->setDetails([
+                'kind' => 'CERTIFICAT_MEDICAL',
+                'reference' => $reference,
+                'contenu' => 'Document de démonstration : le patient a été examiné au sein de l’établissement et son état est compatible avec la reprise de ses activités habituelles. Ce certificat est émis à titre de démonstration du circuit des documents signés.',
+                'signatureHash' => $empreinte,
+            ])
+            ->setAuteur($personnel)
+            ->setSignatureHash($empreinte)
+            ->setCachetUrl($centre?->getCachetUrl()));
+
+        $this->em->flush();
+    }
+
+    /**
+     * Signature numérique de démonstration : pré-remplit les pads des
+     * actes (soins, documents, clôtures) pour tester la non-répudiation
+     * sans saisir de signature à chaque fois.
+     */
+    private function seedSignature(User $user, string $grade): void
+    {
+        $actuelle = $this->em->getRepository(SignatureNumerique::class)->findOneActiveByUser($user);
+        if ($actuelle !== null) {
+            return;
+        }
+
+        $this->em->persist((new SignatureNumerique())
+            ->setUtilisateur($user)
+            ->setImageData(self::SIGNATURE_IMAGE_DEMO)
+            ->setHashSha256(hash('sha256', self::SIGNATURE_IMAGE_DEMO.'|'.(string) $user->getId()))
+            ->setGrade($this->short($grade, 120))
+            ->setSignedAt(new \DateTimeImmutable())
+            ->setEstActive(true));
+    }
+
+    /**
+     * @return CentreDeSante[]
+     */
+    private function resolveCentres(?string $centreOption): array
+    {
+        if ($centreOption !== null && trim($centreOption) !== '') {
+            $centre = $this->em->getRepository(CentreDeSante::class)->find((int) $centreOption);
+
+            return $centre ? [$centre] : [];
+        }
+
+        return $this->em->getRepository(CentreDeSante::class)
+            ->createQueryBuilder('c')
+            ->orderBy('c.id', 'ASC')
+            ->setMaxResults(3)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @return Patient[]
+     */
+    private function seedPatients(SymfonyStyle $io): array
+    {
+        $patients = [];
+        foreach (self::PATIENTS as $index => $definition) {
+            // Journalisation par patient : un patient problématique ne doit
+            // pas bloquer les suivants.
+            try {
+                $patient = $this->em->getRepository(User::class)->findOneBy(['email' => $definition['email']]);
+                if ($patient !== null && !$patient instanceof Patient) {
+                    $io->warning('Le compte patient de démonstration '.$definition['email'].' existe avec un autre type : ignoré.');
+                    continue;
+                }
+                if ($patient === null) {
+                    $patient = new Patient();
+                    $patient->setEmail($definition['email']);
+                }
+
+                $patient
+                    ->setPrenom($this->short($definition['prenom'], 255))
+                    ->setNom($this->short($definition['nom'], 255))
+                    ->setTelephone($this->buildPhone(90_000_000 + $index * 1_111_111))
+                    ->setPassword($this->passwordHasher->hashPassword($patient, self::DEMO_PASSWORD))
+                    ->setRoles(['ROLE_USER', 'ROLE_PATIENT'])
+                    ->setEmailVerified(true)
+                    ->setActif(true)
+                    ->setPhotoProfil($this->safePath($definition['photo']));
+
+                $this->em->persist($patient);
+                $this->em->flush();
+                $patients[] = $patient;
+            } catch (\Throwable $e) {
+                $io->warning('Patient de démonstration '.$definition['email'].' ignoré ('.$e->getMessage().').');
+                $this->em->clear();
+            }
+        }
+
+        return $patients;
+    }
+
+    /**
+     * Recharge les patients après un clear() (échec isolé d'un profil).
+     *
+     * @return Patient[]
+     */
+    private function reloadPatients(): array
+    {
+        $patients = [];
+        foreach (self::PATIENTS as $definition) {
+            $patient = $this->em->getRepository(User::class)->findOneBy(['email' => $definition['email']]);
+            if ($patient instanceof Patient) {
+                $patients[] = $patient;
+            }
+        }
+
+        return $patients;
+    }
+
+    private function cleanEmail(string $email): string
+    {
+        return mb_strtolower(trim($email));
+    }
+
+    private function short(?string $value, int $max): string
+    {
+        return mb_substr(trim((string) $value), 0, $max);
+    }
+
+    private function safePath(string $path): string
+    {
+        return trim($path) !== '' ? trim($path) : '/images/landing/terrain-centre.jpg';
+    }
+
+    /** Téléphone camerounais toujours valide dans le seed. */
+    private function buildPhone(int $suite): string
+    {
+        return '+237 6'.str_pad((string) $suite, 8, '0', STR_PAD_LEFT);
     }
 }
