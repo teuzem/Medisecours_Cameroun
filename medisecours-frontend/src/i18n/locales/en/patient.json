@@ -100,7 +100,8 @@
       "share": "Share",
       "shared": "Link copied.",
       "mapPreview": "Location on map",
-      "viewOnMap": "View on map"
+      "viewOnMap": "View on map",
+      "teamSeeAll": "See the whole team"
     },
     "favoris": {
       "title": "My favorite facilities",
@@ -124,7 +125,16 @@
       "published": "Published on {{date}}",
       "notFound": "Review not found.",
       "loadError": "Unable to load your reviews.",
-      "onEstablishment": "on {{name}}"
+      "onEstablishment": "on {{name}}",
+      "personnelTitle": "My reviews for caregivers",
+      "personnelSubtitle": "Find the healthcare professionals you rated after receiving care.",
+      "personnelEmptyTitle": "You have not rated a caregiver yet",
+      "personnelEmptyDesc": "Browse the directory, open the profile of a professional you met and share your experience.",
+      "personnelDirectory": "Caregiver directory",
+      "personnelNotFound": "Caregiver not found",
+      "deletePersonnel": "Delete this review",
+      "deletePersonnelConfirm": "Delete this review for this caregiver?",
+      "personnelDeleted": "Review deleted."
     },
     "settings": {
       "title": "Settings",

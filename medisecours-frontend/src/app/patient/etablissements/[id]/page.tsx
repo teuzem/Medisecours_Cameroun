@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
   ArrowLeft,
+  ArrowRight,
   Building2,
   Clock,
   Copy,
@@ -42,7 +43,9 @@ import { trackInteraction } from '../../../../lib/track'
 import GlassCard from '../../../../components/ui/GlassCard'
 import SectionHeader from '../../../../components/ui/SectionHeader'
 import LoadingSpinner from '../../../../components/ui/LoadingSpinner'
+import PersonnelCard from '../../../../components/personnel/PersonnelCard'
 import { useToast } from '../../../../components/ui/Toast'
+import type { PersonnelPublic } from '../../../../lib/personnel'
 
 const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
 
@@ -89,6 +92,18 @@ export default function PatientEtablissementDetailPage() {
       .filter(Boolean)
       .slice(0, 8)
   }, [medecinsData])
+
+  // Équipe soignante publiée de l'établissement : infirmiers, aides-soignants,
+  // pharmaciens, accueil et ambulanciers. C'est le lien direct entre la fiche
+  // d'un établissement et les profils publics que les patients peuvent noter.
+  const { data: personnelsData } = useSWR(
+    centreId ? `/api/personnels-publics?centre=${centreId}&limit=12` : null,
+    (url: string) => fetcher(url).catch(() => null),
+  )
+  const personnels = useMemo<PersonnelPublic[]>(() => {
+    const raw = (personnelsData as any)?.items ?? []
+    return Array.isArray(raw) ? (raw as PersonnelPublic[]) : []
+  }, [personnelsData])
 
   const myExistingReview = useMemo(() => {
     const uid = (user as any)?.id
@@ -384,28 +399,55 @@ export default function PatientEtablissementDetailPage() {
         </GlassCard>
       )}
 
-      {/* Team */}
+      {/* Équipe soignante : médecins affiliés + personnels publiés */}
       <GlassCard className="mt-4 p-5">
-        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">
-          <Users className="h-3.5 w-3.5" aria-hidden="true" />
-          {t('patient.fiche.team')}
-        </p>
-        {medecins.length === 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">
+            <Users className="h-3.5 w-3.5" aria-hidden="true" />
+            {t('patient.fiche.team')}
+            {medecins.length + personnels.length > 0 ? (
+              <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-black text-slate-600 dark:bg-white/10 dark:text-slate-300">
+                {medecins.length + personnels.length}
+              </span>
+            ) : null}
+          </p>
+          <Link
+            href={`/personnels?centre=${centreId}`}
+            className="inline-flex min-h-8 items-center gap-1 text-[11px] font-bold text-primary-600 hover:text-primary-500 dark:text-mint-300"
+          >
+            {t('patient.fiche.teamSeeAll')}
+            <ArrowRight className="h-3 w-3" aria-hidden="true" />
+          </Link>
+        </div>
+
+        {medecins.length === 0 && personnels.length === 0 ? (
           <p className="mt-2 text-xs text-slate-400">{t('patient.fiche.teamEmpty')}</p>
         ) : (
-          <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-            {medecins.map((m: any) => (
-              <li key={m.id} className="flex items-center gap-2.5 rounded-lg border border-slate-100 p-2.5 dark:border-slate-800">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600 dark:bg-primary-500/10 dark:text-mint-200">
-                  <Stethoscope className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-bold text-slate-800 dark:text-slate-100">{`${m.prenom ?? ''} ${m.nom ?? ''}`.trim() || '—'}</p>
-                  {m.specialite && <p className="truncate text-[11px] text-slate-400">{m.specialite}</p>}
-                </div>
-              </li>
-            ))}
-          </ul>
+          <>
+            {medecins.length > 0 ? (
+              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                {medecins.map((m: any) => (
+                  <li key={m.id} className="flex items-center gap-2.5 rounded-lg border border-slate-100 p-2.5 dark:border-slate-800">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600 dark:bg-primary-500/10 dark:text-mint-200">
+                      <Stethoscope className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-bold text-slate-800 dark:text-slate-100">{`${m.prenom ?? ''} ${m.nom ?? ''}`.trim() || '—'}</p>
+                      {m.specialite && <p className="truncate text-[11px] text-slate-400">{m.specialite}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            {personnels.length > 0 ? (
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                {personnels.map((personnel) => (
+                  <PersonnelCard key={personnel.id} personnel={personnel} compact />
+                ))}
+              </div>
+            ) : null}
+          </>
         )}
       </GlassCard>
 

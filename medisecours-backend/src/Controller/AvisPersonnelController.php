@@ -28,6 +28,8 @@ use Symfony\Component\Routing\Annotation\Route;
  * - POST /api/avis-personnel           : un patient note un soignant qu'il a
  *   réellement rencontré (consultation terminée ou dossier médical ouvert dans
  *   l'établissement du personnel). Un avis par patient et par personnel.
+ * - GET  /api/patient/avis-personnel   : les avis laissés par le patient connecté.
+ * - DELETE /api/avis-personnel/{id}    : le patient supprime son propre avis.
  * - GET  /api/personnels/{id}/avis     : lecture publique des avis publiés.
  *
  * Règle de sécurité appliquée après chaque publication : une note moyenne
@@ -134,6 +136,57 @@ class AvisPersonnelController extends AbstractController
     }
 
     /**
+     * Avis laissés par le patient connecté, avec le soignant concerné.
+     * Permet à l'espace patient de retrouver et de gérer ses retours.
+     */
+    #[Route('/api/patient/avis-personnel', name: 'api_patient_avis_personnel_liste', methods: ['GET'])]
+    public function mesAvis(): JsonResponse
+    {
+        $user = $this->getUser();
+        if (!$user instanceof Patient) {
+            throw new AccessDeniedHttpException('Seul un patient peut consulter ses avis.');
+        }
+
+        $items = array_map(
+            fn (AvisPersonnel $avis): array => $this->serializeAvisPatient($avis),
+            $this->avis->findByPatient($user)
+        );
+
+        return new JsonResponse(['items' => $items, 'total' => count($items)]);
+    }
+
+    #[Route('/api/avis-personnel/{id}', name: 'api_avis_personnel_delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]
+    public function remove(int $id): JsonResponse
+    {
+        $user = $this->getUser();
+        if (!$user instanceof Patient) {
+            throw new AccessDeniedHttpException('Seul un patient peut supprimer son avis.');
+        }
+
+        $avis = $this->avis->find($id);
+        if (!$avis || (string) $avis->getPatient()?->getId() !== (string) $user->getId()) {
+            throw new NotFoundHttpException('Avis introuvable.');
+        }
+
+        $personnel = $avis->getPersonnel();
+        $this->em->remove($avis);
+        $this->em->flush();
+
+        if ($personnel) {
+            $noteMoyenne = $this->refreshAggregates($personnel);
+            $this->em->flush();
+
+            return new JsonResponse([
+                'supprime' => true,
+                'noteMoyenne' => $noteMoyenne,
+                'totalAvis' => $personnel->getTotalAvis(),
+            ]);
+        }
+
+        return new JsonResponse(['supprime' => true]);
+    }
+
+    /**
      * Le patient doit avoir réellement rencontré ce personnel : consultation
      * terminée à l'établissement, ou dossier médical ouvert dans l'établissement
      * du personnel. Sans cela, n'importe qui pourrait nuire à un compte.
@@ -222,6 +275,33 @@ class AvisPersonnelController extends AbstractController
         );
 
         return true;
+    }
+
+    private function serializeAvisPatient(AvisPersonnel $avis): array
+    {
+        $personnel = $avis->getPersonnel();
+        $centre = $personnel?->getEtablissement();
+
+        return [
+            'id' => $avis->getId(),
+            'note' => $avis->getNote(),
+            'commentaire' => $avis->getCommentaire(),
+            'statut' => $avis->getStatut(),
+            'createdAt' => $avis->getCreatedAt()->format('c'),
+            'personnel' => $personnel ? [
+                'id' => (string) $personnel->getId(),
+                'nom' => $personnel->getNom(),
+                'prenom' => $personnel->getPrenom(),
+                'photoProfil' => $personnel->getPhotoProfil(),
+                'typePersonnel' => $personnel->getTypePersonnel(),
+                'fonction' => $personnel->getFonction(),
+                'etablissement' => $centre ? [
+                    'id' => $centre->getId(),
+                    'nom' => $centre->getNom(),
+                    'ville' => $centre->getVille(),
+                ] : null,
+            ] : null,
+        ];
     }
 
     private function serializeAvis(AvisPersonnel $avis): array

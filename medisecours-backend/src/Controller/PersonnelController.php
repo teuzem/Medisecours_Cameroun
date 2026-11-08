@@ -342,6 +342,7 @@ class PersonnelController extends AbstractController
                     ->getNoteDistribution($personnel),
             ],
             'identite' => [
+                'id' => (string) $personnel->getId(),
                 'photoProfil' => $personnel->getPhotoProfil(),
                 'photoCouverture' => $personnel->getPhotoCouverture(),
                 'fonction' => $personnel->getFonction(),

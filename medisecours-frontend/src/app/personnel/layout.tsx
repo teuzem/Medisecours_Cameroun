@@ -242,7 +242,8 @@ export default function PersonnelLayout({ children }: { children: React.ReactNod
   const { t } = useTranslation()
   const router = useRouter()
 
-  const isPublicRoot = pathname === '/personnel'
+  const isPublicProfile = /^\/personnel\/[0-9a-fA-F-]{36}$/.test(pathname)
+  const isPublicRoot = pathname === '/personnel' || isPublicProfile
 
   useEffect(() => {
     if (isPublicRoot || !mounted) return

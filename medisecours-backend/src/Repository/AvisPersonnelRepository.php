@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\AvisPersonnel;
+use App\Entity\Patient;
 use App\Entity\PersonnelSante;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -40,6 +41,23 @@ class AvisPersonnelRepository extends ServiceEntityRepository
     public function findOneByPersonnelAndPatient(PersonnelSante $personnel, \App\Entity\Patient $patient): ?AvisPersonnel
     {
         return $this->findOneBy(['personnel' => $personnel, 'patient' => $patient]);
+    }
+
+    /**
+     * Avis laissés par un patient, tous personnels confondus, du plus récent
+     * au plus ancien. Alimente l'espace « Mes avis » du patient.
+     *
+     * @return AvisPersonnel[]
+     */
+    public function findByPatient(Patient $patient, int $limit = 100): array
+    {
+        return $this->createQueryBuilder('a')
+            ->where('a.patient = :patient')
+            ->setParameter('patient', $patient)
+            ->orderBy('a.createdAt', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
     }
 
     /**

@@ -6,12 +6,12 @@ import LegalPage from '../../components/legal/LegalPage'
 
 const SECTIONS = [
   { id: 'responsable', label: 'visitor.legal.dataController' },
-  { id: 'donnees', label: 'visitor.legal.dataCollected' },
-  { id: 'finalites', label: 'visitor.legal.purposes' },
-  { id: 'destinataires', label: 'visitor.legal.recipients' },
-  { id: 'durees', label: 'visitor.legal.retention' },
-  { id: 'droits', label: 'visitor.legal.rights' },
-  { id: 'securite', label: 'visitor.legal.security' },
+  { id: 'dataCollected', label: 'visitor.legal.dataCollected' },
+  { id: 'purposes', label: 'visitor.legal.purposes' },
+  { id: 'recipients', label: 'visitor.legal.recipients' },
+  { id: 'retention', label: 'visitor.legal.retention' },
+  { id: 'rights', label: 'visitor.legal.rights' },
+  { id: 'security', label: 'visitor.legal.security' },
   { id: 'cookies', label: 'visitor.legal.cookies' },
 ]
 

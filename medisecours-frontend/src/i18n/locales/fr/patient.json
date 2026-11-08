@@ -100,7 +100,8 @@
       "share": "Partager",
       "shared": "Lien copié.",
       "mapPreview": "Localisation sur la carte",
-      "viewOnMap": "Voir sur la carte"
+      "viewOnMap": "Voir sur la carte",
+      "teamSeeAll": "Voir toute l’équipe"
     },
     "favoris": {
       "title": "Mes établissements favoris",
@@ -124,7 +125,16 @@
       "published": "Publié le {{date}}",
       "notFound": "Avis introuvable.",
       "loadError": "Impossible de charger vos avis.",
-      "onEstablishment": "sur {{name}}"
+      "onEstablishment": "sur {{name}}",
+      "personnelTitle": "Mes avis sur les soignants",
+      "personnelSubtitle": "Retrouvez les professionnels de santé que vous avez notés après une prise en charge.",
+      "personnelEmptyTitle": "Vous n’avez pas encore noté de soignant",
+      "personnelEmptyDesc": "Consultez l’annuaire, ouvrez le profil d’un professionnel que vous avez rencontré et partagez votre expérience.",
+      "personnelDirectory": "Annuaire des soignants",
+      "personnelNotFound": "Professionnel introuvable",
+      "deletePersonnel": "Supprimer cet avis",
+      "deletePersonnelConfirm": "Supprimer cet avis sur ce soignant ?",
+      "personnelDeleted": "Avis supprimé."
     },
     "settings": {
       "title": "Paramètres",

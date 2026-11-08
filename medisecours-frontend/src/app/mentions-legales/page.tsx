@@ -6,11 +6,11 @@ import LegalPage from '../../components/legal/LegalPage'
 
 const SECTIONS = [
   { id: 'editeur', label: 'visitor.legal.editor' },
-  { id: 'hebergement', label: 'visitor.legal.hosting' },
+  { id: 'hosting', label: 'visitor.legal.hosting' },
   { id: 'contact', label: 'visitor.legal.contact' },
-  { id: 'propriete', label: 'visitor.legal.property' },
-  { id: 'responsabilite', label: 'visitor.legal.liability' },
-  { id: 'signalement', label: 'visitor.legal.report' },
+  { id: 'property', label: 'visitor.legal.property' },
+  { id: 'liability', label: 'visitor.legal.liability' },
+  { id: 'report', label: 'visitor.legal.report' },
 ]
 
 /** Mentions légales de la plateforme. */

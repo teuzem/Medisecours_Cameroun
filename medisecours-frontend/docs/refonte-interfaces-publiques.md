@@ -56,20 +56,20 @@ Contraintes transverses :
       partenaire), sur fond navy.
 - [ ] `metadata` de la page (SEO titre + description), absente aujourd'hui.
 
-## 2. Pages légales — À CRÉER
+## 2. Pages légales — FAIT
 
 Routes nouvelles, contenu dynamique (données de l'entreprise issues de
 l'API quand elles existent) :
 
-- [ ] `/mentions-legales` : éditeur, hébergeur, contact, responsable de
+- [x] `/mentions-legales` : éditeur, hébergeur, contact, responsable de
       publication.
-- [ ] `/confidentialite` : données collectées, finalités, base légale,
+- [x] `/confidentialite` : données collectées, finalités, base légale,
       durées, droits d'accès, partages (SOS, personnel de santé).
-- [ ] `/conditions` : objet, comptes (patient / médecin / personnel /
+- [x] `/conditions` : objet, comptes (patient / médecin / personnel /
       établissement), obligations, responsabilité, litiges, droit applicable.
-- [ ] Composant partagé `src/components/legal/LegalPage.tsx` : sommaire
-      ancré, sections, dernière révision, impression.
-- [ ] Liens dans le pied de page (sections Services / Contact).
+- [x] Composant partagé `src/components/legal/LegalPage.tsx` : sommaire
+      ancré, sections, dernière révision.
+- [x] Liens dans le pied de page (sections Services / Contact).
 
 ## 3. Pages statiques — À DYNAMISER
 
@@ -83,6 +83,27 @@ l'API quand elles existent) :
       `/api/centre_de_santes` avec `/api/carte/etablissements`.
 - [ ] `/medecins` (+ `[id]`) : annuaire, pagination, notes, avis en direct.
 - [ ] `/sos` : entrée de mise en relation, états live.
+
+## 3 bis. Annuaire et profils des personnels — FAIT
+
+- [x] `GET /api/personnels-publics` : liste paginée, recherche `q`, filtres
+      `type` / `centre` / `ville`, uniquement les profils validés, actifs et
+      non bannis.
+- [x] `GET /api/personnels-publics/{id}` : profil public avec avis publiés,
+      distribution des notes, établissement et état de présence.
+- [x] `/personnels` : recherche différée, filtres métier et établissement,
+      filtre en ligne, statistiques live, états chargement / erreur / vide.
+- [x] `/personnel/[id]` : couverture, identité vérifiée, note, distribution,
+      formulaire d'avis patient, établissement, partage et confrères.
+- [x] `/patient/avis` : les avis sur les soignants sont listés à côté des avis
+      d'établissement, avec photo, note, lien vers le profil et suppression.
+- [x] `PersonnelCard` partagé par l'annuaire, le profil et la fiche patient
+      d'un établissement ; photo réelle prioritaire, initiales en dernier
+      recours.
+- [x] Profil public accessible sans session : le layout `/personnel` ne
+      l'enferme plus dans le contrôle de validation du personnel connecté.
+- [x] Commande explicite `app:seed-demo-personnels` (idempotente) pour des
+      profils de démonstration riches, hors déploiement automatique.
 
 ## 4. Tableaux de bord — À FINALISER
 
@@ -134,9 +155,9 @@ l'API quand elles existent) :
       médical inutile), puis traduction EN stricte.
 - [ ] Clés i18n ajoutées dans les deux langues en même temps (le test
       `i18nKeys` échoue sinon).
-- [ ] `visitor.landing.*` réécrite (l'ancienne arborescence carousel est
+- [x] `visitor.landing.*` réécrite (l'ancienne arborescence carousel est
       abandonnée).
-- [ ] `visitor.legal.*` créée.
+- [x] `visitor.legal.*` créée.
 
 ## 9. Vérifications avant commit
 

@@ -12,6 +12,26 @@ import { ArrowLeft, ShieldCheck } from 'lucide-react'
  * téléphone comme sur grand écran. Le contenu vient de l'i18n : aucune
  * chaîne en dur.
  */
+/**
+ * Contenu d'une section légale sous forme de paragraphes.
+ *
+ * Le dictionnaire stocke chaque section comme un tableau de chaînes. On
+ * normalise ici la valeur pour qu'une clé absente ou mal formée n'arrête
+ * jamais le rendu (ni le prerender de production) : la section est alors
+ * simplement vide.
+ */
+function sectionParagraphes(
+  slug: string,
+  sectionId: string,
+  t: ReturnType<typeof useTranslation>['t'],
+): string[] {
+  const contenu = t(`visitor.legal.${slug}.sections.${sectionId}`, {
+    returnObjects: true,
+  }) as unknown
+
+  return Array.isArray(contenu) ? contenu.map((paragraphe) => String(paragraphe)) : []
+}
+
 export default function LegalPage({
   slug,
   sections,
@@ -77,11 +97,9 @@ export default function LegalPage({
                   {t(section.label)}
                 </h2>
                 <div className="mt-3 space-y-4 text-[15px] leading-7 text-[var(--color-ms-500)]">
-                  {(t(`visitor.legal.${slug}.sections.${section.id}`) as unknown as string[]).map(
-                    (paragraphe, index) => (
-                      <p key={index}>{paragraphe}</p>
-                    ),
-                  )}
+                  {sectionParagraphes(slug, section.id, t).map((paragraphe, index) => (
+                    <p key={index}>{paragraphe}</p>
+                  ))}
                 </div>
               </section>
             ))}
