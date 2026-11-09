@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import {
+  Ambulance,
   ArrowUpRight,
   BadgeCheck,
   Building2,
@@ -10,6 +11,7 @@ import {
   HeartPulse,
   Library,
   MapPin,
+  Pill,
   ScanLine,
   Star,
   Stethoscope,
@@ -28,9 +30,9 @@ import {
 const ROLE_ICON: Record<string, LucideIcon> = {
   RECEPTIONNISTE: Building2,
   INFIRMIER: Stethoscope,
-  AIDE_SOIGNANT: Stethoscope,
-  PHARMACIEN: Building2,
-  AMBULANCIER: MapPin,
+  AIDE_SOIGNANT: HeartPulse,
+  PHARMACIEN: Pill,
+  AMBULANCIER: Ambulance,
   SAGE_FEMME: HeartPulse,
   TECHNICIEN_LABO: FlaskConical,
   MANIPULATEUR_RADIO: ScanLine,
@@ -56,7 +58,7 @@ function Stars({ note }: { note: number }) {
         <Star
           key={value}
           className={`h-3 w-3 ${
-            value <= Math.round(note) ? 'fill-amber-400 text-amber-400' : 'text-slate-200 dark:text-slate-700'
+            value <= Math.round(note) ? 'fill-amber-400 text-amber-400' : 'text-[#D7DCE3] dark:text-white/20'
           }`}
         />
       ))}
@@ -92,28 +94,38 @@ export default function PersonnelCard({
 
   return (
     <article
-      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-[#DCE6F0] bg-white shadow-[0_1px_2px_rgba(12,26,44,0.05)] transition duration-300 hover:-translate-y-1 hover:border-[#B9CCDD] hover:shadow-[0_22px_50px_-24px_rgba(12,26,44,0.45)] dark:border-white/10 dark:bg-[#0B1A33] dark:hover:border-white/20 ${className}`}
+      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-[#E1DCD0] bg-white shadow-[0_1px_2px_rgba(15,35,58,0.04)] transition duration-300 hover:-translate-y-0.5 hover:border-[#C9D2DE] hover:shadow-[0_22px_50px_-30px_rgba(15,35,58,0.45)] dark:border-white/10 dark:bg-[#0B1A33] dark:hover:border-white/20 ${className}`}
     >
-      <div className={`relative ${compact ? 'h-16' : 'h-24'} overflow-hidden bg-gradient-to-br from-[#102237] via-[#1E3A5F] to-[#2F7D68]`}>
+      <div className={`relative ${compact ? 'h-14' : 'h-[76px]'} overflow-hidden bg-[#0B1A33]`}>
         {cover ? (
-          <Image src={cover} alt="" fill unoptimized sizes="(max-width: 640px) 100vw, 360px" className="object-cover opacity-80 transition duration-500 group-hover:scale-105" />
+          <Image
+            src={cover}
+            alt=""
+            fill
+            unoptimized
+            sizes="(max-width: 640px) 100vw, 360px"
+            className="object-cover opacity-60 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-70"
+          />
         ) : (
           <div
             aria-hidden="true"
-            className="absolute inset-0 opacity-30"
+            className="absolute inset-0 opacity-[0.12]"
             style={{
               backgroundImage:
-                'radial-gradient(circle at 18% 25%, rgba(255,255,255,.55) 0, transparent 42%), radial-gradient(circle at 82% 75%, rgba(52,211,153,.35) 0, transparent 45%)',
+                'linear-gradient(rgba(255,255,255,.85) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.85) 1px, transparent 1px)',
+              backgroundSize: '32px 32px',
             }}
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#071225]/55 via-transparent to-transparent" aria-hidden="true" />
-        <span className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.08em] ${tone}`}>
+        <div className="absolute inset-0 bg-gradient-to-t from-[#07152A]/70 via-[#07152A]/10 to-transparent" aria-hidden="true" />
+
+        <span className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${tone}`}>
           <Icon className="h-3 w-3" aria-hidden="true" />
           {t(`personnel.annuaire.types.${personnel.typePersonnel}`)}
         </span>
+
         {personnel.estEnLigne ? (
-          <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2 py-1 text-[10px] font-bold text-[#14735A] shadow-sm backdrop-blur">
+          <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/92 px-2 py-1 text-[10px] font-semibold text-[#14735A] shadow-sm backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
             {t('personnel.annuaire.enLigne')}
           </span>
@@ -122,7 +134,11 @@ export default function PersonnelCard({
 
       <div className={`relative flex flex-1 flex-col ${compact ? 'px-3 pb-3' : 'px-4 pb-4'}`}>
         <div className="-mt-7 flex items-end justify-between gap-2">
-          <div className={`${compact ? 'h-12 w-12' : 'h-14 w-14'} relative shrink-0 overflow-hidden rounded-2xl border-4 border-white bg-[#E7F7F0] text-lg font-black text-[#14735A] shadow-sm dark:border-[#0B1A33]`}>
+          <div
+            className={`${
+              compact ? 'h-12 w-12' : 'h-14 w-14'
+            } relative shrink-0 overflow-hidden rounded-2xl border-[3px] border-white bg-[#E7F7F0] text-base font-bold text-[#14735A] shadow-[0_8px_20px_-12px_rgba(15,35,58,0.45)] dark:border-[#0B1A33]`}
+          >
             {photo ? (
               <Image src={photo} alt={fullName} fill unoptimized sizes="56px" className="object-cover" onError={onPhotoError} />
             ) : (
@@ -130,52 +146,52 @@ export default function PersonnelCard({
             )}
           </div>
 
-          <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-[#F7FAFD] px-2 py-1 text-[11px] font-bold text-[#1E3A5F] ring-1 ring-inset ring-[#E1EAF3] dark:bg-white/5 dark:text-white dark:ring-white/10">
+          <span className="mb-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#1E3A5F] dark:text-white/80">
             <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden="true" />
-            {personnel.totalAvis > 0 ? personnel.noteMoyenne.toFixed(1) : '—'}
-            <span className="font-semibold text-[#6B7C93] dark:text-white/50">({personnel.totalAvis})</span>
+            {personnel.totalAvis > 0 ? personnel.noteMoyenne.toFixed(1) : '-'}
+            <span className="font-normal text-[#8A97A8] dark:text-white/45">
+              {personnel.totalAvis > 0
+                ? t('personnel.annuaire.avis', { count: personnel.totalAvis })
+                : t('personnel.annuaire.pasNote')}
+            </span>
           </span>
         </div>
 
         <div className="mt-2.5 min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h3 className={`truncate font-display font-bold text-[#0F2C52] dark:text-white ${compact ? 'text-sm' : 'text-base'}`}>
+            <h3 className={`truncate font-display font-bold text-[#0F2C52] dark:text-white ${compact ? 'text-[13px]' : 'text-[15px]'}`}>
               {fullName}
             </h3>
             {personnel.estValide ? (
-              <BadgeCheck className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-label={t('personnel.profil.compteCertifie')} />
+              <BadgeCheck
+                className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                aria-label={t('personnel.profil.compteCertifie')}
+              />
             ) : null}
           </div>
-          <p className={`mt-0.5 line-clamp-2 font-semibold text-[#14735A] dark:text-emerald-300 ${compact ? 'text-[11px]' : 'text-xs'}`}>
+          <p className={`mt-0.5 line-clamp-2 font-medium text-[#14735A] dark:text-emerald-300 ${compact ? 'text-[11px]' : 'text-[12px]'}`}>
             {role}
           </p>
 
           {personnel.etablissement ? (
-            <p className="mt-2 flex items-center gap-1.5 truncate text-xs text-[#6B7C93] dark:text-white/55">
+            <p className="mt-2 flex items-center gap-1.5 truncate text-[11px] text-[#6B7C93] dark:text-white/55">
               <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               {personnel.etablissement.nom}
             </p>
           ) : null}
           {personnel.etablissement?.ville ? (
-            <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#8A9BAE] dark:text-white/40">
+            <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#8A97A8] dark:text-white/40">
               <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
               {personnel.etablissement.ville}
             </p>
           ) : null}
         </div>
 
-        <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#EDF3F8] pt-3 dark:border-white/10">
-          <span className="flex items-center gap-1.5">
-            <Stars note={personnel.noteMoyenne} />
-            <span className="text-[10px] font-semibold text-[#8A9BAE] dark:text-white/40">
-              {personnel.totalAvis > 0
-                ? t('personnel.annuaire.avis', { count: personnel.totalAvis })
-                : t('personnel.profil.aucunAvis')}
-            </span>
-          </span>
+        <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#EEF1F4] pt-3 dark:border-white/10">
+          <Stars note={personnel.noteMoyenne} />
           <Link
             href={`/personnel/${personnel.id}`}
-            className="inline-flex min-h-8 items-center gap-1 rounded-full bg-[#0F2C52] px-3 text-[11px] font-bold text-white transition hover:bg-[#1E3A5F] dark:bg-emerald-600 dark:hover:bg-emerald-500"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1E3A5F] underline-offset-2 transition hover:underline dark:text-emerald-300"
           >
             {t('personnel.annuaire.voirProfil')}
             <ArrowUpRight className="h-3 w-3" aria-hidden="true" />

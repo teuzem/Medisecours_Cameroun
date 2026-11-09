@@ -1,60 +1,294 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Activity, Ambulance, ClipboardList, FileText, Gauge, LayoutDashboard, LogOut, Menu, Package, PenLine, Settings, Users,
+  Activity,
+  Ambulance,
+  BookOpen,
+  CalendarDays,
+  ClipboardList,
+  FileText,
+  Gauge,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Package,
+  PenLine,
+  Settings,
+  ShieldCheck,
+  Users,
+  X,
+  type LucideIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useAuth } from '../../hooks/useAuth'
-import LoadingSpinner from '../../components/ui/LoadingSpinner'
-import GlassCard from '../../components/ui/GlassCard'
-import { ToastProvider, useToast } from '../../components/ui/Toast'
-import api from '../../api/axios'
 
-const NAV = [
-  { href: '/personnel/tableau-de-bord', key: 'tableauDeBord', icon: LayoutDashboard },
-  { href: '/personnel/suivi', key: 'suivi', icon: Gauge },
-  { href: '/personnel/accueil', key: 'accueil', icon: Users, types: ['RECEPTIONNISTE', 'INFIRMIER', 'AIDE_SOIGNANT', 'SAGE_FEMME'] },
-  { href: '/personnel/dossiers', key: 'dossiers', icon: ClipboardList, types: ['RECEPTIONNISTE', 'INFIRMIER', 'AIDE_SOIGNANT', 'SAGE_FEMME', 'TECHNICIEN_LABO', 'MANIPULATEUR_RADIO', 'ARCHIVISTE'] },
-  { href: '/personnel/soins', key: 'soins', icon: Activity, types: ['INFIRMIER', 'AIDE_SOIGNANT', 'SAGE_FEMME'] },
-  { href: '/personnel/pharmacie', key: 'pharmacie', icon: Package, types: ['PHARMACIEN'] },
-  { href: '/personnel/ambulance', key: 'ambulance', icon: Ambulance, types: ['AMBULANCIER'] },
-  { href: '/personnel/documents', key: 'documents', icon: FileText, types: ['RECEPTIONNISTE', 'INFIRMIER', 'AIDE_SOIGNANT', 'SAGE_FEMME', 'TECHNICIEN_LABO', 'MANIPULATEUR_RADIO', 'ARCHIVISTE', 'PHARMACIEN'] },
-  { href: '/personnel/signatures', key: 'signatures', icon: PenLine },
-  { href: '/personnel/parametres', key: 'parametres', icon: Settings },
+import api from '@/api/axios'
+import BrandLogo from '@/components/layout/BrandLogo'
+import DashboardFooter from '@/components/layout/DashboardFooter'
+import GlassCard from '@/components/ui/GlassCard'
+import LoadingSpinner from '@/components/ui/LoadingSpinner'
+import { useToast } from '@/components/ui/Toast'
+import { useAuth } from '@/hooks/useAuth'
+import { usePhotoSrc } from '@/hooks/usePhotoSrc'
+import { destinationForUser } from '@/lib/auth-routing'
+
+type NavItem = {
+  href: string
+  key: string
+  icon: LucideIcon
+  types?: string[]
+}
+
+type NavGroup = {
+  labelKey: string
+  items: NavItem[]
+}
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    labelKey: 'personnel.layout.groupePilotage',
+    items: [
+      { href: '/personnel/tableau-de-bord', key: 'tableauDeBord', icon: LayoutDashboard },
+      { href: '/personnel/suivi', key: 'suivi', icon: Gauge },
+    ],
+  },
+  {
+    labelKey: 'personnel.layout.groupeParcours',
+    items: [
+      {
+        href: '/personnel/accueil',
+        key: 'accueil',
+        icon: Users,
+        types: ['RECEPTIONNISTE', 'INFIRMIER', 'AIDE_SOIGNANT', 'SAGE_FEMME'],
+      },
+      {
+        href: '/personnel/dossiers',
+        key: 'dossiers',
+        icon: ClipboardList,
+        types: ['RECEPTIONNISTE', 'INFIRMIER', 'AIDE_SOIGNANT', 'SAGE_FEMME', 'TECHNICIEN_LABO', 'MANIPULATEUR_RADIO', 'ARCHIVISTE'],
+      },
+      {
+        href: '/personnel/soins',
+        key: 'soins',
+        icon: Activity,
+        types: ['INFIRMIER', 'AIDE_SOIGNANT', 'SAGE_FEMME'],
+      },
+      {
+        href: '/personnel/pharmacie',
+        key: 'pharmacie',
+        icon: Package,
+        types: ['PHARMACIEN'],
+      },
+      {
+        href: '/personnel/ambulance',
+        key: 'ambulance',
+        icon: Ambulance,
+        types: ['AMBULANCIER'],
+      },
+    ],
+  },
+  {
+    labelKey: 'personnel.layout.groupeTracabilite',
+    items: [
+      {
+        href: '/personnel/documents',
+        key: 'documents',
+        icon: FileText,
+        types: ['RECEPTIONNISTE', 'INFIRMIER', 'AIDE_SOIGNANT', 'SAGE_FEMME', 'TECHNICIEN_LABO', 'MANIPULATEUR_RADIO', 'ARCHIVISTE', 'PHARMACIEN'],
+      },
+      { href: '/personnel/signatures', key: 'signatures', icon: PenLine },
+    ],
+  },
+  {
+    labelKey: 'personnel.layout.groupeCompte',
+    items: [{ href: '/personnel/parametres', key: 'parametres', icon: Settings }],
+  },
 ]
+
+const ACCESS_RULES: Array<{ prefix: string; types?: string[] }> = NAV_GROUPS.flatMap((group) =>
+  group.items.map((item) => ({ prefix: item.href, types: item.types })),
+)
+
+function findPageKey(pathname: string): string | null {
+  for (const group of NAV_GROUPS) {
+    for (const item of group.items) {
+      if (pathname === item.href || pathname.startsWith(`${item.href}/`)) return item.key
+    }
+  }
+  return null
+}
+
+function PersonnelBrand({ compact = false }: { compact?: boolean }) {
+  const { t } = useTranslation()
+
+  return (
+    <Link
+      href="/"
+      aria-label={t('personnel.profil.retourAccueil')}
+      className={`inline-flex items-center rounded-xl bg-white shadow-[0_8px_24px_rgba(0,0,0,0.18)] transition hover:bg-white/95 ${
+        compact ? 'px-2.5 py-1.5' : 'px-3 py-2'
+      }`}
+    >
+      <BrandLogo size={compact ? 'sm' : 'md'} priority />
+    </Link>
+  )
+}
+
+function Navigation({
+  typePersonnel,
+  pathname,
+  onNavigate,
+}: {
+  typePersonnel?: string
+  pathname: string
+  onNavigate?: () => void
+}) {
+  const { t } = useTranslation()
+
+  return (
+    <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label={t('personnel.layout.espace')}>
+      {NAV_GROUPS.map((group) => {
+        const items = group.items.filter((item) => !item.types || !typePersonnel || item.types.includes(typePersonnel))
+        if (items.length === 0) return null
+
+        return (
+          <div key={group.labelKey} className="mb-5 last:mb-0">
+            <p className="mb-2 px-3 text-[11px] font-medium text-white/40">
+              {t(group.labelKey)}
+            </p>
+            <div className="space-y-0.5">
+              {items.map((item) => {
+                const Icon = item.icon
+                const active = pathname === item.href || pathname.startsWith(`${item.href}/`)
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={onNavigate}
+                    aria-current={active ? 'page' : undefined}
+                    className={`group relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium transition ${
+                      active
+                        ? 'bg-white/10 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]'
+                        : 'text-white/62 hover:bg-white/[0.06] hover:text-white'
+                    }`}
+                  >
+                    {active ? (
+                      <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-emerald-300" aria-hidden="true" />
+                    ) : null}
+                    <Icon
+                      className={`h-[17px] w-[17px] shrink-0 ${active ? 'text-emerald-300' : 'text-white/50 group-hover:text-white/80'}`}
+                      strokeWidth={active ? 2.2 : 1.9}
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0 flex-1 truncate">{t(`personnel.layout.${item.key}`)}</span>
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
+        )
+      })}
+    </nav>
+  )
+}
+
+function AccountPanel({
+  profil,
+  user,
+  photo,
+  onLogout,
+}: {
+  profil: any
+  user: any
+  photo: string | null
+  onLogout: () => void
+}) {
+  const { t } = useTranslation()
+  const typePersonnel = profil?.typePersonnel as string | undefined
+  const fullName = `${user?.prenom ?? ''} ${user?.nom ?? ''}`.replace(/\s+/g, ' ').trim()
+  const initials = `${user?.prenom?.[0] ?? ''}${user?.nom?.[0] ?? ''}`.toUpperCase() || 'PS'
+
+  return (
+    <div className="border-t border-white/10 p-3">
+      <Link
+        href="/guide-utilisation"
+        className="mb-3 flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-white/55 transition hover:bg-white/[0.06] hover:text-white"
+      >
+        <BookOpen className="h-4 w-4" aria-hidden="true" />
+        {t('personnel.layout.guide')}
+      </Link>
+
+      <div className="rounded-xl border border-white/10 bg-white/[0.06] p-3">
+        <div className="flex items-center gap-2.5">
+          <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-white/25 bg-emerald-500/20 text-sm font-bold text-emerald-100">
+            {photo ? (
+              // eslint-disable-next-line @next/next/no-img-element -- photo de profil téléversée
+              <img src={photo} alt={fullName} className="h-full w-full object-cover" />
+            ) : (
+              <span className="grid h-full w-full place-items-center">{initials}</span>
+            )}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[13px] font-semibold text-white">{fullName || t('personnel.layout.espace')}</p>
+            <p className="mt-0.5 truncate text-[11px] text-white/45">
+              {typePersonnel ? t(`personnel.layout.poste.${typePersonnel}`) : ''}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onLogout}
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-white/45 transition hover:bg-white/10 hover:text-white"
+            aria-label={t('personnel.layout.deconnexion')}
+            title={t('personnel.layout.deconnexion')}
+          >
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 function PersonnelShell({ children }: { children: React.ReactNode }) {
   const { user, logout, mounted } = useAuth()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const pathname = usePathname()
   const router = useRouter()
   const toast = useToast()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [profil, setProfil] = useState<any>(null)
   const [profilLoaded, setProfilLoaded] = useState(false)
+  const [profilError, setProfilError] = useState(false)
+  const { src: photo } = usePhotoSrc(profil?.photoProfil)
 
   useEffect(() => {
     if (!mounted) return
     let active = true
-    api.get('/api/personnel/moi')
+    api
+      .get('/api/personnel/moi')
       .then((res) => {
         if (active) setProfil(res.data)
       })
       .catch(() => {
-        if (active) setProfil(null)
+        if (active) {
+          setProfil(null)
+          setProfilError(true)
+        }
       })
       .finally(() => {
         if (active) setProfilLoaded(true)
       })
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [mounted])
 
   const statut = profil?.statutValidation
   const estValide = statut === 'VALIDE'
+  const typePersonnel = profil?.typePersonnel as string | undefined
 
   useEffect(() => {
     if (profilLoaded && statut === 'REJETE') {
@@ -62,45 +296,56 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
     }
   }, [profilLoaded, statut, toast, t])
 
+  useEffect(() => {
+    if (!profilLoaded || !typePersonnel) return
+    const rule = ACCESS_RULES.find(
+      (entry) => pathname === entry.prefix || pathname.startsWith(`${entry.prefix}/`),
+    )
+    if (rule?.types && !rule.types.includes(typePersonnel)) {
+      toast.error(t('personnel.layout.accesRefuse'))
+      router.replace('/personnel/tableau-de-bord')
+    }
+  }, [pathname, profilLoaded, router, t, toast, typePersonnel])
+
   const handleLogout = async () => {
     await logout()
     router.replace('/personnel')
   }
 
-  const prevPathname = useRef(pathname)
+  const previousPath = useRef(pathname)
   useEffect(() => {
-    if (prevPathname.current !== pathname) {
-      prevPathname.current = pathname
+    if (previousPath.current !== pathname) {
+      previousPath.current = pathname
       queueMicrotask(() => setMobileOpen(false))
     }
   }, [pathname])
 
-  if (!mounted || !profilLoaded) {
+  const today = useMemo(() => {
+    const locale = i18n.language?.startsWith('en') ? 'en-GB' : 'fr-FR'
+    return new Date().toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })
+  }, [i18n.language])
+
+  if (!mounted || (!profilLoaded && !profilError)) {
     return (
-      <div className="dashboard-theme dashboard-shell flex min-h-screen items-center justify-center">
+      <div className="dashboard-theme dashboard-shell flex min-h-dvh items-center justify-center">
         <LoadingSpinner label={t('personnel.layout.chargement')} />
       </div>
     )
   }
 
-  if (!estValide) {
+  if (profilError) {
     return (
-      <div className="dashboard-theme dashboard-shell flex min-h-screen items-center justify-center p-4">
+      <div className="dashboard-theme dashboard-shell flex min-h-dvh items-center justify-center p-4">
         <GlassCard className="w-full max-w-lg p-8 text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-500/10">
-            <ClipboardList className="h-7 w-7 text-amber-600" aria-hidden />
+            <ShieldCheck className="h-7 w-7 text-amber-600" aria-hidden="true" />
           </div>
           <h1 className="font-display text-xl font-bold text-[#0F2C52] dark:text-white">
-            {statut === 'REJETE' ? t('personnel.attente.rejeteTitre') : t('personnel.attente.titre')}
+            {t('personnel.layout.erreurProfil')}
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-[#6B7280] dark:text-[#9CA3AF]">
-            {t('personnel.attente.intro', { etablissement: profil?.etablissement?.nom ?? '—' })}
+            {t('personnel.layout.erreurProfilAide')}
           </p>
-          {profil?.validationMotif && (
-            <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-400">
-              {t('personnel.attente.motif')} : {profil.validationMotif}
-            </p>
-          )}
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <button
               type="button"
@@ -122,118 +367,169 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
     )
   }
 
-  const typePersonnel = profil?.typePersonnel as string | undefined
-  const navItems = NAV.filter((item) => !item.types || !typePersonnel || item.types.includes(typePersonnel))
-  const activeHref = navItems.find((item) => pathname.startsWith(item.href))?.href ?? navItems[0]?.href
-
-  const nav = (
-    <nav className="flex flex-col gap-1 p-3" aria-label={t('personnel.layout.espace')}>
-      {navItems.map((item) => {
-        const Icon = item.icon
-        const active = activeHref === item.href
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-              active
-                ? 'bg-[#0F2C52] text-white dark:bg-mint-600'
-                : 'text-[#6B7280] hover:bg-[#F3F4F6] dark:text-[#9CA3AF] dark:hover:bg-white/5'
-            }`}
-          >
-            <Icon className="h-4.5 w-4.5 shrink-0" aria-hidden />
-            {t(`personnel.layout.${item.key}`)}
-          </Link>
-        )
-      })}
-    </nav>
-  )
-
-  return (
-    <div className="dashboard-theme dashboard-shell flex min-h-screen">
-      <div className="hidden md:block">
-        <div className="sticky top-0 flex h-screen w-[256px] shrink-0 flex-col overflow-y-auto border-r border-[#E5E7EB] bg-white dark:border-white/10 dark:bg-[#0B1A33]">
-          <div className="border-b border-[#E5E7EB] px-5 py-4 dark:border-white/10">
-            <p className="font-display text-sm font-bold text-[#0F2C52] dark:text-white">
-              {t('personnel.layout.espace')}
-            </p>
-            <p className="mt-0.5 truncate text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-              {typePersonnel ? t(`personnel.layout.poste.${typePersonnel}`) : ''}
-              {profil?.etablissement?.nom ? ` · ${profil.etablissement.nom}` : ''}
-            </p>
+  if (!estValide) {
+    return (
+      <div className="dashboard-theme dashboard-shell flex min-h-dvh items-center justify-center p-4">
+        <GlassCard className="w-full max-w-lg p-8 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-500/10">
+            <ClipboardList className="h-7 w-7 text-amber-600" aria-hidden="true" />
           </div>
-          {nav}
-          <div className="mt-auto border-t border-[#E5E7EB] p-3 dark:border-white/10">
+          <h1 className="font-display text-xl font-bold text-[#0F2C52] dark:text-white">
+            {statut === 'REJETE' ? t('personnel.attente.rejeteTitre') : t('personnel.attente.titre')}
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-[#6B7280] dark:text-[#9CA3AF]">
+            {t('personnel.attente.intro', {
+              etablissement: profil?.etablissement?.nom ?? t('personnel.layout.sansEtablissement'),
+            })}
+          </p>
+          {profil?.validationMotif ? (
+            <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-400">
+              {t('personnel.attente.motif')} : {profil.validationMotif}
+            </p>
+          ) : null}
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="rounded-lg bg-[#0F2C52] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#16395F] dark:bg-mint-600 dark:hover:bg-mint-500"
+            >
+              {t('personnel.attente.actualiser')}
+            </button>
             <button
               type="button"
               onClick={handleLogout}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#6B7280] hover:bg-[#F3F4F6] dark:text-[#9CA3AF] dark:hover:bg-white/5"
+              className="rounded-lg border border-[#E5E7EB] px-4 py-2.5 text-sm font-semibold text-[#6B7280] hover:bg-[#F3F4F6] dark:border-white/10 dark:text-[#9CA3AF] dark:hover:bg-white/5"
             >
-              <LogOut className="h-4.5 w-4.5" aria-hidden />
-              {t('personnel.layout.deconnexion')}
+              {t('personnel.attente.deconnexion')}
             </button>
           </div>
-        </div>
+        </GlassCard>
       </div>
+    )
+  }
+
+  const pageKey = findPageKey(pathname)
+  const pageTitle = pageKey ? t(`personnel.layout.${pageKey}`) : t('personnel.layout.espace')
+  const fullName = `${user?.prenom ?? ''} ${user?.nom ?? ''}`.replace(/\s+/g, ' ').trim()
+  const initials = `${user?.prenom?.[0] ?? ''}${user?.nom?.[0] ?? ''}`.toUpperCase() || 'PS'
+
+  return (
+    <div className="dashboard-theme dashboard-shell flex min-h-dvh">
+      <aside className="sticky top-0 hidden h-dvh w-[276px] shrink-0 flex-col overflow-hidden bg-[#0B1A33] lg:flex">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-64 opacity-60"
+          style={{
+            backgroundImage:
+              'linear-gradient(0deg, rgba(16,185,129,0.16) 0%, rgba(16,185,129,0.04) 45%, transparent 100%)',
+          }}
+        />
+        <div className="relative border-b border-white/10 px-4 py-5">
+          <PersonnelBrand />
+          <p className="mt-4 text-[11px] font-medium text-white/45">
+            {t('personnel.layout.espace')}
+          </p>
+          <div className="mt-1 flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
+            <p className="min-w-0 truncate text-[13px] font-semibold text-white/90">
+              {profil?.etablissement?.nom ?? t('personnel.layout.sansEtablissement')}
+            </p>
+          </div>
+        </div>
+
+        <Navigation typePersonnel={typePersonnel} pathname={pathname} />
+        <AccountPanel profil={profil} user={user} photo={photo} onLogout={() => void handleLogout()} />
+      </aside>
 
       <AnimatePresence>
-        {mobileOpen && (
+        {mobileOpen ? (
           <>
-            <motion.div
+            <motion.button
+              type="button"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-40 bg-black/30 md:hidden"
+              className="fixed inset-0 z-40 bg-[#06101F]/60 backdrop-blur-sm lg:hidden"
               onClick={() => setMobileOpen(false)}
+              aria-label={t('personnel.layout.fermerMenu')}
             />
             <motion.aside
-              initial={{ x: -288 }}
+              initial={{ x: -300 }}
               animate={{ x: 0 }}
-              exit={{ x: -288 }}
-              transition={{ type: 'tween', duration: 0.2 }}
-              className="fixed inset-y-0 left-0 z-50 flex w-[288px] flex-col bg-white dark:bg-[#0B1A33] md:hidden"
+              exit={{ x: -300 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 34 }}
+              className="fixed inset-y-0 left-0 z-50 flex w-[300px] flex-col bg-[#0B1A33] lg:hidden"
             >
-              <div className="border-b border-[#E5E7EB] px-5 py-4 dark:border-white/10">
-                <p className="font-display text-sm font-bold text-[#0F2C52] dark:text-white">
-                  {t('personnel.layout.espace')}
-                </p>
-              </div>
-              {nav}
-              <div className="mt-auto border-t border-[#E5E7EB] p-3 dark:border-white/10">
+              <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
+                <PersonnelBrand compact />
                 <button
                   type="button"
-                  onClick={handleLogout}
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#6B7280] hover:bg-[#F3F4F6] dark:text-[#9CA3AF] dark:hover:bg-white/5"
+                  onClick={() => setMobileOpen(false)}
+                  className="grid h-9 w-9 place-items-center rounded-lg text-white/55 transition hover:bg-white/10 hover:text-white"
+                  aria-label={t('personnel.layout.fermerMenu')}
                 >
-                  <LogOut className="h-4.5 w-4.5" aria-hidden />
-                  {t('personnel.layout.deconnexion')}
+                  <X className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
+              <p className="px-5 pt-4 text-[11px] font-medium text-white/45">
+                {t('personnel.layout.espace')}
+              </p>
+              <Navigation typePersonnel={typePersonnel} pathname={pathname} onNavigate={() => setMobileOpen(false)} />
+              <AccountPanel profil={profil} user={user} photo={photo} onLogout={() => void handleLogout()} />
             </motion.aside>
           </>
-        )}
+        ) : null}
       </AnimatePresence>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="dashboard-panel sticky top-0 z-30 flex h-16 items-center justify-between border-b px-4 shadow-none sm:px-6">
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              className="flex items-center justify-center rounded-lg p-2 text-[#6B7280] hover:bg-[#F3F4F6] md:hidden"
-              onClick={() => setMobileOpen(true)}
-              aria-label={t('medecin.openMenu')}
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-            <p className="font-display text-sm font-semibold text-[#6B7280] dark:text-[#9CA3AF]">
-              {profil?.etablissement?.nom ?? ''}
+      <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-[#E5E0D5] bg-[#FBFAF6]/92 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+          <button
+            type="button"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[#51617A] transition hover:bg-[#EDE9DF] lg:hidden"
+            onClick={() => setMobileOpen(true)}
+            aria-label={t('personnel.layout.ouvrirMenu')}
+          >
+            <Menu className="h-5 w-5" aria-hidden="true" />
+          </button>
+
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium text-[#8A97A8]">
+              {t('personnel.layout.espace')}
             </p>
+            <h1 className="truncate text-[15px] font-semibold text-[#132B45]">{pageTitle}</h1>
           </div>
-          <p className="text-sm font-medium text-[#0F2C52] dark:text-white">
-            {user?.prenom} {user?.nom}
-          </p>
+
+          <div className="ml-auto flex items-center gap-2.5">
+            <span className="hidden items-center gap-1.5 rounded-full border border-[#E3DED2] bg-white/70 px-3 py-1.5 text-[11px] font-medium text-[#66758A] xl:inline-flex">
+              <CalendarDays className="h-3.5 w-3.5 text-[#1E3A5F]" aria-hidden="true" />
+              <span className="first-letter:uppercase">{today}</span>
+            </span>
+            <span className="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700 sm:inline-flex">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" aria-hidden="true" />
+              {t('personnel.layout.enLigne')}
+            </span>
+            <Link
+              href="/personnel/parametres"
+              className="relative flex items-center gap-2 rounded-full border border-[#E3DED2] bg-white p-1 pr-2.5 transition hover:border-[#C9D2DE] hover:shadow-sm"
+              aria-label={t('personnel.layout.parametres')}
+            >
+              <span className="relative h-8 w-8 overflow-hidden rounded-full bg-[#E7F7F0] text-xs font-bold text-[#14735A]">
+                {photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- photo de profil téléversée
+                  <img src={photo} alt={fullName} className="h-full w-full object-cover" />
+                ) : (
+                  <span className="grid h-full w-full place-items-center">{initials}</span>
+                )}
+              </span>
+              <span className="hidden max-w-[120px] truncate text-xs font-semibold text-[#26384F] md:block">
+                {fullName}
+              </span>
+            </Link>
+          </div>
         </header>
-        <main className="flex-1 overflow-y-auto">{children}</main>
+
+        <main className="flex-1">{children}</main>
+        <DashboardFooter />
       </div>
     </div>
   )
@@ -241,7 +537,7 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
 
 export default function PersonnelLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  const { isAuthenticated, isPersonnel, mounted } = useAuth()
+  const { user, isAuthenticated, isPersonnel, mounted } = useAuth()
   const { t } = useTranslation()
   const router = useRouter()
 
@@ -250,26 +546,26 @@ export default function PersonnelLayout({ children }: { children: React.ReactNod
 
   useEffect(() => {
     if (isPublicRoot || !mounted) return
-    if (!isAuthenticated || !isPersonnel) {
+    if (!isAuthenticated) {
       router.replace('/personnel')
+      return
     }
-  }, [isPublicRoot, mounted, isAuthenticated, isPersonnel, router])
+    if (!isPersonnel) {
+      router.replace(destinationForUser(user ?? {}))
+    }
+  }, [isPublicRoot, mounted, isAuthenticated, isPersonnel, pathname, router, user])
 
   if (isPublicRoot) {
-    return <ToastProvider>{children}</ToastProvider>
+    return children
   }
 
   if (!mounted || !isAuthenticated || !isPersonnel) {
     return (
-      <div className="dashboard-theme dashboard-shell flex min-h-screen items-center justify-center">
+      <div className="dashboard-theme dashboard-shell flex min-h-dvh items-center justify-center">
         <LoadingSpinner label={t('personnel.layout.chargement')} />
       </div>
     )
   }
 
-  return (
-    <ToastProvider>
-      <PersonnelShell>{children}</PersonnelShell>
-    </ToastProvider>
-  )
+  return <PersonnelShell>{children}</PersonnelShell>
 }

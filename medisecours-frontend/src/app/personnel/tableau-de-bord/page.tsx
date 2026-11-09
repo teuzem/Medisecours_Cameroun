@@ -14,11 +14,11 @@ import {
   Package,
   Settings,
   ShieldCheck,
-  Sparkles,
   Star,
   Stethoscope,
   TrendingUp,
   Users,
+  Zap,
   type LucideIcon,
 } from 'lucide-react'
 import {
@@ -98,21 +98,21 @@ function KpiCard({
   caption?: string
 }) {
   return (
-    <div className="group rounded-2xl border border-[#DCE6F0] bg-white p-4 shadow-[0_1px_2px_rgba(12,26,44,0.04)] transition duration-300 hover:-translate-y-0.5 hover:border-[#B9CCDD] hover:shadow-[0_18px_40px_-28px_rgba(12,26,44,0.45)] dark:border-white/10 dark:bg-[#0B1A33]">
+    <div className="group rounded-2xl border border-[#E1DCD0] bg-white p-4 shadow-[0_1px_2px_rgba(12,26,44,0.04)] transition duration-300 hover:-translate-y-0.5 hover:border-[#C9D2DE] hover:shadow-[0_18px_40px_-28px_rgba(12,26,44,0.45)] dark:border-white/10 dark:bg-[#0B1A33]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-black uppercase tracking-[0.09em] text-[#8A9BAE] dark:text-white/40">
+          <p className="text-[12px] font-medium text-[#6B7C93] dark:text-white/50">
             {label}
           </p>
-          <p className="mt-2 font-display text-3xl font-extrabold tabular-nums tracking-[-0.02em] text-[#0F2C52] dark:text-white">
+          <p className="mt-1.5 font-display text-[1.85rem] font-bold leading-none tabular-nums tracking-[-0.02em] text-[#0F2C52] dark:text-white">
             {value}
           </p>
           {caption ? (
-            <p className="mt-1 text-[11px] font-semibold text-[#6B7C93] dark:text-white/45">{caption}</p>
+            <p className="mt-1.5 text-[11px] text-[#8695A8] dark:text-white/40">{caption}</p>
           ) : null}
         </div>
-        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${KPI_TONES[tone]}`}>
-          <Icon className="h-5 w-5" aria-hidden="true" />
+        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${KPI_TONES[tone]}`}>
+          <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
         </span>
       </div>
     </div>
@@ -272,7 +272,7 @@ function ActiviteChart({ activite }: { activite: ActivitePoint[] }) {
             <Tooltip
               contentStyle={{
                 borderRadius: 12,
-                border: '1px solid #DCE6F0',
+                border: '1px solid #E1DCD0',
                 fontSize: 12,
                 boxShadow: '0 18px 40px -24px rgba(12,26,44,0.45)',
               }}
@@ -313,7 +313,7 @@ function ActiviteChart({ activite }: { activite: ActivitePoint[] }) {
           </AreaChart>
         </ResponsiveContainer>
       </div>
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#EDF3F8] pt-3 dark:border-white/10">
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#EEF1F4] pt-3 dark:border-white/10">
         {[
           { color: '#1E3A5F', label: t('personnel.dashboard.admissions') },
           { color: '#10B981', label: t('personnel.dashboard.soins') },
@@ -367,7 +367,7 @@ function DossiersChart({ dossiers }: { dossiers: DashboardData['dossiers'] }) {
             <Tooltip
               contentStyle={{
                 borderRadius: 12,
-                border: '1px solid #DCE6F0',
+                border: '1px solid #E1DCD0',
                 fontSize: 12,
                 boxShadow: '0 18px 40px -24px rgba(12,26,44,0.45)',
               }}
@@ -376,10 +376,10 @@ function DossiersChart({ dossiers }: { dossiers: DashboardData['dossiers'] }) {
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="font-display text-2xl font-extrabold tabular-nums text-[#0F2C52] dark:text-white">
+          <span className="font-display text-2xl font-bold tabular-nums text-[#0F2C52] dark:text-white">
             {dossiers?.total ?? 0}
           </span>
-          <span className="text-[10px] font-black uppercase tracking-[0.08em] text-[#8A9BAE] dark:text-white/40">
+          <span className="text-[11px] font-medium text-[#8A9BAE] dark:text-white/40">
             {t('personnel.dashboard.dossiers')}
           </span>
         </div>
@@ -387,7 +387,7 @@ function DossiersChart({ dossiers }: { dossiers: DashboardData['dossiers'] }) {
       <ul className="mt-2 space-y-1.5">
         {data.map((entry, index) => (
           <li key={entry.name} className="flex items-center justify-between gap-3 text-xs">
-            <span className="inline-flex items-center gap-2 font-semibold text-[#466F99] dark:text-white/60">
+            <span className="inline-flex items-center gap-2 font-semibold text-[#5D6C80] dark:text-white/60">
               <span className="h-2 w-2 rounded-full" style={{ backgroundColor: CHART_COLORS[index] }} aria-hidden="true" />
               {entry.name}
             </span>
@@ -426,7 +426,7 @@ function NotationChart({ notation }: { notation: DashboardData['notation'] }) {
           <Tooltip
             contentStyle={{
               borderRadius: 12,
-              border: '1px solid #DCE6F0',
+              border: '1px solid #E1DCD0',
               fontSize: 12,
               boxShadow: '0 18px 40px -24px rgba(12,26,44,0.45)',
             }}
@@ -509,7 +509,7 @@ export default function PersonnelDashboardPage() {
   if (error) {
     return (
       <div className="p-6">
-        <div className="rounded-2xl border border-[#DCE6F0] bg-white p-6 text-center text-sm text-[#6B7C93] dark:border-white/10 dark:bg-[#0B1A33] dark:text-white/55">
+        <div className="rounded-2xl border border-[#E1DCD0] bg-white p-6 text-center text-sm text-[#6B7C93] dark:border-white/10 dark:bg-[#0B1A33] dark:text-white/55">
           {t('personnel.commun.erreur')}
         </div>
       </div>
@@ -527,28 +527,19 @@ export default function PersonnelDashboardPage() {
   const roleLabel = type ? t(`personnel.layout.poste.${type}`) : ''
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 p-4 sm:p-6">
-      {/* ── Identité et confiance des patients ─────────────────────────── */}
-      <section className="relative isolate overflow-hidden rounded-3xl border border-[#DCE6F0] bg-[#0B1A33] text-white shadow-[0_32px_90px_-58px_rgba(12,26,44,0.95)] dark:border-white/10">
+    <div className="w-full space-y-5 px-4 py-5 sm:px-6 lg:px-8">
+      <section className="relative isolate overflow-hidden rounded-2xl border border-[#E1DCD0] bg-[#0B1A33] text-white shadow-[0_26px_70px_-52px_rgba(12,26,44,0.9)] dark:border-white/10">
         {cover ? (
-          <Image src={cover} alt="" fill unoptimized sizes="100vw" className="object-cover opacity-30" />
+          <Image src={cover} alt="" fill unoptimized sizes="100vw" className="object-cover opacity-25" />
         ) : null}
         <div
-          className="absolute inset-0 bg-gradient-to-br from-[#0B1A33]/95 via-[#12345A]/90 to-[#1E6B58]/80"
+          className="absolute inset-0 bg-gradient-to-r from-[#0B1A33]/96 via-[#0E2744]/92 to-[#16453F]/72"
           aria-hidden="true"
-        />
-        <div
-          className="absolute inset-0 opacity-30"
-          aria-hidden="true"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 15% 20%, rgba(255,255,255,.35) 0, transparent 42%), radial-gradient(circle at 88% 80%, rgba(52,211,153,.45) 0, transparent 42%)',
-          }}
         />
 
-        <div className="relative flex flex-col gap-5 p-5 sm:p-7 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative flex flex-col gap-5 p-5 sm:p-7 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex items-center gap-4">
-            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 border-white/70 bg-[#E7F7F0] text-xl font-black text-[#14735A] shadow-lg sm:h-20 sm:w-20">
+            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-white/35 bg-[#E7F7F0] text-xl font-bold text-[#14735A] shadow-lg sm:h-20 sm:w-20">
               {photo ? (
                 <Image src={photo} alt={fullName} fill unoptimized sizes="80px" className="object-cover" onError={onPhotoError} />
               ) : (
@@ -556,16 +547,16 @@ export default function PersonnelDashboardPage() {
               )}
             </div>
             <div className="min-w-0">
-              <p className="inline-flex flex-wrap items-center gap-2 text-[11px] font-black uppercase tracking-[0.12em] text-emerald-200/80">
+              <p className="inline-flex flex-wrap items-center gap-2 text-[12px] font-semibold text-emerald-200/85">
                 <Stethoscope className="h-3.5 w-3.5" aria-hidden="true" />
                 {roleLabel}
                 {data?.etablissement?.nom ? <span className="text-white/45">· {data.etablissement.nom}</span> : null}
               </p>
-              <h1 className="mt-1.5 break-words font-display text-2xl font-extrabold tracking-[-0.02em] sm:text-3xl">
+              <h1 className="mt-1.5 break-words font-display text-[1.7rem] font-bold tracking-[-0.025em] sm:text-[2rem]">
                 {fullName || t('personnel.layout.espace')}
               </h1>
-              <p className="mt-1 text-xs leading-5 text-white/60">{t('personnel.dashboard.heroSousTitre')}</p>
-              <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-white/65">
+              <p className="mt-1 max-w-xl text-[12px] leading-5 text-white/58">{t('personnel.dashboard.heroSousTitre')}</p>
+              <p className="mt-1.5 flex items-center gap-1.5 text-[12px] font-medium text-white/65">
                 <BadgeCheck className="h-4 w-4 text-emerald-300" aria-hidden="true" />
                 {t('personnel.profil.compteCertifie')}
               </p>
@@ -573,15 +564,17 @@ export default function PersonnelDashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/10 px-3.5 py-2 backdrop-blur">
-              <Star className="h-5 w-5 fill-amber-400 text-amber-400" aria-hidden="true" />
+            <div className="inline-flex items-center gap-2.5 rounded-xl border border-white/12 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur">
+              <Star className="h-[18px] w-[18px] fill-amber-400 text-amber-400" aria-hidden="true" />
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-white/55">
+                <p className="text-[10px] font-medium text-white/55">
                   {t('personnel.dashboard.notationRecue')}
                 </p>
-                <p className="text-sm font-extrabold">
-                  {noteMoyenne > 0 ? noteMoyenne.toFixed(1) : '—'}
-                  <span className="ml-1 font-semibold text-white/55">({totalAvis})</span>
+                <p className="text-[13px] font-semibold">
+                  {noteMoyenne > 0 ? noteMoyenne.toFixed(1) : '-'}
+                  <span className="ml-1.5 font-normal text-white/55">
+                    {totalAvis > 0 ? t('personnel.profil.avisCount', { count: totalAvis }) : t('personnel.dashboard.pasAvis')}
+                  </span>
                 </p>
               </div>
             </div>
@@ -589,7 +582,7 @@ export default function PersonnelDashboardPage() {
             {identite.id ? (
               <Link
                 href={`/personnel/${identite.id}`}
-                className="inline-flex min-h-10 items-center gap-2 rounded-full bg-emerald-400 px-4 text-sm font-bold text-[#062018] transition hover:bg-emerald-300"
+                className="inline-flex min-h-10 items-center gap-2 rounded-full bg-emerald-400 px-4 text-[13px] font-semibold text-[#062018] transition hover:bg-emerald-300"
               >
                 {t('personnel.dashboard.voirMonProfil')}
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -607,8 +600,7 @@ export default function PersonnelDashboardPage() {
         </div>
       </section>
 
-      {/* ── Indicateurs du poste ───────────────────────────────────────── */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {(type === 'RECEPTIONNISTE' || type === 'ARCHIVISTE') && <ReceptionStats stats={stats} />}
         {(type === 'INFIRMIER' || type === 'AIDE_SOIGNANT' || type === 'SAGE_FEMME') && <CareStats stats={stats} />}
         {type === 'PHARMACIEN' && <PharmacyStats stats={stats} />}
@@ -616,11 +608,10 @@ export default function PersonnelDashboardPage() {
         {(type === 'TECHNICIEN_LABO' || type === 'MANIPULATEUR_RADIO') && <SpecialisedStats stats={stats} />}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        {/* ── Activité ─────────────────────────────────────────────────── */}
-        <section className="rounded-2xl border border-[#DCE6F0] bg-white p-4 shadow-[0_1px_2px_rgba(12,26,44,0.04)] dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4 shadow-[0_1px_2px_rgba(12,26,44,0.04)] dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
           <header className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 font-display text-sm font-extrabold text-[#0F2C52] dark:text-white">
+            <h2 className="flex items-center gap-2 font-display text-sm font-bold text-[#0F2C52] dark:text-white">
               <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#EAF0F7] text-[#1E3A5F] dark:bg-white/5 dark:text-emerald-300">
                 <TrendingUp className="h-4 w-4" aria-hidden="true" />
               </span>
@@ -634,11 +625,12 @@ export default function PersonnelDashboardPage() {
         </section>
 
         <div className="space-y-4">
-          {/* ── Actions rapides ────────────────────────────────────────── */}
           {actions.length > 0 ? (
-            <section className="rounded-2xl border border-[#DCE6F0] bg-white p-4 shadow-[0_1px_2px_rgba(12,26,44,0.04)] dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
-              <h2 className="flex items-center gap-2 font-display text-sm font-extrabold text-[#0F2C52] dark:text-white">
-                <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-300" aria-hidden="true" />
+            <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4 shadow-[0_1px_2px_rgba(12,26,44,0.04)] dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
+              <h2 className="flex items-center gap-2 font-display text-sm font-bold text-[#0F2C52] dark:text-white">
+                <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#E7F7F0] text-[#14735A] dark:bg-white/5 dark:text-emerald-300">
+                  <Zap className="h-4 w-4" aria-hidden="true" />
+                </span>
                 {t('personnel.dashboard.actionsRapides')}
               </h2>
               <div className="mt-3 grid gap-2">
@@ -648,10 +640,10 @@ export default function PersonnelDashboardPage() {
                     <Link
                       key={action.href}
                       href={action.href}
-                      className="group flex items-center justify-between gap-3 rounded-xl border border-[#EDF3F8] px-3 py-2.5 transition hover:border-[#B9CCDD] hover:bg-[#F8FBFE] dark:border-white/10 dark:hover:border-white/20 dark:hover:bg-white/5"
+                      className="group flex items-center justify-between gap-3 rounded-xl border border-[#EEF1F4] px-3 py-2.5 transition hover:border-[#C9D2DE] hover:bg-[#FAF8F3] dark:border-white/10 dark:hover:border-white/20 dark:hover:bg-white/5"
                     >
                       <span className="flex items-center gap-2.5">
-                        <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#F1F6FA] text-[#1E3A5F] transition group-hover:bg-[#E7F7F0] group-hover:text-[#14735A] dark:bg-white/5 dark:text-emerald-300">
+                        <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#F3F0E8] text-[#1E3A5F] transition group-hover:bg-[#E7F7F0] group-hover:text-[#14735A] dark:bg-white/5 dark:text-emerald-300">
                           <Icon className="h-4 w-4" aria-hidden="true" />
                         </span>
                         <span className="text-sm font-bold text-[#0F2C52] dark:text-white">{t(action.labelKey)}</span>
@@ -664,26 +656,25 @@ export default function PersonnelDashboardPage() {
             </section>
           ) : null}
 
-          {/* ── Identité professionnelle ───────────────────────────────── */}
-          <section className="rounded-2xl border border-[#DCE6F0] bg-white p-4 shadow-[0_1px_2px_rgba(12,26,44,0.04)] dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
-            <h2 className="font-display text-sm font-extrabold text-[#0F2C52] dark:text-white">
+          <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4 shadow-[0_1px_2px_rgba(12,26,44,0.04)] dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
+            <h2 className="font-display text-sm font-bold text-[#0F2C52] dark:text-white">
               {t('personnel.dashboard.identiteProfessionnelle')}
             </h2>
             <dl className="mt-3 space-y-2.5">
-              <div className="flex items-start justify-between gap-3 border-b border-[#EDF3F8] pb-2.5 dark:border-white/10">
-                <dt className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#8A9BAE] dark:text-white/40">
+              <div className="flex items-start justify-between gap-3 border-b border-[#EEF1F4] pb-2.5 dark:border-white/10">
+                <dt className="text-[11px] font-medium text-[#8A9BAE] dark:text-white/40">
                   {t('personnel.dashboard.fonction')}
                 </dt>
-                <dd className="max-w-[60%] text-right text-sm font-bold text-[#0F2C52] dark:text-white">
-                  {identite.fonction || '—'}
+                <dd className="max-w-[60%] text-right text-[13px] font-semibold text-[#0F2C52] dark:text-white">
+                  {identite.fonction || t('personnel.profil.nonRenseigne')}
                 </dd>
               </div>
               <div className="flex items-start justify-between gap-3">
-                <dt className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#8A9BAE] dark:text-white/40">
+                <dt className="text-[11px] font-medium text-[#8A9BAE] dark:text-white/40">
                   {t('personnel.dashboard.numeroOrdre')}
                 </dt>
-                <dd className="max-w-[60%] text-right text-sm font-bold text-[#0F2C52] dark:text-white">
-                  {identite.numeroOrdre || '—'}
+                <dd className="max-w-[60%] text-right text-[13px] font-semibold text-[#0F2C52] dark:text-white">
+                  {identite.numeroOrdre || t('personnel.profil.nonRenseigne')}
                 </dd>
               </div>
             </dl>
@@ -693,7 +684,7 @@ export default function PersonnelDashboardPage() {
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('personnel.dashboard.profilPublie')}
               </p>
-              <p className="mt-1 text-xs leading-5 text-[#466F99] dark:text-white/55">
+              <p className="mt-1 text-xs leading-5 text-[#5D6C80] dark:text-white/55">
                 {t('personnel.dashboard.profilPublieAvertissement')}
               </p>
               {identite.id ? (
@@ -710,17 +701,16 @@ export default function PersonnelDashboardPage() {
         </div>
       </div>
 
-      {/* ── Dossiers et notation ───────────────────────────────────────── */}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-2xl border border-[#DCE6F0] bg-white p-4 shadow-[0_1px_2px_rgba(12,26,44,0.04)] dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
-          <h2 className="font-display text-sm font-extrabold text-[#0F2C52] dark:text-white">
+      <div className="grid gap-4 xl:grid-cols-2">
+        <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4 shadow-[0_1px_2px_rgba(12,26,44,0.04)] dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
+          <h2 className="font-display text-sm font-bold text-[#0F2C52] dark:text-white">
             {t('personnel.dashboard.repartitionDossiers')}
           </h2>
           <DossiersChart dossiers={data?.dossiers} />
         </section>
 
-        <section className="rounded-2xl border border-[#DCE6F0] bg-white p-4 shadow-[0_1px_2px_rgba(12,26,44,0.04)] dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
-          <h2 className="font-display text-sm font-extrabold text-[#0F2C52] dark:text-white">
+        <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4 shadow-[0_1px_2px_rgba(12,26,44,0.04)] dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
+          <h2 className="font-display text-sm font-bold text-[#0F2C52] dark:text-white">
             {t('personnel.dashboard.notesRecues')}
           </h2>
           <NotationChart notation={notation} />
