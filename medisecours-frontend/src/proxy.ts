@@ -18,8 +18,9 @@ function decodeRoles(token: string) {
 
 export function proxy(request: any) {
   const { pathname } = request.nextUrl
-  // La racine /personnel est publique (présentation + connexion/inscription).
-  if (pathname === '/personnel') return NextResponse.next()
+  // La racine /personnel et les profils publics sont accessibles sans session.
+  const isPublicPersonnelProfile = /^\/personnel\/[0-9a-fA-F-]{36}$/.test(pathname)
+  if (pathname === '/personnel' || isPublicPersonnelProfile) return NextResponse.next()
 
   const isProtected = PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))
   if (!isProtected) return NextResponse.next()

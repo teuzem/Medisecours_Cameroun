@@ -53,6 +53,8 @@ security:
         - { path: ^/api/public/first-aid-protocols, methods: [GET], roles: PUBLIC_ACCESS }
         # Profils publics des médecins validés (sans données personnelles)
         - { path: ^/api/medecins-publics, methods: [GET], roles: PUBLIC_ACCESS }
+        # Annuaire public des personnels de santé validés (sans coordonnées privées)
+        - { path: ^/api/personnels-publics, methods: [GET], roles: PUBLIC_ACCESS }
         # Le controleur autorise les medias publics et protege lui-meme les fichiers prives.
         - { path: ^/api/media_objects/[0-9]+/download$, methods: [GET], roles: PUBLIC_ACCESS }
 
