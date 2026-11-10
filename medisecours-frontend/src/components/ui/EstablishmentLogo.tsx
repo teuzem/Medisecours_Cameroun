@@ -71,7 +71,7 @@ export type EstablishmentLogoProps = {
  * les établissements sans logo. Le détourage est mis en cache par URL, donc
  * une grille de vingt logos ne déclenche pas vingt traitements.
  */
-export default function EstablishmentLogo({
+function EstablishmentLogoContent({
   src,
   name,
   size = 'md',
@@ -89,12 +89,6 @@ export default function EstablishmentLogo({
 
   const directSource = candidates[candidateIndex] ?? null
   const source = transparent ?? directSource
-
-  useEffect(() => {
-    setCandidateIndex(0)
-    setTransparent(null)
-    setProcessed(false)
-  }, [src])
 
   useEffect(() => {
     let alive = true
@@ -171,4 +165,13 @@ export default function EstablishmentLogo({
       )}
     </span>
   )
+}
+
+/**
+ * Le contenu est remonté avec une clé liée à la source : changer de logo
+ * réinitialise naturellement le candidat, le détourage et l'état d'erreur
+ * sans passer par un effet de synchronisation.
+ */
+export default function EstablishmentLogo(props: EstablishmentLogoProps) {
+  return <EstablishmentLogoContent key={props.src ?? 'no-logo'} {...props} />
 }

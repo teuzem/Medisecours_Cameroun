@@ -13,19 +13,30 @@ export type BackendStatus = 'checking' | 'up' | 'down'
 export function useBackendStatus(enabled = true) {
   const [backendStatus, setBackendStatus] = useState<BackendStatus>('checking')
 
+  const probe = useCallback(
+    () =>
+      api
+        .get('/api/health', { timeout: 8000 })
+        .then((): BackendStatus => 'up')
+        .catch((): BackendStatus => 'down'),
+    [],
+  )
+
   const checkBackend = useCallback(async () => {
     setBackendStatus('checking')
-    try {
-      await api.get('/api/health', { timeout: 8000 })
-      setBackendStatus('up')
-    } catch {
-      setBackendStatus('down')
-    }
-  }, [])
+    setBackendStatus(await probe())
+  }, [probe])
 
   useEffect(() => {
-    if (enabled) void checkBackend()
-  }, [checkBackend, enabled])
+    if (!enabled) return
+    let active = true
+    void probe().then((status) => {
+      if (active) setBackendStatus(status)
+    })
+    return () => {
+      active = false
+    }
+  }, [enabled, probe])
 
   return { backendStatus, setBackendStatus, checkBackend }
 }
