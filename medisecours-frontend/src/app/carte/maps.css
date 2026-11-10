@@ -420,7 +420,7 @@
 .maps-review-author strong { font-size: 14px; font-weight: 500; }
 .maps-review-author > div > div { display: flex; align-items: center; gap: 10px; margin-top: 5px; }
 .maps-review small { color: #5f6368; font-size: 11px; }
-.maps-review > p { line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; margin: 14px 0; }
+.maps-review > p { line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; margin: 14px 0; min-width: 0; }
 .maps-review-actions { display: flex; gap: 24px; }
 .maps-review-actions button { display: flex; align-items: center; gap: 8px; background: transparent; font-size: 12px; color: #5f6368; padding: 8px 0; }
 .maps-review-actions button[aria-pressed="true"] { color: var(--maps-blue); }
@@ -428,12 +428,12 @@
    - une seule photo : pleine largeur, proportions réelles (height:auto) ;
    - plusieurs : mosaïque 2 colonnes, la 1re pleine largeur quand il y en a 3,
      et une vignette « +N » au-delà de 4 photos. */
-.maps-review-gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin: 12px 0; }
+.maps-review-gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin: 12px 0; min-width: 0; max-width: 100%; }
 .maps-review-gallery.is-single { grid-template-columns: 1fr; }
 /* 3 photos : la première en pleine largeur, les deux autres en dessous. */
 .maps-review-gallery.is-triplet > :first-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
-.maps-review-gallery-cell { position: relative; display: block; overflow: hidden; padding: 0; border: 0; background: #eef2f7; cursor: zoom-in; }
-.maps-review-gallery-cell img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.maps-review-gallery-cell { position: relative; display: block; overflow: hidden; padding: 0; border: 0; background: #eef2f7; cursor: zoom-in; min-width: 0; max-width: 100%; }
+.maps-review-gallery-cell img { display: block; width: 100%; height: 100%; max-width: 100%; object-fit: cover; }
 /* proportion réelle mesurée à la charge : évite le saut de mise en page */
 .maps-review-gallery-cell[style*="aspect-ratio"] img { height: auto; }
 .maps-review-gallery.is-single .maps-review-gallery-cell img { max-height: 420px; object-fit: contain; background: #0f172a; }

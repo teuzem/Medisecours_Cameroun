@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repository;
+
+use App\Entity\PersonnelPublication;
+use App\Entity\PersonnelSante;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
+
+/**
+ * @extends ServiceEntityRepository<PersonnelPublication>
+ */
+class PersonnelPublicationRepository extends ServiceEntityRepository
+{
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, PersonnelPublication::class);
+    }
+
+    /**
+     * Page de publications d'un profil, de la plus récente à la plus ancienne.
+     *
+     * @return PersonnelPublication[]
+     */
+    public function findPageForPersonnel(PersonnelSante $personnel, int $page, int $limit): array
+    {
+        return $this->createQueryBuilder('p')
+            ->andWhere('p.personnel = :personnel')
+            ->setParameter('personnel', $personnel)
+            ->orderBy('p.createdAt', 'DESC')
+            ->addOrderBy('p.id', 'DESC')
+            ->setFirstResult(max(0, ($page - 1) * $limit))
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function countForPersonnel(PersonnelSante $personnel): int
+    {
+        return (int) $this->createQueryBuilder('p')
+            ->select('COUNT(p.id)')
+            ->andWhere('p.personnel = :personnel')
+            ->setParameter('personnel', $personnel)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+}

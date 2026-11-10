@@ -1,0 +1,578 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller;
+
+use App\Entity\Admin;
+use App\Entity\EtablissementManager;
+use App\Entity\MediaObject;
+use App\Entity\Medecin;
+use App\Entity\PersonnelPublication;
+use App\Entity\PersonnelPublicationCommentaire;
+use App\Entity\PersonnelPublicationJaime;
+use App\Entity\PersonnelSante;
+use App\Entity\User;
+use App\Repository\PersonnelPublicationCommentaireRepository;
+use App\Repository\PersonnelPublicationJaimeRepository;
+use App\Repository\PersonnelPublicationRepository;
+use App\Service\NotificationService;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Routing\Annotation\Route;
+
+/**
+ * Fil d'activité des profils publics de personnels de santé.
+ *
+ * Lecture 100 % publique (le profil est partageable et indexable). Écriture
+ * réservée au propriétaire du profil pour les publications. Les patients et
+ * tous les utilisateurs connectés peuvent aimer et commenter, ce qui crée
+ * l'engagement recherché sans exposer la moindre donnée privée.
+ */
+final class PersonnelPublicationController extends AbstractController
+{
+    private const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
+    private const ALLOWED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly PersonnelPublicationRepository $publications,
+        private readonly PersonnelPublicationCommentaireRepository $commentaires,
+        private readonly PersonnelPublicationJaimeRepository $jaimes,
+        private readonly NotificationService $notifications,
+    ) {
+    }
+
+    #[Route(
+        '/api/personnels-publics/{id}/publications',
+        name: 'api_personnel_publications_liste',
+        methods: ['GET'],
+        requirements: ['id' => '[0-9a-fA-F-]{36}']
+    )]
+    public function liste(string $id, Request $request): JsonResponse
+    {
+        $personnel = $this->findPersonnel($id);
+        $page = max(1, (int) $request->query->get('page', '1'));
+        $limit = min(20, max(1, (int) $request->query->get('limit', '10')));
+        $viewer = $this->getUser();
+
+        $items = $this->publications->findPageForPersonnel($personnel, $page, $limit);
+        $ids = array_values(array_filter(array_map(
+            static fn (PersonnelPublication $publication): ?int => $publication->getId(),
+            $items
+        )));
+        $likeCounts = $this->jaimes->countsForPublications($ids);
+        $liked = $viewer instanceof User ? $this->jaimes->likedPublicationIdsForUser($ids, $viewer) : [];
+        $commentCounts = $this->commentaires->countsForPublications($ids);
+
+        $payload = array_map(
+            fn (PersonnelPublication $publication): array => $this->serializePublication(
+                $publication,
+                $viewer instanceof User ? $viewer : null,
+                $likeCounts[$publication->getId()] ?? 0,
+                isset($liked[$publication->getId()]),
+                $commentCounts[$publication->getId()] ?? 0,
+            ),
+            $items
+        );
+
+        $response = new JsonResponse([
+            'items' => $payload,
+            'total' => $this->publications->countForPersonnel($personnel),
+            'page' => $page,
+            'limit' => $limit,
+        ]);
+        $response->headers->set('Cache-Control', 'no-store, must-revalidate');
+
+        return $response;
+    }
+
+    #[Route(
+        '/api/personnels-publics/{id}/publications',
+        name: 'api_personnel_publications_create',
+        methods: ['POST'],
+        requirements: ['id' => '[0-9a-fA-F-]{36}']
+    )]
+    public function create(string $id, Request $request): JsonResponse
+    {
+        $personnel = $this->findPersonnel($id);
+        $auteur = $this->assertPeutPublier($personnel);
+
+        $data = $this->decodeJson($request);
+        $contenu = trim((string) ($data['contenu'] ?? ''));
+        $this->assertContenu($contenu);
+
+        $publication = (new PersonnelPublication())
+            ->setPersonnel($personnel)
+            ->setAuteur($auteur)
+            ->setContenu($contenu);
+
+        $this->em->persist($publication);
+        $this->em->flush();
+
+        return new JsonResponse(
+            $this->serializePublication($publication, $auteur, 0, false, 0),
+            Response::HTTP_CREATED
+        );
+    }
+
+    #[Route(
+        '/api/personnels-publics/{id}/publications/image',
+        name: 'api_personnel_publications_create_image',
+        methods: ['POST'],
+        requirements: ['id' => '[0-9a-fA-F-]{36}']
+    )]
+    public function createWithImage(string $id, Request $request): JsonResponse
+    {
+        $personnel = $this->findPersonnel($id);
+        $auteur = $this->assertPeutPublier($personnel);
+
+        $contenu = trim((string) $request->request->get('contenu', ''));
+        $image = $request->files->get('image');
+        if (!$image instanceof UploadedFile) {
+            throw new BadRequestHttpException('Sélectionnez une image à publier.');
+        }
+        if (!$image->isValid()) {
+            throw new BadRequestHttpException("L'image téléversée est invalide.");
+        }
+        $mimeType = strtolower((string) ($image->getMimeType() ?: $image->getClientMimeType()));
+        if (!in_array($mimeType, self::ALLOWED_IMAGE_MIME_TYPES, true)) {
+            throw new BadRequestHttpException('Format refusé. Utilisez une image JPEG, PNG ou WebP.');
+        }
+        if (($image->getSize() ?? 0) > self::MAX_IMAGE_BYTES) {
+            throw new BadRequestHttpException('La photo ne doit pas dépasser 3 Mo.');
+        }
+        $this->assertContenu($contenu, true);
+
+        $binary = file_get_contents($image->getPathname());
+        if ($binary === false || $binary === '') {
+            throw new BadRequestHttpException("L'image est vide ou illisible.");
+        }
+        $extension = match ($mimeType) {
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+            default => 'jpg',
+        };
+        $media = (new MediaObject())
+            ->setFilePath(bin2hex(random_bytes(20)).'.'.$extension)
+            ->setOriginalName($image->getClientOriginalName())
+            ->setMimeType($mimeType)
+            ->setSize(strlen($binary))
+            ->setData($binary)
+            ->setIsPublic(true)
+            ->setPurpose(MediaObject::PURPOSE_GENERAL)
+            ->setUploadedBy($auteur);
+
+        $publication = (new PersonnelPublication())
+            ->setPersonnel($personnel)
+            ->setAuteur($auteur)
+            ->setContenu($contenu)
+            ->setImageMedia($media);
+
+        $connection = $this->em->getConnection();
+        $connection->beginTransaction();
+        try {
+            $this->em->persist($media);
+            $this->em->persist($publication);
+            $this->em->flush();
+            $connection->commit();
+        } catch (\Throwable) {
+            if ($connection->isTransactionActive()) {
+                $connection->rollBack();
+            }
+
+            throw new BadRequestHttpException("Impossible de publier cette photo pour le moment.");
+        }
+
+        return new JsonResponse(
+            $this->serializePublication($publication, $auteur, 0, false, 0),
+            Response::HTTP_CREATED
+        );
+    }
+
+    #[Route('/api/publications/{id}', name: 'api_publication_update', methods: ['PATCH'], requirements: ['id' => '\d+'])]
+    public function update(int $id, Request $request): JsonResponse
+    {
+        $publication = $this->findPublication($id);
+        $viewer = $this->requireUser();
+        $this->assertAuteur($publication, $viewer);
+
+        $data = $this->decodeJson($request);
+        $contenu = trim((string) ($data['contenu'] ?? ''));
+        $this->assertContenu($contenu);
+
+        $publication->setContenu($contenu)->touch();
+        $this->em->flush();
+
+        return new JsonResponse($this->serializePublication(
+            $publication,
+            $viewer,
+            $this->jaimes->countForPublication($publication),
+            $this->jaimes->findOneByPublicationAndUser($publication, $viewer) !== null,
+            $this->commentaires->countForPublication($publication),
+        ));
+    }
+
+    #[Route('/api/publications/{id}', name: 'api_publication_delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]
+    public function delete(int $id): JsonResponse
+    {
+        $publication = $this->findPublication($id);
+        $viewer = $this->requireUser();
+        $this->assertAuteurOuAdmin($publication, $viewer);
+
+        $media = $publication->getImageMedia();
+        $publication->setImageMedia(null);
+        $this->em->remove($publication);
+        $this->em->flush();
+
+        if ($media !== null) {
+            $this->em->remove($media);
+            $this->em->flush();
+        }
+
+        return new JsonResponse(['supprime' => true]);
+    }
+
+    #[Route(
+        '/api/publications/{id}/jaime',
+        name: 'api_publication_jaime',
+        methods: ['POST', 'DELETE'],
+        requirements: ['id' => '\d+']
+    )]
+    public function jaime(int $id, Request $request): JsonResponse
+    {
+        $publication = $this->findPublication($id);
+        $viewer = $this->requireUser();
+        $souhaite = $request->isMethod('DELETE') ? false : $this->decodeAime($request);
+        $existant = $this->jaimes->findOneByPublicationAndUser($publication, $viewer);
+
+        if ($souhaite && $existant === null) {
+            $this->em->persist(new PersonnelPublicationJaime($publication, $viewer));
+            $auteur = $publication->getAuteur();
+            if ($auteur !== null && (string) $auteur->getId() !== (string) $viewer->getId()) {
+                $this->notifications->create(
+                    $auteur,
+                    'publication_jaime',
+                    'Votre publication a été aimée',
+                    $this->nomComplet($viewer).' a aimé votre publication.',
+                    '/personnel/'.(string) $publication->getPersonnel()?->getId().'#publication-'.$publication->getId(),
+                );
+            }
+            $this->em->flush();
+        } elseif (!$souhaite && $existant !== null) {
+            $this->em->remove($existant);
+            $this->em->flush();
+        }
+
+        $response = new JsonResponse([
+            'aime' => $souhaite,
+            'nbJaime' => $this->jaimes->countForPublication($publication),
+        ]);
+        $response->headers->set('Cache-Control', 'no-store, must-revalidate');
+
+        return $response;
+    }
+
+    #[Route(
+        '/api/publications/{id}/commentaires',
+        name: 'api_publication_commentaires_liste',
+        methods: ['GET'],
+        requirements: ['id' => '\d+']
+    )]
+    public function commentaires(int $id, Request $request): JsonResponse
+    {
+        $publication = $this->findPublication($id);
+        $page = max(1, (int) $request->query->get('page', '1'));
+        $limit = min(100, max(1, (int) $request->query->get('limit', '50')));
+        $viewer = $this->getUser();
+
+        $items = $this->commentaires->findPageForPublication($publication, $page, $limit);
+        $payload = array_map(
+            fn (PersonnelPublicationCommentaire $commentaire): array => $this->serializeCommentaire(
+                $commentaire,
+                $viewer instanceof User ? $viewer : null,
+                $publication,
+            ),
+            $items
+        );
+
+        return new JsonResponse([
+            'items' => $payload,
+            'total' => $this->commentaires->countForPublication($publication),
+            'page' => $page,
+            'limit' => $limit,
+        ]);
+    }
+
+    #[Route(
+        '/api/publications/{id}/commentaires',
+        name: 'api_publication_commentaire_create',
+        methods: ['POST'],
+        requirements: ['id' => '\d+']
+    )]
+    public function commenter(int $id, Request $request): JsonResponse
+    {
+        $publication = $this->findPublication($id);
+        $viewer = $this->requireUser();
+        $data = $this->decodeJson($request);
+        $contenu = trim((string) ($data['contenu'] ?? ''));
+
+        if ($contenu === '') {
+            throw new BadRequestHttpException('Le commentaire est vide.');
+        }
+        if (mb_strlen($contenu) > PersonnelPublicationCommentaire::MAX_CONTENU) {
+            throw new BadRequestHttpException('Le commentaire ne peut pas dépasser 1000 caractères.');
+        }
+
+        $commentaire = (new PersonnelPublicationCommentaire())
+            ->setPublication($publication)
+            ->setAuteur($viewer)
+            ->setContenu($contenu);
+        $this->em->persist($commentaire);
+
+        $auteur = $publication->getAuteur();
+        if ($auteur !== null && (string) $auteur->getId() !== (string) $viewer->getId()) {
+            $this->notifications->create(
+                $auteur,
+                'publication_commentaire',
+                'Nouveau commentaire sur votre publication',
+                $this->nomComplet($viewer).' a commenté votre publication.',
+                '/personnel/'.(string) $publication->getPersonnel()?->getId().'#publication-'.$publication->getId(),
+            );
+        }
+        $this->em->flush();
+
+        return new JsonResponse(
+            $this->serializeCommentaire($commentaire, $viewer, $publication),
+            Response::HTTP_CREATED
+        );
+    }
+
+    #[Route(
+        '/api/publication-commentaires/{id}',
+        name: 'api_publication_commentaire_delete',
+        methods: ['DELETE'],
+        requirements: ['id' => '\d+']
+    )]
+    public function supprimerCommentaire(int $id): JsonResponse
+    {
+        $commentaire = $this->commentaires->find($id);
+        if (!$commentaire) {
+            throw new NotFoundHttpException('Commentaire introuvable.');
+        }
+        $publication = $commentaire->getPublication();
+        $viewer = $this->requireUser();
+        $admin = in_array('ROLE_ADMIN', $viewer->getRoles(), true);
+        $estAuteur = (string) $commentaire->getAuteur()?->getId() === (string) $viewer->getId();
+        $estProprietaire = $publication !== null
+            && (string) $publication->getAuteur()?->getId() === (string) $viewer->getId();
+
+        if (!$admin && !$estAuteur && !$estProprietaire) {
+            throw new AccessDeniedHttpException('Vous ne pouvez pas supprimer ce commentaire.');
+        }
+
+        $this->em->remove($commentaire);
+        $this->em->flush();
+
+        return new JsonResponse(['supprime' => true]);
+    }
+
+    private function findPersonnel(string $id): PersonnelSante
+    {
+        $personnel = $this->em->getRepository(PersonnelSante::class)->find($id);
+        if (!$personnel || $personnel->isBanni() || !$personnel->estValide() || !$personnel->isActif()) {
+            throw new NotFoundHttpException('Personnel introuvable.');
+        }
+
+        return $personnel;
+    }
+
+    private function findPublication(int $id): PersonnelPublication
+    {
+        $publication = $this->publications->find($id);
+        if (!$publication) {
+            throw new NotFoundHttpException('Publication introuvable.');
+        }
+
+        return $publication;
+    }
+
+    private function requireUser(): User
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw new AccessDeniedHttpException('Vous devez être connecté.');
+        }
+
+        return $user;
+    }
+
+    private function assertPeutPublier(PersonnelSante $personnel): User
+    {
+        $user = $this->requireUser();
+        if ($user instanceof PersonnelSante && (string) $user->getId() === (string) $personnel->getId()) {
+            return $user;
+        }
+
+        throw new AccessDeniedHttpException('Seul le propriétaire de ce profil peut publier une actualité.');
+    }
+
+    private function assertAuteur(PersonnelPublication $publication, User $viewer): void
+    {
+        if ((string) $publication->getAuteur()?->getId() !== (string) $viewer->getId()) {
+            throw new AccessDeniedHttpException('Vous ne pouvez pas modifier cette publication.');
+        }
+    }
+
+    private function assertAuteurOuAdmin(PersonnelPublication $publication, User $viewer): void
+    {
+        $admin = in_array('ROLE_ADMIN', $viewer->getRoles(), true);
+        if (!$admin && (string) $publication->getAuteur()?->getId() !== (string) $viewer->getId()) {
+            throw new AccessDeniedHttpException('Vous ne pouvez pas supprimer cette publication.');
+        }
+    }
+
+    private function assertContenu(string $contenu, bool $autoriserVide = false): void
+    {
+        if ($contenu === '' && $autoriserVide) {
+            return;
+        }
+        $longueur = mb_strlen($contenu);
+        if ($longueur < 3 || $longueur > PersonnelPublication::MAX_CONTENU) {
+            throw new BadRequestHttpException('Le texte doit contenir entre 3 et 3000 caractères.');
+        }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function decodeJson(Request $request): array
+    {
+        $payload = json_decode($request->getContent() ?: 'null', true);
+        if (!is_array($payload)) {
+            throw new BadRequestHttpException('Corps de requête invalide.');
+        }
+
+        return $payload;
+    }
+
+    private function decodeAime(Request $request): bool
+    {
+        $payload = json_decode($request->getContent() ?: 'null', true);
+        if (!is_array($payload) || !array_key_exists('aime', $payload)) {
+            return true;
+        }
+
+        return filter_var($payload['aime'], FILTER_VALIDATE_BOOLEAN);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function serializePublication(
+        PersonnelPublication $publication,
+        ?User $viewer,
+        int $nbJaime,
+        bool $aime,
+        int $nbCommentaires,
+    ): array {
+        $auteur = $publication->getAuteur();
+        $admin = $viewer !== null && in_array('ROLE_ADMIN', $viewer->getRoles(), true);
+        $estAuteur = $viewer !== null && (string) $auteur?->getId() === (string) $viewer->getId();
+        $commentaires = $this->commentaires->findLatestForPublication($publication, 3);
+
+        return [
+            'id' => $publication->getId(),
+            'contenu' => $publication->getContenu(),
+            'imageUrl' => $publication->getImageMedia()?->getContentUrl(),
+            'createdAt' => $publication->getCreatedAt()->format('c'),
+            'updatedAt' => $publication->getUpdatedAt()->format('c'),
+            'auteur' => $this->serializeAuteur($auteur),
+            'nbJaime' => $nbJaime,
+            'aime' => $aime,
+            'nbCommentaires' => $nbCommentaires,
+            'commentaires' => array_map(
+                fn (PersonnelPublicationCommentaire $commentaire): array => $this->serializeCommentaire(
+                    $commentaire,
+                    $viewer,
+                    $publication,
+                ),
+                $commentaires
+            ),
+            'peutModifier' => $estAuteur,
+            'peutSupprimer' => $estAuteur || $admin,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function serializeCommentaire(
+        PersonnelPublicationCommentaire $commentaire,
+        ?User $viewer,
+        PersonnelPublication $publication,
+    ): array {
+        $auteur = $commentaire->getAuteur();
+        $admin = $viewer !== null && in_array('ROLE_ADMIN', $viewer->getRoles(), true);
+        $estAuteur = $viewer !== null && (string) $auteur?->getId() === (string) $viewer->getId();
+        $estProprietaire = $viewer !== null
+            && (string) $publication->getAuteur()?->getId() === (string) $viewer->getId();
+
+        return [
+            'id' => $commentaire->getId(),
+            'publicationId' => $publication->getId(),
+            'contenu' => $commentaire->getContenu(),
+            'createdAt' => $commentaire->getCreatedAt()->format('c'),
+            'auteur' => $this->serializeAuteur($auteur),
+            'peutSupprimer' => $estAuteur || $estProprietaire || $admin,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function serializeAuteur(?User $auteur): ?array
+    {
+        if ($auteur === null) {
+            return null;
+        }
+
+        $etablissement = $auteur instanceof PersonnelSante ? $auteur->getEtablissement()?->getNom() : null;
+
+        return [
+            'id' => (string) $auteur->getId(),
+            'nom' => $auteur->getNom(),
+            'prenom' => $auteur->getPrenom(),
+            'photoProfil' => $auteur->getPhotoProfil(),
+            'type' => $this->typeUtilisateur($auteur),
+            'typePersonnel' => $auteur instanceof PersonnelSante ? $auteur->getTypePersonnel() : null,
+            'fonction' => $auteur instanceof PersonnelSante
+                ? $auteur->getFonction()
+                : ($auteur instanceof Medecin ? $auteur->getSpecialite() : null),
+            'etablissement' => $etablissement,
+        ];
+    }
+
+    private function typeUtilisateur(User $user): string
+    {
+        return $user instanceof EtablissementManager
+            ? 'etablissement'
+            : ($user instanceof Medecin
+                ? 'medecin'
+                : ($user instanceof Admin
+                    ? 'admin'
+                    : ($user instanceof PersonnelSante ? 'personnel' : 'patient')));
+    }
+
+    private function nomComplet(User $user): string
+    {
+        return trim(($user->getPrenom() ?? '').' '.($user->getNom() ?? '')) ?: 'Un utilisateur';
+    }
+}

@@ -31,6 +31,8 @@ import api from '@/api/axios'
 import BrandLogo from '@/components/layout/BrandLogo'
 import DashboardFooter from '@/components/layout/DashboardFooter'
 import { ReviewAvatar } from '@/components/carte/ReviewMedia'
+import PersonnelActivityFeed from '@/components/personnel/PersonnelActivityFeed'
+import PersonnelReviewForm from '@/components/personnel/PersonnelReviewForm'
 import { useAuth } from '@/hooks/useAuth'
 import { useLocale } from '@/hooks/useLocale'
 import { usePhotoSrc } from '@/hooks/usePhotoSrc'
@@ -43,6 +45,7 @@ type AvisPersonnelPublic = {
   note: number
   commentaire: string | null
   createdAt: string
+  auteurId: string | null
   auteurNom: string | null
   auteurPhoto: string | null
 }
@@ -138,10 +141,6 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
   const { user, isAuthenticated } = useAuth()
   const dateLocale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
 
-  const [note, setNote] = useState(0)
-  const [hoveredNote, setHoveredNote] = useState(0)
-  const [commentaire, setCommentaire] = useState('')
-  const [sending, setSending] = useState(false)
   const [filtre, setFiltre] = useState<'tous' | 5 | 4 | 'low'>('tous')
 
   const { data, isLoading, error, mutate } = useSWR<PersonnelProfil>(
@@ -167,6 +166,14 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
   )
 
   const avis = useMemo(() => data?.avis ?? [], [data?.avis])
+
+  const monAvis = useMemo(
+    () =>
+      avis.find(
+        (item) => item.auteurId && String(item.auteurId) === String((user as any)?.id ?? ''),
+      ) ?? null,
+    [avis, user],
+  )
 
   const distribution = useMemo(() => {
     const raw = data?.distribution ?? {}
@@ -210,32 +217,6 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
     }
   }
 
-  const submitAvis = async (event: React.FormEvent) => {
-    event.preventDefault()
-    if (!data) return
-    if (note < 1) {
-      toast.error(t('personnel.profil.noteObligatoire'))
-      return
-    }
-    setSending(true)
-    try {
-      await api.post('/api/avis-personnel', {
-        personnelId: data.id,
-        note,
-        commentaire: commentaire.trim(),
-      })
-      setNote(0)
-      setHoveredNote(0)
-      setCommentaire('')
-      await mutate()
-      toast.success(t('personnel.profil.avisPublie'))
-    } catch (err: any) {
-      toast.error(err?.response?.data?.detail || err?.response?.data?.error || t('personnel.profil.avisEchec'))
-    } finally {
-      setSending(false)
-    }
-  }
-
   if (isLoading) return <ProfileSkeleton />
 
   if (error || !data) {
@@ -261,6 +242,7 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
 
   const fullName = personnelFullName(data)
   const initiales = personnelInitials(data)
+  const peutPublier = isAuthenticated && String((user as any)?.id ?? '') === data.id
   const role = data.fonction || t(`personnel.annuaire.types.${data.typePersonnel}`)
   const typeEtablissement = data.etablissement?.type
   const etablissementType = typeEtablissement
@@ -613,57 +595,13 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
               </div>
 
               {isPatient ? (
-                <form onSubmit={submitAvis} className="mt-6 rounded-xl border border-[#E3E8EE] bg-[#F8FAFC] p-4">
-                  <div className="flex items-center gap-2.5">
-                    <MessageSquareText className="h-4 w-4 text-[#1E3A5F]" aria-hidden="true" />
-                    <p className="text-[13px] font-semibold text-[#243950]">{t('personnel.profil.noterTitre')}</p>
-                  </div>
-                  <p className="mt-1.5 text-[11px] leading-5 text-[#7B889A]">{t('personnel.profil.noterAide')}</p>
-                  <div className="mt-3 flex items-center gap-1" role="radiogroup" aria-label={t('personnel.profil.noterTitre')}>
-                    {[1, 2, 3, 4, 5].map((value) => (
-                      <button
-                        key={value}
-                        type="button"
-                        role="radio"
-                        aria-checked={note === value}
-                        aria-label={t('personnel.profil.noteAria', { note: value })}
-                        onClick={() => setNote(value)}
-                        onMouseEnter={() => setHoveredNote(value)}
-                        onMouseLeave={() => setHoveredNote(0)}
-                        className="rounded-md p-0.5 transition hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F]/30"
-                      >
-                        <Star
-                          className={`h-6 w-6 ${
-                            value <= (hoveredNote || note)
-                              ? 'fill-amber-400 text-amber-400'
-                              : 'text-[#D4DAE2]'
-                          }`}
-                          aria-hidden="true"
-                        />
-                      </button>
-                    ))}
-                  </div>
-                  <textarea
-                    value={commentaire}
-                    onChange={(event) => setCommentaire(event.target.value)}
-                    minLength={5}
-                    maxLength={2000}
-                    rows={3}
-                    placeholder={t('personnel.profil.commentairePlaceholder')}
-                    className="mt-3 w-full resize-y rounded-lg border border-[#DDE3EA] bg-white p-3 text-[13px] leading-6 text-[#142B44] outline-none transition placeholder:text-[#A2ACB8] focus:border-[#1E3A5F] focus:ring-4 focus:ring-[#1E3A5F]/8"
-                  />
-                  <div className="mt-3 flex items-center justify-between gap-3">
-                    <p className="text-[10px] text-[#98A3B1]">{t('personnel.profil.avisRegle')}</p>
-                    <button
-                      type="submit"
-                      disabled={sending}
-                      className="inline-flex min-h-9 items-center gap-2 rounded-full bg-[#1E3A5F] px-4 text-xs font-semibold text-white transition hover:bg-[#142B44] disabled:opacity-60"
-                    >
-                      {sending ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <MessageSquareText className="h-3.5 w-3.5" aria-hidden="true" />}
-                      {sending ? t('personnel.profil.envoi') : t('personnel.profil.publier')}
-                    </button>
-                  </div>
-                </form>
+                <PersonnelReviewForm
+                  key={monAvis?.id ?? 'nouveau'}
+                  personnelId={data.id}
+                  monAvis={monAvis}
+                  onSaved={() => mutate()}
+                  onDeleted={() => mutate()}
+                />
               ) : !isAuthenticated ? (
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E3E8EE] bg-[#F8FAFC] px-4 py-3">
                   <p className="flex items-center gap-2 text-[12px] text-[#5D6C80]">
@@ -680,91 +618,97 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                   {t('personnel.profil.reservePatients')}
                 </p>
               )}
-            </motion.section>
 
-            <motion.section
-              id="activite"
-              {...reveal}
-              className="scroll-mt-36 rounded-2xl border border-[#E1DCD0] bg-white p-5 sm:p-6"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2 className="font-display text-lg font-bold text-[#0F2C52]">{t('personnel.profil.activiteTitre')}</h2>
-                  <p className="mt-1 text-[11px] text-[#8793A3]">{t('personnel.profil.activiteSousTitre')}</p>
+              <div className="mt-6 border-t border-[#EEF1F4] pt-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h3 className="text-[13px] font-semibold text-[#243950]">{t('personnel.profil.avisListeTitre')}</h3>
+                    <p className="mt-0.5 text-[11px] text-[#8793A3]">{t('personnel.profil.avisSousTitre')}</p>
+                  </div>
+                  {avis.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('personnel.profil.activiteFiltreLabel')}>
+                      {notesFiltres.map((filtreOption) => (
+                        <button
+                          key={String(filtreOption.key)}
+                          type="button"
+                          onClick={() => setFiltre(filtreOption.key)}
+                          aria-pressed={filtre === filtreOption.key}
+                          className={`inline-flex min-h-8 items-center rounded-full px-2.5 text-[11px] font-semibold transition ${
+                            filtre === filtreOption.key
+                              ? 'bg-[#1E3A5F] text-white'
+                              : 'bg-[#F1F4F7] text-[#5D6C80] hover:bg-[#E7ECF1]'
+                          }`}
+                        >
+                          {filtreOption.label}
+                          <span className={`ml-1.5 tabular-nums ${filtre === filtreOption.key ? 'text-white/60' : 'text-[#98A3B1]'}`}>
+                            {filtreOption.count}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
-                {avis.length > 0 ? (
-                  <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('personnel.profil.activiteFiltreLabel')}>
-                    {notesFiltres.map((filtreOption) => (
-                      <button
-                        key={String(filtreOption.key)}
-                        type="button"
-                        onClick={() => setFiltre(filtreOption.key)}
-                        aria-pressed={filtre === filtreOption.key}
-                        className={`inline-flex min-h-8 items-center rounded-full px-2.5 text-[11px] font-semibold transition ${
-                          filtre === filtreOption.key
-                            ? 'bg-[#1E3A5F] text-white'
-                            : 'bg-[#F1F4F7] text-[#5D6C80] hover:bg-[#E7ECF1]'
-                        }`}
-                      >
-                        {filtreOption.label}
-                        <span className={`ml-1.5 tabular-nums ${filtre === filtreOption.key ? 'text-white/60' : 'text-[#98A3B1]'}`}>
-                          {filtreOption.count}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
-              </div>
 
-              <div className="mt-5">
-                {avisFiltres.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-[#DDE2E8] px-5 py-10 text-center">
-                    <MessageSquareText className="mx-auto h-6 w-6 text-[#B3BCC8]" aria-hidden="true" />
-                    <p className="mt-3 text-[13px] font-semibold text-[#4B5B71]">
-                      {avis.length === 0 ? t('personnel.profil.aucunAvis') : t('personnel.profil.activiteFiltreVide')}
-                    </p>
-                    <p className="mx-auto mt-1 max-w-sm text-[11px] leading-5 text-[#8793A3]">
-                      {t('personnel.profil.activiteVide')}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-0">
-                    {avisFiltres.map((item, index) => (
-                      <article
-                        key={item.id}
-                        className={`flex gap-3 py-4 ${index > 0 ? 'border-t border-[#EEF1F4]' : 'pt-0'}`}
-                      >
-                        <ReviewAvatar nom={item.auteurNom ?? 'P'} photo={item.auteurPhoto} />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                            <p className="text-[13px] font-semibold text-[#142B44]">
-                              {item.auteurNom ?? t('personnel.profil.patientAnonyme')}
-                            </p>
-                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#7B889A]">
-                              <BadgeCheck className="h-3 w-3 text-emerald-600" aria-hidden="true" />
-                              {t('personnel.profil.avisVerifie')}
-                            </span>
-                            <time dateTime={item.createdAt} className="ml-auto text-[10px] text-[#98A3B1]">
-                              {new Date(item.createdAt).toLocaleDateString(dateLocale, {
-                                day: 'numeric',
-                                month: 'long',
-                                year: 'numeric',
-                              })}
-                            </time>
+                <div className="mt-4">
+                  {avisFiltres.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-[#DDE2E8] px-5 py-10 text-center">
+                      <MessageSquareText className="mx-auto h-6 w-6 text-[#B3BCC8]" aria-hidden="true" />
+                      <p className="mt-3 text-[13px] font-semibold text-[#4B5B71]">
+                        {avis.length === 0 ? t('personnel.profil.aucunAvis') : t('personnel.profil.activiteFiltreVide')}
+                      </p>
+                      <p className="mx-auto mt-1 max-w-sm text-[11px] leading-5 text-[#8793A3]">
+                        {t('personnel.profil.activiteVide')}
+                      </p>
+                    </div>
+                  ) : (
+                    <div>
+                      {avisFiltres.map((item, index) => (
+                        <article
+                          key={item.id}
+                          className={`flex min-w-0 items-start gap-3 py-4 ${index > 0 ? 'border-t border-[#EEF1F4]' : 'pt-0'}`}
+                        >
+                          <ReviewAvatar nom={item.auteurNom ?? 'P'} photo={item.auteurPhoto} />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                              <p className="min-w-0 break-words text-[13px] font-semibold text-[#142B44]">
+                                {item.auteurNom ?? t('personnel.profil.patientAnonyme')}
+                              </p>
+                              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#7B889A]">
+                                <BadgeCheck className="h-3 w-3 text-emerald-600" aria-hidden="true" />
+                                {t('personnel.profil.avisVerifie')}
+                              </span>
+                              <time dateTime={item.createdAt} className="ml-auto shrink-0 text-[10px] text-[#98A3B1]">
+                                {new Date(item.createdAt).toLocaleDateString(dateLocale, {
+                                  day: 'numeric',
+                                  month: 'long',
+                                  year: 'numeric',
+                                })}
+                              </time>
+                            </div>
+                            <div className="mt-1">
+                              <Stars note={item.note} size="h-3.5 w-3.5" />
+                            </div>
+                            {item.commentaire ? (
+                              <p className="mt-2 whitespace-pre-wrap break-words text-[13px] leading-6 text-[#42556C]">
+                                {item.commentaire}
+                              </p>
+                            ) : null}
                           </div>
-                          <div className="mt-1">
-                            <Stars note={item.note} size="h-3.5 w-3.5" />
-                          </div>
-                          {item.commentaire ? (
-                            <p className="mt-2 text-[13px] leading-6 text-[#42556C]">{item.commentaire}</p>
-                          ) : null}
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                )}
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </motion.section>
+
+            <PersonnelActivityFeed
+              personnelId={data.id}
+              personnelName={fullName}
+              personnelRole={role}
+              personnelPhoto={data.photoProfil}
+              canPublish={peutPublier}
+            />
           </div>
 
           <aside className="min-w-0 space-y-5">

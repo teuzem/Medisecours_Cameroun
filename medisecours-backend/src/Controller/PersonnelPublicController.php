@@ -126,6 +126,7 @@ class PersonnelPublicController extends AbstractController
                 'note' => $avis->getNote(),
                 'commentaire' => $avis->getCommentaire(),
                 'createdAt' => $avis->getCreatedAt()->format('c'),
+                'auteurId' => $avis->getPatient() ? (string) $avis->getPatient()->getId() : null,
                 'auteurNom' => $avis->getPatient()
                     ? trim(($avis->getPatient()->getPrenom() ?? '').' '.($avis->getPatient()->getNom() ?? ''))
                     : null,

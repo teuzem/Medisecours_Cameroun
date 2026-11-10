@@ -158,9 +158,15 @@ export default function PersonnelCard({
         </div>
 
         <div className="mt-2.5 min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <h3 className={`truncate font-display font-bold text-[#0F2C52] dark:text-white ${compact ? 'text-[13px]' : 'text-[15px]'}`}>
-              {fullName}
+          <div className="flex min-w-0 items-center gap-1.5">
+            <h3 className={`min-w-0 truncate font-display font-bold text-[#0F2C52] dark:text-white ${compact ? 'text-[13px]' : 'text-[15px]'}`}>
+              <Link
+                href={`/personnel/${personnel.id}`}
+                className="underline-offset-2 transition hover:text-[#1E3A5F] hover:underline dark:hover:text-emerald-200"
+                title={fullName}
+              >
+                {fullName}
+              </Link>
             </h3>
             {personnel.estValide ? (
               <BadgeCheck

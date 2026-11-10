@@ -35,6 +35,7 @@ export type PersonnelPublic = {
     note: number
     commentaire: string | null
     createdAt: string
+    auteurId: string | null
     auteurNom: string | null
     auteurPhoto: string | null
   }>
