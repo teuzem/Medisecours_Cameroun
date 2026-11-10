@@ -21,6 +21,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * Notation des personnels de santé par les patients.
@@ -57,14 +58,18 @@ class AvisPersonnelController extends AbstractController
         }
 
         $data = $request->toArray();
-        $personnelId = trim((string) ($data['personnelId'] ?? ''));
-        $note = (int) ($data['note'] ?? 0);
-        $commentaire = trim((string) ($data['commentaire'] ?? ''));
+        $personnelId = $data['personnelId'] ?? null;
+        $note = $data['note'] ?? null;
+        $commentaire = $data['commentaire'] ?? '';
 
-        if ($personnelId === '') {
-            throw new BadRequestHttpException('Le personnel à noter est obligatoire.');
+        if (!is_string($personnelId) || !Uuid::isValid($personnelId)) {
+            throw new BadRequestHttpException('Le personnel à noter est invalide.');
         }
-        if ($note < 1 || $note > 5) {
+        if (!is_string($commentaire)) {
+            throw new BadRequestHttpException('Le commentaire doit être un texte.');
+        }
+        $commentaire = trim($commentaire);
+        if (!is_int($note) || $note < 1 || $note > 5) {
             throw new BadRequestHttpException('La note doit être comprise entre 1 et 5.');
         }
         if ($commentaire !== '' && (mb_strlen($commentaire) < 5 || mb_strlen($commentaire) > 2000)) {
@@ -75,13 +80,14 @@ class AvisPersonnelController extends AbstractController
         if (!$personnel) {
             throw new NotFoundHttpException('Personnel introuvable.');
         }
-        if ($personnel->isBanni()) {
+        if ($personnel->isBanni() || !$personnel->isActif() || !$personnel->estValide()) {
             throw new AccessDeniedHttpException('Ce personnel n’est plus référencé sur la plateforme.');
         }
 
-        $this->assertPatientHasRencontre($user, $personnel);
-
         $avis = $this->avis->findOneByPersonnelAndPatient($personnel, $user);
+        if ($avis === null) {
+            $this->assertPatientHasRencontre($user, $personnel);
+        }
         if ($avis) {
             // Un avis se met à jour, il ne se dédouble pas.
             $avis->setNote($note);
@@ -112,6 +118,36 @@ class AvisPersonnelController extends AbstractController
             'totalAvis' => $personnel->getTotalAvis(),
             'banni' => $banni,
         ], Response::HTTP_CREATED);
+    }
+
+    #[Route('/api/personnels/{id}/avis/eligibilite', name: 'api_personnel_avis_eligibilite', methods: ['GET'], requirements: ['id' => '[0-9a-fA-F-]{36}'])]
+    public function eligibilite(string $id): JsonResponse
+    {
+        $patient = $this->getUser();
+        if (!$patient instanceof Patient) {
+            throw new AccessDeniedHttpException('Seul un patient peut noter un personnel de santé.');
+        }
+        $personnel = $this->em->getRepository(PersonnelSante::class)->find($id);
+        if (!$personnel || $personnel->isBanni() || !$personnel->isActif() || !$personnel->estValide()) {
+            throw new NotFoundHttpException('Personnel introuvable.');
+        }
+        $avis = $this->avis->findOneByPersonnelAndPatient($personnel, $patient);
+        $raison = null;
+        if ($avis === null) {
+            try {
+                $this->assertPatientHasRencontre($patient, $personnel);
+            } catch (AccessDeniedHttpException $error) {
+                $raison = $error->getMessage();
+            }
+        }
+        $response = new JsonResponse([
+            'eligible' => $raison === null,
+            'raison' => $raison,
+            'avis' => $avis ? $this->serializeAvis($avis) : null,
+        ]);
+        $response->headers->set('Cache-Control', 'private, no-store');
+
+        return $response;
     }
 
     #[Route('/api/personnels/{id}/avis', name: 'api_personnel_avis_liste', methods: ['GET'], requirements: ['id' => '[0-9a-fA-F-]{36}'])]

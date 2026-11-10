@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Clapperboard, Play, X } from 'lucide-react'
 
 import { imgUrl } from '../../lib/config'
 import { usePhotoSrc } from '../../hooks/usePhotoSrc'
+import styles from './ReviewAvatar.module.css'
 import type { EtablissementMedia } from '../../lib/carte'
 import { getMediaEmbedUrl, getMediaProviderLabel, getMediaThumbnailUrl, isExternalVideoMedia } from '../../lib/externalVideo'
 
@@ -27,12 +28,12 @@ export function ReviewAvatar({ nom, photo }: { nom?: string | null; photo?: stri
   if (src) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- avatar distant (Google) ou téléversé
-      <img className="maps-avatar maps-avatar-photo" src={src} alt="" loading="lazy" onError={onError} />
+      <img className={`maps-avatar maps-avatar-photo ${styles.avatar}`} width={36} height={36} src={src} alt="" loading="lazy" onError={onError} />
     )
   }
 
   return (
-    <span className="maps-avatar" style={{ backgroundColor: `hsl(${teinteAvatar(nom)} 55% 45%)` }} aria-hidden="true">
+    <span className={`maps-avatar ${styles.avatar}`} style={{ backgroundColor: `hsl(${teinteAvatar(nom)} 55% 45%)`, color: 'var(--color-white)' }} aria-hidden="true">
       {initial}
     </span>
   )

@@ -20,6 +20,7 @@ import {
   Globe,
   Loader2,
   LogIn,
+  LogOut,
   MapPin,
   MessageSquare,
   Palette,
@@ -39,6 +40,7 @@ import {
   UserCheck,
   Users,
   Video,
+  type LucideIcon,
 } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
@@ -55,6 +57,7 @@ import { useToast } from '../../components/ui/Toast'
 import { imgUrl } from '../../lib/config'
 import { removeImageBackground } from '../../lib/imageBackground'
 import { useMySignature } from '../../lib/documentSeals'
+import BrandLogo from '../../components/layout/BrandLogo'
 import GlassCard from '../../components/ui/GlassCard'
 import SignaturePad from '../../components/ui/SignaturePad'
 import StatCard from '../../components/ui/StatCard'
@@ -275,6 +278,26 @@ const CONTRIBUTOR_SECTIONS: DashboardSectionId[] = [
  */
 const CONSULTATION_SECTIONS: DashboardSectionId[] = ['dashboard-overview', 'dashboard-fiche']
 
+/**
+ * Libellés et icônes des panneaux, partagés par la sidebar de bureau et les
+ * onglets mobiles afin que les deux navigations restent strictement alignées.
+ */
+const DASHBOARD_SECTION_META: Array<{
+  id: DashboardSectionId
+  labelKey: string
+  icon: LucideIcon
+}> = [
+  { id: 'dashboard-overview', labelKey: 'etablissement.navOverview', icon: Gauge },
+  { id: 'dashboard-fiche', labelKey: 'etablissement.navFiche', icon: Building2 },
+  { id: 'dashboard-team', labelKey: 'etablissement.navTeam', icon: Users },
+  { id: 'dashboard-affiliations', labelKey: 'etablissement.navAffiliations', icon: UserCheck },
+  { id: 'dashboard-personnel', labelKey: 'etablissement.navPersonnel', icon: ShieldCheck },
+  { id: 'dashboard-media', labelKey: 'etablissement.navMedia', icon: FileImage },
+  { id: 'dashboard-reviews', labelKey: 'etablissement.navReviews', icon: MessageSquare },
+  { id: 'dashboard-analytics', labelKey: 'etablissement.navAnalytics', icon: Activity },
+  { id: 'dashboard-settings', labelKey: 'etablissement.navSettings', icon: Palette },
+]
+
 function defaultPrefs(): Prefs {
   return {
     accent: ACCENTS[0],
@@ -350,7 +373,7 @@ export default function EtablissementEspacePage() {
   const { t, i18n } = useTranslation()
   const toast = useToast()
   const router = useRouter()
-  const { isAuthenticated, isEtablissement, isAdmin, mounted, user } = useAuth()
+  const { isAuthenticated, isEtablissement, isAdmin, mounted, user, logout } = useAuth()
 
   const [mon, setMon] = useState<MonEtablissement | null>(null)
   const [dashboard, setDashboard] = useState<DashboardData | null>(null)
@@ -584,8 +607,14 @@ export default function EtablissementEspacePage() {
     setActiveSection(section)
     if (typeof window !== 'undefined') {
       window.history.replaceState(null, '', `#${section}`)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     }
   }, [])
+
+  const handleLogout = useCallback(async () => {
+    await logout()
+    router.replace('/login')
+  }, [logout, router])
 
   /* Recherche (réclamation) */
   const runSearch = useCallback(async () => {
@@ -986,19 +1015,30 @@ export default function EtablissementEspacePage() {
 
   return (
     <div
-      className="etablissement-dashboard overflow-x-hidden"
+      className="etablissement-dashboard overflow-x-clip"
       style={{ ['--accent' as never]: accent }}
       data-surface={prefs.surface}
       data-anim={prefs.animations ? 'on' : 'off'}
     >
-      <div className="relative min-h-[calc(100dvh-76px)] w-full overflow-x-hidden bg-slate-50 dark:bg-slate-950 xl:min-h-[calc(100dvh-96px)]">
+      <div className="relative min-h-[calc(100dvh-76px)] w-full overflow-x-clip bg-slate-50 dark:bg-slate-950 xl:min-h-[calc(100dvh-96px)]">
         {/* Halo décoratif (accent personnalisé) */}
         <span
           aria-hidden="true"
           className="pointer-events-none absolute -top-32 left-1/2 h-72 w-[42rem] max-w-full -translate-x-1/2 rounded-full blur-3xl"
           style={{ background: `color-mix(in srgb, ${accent} 14%, transparent)` }}
         />
-        <div className="relative mx-auto w-full max-w-6xl min-w-0 px-3 py-4 sm:px-6 sm:py-6 xl:py-10">
+        <div className="relative mx-auto flex w-full max-w-[1440px] items-start gap-6 px-3 py-4 sm:px-6 sm:py-6 xl:px-8 xl:py-8">
+          <EtablissementSidebar
+            sections={mon?.centre ? sectionsAutorisees : []}
+            activeSection={mon?.centre ? sectionAutorisee : 'dashboard-overview'}
+            onSelect={selectDashboardSection}
+            centreName={mon?.centre?.nom ?? user?.etablissementNom ?? ''}
+            userName={`${user?.prenom ?? ''} ${user?.nom ?? ''}`.replace(/\s+/g, ' ').trim()}
+            userEmail={user?.email ?? ''}
+            isAdmin={isAdmin}
+            onLogout={() => void handleLogout()}
+          />
+          <div className="min-w-0 flex-1">
           {/* En-tête */}
           <DashboardHeader
             accent={accent}
@@ -1043,11 +1083,13 @@ export default function EtablissementEspacePage() {
             />
           ) : (
             <>
-              <DashboardSectionNav
-                activeSection={sectionAutorisee}
-                onSelect={selectDashboardSection}
-                sections={sectionsAutorisees}
-              />
+              <div className="lg:hidden">
+                <DashboardSectionNav
+                  activeSection={sectionAutorisee}
+                  onSelect={selectDashboardSection}
+                  sections={sectionsAutorisees}
+                />
+              </div>
               <DashboardWorkspace
                 activeSection={sectionAutorisee}
                 compact={prefs.compact}
@@ -1074,7 +1116,7 @@ export default function EtablissementEspacePage() {
                 mediaError={mediaError}
                 reviewsLoading={reviewsLoading}
                 reviewsError={reviewsError}
-reloadData={reloadData}
+                reloadData={reloadData}
                 uploadingMedia={mediaBusy}
                 uploadMedia={uploadMedia}
                 importMedias={importMedias}
@@ -1096,6 +1138,7 @@ reloadData={reloadData}
               />
             </>
           )}
+          </div>
         </div>
       </div>
     </div>
@@ -1349,6 +1392,159 @@ function syncLabelIcon(syncing: boolean) {
   return syncing ? Loader2 : RefreshCw
 }
 
+function EtablissementSidebar({
+  sections,
+  activeSection,
+  onSelect,
+  centreName,
+  userName,
+  userEmail,
+  isAdmin,
+  onLogout,
+}: {
+  sections: DashboardSectionId[]
+  activeSection: DashboardSectionId
+  onSelect: (section: DashboardSectionId) => void
+  centreName: string
+  userName: string
+  userEmail: string
+  isAdmin: boolean
+  onLogout: () => void
+}) {
+  const { t } = useTranslation()
+  const items = DASHBOARD_SECTION_META.filter((item) => sections.includes(item.id))
+  const initials =
+    userName
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join('') || 'ET'
+
+  return (
+    <aside className="sticky top-4 hidden h-[calc(100dvh_-_2rem)] w-[268px] shrink-0 flex-col overflow-hidden rounded-2xl bg-[#0B1A33] lg:flex">
+      <div className="border-b border-white/10 px-4 py-5">
+        <Link
+          href="/espace-etablissement"
+          className="inline-flex items-center rounded-xl bg-white px-3 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.18)] transition hover:bg-white/95"
+          aria-label={t('etablissement.title')}
+        >
+          <BrandLogo size="sm" priority />
+        </Link>
+        <p className="mt-4 text-[11px] font-medium text-white/45">{t('etablissement.title')}</p>
+        <p className="mt-0.5 truncate text-[13px] font-semibold text-white/90" title={centreName}>
+          {centreName || t('etablissement.subtitle')}
+        </p>
+        <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-mint-300/25 bg-mint-400/10 px-2 py-0.5 text-[10px] font-semibold text-mint-200">
+          <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+          {isAdmin ? t('etablissement.sidebarAdmin') : t('etablissement.sidebarManager')}
+        </span>
+      </div>
+
+      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label={t('etablissement.dashboardNavigation')}>
+        {items.length > 0 ? (
+          <>
+            <p className="mb-2 px-3 text-[11px] font-medium text-white/40">
+              {t('etablissement.sidebarNavigation')}
+            </p>
+            <div className="space-y-0.5">
+              {items.map(({ id, labelKey, icon: Icon }) => {
+                const active = activeSection === id
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => onSelect(id)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`group relative flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-[13px] font-medium transition ${
+                      active
+                        ? 'bg-white/10 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]'
+                        : 'text-white/60 hover:bg-white/[0.06] hover:text-white'
+                    }`}
+                  >
+                    {active ? (
+                      <span
+                        className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-mint-300"
+                        aria-hidden="true"
+                      />
+                    ) : null}
+                    <Icon
+                      className={`h-[17px] w-[17px] shrink-0 ${active ? 'text-mint-300' : 'text-white/45 group-hover:text-white/80'}`}
+                      strokeWidth={active ? 2.2 : 1.9}
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0 flex-1 truncate">{t(labelKey)}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </>
+        ) : (
+          <div className="rounded-xl border border-white/10 bg-white/[0.05] px-3 py-3 text-xs leading-relaxed text-white/55">
+            {t('etablissement.sidebarClaimHint')}
+          </div>
+        )}
+
+        <div className="mt-5 border-t border-white/10 pt-4">
+          <p className="mb-2 px-3 text-[11px] font-medium text-white/40">
+            {t('etablissement.sidebarQuickLinks')}
+          </p>
+          <div className="space-y-0.5">
+            <Link
+              href="/carte"
+              className="flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium text-white/60 transition hover:bg-white/[0.06] hover:text-white"
+            >
+              <MapPin className="h-4 w-4 shrink-0 text-white/45" aria-hidden="true" />
+              <span className="truncate">{t('etablissement.sidebarMap')}</span>
+            </Link>
+            <Link
+              href="/personnels"
+              className="flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium text-white/60 transition hover:bg-white/[0.06] hover:text-white"
+            >
+              <Users className="h-4 w-4 shrink-0 text-white/45" aria-hidden="true" />
+              <span className="truncate">{t('etablissement.sidebarDirectory')}</span>
+            </Link>
+            <Link
+              href="/"
+              className="flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium text-white/60 transition hover:bg-white/[0.06] hover:text-white"
+            >
+              <Globe className="h-4 w-4 shrink-0 text-white/45" aria-hidden="true" />
+              <span className="truncate">{t('etablissement.sidebarPublicSite')}</span>
+            </Link>
+          </div>
+        </div>
+      </nav>
+
+      <div className="border-t border-white/10 p-3">
+        <div className="rounded-xl border border-white/10 bg-white/[0.06] p-3">
+          <div className="flex items-center gap-2.5">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20 bg-mint-500/20 text-sm font-bold text-mint-100">
+              {initials}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[13px] font-semibold text-white">
+                {userName || t('etablissement.sidebarAccount')}
+              </p>
+              <p className="mt-0.5 truncate text-[11px] text-white/45">
+                {userEmail || t('etablissement.sidebarAccount')}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onLogout}
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-white/45 transition hover:bg-white/10 hover:text-white"
+              aria-label={t('etablissement.logout')}
+              title={t('etablissement.logout')}
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  )
+}
+
 function DashboardSectionNav({
   activeSection,
   onSelect,
@@ -1361,19 +1557,7 @@ function DashboardSectionNav({
   sections: DashboardSectionId[]
 }) {
   const { t } = useTranslation()
-  const allItems = [
-    { id: 'dashboard-overview', label: t('etablissement.navOverview'), icon: Gauge },
-    { id: 'dashboard-fiche', label: t('etablissement.navFiche'), icon: Building2 },
-    { id: 'dashboard-team', label: t('etablissement.navTeam'), icon: Users },
-    { id: 'dashboard-affiliations', label: t('etablissement.navAffiliations'), icon: UserCheck },
-    { id: 'dashboard-personnel', label: t('etablissement.navPersonnel'), icon: ShieldCheck },
-    { id: 'dashboard-media', label: t('etablissement.navMedia'), icon: FileImage },
-    { id: 'dashboard-reviews', label: t('etablissement.navReviews'), icon: MessageSquare },
-    { id: 'dashboard-analytics', label: t('etablissement.navAnalytics'), icon: Activity },
-    { id: 'dashboard-settings', label: t('etablissement.navSettings'), icon: Palette },
-  ]
-
-  const items = allItems.filter((item) => sections.includes(item.id as DashboardSectionId))
+  const items = DASHBOARD_SECTION_META.filter((item) => sections.includes(item.id))
 
   const moveFocus = (currentId: DashboardSectionId, direction: 'next' | 'previous' | 'first' | 'last') => {
     const index = items.findIndex((item) => item.id === currentId)
@@ -1398,17 +1582,17 @@ function DashboardSectionNav({
       role="tablist"
     >
       <div className="dashboard-section-nav__scroll">
-        {items.map(({ id, label, icon: Icon }) => (
+        {items.map(({ id, labelKey, icon: Icon }) => (
           <a
             key={id}
             id={`dashboard-tab-${id}`}
             href={`#${id}`}
             onClick={(event) => {
               event.preventDefault()
-              onSelect(id as DashboardSectionId)
+              onSelect(id)
             }}
             onKeyDown={(event) => {
-              const currentId = id as DashboardSectionId
+              const currentId = id
               if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
                 event.preventDefault()
                 moveFocus(currentId, 'next')
@@ -1430,7 +1614,7 @@ function DashboardSectionNav({
             className={`dashboard-section-nav__item ${activeSection === id ? 'is-active' : ''}`}
           >
             <Icon className="h-4 w-4" aria-hidden="true" />
-            <span>{label}</span>
+            <span>{t(labelKey)}</span>
           </a>
         ))}
       </div>

@@ -12,6 +12,7 @@ import {
   BadgeCheck,
   ClipboardList,
   FileText,
+  FlaskConical,
   Package,
   Settings,
   ShieldCheck,
@@ -476,6 +477,7 @@ const QUICK_ACTIONS: Record<string, QuickAction[]> = {
     { href: '/personnel/documents', labelKey: 'personnel.layout.documents', icon: ClipboardList },
   ],
   TECHNICIEN_LABO: [
+    { href: '/personnel/laboratoire', labelKey: 'personnel.layout.laboratoire', icon: FlaskConical },
     { href: '/personnel/dossiers', labelKey: 'personnel.layout.dossiers', icon: ClipboardList },
     { href: '/personnel/documents', labelKey: 'personnel.layout.documents', icon: ClipboardList },
     { href: '/personnel/suivi', labelKey: 'personnel.layout.suivi', icon: Activity },

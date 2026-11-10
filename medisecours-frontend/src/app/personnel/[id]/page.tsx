@@ -32,7 +32,8 @@ import BrandLogo from '@/components/layout/BrandLogo'
 import DashboardFooter from '@/components/layout/DashboardFooter'
 import { ReviewAvatar } from '@/components/carte/ReviewMedia'
 import PersonnelActivityFeed from '@/components/personnel/PersonnelActivityFeed'
-import PersonnelReviewForm from '@/components/personnel/PersonnelReviewForm'
+import PersonnelReviewForm, { type AvisExistant } from '@/components/personnel/PersonnelReviewForm'
+import styles from './profile.module.css'
 import { useAuth } from '@/hooks/useAuth'
 import { useLocale } from '@/hooks/useLocale'
 import { usePhotoSrc } from '@/hooks/usePhotoSrc'
@@ -56,6 +57,12 @@ type PersonnelProfil = PersonnelPublic & {
 }
 
 type PersonnelsResponse = { items: PersonnelPublic[] }
+type AvisEligibilite = { eligible: boolean; raison: string | null; avis: AvisExistant | null }
+
+async function fetchEligibilite([url]: readonly [string, string]): Promise<AvisEligibilite> {
+  const res = await api.get<AvisEligibilite>(url)
+  return res.data
+}
 
 async function fetchProfil(url: string): Promise<PersonnelProfil> {
   const res = await api.get(url)
@@ -138,7 +145,7 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
   const { locale, setLocale } = useLocale()
   const reducedMotion = useReducedMotion()
   const toast = useToast()
-  const { user, isAuthenticated } = useAuth()
+  const { user, isAuthenticated, mounted } = useAuth()
   const dateLocale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
 
   const [filtre, setFiltre] = useState<'tous' | 5 | 4 | 'low'>('tous')
@@ -167,13 +174,41 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
 
   const avis = useMemo(() => data?.avis ?? [], [data?.avis])
 
-  const monAvis = useMemo(
-    () =>
-      avis.find(
-        (item) => item.auteurId && String(item.auteurId) === String((user as any)?.id ?? ''),
-      ) ?? null,
-    [avis, user],
+  const patientId = isAuthenticated && isPatient && user?.id ? String(user.id) : null
+  const {
+    data: eligibilite,
+    error: eligibiliteError,
+    isLoading: eligibiliteLoading,
+    isValidating: eligibiliteValidating,
+    mutate: mutateEligibilite,
+  } = useSWR<AvisEligibilite>(
+    mounted && patientId ? [`/api/personnels/${id}/avis/eligibilite`, patientId] : null,
+    fetchEligibilite,
+    { keepPreviousData: false, shouldRetryOnError: false },
   )
+  // L'avis personnel peut ne pas figurer parmi les 50 derniers avis publics.
+  const monAvis = patientId ? eligibilite?.avis ?? null : null
+  const reviewIdentity = `${patientId ?? 'visiteur'}:${id}`
+  const [refreshErrorFor, setRefreshErrorFor] = useState<string | null>(null)
+  const [refreshPending, setRefreshPending] = useState(false)
+
+  const refreshReviews = async () => {
+    setRefreshPending(true)
+    const results = await Promise.allSettled([mutate(), mutateEligibilite()])
+    setRefreshErrorFor(results.some((result) => result.status === 'rejected') ? reviewIdentity : null)
+    setRefreshPending(false)
+  }
+
+  const saveReview = async (saved: AvisExistant) => {
+    await mutateEligibilite((current) => current ? { ...current, avis: saved } : current, { revalidate: false })
+    await refreshReviews()
+  }
+
+  const deleteReview = async () => {
+    // L'éligibilité de création doit être revérifiée après une suppression.
+    await mutateEligibilite((current) => current ? { ...current, eligible: false, avis: null } : current, { revalidate: false })
+    await refreshReviews()
+  }
 
   const distribution = useMemo(() => {
     const raw = data?.distribution ?? {}
@@ -203,17 +238,22 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
     return Array.isArray(list) ? list.map((item) => String(item)) : []
   }, [data?.typePersonnel, t])
 
-  const partager = async () => {
-    const url = typeof window !== 'undefined' ? window.location.href : ''
+  const copierLien = async () => {
     try {
-      if (navigator.share) {
-        await navigator.share({ title: data ? personnelFullName(data) : 'MediSecours', url })
-      } else {
-        await navigator.clipboard.writeText(url)
-        toast.success(t('personnel.profil.lienCopie'))
-      }
+      await navigator.clipboard.writeText(window.location.href)
+      toast.success(t('personnel.profil.lienCopie'))
     } catch {
-      // Partage annulé par l'utilisateur.
+      toast.error(t('personnel.profil.copieEchec', { defaultValue: 'Copie impossible. Vous pouvez copier l’adresse depuis votre navigateur.' }))
+    }
+  }
+
+  const partager = async () => {
+    if (!navigator.share) return copierLien()
+    try {
+      await navigator.share({ title: data ? personnelFullName(data) : 'MediSecours', url: window.location.href })
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') return
+      toast.error(t('personnel.profil.partageEchec', { defaultValue: 'Le partage n’a pas pu être ouvert. Utilisez « Copier le lien ».' }))
     }
   }
 
@@ -268,8 +308,8 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
       }
 
   return (
-    <div className="min-h-dvh bg-[#F3F0E8] text-[#142B44]">
-      <header className="sticky top-0 z-40 border-b border-[#E2DDD1] bg-[#FBFAF6]/92 backdrop-blur-xl">
+    <div className={styles.page}>
+      <header className={styles.topbar}>
         <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 sm:px-6 lg:px-8">
           <Link href="/" aria-label={t('personnel.profil.retourAccueil')} className="shrink-0">
             <BrandLogo size="sm" priority />
@@ -302,7 +342,8 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
             <button
               type="button"
               onClick={() => void partager()}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1E3A5F] px-3.5 text-xs font-semibold text-white transition hover:bg-[#142B44]"
+              className={styles.primaryButton}
+              aria-label={t('personnel.profil.partager')}
             >
               <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">{t('personnel.profil.partager')}</span>
@@ -324,47 +365,28 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
           initial={reducedMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-3 overflow-hidden rounded-2xl border border-[#E1DCD0] bg-white shadow-[0_20px_60px_-46px_rgba(15,35,58,0.55)]"
+          className={styles.hero}
         >
-          <div className="relative h-52 overflow-hidden bg-[#0B1A33] sm:h-64 lg:h-72">
+          <div className={styles.cover}>
             {cover ? (
               <Image src={cover} alt="" fill unoptimized sizes="100vw" priority className="object-cover" />
-            ) : (
-              <div
-                aria-hidden="true"
-                className="absolute inset-0"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(118deg, #0B1A33 0%, #173A5C 52%, #1C6A57 100%)',
-                }}
-              >
-                <div
-                  className="absolute inset-0 opacity-[0.14]"
-                  style={{
-                    backgroundImage:
-                      'linear-gradient(rgba(255,255,255,.65) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.65) 1px, transparent 1px)',
-                    backgroundSize: '48px 48px',
-                  }}
-                />
-              </div>
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#07152A]/55 via-[#07152A]/10 to-transparent" aria-hidden="true" />
+            ) : null}
             {data.estEnLigne ? (
-              <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-md">
+              <span className={styles.onlineBadge}>
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" aria-hidden="true" />
                 {t('personnel.annuaire.enLigne')}
               </span>
             ) : null}
-            <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-[#0B1A33]/55 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-md sm:left-6">
+            <div className={styles.roleBadge}>
               <Stethoscope className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
               {t(`personnel.annuaire.types.${data.typePersonnel}`)}
             </div>
           </div>
 
-          <div className="relative px-4 pb-5 sm:px-6 sm:pb-6 lg:px-8">
-            <div className="-mt-14 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between lg:-mt-20">
-              <div className="flex min-w-0 items-end gap-4">
-                <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-[1.35rem] border-[5px] border-white bg-[#E7F7F0] text-2xl font-bold text-[#14735A] shadow-[0_14px_40px_-18px_rgba(10,30,50,0.55)] sm:h-36 sm:w-36">
+          <div className={styles.heroBody}>
+            <div className={styles.identityLayout}>
+              <div className={styles.identity}>
+                <div className={styles.portrait}>
                   {photo ? (
                     <Image src={photo} alt={fullName} fill unoptimized sizes="144px" priority className="object-cover" onError={onPhotoError} />
                   ) : (
@@ -375,7 +397,7 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                 <div className="min-w-0 pb-1">
                   <p className="text-[13px] font-semibold text-[#14735A]">{role}</p>
                   <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <h1 className="break-words font-display text-[2rem] font-bold leading-[1.08] tracking-[-0.035em] text-[#0F2C52] sm:text-[2.5rem]">
+                    <h1 className={styles.name}>
                       {fullName}
                     </h1>
                     {data.estValide ? (
@@ -405,11 +427,11 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 sm:pb-1">
+              <div className={styles.actions}>
                 {data.etablissement ? (
                   <Link
                     href={`/carte?centre=${data.etablissement.id}`}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#1E3A5F] px-4 text-[13px] font-semibold text-white transition hover:bg-[#142B44]"
+                    className={styles.primaryButton}
                   >
                     <MapPin className="h-4 w-4" aria-hidden="true" />
                     {t('personnel.profil.voirEtablissement')}
@@ -417,8 +439,8 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                 ) : null}
                 <button
                   type="button"
-                  onClick={() => void partager()}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#D6D0C3] bg-white px-4 text-[13px] font-semibold text-[#1E3A5F] transition hover:border-[#B9C3D0] hover:bg-[#FBFCFD]"
+                  onClick={() => void copierLien()}
+                  className={styles.secondaryButton}
                 >
                   <Copy className="h-4 w-4" aria-hidden="true" />
                   {t('personnel.profil.copierLien')}
@@ -460,8 +482,8 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
         >
           {[
             { href: '#a-propos', label: t('personnel.profil.aPropos') },
-            { href: '#avis', label: t('personnel.profil.avisNav') },
             { href: '#activite', label: t('personnel.profil.activiteTitre') },
+            { href: '#avis', label: t('personnel.profil.avisNav') },
           ].map((item) => (
             <a
               key={item.href}
@@ -550,10 +572,20 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
               ) : null}
             </motion.section>
 
+            <PersonnelActivityFeed
+              key={data.id}
+              personnelId={data.id}
+              personnelName={fullName}
+              personnelRole={role}
+              personnelPhoto={data.photoProfil}
+              canPublish={peutPublier}
+            />
+
             <motion.section
               id="avis"
               {...reveal}
-              className="scroll-mt-36 rounded-2xl border border-[#E1DCD0] bg-white p-5 sm:p-6"
+              className={styles.reviews}
+              aria-labelledby="avis-titre"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -594,30 +626,51 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                 </ul>
               </div>
 
-              {isPatient ? (
-                <PersonnelReviewForm
-                  key={monAvis?.id ?? 'nouveau'}
-                  personnelId={data.id}
-                  monAvis={monAvis}
-                  onSaved={() => mutate()}
-                  onDeleted={() => mutate()}
-                />
+              {!mounted ? (
+                <p className={styles.notice} role="status">{t('personnel.profil.sessionChargement', { defaultValue: 'Vérification de votre connexion…' })}</p>
+              ) : patientId ? (
+                <>
+                  {eligibiliteLoading ? (
+                    <p className={styles.notice} role="status"><LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />{t('personnel.profil.avisChargement', { defaultValue: 'Chargement de votre avis…' })}</p>
+                  ) : null}
+                  {eligibiliteError ? (
+                    <div className={styles.notice}>
+                      <p role="alert">{t('personnel.profil.eligibiliteEchec', { defaultValue: 'Impossible de vérifier votre droit à laisser un avis. Vérifiez votre connexion puis réessayez.' })}</p>
+                      <button type="button" disabled={eligibiliteValidating} onClick={() => void mutateEligibilite().catch(() => undefined)} className={styles.secondaryButton}>
+                        {t('personnel.profil.avisReessayer', { defaultValue: 'Réessayer' })}
+                      </button>
+                    </div>
+                  ) : null}
+                  {eligibilite && (eligibilite.eligible || monAvis) ? (
+                    <PersonnelReviewForm
+                      key={JSON.stringify([patientId, data.id, monAvis?.id, monAvis?.note, monAvis?.updatedAt ?? monAvis?.createdAt, monAvis?.commentaire])}
+                      personnelId={data.id}
+                      monAvis={monAvis}
+                      onSaved={saveReview}
+                      onDeleted={deleteReview}
+                    />
+                  ) : eligibilite && !eligibiliteError ? (
+                    <p className={styles.notice}>{eligibilite.raison || t('personnel.profil.avisNonEligible', { defaultValue: 'Vous pourrez laisser un avis après une prise en charge par ce professionnel.' })}</p>
+                  ) : null}
+                </>
               ) : !isAuthenticated ? (
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E3E8EE] bg-[#F8FAFC] px-4 py-3">
-                  <p className="flex items-center gap-2 text-[12px] text-[#5D6C80]">
-                    <UserRound className="h-4 w-4" aria-hidden="true" />
-                    {t('personnel.profil.connectezPourNoter')}
-                  </p>
-                  <Link href="/login" className="text-xs font-semibold text-[#1E3A5F] hover:underline">
+                <div className={styles.notice}>
+                  <p>{t('personnel.profil.connectezPourNoter')}</p>
+                  <Link href={`/login?from=${encodeURIComponent(`/personnel/${data.id}#avis`)}`} className={styles.secondaryButton}>
                     {t('personnel.profil.seConnecter')}
                   </Link>
                 </div>
               ) : (
-                <p className="mt-6 flex items-center gap-2 rounded-xl border border-[#E3E8EE] bg-[#F8FAFC] px-4 py-3 text-[12px] text-[#5D6C80]">
-                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                  {t('personnel.profil.reservePatients')}
-                </p>
+                <p className={styles.notice}>{t('personnel.profil.reservePatients')}</p>
               )}
+              {refreshErrorFor === reviewIdentity ? (
+                <div className={styles.notice}>
+                  <p role="status">{t('personnel.profil.avisActualisationEchec', { defaultValue: 'Modification enregistrée. La liste n’a pas pu être actualisée.' })}</p>
+                  <button type="button" className={styles.secondaryButton} disabled={refreshPending} onClick={() => void refreshReviews()}>
+                    {t('personnel.profil.avisReessayer', { defaultValue: 'Réessayer' })}
+                  </button>
+                </div>
+              ) : null}
 
               <div className="mt-6 border-t border-[#EEF1F4] pt-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -702,13 +755,6 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
               </div>
             </motion.section>
 
-            <PersonnelActivityFeed
-              personnelId={data.id}
-              personnelName={fullName}
-              personnelRole={role}
-              personnelPhoto={data.photoProfil}
-              canPublish={peutPublier}
-            />
           </div>
 
           <aside className="min-w-0 space-y-5">

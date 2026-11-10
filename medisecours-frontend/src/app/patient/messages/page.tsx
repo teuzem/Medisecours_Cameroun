@@ -870,7 +870,7 @@ function PatientMessagesContent() {
   }
 
   return (
-    <div className="h-[calc(100dvh_-_140px_-_env(safe-area-inset-bottom,0px))] xl:h-[calc(100dvh_-_96px)] w-full bg-mint-50 dark:bg-primary-950 overflow-hidden lg:p-4">
+    <div className="h-[calc(100dvh_-_64px_-_env(safe-area-inset-bottom,0px))] w-full overflow-hidden bg-mint-50 dark:bg-primary-950 lg:p-4">
       <div className="h-full max-w-7xl mx-auto bg-white lg:rounded-lg lg:shadow-xl overflow-hidden relative flex flex-col">
         {/* Panels container */}
         <div className="relative flex flex-1 min-h-0">

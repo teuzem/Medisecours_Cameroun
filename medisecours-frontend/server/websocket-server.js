@@ -30,6 +30,7 @@ const ALLOWED_EVENTS = new Set([
   'consultation_accepted',
   'consultation_closed',
   'profile_photo_changed',
+  'personnel_activite',
   'language_changed',
   'user_online',
   'user_offline',

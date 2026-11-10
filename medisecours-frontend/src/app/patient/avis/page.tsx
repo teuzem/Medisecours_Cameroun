@@ -4,7 +4,7 @@ import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowUpRight, Building2, Loader2, MapPin, Star, Stethoscope, Trash2 } from 'lucide-react'
+import { ArrowUpRight, Building2, Loader2, MapPin, Pencil, Star, Stethoscope, Trash2 } from 'lucide-react'
 import useSWR from 'swr'
 import { mutate as globalMutate } from 'swr'
 import api from '../../../api/axios'
@@ -96,6 +96,18 @@ function PersonnelReviewCard({
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
+            </div>
+
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              {personnel ? (
+                <Link
+                  href={`/personnel/${personnel.id}#avis`}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-primary-700 transition hover:text-primary-900 dark:text-mint-300 dark:hover:text-mint-200"
+                >
+                  <Pencil className="h-3 w-3" aria-hidden="true" />
+                  {t('patient.avisPage.editPersonnel')}
+                </Link>
+              ) : null}
             </div>
 
             <div className="mt-2 flex items-center gap-0.5" aria-label={`${review.note}/5`}>
@@ -247,11 +259,22 @@ export default function PatientAvisPage() {
                   ))}
                 </div>
                 {a.commentaire && <p className="mt-1.5 text-xs leading-5 text-slate-500 dark:text-slate-400">{a.commentaire}</p>}
-                <p className="mt-1.5 text-[10px] text-slate-400">
-                  {t('patient.avisPage.published', {
-                    date: new Date(a.createdAt).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }),
-                  })}
-                </p>
+                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[10px] text-slate-400">
+                    {t('patient.avisPage.published', {
+                      date: new Date(a.createdAt).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }),
+                    })}
+                  </p>
+                  {a.etablissement?.id ? (
+                    <Link
+                      href={`/patient/etablissements/${a.etablissement.id}#avis`}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-primary-700 transition hover:text-primary-900 dark:text-mint-300 dark:hover:text-mint-200"
+                    >
+                      <Pencil className="h-3 w-3" aria-hidden="true" />
+                      {t('patient.avisPage.edit')}
+                    </Link>
+                  ) : null}
+                </div>
               </GlassCard>
             </li>
           ))}

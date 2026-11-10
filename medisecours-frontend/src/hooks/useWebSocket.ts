@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useCallback, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useCallback, useSyncExternalStore, useState } from 'react'
+import type { PersonnelActiviteEvent } from '@/lib/personnelActivity'
 import { changeLanguage, type AppLocale } from '../i18n'
 import { mutate as globalMutate } from 'swr'
 
@@ -50,10 +51,13 @@ function subscribeWsStatus(listener: () => void) {
 }
 
 export function useWsStatus(): boolean {
-  return useSyncExternalStore(subscribeWsStatus, () => wsConnected, () => wsConnected)
+  return useSyncExternalStore(subscribeWsStatus, () => wsConnected, () => false)
 }
 
-export function useWebSocket(userId: string, token: string, handlers: {
+export function useWebSocket(userId: string, token: string | null, handlers: {
+  onPersonnelActivite?: (data: PersonnelActiviteEvent) => void
+  /** Also called after reconnection, once authentication has succeeded. */
+  onConnected?: () => void
   onNewMessage?: (msg: any) => void
   onMessageDelivered?: (msg: any) => void
   onMessageRead?: (msg: any) => void
@@ -76,6 +80,8 @@ export function useWebSocket(userId: string, token: string, handlers: {
   onSoinUpdated?: (data: any) => void
   onPharmacieUpdated?: (data: any) => void
 }, role?: string) {
+  const [connectedSession, setConnectedSession] = useState<string | null>(null)
+  const session = JSON.stringify([userId, token])
   const wsRef = useRef<WebSocket | null>(null)
   const attemptRef = useRef(0)
   const handlersRef = useRef(handlers)
@@ -135,6 +141,7 @@ export function useWebSocket(userId: string, token: string, handlers: {
       }
 
       ws.onmessage = (event) => {
+        if (disposed) return
         try {
           const parsed = JSON.parse(event.data)
 
@@ -145,6 +152,8 @@ export function useWebSocket(userId: string, token: string, handlers: {
             wsConnected = true
             emitWsStatus()
             startPing(ws)
+            setConnectedSession(session)
+            handlersRef.current.onConnected?.()
             return
           }
 
@@ -158,6 +167,10 @@ export function useWebSocket(userId: string, token: string, handlers: {
 
           const { event: evt, payload } = parsed
           const h = handlersRef.current
+          if (evt === 'personnel_activite' && typeof payload?.personnelId === 'string'
+            && Number.isSafeInteger(payload?.publicationId) && typeof payload?.action === 'string') {
+            h.onPersonnelActivite?.(payload)
+          }
           if (evt === 'new_message' && h.onNewMessage) h.onNewMessage(payload)
           if (evt === 'message_delivered' && h.onMessageDelivered) h.onMessageDelivered(payload)
           if (evt === 'message_read' && h.onMessageRead) h.onMessageRead(payload)
@@ -189,6 +202,8 @@ export function useWebSocket(userId: string, token: string, handlers: {
       }
 
       ws.onclose = (event) => {
+        if (disposed) return
+        setConnectedSession(null)
         clearTimers()
         if (connectedSockets.delete(ws) && connectedSockets.size === 0) {
           wsConnected = false
@@ -211,10 +226,15 @@ export function useWebSocket(userId: string, token: string, handlers: {
     return () => {
       disposed = true
       clearTimers()
-      wsRef.current?.close()
+      const ws = wsRef.current
+      if (ws && connectedSockets.delete(ws) && connectedSockets.size === 0) {
+        wsConnected = false
+        emitWsStatus()
+      }
+      ws?.close()
       wsRef.current = null
     }
-  }, [userId, token, startPing, handlePong, clearTimers])
+  }, [userId, token, session, startPing, handlePong, clearTimers])
 
-  return { subscribe, unsubscribe }
+  return { subscribe, unsubscribe, isConnected: Boolean(token) && connectedSession === session }
 }

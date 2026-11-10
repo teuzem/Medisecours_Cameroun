@@ -17,6 +17,8 @@ use App\Repository\PersonnelPublicationCommentaireRepository;
 use App\Repository\PersonnelPublicationJaimeRepository;
 use App\Repository\PersonnelPublicationRepository;
 use App\Service\NotificationService;
+use App\Service\WebSocketNotifier;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -47,6 +49,7 @@ final class PersonnelPublicationController extends AbstractController
         private readonly PersonnelPublicationCommentaireRepository $commentaires,
         private readonly PersonnelPublicationJaimeRepository $jaimes,
         private readonly NotificationService $notifications,
+        private readonly WebSocketNotifier $webSocket,
     ) {
     }
 
@@ -95,6 +98,32 @@ final class PersonnelPublicationController extends AbstractController
     }
 
     #[Route(
+        '/api/personnels-publics/{id}/publications/{publicationId}',
+        name: 'api_personnel_publication_detail',
+        methods: ['GET'],
+        requirements: ['id' => '[0-9a-fA-F-]{36}', 'publicationId' => '\d+']
+    )]
+    public function detail(string $id, int $publicationId): JsonResponse
+    {
+        $this->findPersonnel($id);
+        $publication = $this->findPublication($publicationId);
+        if ((string) $publication->getPersonnel()?->getId() !== $id) {
+            throw new NotFoundHttpException('Publication introuvable.');
+        }
+        $viewer = $this->getUser();
+        $response = new JsonResponse($this->serializePublication(
+            $publication,
+            $viewer instanceof User ? $viewer : null,
+            $this->jaimes->countForPublication($publication),
+            $viewer instanceof User && $this->jaimes->findOneByPublicationAndUser($publication, $viewer) !== null,
+            $this->commentaires->countForPublication($publication),
+        ));
+        $response->headers->set('Cache-Control', 'private, no-store');
+
+        return $response;
+    }
+
+    #[Route(
         '/api/personnels-publics/{id}/publications',
         name: 'api_personnel_publications_create',
         methods: ['POST'],
@@ -106,7 +135,7 @@ final class PersonnelPublicationController extends AbstractController
         $auteur = $this->assertPeutPublier($personnel);
 
         $data = $this->decodeJson($request);
-        $contenu = trim((string) ($data['contenu'] ?? ''));
+        $contenu = $this->readContenu($data);
         $this->assertContenu($contenu);
 
         $publication = (new PersonnelPublication())
@@ -116,6 +145,7 @@ final class PersonnelPublicationController extends AbstractController
 
         $this->em->persist($publication);
         $this->em->flush();
+        $this->broadcastActivity($publication, 'created');
 
         return new JsonResponse(
             $this->serializePublication($publication, $auteur, 0, false, 0),
@@ -191,6 +221,8 @@ final class PersonnelPublicationController extends AbstractController
             throw new BadRequestHttpException("Impossible de publier cette photo pour le moment.");
         }
 
+        $this->broadcastActivity($publication, 'created');
+
         return new JsonResponse(
             $this->serializePublication($publication, $auteur, 0, false, 0),
             Response::HTTP_CREATED
@@ -205,11 +237,12 @@ final class PersonnelPublicationController extends AbstractController
         $this->assertAuteur($publication, $viewer);
 
         $data = $this->decodeJson($request);
-        $contenu = trim((string) ($data['contenu'] ?? ''));
-        $this->assertContenu($contenu);
+        $contenu = $this->readContenu($data);
+        $this->assertContenu($contenu, $publication->getImageMedia() !== null);
 
         $publication->setContenu($contenu)->touch();
         $this->em->flush();
+        $this->broadcastActivity($publication, 'updated');
 
         return new JsonResponse($this->serializePublication(
             $publication,
@@ -227,15 +260,19 @@ final class PersonnelPublicationController extends AbstractController
         $viewer = $this->requireUser();
         $this->assertAuteurOuAdmin($publication, $viewer);
 
-        $media = $publication->getImageMedia();
-        $publication->setImageMedia(null);
-        $this->em->remove($publication);
-        $this->em->flush();
-
-        if ($media !== null) {
-            $this->em->remove($media);
-            $this->em->flush();
-        }
+        $personnelId = (string) $publication->getPersonnel()?->getId();
+        $this->em->wrapInTransaction(function () use ($publication): void {
+            $media = $publication->getImageMedia();
+            $publication->setImageMedia(null);
+            $this->em->remove($publication);
+            if ($media !== null) {
+                $this->em->remove($media);
+            }
+        });
+        $this->webSocket->broadcast([
+            'event' => 'personnel_activite',
+            'payload' => ['personnelId' => $personnelId, 'publicationId' => $id, 'action' => 'deleted'],
+        ]);
 
         return new JsonResponse(['supprime' => true]);
     }
@@ -251,24 +288,31 @@ final class PersonnelPublicationController extends AbstractController
         $publication = $this->findPublication($id);
         $viewer = $this->requireUser();
         $souhaite = $request->isMethod('DELETE') ? false : $this->decodeAime($request);
-        $existant = $this->jaimes->findOneByPublicationAndUser($publication, $viewer);
-
-        if ($souhaite && $existant === null) {
-            $this->em->persist(new PersonnelPublicationJaime($publication, $viewer));
-            $auteur = $publication->getAuteur();
-            if ($auteur !== null && (string) $auteur->getId() !== (string) $viewer->getId()) {
-                $this->notifications->create(
-                    $auteur,
-                    'publication_jaime',
-                    'Votre publication a été aimée',
-                    $this->nomComplet($viewer).' a aimé votre publication.',
-                    '/personnel/'.(string) $publication->getPersonnel()?->getId().'#publication-'.$publication->getId(),
-                );
+        $changed = $this->em->wrapInTransaction(function () use ($publication, $viewer, $souhaite): bool {
+            $this->em->lock($publication, LockMode::PESSIMISTIC_WRITE);
+            $existant = $this->jaimes->findOneByPublicationAndUser($publication, $viewer);
+            if ($souhaite && $existant === null) {
+                $this->em->persist(new PersonnelPublicationJaime($publication, $viewer));
+                $auteur = $publication->getAuteur();
+                if ($auteur !== null && (string) $auteur->getId() !== (string) $viewer->getId()) {
+                    $this->notifications->create(
+                        $auteur,
+                        'publication_jaime',
+                        'Votre publication a été aimée',
+                        $this->nomComplet($viewer).' a aimé votre publication.',
+                        '/personnel/'.(string) $publication->getPersonnel()?->getId().'#publication-'.$publication->getId(),
+                    );
+                }
+                return true;
             }
-            $this->em->flush();
-        } elseif (!$souhaite && $existant !== null) {
-            $this->em->remove($existant);
-            $this->em->flush();
+            if (!$souhaite && $existant !== null) {
+                $this->em->remove($existant);
+                return true;
+            }
+            return false;
+        });
+        if ($changed) {
+            $this->broadcastActivity($publication, 'reaction');
         }
 
         $response = new JsonResponse([
@@ -303,12 +347,15 @@ final class PersonnelPublicationController extends AbstractController
             $items
         );
 
-        return new JsonResponse([
+        $response = new JsonResponse([
             'items' => $payload,
             'total' => $this->commentaires->countForPublication($publication),
             'page' => $page,
             'limit' => $limit,
         ]);
+        $response->headers->set('Cache-Control', 'private, no-store');
+
+        return $response;
     }
 
     #[Route(
@@ -322,7 +369,7 @@ final class PersonnelPublicationController extends AbstractController
         $publication = $this->findPublication($id);
         $viewer = $this->requireUser();
         $data = $this->decodeJson($request);
-        $contenu = trim((string) ($data['contenu'] ?? ''));
+        $contenu = $this->readContenu($data);
 
         if ($contenu === '') {
             throw new BadRequestHttpException('Le commentaire est vide.');
@@ -348,6 +395,7 @@ final class PersonnelPublicationController extends AbstractController
             );
         }
         $this->em->flush();
+        $this->broadcastActivity($publication, 'comment');
 
         return new JsonResponse(
             $this->serializeCommentaire($commentaire, $viewer, $publication),
@@ -380,6 +428,9 @@ final class PersonnelPublicationController extends AbstractController
 
         $this->em->remove($commentaire);
         $this->em->flush();
+        if ($publication !== null) {
+            $this->broadcastActivity($publication, 'comment_deleted');
+        }
 
         return new JsonResponse(['supprime' => true]);
     }
@@ -397,7 +448,8 @@ final class PersonnelPublicationController extends AbstractController
     private function findPublication(int $id): PersonnelPublication
     {
         $publication = $this->publications->find($id);
-        if (!$publication) {
+        $personnel = $publication?->getPersonnel();
+        if (!$publication || !$personnel || $personnel->isBanni() || !$personnel->isActif() || !$personnel->estValide()) {
             throw new NotFoundHttpException('Publication introuvable.');
         }
 
@@ -407,8 +459,8 @@ final class PersonnelPublicationController extends AbstractController
     private function requireUser(): User
     {
         $user = $this->getUser();
-        if (!$user instanceof User) {
-            throw new AccessDeniedHttpException('Vous devez être connecté.');
+        if (!$user instanceof User || $user->isBanni() || !$user->isActif()) {
+            throw new AccessDeniedHttpException('Un compte actif est nécessaire pour participer.');
         }
 
         return $user;
@@ -463,14 +515,35 @@ final class PersonnelPublicationController extends AbstractController
         return $payload;
     }
 
-    private function decodeAime(Request $request): bool
+    private function readContenu(array $data): string
     {
-        $payload = json_decode($request->getContent() ?: 'null', true);
-        if (!is_array($payload) || !array_key_exists('aime', $payload)) {
-            return true;
+        if (!is_string($data['contenu'] ?? null)) {
+            throw new BadRequestHttpException('Le contenu doit être un texte.');
         }
 
-        return filter_var($payload['aime'], FILTER_VALIDATE_BOOLEAN);
+        return trim($data['contenu']);
+    }
+
+    private function decodeAime(Request $request): bool
+    {
+        $payload = $this->decodeJson($request);
+        if (!is_bool($payload['aime'] ?? null)) {
+            throw new BadRequestHttpException('La réaction doit être un booléen.');
+        }
+
+        return $payload['aime'];
+    }
+
+    private function broadcastActivity(PersonnelPublication $publication, string $action): void
+    {
+        $this->webSocket->broadcast([
+            'event' => 'personnel_activite',
+            'payload' => [
+                'personnelId' => (string) $publication->getPersonnel()?->getId(),
+                'publicationId' => $publication->getId(),
+                'action' => $action,
+            ],
+        ]);
     }
 
     /**

@@ -159,10 +159,10 @@ export default function PersonnelCard({
 
         <div className="mt-2.5 min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-1.5">
-            <h3 className={`min-w-0 truncate font-display font-bold text-[#0F2C52] dark:text-white ${compact ? 'text-[13px]' : 'text-[15px]'}`}>
+            <h3 className={`min-w-0 [overflow-wrap:anywhere] font-display font-bold text-primary-900 dark:text-white ${compact ? 'text-sm' : 'text-base'}`}>
               <Link
                 href={`/personnel/${personnel.id}`}
-                className="underline-offset-2 transition hover:text-[#1E3A5F] hover:underline dark:hover:text-emerald-200"
+                className="inline-flex min-h-11 items-center rounded-sm underline-offset-2 transition hover:text-primary-500 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:focus-visible:outline-mint-300 dark:hover:text-mint-200"
                 title={fullName}
               >
                 {fullName}

@@ -70,7 +70,10 @@ async function proxy(request: Request, params: Promise<{ path: string[] }>) {
     )
   }
 
-  const body = await upstream.arrayBuffer()
+  // 204/205/304 n'ont pas de corps par definition : transmettre un
+  // ArrayBuffer vide a NextResponse ferait echouer la reponse cote proxy.
+  const hasBody = upstream.status !== 204 && upstream.status !== 205 && upstream.status !== 304
+  const body = hasBody ? await upstream.arrayBuffer() : null
   const response = new NextResponse(body, { status: upstream.status })
   const contentType = upstream.headers.get('content-type')
   if (contentType) response.headers.set('content-type', contentType)

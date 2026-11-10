@@ -1,0 +1,110 @@
+.page {
+  --profile-paper: var(--color-white);
+  --profile-ink: var(--color-primary-900);
+  --profile-muted: var(--color-gray-600);
+  --profile-line: var(--color-gray-200);
+  min-height: 100dvh;
+  background: var(--color-sable);
+  color: var(--profile-ink);
+  overflow-wrap: anywhere;
+}
+
+.page :where(button, a, input, textarea):focus-visible {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 3px;
+}
+
+.page :where(section, article, aside, nav) { min-width: 0; }
+.page :where(p, dd, li) { overflow-wrap: anywhere; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid var(--profile-line);
+  background: var(--profile-paper);
+}
+.hero {
+  margin-top: 1rem;
+  overflow: hidden;
+  border: 1px solid var(--profile-line);
+  border-radius: var(--radius-xl);
+  background: var(--profile-paper);
+}
+.cover {
+  position: relative;
+  height: clamp(10rem, 22vw, 18rem);
+  overflow: hidden;
+  background: var(--color-primary-700);
+}
+.cover > img { object-fit: cover; }
+.onlineBadge, .roleBadge {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .5rem .75rem;
+  background: var(--color-primary-900);
+  color: var(--color-white);
+  font-size: .875rem;
+  font-weight: 600;
+  max-width: calc(100% - 2rem);
+}
+.onlineBadge { top: 1rem; right: 1rem; }
+.roleBadge { right: 1rem; bottom: 1rem; }
+.heroBody { padding: 0 clamp(1rem, 3vw, 2rem) 1.5rem; }
+.identityLayout { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.5rem; }
+.identity { flex: 1 1 30rem; min-width: 0; display: flex; align-items: flex-start; gap: 1.5rem; }
+.identity > :last-child { padding-top: 1.5rem; flex: 1; min-width: 0; }
+.portrait {
+  position: relative;
+  width: 8rem;
+  height: 8rem;
+  flex: 0 0 8rem;
+  margin-top: -2rem;
+  border: 5px solid var(--profile-paper);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--color-mint-50);
+  color: var(--color-mint-800);
+  font-size: 2rem;
+  font-weight: 700;
+}
+.name { font-family: var(--font-display); font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.15; font-weight: 750; letter-spacing: -.025em; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding-top: 1rem; }
+.primaryButton, .secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid var(--color-primary-500);
+  border-radius: var(--radius-lg);
+  padding: .625rem 1rem;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.primaryButton { background: var(--color-primary-500); color: var(--color-white); }
+.primaryButton:hover { background: var(--color-primary-700); }
+.secondaryButton { background: var(--profile-paper); color: var(--color-primary-500); }
+.secondaryButton:hover { background: var(--color-primary-50); }
+.reviews { scroll-margin-top: 9rem; padding: clamp(1rem, 3vw, 1.5rem); background: var(--profile-paper); border: 1px solid var(--profile-line); border-radius: var(--radius-xl); }
+.reviews article { max-width: 100%; }
+.reviews article p { font-size: .9375rem; line-height: 1.65; }
+.reviews article time { margin-left: 0; font-size: .75rem; color: var(--profile-muted); }
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.5rem; padding: 1rem; border: 1px solid var(--profile-line); border-radius: var(--radius-lg); background: var(--color-gray-50); color: var(--profile-muted); font-size: .9375rem; line-height: 1.6; }
+
+@media (max-width: 640px) {
+  .identity { flex-direction: column; gap: 0; }
+  .identity > :last-child { padding-top: .75rem; width: 100%; }
+  .identityLayout { gap: 0; }
+  .portrait { width: 6rem; height: 6rem; flex-basis: 6rem; }
+  .actions { width: 100%; }
+  .actions > * { flex: 1 1 auto; }
+  .roleBadge { font-size: .75rem; bottom: 2.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page *, .page *::before, .page *::after { scroll-behavior: auto; animation-duration: .01ms; transition-duration: .01ms; }
+}

@@ -154,13 +154,19 @@ export default function PatientEtablissementDetailPage() {
     }
     setSubmittingReview(true)
     try {
-      await api.post('/api/avis_etablissements', {
-        etablissement: `/api/centre_de_santes/${centreId}`,
-        note: reviewNote,
-        commentaire: reviewComment.trim(),
-      })
+      const payload = { note: reviewNote, commentaire: reviewComment.trim() }
+      if (myExistingReview) {
+        await api.patch(`/api/avis_etablissements/${myExistingReview.id}`, payload)
+      } else {
+        await api.post('/api/avis_etablissements', {
+          etablissement: `/api/centre_de_santes/${centreId}`,
+          ...payload,
+        })
+      }
       trackInteraction(centreId, 'avis', { note: reviewNote })
-      toast.success(t('patient.fiche.reviewPublished'))
+      toast.success(
+        myExistingReview ? t('patient.fiche.reviewUpdated') : t('patient.fiche.reviewPublished'),
+      )
       setShowReviewForm(false)
       setReviewComment('')
       await globalMutate((key) => typeof key === 'string' && key.includes('/api/avis_etablissements'))
@@ -169,7 +175,19 @@ export default function PatientEtablissementDetailPage() {
     } finally {
       setSubmittingReview(false)
     }
-  }, [isAuthenticated, centre, centreId, reviewNote, reviewComment, submittingReview, toast, t])
+  }, [isAuthenticated, centre, centreId, myExistingReview, reviewNote, reviewComment, submittingReview, toast, t])
+
+  const toggleReviewForm = useCallback(() => {
+    if (showReviewForm) {
+      setShowReviewForm(false)
+      return
+    }
+    if (myExistingReview) {
+      setReviewNote(myExistingReview.note)
+      setReviewComment(myExistingReview.commentaire ?? '')
+    }
+    setShowReviewForm(true)
+  }, [myExistingReview, showReviewForm])
 
   const requestConsultation = useCallback(() => {
     if (!centre) return
@@ -452,25 +470,26 @@ export default function PatientEtablissementDetailPage() {
       </GlassCard>
 
       {/* Reviews */}
+      <div id="avis" className="scroll-mt-24">
       <GlassCard className="mt-4 p-5">
         <div className="flex items-center justify-between gap-2">
           <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">{t('patient.fiche.reviews')}</p>
-          {isAuthenticated && !myExistingReview && (
+          {isAuthenticated && (
             <button
               type="button"
-              onClick={() => setShowReviewForm((v) => !v)}
+              onClick={toggleReviewForm}
               className="text-xs font-bold text-primary-600 hover:text-primary-500 dark:text-mint-200"
             >
-              {showReviewForm ? (
-                <span className="inline-flex items-center gap-1"><Copy className="h-3 w-3" aria-hidden="true" />{t('patient.fiche.reviews')}</span>
-              ) : (
-                t('patient.fiche.writeReview')
-              )}
+              {showReviewForm
+                ? t('patient.fiche.reviewCancel')
+                : myExistingReview
+                  ? t('patient.fiche.editReview')
+                  : t('patient.fiche.writeReview')}
             </button>
           )}
         </div>
 
-        {showReviewForm && !myExistingReview && (
+        {showReviewForm && (
           <div className="mt-3 rounded-lg border border-slate-200 p-3 dark:border-slate-700">
             <p className="text-xs font-bold text-slate-700 dark:text-slate-200">{t('patient.fiche.reviewNote')}</p>
             <div className="mt-1.5 flex items-center gap-1" role="radiogroup" aria-label={t('patient.fiche.reviewNote')}>
@@ -502,12 +521,20 @@ export default function PatientEtablissementDetailPage() {
               className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-mint-500 px-3 text-xs font-bold text-primary-900 transition hover:bg-mint-400 disabled:opacity-60"
             >
               {submittingReview ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
-              {submittingReview ? t('patient.fiche.reviewSubmitting') : t('patient.fiche.reviewSubmit')}
+              {submittingReview
+                ? myExistingReview
+                  ? t('patient.fiche.reviewSaving')
+                  : t('patient.fiche.reviewSubmitting')
+                : myExistingReview
+                  ? t('patient.fiche.reviewSave')
+                  : t('patient.fiche.reviewSubmit')}
             </button>
           </div>
         )}
 
-        {myExistingReview && <p className="mt-2 text-[11px] text-slate-400">{t('patient.fiche.alreadyReviewed')}</p>}
+        {myExistingReview && !showReviewForm && (
+          <p className="mt-2 text-[11px] text-slate-400">{t('patient.fiche.alreadyReviewed')}</p>
+        )}
 
         {avisList.length === 0 ? (
           <p className="mt-2 text-xs text-slate-400">{t('patient.fiche.reviewsEmpty')}</p>
@@ -532,6 +559,7 @@ export default function PatientEtablissementDetailPage() {
           </ul>
         )}
       </GlassCard>
+      </div>
     </div>
   )
 }
