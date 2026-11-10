@@ -2051,6 +2051,7 @@
       "fichePublicLink": "Voir la fiche publique",
       "ficheSave": "Enregistrer la fiche",
       "ficheSaving": "Enregistrement…",
+      "ficheReadOnly": "Votre rôle vous donne un accès en lecture seule. Seuls les gestionnaires de l'établissement peuvent modifier ces informations.",
       "ficheSaved": "Fiche enregistrée. La Carte Santé est à jour.",
       "errFicheSave": "Impossible d'enregistrer la fiche. Réessayez.",
       "errFicheName": "Le nom doit contenir au moins 2 caractères.",

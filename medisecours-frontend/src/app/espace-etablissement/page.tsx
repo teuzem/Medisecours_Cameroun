@@ -1207,7 +1207,7 @@ function DashboardWorkspace({
       return (
         <div className={panelClass}>
           <div id="dashboard-fiche" {...panelProps}>
-            <FichePanel centre={mon.centre} accent={accent} onSaved={handleFicheSaved} />
+            <FichePanel centre={mon.centre} accent={accent} onSaved={handleFicheSaved} readOnly={!canManageEtablissement} />
           </div>
         </div>
       )

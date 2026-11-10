@@ -11,6 +11,7 @@ import {
   ArrowUpRight,
   BadgeCheck,
   ClipboardList,
+  FileText,
   Package,
   Settings,
   ShieldCheck,
@@ -463,7 +464,7 @@ const QUICK_ACTIONS: Record<string, QuickAction[]> = {
   ],
   PHARMACIEN: [
     { href: '/personnel/pharmacie', labelKey: 'personnel.layout.pharmacie', icon: Package },
-    { href: '/personnel/dossiers', labelKey: 'personnel.layout.dossiers', icon: ClipboardList },
+    { href: '/personnel/documents', labelKey: 'personnel.layout.documents', icon: FileText },
   ],
   AMBULANCIER: [
     { href: '/personnel/ambulance', labelKey: 'personnel.layout.ambulance', icon: Ambulance },

@@ -2051,6 +2051,7 @@
       "fichePublicLink": "View public fiche",
       "ficheSave": "Save fiche",
       "ficheSaving": "Saving…",
+      "ficheReadOnly": "Your role has read-only access. Only the establishment managers can edit this information.",
       "ficheSaved": "Fiche saved. The Health Map is up to date.",
       "errFicheSave": "Unable to save the fiche. Try again.",
       "errFicheName": "The name must contain at least 2 characters.",

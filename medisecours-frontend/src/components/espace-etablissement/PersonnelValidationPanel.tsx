@@ -61,6 +61,11 @@ const TYPE_LABEL: Record<string, string> = {
   INFIRMIER: 'personnel.layout.poste.INFIRMIER',
   AIDE_SOIGNANT: 'personnel.layout.poste.AIDE_SOIGNANT',
   PHARMACIEN: 'personnel.layout.poste.PHARMACIEN',
+  AMBULANCIER: 'personnel.layout.poste.AMBULANCIER',
+  SAGE_FEMME: 'personnel.layout.poste.SAGE_FEMME',
+  TECHNICIEN_LABO: 'personnel.layout.poste.TECHNICIEN_LABO',
+  MANIPULATEUR_RADIO: 'personnel.layout.poste.MANIPULATEUR_RADIO',
+  ARCHIVISTE: 'personnel.layout.poste.ARCHIVISTE',
 }
 
 function initiales(prenom: string, nom: string): string {

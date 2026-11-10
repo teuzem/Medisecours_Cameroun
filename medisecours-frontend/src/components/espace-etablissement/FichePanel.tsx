@@ -801,10 +801,12 @@ export default function FichePanel({
   centre,
   accent,
   onSaved,
+  readOnly = false,
 }: {
   centre: FicheCentre
   accent: string
   onSaved: (centre: FicheCentre) => void
+  readOnly?: boolean
 }) {
   const { t } = useTranslation()
   const toast = useToast()
@@ -873,7 +875,7 @@ export default function FichePanel({
   }
 
   const handleSave = async () => {
-    if (saving) return
+    if (saving || readOnly) return
     const nom = draft.nom.trim()
     const adresse = draft.adresse.trim()
     const ville = draft.ville.trim()
@@ -1022,6 +1024,13 @@ export default function FichePanel({
         </div>
       </div>
 
+      {readOnly && (
+        <p className="mt-5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-300">
+          {t('etablissement.ficheReadOnly')}
+        </p>
+      )}
+
+      <fieldset disabled={readOnly} className="contents">
       <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Informations générales */}
         <div className="space-y-3.5">
@@ -1330,6 +1339,7 @@ export default function FichePanel({
           {saving ? t('etablissement.ficheSaving') : t('etablissement.ficheSave')}
         </button>
       </div>
+      </fieldset>
     </section>
   )
 }
