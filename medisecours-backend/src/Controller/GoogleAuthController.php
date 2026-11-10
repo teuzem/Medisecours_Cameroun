@@ -116,7 +116,7 @@ class GoogleAuthController extends AbstractController
             $user->setNom($nom);
             $user->setPrenom($prenom);
             $user->setRoles(['ROLE_PATIENT']);
-            // Email Google déjà vérifié par Google — on marque emailVerified = true
+            // Email Google déjà vérifié par Google - on marque emailVerified = true
             $user->setEmailVerified(true);
             if ($googleId !== null) {
                 $user->setGoogleId($googleId);
@@ -163,7 +163,7 @@ class GoogleAuthController extends AbstractController
             }
         }
 
-        // ── Vérification du statut du compte ────────────────────────────────
+        // Vérification du statut du compte
         if ($user->isBanni()) {
             return new JsonResponse(
                 ['error' => 'Votre compte a été suspendu. Contactez le support.'],

@@ -35,7 +35,7 @@ final class LocaleResolver
             return 'fr';
         }
 
-        // Forme: "fr-FR,fr;q=0.9,en;q=0.8" — on prend la langue préférée.
+        // Forme: "fr-FR,fr;q=0.9,en;q=0.8" - on prend la langue préférée.
         foreach (explode(',', $header) as $part) {
             $lang = strtolower(trim(explode(';', $part)[0]));
             $lang = explode('-', $lang)[0];

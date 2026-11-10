@@ -20,7 +20,7 @@ use Symfony\Component\Routing\Annotation\Route;
  *
  * Un schéma incomplet ne doit JAMAIS produire un 503 ici : Render utilise
  * cet endpoint comme healthCheckPath, et un 503 retire l'instance de la
- * pool — couplant la dispo de TOUTE l'API (login, chat, consultations) à
+ * pool - couplant la dispo de TOUTE l'API (login, chat, consultations) à
  * la complétude du schéma carte. La spirale du 12 octobre (schéma creux →
  * toutes les releases en 503 → « no available server ») en est l'exemple.
  * Le verrou de deploy est l'entrypoint (probe stricte avant boot) ; ici,
@@ -56,7 +56,7 @@ class HealthController extends AbstractController
         // Notation des personnels, couverture de profil et bannissement :
         // sans ces colonnes, TOUTE lecture d'un utilisateur échoue (la
         // colonne est sélectionnée par le mapping) et la carte elle-même ne
-        // charge plus — c'est ce qu'a provoqué la panne du 18 octobre.
+        // charge plus - c'est ce qu'a provoqué la panne du 18 octobre.
         'user.note_moyenne' => 'SELECT note_moyenne, total_avis, photo_couverture, banni_motif, banni_at FROM "user" LIMIT 0',
         // Avis des patients sur les personnels de santé.
         'avis_personnel' => 'SELECT 1 FROM avis_personnel LIMIT 0',
@@ -65,6 +65,10 @@ class HealthController extends AbstractController
         'dossier_evenement.cachet_url' => 'SELECT cachet_url FROM dossier_evenement LIMIT 0',
         // Consultation rattachée au dossier médical.
         'consultation.dossier_id' => 'SELECT dossier_id FROM consultation LIMIT 0',
+        // Circuit de laboratoire : demandes, prélèvements, résultats OCR,
+        // validation signée et publication au dossier.
+        'examen_laboratoire' => 'SELECT 1 FROM examen_laboratoire LIMIT 0',
+        'examen_laboratoire.validation' => 'SELECT signature_hash, cachet_url, valide_at, publie_at, resultats, ocr_texte FROM examen_laboratoire LIMIT 0',
     ];
 
     /** @var array{checkedAt: float, problems: list<string>}|null */

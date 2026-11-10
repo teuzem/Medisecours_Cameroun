@@ -34,7 +34,7 @@ const STATUT_COULEUR: Record<string, string> = {
 }
 
 /**
- * Tableau de bord médecin — mes affiliations d'établissements :
+ * Tableau de bord médecin - mes affiliations d'établissements :
  * demandes en attente, affiliations actives, retirer une demande.
  */
 export default function AffiliationsCard() {
@@ -168,7 +168,7 @@ export default function AffiliationsCard() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">
-                      {aff.etablissement?.nom ?? '—'}
+                      {aff.etablissement?.nom ?? '-'}
                     </p>
                     <span
                       className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${

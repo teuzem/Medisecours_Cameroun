@@ -5,7 +5,7 @@ import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-
 import L from 'leaflet'
 import { useTranslation } from 'react-i18next'
 
-// ─── Fix default Leaflet icon paths ─────────────────────────────────────────
+// Fix default Leaflet icon paths
 delete (L.Icon.Default.prototype as any)._getIconUrl
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
@@ -13,11 +13,11 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
 })
 
-// ─── Constants ──────────────────────────────────────────────────────────────
+// Constants
 const CAMEROUN_CENTER: [number, number] = [4.0, 12.35]
 const DEFAULT_ZOOM = 6
 
-// ─── Custom Icons ───────────────────────────────────────────────────────────
+// Custom Icons
 
 /** Pulsating blue dot for the patient's live GPS position */
 const patientIcon = L.divIcon({
@@ -58,7 +58,7 @@ const destinationIcon = L.divIcon({
   className: '',
 })
 
-// ─── CSS injection for pulse animation ──────────────────────────────────────
+// CSS injection for pulse animation
 const PULSE_STYLE = `
 @keyframes patientPulse {
   0%   { transform: scale(1);   opacity: 0.7; }
@@ -67,9 +67,9 @@ const PULSE_STYLE = `
 }
 `
 
-// ─── Internal sub-components ────────────────────────────────────────────────
+// Internal sub-components
 
-/** 🚀 COMPOSANT INTERNE : Force la carte à suivre le patient quand il se déplace */
+/** Composant interne : force la carte à suivre le patient lorsqu'il se déplace. */
 function MapAutoCenter({ coords }: { coords?: { lat: number; lng: number } }) {
   const map = useMap()
   useEffect(() => {
@@ -151,12 +151,12 @@ function ForceMapRefresh() {
       }
     }
 
-    // ── Layer 1: Cascaded mount invalidations ────────────────────────────
+    // Layer 1: Cascaded mount invalidations
     const timers = [100, 300, 600].map((ms) =>
       setTimeout(invalidate, ms)
     )
 
-    // ── Layer 2: ResizeObserver on the map container ─────────────────────
+    // Layer 2: ResizeObserver on the map container
     const container = map.getContainer()
     let resizeObserver: ResizeObserver | null = null
     if (typeof ResizeObserver !== 'undefined') {
@@ -164,7 +164,7 @@ function ForceMapRefresh() {
       resizeObserver.observe(container)
     }
 
-    // ── Layer 3: Window resize fallback ──────────────────────────────────
+    // Layer 3: Window resize fallback
     const onResize = () => invalidate()
     window.addEventListener('resize', onResize)
 
@@ -213,13 +213,13 @@ const CentreMarker = React.memo(({
 })
 CentreMarker.displayName = 'CentreMarker'
 
-// ─── Route geometry type ────────────────────────────────────────────────────
+// Route geometry type
 interface RouteGeometry {
   type: 'LineString'
   coordinates: [number, number][]
 }
 
-// ─── Component Props ────────────────────────────────────────────────────────
+// Component Props
 interface CentresMapProps {
   centres: any[]
   position?: { lat: number; lng: number }
@@ -229,7 +229,7 @@ interface CentresMapProps {
   destination?: { lat: number; lng: number; nom?: string } | null
 }
 
-// ─── Main Component ─────────────────────────────────────────────────────────
+// Main Component
 
 export default function CentresMap({
   centres,
@@ -261,7 +261,7 @@ export default function CentresMap({
       */}
       <TileLayer
         url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
-        attribution="Tiles &copy; Esri — Source: Esri, NAVTEQ, DeLorme"
+        attribution="Tiles &copy; Esri - Source: Esri, NAVTEQ, DeLorme"
       />
       <TileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -274,13 +274,13 @@ export default function CentresMap({
       {/* Force map refresh after CSS layout settling */}
       <ForceMapRefresh />
 
-      {/* 🚀 INJECTION DU CENTRAGE AUTOMATIQUE */}
+      {/* Centrage automatique sur la position du patient */}
       {position && !destination && <MapAutoCenter coords={position} />}
 
       {/* Fit bounds when both patient and destination are set */}
       <FitBounds position={position || null} destination={destination || null} />
 
-      {/* ═══ Patient position marker (pulsating blue dot) ═══ */}
+      {/* Patient position marker (pulsating blue dot) */}
       {position && (
         <Marker
           position={[position.lat, position.lng]}
@@ -296,7 +296,7 @@ export default function CentresMap({
         </Marker>
       )}
 
-      {/* ═══ Centre markers ═══ */}
+      {/* Centre markers */}
       {centres.map((c: any) => (
         <CentreMarker
           key={c.id}
@@ -306,7 +306,7 @@ export default function CentresMap({
         />
       ))}
 
-      {/* ═══ Destination marker fallback (if it fell out of the centres list) ═══ */}
+      {/* Destination marker fallback (if it fell out of the centres list) */}
       {destination && !centres.some(c => c.latitude === destination.lat && c.longitude === destination.lng) && (
         <Marker
           position={[destination.lat, destination.lng]}
@@ -322,7 +322,7 @@ export default function CentresMap({
         </Marker>
       )}
 
-      {/* ═══ Route polyline ═══ */}
+      {/* Route polyline */}
       {routePositions && (
         <Polyline
           positions={routePositions}

@@ -22,7 +22,7 @@ export default function ResetPasswordPage() {
   )
 }
 
-// Regex identique à la validation backend — force le même standard
+// Regex identique à la validation backend - force le même standard
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/
 
 function ResetPasswordForm() {

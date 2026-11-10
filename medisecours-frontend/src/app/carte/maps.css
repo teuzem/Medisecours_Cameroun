@@ -709,8 +709,8 @@
   .maps-menu-top-actions { margin-top: 8px; }
 }
 
-/* ═══════════ Visionneuse immersive façon Google Maps ═══════════ */
-/* Textes calibrés Google Maps : compacts partout (11–13 px). */
+/* Visionneuse immersive façon Google Maps. */
+/* Textes calibrés Google Maps : compacts partout (11 à 13 px). */
 .maps-media-viewer-gmaps {
   grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
   background: #000;
@@ -842,7 +842,7 @@ img.maps-media-stage-avatar { object-fit: cover; background: #e2e8f0; }
 .maps-media-stage-canvas-wrap {
   position: absolute; inset: 0; display: grid; place-items: center; place-content: center; padding: 128px 56px 136px;
 }
-/* Image active en dimensions réelles exactes, centrée — jamais en cover. */
+/* Image active en dimensions réelles exactes, centrée, jamais en cover. */
 .maps-media-stage-canvas-wrap .maps-media-player { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
 .maps-media-stage-embed { display: flex; flex-direction: column; gap: 10px; width: min(880px, 100%); }
 .maps-media-stage-embed .maps-media-iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; background: #000; }
@@ -885,7 +885,7 @@ img.maps-media-stage-avatar { object-fit: cover; background: #e2e8f0; }
   color: rgba(255,255,255,0.85); text-shadow: 0 1px 4px rgba(0,0,0,0.8); pointer-events: none; white-space: nowrap;
 }
 
-/* ── Badges fournisseur + popup lien vidéo ── */
+/* Badges fournisseur et popup lien vidéo. */
 .maps-media-tile-provider {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 6px; color: #e2e8f0; background: linear-gradient(135deg, #1e293b, #0f172a); font-size: 11px; font-weight: 800;
@@ -922,7 +922,7 @@ img.maps-media-stage-avatar { object-fit: cover; background: #e2e8f0; }
 .maps-upload-link-frame iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
 .maps-upload-link-watch { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 600; color: #93c5fd; overflow-wrap: anywhere; }
 
-/* ═══════════ Widget avis façon Google Maps ═══════════ */
+/* Widget avis façon Google Maps. */
 .maps-reviews-g { display: flex; flex-direction: column; }
 .maps-review-summary-g { display: flex; align-items: center; gap: 18px; padding: 6px 0 4px; }
 .maps-review-bars { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
@@ -1035,7 +1035,7 @@ img.maps-media-stage-avatar { object-fit: cover; background: #e2e8f0; }
 .maps-review-link-frame { overflow: hidden; border-radius: 12px; background: #000; }
 .maps-review-link-frame iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
 
-/* ── Bouton Voir plus : breathtaking, élégant ── */
+/* Bouton Voir plus : discret et élégant. */
 .maps-btn-voir-plus {
   background: linear-gradient(180deg, #ffffff, #f1f5f9);
   border: 1px solid rgba(30,58,95,0.28);

@@ -167,8 +167,8 @@ class CentreDeSante
     private ?string $logoUrl = null;
 
     /**
-     * Cachet officiel de l'établissement — data URI PNG détouré (fond transparent).
-     * NON exposé dans centre_sante:read (payloads carte/lourds) — visible via
+     * Cachet officiel de l'établissement - data URI PNG détouré (fond transparent).
+     * NON exposé dans centre_sante:read (payloads carte/lourds) - visible via
      * /api/carte/mon-etablissement et /api/documents/seaux.
      */
     #[ORM\Column(type: 'text', nullable: true)]
@@ -267,7 +267,7 @@ class CentreDeSante
 
     /**
      * Distance calculée à la volée lors d'une recherche géolocalisée.
-     * NON persisté en base — injecté dynamiquement par CentreDeSanteProcheProvider.
+     * NON persisté en base - injecté dynamiquement par CentreDeSanteProcheProvider.
      * Exposé uniquement dans le groupe 'centre_sante:distance'.
      */
     #[Groups(['centre_sante:distance'])]
@@ -314,7 +314,7 @@ class CentreDeSante
     private ?\DateTimeImmutable $lastSyncedAt = null;
 
     /**
-     * Médecins affiliés (vus à travers la fiche) — injecté par CentreDeSanteFicheProvider.
+     * Médecins affiliés (vus à travers la fiche) - injecté par CentreDeSanteFicheProvider.
      * NON persisté. Tableau : [{"id":..., "fonction":..., "specialite":..., "nom":..., "prenom":..., "planning":..., "teleconsultation":...}]
      */
     #[Groups(['centre_sante:fiche'])]

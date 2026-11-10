@@ -284,7 +284,7 @@ export default function MedecinPrescriptionsPage() {
               const consultation = (p.consultation as any) || {}
               const consultationId = consultation.id || String(consultation['@id'] || '').split('/').pop()
               const consultationMotif = consultation.motif || t('prescriptions.medicalConsultation')
-              const consultationStatus = consultation.statut || '—'
+              const consultationStatus = consultation.statut || '-'
               const locale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
 
               return (

@@ -19,7 +19,7 @@ final class Version20261011180000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        // NOTE: utilisateur_id / dirigeant_id must be UUID — they are foreign
+        // NOTE: utilisateur_id / dirigeant_id must be UUID - they are foreign
         // keys to "user" (id UUID). An earlier INT variant made Postgres reject
         // this migration ("incompatible types: integer and uuid"), which
         // blocked every later migration and took the whole API down.

@@ -39,7 +39,7 @@ export default function MedecinsPage() {
   })
   const toast = useToast()
 
-  // ── Chargement ──────────────────────────────────────────────────────────────
+  // Chargement
   const load = useCallback(() => {
     api.get('/api/admin/medecins')
       .then((res) => {
@@ -52,7 +52,7 @@ export default function MedecinsPage() {
 
   useEffect(() => { load() }, [load])
 
-  // ── Dérivés ─────────────────────────────────────────────────────────────────
+  // Dérivés
   const valides    = useMemo(() => medecins.filter((m) =>  m.estValide), [medecins])
   const enAttente  = useMemo(() => medecins.filter((m) => !m.estValide), [medecins])
 
@@ -73,7 +73,7 @@ export default function MedecinsPage() {
 
   const reviewCompleted = Object.values(reviewChecks).every(Boolean)
 
-  // ── Validation ──────────────────────────────────────────────────────────────
+  // Validation
   const handleValidate = async (med) => {
     if (!med.verificationIdentite?.complet || !reviewCompleted) {
       toast.error(t('admin.medecins.toastChecklist'))
@@ -96,13 +96,13 @@ export default function MedecinsPage() {
     }
   }
 
-  // ── Ouverture modal de refus ────────────────────────────────────────────────
+  // Ouverture modal de refus
   const openRejectModal = (med) => {
     setMotif('')
     setRejectModal(med)
   }
 
-  // ── Envoi refus avec motif ──────────────────────────────────────────────────
+  // Envoi refus avec motif
   const handleReject = async () => {
     if (!rejectModal) return
     if (!motif.trim()) {
@@ -218,13 +218,13 @@ export default function MedecinsPage() {
                         </div>
                       </td>
                       <td className="px-6 py-4 text-primary-700 dark:text-primary-300">
-                        {med.specialite || '—'}
+                        {med.specialite || '-'}
                       </td>
                       <td className="px-6 py-4 text-primary-700 dark:text-primary-300 font-mono text-xs">
-                        {med.numeroOrdre || '—'}
+                        {med.numeroOrdre || '-'}
                       </td>
                       <td className="px-6 py-4 text-primary-700 dark:text-primary-300">
-                        {med.telephone || '—'}
+                        {med.telephone || '-'}
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex flex-col items-start gap-1.5">
@@ -502,7 +502,7 @@ export default function MedecinsPage() {
         )}
       </AnimatePresence>
 
-      {/* Modal — Motif de refus/invalidation */}
+      {/* Modal - Motif de refus/invalidation */}
       <AnimatePresence>
         {rejectModal && (
           <>
@@ -580,7 +580,7 @@ export default function MedecinsPage() {
   )
 }
 
-// ── Sous-composants ──────────────────────────────────────────────────────────
+// Sous-composants
 
 function ReviewCheck({ checked, onChange, title, description }) {
   return (

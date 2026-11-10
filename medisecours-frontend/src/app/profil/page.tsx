@@ -525,7 +525,7 @@ function AccountSecurityCard() {
 
   const inputClass = 'w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-primary-900/40 text-sm text-slate-800 dark:text-sable focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-shadow'
 
-  // Comptes connectés via Google : pas de mot de passe local — la sécurité
+  // Comptes connectés via Google : pas de mot de passe local - la sécurité
   // (mot de passe, e-mail, 2FA) se gère dans le compte Google lui-même.
   if ((user as any)?.authProvider === 'google') {
     return (

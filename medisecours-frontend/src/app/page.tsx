@@ -30,9 +30,8 @@ import { useTranslation } from 'react-i18next'
 
 import api from '../api/axios'
 import { extractArray } from '../lib/api'
-import { imgUrl } from '../lib/config'
-import { removeImageBackground } from '../lib/imageBackground'
 import type { CarteCentre } from '../lib/carte'
+import EstablishmentLogo from '../components/ui/EstablishmentLogo'
 import { emergencyCallHref, EMERGENCY_NUMBER } from '@/config/firstAid'
 
 /**
@@ -90,64 +89,24 @@ const PARCOURS = [
   { key: 'pharmacie', icon: FileCheck },
 ] as const
 
-/**
- * Logo d'établissement déturé : le fond blanc du logo disparaît (traitement
- * d'image côté client). Sans cela, un logo sur fond blanc dessine un
- * rectangle visible au survol — l'effet « noir sur blanc » que le logo
- * officiel d'un établissement ne doit jamais montrer.
- */
-function useLogoTransparent(logoUrl: string | null | undefined) {
-  // La source détourée est mémorisée par URL : quand le logo change, la
-  // nouvelle source est simply ignorée tant que son détourage n'est pas
-  // terminé (pas de setState synchrone dans un effet).
-  const [detournes, setDetournes] = useState<Record<string, string>>({})
-
-  useEffect(() => {
-    let annule = false
-    if (!logoUrl) return
-
-    // Seules les images same-origin peuvent être pixelisées (pas de CORS).
-    if (!logoUrl.startsWith('/')) return
-    if (detournes[logoUrl]) return
-
-    removeImageBackground(logoUrl, { tolerance: 42, maxDimension: 512 })
-      .then((dataUri) => {
-        if (!annule) setDetournes((actuels) => ({ ...actuels, [logoUrl]: dataUri }))
-      })
-      .catch(() => undefined)
-
-    return () => {
-      annule = true
-    }
-  }, [logoUrl, detournes])
-
-  return logoUrl ? detournes[logoUrl] ?? null : null
-}
-
 function LogoEtablissement({ centre }: { centre: CarteCentre }) {
-  const brut = centre.logoUrl ?? null
-  const transparent = useLogoTransparent(brut)
-  const source = transparent ?? imgUrl(brut) ?? ''
-
   return (
     <Link
       href={`/carte?centre=${centre.id}`}
-      className="ms-logo"
+      className="ms-logo group flex flex-col items-center justify-center gap-2"
       title={centre.nom}
       aria-label={centre.nom}
     >
-      {source ? (
-        <img
-          src={source}
-          alt={centre.nom}
-          loading="lazy"
-          className={transparent ? 'ms-logo--transparent' : undefined}
-        />
-      ) : (
-        <span className="px-2 text-center font-display text-sm font-bold text-[var(--color-ms-600)]">
-          {centre.nom.slice(0, 22)}
-        </span>
-      )}
+      <EstablishmentLogo
+        src={centre.logoUrl}
+        name={centre.nom}
+        size="md"
+        shape="rounded"
+        className="transition duration-300 group-hover:-translate-y-0.5 group-hover:shadow-[0_16px_30px_-20px_rgba(15,44,82,0.6)]"
+      />
+      <span className="line-clamp-1 max-w-[120px] text-center text-[10px] font-medium text-[#6B7280] dark:text-white/55">
+        {centre.nom}
+      </span>
     </Link>
   )
 }
@@ -427,7 +386,7 @@ export default function LandingPage() {
 
   // Compteurs live du réseau : établissements, professionnels et médecins.
   // Best-effort : en cas d'échec, les compteurs restent à 0 et la section
-  // affiche simplement les tirets — jamais de faux chiffre.
+  // affiche simplement les tirets - jamais de faux chiffre.
   useEffect(() => {
     let annule = false
     async function chargerCompteurs() {
@@ -491,14 +450,14 @@ export default function LandingPage() {
     <div className="ms-page">
       <h1 className="sr-only">{t('visitor.landing.ariaLabel')}</h1>
 
-      {/* ═══ Hero : carrousel produit (style lecteur vidéo) ═════════════ */}
+      {/* Hero : carrousel produit (style lecteur vidéo) */}
       <section className="ms-mesh relative overflow-hidden">
         <div className="mx-auto w-full max-w-6xl px-4 pb-14 pt-8 sm:px-6 sm:pt-12">
           <HeroCarousel slides={slides} />
         </div>
       </section>
 
-      {/* ═══ Urgence ════════════════════════════════════════════════════ */}
+      {/* Urgence */}
       <section className="bg-[var(--color-urgence-500)] text-white">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <p className="flex items-center gap-2.5 text-sm font-bold">
@@ -514,7 +473,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ═══ Le réseau en direct (compteurs live API) ═══════════════════ */}
+      {/* Le réseau en direct (compteurs live API) */}
       <section className="bg-[var(--color-sable)] py-16" id="reseau">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -540,7 +499,7 @@ export default function LandingPage() {
                   <stat.icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <p className="mt-4 font-display text-4xl font-extrabold tabular-nums tracking-[-0.02em] text-[var(--color-ms-800)]">
-                  {stat.valeur > 0 ? stat.valeur.toLocaleString('fr-FR') : '—'}
+                  {stat.valeur > 0 ? stat.valeur.toLocaleString('fr-FR') : '-'}
                 </p>
                 <p className="mt-1 text-sm font-semibold text-[var(--color-ms-500)]">{stat.label}</p>
               </div>
@@ -549,7 +508,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ═══ Les 4 postes ═══════════════════════════════════════════════ */}
+      {/* Les 4 postes */}
       <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6" id="postes">
         <p className="text-sm font-bold text-[var(--color-ms-500)]">{t('visitor.landing.roles.eyebrow')}</p>
         <h2 className="ms-display mt-3 max-w-2xl text-3xl sm:text-4xl">{t('visitor.landing.roles.title')}</h2>
@@ -576,7 +535,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ═══ Les 9 postes ══════════════════════════════════════════════ */}
+      {/* Les 9 postes */}
       <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6" id="postes-pro">
         <p className="text-sm font-bold text-[var(--color-ms-500)]">{t('visitor.landing.postes.eyebrow')}</p>
         <h2 className="ms-display mt-3 max-w-2xl text-3xl sm:text-4xl">{t('visitor.landing.postes.titre')}</h2>
@@ -602,7 +561,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ═══ Une chaîne, pas des silos ═════════════════════════════════ */}
+      {/* Une chaîne, pas des silos */}
       <section className="bg-[var(--color-sable)] py-20" id="parcours">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
           <h2 className="ms-display max-w-2xl text-3xl sm:text-4xl">{t('visitor.landing.journey.title')}</h2>
@@ -626,7 +585,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ═══ Établissements qui nous font confiance ═════════════════════ */}
+      {/* Établissements qui nous font confiance */}
       <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6" id="confiance">
         <h2 className="ms-display max-w-2xl text-3xl sm:text-4xl">{t('visitor.landing.partners.title')}</h2>
         <p className="ms-lede mt-4 max-w-2xl">{t('visitor.landing.partners.subtitle')}</p>
@@ -658,7 +617,7 @@ export default function LandingPage() {
         </Link>
       </section>
 
-      {/* ═══ La solution en détail ═════════════════════════════════════ */}
+      {/* La solution en détail */}
       <section className="bg-[var(--color-ms-900)] py-20 text-white">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
           <h2 className="ms-display max-w-2xl text-3xl sm:text-4xl !text-white">
@@ -682,7 +641,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ═══ Confiance / preuves ════════════════════════════════════════ */}
+      {/* Confiance / preuves */}
       <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div>
@@ -717,7 +676,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ═══ Clôture ════════════════════════════════════════════════════ */}
+      {/* Clôture */}
       <section className="ms-mesh ms-mesh--dark bg-[var(--color-ms-900)] py-20 text-white">
         <div className="mx-auto w-full max-w-3xl px-4 text-center sm:px-6">
           <h2 className="ms-display text-3xl sm:text-4xl !text-white">{t('visitor.landing.closing.title')}</h2>

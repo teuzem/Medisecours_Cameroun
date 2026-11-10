@@ -258,7 +258,7 @@ export default function PatientAvisPage() {
         </ul>
       )}
 
-      {/* ── Avis sur les soignants ─────────────────────────────────────── */}
+      {/* Avis sur les soignants */}
       <section className="mt-10">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>

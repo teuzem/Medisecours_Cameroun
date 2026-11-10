@@ -918,7 +918,7 @@ function MedecinMessagesContent() {
   return (
     <div className="h-[calc(100vh-4rem)] bg-mint-50 dark:bg-primary-950 flex p-0 lg:p-4">
       <div className="w-full h-full max-w-6xl mx-auto bg-white lg:rounded-lg shadow-none lg:shadow-xl flex overflow-hidden">
-        {/* ── Sidebar ── */}
+        {/* Sidebar */}
         <div className={`w-full lg:w-[360px] shrink-0 border-r border-gray-200 bg-white flex flex-col ${activeId ? 'hidden lg:flex' : 'flex'}`}>
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-4 border-b border-gray-200">
@@ -999,7 +999,7 @@ function MedecinMessagesContent() {
           </div>
         </div>
 
-        {/* ── Chat Panel ── */}
+        {/* Chat Panel */}
         <div className={`flex-1 flex flex-col bg-[#FAFAFA] ${activeId ? 'flex' : 'hidden lg:flex'}`}>
           {activeConv ? (
             <>

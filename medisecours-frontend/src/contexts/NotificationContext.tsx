@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * NotificationContext — MediSecours+
+ * NotificationContext - MediSecours+
  *
  * Architecture "Optimistic Update + Persist" :
  * - Les compteurs de messages et de notifications ont chacun leur endpoint SWR.
@@ -149,7 +149,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const { consultationCount: openConsultationCount } = useConsultationCount()
   const router = useRouter()
 
-  // ── Compteur de notifications persistées ───────────────────────────────
+  // Compteur de notifications persistées
   const { data: notificationCountData } = useSWR(
     user ? UNREAD_NOTIFICATIONS_KEY : null,
     rawFetcher,
@@ -157,7 +157,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   )
   const pendingConsultationCount = openConsultationCount
 
-  // ── États dropdown ─────────────────────────────────────────────────────
+  // États dropdown
   const [notifOpen, setNotifOpen] = useState(false)
   const [notifLoading, setNotifLoading] = useState(false)
   const [notifications, setNotifications] = useState<NotifItem[]>([])
@@ -166,7 +166,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const [msgLoading, setMsgLoading] = useState(false)
   const [msgItems, setMsgItems] = useState<NotifItem[]>([])
 
-  // ── Event Bus WebSocket ────────────────────────────────────────────────
+  // Event Bus WebSocket
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null)
   const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set())
   const messageHandlers = React.useRef<((msg: any) => void)[]>([])
@@ -188,7 +188,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  // ── État SOS temps réel (postes de l'établissement + répondants) ────────
+  // État SOS temps réel (postes de l'établissement + répondants)
   const [sosAlerte, setSosAlerte] = useState<any | null>(null)
   const [sireneActivee, setSireneActivee] = useState(false)
   const sosHandlers = React.useRef<((type: string, payload: any) => void)[]>([])
@@ -420,7 +420,7 @@ useEffect(() => {
     }
   }, [markConversationAsRead])
 
-  // ── WebSocket listener — injecte chaque message reçu dans le cache SWR ──
+  // WebSocket listener - injecte chaque message reçu dans le cache SWR
   // L'injection utilise revalidate:false pour ne PAS écraser l'état optimiste
   // de la page chat (allLoadedMsgs géré par subscribeToMessages).
   // Le compteur unread est mis à jour immédiatement par l'événement WebSocket.
@@ -462,7 +462,7 @@ useEffect(() => {
         { revalidate: false }
       )
 
-      // 3. Sidebar conversations — revalide pour afficher le dernier message
+      // 3. Sidebar conversations - revalide pour afficher le dernier message
       const convId = String(rawId(payload.conversation))
       globalMutate('/api/conversations', (cache: any) => {
         if (!cache || !convId) return cache
@@ -489,7 +489,7 @@ useEffect(() => {
       globalMutate(UNREAD_NOTIFICATIONS_KEY)
       globalMutate(NOTIFICATIONS_KEY)
 
-      // 5. Compteur unread — revalidate:true pour sync serveur
+      // 5. Compteur unread - revalidate:true pour sync serveur
       globalMutate(UNREAD_MESSAGES_KEY, (data: any) => {
         if (!data) return { unreadCount: 1 }
         return { unreadCount: data.unreadCount + 1 }
@@ -532,7 +532,7 @@ useEffect(() => {
         changeLanguage(payload.locale)
       }
     },
-    // ── SOS temps réel (événements d'équipe : réservés aux postes de l'établissement) ──
+    // SOS temps réel (événements d'équipe : réservés aux postes de l'établissement)
     onSosCreee: (payload: any) => {
       setSosAlerte({ ...payload, type: 'creee' })
       playChime()
@@ -554,23 +554,23 @@ useEffect(() => {
       dispatchSos('sos_cloturee', payload)
     },
     // Relais vers un autre établissement : la nouvelle équipe le reçoit
-    // comme une alerte (carillon, sans sirène — le statut ne change pas).
+    // comme une alerte (carillon, sans sirène - le statut ne change pas).
     onSosRelayee: (payload: any) => {
       setSosAlerte({ ...payload, type: 'relayee' })
       playChime()
       dispatchSos('sos_relayee', payload)
     },
-    // ── Suivi demandeur/répondant (jamais de sirène ici) ──
+    // Suivi demandeur/répondant (jamais de sirène ici)
     onSosSuivi: (payload: any) => {
       dispatchSos('sos_suivi', payload)
     },
-    // Centre de contrôle admin : réception seule. Ni sirène ni bandeau —
-    // un poste d'administration surveille le réseau, il n'est pas l'équipe
+    // Centre de contrôle admin : réception seule, ni sirène ni bandeau.
+    // Un poste d'administration surveille le réseau, il n'est pas l'équipe
     // de secours d'un établissement donné.
     onSosAdmin: (payload: any) => {
       dispatchSos('sos_admin', payload)
     },
-    // ── Prise en charge temps réel : dossier, soins, pharmacie ──────────
+    // Prise en charge temps réel : dossier, soins, pharmacie
     // Chaque action tracée au dossier (admission, constantes, notes,
     // documents signés, soins, pharmacie) revalide les listes concernées de
     // l'équipe et du patient, sans rechargement de page.
@@ -603,7 +603,7 @@ useEffect(() => {
     },
   })
 
-  // ── Dropdown notifications : fetch ON DEMAND au clic ───────────────────
+  // Dropdown notifications : fetch ON DEMAND au clic
   const openNotif = useCallback(async () => {
     if (notifOpen) { setNotifOpen(false); return }
     setNotifLoading(true)
@@ -656,7 +656,7 @@ useEffect(() => {
     if (href) router.push(href)
   }, [notifications, router])
 
-  // ── Dropdown messages : fetch ON DEMAND au clic ─────────────────────────
+  // Dropdown messages : fetch ON DEMAND au clic
   const openMsg = useCallback(async () => {
     if (msgOpen) { setMsgOpen(false); return }
     setMsgLoading(true)

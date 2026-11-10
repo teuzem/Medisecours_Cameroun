@@ -66,7 +66,7 @@ class AdminMedecinController extends AbstractController
 
         $emailFailed = false;
         if ($data['estValide'] === true) {
-            // Validation → email de félicitations (même si déjà validé — retrigger explicite)
+            // Validation → email de félicitations (même si déjà validé - retrigger explicite)
             try {
                 $this->emailService->sendMedecinValidatedEmail($user);
             } catch (\Throwable) {

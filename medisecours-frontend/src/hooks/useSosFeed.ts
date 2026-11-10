@@ -11,8 +11,8 @@ import { messageErreur, type AlerteSos, type SosStatsMoi } from '../lib/sosWorkf
  * Source de vérité temps réel des tableaux de bord ambulance et médecin.
  *
  * Deux niveaux de fraîcheur :
- *  1. WebSocket (`subscribeToSos`) — pushed à chaque transition ;
- *  2. Polling de secours — une connexion socket coupée ne doit jamais laisser
+ * 1. WebSocket (`subscribeToSos`) - pushed à chaque transition ;
+ * 2. Polling de secours - une connexion socket coupée ne doit jamais laisser
  *     une ambulance devant une liste périmée.
  */
 const INTERVALLE_MS = 20_000

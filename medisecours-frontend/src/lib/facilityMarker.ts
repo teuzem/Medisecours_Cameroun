@@ -146,7 +146,7 @@ function availabilityState(centre: CarteCentre): {
     }
   }
 
-  const match = centre.horaires?.match(/(\d{1,2}(?:h|:)\d{0,2})\s*[-–]\s*(\d{1,2}(?:h|:)\d{0,2})/i)
+  const match = centre.horaires?.match(/(\d{1,2}(?:h|:)\d{0,2})\s*[-\u2013]\s*(\d{1,2}(?:h|:)\d{0,2})/i)
   if (match) {
     const opening = toMinutes(match[1])
     const closing = toMinutes(match[2])

@@ -172,7 +172,7 @@ class AdminAvisController extends AbstractController
         ]);
     }
 
-    // ── Avis des établissements (modération centrale) ─────────────────────
+    // Avis des établissements (modération centrale)
 
     #[Route('/etablissements/stats', name: 'admin_avis_etablissements_stats', methods: ['GET'])]
     public function getEtablissementsStats(): JsonResponse

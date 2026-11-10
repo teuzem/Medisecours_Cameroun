@@ -37,7 +37,7 @@ final class AdminSosController extends AbstractController
     ) {
     }
 
-    // ── Fil national ────────────────────────────────────────────────────────
+    // Fil national
 
     /**
      * GET /api/admin/sos/alertes
@@ -112,7 +112,7 @@ final class AdminSosController extends AbstractController
         ]);
     }
 
-    // ── Analytiques avancées ───────────────────────────────────────────────
+    // Analytiques avancées
 
     /**
      * GET /api/admin/sos/stats?jours=30
@@ -223,7 +223,7 @@ final class AdminSosController extends AbstractController
             if (!isset($parEtablissement[$cleCentre])) {
                 $parEtablissement[$cleCentre] = [
                     'id' => $centre?->getId(),
-                    'nom' => $centre?->getNom() ?? '—',
+                    'nom' => $centre?->getNom() ?? '-',
                     'ville' => $centre?->getVille(),
                     'total' => 0,
                     'ouvertes' => 0,
@@ -314,7 +314,7 @@ final class AdminSosController extends AbstractController
         return array_values(array_map(static fn (array $ligne): string => (string) $ligne['id'], $lignes));
     }
 
-    // ── Helpers ─────────────────────────────────────────────────────────────
+    // Helpers
 
     private function assertAdmin(): void
     {

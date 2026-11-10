@@ -47,7 +47,7 @@ class ConsultationEmailService
         $html = <<<HTML
 <!DOCTYPE html>
 <html lang="fr">
-<head><meta charset="UTF-8"><title>Consultation terminée — MediSecours+</title></head>
+<head><meta charset="UTF-8"><title>Consultation terminée - MediSecours+</title></head>
 <body style="font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px;">
   <div style="max-width: 600px; margin: auto; background: #fff; border-radius: 12px; padding: 32px;">
     <h2 style="color: #1E3A5F;">MediSecours+ 🏥</h2>
@@ -63,20 +63,20 @@ class ConsultationEmailService
     <hr style="border: none; border-top: 1px solid #eee; margin: 24px 0;">
     <p style="color: #9CA3AF; font-size: 12px;">
       Cet email a été envoyé à {$patientEmail}.<br>
-      MediSecours+ — Plateforme médicale d'urgence — Cameroun
+      MediSecours+ - Plateforme médicale d'urgence - Cameroun
     </p>
   </div>
 </body>
 </html>
 HTML;
 
-        $text = "Bonjour {$prenom} {$nom},\n\nVotre consultation avec le Dr {$medPrenom} {$medNom} est terminée.\n\nVotre ordonnance est jointe à cet email.\n\nMediSecours+ — Cameroun";
+        $text = "Bonjour {$prenom} {$nom},\n\nVotre consultation avec le Dr {$medPrenom} {$medNom} est terminée.\n\nVotre ordonnance est jointe à cet email.\n\nMediSecours+ - Cameroun";
 
         try {
             $email = (new Email())
                 ->from(sprintf('%s <%s>', $this->senderName, $this->senderEmail))
                 ->to($patientEmail)
-                ->subject('MediSecours+ — Consultation terminée')
+                ->subject('MediSecours+ - Consultation terminée')
                 ->html($html)
                 ->text($text)
                 ->priority(Email::PRIORITY_HIGH);
@@ -122,13 +122,13 @@ HTML;
             'patientPrenom' => $patient?->getPrenom() ?? '',
             'patientNom' => $patient?->getNom() ?? '',
             'patientAge' => null,
-            'patientAdresse' => $patient?->getQuartier() ?? '—',
+            'patientAdresse' => $patient?->getQuartier() ?? '-',
             'medecinPrenom' => $medecin?->getPrenom() ?? '',
             'medecinNom' => $medecin?->getNom() ?? '',
             'medecinId' => $medecin?->getId() ?? 0,
             'specialite' => $medecin?->getSpecialite() ?? 'Spécialiste en Médecine',
-            'telephone' => $medecin?->getTelephone() ?? '—',
-            'telephoneUrgences' => $medecin?->getTelephone() ?? '—',
+            'telephone' => $medecin?->getTelephone() ?? '-',
+            'telephoneUrgences' => $medecin?->getTelephone() ?? '-',
             'email' => $medecin?->getEmail() ?? 'doctor@medisecours.com',
             'hopital' => $centre?->getNom() ?? 'MediSecours Clinic',
             'quartier' => $centre?->getQuartier() ?? ($medecin?->getQuartier() ?? 'Cameroun'),
@@ -136,7 +136,7 @@ HTML;
             'medicaments' => $medicaments,
             'recommandations' => $prescription->getRecommandations() ?? '',
             'date' => (new \DateTimeImmutable())->format('d/m/Y'),
-            // Sceaux officiels (data URIs — Dompdf n'autorise pas le remote).
+            // Sceaux officiels (data URIs - Dompdf n'autorise pas le remote).
             'etablissementNom' => $centre?->getNom() ?? '',
             'etablissementVille' => $centre?->getVille() ?? '',
             'logoDataUri' => $logoIsDataUri ? $logo : null,

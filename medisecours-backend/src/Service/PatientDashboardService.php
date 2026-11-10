@@ -204,7 +204,7 @@ class PatientDashboardService
     private function buildEtablissementBreakdown(\Doctrine\DBAL\Connection $conn, string $uid, int $period): array
     {
         $rows = $conn->fetchAllAssociative(
-            'SELECT c.etablissement_id AS eid, COALESCE(cs.nom, \'—\') AS nom, COUNT(*) AS n
+            'SELECT c.etablissement_id AS eid, COALESCE(cs.nom, \' - \') AS nom, COUNT(*) AS n
              FROM consultation c
              LEFT JOIN centre_de_sante cs ON cs.id = c.etablissement_id
              WHERE c.patient_id = :uid AND c.created_at >= (CURRENT_DATE - INTERVAL \'' . $period . ' days\')

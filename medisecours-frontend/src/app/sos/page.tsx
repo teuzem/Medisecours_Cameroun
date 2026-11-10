@@ -98,7 +98,7 @@ export default function SosPage() {
   return (
     <main className="min-h-dvh bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <div className="mx-auto w-full max-w-6xl px-4 pb-20 sm:px-6">
-        {/* ── Hero : cap visuel + statut live ─────────────────────────── */}
+        {/* Hero : cap visuel + statut live */}
         <section className="grid items-center gap-10 pt-16 md:grid-cols-2 md:pt-24">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-red-600 dark:text-red-400">
@@ -170,7 +170,7 @@ export default function SosPage() {
           </div>
         </section>
 
-        {/* ── Fonctionnement en 5 étapes ──────────────────────────────── */}
+        {/* Fonctionnement en 5 étapes */}
         <section id="fonctionnement" className="mt-20 scroll-mt-20 md:mt-28">
           <h2 className="max-w-xl text-3xl font-black tracking-tight">
             {t('visitor.sosPage.etapesTitre')}
@@ -198,7 +198,7 @@ export default function SosPage() {
           </ol>
         </section>
 
-        {/* ── Gravités : 1 bannière + 2 tuiles ────────────────────────── */}
+        {/* Gravités : 1 bannière + 2 tuiles */}
         <section className="mt-20 md:mt-28">
           <h2 className="max-w-xl text-3xl font-black tracking-tight">
             {t('visitor.sosPage.graviteTitre')}
@@ -234,7 +234,7 @@ export default function SosPage() {
           </div>
         </section>
 
-        {/* ── Système complet : documentation de prise en main ────────── */}
+        {/* Système complet : documentation de prise en main */}
         <section className="mt-20 md:mt-28">
           <h2 className="max-w-xl text-3xl font-black tracking-tight">
             {t('visitor.sosPage.sysTitre')}
@@ -259,7 +259,7 @@ export default function SosPage() {
           </dl>
         </section>
 
-        {/* ── FAQ ───────────────────────────────────────────────────── */}
+        {/* FAQ */}
         <section className="mt-20 md:mt-28">
           <h2 className="max-w-xl text-3xl font-black tracking-tight">
             {t('visitor.sosPage.faqTitre')}
@@ -287,7 +287,7 @@ export default function SosPage() {
           </div>
         </section>
 
-        {/* ── Conditions d'utilisation ────────────────────────────────── */}
+        {/* Conditions d'utilisation */}
         <section className="mt-20 md:mt-28">
           <h2 className="max-w-xl text-3xl font-black tracking-tight">
             {t('visitor.sosPage.conditionsTitre')}
@@ -312,7 +312,7 @@ export default function SosPage() {
           </div>
         </section>
 
-        {/* ── Appel final ─────────────────────────────────────────────── */}
+        {/* Appel final */}
         <section className="mt-20 rounded-2xl bg-slate-950 px-6 py-12 text-center dark:bg-white md:mt-28">
           <Siren className="mx-auto h-8 w-8 text-red-500" />
           <h2 className="mx-auto mt-4 max-w-xl text-3xl font-black tracking-tight text-white dark:text-slate-950">

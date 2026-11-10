@@ -191,7 +191,7 @@ export default function PersonnelValidationPanel({ centreId }: { centreId: numbe
                   : 'border-primary-100 bg-white text-primary-700 hover:border-primary-200 dark:border-white/10 dark:bg-primary-800 dark:text-sable/80'
               }`}
             >
-              {f === 'TOUS' ? '—' : t(`etablissement.personnelValidation.${f === 'EN_ATTENTE' ? 'enAttente' : f === 'VALIDE' ? 'valide' : 'rejete'}`)}
+              {f === 'TOUS' ? '-' : t(`etablissement.personnelValidation.${f === 'EN_ATTENTE' ? 'enAttente' : f === 'VALIDE' ? 'valide' : 'rejete'}`)}
               <span className="ml-1.5 opacity-70">({count})</span>
             </button>
           )
@@ -255,7 +255,7 @@ export default function PersonnelValidationPanel({ centreId }: { centreId: numbe
                       <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-red-50 px-2 py-1 text-xs font-semibold text-red-700 dark:bg-red-500/10 dark:text-red-300">
                         <Ban className="h-3.5 w-3.5" aria-hidden />
                         {t('etablissement.personnelValidation.compteBanni')}
-                        {p.banniMotif ? ` — ${p.banniMotif}` : ''}
+                        {p.banniMotif ? ` - ${p.banniMotif}` : ''}
                       </p>
                     )}
                   </div>

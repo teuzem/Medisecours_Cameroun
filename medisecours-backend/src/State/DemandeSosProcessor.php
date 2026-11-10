@@ -29,7 +29,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
  *   et les retourne dans la réponse (champ `proches`) pour une action immédiate.
  * - Cible : `etablissementId` fourni par le client (fiche établissement),
  *   sinon l'établissement le plus proche devient la cible officielle.
- * - Preuve caméra : `preuvePhoto` (JPEG base64) — obligatoire sauf si le
+ * - Preuve caméra : `preuvePhoto` (JPEG base64) - obligatoire sauf si le
  *   client déclare `preuveIndisponible` (aucun accès caméra), auquel cas
  *   l'absence est tracée.
  * - Journalise la création dans `sos_trace` et notifie l'équipe cible
@@ -115,7 +115,7 @@ class DemandeSosProcessor implements ProcessorInterface
             $data->setSireneActive(false);
             $data->setSuiviToken(bin2hex(random_bytes(24)));
 
-            // ── Triage automatique : urgence vitale déclarée, âge extrême
+            // Triage automatique : urgence vitale déclarée, âge extrême
             // (<6 ou ≥65 ans) ou grossesse → URGENTE (médecins) ; sinon
             // LEGERE (ambulanciers). Le manager confirme/force à la
             // vérification (CRITIQUE réservé).
@@ -147,7 +147,7 @@ class DemandeSosProcessor implements ProcessorInterface
 
             $data->setProches($proches);
 
-            // ── Cible : établissement choisi sinon le plus proche ──────────
+            // Cible : établissement choisi sinon le plus proche
             $cible = null;
             $cibleSource = 'proximite';
             if ($data->getEtablissementId()) {
@@ -165,7 +165,7 @@ class DemandeSosProcessor implements ProcessorInterface
             $this->em->persist($data);
             $this->persistProcessor->process($data, $operation, $uriVariables, $context);
 
-            // ── Traçabilité : création + notification équipe ───────────────
+            // Traçabilité : création + notification équipe
             $ip = null;
             if (isset($context['request']) && method_exists($context['request'], 'getClientIp')) {
                 $ip = $context['request']->getClientIp();
@@ -203,7 +203,7 @@ class DemandeSosProcessor implements ProcessorInterface
 
     /**
      * Événement temps réel vers l'équipe de l'établissement ciblé.
-     * (Le demandeur suit son alerte via le jeton — /api/sos/{id}/suivi.)
+     * (Le demandeur suit son alerte via le jeton - /api/sos/{id}/suivi.)
      */
     private function notifyCreation(DemandeSos $sos, ?CentreDeSante $cible): void
     {

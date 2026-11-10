@@ -377,7 +377,7 @@ export default function PrescriptionFormModal({ consultation, prescription, onCl
                           <span className="w-5 h-5 rounded-full bg-primary-500 text-white text-xs flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
                           <div>
                             <span className="font-medium text-primary-900 dark:text-sable">{m.nom}</span>
-                            <span className="text-primary-300"> — {m.posologie}</span>
+                            <span className="text-primary-300"> · {m.posologie}</span>
                             {m.duree && <span className="text-primary-300"> • {m.duree}</span>}
                             {m.voieAdministration && <span className="text-primary-300"> • {m.voieAdministration}</span>}
                             {m.instructions && <span className="text-primary-300 block text-xs mt-0.5">{m.instructions}</span>}
@@ -420,8 +420,8 @@ export default function PrescriptionFormModal({ consultation, prescription, onCl
                 <div className="bg-mint-50 dark:bg-primary-800/20 rounded-xl p-4 text-sm text-primary-600 dark:text-mint-400">
                   <p className="font-semibold mb-1">{t('admin.prescriptionForm.deuxOptions')}</p>
                   <ul className="list-disc list-inside space-y-1 text-xs">
-                    <li><strong>{t('admin.prescriptionForm.draft')}</strong> — {t('admin.prescriptionForm.optionBrouillon')}</li>
-                    <li><strong>{t('admin.prescriptionForm.signSave')}</strong> — {t('admin.prescriptionForm.optionSigner')}</li>
+                    <li><strong>{t('admin.prescriptionForm.draft')}</strong> · {t('admin.prescriptionForm.optionBrouillon')}</li>
+                    <li><strong>{t('admin.prescriptionForm.signSave')}</strong> · {t('admin.prescriptionForm.optionSigner')}</li>
                   </ul>
                 </div>
               </motion.div>

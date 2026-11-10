@@ -121,7 +121,7 @@ function jourCourt(iso: string): string {
 }
 
 function enLigne(secondes: number | null): string {
-  if (secondes == null) return '—'
+  if (secondes == null) return '-'
   if (secondes < 60) return `${Math.round(secondes)} s`
   const minutes = Math.round(secondes / 60)
   if (minutes < 60) return `${minutes} min`
@@ -129,17 +129,17 @@ function enLigne(secondes: number | null): string {
 }
 
 function pourcentage(valeur: number | null): string {
-  return valeur == null ? '—' : `${Math.round(valeur * 100)} %`
+  return valeur == null ? '-' : `${Math.round(valeur * 100)} %`
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
- * Centre de contrôle SOS — administration centrale.
+/*
+ * Centre de contrôle SOS - administration centrale.
  *
  * Vue nationale temps réel : toutes les structures, toutes les alertes et
  * toutes les interventions. Les filtres (période, statut, gravité) et le
  * classement des établissements servent à la fois au pilotage quotidien et
  * à l'identification des structures à risque.
- * ────────────────────────────────────────────────────────────────────────── */
+ */
 export default function AdminSosPage() {
   const { t, i18n } = useTranslation()
   const { subscribeToSos } = useNotification()
@@ -324,7 +324,7 @@ export default function AdminSosPage() {
         })}
       </div>
 
-      {/* ── Tendance nationale ── */}
+      {/* Tendance nationale */}
       <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-slate-900">
         <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
           <TrendingUp className="h-3.5 w-3.5" />
@@ -498,7 +498,7 @@ export default function AdminSosPage() {
         </div>
       </div>
 
-      {/* ── Fil temps réel ── */}
+      {/* Fil temps réel */}
       <section className="mt-6" aria-label={t('admin.sos.filTitre')}>
         <div className="mb-3 flex items-center gap-2">
           <h2 className="font-display text-lg font-black text-slate-900 dark:text-white">{t('admin.sos.filTitre')}</h2>

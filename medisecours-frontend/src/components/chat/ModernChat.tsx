@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
-// ─── Types ───────────────────────────────────────────────────────────────────
+// Types
 
 interface Contact {
   id: number
@@ -24,7 +24,7 @@ interface Message {
   images?: string[]
 }
 
-// ─── Mock Data ───────────────────────────────────────────────────────────────
+// Mock Data
 
 const CONTACTS: Contact[] = [
   { id: 1, name: 'Temitope Ola', avatar: '', online: true, lastMessage: 'Boss, the design is ready for review', timestamp: '08:52 am', unread: 2 },
@@ -46,7 +46,7 @@ const MESSAGES_BY_CONVERSATION: Record<number, Message[]> = {
     { id: 5, senderId: 1, text: 'Mostly the card spacing and the button alignment in the header section.', timestamp: '10:35 am', type: 'text' },
     { id: 6, senderId: 0, text: 'Got it, I\'ll fix those and send you the updated version by end of day.', timestamp: '10:38 am', type: 'text' },
     { id: 7, senderId: 1, text: 'Sounds perfect. Also, should we add a dark mode toggle?', timestamp: '10:40 am', type: 'text' },
-    { id: 8, senderId: 0, text: 'Great idea — let\'s include it in the next sprint.', timestamp: '10:42 am', type: 'text' },
+    { id: 8, senderId: 0, text: 'Great idea - let\'s include it in the next sprint.', timestamp: '10:42 am', type: 'text' },
   ],
   2: [
     { id: 1, senderId: 2, text: 'Hey! How\'s the project going?', timestamp: '11:00 am', type: 'text' },
@@ -69,7 +69,7 @@ const MESSAGES_BY_CONVERSATION: Record<number, Message[]> = {
   ],
 }
 
-// ─── Sub-components ──────────────────────────────────────────────────────────
+// Sub-components
 
 function TrafficLights() {
   return (
@@ -305,7 +305,7 @@ function MessageInput({ onSend }: { onSend: (text: string) => void }) {
   )
 }
 
-// ─── Main Component ──────────────────────────────────────────────────────────
+// Main Component
 
 export default function ModernChat() {
   const [activeContactId, setActiveContactId] = useState(1)

@@ -51,7 +51,7 @@ export default function PersonnelSignaturesPage() {
                 {seal.dirigeantNom ? (
                   <p className="mt-2 text-xs font-semibold text-[#466F99] dark:text-white/60">
                     {seal.dirigeantNom}
-                    {seal.dirigeantGrade ? ` — ${seal.dirigeantGrade}` : ''}
+                    {seal.dirigeantGrade ? ` · ${seal.dirigeantGrade}` : ''}
                   </p>
                 ) : null}
                 {seal.dirigeantSignature?.imageData ? (

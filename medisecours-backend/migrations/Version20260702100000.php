@@ -24,7 +24,7 @@ final class Version20260702100000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        // ── 1. Champs de vérification/reset sur la table user ─────────────────
+        // 1. Champs de vérification/reset sur la table user
         $this->addSql('ALTER TABLE "user" ADD email_verified BOOLEAN DEFAULT false NOT NULL');
         $this->addSql('ALTER TABLE "user" ADD email_verification_token VARCHAR(100) DEFAULT NULL');
         $this->addSql('ALTER TABLE "user" ADD password_reset_token VARCHAR(100) DEFAULT NULL');
@@ -37,7 +37,7 @@ final class Version20260702100000 extends AbstractMigration
         // Marquer les comptes existants comme email vérifié (migration sans rupture)
         $this->addSql('UPDATE "user" SET email_verified = true WHERE email_verified = false');
 
-        // ── 2. Table Avis ──────────────────────────────────────────────────────
+        // 2. Table Avis
         $this->addSql('
             CREATE TABLE avis (
                 id           SERIAL NOT NULL,
@@ -61,7 +61,7 @@ final class Version20260702100000 extends AbstractMigration
         $this->addSql('CREATE INDEX idx_avis_patient ON avis (patient_id)');
         $this->addSql('CREATE INDEX idx_avis_signale ON avis (signale)');
 
-        // ── 3. Suppression du champ distance de centre_de_sante ──────────────
+        // 3. Suppression du champ distance de centre_de_sante
         // Ce champ est transient (calculé à la volée, jamais persisté)
         $this->addSql('ALTER TABLE centre_de_sante DROP COLUMN IF EXISTS distance');
     }

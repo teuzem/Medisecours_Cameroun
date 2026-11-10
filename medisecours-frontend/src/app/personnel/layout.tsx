@@ -11,6 +11,7 @@ import {
   CalendarDays,
   ClipboardList,
   FileText,
+  FlaskConical,
   Gauge,
   LayoutDashboard,
   LogOut,
@@ -81,6 +82,12 @@ const NAV_GROUPS: NavGroup[] = [
         key: 'pharmacie',
         icon: Package,
         types: ['PHARMACIEN'],
+      },
+      {
+        href: '/personnel/laboratoire',
+        key: 'laboratoire',
+        icon: FlaskConical,
+        types: ['TECHNICIEN_LABO'],
       },
       {
         href: '/personnel/ambulance',

@@ -6,6 +6,9 @@ namespace App\Controller\Api;
 
 use App\Entity\MediaObject;
 use App\Entity\Message;
+use App\Entity\ExamenLaboratoire;
+use App\Entity\Patient;
+use App\Entity\PersonnelSante;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -82,9 +85,45 @@ final class MediaDownloadController extends AbstractController
         if ($media->getUploadedBy() === $user) {
             return true;
         }
+        if ($media->isLaboratoryDocument()) {
+            return $this->canReadLaboratoryDocument($media, $entityManager, $user);
+        }
 
         $message = $entityManager->getRepository(Message::class)->findOneBy(['media' => $media]);
 
         return $message !== null && $message->getConversation()?->getParticipants()->contains($user);
+    }
+
+    /**
+     * Un bulletin de laboratoire suit la vie de son examen : l'équipe de
+     * l'établissement peut le consulter, et le patient seulement une fois le
+     * résultat publié à son dossier.
+     */
+    private function canReadLaboratoryDocument(
+        MediaObject $media,
+        EntityManagerInterface $entityManager,
+        User $user
+    ): bool {
+        $documentUrl = '/api/media_objects/'.$media->getId().'/download';
+        $examen = $entityManager->getRepository(ExamenLaboratoire::class)
+            ->findOneBy(['documentUrl' => $documentUrl]);
+
+        if (!$examen instanceof ExamenLaboratoire) {
+            return false;
+        }
+
+        if ($user instanceof Patient) {
+            return $examen->getPatient() === $user
+                && $examen->getStatut() === ExamenLaboratoire::STATUT_PUBLIE;
+        }
+
+        if ($user instanceof PersonnelSante) {
+            $centreId = $examen->getCentre()?->getId();
+            $userCentreId = $user->getEtablissement()?->getId();
+
+            return $centreId !== null && $centreId === $userCentreId;
+        }
+
+        return false;
     }
 }

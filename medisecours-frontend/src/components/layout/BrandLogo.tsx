@@ -8,7 +8,7 @@ import Image from 'next/image'
  * L'identité visuelle de la plateforme repose sur le logo officiel
  * (fichier image unique, maîtrisé par la marque) : il est rendu ici pour
  * que la navigation, le pied de page et la landing page partagent
- * exactement le même traitement — même image, mêmes dimensions, mêmes
+ * exactement le même traitement - même image, mêmes dimensions, mêmes
  * proportions, sans duplication.
  */
 export default function BrandLogo({

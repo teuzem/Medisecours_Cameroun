@@ -1023,7 +1023,7 @@ export default function FichePanel({
       </div>
 
       <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
-        {/* ── Informations générales ── */}
+        {/* Informations générales */}
         <div className="space-y-3.5">
           <FieldLabel>{t('etablissement.ficheNameLabel')}</FieldLabel>
           <input
@@ -1104,7 +1104,7 @@ export default function FichePanel({
           />
         </div>
 
-        {/* ── Coordonnées + présentation ── */}
+        {/* Coordonnées + présentation */}
         <div className="space-y-3.5">
           <div className="grid gap-3.5 sm:grid-cols-2">
             <div>
@@ -1290,7 +1290,7 @@ export default function FichePanel({
           />
         </div>
 
-        {/* ── Tags : spécialités + services ── */}
+        {/* Tags : spécialités + services */}
         <div className="space-y-3.5 lg:col-span-2">
           <div className="grid gap-5 md:grid-cols-2">
             <div>

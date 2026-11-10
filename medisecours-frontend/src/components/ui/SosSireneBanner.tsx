@@ -20,7 +20,7 @@ interface SosSireneBannerProps {
 }
 
 /**
- * Bannière globale d'alerte SOS — rendue par NotificationContext.
+ * Bannière globale d'alerte SOS - rendue par NotificationContext.
  *  - sirène active (urgence confirmée) → bandeau rouge plein écran sonore ;
  *  - simple création → bandeau ambre discret avec bip sonore unique.
  * Réservée aux postes de l'établissement : le routage WebSocket n'envoie

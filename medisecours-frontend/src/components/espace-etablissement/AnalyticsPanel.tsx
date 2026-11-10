@@ -50,9 +50,9 @@ import SectionHeader from '../ui/SectionHeader'
 import StatCard from '../ui/StatCard'
 import { useCountUp } from '../ui/useCountUp'
 
-/* ──────────────────────────────────────────────────────────────────────────
+/*
  * Types
- * ────────────────────────────────────────────────────────────────────────── */
+ */
 
 const ANALYTIC_TYPES = [
   'fiche',
@@ -124,9 +124,9 @@ const METRIC_OPTIONS = ['all', ...ANALYTIC_TYPES] as const
 const LIVE_REFRESH_VISIBLE_MS = 15_000
 const LIVE_REFRESH_HIDDEN_MS = 60_000
 
-/* ──────────────────────────────────────────────────────────────────────────
+/*
  * Helpers
- * ────────────────────────────────────────────────────────────────────────── */
+ */
 
 function shortDate(iso: string, locale = 'fr-FR') {
   const d = new Date(`${iso}T00:00:00`)
@@ -135,9 +135,9 @@ function shortDate(iso: string, locale = 'fr-FR') {
 }
 
 function fullDate(iso: string | undefined, locale = 'fr-FR') {
-  if (!iso) return '—'
+  if (!iso) return '-'
   const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return '—'
+  if (Number.isNaN(d.getTime())) return '-'
   return new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).format(d)
 }
 
@@ -145,9 +145,9 @@ function hourLabel(hour: number, locale: string) {
   return `${String(hour).padStart(2, '0')}h`
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
- * Storytelling — récits calculés depuis les données
- * ────────────────────────────────────────────────────────────────────────── */
+/*
+ * Storytelling - récits calculés depuis les données
+ */
 
 type Insight = { icon: any; text: string; tone: 'accent' | 'mint' | 'amber' | 'red' }
 
@@ -237,9 +237,9 @@ function buildInsights(
   return insights
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
+/*
  * Charts (recharts)
- * ────────────────────────────────────────────────────────────────────────── */
+ */
 
 function sampleSerie(serie: SeriePoint[], maxPoints = 60) {
   if (serie.length <= maxPoints) return serie
@@ -385,9 +385,9 @@ function TypeDonut({ totaux, accent }: { totaux: Record<string, number>; accent:
   )
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
+/*
  * Legacy-style widgets conservés (funnel, conversion, weekday, bars)
- * ────────────────────────────────────────────────────────────────────────── */
+ */
 
 function EngagementFunnel({ totals }: { totals: Record<string, number> }) {
   const { t } = useTranslation()
@@ -530,9 +530,9 @@ function TypeIcon({ type, className }: { type: string; className?: string }) {
   }
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
+/*
  * Panneau analytique
- * ────────────────────────────────────────────────────────────────────────── */
+ */
 
 export default function AnalyticsPanel({ centreId, accent }: { centreId: number; accent: string }) {
   const { t, i18n } = useTranslation()

@@ -54,7 +54,7 @@ function initiales(prenom: string | null, nom: string | null): string {
 }
 
 function heureDate(iso: string | null, locale: string): string {
-  if (!iso) return '—'
+  if (!iso) return '-'
   try {
     return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(iso))
   } catch {
@@ -62,11 +62,11 @@ function heureDate(iso: string | null, locale: string): string {
   }
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
+/*
  * Affiliations d'un établissement : demandes EN_ATTENTE à instruire,
  * médecins acceptés à suspendre/réactiver. Décisions via
  * POST /api/affiliation_medecins/{id}/decision (habilitation manager).
- * ────────────────────────────────────────────────────────────────────────── */
+ */
 export default function AffiliationsPanel({ centreId }: { centreId: number }) {
   const { t, i18n } = useTranslation()
   const locale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
@@ -158,7 +158,7 @@ export default function AffiliationsPanel({ centreId }: { centreId: number }) {
 
   return (
     <div>
-      {/* ── En-tête ── */}
+      {/* En-tête */}
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-500 text-white shadow-sm">
           <UserRoundCheck className="h-5 w-5" />
@@ -193,7 +193,7 @@ export default function AffiliationsPanel({ centreId }: { centreId: number }) {
         </div>
       )}
 
-      {/* ── Onglets ── */}
+      {/* Onglets */}
       <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label={t('etablissement.affiliations.titre')}>
         {onglets.map((o) => (
           <button
@@ -226,7 +226,7 @@ export default function AffiliationsPanel({ centreId }: { centreId: number }) {
         ))}
       </div>
 
-      {/* ── Liste ── */}
+      {/* Liste */}
       {visibles.length === 0 ? (
         <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-slate-200 py-12 text-center dark:border-white/10">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-white/5 dark:text-slate-500">

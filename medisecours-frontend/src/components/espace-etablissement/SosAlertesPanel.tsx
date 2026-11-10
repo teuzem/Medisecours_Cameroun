@@ -86,7 +86,7 @@ function coordonnee(value: number | number[] | null): number | null {
 }
 
 function heureRelative(iso: string | null, locale: string): string {
-  if (!iso) return '—'
+  if (!iso) return '-'
   const delta = new Date(iso).getTime() - Date.now()
   const abs = Math.abs(delta)
   let value: number
@@ -112,7 +112,7 @@ function heureRelative(iso: string | null, locale: string): string {
 }
 
 function heureExacte(iso: string | null, locale: string): string {
-  if (!iso) return '—'
+  if (!iso) return '-'
   try {
     return new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
   } catch {
@@ -174,17 +174,17 @@ function Vide({ filtre, items, onVoirTout }: { filtre: Filtre; items: number; on
   )
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
+/*
  * Poste d'alerte de l'établissement.
  *
  * Surface « Operate » : l'écran d'un poste de secours. Priorité à la
- * lecture en un coup d'œil — où en est l'alerte, qui l'a prise, où est le
- * patient — puis aux actions de terrain sur une seule ligne.
+ * lecture en un coup d'œil - où en est l'alerte, qui l'a prise, où est le
+ * patient - puis aux actions de terrain sur une seule ligne.
  *
  * Une alerte ouverte s'affiche en pleine mesure (carte, preuve, actions).
  * Une alerte terminée se replie en une ligne de registre : sans carte ni
  * lecteur, la liste reste lisible même après des centaines d'interventions.
- * ────────────────────────────────────────────────────────────────────────── */
+ */
 export default function SosAlertesPanel({ centreId }: { centreId: number }) {
   const { t, i18n } = useTranslation()
   const toast = useToast()
@@ -307,7 +307,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
     }
   }
 
-  /* ── Carte d'alerte ────────────────────────────────────────────────────── */
+  /* Carte d'alerte */
   const carte = (sos: SosItem) => {
     const enCours = sos.statut === 'EN_COURS'
     const enPrise = sos.statut === 'VERIFIEE' || sos.statut === 'EN_PRISE_EN_CHARGE'
@@ -446,7 +446,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
           </>
         )}
 
-        {/* ── Zone de décision (dépliée, sans carte imbriquée) ── */}
+        {/* Zone de décision (dépliée, sans carte imbriquée) */}
         {detail && (
           <div className="border-t border-slate-100 bg-slate-50/70 px-5 py-4 dark:border-white/5 dark:bg-white/[0.02]">
             {enCours && (
@@ -615,7 +615,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
 
   return (
     <div className="dashboard-section">
-      {/* ── En-tête ── */}
+      {/* En-tête */}
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h3 className="font-display text-xl font-black tracking-tight text-slate-950 dark:text-white">
           {t('sos.titre')}
@@ -646,7 +646,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
         </button>
       </div>
 
-      {/* ── Filtres ── */}
+      {/* Filtres */}
       <div
         className="mb-3.5 inline-flex gap-1 rounded-lg bg-slate-100 p-1 dark:bg-white/5"
         role="tablist"
@@ -685,7 +685,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
         </div>
       )}
 
-      {/* ── Registre ── */}
+      {/* Registre */}
       {loading ? (
         <Squelette />
       ) : erreur ? (

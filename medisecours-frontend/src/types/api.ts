@@ -1,5 +1,5 @@
 /**
- * Types API — MediSecours
+ * Types API - MediSecours
  *
  * Miroir TypeScript des entités Symfony sérialisées via API Platform (groups `*:read`).
  * Les relations sont représentées soit par un IRI (string "/api/.../123") soit par

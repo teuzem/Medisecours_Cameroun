@@ -531,7 +531,7 @@ class AdminDashboardService
             $feed[] = [
                 'type' => 'consultation',
                 'id' => (int) $c['id'],
-                'message' => sprintf('Consultation %s — Dr %s %s / %s %s', $c['statut'], $c['medecin_prenom'], $c['medecin_nom'], $c['patient_prenom'], $c['patient_nom']),
+                'message' => sprintf('Consultation %s - Dr %s %s / %s %s', $c['statut'], $c['medecin_prenom'], $c['medecin_nom'], $c['patient_prenom'], $c['patient_nom']),
                 'at' => (new \DateTimeImmutable($c['created_at']))->format(\DateTimeInterface::ATOM),
             ];
         }

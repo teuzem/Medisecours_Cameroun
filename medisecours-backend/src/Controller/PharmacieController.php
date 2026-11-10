@@ -57,7 +57,7 @@ class PharmacieController extends AbstractController
         return $this->equipe;
     }
 
-    // ── Pharmacien ─────────────────────────────────────────────────────────
+    // Pharmacien
 
     /**
      * GET /api/personnel/pharmacie/ordonnances?statut=
@@ -273,7 +273,7 @@ class PharmacieController extends AbstractController
         return new JsonResponse(['ordonnance' => self::serializeOrdonnance($ordonnance)]);
     }
 
-    // ── Patient ────────────────────────────────────────────────────────────
+    // Patient
 
     /**
      * GET /api/patient/ordonnances-pharmacie
@@ -337,7 +337,7 @@ class PharmacieController extends AbstractController
         return new JsonResponse(['ordonnance' => self::serializeOrdonnance($ordonnance)]);
     }
 
-    // ── Helpers ────────────────────────────────────────────────────────────
+    // Helpers
 
     private function requirePharmacien(PersonnelSante $personnel): void
     {

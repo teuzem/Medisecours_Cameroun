@@ -148,7 +148,7 @@ class DemandeSos
 
     /**
      * Propriété transitoire de confort pour la création :
-     * `{"etablissementId": 12}` — convertie en relation par le processor.
+     * `{"etablissementId": 12}` - convertie en relation par le processor.
      */
     #[Groups(['demande_sos:write'])]
     private ?int $etablissementId = null;
@@ -177,7 +177,7 @@ class DemandeSos
 
     /**
      * Propriété transitoire : le client déclare l'absence de caméra
-     * (aucun appareil / permission refusée) — tracé dans sos_trace.
+     * (aucun appareil / permission refusée) - tracé dans sos_trace.
      */
     #[Groups(['demande_sos:write'])]
     private bool $preuveIndisponible = false;
@@ -209,7 +209,7 @@ class DemandeSos
     private ?\DateTimeImmutable $resoluAt = null;
 
     /**
-     * ── Suivi opérationnel de l'intervention ──────────────────────────────
+     * Suivi opérationnel de l'intervention
      *
      * La prise en charge ouvre la fenêtre d'intervention ; ces horodatages en
      * mesurent le délai de départ et le délai d'arrivée sur les lieux, qui
@@ -254,7 +254,7 @@ class DemandeSos
     private bool $sireneActive = false;
 
     /**
-     * Jeton de suivi anonyme (SOS sans compte) — renvoyé à la création,
+     * Jeton de suivi anonyme (SOS sans compte) - renvoyé à la création,
      * permet de suivre l'alerte via /api/sos/{id}/suivi?token=… sans auth.
      */
     #[ORM\Column(length: 64, nullable: true)]

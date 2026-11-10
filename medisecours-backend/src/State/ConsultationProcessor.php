@@ -102,7 +102,7 @@ class ConsultationProcessor implements ProcessorInterface
         $evenement = new DossierEvenement();
 
         // L'auteur de l'acte est le médecin (Medecin extends User) ou, à
-        // défaut, l'utilisateur connecté — mais uniquement s'il s'agit bien
+        // défaut, l'utilisateur connecté - mais uniquement s'il s'agit bien
         // d'une entité User : getUser() renvoie une interface.
         $auteur = $consultation->getMedecin();
         if (!$auteur instanceof User) {

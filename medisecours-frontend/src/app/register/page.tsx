@@ -35,11 +35,13 @@ import EstablishmentSelector, {
 } from '../../components/auth/EstablishmentSelector'
 import CameroonGeographyFields, { type GeographyValue } from '../../components/auth/CameroonGeographyFields'
 import QuartierAutocomplete from '../../components/auth/QuartierAutocomplete'
+import EstablishmentLogo from '../../components/ui/EstablishmentLogo'
 import { useBackendStatus } from '../../hooks/useBackendStatus'
 
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../components/ui/Toast'
 import { destinationForUser } from '../../lib/auth-routing'
+import { removeImageBackground } from '../../lib/imageBackground'
 import { useTranslation } from 'react-i18next'
 
 type AccountType = 'patient' | 'medecin' | 'etablissement'
@@ -118,6 +120,21 @@ function isValidOrderNumber(value: string) {
   return /^[A-Za-z0-9][A-Za-z0-9 ./_-]{3,49}$/.test(value.trim())
 }
 
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result)
+      } else {
+        reject(new Error('read-failed'))
+      }
+    }
+    reader.onerror = () => reject(reader.error ?? new Error('read-failed'))
+    reader.readAsDataURL(file)
+  })
+}
+
 export default function RegisterPage() {
   const [step, setStep] = useState(0)
   const [type, setType] = useState<AccountType | null>(null)
@@ -132,6 +149,9 @@ export default function RegisterPage() {
   const [photoVerification, setPhotoVerification] = useState<File | null>(null)
   const [establishmentChoice, setEstablishmentChoice] = useState<EstablishmentChoice | null>(null)
   const [medecinEtablissement, setMedecinEtablissement] = useState<EstablishmentChoice | null>(null)
+  const [logoPreview, setLogoPreview] = useState<string | null>(null)
+  const [logoProcessing, setLogoProcessing] = useState(false)
+  const [logoError, setLogoError] = useState<string | undefined>(undefined)
   const { register, loginWithGoogle } = useAuth()
   const { t } = useTranslation()
   const toast = useToast()
@@ -300,6 +320,9 @@ export default function RegisterPage() {
   const chooseType = (accountType: AccountType) => {
     setType(accountType)
     setErrors({})
+    setLogoPreview(null)
+    setLogoError(undefined)
+    setLogoProcessing(false)
     setStep(1)
   }
 
@@ -327,6 +350,42 @@ export default function RegisterPage() {
     else if (field === 'pieceIdentiteVerso') setPieceIdentiteVerso(file)
     else setPhotoVerification(file)
     setErrors((current) => ({ ...current, [field]: undefined }))
+  }
+
+  const selectLogoFile = async (file: File | undefined) => {
+    if (!file) return
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+    if (!allowedTypes.includes(file.type)) {
+      setLogoError(t('visitor.register.errLogoType'))
+      return
+    }
+    if (file.size > 6 * 1024 * 1024) {
+      setLogoError(t('visitor.register.errLogoTooLarge'))
+      return
+    }
+
+    setLogoProcessing(true)
+    setLogoError(undefined)
+    try {
+      // Le fond est retiré avant l'envoi : le logo créé à l'inscription est
+      // déjà propre et s'affiche de la même manière sur tous les écrans.
+      const dataUrl = await removeImageBackground(file, {
+        tolerance: 42,
+        maxDimension: 900,
+        padding: 0.06,
+        feather: 1.2,
+      })
+      setLogoPreview(dataUrl)
+    } catch {
+      try {
+        setLogoPreview(await readFileAsDataUrl(file))
+      } catch {
+        setLogoError(t('visitor.register.errLogoProcessing'))
+      }
+    } finally {
+      setLogoProcessing(false)
+    }
   }
 
   const next = () => {
@@ -407,6 +466,7 @@ export default function RegisterPage() {
                       arrondissementCode: form.arrondissementCode,
                       latitude: form.latitude ?? establishmentChoice.establishment.latitude,
                       longitude: form.longitude ?? establishmentChoice.establishment.longitude,
+                      logoDataUrl: logoPreview ?? undefined,
                     }
                   : undefined,
                 fonction: form.fonction.trim(),
@@ -901,6 +961,67 @@ export default function RegisterPage() {
                     }}
                   />
                 </Field>
+                {establishmentChoice?.mode === 'manual' && (
+                  <div className="rounded-xl border border-slate-200 bg-white/70 p-4 dark:border-slate-700 dark:bg-slate-900/50">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                      <EstablishmentLogo
+                        src={logoPreview}
+                        name={form.etablissementNom || t('visitor.register.logoFallbackName')}
+                        size="lg"
+                        detour={false}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          {t('visitor.register.logoLabel')}
+                        </p>
+                        <p className="mt-0.5 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                          {t('visitor.register.logoHint')}
+                        </p>
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          <label
+                            className={`inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 ${
+                              logoProcessing ? 'pointer-events-none opacity-60' : ''
+                            }`}
+                          >
+                            {logoProcessing ? (
+                              <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+                            ) : (
+                              <UploadCloud className="h-4 w-4" aria-hidden="true" />
+                            )}
+                            {logoProcessing
+                              ? t('visitor.register.logoProcessing')
+                              : logoPreview
+                                ? t('visitor.register.logoReplace')
+                                : t('visitor.register.logoChoose')}
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              className="sr-only"
+                              disabled={logoProcessing}
+                              onChange={(event) => {
+                                const file = event.target.files?.[0]
+                                event.target.value = ''
+                                void selectLogoFile(file)
+                              }}
+                            />
+                          </label>
+                          {logoPreview && !logoProcessing && (
+                            <button
+                              type="button"
+                              onClick={() => setLogoPreview(null)}
+                              className="inline-flex min-h-9 items-center rounded-lg px-2.5 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                            >
+                              {t('visitor.register.logoRemove')}
+                            </button>
+                          )}
+                        </div>
+                        {logoError && (
+                          <p className="mt-2 text-[11px] font-medium text-red-600 dark:text-red-400">{logoError}</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
                 <CameroonGeographyFields
                   value={geography}
                   onChange={setGeography}

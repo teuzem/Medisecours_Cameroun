@@ -301,7 +301,9 @@ export default function PersonnelPharmaciePage() {
                 {t('personnel.pharmacie.medicaments')}
               </h3>
               {(detailFor.medicaments ?? []).length === 0 ? (
-                <p className="mt-2 text-sm text-[#6B7280] dark:text-[#9CA3AF]">—</p>
+                <p className="mt-2 text-sm text-[#6B7280] dark:text-[#9CA3AF]">
+                  {t('personnel.pharmacie.aucunMedicament')}
+                </p>
               ) : (
                 <ul className="mt-2 space-y-2">
                   {(detailFor.medicaments ?? []).map((m, index) => (

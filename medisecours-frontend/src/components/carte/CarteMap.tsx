@@ -9,7 +9,7 @@ import { clusterBubbleHtml, clusterPoints } from '../../lib/markerCluster'
 import type { Position } from '../../hooks/useWayfinding'
 import { bindFacilityPopupInteractions, FACILITY_GLYPH, facilityMarkerHtml, facilityMarkerPopupHtml } from '../../lib/facilityMarker'
 
-// ─── Fix default Leaflet icon paths ─────────────────────────────────────────
+// Fix default Leaflet icon paths
 delete (L.Icon.Default.prototype as any)._getIconUrl
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
@@ -28,7 +28,7 @@ const PULSE_STYLE = `
 }
 `
 
-/** Dot bleu « Vous êtes ici » avec double halo pulsant — position GPS de l'utilisateur. */
+/** Dot bleu « Vous êtes ici » avec double halo pulsant - position GPS de l'utilisateur. */
 function makeUserIcon() {
   return L.divIcon({
     html: `
@@ -192,7 +192,7 @@ interface RouteGeometry {
   coordinates: [number, number][]
 }
 
-// ─── Props ───────────────────────────────────────────────────────────────────
+// Props
 
 interface CarteMapProps {
   centres: CarteCentre[]
@@ -215,12 +215,12 @@ interface CarteMapProps {
 const BASEMAP_TILES: Record<'plan' | 'satellite' | 'relief', { url: string; attribution: string; maxZoom: number }> = {
   plan: {
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Tiles &copy; Esri — Source: Esri, NAVTEQ, DeLorme',
+    attribution: 'Tiles &copy; Esri - Source: Esri, NAVTEQ, DeLorme',
     maxZoom: 19,
   },
   satellite: {
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics',
+    attribution: 'Tiles &copy; Esri - Source: Esri, Maxar, Earthstar Geographics',
     maxZoom: 19,
   },
   relief: {

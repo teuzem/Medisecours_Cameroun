@@ -455,7 +455,7 @@ class MedecinDashboardService
     private function buildEtablissementBreakdown(Connection $conn, Medecin $medecin, int $period): array
     {
         $rows = $conn->fetchAllAssociative(
-            'SELECT c.etablissement_id AS eid, COALESCE(cs.nom, \'—\') AS nom, COUNT(*) AS n
+            'SELECT c.etablissement_id AS eid, COALESCE(cs.nom, \' - \') AS nom, COUNT(*) AS n
              FROM consultation c
              LEFT JOIN centre_de_sante cs ON cs.id = c.etablissement_id
              WHERE c.medecin_id = :uid AND c.created_at >= (CURRENT_DATE - INTERVAL \'' . $period . ' days\')
@@ -551,7 +551,7 @@ class MedecinDashboardService
     }
 
     /**
-     * Consultations actives (non terminées/annulées) — top 5 pour le widget.
+     * Consultations actives (non terminées/annulées) - top 5 pour le widget.
      *
      * @return Consultation[]
      */
@@ -572,7 +572,7 @@ class MedecinDashboardService
     }
 
     /**
-     * Consultations à risque (priorité urgente/critique, non terminées) — top 5.
+     * Consultations à risque (priorité urgente/critique, non terminées) - top 5.
      *
      * @return Consultation[]
      */
@@ -596,7 +596,7 @@ class MedecinDashboardService
     }
 
     /**
-     * Prochains rendez-vous (date future), triés chronologiquement — top 5.
+     * Prochains rendez-vous (date future), triés chronologiquement - top 5.
      *
      * @return Consultation[]
      */

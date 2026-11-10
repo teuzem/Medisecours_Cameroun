@@ -4,7 +4,7 @@
  * - MySignature : signature numérique de l'utilisateur connecté (médecin ou dirigeant).
  * - EstablishmentSeal : logo + cachet + dirigeant d'un établissement.
  * - buildPrintSealsHtml : bloc HTML (cachet + signature) pour l'impression
- *   des rapports de consultation — même positionnement que le monde réel :
+ * des rapports de consultation - même positionnement que le monde réel :
  *   cachet à gauche, signature à droite au-dessus de la ligne.
  */
 import useSWR from 'swr'
@@ -101,7 +101,7 @@ export function buildPrintSealsHtml(options: {
     : ''
   const grade = medecinSignature?.grade ? `${escapeHtml(medecinSignature.grade)} ` : ''
   const hashLine = medecinSignature
-    ? `<div style="font-size:9px;color:#9CA3AF;margin-top:2px;">${labels.signeElectroniquement} — ${escapeHtml(medecinSignature.hashShort)}</div>`
+    ? `<div style="font-size:9px;color:#9CA3AF;margin-top:2px;">${labels.signeElectroniquement} - ${escapeHtml(medecinSignature.hashShort)}</div>`
     : ''
 
   const dirigeantBlock =
@@ -110,7 +110,7 @@ export function buildPrintSealsHtml(options: {
           ${seal.dirigeantSignature.imageData ? `<img src="${seal.dirigeantSignature.imageData}" alt="" style="max-height:48px;max-width:160px;">` : ''}
           <div style="width:180px;border-top:1px solid #333;margin:4px auto;"></div>
           <div style="font-size:11px;font-weight:700;color:#555;">${labels.dirigeant}</div>
-          <div style="font-size:12px;font-weight:700;color:#333;">${escapeHtml(seal.dirigeantNom)}${seal.dirigeantGrade ? ` — ${escapeHtml(seal.dirigeantGrade)}` : ''}</div>
+          <div style="font-size:12px;font-weight:700;color:#333;">${escapeHtml(seal.dirigeantNom)}${seal.dirigeantGrade ? ` - ${escapeHtml(seal.dirigeantGrade)}` : ''}</div>
         </div>`
       : ''
 

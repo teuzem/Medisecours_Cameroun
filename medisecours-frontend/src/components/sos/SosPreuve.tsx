@@ -28,7 +28,7 @@ export function estVideoPreuve(preuve: string | null | undefined, type?: string 
 /**
  * Preuve envoyée par le demandeur : photo ou vidéo de confirmation.
  *
- * Le type vient de l'API — sans lui, une vidéo était passée dans une balise
+ * Le type vient de l'API - sans lui, une vidéo était passée dans une balise
  * <img> et devenait une icône cassée, donc une vérification impossible avant
  * de lancer la sirène.
  */

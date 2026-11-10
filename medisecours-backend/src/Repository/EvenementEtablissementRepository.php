@@ -120,9 +120,9 @@ class EvenementEtablissementRepository extends ServiceEntityRepository
     }
 
     /**
-     * Série horaire : nombre d'événements par heure de la journée (0–23).
+     * Série horaire : nombre d'événements par heure de la journée (0-23).
      *
-     * @return array<int, int> index 0–23, valeur = nombre d'événements
+     * @return array<int, int> index 0-23, valeur = nombre d'événements
      */
     public function serieHoraire(?int $centreId, \DateTimeImmutable $since): array
     {

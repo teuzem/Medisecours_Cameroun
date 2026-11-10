@@ -38,7 +38,7 @@ export default function Navbar() {
   const initials = user ? `${user.prenom?.[0] || ''}${user.nom?.[0] || ''}`.toUpperCase() : ''
   const isActive = (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to))
 
-  /* ─── Desktop links ─── */
+  /* Desktop links */
   type NavLink = { to: string; label: string; icon: any; badge?: number }
   const publicLinks: NavLink[] = [
     { to: '/', label: t('visitor.nav.home'), icon: Home },
@@ -80,7 +80,7 @@ export default function Navbar() {
         ? etablissementLinks
         : patientLinks
 
-  /* ─── Mobile bottom tab bar items ─── */
+  /* Mobile bottom tab bar items */
   const publicMobileNav: NavLink[] = [
     { to: '/', label: t('visitor.nav.home'), icon: Home },
     { to: '/premiers-soins', label: t('visitor.nav.firstAid'), icon: Cross },
@@ -115,9 +115,9 @@ export default function Navbar() {
 
   return (
     <>
-      {/* ══════════════════════════════════════════════════════════════════
+      {/*
        *  DESKTOP Floating Navbar (hidden on mobile/tablet)
-       * ══════════════════════════════════════════════════════════════════ */}
+       */}
       <div className="hidden xl:block fixed top-0 inset-x-0 z-50 border-b-2 border-primary-500 bg-white dark:border-primary-300 dark:bg-primary-900">
         <header className="mx-auto flex h-16 w-full max-w-[1500px] items-center gap-2 px-4">
           
@@ -228,11 +228,11 @@ export default function Navbar() {
       {pathname !== '/' && <div className="hidden xl:block h-24" />}
 
 
-      {/* ══════════════════════════════════════════════════════════════════
-       *  MOBILE / TABLET — Minimal Top Bar (logo + theme toggle only)
+      {/*
+       * MOBILE / TABLET - Minimal Top Bar (logo + theme toggle only)
        *  Wrapped in #app-topbar so it can be hidden on mobile when a
-       *  conversation is open (body.chat-open) — the bottom tab bar stays.
-      * ══════════════════════════════════════════════════════════════════ */}
+       * conversation is open (body.chat-open) - the bottom tab bar stays.
+      */}
       <div id="app-topbar">
       <div className="xl:hidden fixed top-0 inset-x-0 z-50 border-b-2 border-primary-500 bg-white dark:border-primary-300 dark:bg-primary-900">
         <div className="flex items-center justify-between gap-2 px-3 py-3 sm:px-4">
@@ -305,10 +305,10 @@ export default function Navbar() {
       </div>
 
 
-      {/* ══════════════════════════════════════════════════════════════════
-       *  MOBILE / TABLET — Bottom Tab Bar (iOS/Android native feel)
+      {/*
+       * MOBILE / TABLET - Bottom Tab Bar (iOS/Android native feel)
        *  Hidden on mobile/tablet while a conversation is open (?conversation=)
-       * ══════════════════════════════════════════════════════════════════ */}
+       */}
       <Suspense fallback={null}>
         <ConversationAware>
           {(inConversation) => (

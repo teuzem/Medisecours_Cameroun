@@ -11,7 +11,7 @@ use Symfony\Component\Serializer\Annotation\Groups;
  * Pièce justificative (diplôme, attestation, CARMed, certificat) déposée
  * par un membre du personnel et validée par le manager de l'établissement.
  * Le fichier est stocké en data-URI dans la base (cohérent avec
- * SignatureNumerique — pas de dépendance disque).
+ * SignatureNumerique - pas de dépendance disque).
  */
 #[ORM\Entity]
 class DocumentValidation

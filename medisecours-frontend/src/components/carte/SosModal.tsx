@@ -56,7 +56,7 @@ const STATUTS_TERMINAUX = ['TRAITEE', 'FRAUDULEUSE', 'CLOTUREE']
  * Compression vidéo automatique (ré-encodage 480p / 400 kb/s via canvas) :
  * au lieu de rejeter une preuve trop lourde, on la réduit pour qu'elle
  * passe sous le plafond d'envoi. Tout échec retombe sur le blob d'origine
- * (jamais de blocage, jamais de crash — Safari partiel inclus).
+ * (jamais de blocage, jamais de crash - Safari partiel inclus).
  */
 async function compressVideoBlob(source: Blob): Promise<Blob> {
   try {
@@ -152,7 +152,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // ── Preuve caméra (photo ou vidéo) ─────────────────────────────────────
+  // Preuve caméra (photo ou vidéo)
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const cameraAttemptedRef = useRef(false)
@@ -183,7 +183,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
   const mediaRecorderSupported = typeof MediaRecorder !== 'undefined'
   const preuveIsVideo = preuve?.startsWith('data:video/') ?? false
 
-  // ── Suivi temps réel ─────────────────────────────────────────────────────
+  // Suivi temps réel
   const [sos, setSos] = useState<{ id: number; token: string } | null>(null)
   const [suivi, setSuivi] = useState<SuiviSos | null>(null)
   const [result, setResult] = useState<SosResult | null>(null)
@@ -353,7 +353,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
   /**
    * Repli « caméra refusée / indisponible » : le demandeur importe une image
    * ou une vidéo déjà présente sur son appareil (< 20 Mo). Le fichier est
-   * validé puis converti en data-URL — le format exact de la capture, donc
+   * validé puis converti en data-URL - le format exact de la capture, donc
    * le même chemin d'envoi côté API.
    */
   const importerPreuve = useCallback(async (fichier: File | undefined | null) => {
@@ -496,7 +496,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
     const video = videoRef.current
     if (!video || video.videoWidth === 0) return
     // Preuve HD : grand côté plafonné à 1280 px (lisible sur tout écran),
-    // qualité 0.78 — reste sous la limite backend de 1,5 Mo.
+    // qualité 0.78 - reste sous la limite backend de 1,5 Mo.
     const scale = Math.min(1, 1280 / video.videoWidth)
     const canvas = document.createElement('canvas')
     canvas.width = Math.round(video.videoWidth * scale)
@@ -530,7 +530,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
   const cameraBloquee = cameraState === 'denied' || cameraState === 'unsupported'
   const preuveOk = Boolean(preuve) || sansCamera || cameraBloquee
 
-  // ── Envoi ────────────────────────────────────────────────────────────────
+  // Envoi
   const handleSend = async () => {
     if (!position || !preuveOk) return
     setSending(true)
@@ -564,7 +564,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
     }
   }
 
-  // ── Suivi : sondage léger tant que l'alerte est active ───────────────────
+  // Suivi : sondage léger tant que l'alerte est active
   const terminal = suivi != null && STATUTS_TERMINAUX.includes(suivi.statut)
   useEffect(() => {
     if (!sos || terminal) return
@@ -633,7 +633,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
       aria-label={t('visitor.carte.sos.title')}
     >
       <div className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl dark:bg-slate-900 sm:rounded-3xl">
-        {/* ── En-tête ─────────────────────────────────────────────────── */}
+        {/* En-tête */}
         <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-white/10">
           <div className="flex items-center gap-2">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-red-600 text-white">
@@ -659,7 +659,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-          {/* ═══ Résultat (sans suivi jeton — repli) ═══ */}
+          {/* Résultat (sans suivi jeton - repli) */}
           {result ? (
             <div className="space-y-4">
               <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-500/25 dark:bg-emerald-500/10">
@@ -712,7 +712,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
               </button>
             </div>
           ) : afficherSuivi ? (
-            /* ═══ Suivi temps réel ═══ */
+            /* Suivi temps réel */
             <div className="space-y-4">
               <div
                 className={`flex items-start gap-3 rounded-2xl border p-4 ${
@@ -837,7 +837,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
               </button>
             </div>
           ) : !position ? (
-            /* ═══ Pas de position ═══ */
+            /* Pas de position */
             <div className="flex flex-col items-center gap-4 py-8 text-center">
               <span className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400">
                 <LocateFixed className="h-8 w-8" />
@@ -856,7 +856,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
               </button>
             </div>
           ) : (
-            /* ═══ Formulaire + preuve caméra ═══ */
+            /* Formulaire + preuve caméra */
             <div className="space-y-4">
               {/* Établissement ciblé */}
               <div className="rounded-xl border border-primary-100 bg-primary-50/60 px-3 py-2.5 dark:border-primary-400/20 dark:bg-primary-400/10">

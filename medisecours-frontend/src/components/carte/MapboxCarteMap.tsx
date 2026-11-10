@@ -254,7 +254,7 @@ export default function MapboxCarteMap({ centres, selectedId, position, picking 
     markersRef.current = [...marqueursEtablissements, ...marqueursGroupes]
   }, [centres, favoriteIds, onRequestDirections, onSelect, onToggleFavorite, selectedId, t, mapZoom])
 
-  // Position GPS de l'utilisateur (dot bleu) — créée une fois,
+  // Position GPS de l'utilisateur (dot bleu) - créée une fois,
   // déplacée à chaque changement de position GPS.
   useEffect(() => {
     const map = mapRef.current
@@ -275,7 +275,7 @@ export default function MapboxCarteMap({ centres, selectedId, position, picking 
     }
   }, [position, t])
 
-  // ── Mode « préciser ma position » : un toucher place le point exact ───
+  // Mode « préciser ma position » : un toucher place le point exact
   useEffect(() => {
     const map = mapRef.current
     if (!map || !picking || !onPickPosition) return

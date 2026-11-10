@@ -4,7 +4,7 @@
     "doctorTitle": "Dr {{name}}",
     "home": {
       "title": "Tableau de bord",
-      "subtitle": "Votre espace patient — consultations, établissements et suivi en un coup d'œil",
+      "subtitle": "Votre espace patient : consultations, établissements et suivi en un coup d'œil",
       "welcome": "Bonjour, {{name}}",
       "statConsultations": "Consultations",
       "statFavorites": "Établissements favoris",

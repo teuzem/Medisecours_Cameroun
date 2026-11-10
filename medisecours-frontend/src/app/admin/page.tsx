@@ -385,7 +385,7 @@ function DoctorsActivityPanel() {
   const specialites = useMemo(() => {
     const counts = new Map<string, number>()
     for (const med of valides) {
-      const key = String(med.specialite || '').trim() || '—'
+      const key = String(med.specialite || '').trim() || '-'
       counts.set(key, (counts.get(key) ?? 0) + 1)
     }
     return Array.from(counts.entries())

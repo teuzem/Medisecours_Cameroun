@@ -285,7 +285,7 @@ function FacilityMediaViewer({
 
   return (
     <div className="maps-media-viewer maps-media-viewer-gmaps" role="dialog" aria-modal="true" aria-label={`${t('visitor.carte.galleryTitle')} - ${facility.nom}`}>
-      {/* ── Panneau listing : remplace la fiche établissement ── */}
+      {/* Panneau listing : remplace la fiche établissement */}
       <aside className="maps-media-listing" aria-label={t('visitor.carte.galleryTitle')}>
         <div className="maps-media-listing-search">
           <button ref={closeButtonRef} type="button" className="maps-media-listing-back" onClick={onClose} aria-label={t('visitor.carte.galleryClose')}>
@@ -374,7 +374,7 @@ function FacilityMediaViewer({
         </div>
       </aside>
 
-      {/* ── Scène principale façon Google Maps ── */}
+      {/* Scène principale façon Google Maps */}
       <main className="maps-media-stage-gmaps">
         <header className="maps-media-stage-top">
           <div className="maps-media-stage-identity">
@@ -412,7 +412,7 @@ function FacilityMediaViewer({
             </p>
             {current && (
               <small className="maps-media-stage-date">
-                {kindLabel}{dateLabel ? ` – ${dateLabel}` : ''}
+                {kindLabel}{dateLabel ? ` · ${dateLabel}` : ''}
               </small>
             )}
           </div>
@@ -437,7 +437,7 @@ function FacilityMediaViewer({
               <iframe
                 key={currentEmbed}
                 src={currentEmbed}
-                title={`${facility.nom} — ${kindLabel}`}
+                title={`${facility.nom} - ${kindLabel}`}
                 className="maps-media-player maps-media-iframe"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
@@ -716,7 +716,7 @@ export default function MapsPanel(props: EtablissementDrawerProps & { initialVie
     return parseExternalVideoUrl(trimmed)
   }, [reviewVideoUrl])
 
-  // ── Galerie « Photos et vidéos » : données dérivées ──────────────────────
+  // Galerie « Photos et vidéos » : données dérivées
   const mediasEtablissement = useMemo(
     () => (facility ? orderedFacilityMedia(facility) : []),
     [facility],
@@ -747,7 +747,7 @@ const peutDeposerMedia = facility != null && isAuthenticated && (
 )
 
   // Établissements similaires : même type d'abord, puis même ville pour équilibrer
-  // la découverte — les mieux notés d'un côté, les moins visités de l'autre.
+  // la découverte - les mieux notés d'un côté, les moins visités de l'autre.
   const similaires = useMemo(() => {
     if (!facility) return { mieuxNotes: [], moinsVus: [] }
     const autres = props.visibleCentres.filter((centre) => centre.id !== facility.id)
@@ -820,7 +820,7 @@ const peutDeposerMedia = facility != null && isAuthenticated && (
     }
   }
 
-  // ── Onglet « Lien vidéo » : aperçu instantané puis dépôt ────────────────
+  // Onglet « Lien vidéo » : aperçu instantané puis dépôt
   const [uploadTab, setUploadTab] = useState<'fichiers' | 'lien'>('fichiers')
   const [videoLink, setVideoLink] = useState('')
   const parsedVideoLink = useMemo(() => {
@@ -1224,7 +1224,7 @@ const peutDeposerMedia = facility != null && isAuthenticated && (
             </button>
           </div>
 
-          {/* Tuiles verticales façon Google : Tout / Les plus récentes / Vidéos — cliquables vers le viewer */}
+          {/* Tuiles verticales façon Google : Tout / Les plus récentes / Vidéos - cliquables vers le viewer */}
           <div className="maps-media-tiles-wrap">
             <div className="maps-media-tiles maps-media-tiles-shorts" role="tablist" aria-label={t('visitor.carte.photosVideosTitle')}>
               {([
@@ -1244,7 +1244,7 @@ const peutDeposerMedia = facility != null && isAuthenticated && (
                     type="button"
                     role="tab"
                     aria-selected={mediaFilter === mode}
-                    aria-label={`${label}${sousLabel ? ` — ${sousLabel}` : ''}`}
+                    aria-label={`${label}${sousLabel ? ` - ${sousLabel}` : ''}`}
                     onClick={() => {
                       setMediaFilter(mode)
                       setGalleryFilter(filtreViewer)
@@ -1304,7 +1304,7 @@ const peutDeposerMedia = facility != null && isAuthenticated && (
           ) : null}
         </section>}
 
-        {/* ── Établissements similaires : mieux notés + moins visités (équilibré) ── */}
+        {/* Établissements similaires : mieux notés + moins visités (équilibré) */}
         {(similaires.mieuxNotes.length > 0 || similaires.moinsVus.length > 0) && (
           <section className="maps-similar maps-similar-luxe" aria-label={t('visitor.carte.similairesTitre')}>
             <h2>{t('visitor.carte.similairesTitre')}</h2>
@@ -1332,7 +1332,7 @@ const peutDeposerMedia = facility != null && isAuthenticated && (
           </section>
         )}
 
-        {/* ── Résultats Web : recherches réelles en ligne (scraping + parsing source officielle) ── */}
+        {/* Résultats Web : recherches réelles en ligne (scraping + parsing source officielle) */}
         {facility.siteWeb && (
           <section className="maps-web maps-web-luxe" aria-label={t('visitor.carte.webTitre')}>
             <h2>{t('visitor.carte.webTitre')}</h2>
@@ -1343,7 +1343,7 @@ const peutDeposerMedia = facility != null && isAuthenticated && (
           </section>
         )}
 
-        {/* ── Popup moderne d'ajout de médias (responsables & personnels connectés uniquement) ── */}
+        {/* Popup moderne d'ajout de médias (responsables & personnels connectés uniquement) */}
         {uploadOpen && facility && (
           <div className="maps-modal-backdrop maps-upload-backdrop" onClick={() => !uploading && setUploadOpen(false)}>
             <div className="maps-dialog maps-upload-dialog maps-upload-luxe" role="dialog" aria-modal="true" aria-label={t('visitor.carte.uploadTitre')} onClick={(event) => event.stopPropagation()}>
@@ -1382,7 +1382,7 @@ const peutDeposerMedia = facility != null && isAuthenticated && (
                     <span className="maps-dropzone-icon maps-dropzone-icon-luxe"><ImageIcon size={24} aria-hidden="true" /></span>
                     <strong>{t('visitor.carte.uploadChoisir')}</strong>
                     <small>{t('visitor.carte.uploadLimite')}</small>
-                    <small className="maps-upload-formats">JPEG · PNG · WebP · GIF · MP4 · WebM · MOV — 10 Mo max / fichier, 10 fichiers max</small>
+                    <small className="maps-upload-formats">{t('visitor.carte.uploadFormats')}</small>
                     <span className="maps-dropzone-cta">{t('visitor.carte.uploadParcourir', 'Parcourir ou glisser-déposer ici')}</span>
                     <input
                       type="file"
@@ -1520,8 +1520,8 @@ const peutDeposerMedia = facility != null && isAuthenticated && (
                       key={star}
                       type="button"
                       aria-pressed={active}
-                      aria-label={`${star} ★ — ${count}`}
-                      title={`${star} ★ — ${count}`}
+                      aria-label={`${star} ★ - ${count}`}
+                      title={`${star} ★ - ${count}`}
                       className={`maps-review-bar-row${active ? ' is-active' : ''}`}
                       onClick={() => setNoteFilter((current) => (current === star ? null : star))}
                     >

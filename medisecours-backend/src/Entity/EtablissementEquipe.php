@@ -22,7 +22,7 @@ use Symfony\Component\Validator\Constraints as Assert;
  *  - INFIRMIER      : prise en charge, suivi des patients
  *  - LECTURE        : consultation seule (lecture seule)
  *
- * NOTE : entité interne au domaine — exposée via l'API /api/carte/equipes
+ * NOTE : entité interne au domaine - exposée via l'API /api/carte/equipes
  * (CarteController) pour restreindre l'accès aux managers de l'établissement.
  */
 #[ORM\Entity]

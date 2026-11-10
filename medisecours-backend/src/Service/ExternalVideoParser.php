@@ -39,7 +39,7 @@ final class ExternalVideoParser
             parse_str((string) $parts['query'], $query);
         }
 
-        // ── YouTube ──────────────────────────────────────────────────────
+        // YouTube
         if (in_array($host, ['youtube.com', 'm.youtube.com', 'youtu.be', 'youtube-nocookie.com'], true)) {
             $id = null;
             if ($host === 'youtu.be' && preg_match('#^/([A-Za-z0-9_-]{6,20})#', $path, $m)) {
@@ -62,7 +62,7 @@ final class ExternalVideoParser
             ];
         }
 
-        // ── TikTok (identifiant numerique obligatoire pour l'embed) ──────
+        // TikTok (identifiant numerique obligatoire pour l'embed)
         if (str_ends_with($host, 'tiktok.com')) {
             if (preg_match('#/video/(\d{5,30})#', $path, $m)) {
                 $id = $m[1];
@@ -79,7 +79,7 @@ final class ExternalVideoParser
             return null;
         }
 
-        // ── Instagram (publication / reel) ───────────────────────────────
+        // Instagram (publication / reel)
         if (in_array($host, ['instagram.com', 'instagr.am'], true)) {
             if (preg_match('#/(p|reel|reels|tv)/([A-Za-z0-9_-]{5,60})#', $path, $m)) {
                 $shortcode = $m[2];
@@ -96,7 +96,7 @@ final class ExternalVideoParser
             return null;
         }
 
-        // ── Facebook (video / watch / reel) ──────────────────────────────
+        // Facebook (video / watch / reel)
         if (in_array($host, ['facebook.com', 'fb.com'], true)) {
             $id = null;
             if (preg_match('#/reel/(\d{5,30}|[A-Za-z0-9_-]{5,60})#', $path, $m)) {
@@ -120,7 +120,7 @@ final class ExternalVideoParser
             ];
         }
 
-        // ── Vimeo ────────────────────────────────────────────────────────
+        // Vimeo
         if (str_ends_with($host, 'vimeo.com')) {
             if (preg_match('#/(\d{5,20})(?:/|$)#', $path, $m)) {
                 $id = $m[1];
@@ -137,7 +137,7 @@ final class ExternalVideoParser
             return null;
         }
 
-        // ── Dailymotion ──────────────────────────────────────────────────
+        // Dailymotion
         if (in_array($host, ['dailymotion.com', 'dai.ly'], true)) {
             $id = null;
             if (preg_match('#/video/([A-Za-z0-9]{5,20})#', $path, $m)) {

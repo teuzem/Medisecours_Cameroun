@@ -396,7 +396,7 @@ export default function FirstAidPage() {
           </div>
           {suggestions.length > 0 && (
             <p className="mb-3 text-xs leading-5 text-slate-500" role="status">
-              {suggestions.join(' — ')}
+              {suggestions.join(' · ')}
             </p>
           )}
           <div className="grid gap-3 md:grid-cols-2">

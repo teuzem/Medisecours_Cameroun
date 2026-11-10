@@ -34,7 +34,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Annotation\Route;
 
 /**
- * API "Carte Santé" — rôle établissement.
+ * API "Carte Santé" - rôle établissement.
  *
  * Gestion par niveau d'accès au sein de la hiérarchie de l'établissement :
  *  - mon-etablissement : établissement rattaché à l'utilisateur connecté,
@@ -1318,7 +1318,7 @@ return new JsonResponse([
     }
 
     /**
-     * Publication ou masquage d'un avis — réservé aux administrateurs.
+     * Publication ou masquage d'un avis - réservé aux administrateurs.
      *
      * Les avis sont publics dès leur publication, sans approbation préalable,
      * et les responsables d'établissement ne peuvent pas masquer les avis

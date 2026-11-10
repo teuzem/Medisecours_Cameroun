@@ -23,7 +23,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity]
 #[ApiResource(
     operations: [
-        // GET /api/patients/{id} — le patient lui-même, son médecin, ou admin
+        // GET /api/patients/{id} - le patient lui-même, son médecin, ou admin
         new Get(
             security: "is_granted('ROLE_ADMIN') or object == user",
         ),

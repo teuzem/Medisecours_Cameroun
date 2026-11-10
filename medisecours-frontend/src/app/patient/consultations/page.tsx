@@ -455,7 +455,7 @@ export default function PatientConsultationsPage() {
             </span>
             <span className="min-w-0">
               <strong className="block font-display text-2xl font-bold text-slate-950 dark:text-white">
-                {stat.value ?? '—'}
+                {stat.value ?? '-'}
               </strong>
               <span className="block truncate text-xs font-semibold text-slate-500 dark:text-slate-300">
                 {t(stat.labelKey)}

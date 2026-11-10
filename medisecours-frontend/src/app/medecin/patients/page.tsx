@@ -75,7 +75,7 @@ export default function MedecinPatientsPage() {
 
   return (
     <div className="medecin-patients-page flex h-[calc(100dvh-4rem)] min-h-0 overflow-hidden">
-      {/* ── Left Panel: Patient List ── */}
+      {/* Left Panel: Patient List */}
       <div className={`medecin-patients-list w-full lg:w-[360px] shrink-0 border-r flex-col ${
         selectedId ? 'hidden lg:flex' : 'flex'
       }`}>
@@ -150,7 +150,7 @@ export default function MedecinPatientsPage() {
                       {p.prenom} {p.nom}
                     </p>
                     <p className="medecin-patient-meta text-[11px] truncate">
-                      {p.telephone || p.email || '—'}
+                      {p.telephone || p.email || '-'}
                     </p>
                     {consCount > 0 && (
                       <p className="medecin-patient-consults text-[10px] mt-0.5">{t('medecin.patients.consultationsCount', { count: consCount })}</p>
@@ -167,7 +167,7 @@ export default function MedecinPatientsPage() {
         </div>
       </div>
 
-      {/* ── Right Panel: Patient Profile ── */}
+      {/* Right Panel: Patient Profile */}
       <div className={`medecin-patients-detail min-w-0 flex-1 overflow-y-auto ${
         selectedId ? 'block' : 'hidden lg:block'
       }`}>

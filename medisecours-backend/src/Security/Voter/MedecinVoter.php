@@ -16,7 +16,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Vote;
  * Attributs supportés :
  *  - MEDECIN_VALIDATE  : valider/invalider un compte médecin (admin uniquement)
  *  - MEDECIN_EDIT      : modifier le profil (propriétaire ou admin)
- *  - MEDECIN_VIEW      : voir le profil complet (propriétaire ou admin — les données partielles sont publiques)
+ * - MEDECIN_VIEW : voir le profil complet (propriétaire ou admin - les données partielles sont publiques)
  */
 class MedecinVoter extends Voter
 {

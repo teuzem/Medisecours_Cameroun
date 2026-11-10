@@ -8,7 +8,7 @@ import { imgSrcCandidates, pickPhotoSrc } from '../lib/config'
  * Source d'image avec repli progressif : même origine via le proxy Next
  * (toujours joignable), puis l'URL API directe. Les initiales ne s'affichent
  * que lorsqu'aucune URL de photo n'est disponible ou que chaque tentative a
- * échoué — jamais quand une photo est réellement disponible.
+ * échoué - jamais quand une photo est réellement disponible.
  */
 export function usePhotoSrc(photo?: string | null) {
   const candidates = imgSrcCandidates(photo)

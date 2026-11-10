@@ -11,7 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
  * Circuit pharmacie d'une ordonnance médecin au sein d'un établissement.
  *
  * Créée automatiquement quand le médecin TRANSMET une ordonnance rattachée
- * à un établissement. Cycle de vie (hors transactions financières — le
+ * à un établissement. Cycle de vie (hors transactions financières - le
  * paiement se fait en caisse physique) :
  *
  *   RECUE → FACTUREE → PAYEE → A_ADMINISTRER → ADMINISTREE

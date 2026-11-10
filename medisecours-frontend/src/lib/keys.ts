@@ -1,5 +1,5 @@
 /**
- * Clés SWR centralisées — MediSecours.
+ * Clés SWR centralisées - MediSecours.
  *
  * Pourquoi : SWR déduplique et mutualise le cache PAR CLÉ exacte.
  * Si une page fetch '/api/consultations' et une autre '/api/consultations?itemsPerPage=30',

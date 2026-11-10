@@ -14,7 +14,7 @@ use Doctrine\ORM\Mapping as ORM;
  * médecin (langue, semaine, densité, animations, notifications), persistés
  * côté serveur pour rester synchronisés entre appareils.
  *
- * Entité interne — exposée uniquement via /api/me/preferences
+ * Entité interne - exposée uniquement via /api/me/preferences
  * (restreinte à l'utilisateur connecté).
  */
 #[ORM\Entity(repositoryClass: UserPreferenceRepository::class)]

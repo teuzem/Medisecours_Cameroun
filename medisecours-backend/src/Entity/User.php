@@ -26,9 +26,9 @@ use Gedmo\Mapping\Annotation as Gedmo;
 #[Gedmo\Loggable]
 #[ApiResource(
     operations: [
-        // GET /api/users — réservé ADMIN uniquement (contient emails, téléphones, données personnelles)
+        // GET /api/users - réservé ADMIN uniquement (contient emails, téléphones, données personnelles)
         new GetCollection(security: "is_granted('ROLE_ADMIN')"),
-        // GET /api/users/search — accessible à tout utilisateur connecté (id, nom, prénom, photo)
+        // GET /api/users/search - accessible à tout utilisateur connecté (id, nom, prénom, photo)
         new GetCollection(
             uriTemplate: '/users/search',
             security: "is_granted('ROLE_USER')",
@@ -37,9 +37,9 @@ use Gedmo\Mapping\Annotation as Gedmo;
             paginationItemsPerPage: 50,
             paginationMaximumItemsPerPage: 100,
         ),
-        // GET /api/users/{id} — l'utilisateur peut voir son propre profil, admin voit tout
+        // GET /api/users/{id} - l'utilisateur peut voir son propre profil, admin voit tout
         new Get(security: "is_granted('ROLE_ADMIN') or object == user"),
-        // PATCH /api/users/{id} — modification du profil, uniquement par le propriétaire ou admin
+        // PATCH /api/users/{id} - modification du profil, uniquement par le propriétaire ou admin
         new Patch(
             security: "is_granted('ROLE_ADMIN') or object == user",
             securityMessage: "Vous ne pouvez modifier que votre propre profil.",
@@ -88,7 +88,7 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     /**
      * Indique si l'adresse email a été vérifiée.
-     * Faux par défaut — mis à true après clic sur le lien de confirmation.
+     * Faux par défaut - mis à true après clic sur le lien de confirmation.
      */
     #[ORM\Column(type: 'boolean', options: ['default' => false])]
     #[Groups(['user:read'])]
@@ -97,7 +97,7 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * Éligibilité aux alertes SOS : un médecin (ou personnel) qui coupe ce
      * commutateur ne reçoit plus les incidents (toggle « Me signaler »).
-     * Vrai par défaut — appliqué au triage à la lecture, jamais bloquant.
+     * Vrai par défaut - appliqué au triage à la lecture, jamais bloquant.
      */
     #[ORM\Column(type: 'boolean', options: ['default' => true])]
     private bool $sosAlertesActive = true;

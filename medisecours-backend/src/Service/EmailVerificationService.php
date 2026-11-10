@@ -91,7 +91,7 @@ class EmailVerificationService
         $email = (new Email())
             ->from(sprintf('%s <%s>', $this->senderName, $this->senderEmail))
             ->to((string) $user->getEmail())
-            ->subject('MediSecours+ — Confirmez votre adresse email')
+            ->subject('MediSecours+ - Confirmez votre adresse email')
             ->html($this->buildVerificationEmailHtml($user, $verificationUrl))
             ->text($this->buildVerificationEmailText($user, $verificationUrl));
 
@@ -129,7 +129,7 @@ class EmailVerificationService
         $html = <<<HTML
         <!DOCTYPE html>
         <html lang="fr">
-        <head><meta charset="UTF-8"><title>Compte validé — MediSecours+</title></head>
+        <head><meta charset="UTF-8"><title>Compte validé - MediSecours+</title></head>
         <body style="font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px;">
           <div style="max-width: 600px; margin: auto; background: #fff; border-radius: 12px; padding: 32px;">
             <h2 style="color: #1E3A5F;">MediSecours+ 🏥</h2>
@@ -151,20 +151,20 @@ class EmailVerificationService
             <hr style="border: none; border-top: 1px solid #eee; margin: 24px 0;">
             <p style="color: #9CA3AF; font-size: 12px;">
               Cet email a été envoyé à {$user->getEmail()} car vous avez créé un compte médecin sur MediSecours+.<br>
-              MediSecours+ — Plateforme médicale d'urgence — Cameroun
+              MediSecours+ - Plateforme médicale d'urgence - Cameroun
             </p>
           </div>
         </body>
         </html>
         HTML;
 
-        $text = "Bonjour Dr {$prenom} {$nom},\n\nVotre compte médecin MediSecours+ a été validé.\nVous pouvez vous connecter sur {$appUrl}/login\n\nCet email a été envoyé à {$user->getEmail()}.\nMediSecours+ — Plateforme médicale d'urgence — Cameroun";
+        $text = "Bonjour Dr {$prenom} {$nom},\n\nVotre compte médecin MediSecours+ a été validé.\nVous pouvez vous connecter sur {$appUrl}/login\n\nCet email a été envoyé à {$user->getEmail()}.\nMediSecours+ - Plateforme médicale d'urgence - Cameroun";
 
         $email = (new Email())
             ->from(sprintf('%s <%s>', $this->senderName, $this->senderEmail))
             ->to((string) $user->getEmail())
             ->replyTo($this->senderEmail)
-            ->subject('MediSecours+ — Votre compte médecin a été validé ✅')
+            ->subject('MediSecours+ - Votre compte médecin a été validé ✅')
             ->html($html)
             ->text($text)
             ->priority(Email::PRIORITY_HIGH);
@@ -197,7 +197,7 @@ class EmailVerificationService
         $html = <<<HTML
         <!DOCTYPE html>
         <html lang="fr">
-        <head><meta charset="UTF-8"><title>Validation non accordée — MediSecours+</title></head>
+        <head><meta charset="UTF-8"><title>Validation non accordée - MediSecours+</title></head>
         <body style="font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px;">
           <div style="max-width: 600px; margin: auto; background: #fff; border-radius: 12px; padding: 32px;">
             <h2 style="color: #1E3A5F;">MediSecours+ 🏥</h2>
@@ -218,19 +218,19 @@ class EmailVerificationService
               Mettre à jour mon profil
             </a>
             <hr style="border: none; border-top: 1px solid #eee; margin: 24px 0;">
-            <p style="color: #9CA3AF; font-size: 12px;">MediSecours+ — Plateforme médicale d'urgence — Cameroun</p>
+            <p style="color: #9CA3AF; font-size: 12px;">MediSecours+ - Plateforme médicale d'urgence - Cameroun</p>
           </div>
         </body>
         </html>
         HTML;
 
-        $text = "Bonjour Dr {$prenom} {$nom},\n\nVotre demande de validation n'a pas été accordée.\n\nMotif : {$motif}\n\nVous pouvez mettre à jour votre profil sur {$appUrl}/profil\n\nMediSecours+ — Cameroun";
+        $text = "Bonjour Dr {$prenom} {$nom},\n\nVotre demande de validation n'a pas été accordée.\n\nMotif : {$motif}\n\nVous pouvez mettre à jour votre profil sur {$appUrl}/profil\n\nMediSecours+ - Cameroun";
 
         $email = (new Email())
             ->from(sprintf('%s <%s>', $this->senderName, $this->senderEmail))
             ->to((string) $user->getEmail())
             ->replyTo($this->senderEmail)
-            ->subject('MediSecours+ — Votre demande de validation médecin')
+            ->subject('MediSecours+ - Votre demande de validation médecin')
             ->html($html)
             ->text($text)
             ->priority(Email::PRIORITY_HIGH);
@@ -262,7 +262,7 @@ class EmailVerificationService
         $email = (new Email())
             ->from(sprintf('%s <%s>', $this->senderName, $this->senderEmail))
             ->to((string) $user->getEmail())
-            ->subject('MediSecours+ — Réinitialisation de votre mot de passe')
+            ->subject('MediSecours+ - Réinitialisation de votre mot de passe')
             ->html($this->buildPasswordResetEmailHtml($user, $resetUrl))
             ->text($this->buildPasswordResetEmailText($user, $resetUrl));
 
@@ -278,9 +278,7 @@ class EmailVerificationService
         }
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Templates email HTML (simples mais professionnels)
-    // ─────────────────────────────────────────────────────────────────────────
 
     private function buildVerificationEmailHtml(User $user, string $url): string
     {
@@ -289,7 +287,7 @@ class EmailVerificationService
         return <<<HTML
         <!DOCTYPE html>
         <html lang="fr">
-        <head><meta charset="UTF-8"><title>Confirmez votre email — MediSecours+</title></head>
+        <head><meta charset="UTF-8"><title>Confirmez votre email - MediSecours+</title></head>
         <body style="font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px;">
           <div style="max-width: 600px; margin: auto; background: #fff; border-radius: 12px; padding: 32px;">
             <h2 style="color: #1E3A5F;">MediSecours+ 🏥</h2>
@@ -301,7 +299,7 @@ class EmailVerificationService
             </a>
             <p style="color: #999; font-size: 13px;">Ce lien est valable 24 heures. Si vous n'avez pas créé de compte sur MediSecours+, ignorez cet email.</p>
             <hr style="border: none; border-top: 1px solid #eee; margin: 24px 0;">
-            <p style="color: #999; font-size: 12px;">MediSecours+ — Application médicale d'urgence — Cameroun</p>
+            <p style="color: #999; font-size: 12px;">MediSecours+ - Application médicale d'urgence - Cameroun</p>
           </div>
         </body>
         </html>
@@ -312,7 +310,7 @@ class EmailVerificationService
     {
         $prenom = $user->getPrenom() ?? 'Utilisateur';
 
-        return "Bonjour {$prenom},\n\nConfirmez votre email MediSecours+ en cliquant sur ce lien :\n{$url}\n\nCe lien est valable 24 heures.\n\nMediSecours+ — Cameroun";
+        return "Bonjour {$prenom},\n\nConfirmez votre email MediSecours+ en cliquant sur ce lien :\n{$url}\n\nCe lien est valable 24 heures.\n\nMediSecours+ - Cameroun";
     }
 
     private function buildPasswordResetEmailHtml(User $user, string $url): string
@@ -322,7 +320,7 @@ class EmailVerificationService
         return <<<HTML
         <!DOCTYPE html>
         <html lang="fr">
-        <head><meta charset="UTF-8"><title>Réinitialisation de mot de passe — MediSecours+</title></head>
+        <head><meta charset="UTF-8"><title>Réinitialisation de mot de passe - MediSecours+</title></head>
         <body style="font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px;">
           <div style="max-width: 600px; margin: auto; background: #fff; border-radius: 12px; padding: 32px;">
             <h2 style="color: #1E3A5F;">MediSecours+ 🏥</h2>
@@ -331,9 +329,9 @@ class EmailVerificationService
             <a href="{$url}" style="display:inline-block; margin: 20px 0; padding: 14px 28px; background: #EF4444; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold;">
               Réinitialiser mon mot de passe
             </a>
-            <p style="color: #999; font-size: 13px;">Ce lien expire dans <strong>1 heure</strong>. Si vous n'avez pas fait cette demande, ignorez cet email — votre mot de passe ne sera pas modifié.</p>
+            <p style="color: #999; font-size: 13px;">Ce lien expire dans <strong>1 heure</strong>. Si vous n'avez pas fait cette demande, ignorez cet email - votre mot de passe ne sera pas modifié.</p>
             <hr style="border: none; border-top: 1px solid #eee; margin: 24px 0;">
-            <p style="color: #999; font-size: 12px;">MediSecours+ — Application médicale d'urgence — Cameroun</p>
+            <p style="color: #999; font-size: 12px;">MediSecours+ - Application médicale d'urgence - Cameroun</p>
           </div>
         </body>
         </html>
@@ -344,6 +342,6 @@ class EmailVerificationService
     {
         $prenom = $user->getPrenom() ?? 'Utilisateur';
 
-        return "Bonjour {$prenom},\n\nRéinitialisez votre mot de passe MediSecours+ via ce lien (valable 1h) :\n{$url}\n\nSi vous n'avez pas demandé cette réinitialisation, ignorez cet email.\n\nMediSecours+ — Cameroun";
+        return "Bonjour {$prenom},\n\nRéinitialisez votre mot de passe MediSecours+ via ce lien (valable 1h) :\n{$url}\n\nSi vous n'avez pas demandé cette réinitialisation, ignorez cet email.\n\nMediSecours+ - Cameroun";
     }
 }

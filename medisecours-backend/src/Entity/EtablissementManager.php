@@ -9,7 +9,7 @@ use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * Compte "Établissement" — manager d'un centre de santé.
+ * Compte "Établissement" - manager d'un centre de santé.
  *
  * Lorsqu'un manager réclame son établissement (POST /api/carte/revendiquer),
  * une ligne EtablissementEquipe (rôle DIRECTEUR) le rattache au centre géré.

@@ -9,6 +9,7 @@ use App\Entity\AffiliationMedecin;
 use App\Entity\EtablissementEquipe;
 use App\Entity\EtablissementManager;
 use App\Entity\Medecin;
+use App\Entity\MediaObject;
 use App\Entity\Patient;
 use App\Entity\User;
 use App\Service\UserSerializer;
@@ -73,7 +74,7 @@ class JWTController extends AbstractController
         $user = $entityManager->getRepository(User::class)->findOneBy(['email' => strtolower(trim($data['email']))]);
 
         if (!$user || !$passwordHasher->isPasswordValid($user, (string) $data['password'])) {
-            // Message volontairement générique — ne pas indiquer lequel des deux est invalide
+            // Message volontairement générique - ne pas indiquer lequel des deux est invalide
             return new JsonResponse(['error' => 'Identifiants invalides.'], Response::HTTP_UNAUTHORIZED);
         }
 
@@ -271,7 +272,7 @@ class JWTController extends AbstractController
                 $user->setGroupeSanguin((string) $data['groupeSanguin']);
             }
             if (isset($data['allergies'])) {
-                // allergies est JSON array — accepte string (legacy) ou array
+                // allergies est JSON array - accepte string (legacy) ou array
                 $allergies = $data['allergies'];
                 if (is_string($allergies) && $allergies !== '') {
                     $allergies = array_map('trim', explode(',', $allergies));
@@ -279,7 +280,7 @@ class JWTController extends AbstractController
                 $user->setAllergies(is_array($allergies) ? $allergies : []);
             }
             if (isset($data['contactsUrgence'])) {
-                // contactsUrgence est JSON array — accepte string (legacy) ou array
+                // contactsUrgence est JSON array - accepte string (legacy) ou array
                 $contacts = $data['contactsUrgence'];
                 if (is_string($contacts) && $contacts !== '') {
                     $contacts = [['nom' => $contacts, 'telephone' => '', 'lien' => '']];
@@ -365,6 +366,7 @@ class JWTController extends AbstractController
         }
 
         $centre = null;
+        $logoMedia = null;
         if ($user instanceof EtablissementManager) {
             $centreId = filter_var($data['etablissementId'] ?? null, FILTER_VALIDATE_INT, [
                 'options' => ['min_range' => 1],
@@ -461,6 +463,66 @@ class JWTController extends AbstractController
                     ->setEstActif(true)
                     ->setUrgences24h(false);
                 $user->setEtablissementNom($centre->getNom());
+
+                // Logo détouré côté navigateur : le PNG transparent est validé
+                // puis stocké comme média de la plateforme, exactement comme un
+                // logo ajouté plus tard depuis l'espace établissement.
+                $logoDataUrl = trim((string) ($manual['logoDataUrl'] ?? ''));
+                if ($logoDataUrl !== '') {
+                    if (strlen($logoDataUrl) > 3_500_000
+                        || !preg_match('#^data:image/(png|webp|jpeg);base64,([A-Za-z0-9+/]+={0,2})$#', $logoDataUrl, $matches)) {
+                        return new JsonResponse([
+                            'error' => 'Le logo transmis est invalide. Utilisez un PNG, un JPEG ou un WebP.',
+                        ], Response::HTTP_UNPROCESSABLE_ENTITY);
+                    }
+
+                    $binary = base64_decode($matches[2], true);
+                    if ($binary === false || $binary === '' || strlen($binary) > 3 * 1024 * 1024) {
+                        return new JsonResponse([
+                            'error' => 'Le logo doit peser moins de 3 Mo.',
+                        ], Response::HTTP_UNPROCESSABLE_ENTITY);
+                    }
+
+                    $imageInfo = @getimagesizefromstring($binary);
+                    $detectedMimeType = $imageInfo === false
+                        ? ''
+                        : image_type_to_mime_type((int) $imageInfo[2]);
+                    $expectedMimeType = $matches[1] === 'jpeg' ? 'image/jpeg' : 'image/'.$matches[1];
+
+                    if ($imageInfo === false
+                        || $detectedMimeType !== $expectedMimeType
+                        || !in_array($detectedMimeType, ['image/png', 'image/webp', 'image/jpeg'], true)) {
+                        return new JsonResponse([
+                            'error' => 'Le contenu du logo ne correspond pas à son format.',
+                        ], Response::HTTP_UNPROCESSABLE_ENTITY);
+                    }
+
+                    [$logoWidth, $logoHeight] = $imageInfo;
+                    if ($logoWidth < 1
+                        || $logoHeight < 1
+                        || $logoWidth > 2000
+                        || $logoHeight > 2000
+                        || ($logoWidth * $logoHeight) > 4_000_000) {
+                        return new JsonResponse([
+                            'error' => 'Le logo dépasse la limite de 2000 px ou 4 mégapixels.',
+                        ], Response::HTTP_UNPROCESSABLE_ENTITY);
+                    }
+
+                    $logoExtension = match ($detectedMimeType) {
+                        'image/png' => 'png',
+                        'image/webp' => 'webp',
+                        default => 'jpg',
+                    };
+                    $logoMedia = (new MediaObject())
+                        ->setFilePath(bin2hex(random_bytes(20)).'.'.$logoExtension)
+                        ->setOriginalName('logo-etablissement.'.$logoExtension)
+                        ->setMimeType($detectedMimeType)
+                        ->setSize(strlen($binary))
+                        ->setData($binary)
+                        ->setUploadedBy($user)
+                        ->setIsPublic(true)
+                        ->setPurpose(MediaObject::PURPOSE_GENERAL);
+                }
             } else {
                 return new JsonResponse([
                     'error' => 'Sélectionnez un établissement existant ou ajoutez-le manuellement.',
@@ -472,6 +534,9 @@ class JWTController extends AbstractController
         $connection->beginTransaction();
         try {
             $entityManager->persist($user);
+            if ($logoMedia instanceof MediaObject) {
+                $entityManager->persist($logoMedia);
+            }
             if ($centre instanceof CentreDeSante) {
                 $entityManager->persist($centre);
 
@@ -496,6 +561,10 @@ class JWTController extends AbstractController
                 );
             }
             $entityManager->flush();
+            if ($logoMedia instanceof MediaObject && $centre instanceof CentreDeSante) {
+                $centre->setLogoUrl($logoMedia->getContentUrl());
+                $entityManager->flush();
+            }
             $connection->commit();
         } catch (\Throwable) {
             if ($connection->isTransactionActive()) {
@@ -508,11 +577,11 @@ class JWTController extends AbstractController
         }
 
         // Envoyer l'email de vérification (non bloquant si le mailer est indisponible ;
-        // bypass automatique — compte marqué vérifié — si le service email est désactivé)
+        // bypass automatique - compte marqué vérifié - si le service email est désactivé)
         try {
             $emailVerificationService->sendVerificationEmail($user);
         } catch (\Throwable) {
-            // L'email ne bloque pas l'inscription — sera renvoyé sur demande
+            // L'email ne bloque pas l'inscription - sera renvoyé sur demande
         }
         $entityManager->flush();
 
@@ -664,7 +733,7 @@ class JWTController extends AbstractController
                 $emailVerificationService->sendPasswordResetEmail($user);
                 $entityManager->flush();
             } catch (\Throwable) {
-                // Silencieux — log géré dans le service
+                // Silencieux - log géré dans le service
             }
         }
 

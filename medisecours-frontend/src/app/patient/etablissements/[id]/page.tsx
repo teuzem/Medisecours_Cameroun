@@ -390,7 +390,7 @@ export default function PatientEtablissementDetailPage() {
                 <div key={day} className="flex items-center justify-between gap-3 text-xs">
                   <dt className="capitalize text-slate-600 dark:text-slate-300">{label}</dt>
                   <dd className="tabular-nums text-slate-500 dark:text-slate-400">
-                    {entry.closed ? '—' : entry.open && entry.close ? `${entry.open} – ${entry.close}` : '–'}
+                    {entry.closed ? '-' : entry.open && entry.close ? `${entry.open} - ${entry.close}` : '-'}
                   </dd>
                 </div>
               )
@@ -432,7 +432,7 @@ export default function PatientEtablissementDetailPage() {
                       <Stethoscope className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-bold text-slate-800 dark:text-slate-100">{`${m.prenom ?? ''} ${m.nom ?? ''}`.trim() || '—'}</p>
+                      <p className="truncate text-xs font-bold text-slate-800 dark:text-slate-100">{`${m.prenom ?? ''} ${m.nom ?? ''}`.trim() || '-'}</p>
                       {m.specialite && <p className="truncate text-[11px] text-slate-400">{m.specialite}</p>}
                     </div>
                   </li>
@@ -516,7 +516,7 @@ export default function PatientEtablissementDetailPage() {
             {avisList.slice(0, 12).map((a) => (
               <li key={a.id} className="rounded-lg border border-slate-100 p-3 dark:border-slate-800">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-bold text-slate-800 dark:text-slate-100">{a.auteurNom || '—'}</p>
+                  <p className="text-xs font-bold text-slate-800 dark:text-slate-100">{a.auteurNom || '-'}</p>
                   <span className="flex items-center gap-0.5" aria-label={`${a.note}/5`}>
                     {[1, 2, 3, 4, 5].map((n) => (
                       <Star key={n} className={`h-3 w-3 ${n <= a.note ? 'fill-amber-400 text-amber-400' : 'text-slate-200 dark:text-slate-700'}`} />

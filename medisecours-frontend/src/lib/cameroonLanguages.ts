@@ -59,7 +59,7 @@ const RAW_CAMEROON_LANGUAGE_DATA = `
 215|Tsuvan|Tsuvan|Central Chadic
 220|Njanyi|Njanyi|Central Chadic
 230|Gbwata|Gbwata|Central Chadic
-240|Buwal–Gavar|Buwal–Gavar|Central Chadic
+240|Buwal-Gavar|Buwal-Gavar|Central Chadic
 251|Besleri|Besleri|Central Chadic
 252|Daba|Daba|Central Chadic
 253|Mazagway Hide|Mazagway Hide|Central Chadic
@@ -113,7 +113,7 @@ const RAW_CAMEROON_LANGUAGE_DATA = `
 395|Mome|Mome|Adamawa
 401|Basaa|Basaa|Bantu
 402|Bakoko|Bakoko|Bantu
-403|Beti–Fang|Béti–Fañ|Bantu
+403|Beti-Fang|Béti-Fañ|Bantu
 404|Bembele|Bémbélé|Bantu
 405|Bebil|Bébil|Bantu
 406|Bankon|Bankon|Barombi

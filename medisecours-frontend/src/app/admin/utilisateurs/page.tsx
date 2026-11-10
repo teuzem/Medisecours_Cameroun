@@ -315,7 +315,7 @@ export default function UtilisateursPage() {
         confirmText={confirmLabel}
       />
 
-      {/* Slide-over détails utilisateur — même style que page médecins */}
+      {/* Slide-over détails utilisateur - même style que page médecins */}
       <AnimatePresence>
         {viewModal && (
           <>

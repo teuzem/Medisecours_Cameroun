@@ -220,7 +220,7 @@ export default function ConsultationDetailModal({ consultationId, onClose }) {
                               <ul className="mt-1 space-y-0.5">
                                 {p.medicaments.map((m, i) => (
                                   <li key={i} className="text-xs text-gray-600 dark:text-primary-300">
-                                    {m.nom}{m.posologie ? ` — ${m.posologie}` : ''}{m.duree ? ` (${m.duree})` : ''}
+                                    {m.nom}{m.posologie ? ` - ${m.posologie}` : ''}{m.duree ? ` (${m.duree})` : ''}
                                   </li>
                                 ))}
                               </ul>

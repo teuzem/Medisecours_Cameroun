@@ -28,7 +28,7 @@ export interface UseGoogleDirectionsResult {
   clear: () => void
 }
 
-// Chaînes acceptées par google.maps.TravelMode — évite de toucher au global
+// Chaînes acceptées par google.maps.TravelMode - évite de toucher au global
 // `google` au chargement du module (le script est injecté plus tard).
 const TRAVEL_MODE: Record<WayfindingMode, string> = {
   driving: 'DRIVING',
@@ -37,7 +37,7 @@ const TRAVEL_MODE: Record<WayfindingMode, string> = {
 }
 
 function stripHtml(value: string): string {
-  // Les instructions Google arrivent avec du HTML (<b>, <div>…) — on extrait le texte.
+  // Les instructions Google arrivent avec du HTML (<b>, <div>…) - on extrait le texte.
   return value
     .replace(/<[^>]*>/g, ' ')
     .replace(/\s+/g, ' ')

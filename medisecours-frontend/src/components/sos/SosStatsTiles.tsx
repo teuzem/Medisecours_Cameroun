@@ -8,7 +8,7 @@ import { secondesLisible, type SosStatsMoi } from '../../lib/sosWorkflow'
 /**
  * Compteurs et délais moyens de l'intervenant connecté.
  * Le dashboard doit répondre à une question : « et maintenant, je fais quoi ? »
- * — combien j'ai en cours, et combien de temps je mets à arriver.
+ * - combien j'ai en cours, et combien de temps je mets à arriver.
  */
 export function SosStatsTiles({ stats }: { stats: SosStatsMoi | null }) {
   const { t } = useTranslation()
@@ -29,13 +29,13 @@ export function SosStatsTiles({ stats }: { stats: SosStatsMoi | null }) {
     },
     {
       label: t('sos.statsDelaiReaction'),
-      valeur: secondesLisible(stats.delaiMoyenPriseEnChargeSec) ?? '—',
+      valeur: secondesLisible(stats.delaiMoyenPriseEnChargeSec) ?? '-',
       icone: Timer,
       teinte: 'text-amber-600 dark:text-amber-400',
     },
     {
       label: t('sos.statsDelaiArrivee'),
-      valeur: secondesLisible(stats.delaiMoyenArriveeSec) ?? '—',
+      valeur: secondesLisible(stats.delaiMoyenArriveeSec) ?? '-',
       icone: Clock,
       teinte: 'text-slate-600 dark:text-slate-300',
     },

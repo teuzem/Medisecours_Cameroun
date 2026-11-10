@@ -6,7 +6,7 @@ namespace App\Enum;
 
 /**
  * Niveaux de gravité d'une maladie.
- * Utilisé dans l'entité Maladie — remplace les chaînes libres avec Assert\Choice.
+ * Utilisé dans l'entité Maladie - remplace les chaînes libres avec Assert\Choice.
  */
 enum NiveauGravite: string
 {

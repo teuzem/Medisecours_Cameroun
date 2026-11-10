@@ -54,7 +54,7 @@ class TestEmailCommand extends Command
             $user->setNom('Ngaba');
             $user->setPrenom('Albert');
             $user->setSpecialite('Cardiologie');
-            $io->note('Médecin non trouvé en base — utilisation d\'un profil fictif pour le test.');
+            $io->note('Médecin non trouvé en base - utilisation d\'un profil fictif pour le test.');
         } else {
             $io->text("Médecin trouvé : Dr {$user->getPrenom()} {$user->getNom()}");
         }

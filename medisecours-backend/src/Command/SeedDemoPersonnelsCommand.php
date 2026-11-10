@@ -10,6 +10,7 @@ use App\Entity\CentreDeSante;
 use App\Entity\DossierEvenement;
 use App\Entity\DossierMedical;
 use App\Entity\EtablissementEquipe;
+use App\Entity\ExamenLaboratoire;
 use App\Entity\EtablissementManager;
 use App\Entity\Medecin;
 use App\Entity\Patient;
@@ -47,7 +48,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  */
 #[AsCommand(
     name: 'app:seed-demo-personnels',
-    description: 'Comptes de démonstration (personnels, médecins, gestionnaire, patients) — idempotent et robuste.',
+    description: 'Comptes de démonstration (personnels, médecins, gestionnaire, patients) - idempotent et robuste.',
 )]
 class SeedDemoPersonnelsCommand extends Command
 {
@@ -65,7 +66,7 @@ class SeedDemoPersonnelsCommand extends Command
             'prenom' => 'Aïcha',
             'nom' => 'Ngo Bassong',
             'type' => PersonnelSante::TYPE_INFIRMIER,
-            'fonction' => 'Infirmière diplômée d’État — soins généraux',
+            'fonction' => 'Infirmière diplômée d’État - soins généraux',
             'ordre' => 'IDE-CM-2026-0142',
             'photo' => '/images/landing/soins-infirmiere.jpg',
             'couverture' => '/images/landing/hero-equipes.jpg',
@@ -76,7 +77,7 @@ class SeedDemoPersonnelsCommand extends Command
             'prenom' => 'Paul',
             'nom' => 'Mbarga',
             'type' => PersonnelSante::TYPE_AIDE_SOIGNANT,
-            'fonction' => 'Aide-soignant — accompagnement et hygiène',
+            'fonction' => 'Aide-soignant - accompagnement et hygiène',
             'ordre' => null,
             'photo' => '/images/landing/soins-kangourou.jpg',
             'couverture' => '/images/landing/hero-soins.jpg',
@@ -87,7 +88,7 @@ class SeedDemoPersonnelsCommand extends Command
             'prenom' => 'Clarisse',
             'nom' => 'Ewane',
             'type' => PersonnelSante::TYPE_PHARMACIEN,
-            'fonction' => 'Pharmacienne — dispensation et conseil',
+            'fonction' => 'Pharmacienne - dispensation et conseil',
             'ordre' => 'PH-CM-2026-0087',
             'photo' => '/images/landing/soins-laboratoire.jpg',
             'couverture' => '/images/landing/hero-consultation.jpg',
@@ -98,7 +99,7 @@ class SeedDemoPersonnelsCommand extends Command
             'prenom' => 'Jean-Pierre',
             'nom' => 'Fotso',
             'type' => PersonnelSante::TYPE_RECEPTIONNISTE,
-            'fonction' => 'Agent d’accueil — admissions et orientation',
+            'fonction' => 'Agent d’accueil - admissions et orientation',
             'ordre' => null,
             'photo' => '/images/landing/terrain-centre.jpg',
             'couverture' => '/images/landing/hero-carte.jpg',
@@ -109,7 +110,7 @@ class SeedDemoPersonnelsCommand extends Command
             'prenom' => 'Aristide',
             'nom' => 'Nkoulou',
             'type' => PersonnelSante::TYPE_AMBULANCIER,
-            'fonction' => 'Ambulancier — transport sanitaire',
+            'fonction' => 'Ambulancier - transport sanitaire',
             'ordre' => null,
             'photo' => '/images/landing/hero-urgences.jpg',
             'couverture' => '/images/landing/hero-urgences.jpg',
@@ -120,7 +121,7 @@ class SeedDemoPersonnelsCommand extends Command
             'prenom' => 'Blaise',
             'nom' => 'Tchoumi',
             'type' => PersonnelSante::TYPE_INFIRMIER,
-            'fonction' => 'Infirmier — urgences et soins intensifs',
+            'fonction' => 'Infirmier - urgences et soins intensifs',
             'ordre' => 'IDE-CM-2026-0188',
             'photo' => '/images/landing/hero-soins.jpg',
             'couverture' => '/images/landing/terrain-consultation.jpg',
@@ -131,7 +132,7 @@ class SeedDemoPersonnelsCommand extends Command
             'prenom' => 'Éric',
             'nom' => 'Mballa',
             'type' => PersonnelSante::TYPE_PHARMACIEN,
-            'fonction' => 'Pharmacien — stock et traçabilité',
+            'fonction' => 'Pharmacien - stock et traçabilité',
             'ordre' => 'PH-CM-2026-0104',
             'photo' => '/images/landing/terrain-yaounde.jpg',
             'couverture' => '/images/landing/hero-carte.jpg',
@@ -142,7 +143,7 @@ class SeedDemoPersonnelsCommand extends Command
             'prenom' => 'Solange',
             'nom' => 'Abena',
             'type' => PersonnelSante::TYPE_AIDE_SOIGNANT,
-            'fonction' => 'Aide-soignante — maternité',
+            'fonction' => 'Aide-soignante - maternité',
             'ordre' => null,
             'photo' => '/images/landing/soins-kangourou.jpg',
             'couverture' => '/images/landing/hero-equipes.jpg',
@@ -153,7 +154,7 @@ class SeedDemoPersonnelsCommand extends Command
             'prenom' => 'Madeleine',
             'nom' => 'Etoundi',
             'type' => PersonnelSante::TYPE_SAGE_FEMME,
-            'fonction' => 'Sage-femme diplômée d’État — suivi grossesse et accouchement',
+            'fonction' => 'Sage-femme diplômée d’État - suivi grossesse et accouchement',
             'ordre' => 'SF-CM-2026-0031',
             'photo' => '/images/landing/soins-kangourou.jpg',
             'couverture' => '/images/landing/hero-equipes.jpg',
@@ -164,7 +165,7 @@ class SeedDemoPersonnelsCommand extends Command
             'prenom' => 'Didier',
             'nom' => 'Kuate',
             'type' => PersonnelSante::TYPE_TECHNICIEN_LABO,
-            'fonction' => 'Technicien de laboratoire — analyses médicales',
+            'fonction' => 'Technicien de laboratoire - analyses médicales',
             'ordre' => 'TL-CM-2026-0019',
             'photo' => '/images/landing/soins-laboratoire.jpg',
             'couverture' => '/images/landing/hero-consultation.jpg',
@@ -175,7 +176,7 @@ class SeedDemoPersonnelsCommand extends Command
             'prenom' => 'Aminatou',
             'nom' => 'Bello',
             'type' => PersonnelSante::TYPE_MANIPULATEUR_RADIO,
-            'fonction' => 'Manipulateur en radiologie — imagerie et radiographie',
+            'fonction' => 'Manipulateur en radiologie - imagerie et radiographie',
             'ordre' => 'MR-CM-2026-0024',
             'photo' => '/images/landing/hero-soins.jpg',
             'couverture' => '/images/landing/hero-carte.jpg',
@@ -186,7 +187,7 @@ class SeedDemoPersonnelsCommand extends Command
             'prenom' => 'Christelle',
             'nom' => 'Manga',
             'type' => PersonnelSante::TYPE_ARCHIVISTE,
-            'fonction' => 'Archiviste — gestion des dossiers médicaux',
+            'fonction' => 'Archiviste - gestion des dossiers médicaux',
             'ordre' => null,
             'photo' => '/images/landing/terrain-centre.jpg',
             'couverture' => '/images/landing/hero-equipes.jpg',
@@ -267,7 +268,7 @@ class SeedDemoPersonnelsCommand extends Command
 
         $echecs = 0;
 
-        // ── Personnels : isolation par profil ──────────────────────────
+        // Personnels : isolation par profil
         $personnelStats = ['crees' => 0, 'misAJour' => 0, 'echecs' => 0];
         foreach (self::PROFILS as $index => $profil) {
             try {
@@ -288,7 +289,7 @@ class SeedDemoPersonnelsCommand extends Command
             }
         }
 
-        // ── Médecins vérifiés + gestionnaire ───────────────────────────
+        // Médecins vérifiés + gestionnaire
         if (!$sansMedecins) {
             foreach (self::MEDECINS as $medecinDef) {
                 try {
@@ -337,18 +338,18 @@ class SeedDemoPersonnelsCommand extends Command
         if (!$sansMedecins) {
             $lignes .= "MÉDECINS (vérifiés, affiliés, /medecin)\n";
             foreach (self::MEDECINS as $medecin) {
-                $lignes .= sprintf("  %-40s %s — %s\n", $medecin['email'], self::DEMO_PASSWORD, $medecin['fonction']);
+                $lignes .= sprintf(" %-40s %s - %s\n", $medecin['email'], self::DEMO_PASSWORD, $medecin['fonction']);
             }
             $lignes .= "GESTIONNAIRE D’ÉTABLISSEMENT (/espace-etablissement)\n";
-            $lignes .= sprintf("  %-40s %s — Direction et validation\n", 'demo.gestionnaire@medisecours.cm', self::DEMO_PASSWORD);
+            $lignes .= sprintf(" %-40s %s - Direction et validation\n", 'demo.gestionnaire@medisecours.cm', self::DEMO_PASSWORD);
         }
         $lignes .= "PERSONNELS (/personnel, tous validés + équipe active)\n";
         foreach (self::PROFILS as $profil) {
-            $lignes .= sprintf("  %-40s %s — %s\n", $profil['email'], self::DEMO_PASSWORD, $profil['fonction']);
+            $lignes .= sprintf(" %-40s %s - %s\n", $profil['email'], self::DEMO_PASSWORD, $profil['fonction']);
         }
         $lignes .= "PATIENTS (/patient)\n";
         foreach (self::PATIENTS as $patient) {
-            $lignes .= sprintf("  %-40s %s — %s %s\n", $patient['email'], self::DEMO_PASSWORD, $patient['prenom'], $patient['nom']);
+            $lignes .= sprintf(" %-40s %s - %s %s\n", $patient['email'], self::DEMO_PASSWORD, $patient['prenom'], $patient['nom']);
         }
 
         $io->writeln($lignes);
@@ -430,6 +431,9 @@ class SeedDemoPersonnelsCommand extends Command
             foreach ($dossiers as $dossier) {
                 $this->seedDemoDocument($personnel, $dossier);
             }
+            if ($profil['type'] === PersonnelSante::TYPE_TECHNICIEN_LABO) {
+                $this->seedExamensLaboratoire($personnel, $dossiers);
+            }
         }
 
         $this->em->flush();
@@ -471,7 +475,7 @@ class SeedDemoPersonnelsCommand extends Command
             ->setNumeroOrdre($this->short($def['ordre'], 100))
             ->setEstValide(true)
             ->setDisponibilites($planning)
-            ->setDisponibilitesTexte('Lun–Ven 08:00–17:00, Mer 08:00–13:00')
+            ->setDisponibilitesTexte('Lun-Ven 08:00-17:00, Mer 08:00-13:00')
             ->setPhotoProfil($this->safePath($def['photo']))
             ->setPhotoCouverture($this->safePath($def['couverture']))
             ->setEstEnLigne(true)
@@ -696,6 +700,136 @@ class SeedDemoPersonnelsCommand extends Command
     }
 
     /**
+     * Trois bulletins de démonstration couvrent les étapes du circuit :
+     * une demande qui attend le prélèvement, un bulletin à valider avec
+     * résultats structurés, et un bulletin publié au dossier.
+     *
+     * @param DossierMedical[] $dossiers
+     */
+    private function seedExamensLaboratoire(PersonnelSante $technicien, array $dossiers): void
+    {
+        if (\count($dossiers) < 3) {
+            return;
+        }
+
+        $centre = $technicien->getEtablissement();
+        if ($centre === null) {
+            return;
+        }
+
+        $modeles = [
+            [
+                'suffixe' => 'DEMANDE',
+                'dossier' => $dossiers[0],
+                'type' => 'HEMATOLOGIE',
+                'libelle' => 'Numération formule sanguine',
+                'priorite' => ExamenLaboratoire::PRIORITE_NORMALE,
+                'statut' => ExamenLaboratoire::STATUT_DEMANDE,
+                'resultats' => null,
+                'conclusion' => null,
+                'prelevementAt' => null,
+                'resultatAt' => null,
+                'valideAt' => null,
+                'publieAt' => null,
+            ],
+            [
+                'suffixe' => 'AVALIDER',
+                'dossier' => $dossiers[1],
+                'type' => 'BIOCHIMIE',
+                'libelle' => 'Bilan lipidique et glycémie à jeun',
+                'priorite' => ExamenLaboratoire::PRIORITE_URGENTE,
+                'statut' => ExamenLaboratoire::STATUT_A_VALIDER,
+                'resultats' => [
+                    ['code' => 'GLY', 'libelle' => 'Glycémie à jeun', 'valeur' => '1,12', 'unite' => 'g/L', 'reference' => '0,70 - 1,10', 'interpretation' => 'HAUT'],
+                    ['code' => 'CHOL', 'libelle' => 'Cholestérol total', 'valeur' => '1,78', 'unite' => 'g/L', 'reference' => '< 2,00', 'interpretation' => 'NORMAL'],
+                    ['code' => 'HDL', 'libelle' => 'Cholestérol HDL', 'valeur' => '0,52', 'unite' => 'g/L', 'reference' => '> 0,40', 'interpretation' => 'NORMAL'],
+                    ['code' => 'LDL', 'libelle' => 'Cholestérol LDL', 'valeur' => '1,06', 'unite' => 'g/L', 'reference' => '< 1,60', 'interpretation' => 'NORMAL'],
+                ],
+                'conclusion' => 'Glycémie légèrement supérieure à la norme. Contrôle recommandé à jeun dans trois mois.',
+                'prelevementAt' => new \DateTimeImmutable('-1 day 08:15'),
+                'resultatAt' => new \DateTimeImmutable('-4 hours'),
+                'valideAt' => null,
+                'publieAt' => null,
+            ],
+            [
+                'suffixe' => 'PUBLIE',
+                'dossier' => $dossiers[2],
+                'type' => 'SEROLOGIE',
+                'libelle' => 'Sérologie hépatite B',
+                'priorite' => ExamenLaboratoire::PRIORITE_NORMALE,
+                'statut' => ExamenLaboratoire::STATUT_PUBLIE,
+                'resultats' => [
+                    ['code' => 'HBSAG', 'libelle' => 'Antigène HBs', 'valeur' => 'Négatif', 'unite' => '', 'reference' => 'Négatif', 'interpretation' => 'NORMAL'],
+                    ['code' => 'ANTIHBS', 'libelle' => 'Anticorps anti-HBs', 'valeur' => 'Positif', 'unite' => 'mUI/mL', 'reference' => '> 10', 'interpretation' => 'NORMAL'],
+                ],
+                'conclusion' => 'Profil immunitaire protecteur. Aucune hépatite B active détectée.',
+                'prelevementAt' => new \DateTimeImmutable('-3 days 09:40'),
+                'resultatAt' => new \DateTimeImmutable('-3 days 14:10'),
+                'valideAt' => new \DateTimeImmutable('-2 days 10:05'),
+                'publieAt' => new \DateTimeImmutable('-2 days 10:06'),
+            ],
+        ];
+
+        foreach ($modeles as $modele) {
+            $numero = 'LAB-DEMO-'.$modele['suffixe'];
+            if ($this->em->getRepository(ExamenLaboratoire::class)->findOneBy(['numero' => $numero]) !== null) {
+                continue;
+            }
+
+            /** @var DossierMedical $dossier */
+            $dossier = $modele['dossier'];
+            $examen = (new ExamenLaboratoire())
+                ->setNumero($numero)
+                ->setDossier($dossier)
+                ->setPatient($dossier->getPatient())
+                ->setCentre($centre)
+                ->setDemandePar($technicien)
+                ->setTechnicien($modele['statut'] === ExamenLaboratoire::STATUT_DEMANDE ? null : $technicien)
+                ->setTypeExamen($modele['type'])
+                ->setLibelle($modele['libelle'])
+                ->setPriorite($modele['priorite'])
+                ->setStatut($modele['statut'])
+                ->setResultats($modele['resultats'])
+                ->setConclusion($modele['conclusion'])
+                ->setPrelevementAt($modele['prelevementAt'])
+                ->setResultatAt($modele['resultatAt'])
+                ->setValideAt($modele['valideAt'])
+                ->setPublieAt($modele['publieAt']);
+
+            if ($modele['valideAt'] !== null) {
+                $examen
+                    ->setValidePar($technicien)
+                    ->setSignatureHash(hash('sha256', 'demo-labo|'.$numero.'|'.$dossier->getId()))
+                    ->setCachetUrl($centre->getCachetUrl());
+            }
+
+            $this->em->persist($examen);
+
+            if ($modele['statut'] === ExamenLaboratoire::STATUT_PUBLIE) {
+                $this->em->persist((new DossierEvenement())
+                    ->setDossier($dossier)
+                    ->setPatient($dossier->getPatient())
+                    ->setCentre($centre)
+                    ->setType(DossierEvenement::TYPE_LABO)
+                    ->setTitre('Résultat de laboratoire : '.$modele['libelle'])
+                    ->setDetails([
+                        'numero' => $numero,
+                        'phase' => 'PUBLIE',
+                        'typeExamen' => $modele['type'],
+                        'resultats' => $modele['resultats'],
+                        'conclusion' => $modele['conclusion'],
+                        'validePar' => trim(($technicien->getNom() ?? '').' '.($technicien->getPrenom() ?? '')),
+                    ])
+                    ->setAuteur($technicien)
+                    ->setSignatureHash($examen->getSignatureHash())
+                    ->setCachetUrl($examen->getCachetUrl()));
+            }
+        }
+
+        $this->em->flush();
+    }
+
+    /**
      * Un document officiel signé + cacheté par dossier permet de démontrer
      * immédiatement l'émission, le PDF cacheté et la non-répudiation.
      */
@@ -718,7 +852,7 @@ class SeedDemoPersonnelsCommand extends Command
             ->setPatient($dossier->getPatient())
             ->setCentre($centre)
             ->setType(DossierEvenement::TYPE_DOCUMENT)
-            ->setTitre('Certificat médical — '.$reference)
+            ->setTitre('Certificat médical - '.$reference)
             ->setDetails([
                 'kind' => 'CERTIFICAT_MEDICAL',
                 'reference' => $reference,

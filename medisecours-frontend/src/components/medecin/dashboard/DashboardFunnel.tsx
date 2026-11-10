@@ -23,7 +23,7 @@ const STATUS_CONFIG: Record<string, { labelKey: string; color: string }> = {
  * Répartition des consultations par statut.
  *
  * Les données proviennent de l'agrégat SQL backend (`statusCounts`)
- * et reflètent l'ensemble de l'historique du médecin — pas un échantillon.
+ * et reflètent l'ensemble de l'historique du médecin - pas un échantillon.
  */
 export default function DashboardFunnel({ statusCounts }: { statusCounts?: DashboardStatusCounts }) {
   const { t } = useTranslation()

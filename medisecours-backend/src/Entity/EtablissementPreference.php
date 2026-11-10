@@ -12,9 +12,9 @@ use Doctrine\ORM\Mapping as ORM;
  * Une ligne par centre (id = centre_id) : réglages d'affichage de l'espace
  * structure (accent, sirène SOS, densité, animations, surface, hero cover),
  * persistés côté serveur pour que tous les managers partagent la même
- * configuration — localStorage ne servant plus que de cache client.
+ * configuration - localStorage ne servant plus que de cache client.
  *
- * Entité interne — exposée uniquement via /api/carte/mon-etablissement/preferences
+ * Entité interne - exposée uniquement via /api/carte/mon-etablissement/preferences
  * (restreinte aux managers de l'établissement et aux admins).
  */
 #[ORM\Entity]

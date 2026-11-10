@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
 /**
- * Lecture publique des avis d'un établissement — voie explicite et stable.
+ * Lecture publique des avis d'un établissement - voie explicite et stable.
  *
  * Contrairement à la collection API Platform générique, cette route :
  * - ne dépend d'aucun provider/filtre implicite : requête Doctrine directe

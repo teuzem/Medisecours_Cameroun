@@ -12,7 +12,7 @@ type Range = 7 | 14 | 30
  *
  * Données : agrégat SQL backend (clé `timeline`), série complète sur 30j.
  * L'utilisateur peut resserrer l'affichage à 7/14j localement (les données
- * sont déjà chargées sur 30j, on filtre côté client — zéro appel réseau).
+ * sont déjà chargées sur 30j, on filtre côté client - zéro appel réseau).
  */
 export default function DashboardTimeline({ timeline }: { timeline?: DashboardTimelinePoint[] }) {
   const { t, i18n } = useTranslation()

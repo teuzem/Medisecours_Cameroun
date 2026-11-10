@@ -57,7 +57,7 @@ class SosWorkflowController extends AbstractController
     ) {
     }
 
-    // ── Vérification : réelle (sirène) ou fausse (fraude) ──────────────────
+    // Vérification : réelle (sirène) ou fausse (fraude)
 
     /**
      * POST /api/sos/{id}/verifier   body: {"decision": "REEL"|"FAUX", "commentaire"?: string, "gravite"?: "LEGERE"|"URGENTE"|"CRITIQUE"}
@@ -135,7 +135,7 @@ class SosWorkflowController extends AbstractController
         return new JsonResponse(['sos' => $this->serializeSos($sos, true)]);
     }
 
-    // ── Prise en charge : habilitation vérifiée en temps réel ──────────────
+    // Prise en charge : habilitation vérifiée en temps réel
 
     /**
      * POST /api/sos/{id}/prise-en-charge
@@ -188,7 +188,7 @@ class SosWorkflowController extends AbstractController
             }
         }
 
-        // ── Habilitation temps réel (affiliation / équipe / ouverte) ────────
+        // Habilitation temps réel (affiliation / équipe / ouverte)
         $habilitation = $estAmbulancier
             ? ['autorise' => true, 'type' => 'ambulancier', 'motif' => null]
             : $this->evaluerHabilitation($user, $sos->getEtablissement());
@@ -235,7 +235,7 @@ class SosWorkflowController extends AbstractController
         ]);
     }
 
-    // ── Clôture : intervention terminée ou annulation ──────────────────────
+    // Clôture : intervention terminée ou annulation
 
     /**
      * POST /api/sos/{id}/cloturer   body: {"motif"?: string}
@@ -297,7 +297,7 @@ class SosWorkflowController extends AbstractController
         return new JsonResponse(['sos' => $this->serializeSos($sos, true)]);
     }
 
-    // ── Avancement de l'intervention (départ, sur place, transport) ─────────
+    // Avancement de l'intervention (départ, sur place, transport)
 
     /**
      * POST /api/sos/{id}/avancement   body: {"etape": "DEPART"|"SUR_PLACE"|"TRANSPORT", "note"?: string}
@@ -386,7 +386,7 @@ class SosWorkflowController extends AbstractController
         return new JsonResponse(['sos' => $this->serializeSos($sos, false)]);
     }
 
-    // ── Tableau de bord de l'intervenant (médecin ou ambulancier) ─────────
+    // Tableau de bord de l'intervenant (médecin ou ambulancier)
 
     /**
      * GET /api/sos/stats/moi
@@ -450,7 +450,7 @@ class SosWorkflowController extends AbstractController
         ]);
     }
 
-    // ── Traçabilité ────────────────────────────────────────────────────────
+    // Traçabilité
 
     /**
      * GET /api/sos/{id}/traces
@@ -495,7 +495,7 @@ class SosWorkflowController extends AbstractController
         ]);
     }
 
-    // ── Suivi anonyme (jeton) pour les demandeurs sans compte ──────────────
+    // Suivi anonyme (jeton) pour les demandeurs sans compte
 
     /**
      * GET /api/sos/{id}/suivi?token=…
@@ -514,7 +514,7 @@ class SosWorkflowController extends AbstractController
         return new JsonResponse(['sos' => $this->serializeSuivi($sos)]);
     }
 
-    // ── Fil d'alertes d'un établissement (managers) ────────────────────────
+    // Fil d'alertes d'un établissement (managers)
 
     /**
      * GET /api/sos/etablissement?centre=
@@ -563,7 +563,7 @@ class SosWorkflowController extends AbstractController
         ]);
     }
 
-    // ── Analytique SOS temps réel d'un établissement (managers) ─────────────
+    // Analytique SOS temps réel d'un établissement (managers)
 
     /**
      * GET /api/sos/stats?centre=
@@ -682,7 +682,7 @@ class SosWorkflowController extends AbstractController
             'delaiMoyenVerificationSec' => $moyenne($delaisVerification),
             'delaiMoyenPriseEnChargeSec' => $moyenne($delaisPriseEnCharge),
             'delaiMoyenResolutionSec' => $moyenne($delaisResolution),
-            // ── Séries pour les graphiques analytiques ──
+            // Séries pour les graphiques analytiques
             'serieJour' => $serie,
             'parGravite' => $parGravite,
             'parHeure' => $parHeureFormat,
@@ -692,13 +692,13 @@ class SosWorkflowController extends AbstractController
         ]);
     }
 
-    // ── Vue médecin : alertes ouvertes + mes prises ────────────────────────
+    // Vue médecin : alertes ouvertes + mes prises
 
     /**
      * GET /api/medecin/sos
      *
      * Triage à la lecture : seuls les cas URGENTS/CRITIQUES vérifiés et non
-     * pris sont proposés — et uniquement si le médecin a activé le
+     * pris sont proposés - et uniquement si le médecin a activé le
      * commutateur « Me signaler les incidents SOS ». Les cas LÉGERS sont
      * routés vers les ambulanciers (GET /api/ambulancier/sos).
      */
@@ -741,7 +741,7 @@ class SosWorkflowController extends AbstractController
             ->getResult();
 
         // La preuve est transmise : sans elle, ni le médecin ni l'ambulancier ne
-        // peuvent vérifier l'urgence avant de se déplacer — et le bouton
+        // peuvent vérifier l'urgence avant de se déplacer - et le bouton
         // « preuve » restait désactivé en cours d'intervention.
         $serializer = function (DemandeSos $item) use ($user): array {
             $payload = $this->serializeSos($item, true);
@@ -756,13 +756,13 @@ class SosWorkflowController extends AbstractController
         ]);
     }
 
-    // ── Vue ambulancier : cas LÉGERS du centre + mes prises ────────────────
+    // Vue ambulancier : cas LÉGERS du centre + mes prises
 
     /**
      * GET /api/ambulancier/sos
      *
      * Les ambulanciers (en service, validés) prennent les cas LÉGERS vérifiés
-     * de leur établissement — transport sans risque. Les cas URGENTS et
+     * de leur établissement - transport sans risque. Les cas URGENTS et
      * CRITIQUES restent réservés aux médecins (GET /api/medecin/sos).
      */
     #[Route('/api/ambulancier/sos', name: 'api_ambulancier_sos', methods: ['GET'])]
@@ -823,7 +823,7 @@ class SosWorkflowController extends AbstractController
         ]);
     }
 
-    // ── Relais vers l'établissement le plus proche ─────────────────────────
+    // Relais vers l'établissement le plus proche
 
     /**
      * POST /api/sos/{id}/relayer   body: {"etablissementId"?: int}
@@ -898,7 +898,7 @@ class SosWorkflowController extends AbstractController
         return new JsonResponse(['sos' => $this->serializeSos($sos, true)]);
     }
 
-    // ── Habilitation temps réel ─────────────────────────────────────────────
+    // Habilitation temps réel
 
     /**
      * Un médecin est habilité à traiter l'alerte d'un établissement si :
@@ -906,7 +906,7 @@ class SosWorkflowController extends AbstractController
      *  2. il détient une affiliation ACCEPTEE, ou
      *  3. il est membre ACTIF de l'équipe (rôle MEDECIN) de l'établissement, ou
      *  4. l'établissement n'a encore aucune affiliation ni équipe (mode ouvert).
-     * Sinon : refus motivé — l'habilitation est vérifiée à chaque prise.
+     * Sinon : refus motivé - l'habilitation est vérifiée à chaque prise.
      *
      * @return array{autorise: bool, type: string, motif: string|null}
      */
@@ -982,7 +982,7 @@ class SosWorkflowController extends AbstractController
         return ['autorise' => true, 'type' => 'ouverte', 'motif' => null];
     }
 
-    // ── Helpers ────────────────────────────────────────────────────────────
+    // Helpers
 
     /**
      * Tri de triage : CRITIQUE → URGENTE → LEGERE, puis ancienneté (les plus

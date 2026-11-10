@@ -4,7 +4,7 @@
     "doctorTitle": "Dr {{name}}",
     "home": {
       "title": "Dashboard",
-      "subtitle": "Your patient space — consultations, facilities and follow-up at a glance",
+      "subtitle": "Your patient space: consultations, facilities and follow-up at a glance",
       "welcome": "Hello, {{name}}",
       "statConsultations": "Consultations",
       "statFavorites": "Favorite facilities",

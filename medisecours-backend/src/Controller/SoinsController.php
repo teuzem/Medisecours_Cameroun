@@ -305,7 +305,7 @@ class SoinsController extends AbstractController
         return new JsonResponse(['soin' => self::serializeSoin($soin)]);
     }
 
-    // ── Helpers ────────────────────────────────────────────────────────────
+    // Helpers
 
     private function resolveOwnDossier(int $dossierId, int $centreId): DossierMedical
     {

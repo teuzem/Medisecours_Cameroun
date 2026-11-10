@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import i18n from '../i18n'
 
-// ─── Types ──────────────────────────────────────────────────────────────────
+// Types
 export interface Position {
   lat: number
   lng: number
@@ -52,7 +52,7 @@ interface UseWayfindingResult {
   clear: () => void
 }
 
-// ─── Constants ──────────────────────────────────────────────────────────────
+// Constants
 
 const OSRM_TIMEOUT_MS = 8000
 
@@ -60,7 +60,7 @@ const OSRM_TIMEOUT_MS = 8000
  * Routeur par mode de déplacement : le serveur démo OSRM ne sert que le
  * profil voiture ; les profils vélo et marche sont servis par les instances
  * publiques FOSSGIS (même API OSRM v1). Chaque mode obtient donc une vraie
- * géométrie et une vraie durée — indispensable pour guider ambulances,
+ * géométrie et une vraie durée - indispensable pour guider ambulances,
  * vélos et marcheurs vers le patient (SOS). En cas d'échec réseau ou de
  * profil indisponible : repli ligne droite signalé (isFallback).
  */
@@ -70,7 +70,7 @@ const OSRM_ROUTERS: Record<WayfindingMode, { base: string; profile: string }> = 
   bicycling: { base: 'https://routing.openstreetmap.de/routed-bike/route/v1', profile: 'driving' },
 }
 
-// Vitesses moyennes — utilisées UNIQUEMENT pour le repli ligne droite
+// Vitesses moyennes - utilisées UNIQUEMENT pour le repli ligne droite
 // (durée estimée quand aucun routeur ne répond).
 const WALKING_SPEED_KMH = 5
 const BICYCLING_SPEED_KMH = 15
@@ -82,7 +82,7 @@ const MODE_SPEED_KMH: Record<WayfindingMode, number> = {
   bicycling: BICYCLING_SPEED_KMH,
 }
 
-// ─── Helpers ────────────────────────────────────────────────────────────────
+// Helpers
 
 /**
  * Build a synthetic straight-line GeoJSON LineString between two points.
@@ -124,7 +124,7 @@ function cacheKey(patient: Position, dest: Position, mode: string): string {
   return `${patient.lat.toFixed(4)},${patient.lng.toFixed(4)}|${dest.lat.toFixed(5)},${dest.lng.toFixed(5)}|${mode}`
 }
 
-// ─── Hook ───────────────────────────────────────────────────────────────────
+// Hook
 
 export function useWayfinding({
   patientPosition,
@@ -141,7 +141,7 @@ export function useWayfinding({
 
   const abortRef = useRef<AbortController | null>(null)
 
-  // ── Route cache: Map<"patientLat,patientLng|destLat,destLng|mode", CachedRoute> ──
+  // Route cache: Map<"patientLat,patientLng|destLat,destLng|mode", CachedRoute>
   const cacheRef = useRef<Map<string, CachedRoute>>(new Map())
 
   const clear = useCallback(() => {
@@ -174,7 +174,7 @@ export function useWayfinding({
       return
     }
 
-    // ── Check cache first → instant hit, zero network ───────────────────
+    // Check cache first → instant hit, zero network
     const key = cacheKey(patientPosition, destination, mode)
     const cached = cacheRef.current.get(key)
     if (cached) {
@@ -188,7 +188,7 @@ export function useWayfinding({
       return
     }
 
-    // ── Abort previous in-flight request ────────────────────────────────
+    // Abort previous in-flight request
     if (abortRef.current) {
       abortRef.current.abort()
     }
@@ -196,7 +196,7 @@ export function useWayfinding({
     const controller = new AbortController()
     abortRef.current = controller
 
-    // ── Manual timeout: abort after OSRM_TIMEOUT_MS ─────────────────────
+    // Manual timeout: abort after OSRM_TIMEOUT_MS
     const timeoutId = setTimeout(() => controller.abort(), OSRM_TIMEOUT_MS)
 
     const fetchRoute = async () => {
@@ -266,7 +266,7 @@ export function useWayfinding({
 
         console.error('[useWayfinding] OSRM error, falling back to straight line:', err)
 
-        // ─── Fallback: straight-line ────────────────────────────────
+        // Fallback: straight-line
         const fallbackRoute = buildStraightLine(patientPosition, destination)
         const straightDist = haversineMeters(patientPosition, destination)
         const fallbackDuration = (straightDist / 1000 / MODE_SPEED_KMH[mode]) * 3600

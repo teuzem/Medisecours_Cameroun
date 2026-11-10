@@ -135,12 +135,11 @@
 
   --color-sable: #F6F3EC;
 
-  /* ── Surfaces de marque (accueil, pages publiques) ─────────────────────
+  /* Surfaces de marque (accueil, pages publiques).
      Palette strictement dérivée de l'identité de la plateforme : navy
      (encre), mint (action), sable (fond), plus un indigo d'appoint réservé
      aux dégradés d'accent de la landing page. Aucune couleur de marque
-     étrangère n'est introduite : la cohérence visuelle prime.
-     ─────────────────────────────────────────────────────────────────── */
+     étrangère n'est introduite : la cohérence visuelle prime. */
   --color-ms-50: #F6F3EC;
   --color-ms-100: #EAF0F7;
   --color-ms-200: #CBDBEA;
@@ -1492,10 +1491,8 @@ table th {
   color: var(--dashboard-accent);
 }
 
-/* ────────────────────────────────────────────────────────────────────────────
-   MediSecours Widget System — modern glass blocks, native CSS.
-   Driven by `--accent` (set per workspace) for a coherent branded identity.
-   ──────────────────────────────────────────────────────────────────────────── */
+/* MediSecours Widget System : blocs de verre modernes, CSS natif.
+   Driven by `--accent` (set per workspace) for a coherent branded identity. */
 
 .wdg {
   position: relative;
@@ -1696,13 +1693,11 @@ table th {
   background: linear-gradient(135deg, #0c1a2c 0%, #102237 55%, #1e3a5f 100%);
 }
 
-/* ═══════════════════════════════════════════════════════════════════════
-   Couche « marque » : surfaces de marque, mesh de dégradé, verre, logo wall.
+/* Couche « marque » : surfaces de marque, mesh de dégradé, verre, logo wall.
    Les surfaces de marque reposent sur un fond sable presque blanc, des dégradés
    d'accent très diffus et des cartes au rayon 16 qui captent la lumière
    (box-shadow douce, pas de contour). Cette couche fournit ces primitives
-   sans toucher au système « protocole mural » du reste de l'application.
-   ═══════════════════════════════════════════════════════════════════════ */
+   sans toucher au système « protocole mural » du reste de l'application. */
 
 .ms-page {
   background: var(--color-ms-50);
@@ -1912,7 +1907,7 @@ table th {
 /* Staggered fade-in helpers. */
 .wdg-anim { opacity: 0; animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-/* ── Workspace personalization hooks (driven by [data-*] on the shell) ── */
+/* Workspace personalization hooks (driven by [data-*] on the shell). */
 
 /* "Soft" surface: flat, minimal cards instead of glass. */
 [data-surface='soft'] .wdg {

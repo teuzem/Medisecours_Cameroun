@@ -1,5 +1,5 @@
 /**
- * Constantes métier partagées — statuts, priorités, styles de badge.
+ * Constantes métier partagées - statuts, priorités, styles de badge.
  *
  * Source unique de vérité pour TOUTES les pages médecin/admin.
  * À importer plutôt que de redéfinir STATUT_BADGE / idFromIri dans chaque page.
@@ -44,7 +44,7 @@ export const STATUT_MESSAGE_LABEL: Record<StatutMessage, string> = {
 /* Styles de badge (classes Tailwind)                                 */
 /* ------------------------------------------------------------------ */
 
-/** Variante "pleine" — fond coloré (cartes, tableaux compacts) */
+/** Variante "pleine" - fond coloré (cartes, tableaux compacts) */
 export const STATUT_BADGE: Record<StatutConsultation, string> = {
   OUVERTE: 'bg-mint-100 text-primary-600',
   EN_COURS: 'bg-emerald-100 text-emerald-700',
@@ -52,7 +52,7 @@ export const STATUT_BADGE: Record<StatutConsultation, string> = {
   ANNULEE: 'bg-red-100 text-red-700',
 }
 
-/** Variante "anneau" — fond clair + bordure (fiches détaillées) */
+/** Variante "anneau" - fond clair + bordure (fiches détaillées) */
 export const STATUT_BADGE_RING: Record<StatutConsultation, string> = {
   OUVERTE: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200',
   EN_COURS: 'bg-mint-50 text-primary-600 ring-1 ring-mint-200',
@@ -60,7 +60,7 @@ export const STATUT_BADGE_RING: Record<StatutConsultation, string> = {
   ANNULEE: 'bg-gray-100 text-gray-500 ring-1 ring-gray-200',
 }
 
-/** Variante "bordure" — fond clair + border (historique patient, fiche compacte) */
+/** Variante "bordure" - fond clair + border (historique patient, fiche compacte) */
 export const STATUT_BADGE_BORDER: Record<StatutConsultation, string> = {
   OUVERTE: 'bg-mint-50 text-primary-600 border-mint-200',
   EN_COURS: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -95,13 +95,13 @@ export function daysSince(dateString: string | null | undefined): number {
 
 /** Formate une date ISO en format court français. */
 export function formatDateShort(dateString: string | null | undefined): string {
-  if (!dateString) return '—'
+  if (!dateString) return '-'
   return new Date(dateString).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
 }
 
 /** Formate une date ISO avec heure. */
 export function formatDateTime(dateString: string | null | undefined): string {
-  if (!dateString) return '—'
+  if (!dateString) return '-'
   return new Date(dateString).toLocaleDateString('fr-FR', {
     day: 'numeric',
     month: 'short',

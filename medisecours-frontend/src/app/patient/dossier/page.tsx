@@ -53,7 +53,7 @@ const EVENT_STYLE: Record<string, string> = {
 }
 
 function formatDate(value: string | null | undefined, locale: string) {
-  if (!value) return '–'
+  if (!value) return '-'
   try {
     return new Date(value).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
   } catch {
@@ -123,7 +123,7 @@ export default function PatientDossierPage() {
           <p className="text-xs font-bold text-red-600 dark:text-red-300">{t('common.error')}</p>
         </GlassCard>
       ) : selectedId ? (
-        /* ── Détail : timeline des événements horodatés ── */
+        /* Détail : timeline des événements horodatés */
         <div className="mt-4">
           {loadingDetail || !detail ? (
             <div className="flex items-center justify-center gap-2 py-10 text-slate-400">
@@ -140,7 +140,7 @@ export default function PatientDossierPage() {
                     </p>
                     <p className="mt-1 flex items-center gap-1.5 text-sm font-bold text-slate-800 dark:text-slate-100">
                       <Building2 className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-                      {detail.centre?.nom ?? '–'}
+                      {detail.centre?.nom ?? '-'}
                       {detail.centre?.ville ? <span className="font-normal text-slate-400"> · {detail.centre.ville}</span> : null}
                     </p>
                   </div>
@@ -222,7 +222,7 @@ export default function PatientDossierPage() {
               </div>
               <p className="mt-1.5 flex items-center gap-1.5 text-sm font-bold text-slate-800 dark:text-slate-100">
                 <Building2 className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-                <span className="truncate">{dossier.centre?.nom ?? '–'}</span>
+                <span className="truncate">{dossier.centre?.nom ?? '-'}</span>
               </p>
               <p className="mt-1 text-[11px] text-slate-400">
                 {t('patient.dossier.eventsCount', { count: dossier.evenementsTotal })}

@@ -6,7 +6,7 @@ namespace App\Enum;
 
 /**
  * Niveaux d'urgence d'un premier soin.
- * Utilisé dans l'entité PremierSoin — remplace les chaînes libres avec Assert\Choice.
+ * Utilisé dans l'entité PremierSoin - remplace les chaînes libres avec Assert\Choice.
  */
 enum NiveauUrgence: string
 {

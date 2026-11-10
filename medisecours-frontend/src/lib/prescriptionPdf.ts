@@ -1,5 +1,5 @@
 /**
- * Génération PDF d'une ordonnance — partagée entre PrescriptionModal (création)
+ * Génération PDF d'une ordonnance - partagée entre PrescriptionModal (création)
  * et PrescriptionDetailModal (ordonnance existante).
  *
  * Le template A4 (#prescription-pdf-content) est cloné hors écran, capturé via

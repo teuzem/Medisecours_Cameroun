@@ -12,7 +12,7 @@ const SEVERITY_CONFIG: Record<string, { label: string; color: string; bg: string
   'MODÉRÉE':   { label: 'MODÉRÉE',   color: 'text-amber-600',  bg: 'bg-amber-50',   border: 'border-amber-100' },
   'LÉGÈRE':    { label: 'LÉGÈRE',    color: 'text-emerald-600',bg: 'bg-emerald-50', border: 'border-emerald-100' },
   'VARIABLE':  { label: 'VARIABLE',  color: 'text-primary-500',   bg: 'bg-mint-50',    border: 'border-mint-100' },
-  'DEFAULT':   { label: '—',         color: 'text-slate-500',  bg: 'bg-slate-50',   border: 'border-slate-100' },
+  'DEFAULT': { label: '-', color: 'text-slate-500', bg: 'bg-slate-50', border: 'border-slate-100' },
 }
 
 const PLACEHOLDER_IMG = '/images/placeholder-maladie.svg'
@@ -38,7 +38,7 @@ export default function MaladieCard({ maladie }: MaladieCardProps) {
       href={`/maladies/${maladie.id}`}
       className="group flex flex-col bg-white dark:bg-[#162032] rounded-3xl overflow-hidden shadow-sm border border-gray-100 dark:border-white/[0.06] hover:shadow-[0_20px_50px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_20px_50px_rgba(0,0,0,0.3)] hover:-translate-y-1 transition-all duration-300 cursor-pointer"
     >
-      {/* ─── Zone image ─── */}
+      {/* Zone image */}
       <div className="relative h-56 w-full overflow-hidden bg-gray-100 dark:bg-slate-800">
         <Image
           src={imgSrc}
@@ -68,7 +68,7 @@ export default function MaladieCard({ maladie }: MaladieCardProps) {
         )}
       </div>
 
-      {/* ─── Corps de la carte ─── */}
+      {/* Corps de la carte */}
       <div className="flex flex-col flex-1 p-5">
         {/* Catégorie */}
         <p className="text-sm text-gray-500 dark:text-slate-400 mb-1">

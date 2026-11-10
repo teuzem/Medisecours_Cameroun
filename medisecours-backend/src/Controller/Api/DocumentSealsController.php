@@ -26,7 +26,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  *
  * Regroupe, pour un établissement (ou pour tous ceux du médecin connecté) :
  * logo, cachet officiel (data URI détouré), nom/grade du dirigeant et la
- * signature numérique de ce dirigeant — à injecter dans les ordonnances,
+ * signature numérique de ce dirigeant - à injecter dans les ordonnances,
  * rapports de consultation et tout document généré.
  *
  * - GET /api/documents/seaux?centre={id} : sceaux d'un établissement.

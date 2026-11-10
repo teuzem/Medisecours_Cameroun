@@ -270,7 +270,7 @@ export default function PatientPrescriptionsPage() {
   )
 }
 
-/* ── Suivi pharmacie (circuit établissement) ───────────────────────────── */
+/* Suivi pharmacie (circuit établissement) */
 
 function OrdonnancesPharmacieSection({ locale }: { locale: string }) {
   const { t } = useTranslation()

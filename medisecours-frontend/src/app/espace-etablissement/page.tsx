@@ -48,6 +48,7 @@ import AnalyticsPanel from '../../components/espace-etablissement/AnalyticsPanel
 import SosAlertesPanel from '../../components/espace-etablissement/SosAlertesPanel'
 import SosStatsPanel from '../../components/espace-etablissement/SosStatsPanel'
 import AffiliationsPanel from '../../components/espace-etablissement/AffiliationsPanel'
+import LaboratoirePanel from '../../components/espace-etablissement/LaboratoirePanel'
 import PersonnelValidationPanel from '../../components/espace-etablissement/PersonnelValidationPanel'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../components/ui/Toast'
@@ -60,11 +61,12 @@ import StatCard from '../../components/ui/StatCard'
 import Toggle from '../../components/ui/Toggle'
 import SectionHeader from '../../components/ui/SectionHeader'
 import Avatar from '../../components/ui/Avatar'
+import EstablishmentLogo from '../../components/ui/EstablishmentLogo'
 import { useCountUp } from '../../components/ui/useCountUp'
 
-/* ──────────────────────────────────────────────────────────────────────────
+/*
  * Types
- * ────────────────────────────────────────────────────────────────────────── */
+ */
 
 type CentreLite = {
   id: number
@@ -340,9 +342,9 @@ function mediaErrorMessage(error: any, fallback: string): string {
   return fallback
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
+/*
  * Page
- * ────────────────────────────────────────────────────────────────────────── */
+ */
 
 export default function EtablissementEspacePage() {
   const { t, i18n } = useTranslation()
@@ -394,7 +396,7 @@ export default function EtablissementEspacePage() {
 
   const canAccess = isEtablissement || isAdmin
   // Le droit d'alimenter la galerie vient du backend (`galerie`) : le bouton
-  // d'import doit exister pour tout contributeur autorisé — responsable,
+  // d'import doit exister pour tout contributeur autorisé - responsable,
   // personnel de santé rattaché, ou soignant membre de l'équipe.
   const canManageMedia = mon?.galerie === true || (isAdmin && mon?.centre != null)
   // La fiche, l'équipe et les préférences restent réservées aux
@@ -473,7 +475,7 @@ export default function EtablissementEspacePage() {
     toast.success(t('etablissement.settingsReset'))
   }, [applyPrefs, t, toast])
 
-  /* ── Chargement principal ─────────────────────────────────────────────── */
+  /* Chargement principal */
   const loadMonEtablissement = useCallback(() => {
     api
       .get<MonEtablissement>('/api/carte/mon-etablissement')
@@ -585,7 +587,7 @@ export default function EtablissementEspacePage() {
     }
   }, [])
 
-  /* ── Recherche (réclamation) ───────────────────────────────────────────── */
+  /* Recherche (réclamation) */
   const runSearch = useCallback(async () => {
     const q = searchQuery.trim()
     if (q.length < 2) return
@@ -637,7 +639,7 @@ export default function EtablissementEspacePage() {
     [mon, t, toast, loadStats, loadMonEtablissement],
   )
 
-  /* ── Équipe ───────────────────────────────────────────────────────────── */
+  /* Équipe */
   const addMember = useCallback(async () => {
     const email = memberEmail.trim()
     if (!email || addingMember) return
@@ -706,7 +708,7 @@ export default function EtablissementEspacePage() {
     [t, toast],
   )
 
-  /* ── Synchronisation (admin) ──────────────────────────────────────────── */
+  /* Synchronisation (admin) */
   const runSync = useCallback(async () => {
     setSyncing(true)
     try {
@@ -788,7 +790,7 @@ export default function EtablissementEspacePage() {
    * de 8 Mo saturerait une requête parallèle, et l'utilisateur verrait
    * toutes les requêtes échouer ensemble.
    *
-   * Bilan explicite à la fin — un import partiel doit être annoncé, pas
+   * Bilan explicite à la fin - un import partiel doit être annoncé, pas
    * silencieusement tronqué.
    */
   const importMedias = useCallback(
@@ -947,7 +949,7 @@ export default function EtablissementEspacePage() {
       .catch(() => undefined)
   }, [])
 
-  /* ── Rendu de garde ───────────────────────────────────────────────────── */
+  /* Rendu de garde */
   if (!mounted) {
     return (
       <MinimalShell>
@@ -997,7 +999,7 @@ export default function EtablissementEspacePage() {
           style={{ background: `color-mix(in srgb, ${accent} 14%, transparent)` }}
         />
         <div className="relative mx-auto w-full max-w-6xl min-w-0 px-3 py-4 sm:px-6 sm:py-6 xl:py-10">
-          {/* ═══ En-tête ═══ */}
+          {/* En-tête */}
           <DashboardHeader
             accent={accent}
             mon={mon}
@@ -1013,7 +1015,7 @@ export default function EtablissementEspacePage() {
             prefs={prefs}
           />
 
-          {/* ═══ Chargement / erreur ═══ */}
+          {/* Chargement / erreur */}
           {loadError && (
             <div className="mt-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -1155,7 +1157,7 @@ function DashboardWorkspace({
   reviews: ManagedReview[]
   equipe: EquipeMembre[]
   media: ManagedMedia[]
-  // Droits de gestion (fiche, équipe, préférences) — distincts du droit de
+  // Droits de gestion (fiche, équipe, préférences) - distincts du droit de
   // contribution à la galerie.
   canManageEtablissement: boolean
   memberEmail: string
@@ -1330,6 +1332,9 @@ function DashboardWorkspace({
             <StatsEquipeWidget dashboard={dashboard} equipe={equipe} />
           </div>
           <div className="dashboard-section">
+            <LaboratoirePanel centreId={mon.centre.id} />
+          </div>
+          <div className="dashboard-section">
             <SosStatsPanel centreId={mon.centre.id} />
           </div>
           <div className="dashboard-section">
@@ -1433,9 +1438,9 @@ function DashboardSectionNav({
   )
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
+/*
  * Sous-composants
- * ────────────────────────────────────────────────────────────────────────── */
+ */
 
 function MinimalShell({ children }: { children: React.ReactNode }) {
   return (
@@ -1519,29 +1524,13 @@ function HeaderChip({
 function FacilityLogo({
   url,
   name,
-  accent,
-  className,
 }: {
   url?: string | null
   name: string
-  accent: string
+  accent?: string
   className?: string
 }) {
-  const [failed, setFailed] = useState(false)
-  const source = imgUrl(url) || url
-
-  if (!source || failed) {
-    return <Building2 className={className ?? 'h-8 w-8'} style={{ color: accent }} aria-hidden="true" />
-  }
-
-  return (
-    <img
-      src={source}
-      alt={name}
-      className={className ?? 'max-h-16 max-w-24 object-contain'}
-      onError={() => setFailed(true)}
-    />
-  )
+  return <EstablishmentLogo src={url} name={name} size="lg" shape="rounded" priority />
 }
 
 function DashboardHeader({
@@ -1600,15 +1589,12 @@ function DashboardHeader({
       <div className="p-4 sm:p-8">
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-5">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-            <div className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden">
-              <FacilityLogo
-                key={centre?.logoUrl ?? 'facility-logo-fallback'}
-                url={centre?.logoUrl}
-                name={t('etablissement.currentLogoAlt', { name: centre?.nom || userNom || t('etablissement.subtitle') })}
-                accent={accent}
-                className="max-h-16 max-w-24 object-contain"
-              />
-            </div>
+            <FacilityLogo
+              key={centre?.logoUrl ?? 'facility-logo-fallback'}
+              url={centre?.logoUrl}
+              name={t('etablissement.currentLogoAlt', { name: centre?.nom || userNom || t('etablissement.subtitle') })}
+              accent={accent}
+            />
             <div className="min-w-0">
               <p className="wdg__eyebrow text-slate-400 dark:text-slate-500">
                 {t('etablissement.title')}
@@ -1705,7 +1691,7 @@ function DashboardHeader({
   )
 }
 
-/* ── Bandeau KPI ─────────────────────────────────────────────────────────── */
+/* Bandeau KPI */
 
 function KpiBand({ dashboard, prefs }: { dashboard: DashboardData | null; prefs: Prefs }) {
   const { t } = useTranslation()
@@ -1739,7 +1725,7 @@ function KpiBand({ dashboard, prefs }: { dashboard: DashboardData | null; prefs:
         icon={Star}
         tile="amber"
         label={t('etablissement.noteLabel')}
-        value={note != null ? `${Number(note).toFixed(1)}/5` : '—'}
+        value={note != null ? `${Number(note).toFixed(1)}/5` : '-'}
         caption={t('etablissement.noteCaption')}
         delay={120}
       />
@@ -1763,7 +1749,7 @@ function KpiBand({ dashboard, prefs }: { dashboard: DashboardData | null; prefs:
         icon={ShieldCheck}
         tile="mint"
         label={t('etablissement.ficheCompleteness')}
-        value="—"
+        value="-"
         caption={t('etablissement.ficheCompletenessHint')}
         delay={300}
       />
@@ -1771,7 +1757,7 @@ function KpiBand({ dashboard, prefs }: { dashboard: DashboardData | null; prefs:
   )
 }
 
-/* ── Widgets statistiques ────────────────────────────────────────────────── */
+/* Widgets statistiques */
 
 function StatsSosWidget({ dashboard, prefs }: { dashboard: DashboardData | null; prefs: Prefs }) {
   const { t } = useTranslation()
@@ -1873,13 +1859,13 @@ function StatsAvisWidget({ dashboard, reviews }: { dashboard: DashboardData | nu
         action={
           <span className="wdg-chip wdg-chip--amber">
             <Star className="h-3 w-3 fill-current" />
-            {note != null ? Number(note).toFixed(1) : '—'}
+            {note != null ? Number(note).toFixed(1) : '-'}
           </span>
         }
       />
       <div className="mt-5 flex items-center gap-4">
         <div className="text-center">
-          <p className="wdg__value text-4xl text-amber-500">{note != null ? Number(note).toFixed(1) : '—'}</p>
+          <p className="wdg__value text-4xl text-amber-500">{note != null ? Number(note).toFixed(1) : '-'}</p>
           <p className="mt-1 text-[10px] font-bold uppercase tracking-wide text-slate-400">/ 5</p>
           <div className="relative mt-1.5 inline-flex">
             <div className="flex gap-0.5 text-slate-200 dark:text-slate-700">
@@ -2011,7 +1997,7 @@ function StatsEquipeWidget({ dashboard, equipe }: { dashboard: DashboardData | n
   )
 }
 
-/* ── Réclamation d'établissement ─────────────────────────────────────────── */
+/* Réclamation d'établissement */
 
 function ClaimWizard({
   accent,
@@ -2122,7 +2108,7 @@ function ClaimWizard({
   )
 }
 
-/* ── Équipe ──────────────────────────────────────────────────────────────── */
+/* Équipe */
 
 function TeamPanel({
   equipe,
@@ -2355,7 +2341,7 @@ function TeamPanel({
   )
 }
 
-/* ── Galerie médias ──────────────────────────────────────────────────────── */
+/* Galerie médias */
 
 function MediaPanel({
   items,
@@ -2619,7 +2605,7 @@ function MediaPanel({
   )
 }
 
-/* ── Modération des avis ─────────────────────────────────────────────────── */
+/* Modération des avis */
 
 const REVIEW_TONE: Record<ManagedReview['statut'], 'mint' | 'red' | 'amber'> = {
   PUBLIE: 'mint',
@@ -2879,7 +2865,7 @@ function PanelState({ kind, onRetry }: { kind: 'loading' | 'error'; onRetry?: ()
   )
 }
 
-/* ── Personnalisation ────────────────────────────────────────────────────── */
+/* Personnalisation */
 
 function PersonalizationPanel({
   prefs,
@@ -2947,7 +2933,25 @@ function PersonalizationPanel({
     if (uploadingMedia || uploadTarget) return
     setUploadTarget(target)
     try {
-      const uploaded = await onUploadImage(file)
+      let candidate = file
+      if (target === 'logo') {
+        // Le logo est détouré avant l'envoi : le PNG transparent devient la
+        // source officielle de l'établissement, réutilisée partout sans
+        // retraitement. Un échec de détourage ne bloque pas l'envoi.
+        try {
+          const dataUrl = await removeImageBackground(file, {
+            tolerance: 42,
+            maxDimension: 900,
+            padding: 0.06,
+            feather: 1.2,
+          })
+          const blob = await (await fetch(dataUrl)).blob()
+          candidate = new File([blob], 'logo-detoure.png', { type: 'image/png' })
+        } catch {
+          candidate = file
+        }
+      }
+      const uploaded = await onUploadImage(candidate)
       if (!uploaded || uploaded.kind !== 'image') return
       if (target === 'logo') {
         await persistLogo(uploaded.contentUrl)
@@ -3267,17 +3271,7 @@ function PersonalizationPanel({
       <div className="mt-6 grid gap-4 border-t border-slate-200 pt-5 dark:border-slate-700 lg:grid-cols-2">
         <section className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-700 dark:bg-slate-950/30">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden">
-              {centre.logoUrl ? (
-                <img
-                  src={imgUrl(centre.logoUrl) || centre.logoUrl}
-                  alt={t('etablissement.currentLogoAlt', { name: centre.nom })}
-                  className="max-h-16 max-w-24 object-contain"
-                />
-              ) : (
-                <ImageIcon className="h-8 w-8 text-slate-300 dark:text-slate-600" />
-              )}
-            </div>
+            <EstablishmentLogo src={centre.logoUrl} name={centre.nom} size="lg" shape="rounded" />
             <div className="min-w-0">
               <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">{t('etablissement.logoLabel')}</p>
               <p className="mt-1 text-xs leading-5 text-slate-500">{t('etablissement.logoDescription')}</p>

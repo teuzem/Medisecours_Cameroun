@@ -7,7 +7,7 @@ import api from '@/api/axios'
  * chargement :
  *  - base injoignable (503, « database unreachable ») ;
  *  - base joignable mais schéma incomplet (200 « degraded », liste des objets
- *    manquants) — c'est la cause qui produit un « Impossible de charger les
+ * manquants) - c'est la cause qui produit un « Impossible de charger les
  *    centres de santé » alors que la base répond.
  *
  * Le message renvoyé est directement exploitable par un exploitant, sans

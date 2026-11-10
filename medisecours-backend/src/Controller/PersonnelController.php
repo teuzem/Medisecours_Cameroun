@@ -78,7 +78,7 @@ class PersonnelController extends AbstractController
         return $this->equipe;
     }
 
-    // ── Inscription ────────────────────────────────────────────────────────
+    // Inscription
 
     /**
      * POST /api/personnel/register
@@ -223,7 +223,7 @@ class PersonnelController extends AbstractController
         ], Response::HTTP_CREATED);
     }
 
-    // ── Profil ─────────────────────────────────────────────────────────────
+    // Profil
 
     /**
      * GET /api/personnel/moi
@@ -260,7 +260,7 @@ class PersonnelController extends AbstractController
         ]);
     }
 
-    // ── Dépôt de pièce ─────────────────────────────────────────────────────
+    // Dépôt de pièce
 
     /**
      * POST /api/personnel/documents
@@ -316,7 +316,7 @@ class PersonnelController extends AbstractController
         return new JsonResponse(['document' => self::serializeDocument($document)], Response::HTTP_CREATED);
     }
 
-    // ── Tableau de bord poste ──────────────────────────────────────────────
+    // Tableau de bord poste
 
     /**
      * GET /api/personnel/dashboard
@@ -480,7 +480,7 @@ class PersonnelController extends AbstractController
         return ['sos' => $statuts, 'interventionsJour' => $jour];
     }
 
-    // ── Patients (recherche accueil) ───────────────────────────────────────
+    // Patients (recherche accueil)
 
     /**
      * GET /api/personnel/patients?q=
@@ -522,7 +522,7 @@ class PersonnelController extends AbstractController
         ]);
     }
 
-    // ── Dossiers (accueil) ─────────────────────────────────────────────────
+    // Dossiers (accueil)
 
     /**
      * GET /api/personnel/dossiers?q=&page=1
@@ -598,7 +598,7 @@ class PersonnelController extends AbstractController
                 ->setPatient($patient)
                 ->setCentre($centre)
                 ->setType(DossierEvenement::TYPE_ACCUEIL)
-                ->setTitre($isNew ? 'Ouverture du dossier — admission' : 'Passage à l\'accueil')
+                ->setTitre($isNew ? 'Ouverture du dossier - admission' : 'Passage à l\'accueil')
                 ->setDetails(['motifs' => $data['motifs'] ?? null, 'nouveau' => $isNew])
                 ->setAuteur($personnel));
 
@@ -765,7 +765,7 @@ class PersonnelController extends AbstractController
         ]);
     }
 
-    // ── Suivi temps réel de l'établissement ──────────────────────────────────
+    // Suivi temps réel de l'établissement
 
     /**
      * GET /api/personnel/suivi
@@ -1022,7 +1022,7 @@ class PersonnelController extends AbstractController
             ->setPatient($dossier->getPatient())
             ->setCentre($centre)
             ->setType(DossierEvenement::TYPE_DOCUMENT)
-            ->setTitre(self::DOCUMENT_KINDS[$kind].' — '.($titre !== '' ? $titre : $reference))
+            ->setTitre(self::DOCUMENT_KINDS[$kind].' - '.($titre !== '' ? $titre : $reference))
             ->setDetails([
                 'kind' => $kind,
                 'reference' => $reference,
@@ -1103,7 +1103,7 @@ class PersonnelController extends AbstractController
     /**
      * GET /api/personnel/dossiers/{id}/document/{eventId}/pdf
      *
-     * PDF officiel du document (papier à en-tête, cachet, signature) —
+     * PDF officiel du document (papier à en-tête, cachet, signature),
      * généré à la demande, jamais stocké. Une seule source de vérité :
      * l'événement signé du dossier.
      */
@@ -1124,7 +1124,7 @@ class PersonnelController extends AbstractController
         $details = $evenement->getDetails() ?? [];
         // La signature d'origine n'est pas conservée en clair (seule
         // l'empreinte l'est) : le PDF porte l'empreinte et l'identité du
-        // signataire — c'est elle qui fait foi en cas de contestation.
+        // signataire - c'est elle qui fait foi en cas de contestation.
         $auteur = $evenement->getAuteur();
 
         $pdf = $this->pdfGenerator->generateActePdf([
@@ -1154,7 +1154,7 @@ class PersonnelController extends AbstractController
         ]);
     }
 
-    // ── Helpers ────────────────────────────────────────────────────────────
+    // Helpers
 
     private function receptionDashboard(CentreDeSante $centre, \DateTimeImmutable $today): array
     {

@@ -70,13 +70,13 @@ const COULEUR_GRAVITE: Record<string, string> = {
 }
 
 function formatDelai(secondes: number | null, uniteS: string, uniteMin: string): string {
-  if (secondes == null) return '—'
+  if (secondes == null) return '-'
   if (secondes < 60) return `${secondes} ${uniteS}`
   return `${Math.round(secondes / 60)} ${uniteMin}`
 }
 
 function formatTaux(taux: number | null): string {
-  if (taux == null) return '—'
+  if (taux == null) return '-'
   return `${Math.round(taux * 100)} %`
 }
 
@@ -89,10 +89,10 @@ const AXE = { stroke: '#94a3b8', fontSize: 11 }
 const GRILLE = '#e2e8f0'
 
 /**
- * Panneau « Pilotage SOS » — analytique temps réel de l'établissement.
+ * Panneau « Pilotage SOS » - analytique temps réel de l'établissement.
  *
  * La vue d'ensemble est une série journalière sur 30 jours : elle répond à
- * la seule question qui compte pour un poste d'alerte — « ça se calme ? ».
+ * la seule question qui compte pour un poste d'alerte - « ça se calme ? ».
  * Les diagrammes secondaires détaillent le pourquoi : gravité, répartition
  * horaire (renforts), nature des preuves, délai moyen par étape, répartition
  * médecin / ambulancier.
@@ -185,7 +185,7 @@ export default function SosStatsPanel({ centreId }: { centreId: number }) {
     { nom: t('sos.preuveAbsente'), valeur: stats.preuves?.AUCUNE ?? 0, couleur: '#cbd5e1' },
   ].filter((entree) => entree.valeur > 0)
 
-  const donneesDelais = delais.map(({ label, valeur }) => ({ label, valeur: valeur === '—' ? 0 : parseFloat(valeur) }))
+  const donneesDelais = delais.map(({ label, valeur }) => ({ label, valeur: valeur === '-' ? 0 : parseFloat(valeur) }))
   const donneesIntervenants = [
     { nom: t('sos.intervenantMedecin'), valeur: stats.parIntervenant?.MEDECIN ?? 0, couleur: '#0ea5e9' },
     { nom: t('sos.intervenantAmbulancier'), valeur: stats.parIntervenant?.AMBULANCIER ?? 0, couleur: '#10b981' },
@@ -225,7 +225,7 @@ export default function SosStatsPanel({ centreId }: { centreId: number }) {
             })}
           </div>
 
-          {/* ── Vue d'ensemble : alertes par jour (30 j) ── */}
+          {/* Vue d'ensemble : alertes par jour (30 j) */}
           <div className="mt-4 rounded-lg border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-slate-800">
             <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               <Activity className="h-3.5 w-3.5" />
@@ -255,7 +255,7 @@ export default function SosStatsPanel({ centreId }: { centreId: number }) {
           </div>
 
           <div className="mt-3 grid gap-3 lg:grid-cols-3">
-            {/* ── Gravité ── */}
+            {/* Gravité */}
             <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-slate-800">
               <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 <Siren className="h-3.5 w-3.5" />
@@ -276,7 +276,7 @@ export default function SosStatsPanel({ centreId }: { centreId: number }) {
               </div>
             </div>
 
-            {/* ── Répartition horaire (renforts) ── */}
+            {/* Répartition horaire (renforts) */}
             <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-slate-800">
               <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 <Clock className="h-3.5 w-3.5" />
@@ -295,7 +295,7 @@ export default function SosStatsPanel({ centreId }: { centreId: number }) {
               </div>
             </div>
 
-            {/* ── Nature des preuves ── */}
+            {/* Nature des preuves */}
             <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-slate-800">
               <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 {donneesPreuves.some((p) => p.nom === t('sos.preuveVideo')) ? <Video className="h-3.5 w-3.5" /> : <Camera className="h-3.5 w-3.5" />}
@@ -331,7 +331,7 @@ export default function SosStatsPanel({ centreId }: { centreId: number }) {
           </div>
 
           <div className="mt-3 grid gap-3 md:grid-cols-2">
-            {/* ── Délais moyens par étape ── */}
+            {/* Délais moyens par étape */}
             <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-slate-800">
               <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 <Timer className="h-3.5 w-3.5" />
@@ -358,7 +358,7 @@ export default function SosStatsPanel({ centreId }: { centreId: number }) {
               </div>
             </div>
 
-            {/* ── Statuts + intervenants ── */}
+            {/* Statuts + intervenants */}
             <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-slate-800">
               <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 <Activity className="h-3.5 w-3.5" />

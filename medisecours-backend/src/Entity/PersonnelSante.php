@@ -14,7 +14,7 @@ use Symfony\Component\Serializer\Annotation\Groups;
  *
  * L'accès opérationnel exige statutValidation = VALIDE (pièces validées
  * par le manager de l'établissement) ET une adhésion ACTIF dans
- * etablissement_equipe — double verrou pour éviter tout accès fantôme.
+ * etablissement_equipe - double verrou pour éviter tout accès fantôme.
  *
  * Les ambulanciers prennent en charge les cas LÉGERS vérifiés de leur
  * établissement (transport sans risque) ; les cas URGENTS/CRITIQUES

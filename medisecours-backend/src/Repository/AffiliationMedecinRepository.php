@@ -20,7 +20,7 @@ class AffiliationMedecinRepository extends ServiceEntityRepository
     }
 
     /**
-     * Affiliations validées (ACCEPTEE) d'un établissement —
+     * Affiliations validées (ACCEPTEE) d'un établissement,
      * utilisées pour la fiche publique.
      *
      * @return AffiliationMedecin[]

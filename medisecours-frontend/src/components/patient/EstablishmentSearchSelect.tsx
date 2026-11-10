@@ -82,7 +82,7 @@ export default function EstablishmentSearchSelect({
     }
     const known = results.find((item) => item.id === value)
     if (known) {
-      const label = known.ville ? `${known.nom} — ${known.ville}` : known.nom
+      const label = known.ville ? `${known.nom} - ${known.ville}` : known.nom
       const timer = window.setTimeout(() => setSelectedLabel(label), 0)
       return () => window.clearTimeout(timer)
     }
@@ -93,7 +93,7 @@ export default function EstablishmentSearchSelect({
       .then(({ data }) => {
         const nom = String((data as any)?.nom ?? `#${value}`)
         const ville = (data as any)?.ville ?? null
-        setSelectedLabel(ville ? `${nom} — ${ville}` : nom)
+        setSelectedLabel(ville ? `${nom} - ${ville}` : nom)
       })
       .catch(() => setSelectedLabel(`#${value}`))
       .finally(() => {
@@ -119,7 +119,7 @@ export default function EstablishmentSearchSelect({
     (item: EstablishmentLite | null) => {
       onChange(item ? item.id : null)
       if (item) {
-        setSelectedLabel(item.ville ? `${item.nom} — ${item.ville}` : item.nom)
+        setSelectedLabel(item.ville ? `${item.nom} - ${item.ville}` : item.nom)
         setQuery('')
       } else {
         setSelectedLabel(null)
@@ -239,7 +239,7 @@ export default function EstablishmentSearchSelect({
               <Building2 className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
               <span className="min-w-0 truncate">
                 {item.nom}
-                {item.ville ? <span className="text-slate-400"> — {item.ville}</span> : null}
+                {item.ville ? <span className="text-slate-400"> - {item.ville}</span> : null}
               </span>
             </li>
           ))}

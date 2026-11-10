@@ -145,7 +145,7 @@ export default function SignatureSettings() {
                     {seal.dirigeantNom && (
                       <p className="truncate text-xs font-semibold text-slate-600 dark:text-slate-300">
                         {seal.dirigeantNom}
-                        {seal.dirigeantGrade ? <span className="text-slate-400"> — {seal.dirigeantGrade}</span> : null}
+                        {seal.dirigeantGrade ? <span className="text-slate-400"> - {seal.dirigeantGrade}</span> : null}
                       </p>
                     )}
                     {seal.dirigeantSignature ? (

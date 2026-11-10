@@ -10,14 +10,14 @@ import {
 } from 'lucide-react'
 import { severityLabelKey } from '../../lib/domainLabels'
 
-/* ─── Configuration des niveaux de gravité ─── */
+/* Configuration des niveaux de gravité */
 const SEVERITY_CONFIG: Record<string, { label: string; color: string; bg: string; text: string }> = {
   'CRITIQUE':  { label: 'CRITIQUE',  color: 'bg-red-500',    bg: 'bg-red-50',    text: 'text-red-700' },
   'SÉVÈRE':    { label: 'SÉVÈRE',    color: 'bg-orange-500', bg: 'bg-orange-50',  text: 'text-orange-700' },
   'MODÉRÉE':   { label: 'MODÉRÉE',   color: 'bg-amber-500',  bg: 'bg-amber-50',   text: 'text-amber-700' },
   'LÉGÈRE':    { label: 'LÉGÈRE',    color: 'bg-emerald-500',bg: 'bg-emerald-50', text: 'text-emerald-700' },
   'VARIABLE':  { label: 'VARIABLE',  color: 'bg-primary-500',   bg: 'bg-mint-50',    text: 'text-primary-600' },
-  'DEFAULT':   { label: '—',         color: 'bg-slate-400',  bg: 'bg-slate-50',   text: 'text-slate-600' },
+  'DEFAULT': { label: '-', color: 'bg-slate-400', bg: 'bg-slate-50', text: 'text-slate-600' },
 }
 
 const PLACEHOLDER_IMG = '/images/placeholder-maladie.svg'
@@ -30,7 +30,7 @@ interface MaladieDetailModalProps {
 export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailModalProps) {
   const { t, i18n } = useTranslation()
 
-  /* ─── Fermeture via la touche Escape ─── */
+  /* Fermeture via la touche Escape */
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (e.key === 'Escape') onClose()
   }, [onClose])
@@ -47,7 +47,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
 
   if (!maladie) return null
 
-  /* ─── Données de la maladie ─── */
+  /* Données de la maladie */
   const severityKey = maladie.niveauGravite?.toUpperCase() || 'DEFAULT'
   const severity = SEVERITY_CONFIG[severityKey] || SEVERITY_CONFIG['DEFAULT']
   const severityI18nKey = severityLabelKey(severityKey)
@@ -57,10 +57,10 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
   const isUrgent = maladie.urgence === true
   const isContagieux = maladie.contagieux === true
 
-  /* ─── Premiers soins (array renvoyé par l'API) ─── */
+  /* Premiers soins (array renvoyé par l'API) */
   const premiersSoins: any[] = maladie.premiersSoins ?? []
 
-  /* ─── Formatage de la date d'ajout ─── */
+  /* Formatage de la date d'ajout */
   const dateLocale = i18n.language.startsWith('en') ? 'en-GB' : 'fr-FR'
   const dateAjout = maladie.createdAt
     ? new Date(maladie.createdAt).toLocaleDateString(dateLocale, { day: 'numeric', month: 'long', year: 'numeric' })
@@ -68,7 +68,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
 
   return (
     <AnimatePresence>
-      {/* ═══ Overlay avec blur ═══ */}
+      {/* Overlay avec blur */}
       <motion.div
         key="detail-backdrop"
         initial={{ opacity: 0 }}
@@ -78,7 +78,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
         className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md"
         onClick={onClose}
       >
-        {/* ═══ Panneau principal ═══ */}
+        {/* Panneau principal */}
         <motion.div
           key="detail-panel"
           initial={{ opacity: 0, scale: 0.92, y: 40 }}
@@ -88,7 +88,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
           onClick={(e) => e.stopPropagation()}
           className="relative bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-hidden shadow-2xl flex flex-col"
         >
-          {/* ─── Bouton fermer (✕) ─── */}
+          {/* Bouton fermer (✕) */}
           <button
             onClick={onClose}
             aria-label={t('visitor.components.maladieDetail.close')}
@@ -97,7 +97,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
             <X className="w-5 h-5" />
           </button>
 
-          {/* ═══ Zone image (Autorité visuelle) ═══ */}
+          {/* Zone image (Autorité visuelle) */}
           <div className="relative w-full h-64 sm:h-72 shrink-0 overflow-hidden bg-gray-100">
             <Image
               src={imgSrc}
@@ -130,10 +130,10 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
             )}
           </div>
 
-          {/* ═══ Zone de contenu clinique (scrollable) ═══ */}
+          {/* Zone de contenu clinique (scrollable) */}
           <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-6">
 
-            {/* ─── En-tête : Titre, catégorie, date ─── */}
+            {/* En-tête : Titre, catégorie, date */}
             <div>
               <p className="text-sm text-gray-500 mb-1">
                 <span className="mr-1">📍</span>{categorieName}
@@ -144,7 +144,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
               </h2>
             </div>
 
-            {/* ─── Badges informatifs rapides ─── */}
+            {/* Badges informatifs rapides */}
             <div className="flex flex-wrap gap-2">
               <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full ${severity.bg} ${severity.text} border ${severity.bg.replace('bg-', 'border-')}`}>
                 <Activity className="w-3.5 h-3.5" />
@@ -162,7 +162,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
               )}
             </div>
 
-            {/* ─── Description générale ─── */}
+            {/* Description générale */}
             {maladie.description && (
               <div>
                 <h3 className="flex items-center gap-2 text-sm font-bold text-slate-700 uppercase tracking-wide mb-2">
@@ -177,7 +177,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
               </div>
             )}
 
-            {/* ─── Section 1 : Symptômes associés ─── */}
+            {/* Section 1 : Symptômes associés */}
             {maladie.symptomes && (
               <div>
                 <h3 className="flex items-center gap-2 text-sm font-bold text-slate-700 uppercase tracking-wide mb-2">
@@ -197,7 +197,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
               </div>
             )}
 
-            {/* ─── Section 2 : Causes ─── */}
+            {/* Section 2 : Causes */}
             {maladie.causes && (
               <div>
                 <h3 className="flex items-center gap-2 text-sm font-bold text-slate-700 uppercase tracking-wide mb-2">
@@ -212,7 +212,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
               </div>
             )}
 
-            {/* ─── Section 3 : Gestes de premiers secours ─── */}
+            {/* Section 3 : Gestes de premiers secours */}
             {premiersSoins.length > 0 && (
               <div>
                 <h3 className="flex items-center gap-2 text-sm font-bold text-slate-700 uppercase tracking-wide mb-3">
@@ -241,7 +241,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
               </div>
             )}
 
-            {/* ─── Section 4 : Précautions ─── */}
+            {/* Section 4 : Précautions */}
             {maladie.precautions && (
               <div>
                 <h3 className="flex items-center gap-2 text-sm font-bold text-slate-700 uppercase tracking-wide mb-2">
@@ -256,7 +256,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
               </div>
             )}
 
-            {/* ─── Section 5 : Traitement ─── */}
+            {/* Section 5 : Traitement */}
             {maladie.traitement && (
               <div>
                 <h3 className="flex items-center gap-2 text-sm font-bold text-slate-700 uppercase tracking-wide mb-2">

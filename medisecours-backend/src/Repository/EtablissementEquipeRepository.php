@@ -79,7 +79,7 @@ class EtablissementEquipeRepository extends ServiceEntityRepository
 
     /**
      * L'utilisateur a-t-il un rôle managérial actif sur l'établissement ?
-     * (ou est-il lui-même administrateur de plateforme — vérifié par l'appelant)
+     * (ou est-il lui-même administrateur de plateforme - vérifié par l'appelant)
      */
     public function canManage(User $user, ?CentreDeSante $centre): bool
     {
@@ -104,7 +104,7 @@ class EtablissementEquipeRepository extends ServiceEntityRepository
     }
 
     /**
-     * Établissement "dirigé" de l'utilisateur (rôle managérial actif) —
+     * Établissement "dirigé" de l'utilisateur (rôle managérial actif),
      * le premier s'il en a plusieurs.
      */
     public function findManagedCentre(User $user): ?CentreDeSante

@@ -33,7 +33,7 @@ function VerifyEmailContent() {
   const [message, setMessage] = useState('')
 
   useEffect(() => {
-    if (!token) return   // status reste 'loading' — on gère via render
+    if (!token) return // status reste 'loading' - on gère via render
 
     api.get(`/api/auth/verify-email?token=${encodeURIComponent(token)}`)
       .then((res) => {
@@ -54,7 +54,7 @@ function VerifyEmailContent() {
       })
   }, [token, router, updateUser, t]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Token absent — afficher l'erreur directement au rendu sans setState
+  // Token absent - afficher l'erreur directement au rendu sans setState
   if (!token && status === 'loading') {
     return (
       <StatusCard>

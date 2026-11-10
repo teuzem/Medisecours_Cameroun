@@ -9,7 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Annotation\Groups;
 
 /**
- * Dossier médical du patient au sein d'un établissement — l'équivalent
+ * Dossier médical du patient au sein d'un établissement - l'équivalent
  * numérique du carnet de consultation. Un seul dossier par couple
  * (patient, établissement) ; il s'ouvre automatiquement à la première
  * admission par l'accueil et accueille les événements herodates.

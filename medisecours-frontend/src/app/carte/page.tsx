@@ -178,9 +178,9 @@ function writeJson(key: string, value: unknown) {
 /**
  * Vignettes des fonds de carte : les trois fonds (satellite/plan/relief)
  * affichent une vraie tuile centrée sur Yaoundé (niveau ville, rues
- * visibles — cohérent avec les vignettes Google Maps), servie par les mêmes
+ * visibles - cohérent avec les vignettes Google Maps), servie par les mêmes
  * fournisseurs que la carte elle-même (Esri World Imagery, Esri World Street
- * Map, OpenTopoMap — tous sans clé API) — qualité professionnelle, aucun
+ * Map, OpenTopoMap - tous sans clé API) - qualité professionnelle, aucun
  * asset tierce copié. Les superpositions (trafic/transports/vélo) restent
  * des pictogrammes SVG mini-cartes car aucun fournisseur gratuit ne sert
  * de tuiles d'overlay.
@@ -386,7 +386,7 @@ export default function CartePage() {
   const sharedCentreHandled = useRef(false)
   const searchShellRef = useRef<HTMLDivElement | null>(null)
 
-  // ── Préférences locales : fond de carte persisté ──────────────────────────
+  // Préférences locales : fond de carte persisté
   useEffect(() => {
     window.localStorage.setItem(BASEMAP_STORAGE_KEY, basemap)
   }, [basemap])
@@ -461,7 +461,7 @@ export default function CartePage() {
     }
   }, [locate, position, t, toast])
 
-  // ── Favoris (localStorage) ────────────────────────────────────────────────
+  // Favoris (localStorage)
 
   const toggleFavorite = useCallback((id: number) => {
     setFavorites((current) => {
@@ -488,7 +488,7 @@ export default function CartePage() {
     }).catch(() => undefined)
   }, [isAuthenticated])
 
-  // ── Chargement des établissements ─────────────────────────────────────────
+  // Chargement des établissements
   const loadCentres = useCallback(
     (options?: { silent?: boolean }) => {
       const controller = new AbortController()
@@ -504,7 +504,7 @@ export default function CartePage() {
           }
           // Un message générique (« Impossible de charger les centres ») est
           // inexploitable : on interroge la sonde de santé pour distinguer une
-          // base injoignable d'un schéma incomplet (colonne manquante) —
+          // base injoignable d'un schéma incomplet (colonne manquante) ;
           // la seconde cause produit exactement ce même message.
           toast.error(await diagnostiquerBackend())
         })
@@ -562,7 +562,7 @@ export default function CartePage() {
     return () => window.clearTimeout(timer)
   }, [activeType, isAuthenticated, searchQuery])
 
-  // ── Rafraîchissement temps réel silencieux (45 s) ────────────────────────
+  // Rafraîchissement temps réel silencieux (45 s)
   // Les structures synchronisées (Google Places) apparaissent sur la carte (et
   // sur le repli Leaflet) sans action de l'utilisateur.
   useEffect(() => {
@@ -572,7 +572,7 @@ export default function CartePage() {
     return () => window.clearInterval(timer)
   }, [loadCentres])
 
-  // ── Suivi GPS continu ─────────────────────────────────────────────────────
+  // Suivi GPS continu
   useEffect(() => {
     if (isTracking) watch()
     else stopWatch()
@@ -591,7 +591,7 @@ export default function CartePage() {
     locate()
   }, [isTracking, locate, clearManualPosition])
 
-  // ── Vue initiale : ville GPS de l'utilisateur (façon Google Maps) ───────
+  // Vue initiale : ville GPS de l'utilisateur (façon Google Maps)
   // Un seul fix frais au chargement, sans suivi continu : les moteurs volent
   // vers la ville exacte (zoom 13, tous les établissements visibles).
   // En cas de refus, la vue Cameroun reste affichée.
@@ -610,7 +610,7 @@ export default function CartePage() {
     toast.success(t('visitor.carte.positionAdjusted'))
   }, [setManualPosition, t, toast])
 
-  // ── Sélection + itinéraire ────────────────────────────────────────────────
+  // Sélection + itinéraire
   const centreById = useMemo(() => {
     const map = new Map<number, CarteCentre>()
     centres.forEach((c) => map.set(c.id, c))
@@ -712,7 +712,7 @@ export default function CartePage() {
     setDestination(null)
   }, [])
 
-  // ── Moteurs d'itinéraire ────────────────────────────────────────────────
+  // Moteurs d'itinéraire
   // Google par défaut (voiture/marche), OSRM/FOSSGIS pour le vélo et en repli.
   // Le profil vélo n'existe pas chez Google Directions au Cameroun
   // (ZERO_RESULTS systématique) : le vélo passe toujours par le routeur
@@ -757,7 +757,7 @@ export default function CartePage() {
   const routeError = googleRouting ? googleError : osrmError
   const isFallback = googleRouting ? googleIsFallback : osrmIsFallback
 
-  // ── Filtrage + tri ────────────────────────────────────────────────────────
+  // Filtrage + tri
   const byRating = useCallback((a: CarteCentre, b: CarteCentre) => {
     const noteDiff = (b.noteMoyenne ?? 0) - (a.noteMoyenne ?? 0)
     if (noteDiff !== 0) return noteDiff
@@ -816,7 +816,7 @@ export default function CartePage() {
 
   return (
     <div className={`medisecours-map relative isolate h-dvh w-full overflow-hidden bg-slate-100 dark:bg-slate-950${drawerOpen ? ' medisecours-map--fiche-open' : ''}${pickingPosition ? ' medisecours-map--picking' : ''}${routeActive ? ' medisecours-map--route-active' : ''}`}>
-      {/* ═══ Carte plein écran (Google par défaut, Leaflet en repli) ═══ */}
+      {/* Carte plein écran (Google par défaut, Leaflet en repli) */}
       <div className="absolute inset-0 z-0">
         {provider === 'google' ? (
           <GoogleCarteMap
@@ -1111,7 +1111,7 @@ export default function CartePage() {
       </div>
       {railOpen && <button type="button" className="maps-rail-close" onClick={() => setRailOpen(false)} aria-label={t('visitor.carte.menuClose')}><Menu size={18} /></button>}
       {!railOpen && <button type="button" className="maps-rail-open" onClick={() => setRailOpen(true)} aria-label={t('visitor.carte.menuPanel')}><ChevronRight size={18} /></button>}
-      {/* ═══ Contrôle de calques façon Google Maps : fond courant + rangée de vignettes ═══ */}
+      {/* Contrôle de calques façon Google Maps : fond courant + rangée de vignettes */}
       <div
         className={`maps-layers ${layersOpen ? 'maps-layers-open' : ''}`}
         onMouseEnter={() => setLayersOpen(true)}
@@ -1167,7 +1167,7 @@ export default function CartePage() {
         )}
       </div>
 
-      {/* ═══ État vide : aucune donnée sur la carte ═══ */}
+      {/* État vide : aucune donnée sur la carte */}
       {!loading && centres.length === 0 && (
         <div className="maps-map-status" role="status">
             <span>{t('visitor.carte.emptyTitle')}</span>
@@ -1182,7 +1182,7 @@ export default function CartePage() {
         </div>
       )}
 
-      {/* ═══ Carte d'itinéraire flottante ═══ */}
+      {/* Carte d'itinéraire flottante */}
       <AnimatePresence>
         {routeActive && !drawerOpen && position && destination && (
           <motion.div
@@ -1283,7 +1283,7 @@ export default function CartePage() {
         )}
       </AnimatePresence>
 
-      {/* ═══ FAB SOS + localisation (colonne unique : superposition impossible) ═══ */}
+      {/* FAB SOS + localisation (colonne unique : superposition impossible) */}
       <div className="absolute bottom-[13.5rem] right-3 z-[600] flex flex-col items-center gap-3 xl:bottom-[11.5rem]">
         <button
           type="button"
@@ -1337,7 +1337,7 @@ export default function CartePage() {
         </button>
       </div>
 
-      {/* ═══ Panneau (liste / fiche) ═══ */}
+      {/* Panneau (liste / fiche) */}
       <MapsPanel
         railOpen={railOpen}
         initialView={panelView}
@@ -1376,7 +1376,7 @@ export default function CartePage() {
         onClearRoute={clearRoute}
       />
 
-      {/* ═══ État géolocalisation (erreur après demande explicite) ═══ */}
+      {/* État géolocalisation (erreur après demande explicite) */}
       {geoError && !position && locationRequested && (
         <p className="absolute bottom-24 left-3 z-[600] flex max-w-64 items-start gap-2 rounded-xl bg-red-50 px-3 py-2 text-xs leading-5 text-red-700 shadow-lg dark:bg-red-500/10 dark:text-red-300">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -1384,7 +1384,7 @@ export default function CartePage() {
         </p>
       )}
 
-      {/* ═══ Mode ajustement : consigne de toucher la carte ═══ */}
+      {/* Mode ajustement : consigne de toucher la carte */}
       {pickingPosition && (
         <p className="absolute bottom-24 left-3 z-[600] flex max-w-64 items-start gap-2 rounded-xl bg-blue-50 px-3 py-2 text-xs leading-5 text-blue-800 shadow-lg dark:bg-blue-500/10 dark:text-blue-300">
           <Crosshair className="mt-0.5 h-4 w-4 shrink-0" />

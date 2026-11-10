@@ -274,7 +274,7 @@ export default function PersonnelDossiersPage() {
                     <ClipboardList className="h-4 w-4 shrink-0 text-[#9CA3AF]" aria-hidden />
                     <div>
                       <p className="font-semibold text-[#111827] dark:text-white">
-                        {d.patient ? `${d.patient.prenom} ${d.patient.nom}` : '—'}
+                        {d.patient ? `${d.patient.prenom} ${d.patient.nom}` : '-'}
                       </p>
                       <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
                         {t('personnel.dossiers.numero')} {d.numero} · {t('personnel.dossiers.ouvertLe')} {new Date(d.createdAt).toLocaleDateString(locale)}
@@ -304,7 +304,7 @@ export default function PersonnelDossiersPage() {
       {selected && (
         <section className="mt-6">
           <h3 className="font-display text-sm font-bold text-[#0F2C52] dark:text-white">
-            {t('personnel.dossiers.timeline')} — {selected.patient ? `${selected.patient.prenom} ${selected.patient.nom}` : selected.numero}
+            {t('personnel.dossiers.timeline')} · {selected.patient ? `${selected.patient.prenom} ${selected.patient.nom}` : selected.numero}
           </h3>
           <GlassCard className="mt-3 p-4">
             {timelineLoading ? (
@@ -347,7 +347,7 @@ export default function PersonnelDossiersPage() {
             )}
           </GlassCard>
 
-          {/* ── Prise en charge : constantes, notes, documents ─────────── */}
+          {/* Prise en charge : constantes, notes, documents */}
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
             <GlassCard className="p-4">
               <h4 className="flex items-center gap-2 text-sm font-bold text-[#0F2C52] dark:text-white">
@@ -361,7 +361,7 @@ export default function PersonnelDossiersPage() {
                   {vitaux.slice(0, 5).map((v) => (
                     <li key={v.id} className="rounded-lg bg-[#F8FBFE] px-3 py-2 text-xs dark:bg-white/5">
                       <p className="font-bold text-[#0F2C52] dark:text-white">
-                        {v.temperatureC != null ? `${v.temperatureC}°C` : '—'}
+                        {v.temperatureC != null ? `${v.temperatureC}°C` : '-'}
                         {v.tensionArterialeGauche || v.tensionArterialeDroite ? ` · ${v.tensionArterialeGauche ?? ''}/${v.tensionArterialeDroite ?? ''}` : ''}
                         {v.poulsParMin != null ? ` · ${v.poulsParMin} bpm` : ''}
                         {v.spo2 != null ? ` · SpO₂ ${v.spo2}%` : ''}

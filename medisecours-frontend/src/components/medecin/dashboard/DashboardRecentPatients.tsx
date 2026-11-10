@@ -41,7 +41,7 @@ export default function DashboardRecentPatients({ recentPatients }: { recentPati
                   {p.prenom} {p.nom}
                 </p>
                 <p className="text-[11px] text-[#9CA3AF]">
-                  {p.telephone ? p.telephone : p.email || '—'}
+                  {p.telephone ? p.telephone : p.email || '-'}
                 </p>
               </div>
               <div className="flex gap-1">

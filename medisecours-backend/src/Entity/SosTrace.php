@@ -14,7 +14,7 @@ use Symfony\Component\Serializer\Annotation\Groups;
  * prise en charge, clôture…) laisse une trace horodatée immuable :
  * qui, quoi, quand, et le contexte (détails JSON).
  *
- * Entité interne — exposée uniquement via l'API custom /api/sos/{id}/traces
+ * Entité interne - exposée uniquement via l'API custom /api/sos/{id}/traces
  * (restreinte au demandeur, à l'équipe de l'établissement et aux admins).
  */
 #[ORM\Entity]

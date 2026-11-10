@@ -102,7 +102,7 @@ export default function PrescriptionDetailModal({ prescription, onClose, onActio
               <p className="text-xs text-primary-300">
                 {t('admin.prescriptionDetail.patientColon', { name: patientName })}
                 {prescription.signedAt && (
-                  <> — {t('admin.prescriptionDetail.signedOn')} {new Date(prescription.signedAt).toLocaleDateString(i18n.language?.startsWith('en') ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</>
+                  <> · {t('admin.prescriptionDetail.signedOn')} {new Date(prescription.signedAt).toLocaleDateString(i18n.language?.startsWith('en') ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</>
                 )}
               </p>
             </div>

@@ -1,7 +1,7 @@
 ﻿'use client'
 
 /**
- * GoogleCarteMap — rendu plein écran type Google Maps (intégration Manus).
+ * GoogleCarteMap - rendu plein écran type Google Maps (intégration Manus).
  *
  * - Marqueurs modernes AdvancedMarkerElement, colorés par type d'établissement.
  * - Regroupement automatique (MarkerClusterer) pour supporter des milliers
@@ -11,7 +11,7 @@
  * - UI native Google (zoom, plein écran, gestes), look & feel identique au
  *   module Google Maps d'origine.
  *
- * Repli Leaflet : voir CarteMap.tsx (mêmes props — échange transparent).
+ * Repli Leaflet : voir CarteMap.tsx (mêmes props - échange transparent).
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -59,7 +59,7 @@ function makePinContent(selected: boolean, name: string, glyph: MarkerGlyph): HT
   return element
 }
 
-/** Dot bleu « Vous êtes ici » avec double halo pulsant — position GPS de l'utilisateur. */
+/** Dot bleu « Vous êtes ici » avec double halo pulsant - position GPS de l'utilisateur. */
 function makeUserContent(): HTMLDivElement {
   const element = document.createElement('div')
   element.style.cssText = 'position:relative;width:24px;height:24px;'
@@ -129,7 +129,7 @@ export default function GoogleCarteMap({
     return route ? route.coordinates.map(([lng, lat]) => ({ lat, lng })) : null
   }, [route])
 
-  // ── Création de la carte (une fois) ───────────────────────────────────────
+  // Création de la carte (une fois)
   useEffect(() => {
     if (!containerRef.current || !window.google?.maps) return
     const map = new window.google.maps.Map(containerRef.current, {
@@ -175,7 +175,7 @@ export default function GoogleCarteMap({
     map.setMapTypeId(basemap === 'satellite' ? 'satellite' : basemap === 'relief' ? 'terrain' : 'roadmap')
   }, [basemap])
 
-  // ── Calques superposés (Google uniquement) ───────────────────────────────
+  // Calques superposés (Google uniquement)
   useEffect(() => {
     const map = mapRef.current
     if (!map || !window.google?.maps) return
@@ -215,7 +215,7 @@ export default function GoogleCarteMap({
     } catch { /* SDK sans BicyclingLayer */ }
   }, [cycling])
 
-  // ── Marqueurs des établissements (regroupés) ─────────────────────────────
+  // Marqueurs des établissements (regroupés)
   useEffect(() => {
     const map = mapRef.current
     if (!map) return
@@ -339,7 +339,7 @@ export default function GoogleCarteMap({
     }
   }, [centres, favoriteIds, onRequestDirections, onSelect, onToggleFavorite, selectedId, t])
 
-  // ── Dot bleu "Vous êtes ici" + cercle de précision GPS ────────────────────
+  // Dot bleu "Vous êtes ici" + cercle de précision GPS
   useEffect(() => {
     const map = mapRef.current
     if (!map) return
@@ -363,7 +363,7 @@ export default function GoogleCarteMap({
     }
   }, [position, t])
 
-  // ── Épingle destination (hors-establishment) ─────────────────────────────
+  // Épingle destination (hors-establishment)
   useEffect(() => {
     const map = mapRef.current
     if (!map) return
@@ -387,7 +387,7 @@ export default function GoogleCarteMap({
     }
   }, [centres, destination])
 
-  // ── Itinéraire (polyline) ───────────────────────────────────────────────
+  // Itinéraire (polyline)
   useEffect(() => {
     const map = mapRef.current
     if (!map) return
@@ -413,7 +413,7 @@ export default function GoogleCarteMap({
     })
   }, [isFallback, routePath])
 
-  // ── Mode « préciser ma position » : un toucher place le point exact ────
+  // Mode « préciser ma position » : un toucher place le point exact
   useEffect(() => {
     const map = mapRef.current
     if (!map || !picking || !onPickPosition) return
@@ -427,7 +427,7 @@ export default function GoogleCarteMap({
     }
   }, [picking, onPickPosition])
 
-  // ── Recentrage / cadrage ────────────────────────────────────────────────
+  // Recentrage / cadrage
   useEffect(() => {
     const map = mapRef.current
     if (!map) return

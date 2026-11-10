@@ -299,7 +299,7 @@ export default function PersonnelSoinsPage() {
       <Modal
         isOpen={Boolean(realiseFor)}
         onClose={() => setRealiseFor(null)}
-        title={`${t('personnel.soins.signatureTitre')} — ${realiseFor?.libelle ?? ''}`}
+        title={`${t('personnel.soins.signatureTitre')} · ${realiseFor?.libelle ?? ''}`}
       >
         <div className="space-y-4">
           <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF]">{t('personnel.soins.signatureIntro')}</p>

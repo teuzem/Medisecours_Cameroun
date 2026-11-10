@@ -149,7 +149,7 @@ export function useWebSocket(userId: string, token: string, handlers: {
           }
 
           if (parsed.type === 'error') {
-            // Auth rejected — close and do not retry (bad token)
+            // Auth rejected - close and do not retry (bad token)
             ws.close(4003, parsed.message)
             return
           }

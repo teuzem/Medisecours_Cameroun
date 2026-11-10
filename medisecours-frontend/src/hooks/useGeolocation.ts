@@ -13,7 +13,7 @@ export function useGeolocation() {
   const [manualPosition, setManualPositionState] = useState<{ lat: number; lng: number } | null>(null)
   // Position effective : le point placé manuellement prime sur le GPS.
   // Indispensable quand le capteur du navigateur est faux (géolocalisation
-  // IP à plusieurs kilomètres) : l'itinéraire — notamment SOS — part alors
+  // IP à plusieurs kilomètres) : l'itinéraire - notamment SOS - part alors
   // du quartier exact au lieu d'une position fantôme.
   const position = manualPosition ?? gpsPosition
   const [accuracy, setAccuracy] = useState<number | null>(null)

@@ -872,9 +872,9 @@ function PatientMessagesContent() {
   return (
     <div className="h-[calc(100dvh_-_140px_-_env(safe-area-inset-bottom,0px))] xl:h-[calc(100dvh_-_96px)] w-full bg-mint-50 dark:bg-primary-950 overflow-hidden lg:p-4">
       <div className="h-full max-w-7xl mx-auto bg-white lg:rounded-lg lg:shadow-xl overflow-hidden relative flex flex-col">
-        {/* ── Panels container ── */}
+        {/* Panels container */}
         <div className="relative flex flex-1 min-h-0">
-        {/* ── Sidebar ── */}
+        {/* Sidebar */}
         <motion.div
           className="absolute inset-y-0 left-0 z-20 w-full md:static md:z-auto md:w-80 md:min-w-[320px] md:flex-shrink-0 border-r border-gray-200 bg-white flex flex-col min-h-0 overflow-hidden"
           initial={false}
@@ -961,7 +961,7 @@ function PatientMessagesContent() {
           </div>
         </motion.div>
 
-        {/* ── Chat Panel ── */}
+        {/* Chat Panel */}
         <motion.div
           className="absolute inset-y-0 right-0 z-10 w-full md:static md:z-auto md:flex-1 flex flex-col min-h-0 overflow-hidden bg-[#FAFAFA]"
           initial={false}
@@ -1190,7 +1190,7 @@ function PatientMessagesContent() {
         </div>
       </div>
 
-      {/* New Conversation Modal — bottom sheet on mobile, centered on desktop */}
+      {/* New Conversation Modal - bottom sheet on mobile, centered on desktop */}
       <AnimatePresence>
         {showNew && (
           <>

@@ -1,6 +1,6 @@
 import type { Position, WayfindingMode } from '../hooks/useWayfinding'
 
-// ─── Types exposés par le backend (module Carte Santé) ──────────────────────
+// Types exposés par le backend (module Carte Santé)
 
 export type EtablissementType =
   | 'hopital_general'
@@ -155,7 +155,7 @@ export interface SosResult {
   createdAt: string
 }
 
-// ─── Couleurs & libellés par type d'établissement �──────────────────────────
+// Couleurs & libellés par type d'établissement �
 
 /** Palette inspirée des pastilles Google Maps (hôpital rouge, pharmacie verte…). */
 export const FACILITY_COLORS: Record<EtablissementType, string> = {
@@ -197,7 +197,7 @@ export const FACILITY_TYPES: EtablissementType[] = [
   'centre_specialise',
 ]
 
-// ─── Helpers géographiques ───────────────────────────────────────────────────
+// Helpers géographiques
 
 export function haversineKm(
   from: Position,
@@ -218,13 +218,13 @@ export function haversineKm(
 }
 
 export function formatDistanceKm(km: number | null | undefined): string {
-  if (km == null) return '–'
+  if (km == null) return '-'
   if (km < 1) return `${Math.round(km * 1000)} m`
   return `${km.toFixed(1)} km`
 }
 
 export function formatDuration(seconds: number | null | undefined): string {
-  if (!seconds || seconds <= 0) return '–'
+  if (!seconds || seconds <= 0) return '-'
   const hours = Math.floor(seconds / 3600)
   const minutes = Math.round((seconds % 3600) / 60)
   if (hours > 0) return `${hours} h ${minutes} min`
@@ -244,7 +244,7 @@ export function formatRelativeDate(iso: string, locale: string): string {
   }
 }
 
-// ─── Photo ───────────────────────────────────────────────────────────────────
+// Photo
 
 export function getEtablissementPhoto(centre: CarteCentre): string | null {
   if (centre.imageUrl) return centre.imageUrl

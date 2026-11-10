@@ -141,7 +141,7 @@ class CentreDeSanteRepository extends ServiceEntityRepository
 
     /**
      * Recherche par identifiant Google Place (retrouve une structure déjà présente,
-     * quelle que soit son origine initiale — seed, import CSV ou sync précédente).
+     * quelle que soit son origine initiale - seed, import CSV ou sync précédente).
      */
     public function findByGooglePlaceId(string $placeId): ?CentreDeSante
     {

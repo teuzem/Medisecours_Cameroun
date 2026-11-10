@@ -126,7 +126,7 @@ export default function PrescriptionPDFTemplate({
 
             {/* Signature + cachet officiel (positionnement papier réel) */}
             <div style={{ position: 'absolute', bottom: '20px', left: '32px', right: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '24px' }}>
-              {/* Cachet / logo établissement — gauche */}
+              {/* Cachet / logo établissement - gauche */}
               <div style={{ textAlign: 'left' }}>
                 {sealData?.cachetUrl ? (
                   <img src={sealData.cachetUrl} alt="" style={{ maxHeight: '100px', maxWidth: '150px', display: 'block' }} />
@@ -142,7 +142,7 @@ export default function PrescriptionPDFTemplate({
                 )}
               </div>
 
-              {/* Signature médecin — droite */}
+              {/* Signature médecin - droite */}
               <div style={{ textAlign: 'center' }}>
                 {signatureData?.imageData && (
                   <img src={signatureData.imageData} alt="" style={{ maxHeight: '56px', maxWidth: '180px', display: 'block', margin: '0 0 4px auto' }} />
@@ -152,7 +152,7 @@ export default function PrescriptionPDFTemplate({
                 <div style={{ color: '#333', fontSize: '12px', fontWeight: 700, marginTop: '2px' }}>{doctorGrade}Dr. {medecin?.prenom} {medecin?.nom}</div>
                 {signatureData && (
                   <div style={{ color: '#9CA3AF', fontSize: '9px', marginTop: '2px' }}>
-                    {t('admin.pdfTemplate.electronicallySigned')} — {signatureData.hashShort}
+                    {t('admin.pdfTemplate.electronicallySigned')} - {signatureData.hashShort}
                   </div>
                 )}
               </div>

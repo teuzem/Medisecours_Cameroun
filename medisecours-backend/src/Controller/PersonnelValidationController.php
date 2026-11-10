@@ -192,7 +192,7 @@ class PersonnelValidationController extends AbstractController
         ]);
     }
 
-    // ── Helpers ────────────────────────────────────────────────────────────
+    // Helpers
 
     private function requireUser(): \App\Entity\User
     {

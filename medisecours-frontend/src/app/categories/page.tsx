@@ -15,7 +15,7 @@ import { severityLabelKey } from '../../lib/domainLabels'
 
 const ITEMS_PER_PAGE = 12
 
-/* ─── SWR fetcher compatible avec l'instance axios configurée ─── */
+/* SWR fetcher compatible avec l'instance axios configurée */
 const fetcher = (url: string) => api.get(url).then((res) => res.data)
 
 export default function CategoriesPage() {
@@ -27,7 +27,7 @@ export default function CategoriesPage() {
   const [page, setPage] = useState(1)
   const toast = useToast()
 
-  /* ─── 1. Chargement initial des catégories uniquement ─── */
+  /* 1. Chargement initial des catégories uniquement */
   useEffect(() => {
     let active = true
     api.get('/api/categories')
@@ -41,7 +41,7 @@ export default function CategoriesPage() {
     return () => { active = false }
   }, [toast, t])
 
-  /* ─── 2. SWR conditionnel : requête serveur ─── */
+  /* 2. SWR conditionnel : requête serveur */
   const categoryId = selectedCategory?.id ?? selectedCategory?.['@id'] ?? null
 
   // Fetching sans les paramètres de pagination pour laisser le frontend gérer le découpage
@@ -58,12 +58,12 @@ export default function CategoriesPage() {
     }
   )
 
-  /* ─── 3. Extraction du DTO public assaini ─── */
+  /* 3. Extraction du DTO public assaini */
   const maladies: any[] = maladiesData?.items ?? []
   const totalItems: number = maladiesData?.total ?? maladies.length
   const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE))
 
-  /* ─── Handlers ─── */
+  /* Handlers */
   const handleExplore = useCallback((cat: any) => {
     setSelectedCategory(cat)
     setPage(1)
@@ -104,7 +104,7 @@ export default function CategoriesPage() {
         </motion.div>
       )}
 
-      {/* ═══ Modal asynchrone avec SWR ═══ */}
+      {/* Modal asynchrone avec SWR */}
       <AnimatePresence>
         {selectedCategory && (
           <motion.div
@@ -180,7 +180,7 @@ export default function CategoriesPage() {
                 </div>
               )}
 
-              {/* Pagination serveur — masquée si tout tient sur une seule page */}
+              {/* Pagination serveur - masquée si tout tient sur une seule page */}
               {totalPages > 1 && (
                 <div className="flex items-center justify-between mt-6 pt-4 border-t border-slate-100 dark:border-white/[0.06]">
                   <div>

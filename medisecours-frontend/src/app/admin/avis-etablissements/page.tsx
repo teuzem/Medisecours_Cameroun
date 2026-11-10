@@ -62,11 +62,11 @@ function Metric({ label, value, tone = 'default' }: {
 
 const STATUTS = ['PUBLIE', 'EN_ATTENTE', 'REJETE'] as const
 
-/* ──────────────────────────────────────────────────────────────────────────
+/*
  * Modération centrale des avis d'établissements : volumes, distribution des
  * notes, file des signalés, publication / masquage. Les actions réutilisent
  * PATCH /api/carte/avis/{id} (les admins passent assertCanManage).
- * ────────────────────────────────────────────────────────────────────────── */
+ */
 export default function AdminAvisEtablissementsPage() {
   const toast = useToast()
   const { t, i18n } = useTranslation()
@@ -220,7 +220,7 @@ export default function AdminAvisEtablissementsPage() {
                     <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
                     {avis.note}/5
                     <span className="font-medium text-slate-500 dark:text-slate-400">
-                      {avis.centre?.nom ?? '—'}
+                      {avis.centre?.nom ?? '-'}
                     </span>
                   </p>
                   <p className="mt-0.5 truncate text-xs text-slate-400">
@@ -238,7 +238,7 @@ export default function AdminAvisEtablissementsPage() {
                 <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-red-600 dark:text-red-400">
                   <AlertTriangle className="h-3.5 w-3.5" />
                   {t('admin.avisEtablissements.signalePar')}
-                  {avis.raisonSignalement ? ` — ${avis.raisonSignalement}` : ''}
+                  {avis.raisonSignalement ? ` (${avis.raisonSignalement})` : ''}
                 </p>
               )}
               <div className="mt-3 flex flex-wrap gap-2">

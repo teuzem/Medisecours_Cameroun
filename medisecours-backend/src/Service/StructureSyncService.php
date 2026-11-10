@@ -61,7 +61,7 @@ final class StructureSyncService
         'centre_specialise'   => ['centre spécialisé'],
     ];
 
-    private const DEFAULT_HORAIRES = 'Horaires non renseignés — vérifier à l’accueil';
+    private const DEFAULT_HORAIRES = 'Horaires non renseignés - vérifier à l’accueil';
 
     private int $queries = 0;
     private int $created = 0;

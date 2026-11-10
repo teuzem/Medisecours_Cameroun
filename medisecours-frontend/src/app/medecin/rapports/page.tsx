@@ -22,7 +22,7 @@ function idFromRelation(r) {
 }
 
 function formatDate(d, locale) {
-  if (!d) return '—'
+  if (!d) return '-'
   return new Date(d).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
@@ -96,7 +96,7 @@ export default function MedecinRapportsPage() {
   }
 
   function handlePrint() {
-    const patientName = selected?.patient ? `${selected.patient.prenom || ''} ${selected.patient.nom || ''}`.trim() : '—'
+    const patientName = selected?.patient ? `${selected.patient.prenom || ''} ${selected.patient.nom || ''}`.trim() : '-'
     const sealsHtml = buildPrintSealsHtml({
       medecinPrenom: user?.prenom,
       medecinNom: user?.nom,
@@ -119,12 +119,12 @@ export default function MedecinRapportsPage() {
         .section { margin-bottom: 16px; white-space: pre-wrap; font-size: 13px; line-height: 1.6; }
         .footer { margin-top: 40px; font-size: 11px; color: #999; border-top: 1px solid #ddd; padding-top: 8px; }
       </style></head><body>
-        <h1>${seal?.nom ? seal.nom + ' — ' : ''}${t('medecin.rapports.printDocTitle')}</h1>
+        <h1>${seal?.nom ? seal.nom + ' - ' : ''}${t('medecin.rapports.printDocTitle')}</h1>
         <div class="meta">
           <p><strong>${t('medecin.rapports.printPatient')}</strong> ${patientName}</p>
           <p><strong>${t('medecin.rapports.printDate')}</strong> ${formatDate(selected?.createdAt, locale)}</p>
-          <p><strong>${t('medecin.rapports.printMotif')}</strong> ${selected?.motif || '—'}</p>
-          <p><strong>${t('medecin.rapports.printStatus')}</strong> ${selected?.statut || '—'}</p>
+          <p><strong>${t('medecin.rapports.printMotif')}</strong> ${selected?.motif || '-'}</p>
+          <p><strong>${t('medecin.rapports.printStatus')}</strong> ${selected?.statut || '-'}</p>
         </div>
         <h2>${t('medecin.rapports.observations')}</h2>
         <div class="section">${observations || t('medecin.rapports.noObservations')}</div>
@@ -150,7 +150,7 @@ export default function MedecinRapportsPage() {
       </div>
 
       <div className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 lg:gap-6 lg:px-6 lg:pb-8">
-        {/* Left panel — consultation list */}
+        {/* Left panel - consultation list */}
         <div className={`h-full w-full shrink-0 lg:w-[380px] ${
           selectedId ? 'hidden lg:block' : 'block'
         }`}>
@@ -208,7 +208,7 @@ export default function MedecinRapportsPage() {
           </div>
         </div>
 
-        {/* Right panel — report editor */}
+        {/* Right panel - report editor */}
         <div className={`min-w-0 flex-1 overflow-y-auto ${
           selectedId ? 'block' : 'hidden lg:block'
         }`}>

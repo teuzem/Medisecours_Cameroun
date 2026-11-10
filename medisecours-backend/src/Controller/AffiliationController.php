@@ -41,7 +41,7 @@ class AffiliationController extends AbstractController
     ) {
     }
 
-    // ── Fil d'affiliations d'un établissement (managers) ───────────────────
+    // Fil d'affiliations d'un établissement (managers)
 
     /**
      * GET /api/etablissement/affiliations?centre=
@@ -75,7 +75,7 @@ class AffiliationController extends AbstractController
         ]);
     }
 
-    // ── Ses propres affiliations (médecin) ─────────────────────────────────
+    // Ses propres affiliations (médecin)
 
     /**
      * GET /api/medecin/affiliations
@@ -100,7 +100,7 @@ class AffiliationController extends AbstractController
         ]);
     }
 
-    // ── Décision managériale (accepter / refuser / suspendre) ──────────────
+    // Décision managériale (accepter / refuser / suspendre)
 
     /**
      * POST /api/affiliation_medecins/{id}/decision
@@ -138,7 +138,7 @@ class AffiliationController extends AbstractController
         return new JsonResponse(['affiliation' => self::serializeAffiliation($affiliation)]);
     }
 
-    // ── Helpers ────────────────────────────────────────────────────────────
+    // Helpers
 
     private function requireUser(): User
     {
@@ -187,7 +187,7 @@ class AffiliationController extends AbstractController
     }
 
     /**
-     * Sérialisation riche (médicale + établissement) — indépendante des
+     * Sérialisation riche (médicale + établissement) - indépendante des
      * groupes de normalisation d'API Platform.
      */
     private static function serializeAffiliation(AffiliationMedecin $a): array

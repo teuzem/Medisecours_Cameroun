@@ -58,11 +58,12 @@ import { extractAvisList } from '../../lib/api'
 import { avisLikeState, setAvisLike } from '../../lib/avisLikes'
 import { isVideoMedia, ReviewAvatar, ReviewImages, ReviewVideo } from './ReviewMedia'
 import { imgUrl } from '../../lib/config'
+import EstablishmentLogo from '../ui/EstablishmentLogo'
 import { useToast } from '../ui/Toast'
 import { FACILITY_OPTION_GROUPS, type FacilityOptionGroup } from '../../lib/facilityOptions'
 import { findCameroonLanguage } from '../../lib/cameroonLanguages'
 
-// ─── Helpers UI ──────────────────────────────────────────────────────────────
+// Helpers UI
 
 function Stars({ value, onPick }: { value: number; onPick?: (note: number) => void }) {
   const { t } = useTranslation()
@@ -86,7 +87,7 @@ function Stars({ value, onPick }: { value: number; onPick?: (note: number) => vo
   )
 }
 
-// ─── Props ───────────────────────────────────────────────────────────────────
+// Props
 
 export interface EtablissementDrawerProps {
   open: boolean
@@ -793,7 +794,7 @@ export default function EtablissementDrawer({
       >
 
         {selectedCentre ? (
-          /* ═══════════ DÉTAIL ═══════════ */
+          /* DÉTAIL */
           <>
             <div className="relative shrink-0">
               <MediaGallery centre={fiche ?? selectedCentre} compact />
@@ -810,14 +811,15 @@ export default function EtablissementDrawer({
 
               <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-3">
                 <div className="flex min-w-0 items-end gap-3 text-white">
-                  {fiche?.logoUrl && (
-                    <img
-                      src={imgUrl(fiche.logoUrl) || fiche.logoUrl}
-                      alt=""
-                      aria-hidden="true"
-                      className="max-h-12 w-16 shrink-0 object-contain"
-                    />
-                  )}
+                  <EstablishmentLogo
+                    src={fiche?.logoUrl ?? selectedCentre.logoUrl}
+                    name={selectedCentre.nom}
+                    size="sm"
+                    shape="rounded"
+                    plate
+                    priority
+                    className="border-white/40 bg-white/95 shadow-lg"
+                  />
                   <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span
@@ -1104,7 +1106,7 @@ export default function EtablissementDrawer({
                       <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{t('visitor.carte.reviews.writeTitle')}</p>
                       <div className="mt-2 flex items-center justify-between gap-3">
                         <Stars value={note} onPick={setNote} />
-                        <span className="text-xs font-bold text-slate-500">{note > 0 ? `${note}/5` : '–'}</span>
+                        <span className="text-xs font-bold text-slate-500">{note > 0 ? `${note}/5` : '-'}</span>
                       </div>
                       <textarea
                         value={commentaire}
@@ -1219,7 +1221,7 @@ export default function EtablissementDrawer({
             </div>
           </>
         ) : (
-          /* ═══════════ LISTE (exploration) ═══════════ */
+          /* LISTE (exploration) */
           <>
             <div className="shrink-0 border-b border-slate-100 px-4 pb-3 pt-4 dark:border-white/10">
               <div className="flex items-center justify-between gap-2">
@@ -1324,16 +1326,13 @@ export default function EtablissementDrawer({
                         className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full"
                         style={{ backgroundColor: `${FACILITY_COLORS[centre.type] ?? '#64748B'}22` }}
                       >
-                        {centre.logoUrl ? (
-                          <img
-                            src={imgUrl(centre.logoUrl) || centre.logoUrl}
-                            alt=""
-                            aria-hidden="true"
-                            className="h-8 w-8 object-contain p-0.5"
-                          />
-                        ) : (
-                          <MapPin className="h-4 w-4" style={{ color: FACILITY_COLORS[centre.type] ?? '#64748B' }} />
-                        )}
+                        <EstablishmentLogo
+                          src={centre.logoUrl}
+                          name={centre.nom}
+                          size="xs"
+                          shape="circle"
+                          plate={false}
+                        />
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
