@@ -194,14 +194,14 @@ export default function AdminProtocolsPage() {
   }
 
   const counts = data?.counts ?? { total: 0, visible: 0, draft: 0, retired: 0 }
-  const totalPages = data?.pagination.totalPages ?? 1
-  const effectivePage = data?.pagination.page ?? page
+  const totalPages = data?.pagination?.totalPages ?? 1
+  const effectivePage = data?.pagination?.page ?? page
 
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-3 border-b border-[#dfe5db] pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[#172216]">{t('admin.protocoles.title')}</h1>
+          <h1 className="text-2xl font-semibold text-[#172216]">{t('admin.protocoles.title')}</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[#5f6d5f]">
             {t('admin.protocoles.description')}
           </p>
@@ -213,9 +213,9 @@ export default function AdminProtocolsPage() {
             [t('admin.protocoles.statBrouillons'), counts.draft],
             [t('admin.protocoles.statRetires'), counts.retired],
           ].map(([label, value]) => (
-            <div key={label} className="min-w-[105px] border border-[#dde4da] bg-white px-3 py-2">
+            <div key={label} className="min-w-[104px] border border-[#dde4da] bg-white px-3 py-2">
               <p className="text-[11px] font-medium text-[#778276]">{label}</p>
-              <p className="text-lg font-bold text-[#172216]">{value}</p>
+              <p className="text-lg font-semibold text-[#172216]">{value}</p>
             </div>
           ))}
         </div>
@@ -268,14 +268,14 @@ export default function AdminProtocolsPage() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-[#172216]">{protocol.titre}</p>
+                    <p className="truncate text-sm font-semibold text-[#172216]">{protocol.titre}</p>
                     <p className="mt-1 text-xs text-[#7a8578]">v{protocol.version} · {protocol.niveauUrgence}</p>
                   </div>
                   {protocol.statut === 'RETIRE'
                     ? <Archive className="h-5 w-5 shrink-0 text-rose-600" />
                     : <Eye className="h-5 w-5 shrink-0 text-emerald-600" />}
                 </div>
-                <span className={`mt-3 inline-block px-2 py-1 text-[10px] font-bold ${statusStyle[protocol.statut]}`}>
+                <span className={`mt-3 inline-block px-2 py-1 text-[11px] font-semibold ${statusStyle[protocol.statut]}`}>
                   {t(statusLabelKey[protocol.statut])}
                 </span>
               </button>
@@ -288,7 +288,7 @@ export default function AdminProtocolsPage() {
                 type="button"
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
                 disabled={effectivePage <= 1}
-                className="min-h-10 border border-[#d5ddd2] bg-white px-3 text-xs font-bold disabled:opacity-40"
+                className="min-h-10 border border-[#d5ddd2] bg-white px-3 text-xs font-semibold disabled:opacity-40"
               >
                 {t('admin.protocoles.precedent')}
               </button>
@@ -297,7 +297,7 @@ export default function AdminProtocolsPage() {
                 type="button"
                 onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
                 disabled={effectivePage >= totalPages}
-                className="min-h-10 border border-[#d5ddd2] bg-white px-3 text-xs font-bold disabled:opacity-40"
+                className="min-h-10 border border-[#d5ddd2] bg-white px-3 text-xs font-semibold disabled:opacity-40"
               >
                 {t('admin.protocoles.suivant')}
               </button>
@@ -312,13 +312,13 @@ export default function AdminProtocolsPage() {
                 <div>
                   <div className="flex items-center gap-2">
                     <ClipboardList className="h-5 w-5 text-[#416f49]" />
-                    <h2 className="text-xl font-bold text-[#172216]">{selected.titre}</h2>
+                    <h2 className="text-xl font-semibold text-[#172216]">{selected.titre}</h2>
                   </div>
                   <p className="mt-1 text-xs text-[#778276]">
                     {selected.slug} · {t('admin.protocoles.versionInfo', { version: selected.version })} · {selected.population}
                   </p>
                 </div>
-                <span className={`w-fit px-3 py-1.5 text-xs font-bold ${statusStyle[selected.statut]}`}>
+                <span className={`w-fit px-3 py-1.5 text-xs font-semibold ${statusStyle[selected.statut]}`}>
                   {t(statusLabelKey[selected.statut])}
                 </span>
               </div>
@@ -372,14 +372,14 @@ export default function AdminProtocolsPage() {
             <section className="border border-[#dde4da] bg-white p-5">
               <div className="flex items-center gap-2">
                 <BookOpenCheck className="h-5 w-5 text-[#416f49]" />
-                <h3 className="font-bold text-[#172216]">{t('admin.protocoles.etapesTitle')}</h3>
+                <h3 className="font-semibold text-[#172216]">{t('admin.protocoles.etapesTitle')}</h3>
               </div>
               <div className="mt-4 divide-y divide-[#e8ece5] border border-[#e0e6dd]">
                 {selected.etapes.map((step) => (
                   <div key={step.id} className="grid gap-2 px-4 py-3 sm:grid-cols-[110px_1fr]">
-                    <span className="text-xs font-bold text-[#4e6d52]">{step.position}. {step.type}</span>
+                    <span className="text-xs font-semibold text-[#4e6d52]">{step.position}. {step.type}</span>
                     <div>
-                      {step.titre && <p className="text-sm font-bold text-[#253225]">{step.titre}</p>}
+                      {step.titre && <p className="text-sm font-semibold text-[#253225]">{step.titre}</p>}
                       <p className="text-sm leading-6 text-[#354235]">{step.instruction}</p>
                     </div>
                   </div>
@@ -390,7 +390,7 @@ export default function AdminProtocolsPage() {
             <section className="border border-[#dde4da] bg-white p-5">
               <div className="flex items-center gap-2">
                 <History className="h-5 w-5 text-[#416f49]" />
-                <h3 className="font-bold text-[#172216]">{t('admin.protocoles.versionsTitle')}</h3>
+                <h3 className="font-semibold text-[#172216]">{t('admin.protocoles.versionsTitle')}</h3>
               </div>
               <div className="mt-4 divide-y divide-[#e8ece5]">
                 {versions.map((version) => (
@@ -399,7 +399,7 @@ export default function AdminProtocolsPage() {
                       <p className="text-sm font-semibold text-[#253225]">{t('admin.protocoles.versionLabel', { version: version.version })}</p>
                       <p className="mt-0.5 text-xs text-[#778276]">{t(statusLabelKey[version.statut])}</p>
                     </div>
-                    <span className={`px-2 py-1 text-[10px] font-bold ${statusStyle[version.statut]}`}>
+                    <span className={`px-2 py-1 text-[11px] font-semibold ${statusStyle[version.statut]}`}>
                       {version.version}
                     </span>
                   </div>
@@ -410,22 +410,22 @@ export default function AdminProtocolsPage() {
             <section className="border border-[#dde4da] bg-white p-5">
               <div className="flex items-center gap-2">
                 <ExternalLink className="h-5 w-5 text-[#416f49]" />
-                <h3 className="font-bold text-[#172216]">{t('admin.protocoles.utilisationTitle')}</h3>
+                <h3 className="font-semibold text-[#172216]">{t('admin.protocoles.utilisationTitle')}</h3>
               </div>
               <div className="mt-4 grid gap-4 md:grid-cols-2">
                 <div>
-                  <p className="text-xs font-bold uppercase text-[#778276]">{t('admin.protocoles.fichesConsultees')}</p>
+                  <p className="text-xs font-semibold text-[#778276]">{t('admin.protocoles.fichesConsultees')}</p>
                   <div className="mt-2 space-y-2">
                     {(observability?.consultations ?? []).slice(0, 6).map((row) => (
                       <div key={`${row.slug}-${row.version}`} className="flex items-center justify-between gap-2 text-sm">
                         <span className="min-w-0 truncate text-[#354235]">{row.slug}</span>
-                        <span className="shrink-0 font-bold text-[#253225]">{t('admin.protocoles.vuesCount', { count: row.vues })}</span>
+                        <span className="shrink-0 font-semibold text-[#253225]">{t('admin.protocoles.vuesCount', { count: row.vues })}</span>
                       </div>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <p className="text-xs font-bold uppercase text-[#778276]">{t('admin.protocoles.recherches')}</p>
+                  <p className="text-xs font-semibold text-[#778276]">{t('admin.protocoles.recherches')}</p>
                   <div className="mt-2 space-y-2">
                     {(observability?.recherches ?? []).slice(0, 6).map((row) => (
                       <div key={row.jour} className="flex items-center justify-between gap-2 text-sm">

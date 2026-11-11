@@ -70,6 +70,23 @@ for (const lang of ['fr', 'en']) {
   })
 }
 
+test('les interpolations sont valides et identiques dans les deux langues', () => {
+  const strings = (value, prefix = '') => Object.entries(value).flatMap(([key, item]) => {
+    const path = prefix ? `${prefix}.${key}` : key
+    return typeof item === 'string' ? [[path, item]] : strings(item, path)
+  })
+  const fr = new Map(strings(buildResources('fr')))
+  const en = new Map(strings(buildResources('en')))
+  const variables = (value) => [...value.matchAll(/\{\{([^{}]+)\}\}/g)].map((match) => match[1].trim()).sort()
+  for (const [lang, entries] of [['fr', fr], ['en', en]]) {
+    for (const [key, value] of entries) {
+      assert.doesNotMatch(value.replace(/\{\{[^{}]+\}\}/g, ''), /\{\{|\}\}/, `${lang}.${key}`)
+      const other = (lang === 'fr' ? en : fr).get(key)
+      if (other !== undefined) assert.deepEqual(variables(value), variables(other), `${lang}.${key}`)
+    }
+  }
+})
+
 test('les deux langues exposent les mêmes clés de carte', () => {
   const fr = buildResources('fr').visitor.carte
   const en = buildResources('en').visitor.carte

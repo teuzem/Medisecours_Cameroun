@@ -108,7 +108,7 @@ export default function MedecinAlertesPage() {
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                   HABILITATION_COULEUR[hab] ?? HABILITATION_COULEUR.ouverte
                 }`}
               >
@@ -122,7 +122,7 @@ export default function MedecinAlertesPage() {
             </div>
 
             <p className="mt-1.5 line-clamp-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
-              {sos.description || <span className="font-normal italic text-slate-400 dark:text-slate-500">{t('medecin.alertes.pasDescription')}</span>}
+              {sos.description || <span className="font-normal text-slate-400 dark:text-slate-500">{t('medecin.alertes.pasDescription')}</span>}
             </p>
 
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
@@ -142,7 +142,7 @@ export default function MedecinAlertesPage() {
                   {lat.toFixed(4)}, {lng.toFixed(4)}
                 </span>
               )}
-              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${sos.gravite === 'CRITIQUE' ? 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300' : sos.gravite === 'URGENTE' ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'}`}>
+              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${sos.gravite === 'CRITIQUE' ? 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300' : sos.gravite === 'URGENTE' ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'}`}>
                 {t(`sos.gravite.${sos.gravite || 'LEGERE'}`)}
               </span>
               {sos.agePatient != null && (
@@ -163,7 +163,7 @@ export default function MedecinAlertesPage() {
               <button
                 type="button"
                 onClick={() => setJournalId(sos.id)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"
               >
                 <History className="h-3.5 w-3.5" />
                 {t('sos.journal')}
@@ -178,7 +178,7 @@ export default function MedecinAlertesPage() {
                   onClick={() => void prendre(sos)}
                   disabled={busyId === sos.id || refuse}
                   title={refuse ? t(`medecin.alertes.habilitation.${hab}`) : undefined}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {busyId === sos.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Stethoscope className="h-3.5 w-3.5" />}
                   {t('medecin.alertes.prendre')}
@@ -225,7 +225,7 @@ export default function MedecinAlertesPage() {
           <Siren className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="font-display text-xl font-bold text-slate-950 dark:text-white">
+          <h2 className="font-display text-xl font-semibold text-slate-950 dark:text-white">
             {t('medecin.alertes.titre')}
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">{t('medecin.alertes.intro')}</p>
@@ -246,7 +246,7 @@ export default function MedecinAlertesPage() {
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-white py-12 text-center dark:border-white/10 dark:bg-slate-900">
           <AlertTriangle className="h-8 w-8 text-amber-500" />
           <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">{t('sos.erreurChargement')}</p>
-          <button type="button" onClick={() => { void rafraichir() }} className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white dark:bg-white dark:text-slate-900">
+          <button type="button" onClick={() => { void rafraichir() }} className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white dark:bg-white dark:text-slate-900">
             {t('sos.actualiser')}
           </button>
         </div>
@@ -255,7 +255,7 @@ export default function MedecinAlertesPage() {
           {/* ── Alertes à prendre ── */}
           <section aria-labelledby="sos-ouvertes-title">
             <div className="mb-3 flex items-center gap-2">
-              <h3 id="sos-ouvertes-title" className="font-display text-base font-bold text-slate-900 dark:text-white">
+              <h3 id="sos-ouvertes-title" className="font-display text-base font-semibold text-slate-900 dark:text-white">
                 {t('medecin.alertes.ouvertesSection')}
               </h3>
               <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-500/15 dark:text-red-400">
@@ -267,7 +267,7 @@ export default function MedecinAlertesPage() {
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-white/5 dark:text-slate-500">
                   <Radio />
                 </span>
-                <p className="text-sm font-bold text-slate-700 dark:text-slate-200">{t('medecin.alertes.ouvertesEmpty')}</p>
+                <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{t('medecin.alertes.ouvertesEmpty')}</p>
                 <p className="max-w-xs text-xs text-slate-500 dark:text-slate-400">{t('medecin.alertes.ouvertesEmptyDesc')}</p>
               </div>
             ) : (
@@ -278,7 +278,7 @@ export default function MedecinAlertesPage() {
           {/* ── Mes prises en charge ── */}
           <section aria-labelledby="sos-prises-title">
             <div className="mb-3 flex items-center gap-2">
-              <h3 id="sos-prises-title" className="font-display text-base font-bold text-slate-900 dark:text-white">
+              <h3 id="sos-prises-title" className="font-display text-base font-semibold text-slate-900 dark:text-white">
                 {t('medecin.alertes.mesPrisesSection')}
               </h3>
               <span className="rounded-full bg-mint-50 px-2.5 py-0.5 text-xs font-semibold text-primary-600 dark:bg-primary-500/15 dark:text-mint-400">
@@ -290,7 +290,7 @@ export default function MedecinAlertesPage() {
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-white/5 dark:text-slate-500">
                   <Stethoscope />
                 </span>
-                <p className="text-sm font-bold text-slate-700 dark:text-slate-200">{t('medecin.alertes.mesPrisesEmpty')}</p>
+                <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{t('medecin.alertes.mesPrisesEmpty')}</p>
                 <p className="max-w-xs text-xs text-slate-500 dark:text-slate-400">{t('medecin.alertes.mesPrisesEmptyDesc')}</p>
               </div>
             ) : (

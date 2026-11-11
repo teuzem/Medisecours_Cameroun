@@ -13,7 +13,7 @@
       "navSignalements": "Reports",
       "navAvisEtablissements": "Facility reviews",
       "navParametres": "Settings",
-      "welcome": "Welcome, {{name}}",
+      "welcome": "Administration: {{name}}",
       "adminConsole": "Admin console",
       "pageMeta": {
         "overviewTitle": "Admin dashboard",
@@ -843,7 +843,7 @@
       "cancel": "Cancel",
       "download": "Download",
       "downloading": "Generating...",
-      "toastSaved": "Prescription saved!",
+      "toastSaved": "Prescription saved.",
       "toastError": "Save failed.",
       "toastPdfError": "PDF generation failed.",
       "pdfName": "Prescription_{{name}}.pdf"

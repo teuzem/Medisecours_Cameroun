@@ -35,14 +35,6 @@ function initialsOf(name: string): string {
   return `${words[0][0]}${words[1][0]}`.toUpperCase()
 }
 
-function hueOf(value: string): number {
-  let hash = 0
-  for (let i = 0; i < value.length; i++) {
-    hash = (hash * 31 + value.charCodeAt(i)) % 360
-  }
-  return hash
-}
-
 export type EstablishmentLogoProps = {
   /** URL du logo, relative à l'API ou absolue. */
   src?: string | null
@@ -127,7 +119,6 @@ function EstablishmentLogoContent({
   const dimension = typeof size === 'number' ? size : SIZE_PX[size]
   const sizeClass = typeof size === 'number' ? 'rounded-2xl' : SIZE_CLASS[size]
   const shapeClass = shape === 'circle' ? 'rounded-full' : shape === 'square' ? 'rounded-none' : ''
-  const hue = hueOf(name || 'MediSecours')
 
   return (
     <span
@@ -153,9 +144,8 @@ function EstablishmentLogoContent({
         />
       ) : (
         <span
-          className="grid h-full w-full place-items-center text-center font-display font-bold uppercase tracking-tight text-white"
+          className="grid h-full w-full place-items-center bg-[var(--color-ms-500)] text-center font-display font-semibold tracking-tight text-white"
           style={{
-            backgroundImage: `linear-gradient(145deg, hsl(${hue} 38% 28%), hsl(${(hue + 28) % 360} 44% 40%))`,
             fontSize: Math.max(10, Math.round(dimension * 0.28)),
           }}
           aria-label={`Logo de ${name}`}

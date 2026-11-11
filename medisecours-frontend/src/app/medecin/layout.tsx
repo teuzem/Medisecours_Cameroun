@@ -114,7 +114,7 @@ export default function MedecinLayout({ children }: { children: React.ReactNode 
                 >
                   <Menu className="h-5 w-5" />
                 </button>
-                <h1 className="font-display text-lg font-bold text-[#0F2C52] dark:text-white">{pageTitle}</h1>
+                <h1 className="font-display text-lg font-semibold text-[#0F2C52] dark:text-white">{pageTitle}</h1>
               </div>
               <MedecinHeader />
             </header>

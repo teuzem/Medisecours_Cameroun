@@ -31,7 +31,7 @@ export default function Avatar({ name, size = 'md', src }: {
   }
 
   return (
-    <div className={`${COLORS[colorIndex]} ${baseClass} flex items-center justify-center text-white font-bold`}>
+    <div className={`${COLORS[colorIndex]} ${baseClass} flex items-center justify-center text-white font-semibold`}>
       {initials}
     </div>
   )

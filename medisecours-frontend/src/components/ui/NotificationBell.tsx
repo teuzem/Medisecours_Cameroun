@@ -11,7 +11,7 @@ export default function NotificationBell({ count = 0, href, className = '', badg
   return (
     <Link
       href={href || '#'}
-      className={`relative flex h-10 w-10 items-center justify-center rounded-full border border-[#dfe5db] bg-white/80 text-[#445244] backdrop-blur-lg transition-all hover:bg-[#edf2ea] active:scale-95 ${className}`}
+      className={`relative flex h-10 w-10 items-center justify-center rounded-full border border-[#dfe5db] bg-white/80 text-[#445244] transition hover:bg-[#edf2ea] active:scale-95 ${className}`}
       aria-label="Notifications"
       style={{ transition: 'transform 0.1s ease-out, background 0.2s ease-out' }}
     >
@@ -24,7 +24,7 @@ export default function NotificationBell({ count = 0, href, className = '', badg
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             transition={spring}
-            className="absolute -right-0.5 -top-0.5 flex min-w-[18px] items-center justify-center rounded-full px-1 text-center text-[10px] font-bold leading-[18px] text-white"
+            className="absolute -right-0.5 -top-0.5 flex min-w-[20px] items-center justify-center rounded-full px-1 text-center text-[11px] font-semibold leading-[18px] text-white"
             style={{ backgroundColor: badgeColor }}
           >
             {count > 99 ? '99+' : count}

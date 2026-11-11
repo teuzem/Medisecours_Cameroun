@@ -54,8 +54,8 @@ function Metric({ label, value, tone = 'default' }: {
   }
   return (
     <div className={`rounded-xl px-4 py-3 ${tones[tone]}`}>
-      <p className="text-xs font-semibold uppercase tracking-wide opacity-70">{label}</p>
-      <p className="mt-1 text-2xl font-black">{value}</p>
+      <p className="text-xs font-semibold opacity-70">{label}</p>
+      <p className="mt-1 text-2xl font-semibold">{value}</p>
     </div>
   )
 }
@@ -138,7 +138,7 @@ export default function AdminAvisEtablissementsPage() {
       </div>
 
       <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-slate-900">
-        <p className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
           {t('admin.avisEtablissements.distributionTitre')}
         </p>
         <div className="mt-3 space-y-1.5">
@@ -146,14 +146,14 @@ export default function AdminAvisEtablissementsPage() {
             const count = stats.distribution.find((d) => d.note === note)?.count ?? 0
             return (
               <div key={note} className="flex items-center gap-2 text-xs">
-                <span className="w-3 font-bold text-slate-600 dark:text-slate-300">{note}</span>
+                <span className="w-3 font-semibold text-slate-600 dark:text-slate-300">{note}</span>
                 <div className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
                   <div
                     className="h-full rounded-full bg-amber-400"
                     style={{ width: `${Math.round((count / maxDistribution) * 100)}%` }}
                   />
                 </div>
-                <span className="w-8 text-right font-bold text-slate-600 dark:text-slate-300">{count}</span>
+                <span className="w-8 text-right font-semibold text-slate-600 dark:text-slate-300">{count}</span>
               </div>
             )
           })}
@@ -185,7 +185,7 @@ export default function AdminAvisEtablissementsPage() {
           type="button"
           onClick={() => { setSignales((v) => !v); setPage(1) }}
           aria-pressed={signales}
-          className={`inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 text-sm font-bold ${signales ? 'border-red-300 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300' : 'border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300'}`}
+          className={`inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 text-sm font-semibold ${signales ? 'border-red-300 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300' : 'border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300'}`}
         >
           <Flag className="h-4 w-4" />
           {t('admin.avisEtablissements.signalesUniquement')}
@@ -202,7 +202,7 @@ export default function AdminAvisEtablissementsPage() {
             <button
               type="button"
               onClick={() => void mutateList()}
-              className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-bold text-white hover:bg-primary-700"
+              className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700"
             >
               {t('admin.avisEtablissements.reessayer')}
             </button>
@@ -216,7 +216,7 @@ export default function AdminAvisEtablissementsPage() {
             <li key={avis.id} className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-slate-900">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="flex flex-wrap items-center gap-2 text-sm font-bold">
+                  <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                     <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
                     {avis.note}/5
                     <span className="font-medium text-slate-500 dark:text-slate-400">
@@ -227,7 +227,7 @@ export default function AdminAvisEtablissementsPage() {
                     {avis.auteurNom ?? t('admin.avisEtablissements.anonyme')} · {new Date(avis.createdAt).toLocaleString(i18n.language)}
                   </p>
                 </div>
-                <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${avis.statut === 'PUBLIE' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : avis.statut === 'EN_ATTENTE' ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300' : 'bg-slate-200 text-slate-600 dark:bg-white/10 dark:text-slate-300'}`}>
+                <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${avis.statut === 'PUBLIE' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : avis.statut === 'EN_ATTENTE' ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300' : 'bg-slate-200 text-slate-600 dark:bg-white/10 dark:text-slate-300'}`}>
                   {t(`admin.avisEtablissements.statut${avis.statut}`)}
                 </span>
               </div>
@@ -247,7 +247,7 @@ export default function AdminAvisEtablissementsPage() {
                     type="button"
                     onClick={() => void moderer(avis, 'PUBLIE')}
                     disabled={busyId === avis.id}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                   >
                     <Eye className="h-3.5 w-3.5" />
                     {t('admin.avisEtablissements.publier')}
@@ -258,7 +258,7 @@ export default function AdminAvisEtablissementsPage() {
                     type="button"
                     onClick={() => void moderer(avis, 'REJETE')}
                     disabled={busyId === avis.id}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"
                   >
                     <EyeOff className="h-3.5 w-3.5" />
                     {t('admin.avisEtablissements.masquer')}
@@ -276,7 +276,7 @@ export default function AdminAvisEtablissementsPage() {
             type="button"
             disabled={page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold disabled:opacity-40 dark:border-white/10"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold disabled:opacity-40 dark:border-white/10"
           >
             <ChevronLeft className="h-4 w-4" />
             {t('admin.avisEtablissements.pagePrecedente')}
@@ -286,7 +286,7 @@ export default function AdminAvisEtablissementsPage() {
             type="button"
             disabled={page >= (listData?.pages ?? 1)}
             onClick={() => setPage((p) => p + 1)}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold disabled:opacity-40 dark:border-white/10"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold disabled:opacity-40 dark:border-white/10"
           >
             {t('admin.avisEtablissements.pageSuivante')}
             <ChevronRight className="h-4 w-4" />

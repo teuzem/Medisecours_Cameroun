@@ -565,9 +565,9 @@ export default function RegisterPage() {
 
           return (
             <div key={label} className="flex min-w-0 flex-1 items-start last:flex-none">
-              <div className="flex min-w-[58px] flex-col items-center">
+              <div className="flex min-w-[60px] flex-col items-center">
                 <div
-                  className={`flex h-8 w-8 items-center justify-center rounded-full border text-xs font-bold transition-colors ${
+                  className={`flex h-8 w-8 items-center justify-center rounded-full border text-xs font-semibold transition-colors ${
                     completed || active
                       ? 'border-primary-500 bg-primary-500 text-white'
                       : 'border-slate-200 bg-white text-slate-400 dark:border-slate-700 dark:bg-slate-900'
@@ -576,7 +576,7 @@ export default function RegisterPage() {
                   {completed ? <Check className="h-4 w-4" /> : index + 1}
                 </div>
                 <span
-                  className={`mt-1.5 text-[10px] font-semibold sm:text-xs ${
+                  className={`mt-1.5 text-[11px] font-semibold sm:text-xs ${
                     active ? 'text-primary-600 dark:text-mint-400' : 'text-slate-400'
                   }`}
                 >
@@ -598,13 +598,13 @@ export default function RegisterPage() {
         >
           <WifiOff className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-300" aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-red-900 dark:text-red-100">{t('visitor.register.backendDownTitle')}</p>
+            <p className="text-sm font-semibold text-red-900 dark:text-red-100">{t('visitor.register.backendDownTitle')}</p>
             <p className="mt-1 text-xs leading-5 text-red-700 dark:text-red-300">{t('visitor.register.backendDownDesc')}</p>
           </div>
           <button
             type="button"
             onClick={() => void checkBackend()}
-            className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg bg-red-600 px-3 text-xs font-bold text-white transition hover:bg-red-700"
+            className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg bg-red-600 px-3 text-xs font-semibold text-white transition hover:bg-red-700"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             {t('visitor.register.backendDownRetry')}
@@ -625,12 +625,12 @@ export default function RegisterPage() {
               <button
                 type="button"
                 onClick={() => chooseType('patient')}
-                className="group min-h-[150px] rounded-lg border border-slate-200 bg-slate-50 p-5 text-left transition hover:border-primary-500 hover:bg-mint-50 focus:outline-none focus:ring-4 focus:ring-primary-500/15 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-mint-400 dark:hover:bg-primary-900/30"
+                className="group min-h-[152px] rounded-lg border border-slate-200 bg-slate-50 p-5 text-left transition hover:border-primary-500 hover:bg-mint-50 focus:outline-none focus:ring-4 focus:ring-primary-500/15 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-mint-400 dark:hover:bg-primary-900/30"
               >
                 <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-mint-100 text-primary-600 group-hover:bg-primary-500 group-hover:text-white dark:bg-primary-900 dark:text-mint-300">
                   <User className="h-5 w-5" />
                 </div>
-                <span className="block font-display text-base font-bold text-slate-950 dark:text-white">{t('visitor.register.patientCardTitle')}</span>
+                <span className="block font-display text-base font-semibold text-slate-950 dark:text-white">{t('visitor.register.patientCardTitle')}</span>
                 <span className="mt-1 block text-xs leading-5 text-slate-500 dark:text-slate-400">
                   {t('visitor.register.patientCardDesc')}
                 </span>
@@ -639,12 +639,12 @@ export default function RegisterPage() {
               <button
                 type="button"
                 onClick={() => chooseType('medecin')}
-                className="group min-h-[150px] rounded-lg border border-slate-200 bg-slate-50 p-5 text-left transition hover:border-primary-500 hover:bg-mint-50 focus:outline-none focus:ring-4 focus:ring-primary-500/15 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-mint-400 dark:hover:bg-primary-900/30"
+                className="group min-h-[152px] rounded-lg border border-slate-200 bg-slate-50 p-5 text-left transition hover:border-primary-500 hover:bg-mint-50 focus:outline-none focus:ring-4 focus:ring-primary-500/15 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-mint-400 dark:hover:bg-primary-900/30"
               >
                 <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-100 text-cyan-700 group-hover:bg-cyan-600 group-hover:text-white dark:bg-cyan-950 dark:text-cyan-300">
                   <Stethoscope className="h-5 w-5" />
                 </div>
-                <span className="block font-display text-base font-bold text-slate-950 dark:text-white">{t('visitor.register.doctorCardTitle')}</span>
+                <span className="block font-display text-base font-semibold text-slate-950 dark:text-white">{t('visitor.register.doctorCardTitle')}</span>
                 <span className="mt-1 block text-xs leading-5 text-slate-500 dark:text-slate-400">
                   {t('visitor.register.doctorCardDesc')}
                 </span>
@@ -653,12 +653,12 @@ export default function RegisterPage() {
               <button
                 type="button"
                 onClick={() => chooseType('etablissement')}
-                className="group min-h-[150px] rounded-lg border border-slate-200 bg-slate-50 p-5 text-left transition hover:border-primary-500 hover:bg-mint-50 focus:outline-none focus:ring-4 focus:ring-primary-500/15 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-mint-400 dark:hover:bg-primary-900/30"
+                className="group min-h-[152px] rounded-lg border border-slate-200 bg-slate-50 p-5 text-left transition hover:border-primary-500 hover:bg-mint-50 focus:outline-none focus:ring-4 focus:ring-primary-500/15 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-mint-400 dark:hover:bg-primary-900/30"
               >
                 <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white dark:bg-emerald-950 dark:text-emerald-300">
                   <Hospital className="h-5 w-5" />
                 </div>
-                <span className="block font-display text-base font-bold text-slate-950 dark:text-white">{t('visitor.register.establishmentCardTitle')}</span>
+                <span className="block font-display text-base font-semibold text-slate-950 dark:text-white">{t('visitor.register.establishmentCardTitle')}</span>
                 <span className="mt-1 block text-xs leading-5 text-slate-500 dark:text-slate-400">
                   {t('visitor.register.establishmentCardDesc')}
                 </span>
@@ -694,7 +694,7 @@ export default function RegisterPage() {
             className="space-y-4"
           >
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              {t('visitor.register.requiredFieldsNote')} <span className="font-bold text-red-500">*</span> {t('visitor.register.requiredFieldsNoteEnd')}
+              {t('visitor.register.requiredFieldsNote')} <span className="font-semibold text-red-500">*</span> {t('visitor.register.requiredFieldsNoteEnd')}
             </p>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label={t('visitor.register.firstNameLabel')} error={errors.prenom} hint={t('visitor.register.firstNameHint')} required>
@@ -1125,7 +1125,7 @@ export default function RegisterPage() {
                 <CameroonGeographyFields value={geography} onChange={setGeography} inputClass={inputClass} error={errors.geography} />
                 <div className="rounded-lg border border-slate-200 p-4 dark:border-slate-700">
                   <div className="mb-4">
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                       {t('visitor.register.identityVerificationTitle')}
                     </h3>
                     <p className="mt-1 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
@@ -1208,7 +1208,7 @@ export default function RegisterPage() {
             <button
               type="button"
               onClick={next}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-500 px-5 text-sm font-bold text-white transition hover:bg-primary-600 focus:outline-none focus:ring-4 focus:ring-primary-500/20"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-500 px-5 text-sm font-semibold text-white transition hover:bg-primary-600 focus:outline-none focus:ring-4 focus:ring-primary-500/20"
             >
               {t('visitor.register.continue')}
               <ArrowRight className="h-4 w-4" />
@@ -1218,7 +1218,7 @@ export default function RegisterPage() {
               type="button"
               onClick={handleSubmit}
               disabled={loading}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-500 px-5 text-sm font-bold text-white transition hover:bg-primary-600 focus:outline-none focus:ring-4 focus:ring-primary-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-500 px-5 text-sm font-semibold text-white transition hover:bg-primary-600 focus:outline-none focus:ring-4 focus:ring-primary-500/20 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading && <LoaderCircle className="h-4 w-4 animate-spin" />}
               {loading ? t('visitor.register.creating') : t('visitor.register.createAccountButton')}
@@ -1229,7 +1229,7 @@ export default function RegisterPage() {
 
       <p className="mt-7 text-center text-sm text-slate-500 dark:text-slate-400">
         {t('visitor.register.alreadyRegistered')}{' '}
-        <Link href="/login" className="font-bold text-primary-500 hover:text-primary-700 dark:text-mint-400">
+        <Link href="/login" className="font-semibold text-primary-500 hover:text-primary-700 dark:text-mint-400">
           {t('visitor.register.login')}
         </Link>
       </p>
@@ -1276,10 +1276,10 @@ function IdentityFileField({
         <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-white text-primary-500 dark:bg-slate-800 dark:text-mint-400">
           {file ? <Check className="h-5 w-5 text-emerald-600" /> : <Icon className="h-5 w-5" />}
         </div>
-        <span className="max-w-full break-all text-xs font-bold text-slate-800 dark:text-slate-100">
+        <span className="max-w-full break-all text-xs font-semibold text-slate-800 dark:text-slate-100">
           {file?.name || t('visitor.register.chooseFile')}
         </span>
-        <span className="mt-1 text-[10px] leading-4 text-slate-500 dark:text-slate-400">
+        <span className="mt-1 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
           {file ? `${(file.size / 1024 / 1024).toFixed(2)} ${t('visitor.register.megabytes')}` : description}
         </span>
         {!file && <UploadCloud className="mt-2 h-4 w-4 text-slate-400" />}

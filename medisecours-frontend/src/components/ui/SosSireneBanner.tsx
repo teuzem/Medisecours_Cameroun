@@ -59,14 +59,14 @@ export default function SosSireneBanner({ alerte, sireneActivee, couperSirene, d
           {enSirene ? <Siren className="h-5 w-5" /> : <BellRing className="h-5 w-5" />}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-black uppercase tracking-[0.04em]">{titre}</p>
+          <p className="truncate text-sm font-semibold ">{titre}</p>
           <p className="truncate text-xs font-medium text-white/85">{desc}</p>
         </div>
         {enSirene && (
           <button
             type="button"
             onClick={couperSirene}
-            className="flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-red-700 transition hover:bg-red-50"
+            className="flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50"
           >
             <VolumeX className="h-3.5 w-3.5" />
             {t('sos.couperSon')}

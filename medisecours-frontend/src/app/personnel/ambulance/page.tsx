@@ -113,7 +113,7 @@ export default function PersonnelAmbulancePage() {
               </span>
             </div>
             <p className="mt-1.5 line-clamp-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
-              {sos.description || <span className="font-normal italic text-slate-400">{t('personnel.ambulance.pasDescription')}</span>}
+              {sos.description || <span className="font-normal text-slate-400">{t('personnel.ambulance.pasDescription')}</span>}
             </p>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
               <span className="inline-flex items-center gap-1">
@@ -134,7 +134,7 @@ export default function PersonnelAmbulancePage() {
               <button
                 type="button"
                 onClick={() => setJournalId(sos.id)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"
               >
                 <History className="h-3.5 w-3.5" />
                 {t('sos.journal')}
@@ -147,7 +147,7 @@ export default function PersonnelAmbulancePage() {
                   onClick={() => void prendre(sos)}
                   disabled={busyId === sos.id || !enService}
                   title={!enService ? t('personnel.ambulance.horsService') : undefined}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {busyId === sos.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Ambulance className="h-3.5 w-3.5" />}
                   {t('personnel.ambulance.prendre')}
@@ -205,7 +205,7 @@ export default function PersonnelAmbulancePage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section>
-          <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-200">
+          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
             <Clock className="h-4 w-4" />
             {t('personnel.ambulance.ouvertesTitre')} ({ouvertes.length})
           </h2>
@@ -218,7 +218,7 @@ export default function PersonnelAmbulancePage() {
           )}
         </section>
         <section>
-          <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-200">
+          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
             <CheckCircle2 className="h-4 w-4" />
             {t('personnel.ambulance.mesPrisesTitre')} ({mesPrises.length})
           </h2>

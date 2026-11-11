@@ -41,11 +41,11 @@ export default function DashboardAlerts({ alerts: data }: { alerts?: Alerts }) {
     <div className="rounded-xl border border-[#E1DCD0] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33]">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h3 className="text-sm font-bold text-[#0F2C52]">{t('medecin.dashboard.alerts.title')}</h3>
+          <h3 className="text-sm font-semibold text-[#0F2C52]">{t('medecin.dashboard.alerts.title')}</h3>
           <p className="text-xs text-[#6B7280]">{t('medecin.dashboard.alerts.subtitle')}</p>
         </div>
         {totalAlerts > 0 && (
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-red-100 text-[10px] font-bold text-red-600">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-red-100 text-[11px] font-semibold text-red-600">
             {totalAlerts}
           </span>
         )}
@@ -59,9 +59,9 @@ export default function DashboardAlerts({ alerts: data }: { alerts?: Alerts }) {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-semibold text-[#374151]">{t(item.labelKey)}</p>
-              <p className="text-[10px] text-[#6B7280] truncate">{t(item.descKey)}</p>
+              <p className="text-[11px] text-[#6B7280] truncate">{t(item.descKey)}</p>
             </div>
-            <span className="text-lg font-bold" style={{ color: item.color }}>{item.value}</span>
+            <span className="text-lg font-semibold" style={{ color: item.color }}>{item.value}</span>
           </div>
         ))}
       </div>

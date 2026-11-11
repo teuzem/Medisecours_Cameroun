@@ -89,28 +89,18 @@ export default function PersonnelCard({
             fill
             unoptimized
             sizes="(max-width: 640px) 100vw, 360px"
-            className="object-cover opacity-60 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-70"
+            className="object-cover opacity-60 transition duration-500 group-hover:opacity-70"
           />
-        ) : (
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 opacity-[0.12]"
-            style={{
-              backgroundImage:
-                'linear-gradient(rgba(255,255,255,.85) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.85) 1px, transparent 1px)',
-              backgroundSize: '32px 32px',
-            }}
-          />
-        )}
+        ) : null}
         <div className="absolute inset-0 bg-gradient-to-t from-[#07152A]/70 via-[#07152A]/10 to-transparent" aria-hidden="true" />
 
-        <span className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${tone}`}>
+        <span className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${tone}`}>
           <Icon className="h-3 w-3" aria-hidden="true" />
           {t(`personnel.annuaire.types.${personnel.typePersonnel}`)}
         </span>
 
         {personnel.estEnLigne ? (
-          <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/92 px-2 py-1 text-[10px] font-semibold text-[#14735A] backdrop-blur">
+          <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/92 px-2 py-1 text-[11px] font-semibold text-[#14735A]">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
             {t('personnel.annuaire.enLigne')}
           </span>
@@ -122,7 +112,7 @@ export default function PersonnelCard({
           <div
             className={`${
               compact ? 'h-12 w-12' : 'h-14 w-14'
-            } relative shrink-0 overflow-hidden rounded-2xl border-[3px] border-white bg-[#E7F7F0] text-base font-bold text-[#14735A] dark:border-[#0B1A33]`}
+            } relative shrink-0 overflow-hidden rounded-2xl border-[3px] border-white bg-[#E7F7F0] text-base font-semibold text-[#14735A] dark:border-[#0B1A33]`}
           >
             {photo ? (
               <Image src={photo} alt={fullName} fill unoptimized sizes="56px" className="object-cover" onError={onPhotoError} />
@@ -144,7 +134,7 @@ export default function PersonnelCard({
 
         <div className="mt-2.5 min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-1.5">
-            <h3 className={`min-w-0 [overflow-wrap:anywhere] font-display font-bold text-primary-900 dark:text-white ${compact ? 'text-sm' : 'text-base'}`}>
+            <h3 className={`min-w-0 [overflow-wrap:anywhere] font-display font-semibold text-primary-900 dark:text-white ${compact ? 'text-sm' : 'text-base'}`}>
               <Link
                 href={`/personnel/${personnel.id}`}
                 className="inline-flex min-h-11 items-center rounded-sm underline-offset-2 transition after:absolute after:inset-0 after:content-[''] hover:text-primary-500 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:focus-visible:outline-mint-300 dark:hover:text-mint-200"

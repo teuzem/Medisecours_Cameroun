@@ -841,7 +841,7 @@ export default function MessagesPage() {
 
         <div className={`lg:col-span-1 min-h-0 border-r border-primary-100 dark:border-white/10 bg-white/70 dark:bg-primary-700/40 flex flex-col ${activeId ? 'hidden lg:flex' : 'flex'}`}>
           <div className="flex items-center justify-between p-4 border-b border-primary-100 dark:border-white/10">
-            <h2 className="font-display font-bold text-primary-900 dark:text-sable">{t('visitor.messages.title')}</h2>
+            <h2 className="font-display font-semibold text-primary-900 dark:text-sable">{t('visitor.messages.title')}</h2>
             <button onClick={openNewConversation} className="p-2 rounded-xl bg-mint-500 text-white"><Plus className="w-4 h-4" /></button>
           </div>
           <div className="flex-1 overflow-y-auto min-h-0">
@@ -853,21 +853,21 @@ export default function MessagesPage() {
                 onClick={() => setActiveId(c.id)}
                 className={`w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-primary-100/50 dark:hover:bg-primary-900/40 transition ${activeId === c.id ? 'bg-primary-100/70 dark:bg-primary-900/60' : ''}`}
               >
-                <div className="w-10 h-10 rounded-full bg-primary-500 text-white flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden">
+                <div className="w-10 h-10 rounded-full bg-primary-500 text-white flex items-center justify-center font-semibold text-sm shrink-0 overflow-hidden">
                   {c.info?.photoProfil ? <img src={mediaUrl(c.info.photoProfil)} alt="" className="w-full h-full object-cover" onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex' }} /> : null}
                   <span style={c.info?.photoProfil ? { display: 'none' } : undefined} className="flex items-center justify-center w-full h-full">{(c.info?.prenom?.[0] || '') + (c.info?.nom?.[0] || '')}</span>
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-sm text-primary-900 dark:text-sable truncate">{c.info?.prenom} {c.info?.nom}</p>
                   <p className="text-xs text-primary-300 truncate">
-                    {c.dernierMessage?.typeMessage === 'IMAGE' && <>📷 {t('visitor.messages.previewImage')}</>}
-                    {c.dernierMessage?.typeMessage === 'VIDEO' && <>🎥 {t('visitor.messages.previewVideo')}</>}
-                    {c.dernierMessage?.typeMessage === 'VOIX' && <>🎤 {t('visitor.messages.previewVoice')}</>}
-                    {c.dernierMessage?.typeMessage === 'FICHIER' && <>📎 {c.dernierMessage?.media?.originalName || t('visitor.messages.previewFile')}</>}
+                    {c.dernierMessage?.typeMessage === 'IMAGE' && <><ImageIcon size={16} strokeWidth={1.5} aria-hidden="true" className="inline-block mr-1 align-text-bottom" />{t('visitor.messages.previewImage')}</>}
+                    {c.dernierMessage?.typeMessage === 'VIDEO' && <><Video size={16} strokeWidth={1.5} aria-hidden="true" className="inline-block mr-1 align-text-bottom" />{t('visitor.messages.previewVideo')}</>}
+                    {c.dernierMessage?.typeMessage === 'VOIX' && <><Mic size={16} strokeWidth={1.5} aria-hidden="true" className="inline-block mr-1 align-text-bottom" />{t('visitor.messages.previewVoice')}</>}
+                    {c.dernierMessage?.typeMessage === 'FICHIER' && <><Paperclip size={16} strokeWidth={1.5} aria-hidden="true" className="inline-block mr-1 align-text-bottom" />{c.dernierMessage?.media?.originalName || t('visitor.messages.previewFile')}</>}
                     {(!c.dernierMessage?.typeMessage || c.dernierMessage?.typeMessage === 'TEXTE') && (c.dernierMessage?.contenu || '')}
                   </p>
                 </div>
-                {c.unread > 0 && <span className="w-5 h-5 rounded-full bg-urgence-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0">{c.unread}</span>}
+                {c.unread > 0 && <span className="w-5 h-5 rounded-full bg-urgence-500 text-white text-[11px] font-semibold flex items-center justify-center shrink-0">{c.unread}</span>}
               </button>
             ))}
           </div>
@@ -878,7 +878,7 @@ export default function MessagesPage() {
             <>
               <div className="sticky top-0 z-30 flex-none h-16 flex items-center gap-3 p-4 border-b border-primary-100 dark:border-white/10 bg-white/70 dark:bg-primary-700/40">
                 <button className="lg:hidden" onClick={() => setActiveId(null)} aria-label={t('visitor.messages.back')}><ArrowLeft className="w-5 h-5 text-primary-500" /></button>
-                <div className="w-9 h-9 rounded-full bg-primary-500 text-white flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden">
+                <div className="w-9 h-9 rounded-full bg-primary-500 text-white flex items-center justify-center font-semibold text-xs shrink-0 overflow-hidden">
                   {active.info?.photoProfil ? <img src={mediaUrl(active.info.photoProfil)} alt="" className="w-full h-full object-cover" onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex' }} /> : null}
                   <span style={active.info?.photoProfil ? { display: 'none' } : undefined} className="flex items-center justify-center w-full h-full">{(active.info?.prenom?.[0] || '') + (active.info?.nom?.[0] || '')}</span>
                 </div>
@@ -912,7 +912,7 @@ export default function MessagesPage() {
                         {mediaKind === 'VOIX' && msgMediaUrl(m) && (
                           <div className="px-3 pt-3 pb-1">
                             <audio controls src={msgMediaUrl(m)} className="w-full h-10" />
-                            {m.dureeVoix > 0 && <p className="text-[10px] opacity-60 mt-0.5">{formatDuration(m.dureeVoix)}</p>}
+                            {m.dureeVoix > 0 && <p className="text-[11px] opacity-60 mt-0.5">{formatDuration(m.dureeVoix)}</p>}
                           </div>
                         )}
                         {mediaKind === 'FICHIER' && m.media && (
@@ -920,7 +920,7 @@ export default function MessagesPage() {
                             <FileText className="w-6 h-6 shrink-0" />
                             <div className="min-w-0">
                               <p className="text-sm font-medium truncate">{m.media.originalName || t('visitor.messages.previewFile')}</p>
-                              <p className="text-[10px] opacity-60">{formatFileSize(m.media.size, t)}</p>
+                              <p className="text-[11px] opacity-60">{formatFileSize(m.media.size, t)}</p>
                             </div>
                           </a>
                         )}
@@ -934,7 +934,7 @@ export default function MessagesPage() {
                         )}
                         {mine ? (
                           <div className={`flex justify-end items-center gap-1.5 ${mediaKind !== 'TEXTE' || m.contenu ? 'pb-2 px-3' : 'pb-2.5 px-4'}`}>
-                            <p className="text-[10px] opacity-70">{new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                            <p className="text-[11px] opacity-70">{new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                             {m._sending ? (
                               <Loader2 className="w-3.5 h-3.5 animate-spin opacity-60" />
                             ) : m.statut === 'LU' ? (
@@ -945,7 +945,7 @@ export default function MessagesPage() {
                           </div>
                         ) : (
                           <div className={`flex justify-start ${m.typeMessage !== 'TEXTE' || m.contenu ? 'pb-2 px-3' : 'pb-2.5 px-4'}`}>
-                            <p className="text-[10px] opacity-50">{new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                            <p className="text-[11px] opacity-50">{new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                           </div>
                         )}
                       </div>
@@ -994,18 +994,18 @@ export default function MessagesPage() {
                       <Paperclip className="w-5 h-5 text-primary-500 rotate-45" />
                     </button>
                     {showAttachMenu && (
-                      <div className="absolute bottom-full left-0 mb-2 bg-white dark:bg-primary-800 rounded-2xl shadow-glass border border-primary-100 dark:border-white/5 p-2 flex gap-1 z-10">
+                      <div className="absolute bottom-full left-0 mb-2 bg-white dark:bg-primary-800 rounded-2xl border border-primary-100 dark:border-white/5 p-2 flex gap-1 z-10">
                         <button onClick={() => handleAttach('camera')} className="flex flex-col items-center gap-1 px-3 py-2 rounded-xl hover:bg-primary-50 dark:hover:bg-primary-900/40 text-primary-500">
-                          <Camera className="w-5 h-5" /><span className="text-[10px]">{t('visitor.messages.attachCamera')}</span>
+                          <Camera className="w-5 h-5" /><span className="text-[11px]">{t('visitor.messages.attachCamera')}</span>
                         </button>
                         <button onClick={() => handleAttach('gallery')} className="flex flex-col items-center gap-1 px-3 py-2 rounded-xl hover:bg-primary-50 dark:hover:bg-primary-900/40 text-primary-500">
-                          <ImageIcon className="w-5 h-5" /><span className="text-[10px]">{t('visitor.messages.attachPhotos')}</span>
+                          <ImageIcon className="w-5 h-5" /><span className="text-[11px]">{t('visitor.messages.attachPhotos')}</span>
                         </button>
                         <button onClick={() => handleAttach('doc')} className="flex flex-col items-center gap-1 px-3 py-2 rounded-xl hover:bg-primary-50 dark:hover:bg-primary-900/40 text-primary-500">
-                          <FileText className="w-5 h-5" /><span className="text-[10px]">{t('visitor.messages.attachDocument')}</span>
+                          <FileText className="w-5 h-5" /><span className="text-[11px]">{t('visitor.messages.attachDocument')}</span>
                         </button>
                         <button onClick={() => handleAttach('voice')} className="flex flex-col items-center gap-1 px-3 py-2 rounded-xl hover:bg-primary-50 dark:hover:bg-primary-900/40 text-primary-500">
-                          <Mic className="w-5 h-5" /><span className="text-[10px]">{t('visitor.messages.attachVoice')}</span>
+                          <Mic className="w-5 h-5" /><span className="text-[11px]">{t('visitor.messages.attachVoice')}</span>
                         </button>
                       </div>
                     )}
@@ -1040,14 +1040,14 @@ export default function MessagesPage() {
 
       {showNew && (
         <div
-          className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-6"
+          className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-6"
           onClick={() => setShowNew(false)}
           role="dialog"
           aria-modal="true"
         >
-          <div onClick={(e) => e.stopPropagation()} className="bg-white dark:bg-primary-700 rounded-2xl shadow-glass w-full max-w-sm p-5">
+          <div onClick={(e) => e.stopPropagation()} className="bg-white dark:bg-primary-700 rounded-2xl w-full max-w-sm p-5">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-display font-bold text-primary-900 dark:text-sable">{t('visitor.messages.newConversation')}</h3>
+              <h3 className="font-display font-semibold text-primary-900 dark:text-sable">{t('visitor.messages.newConversation')}</h3>
               <button onClick={() => setShowNew(false)} aria-label={t('visitor.messages.close')}>
                 <X className="w-5 h-5 text-primary-300" />
               </button>
@@ -1069,7 +1069,7 @@ export default function MessagesPage() {
                   }}
                   className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-primary-100 dark:hover:bg-primary-900/40 text-left transition"
                 >
-                  <div className="w-9 h-9 rounded-full bg-primary-500 text-white flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden">
+                  <div className="w-9 h-9 rounded-full bg-primary-500 text-white flex items-center justify-center font-semibold text-xs shrink-0 overflow-hidden">
                     {med.photoProfil ? <img src={mediaUrl(med.photoProfil)} alt="" className="w-full h-full object-cover" onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex' }} /> : null}
                     <span style={med.photoProfil ? { display: 'none' } : undefined} className="flex items-center justify-center w-full h-full">{(med.prenom?.[0] ?? '') + (med.nom?.[0] ?? '')}</span>
                   </div>

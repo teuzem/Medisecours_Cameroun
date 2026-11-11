@@ -218,7 +218,7 @@ export default function MedecinNotificationsPage() {
             <Bell className="h-6 w-6 text-primary-500" />
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="text-2xl font-bold tracking-tight text-[#0F2C52]">
+            <h1 className="text-2xl font-semibold tracking-tight text-[#0F2C52]">
               {t('medecin.notifications.title')}
             </h1>
             <p className="mt-0.5 text-sm text-[#6B7280]">
@@ -336,7 +336,7 @@ export default function MedecinNotificationsPage() {
                       <div className="flex items-start justify-between gap-2">
                         <p className={`text-sm ${
                           unread
-                            ? 'font-bold text-[#0F2C52]'
+                            ? 'font-semibold text-[#0F2C52]'
                             : 'font-semibold text-[#374151]'
                         }`}
                         >

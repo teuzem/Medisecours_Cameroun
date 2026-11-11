@@ -89,7 +89,7 @@ export default function AdminParametresPage() {
     <div className="space-y-6">
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-[1.4fr_1fr]">
         <div className="bg-primary-500 p-6 text-white">
-          <h1 className="font-display text-3xl font-extrabold tracking-tight">{t('admin.parametres.title')}</h1>
+          <h1 className="font-display text-3xl font-semibold tracking-tight">{t('admin.parametres.title')}</h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-white/72">
             {t('admin.parametres.description')}
           </p>
@@ -147,7 +147,7 @@ export default function AdminParametresPage() {
               <div className="max-h-[420px] overflow-x-auto overflow-y-auto rounded-lg border border-slate-200">
                 <table className="w-full min-w-[720px] text-sm">
                   <thead className="sticky top-0 bg-white">
-                    <tr className="text-left text-xs uppercase tracking-[0.04em] text-slate-500">
+                    <tr className="text-left text-xs text-slate-500">
                       <th className="px-5 py-4 font-semibold">{t('admin.parametres.thDate')}</th>
                       <th className="px-5 py-4 font-semibold">{t('admin.parametres.thAction')}</th>
                       <th className="px-5 py-4 font-semibold">{t('admin.parametres.thEntite')}</th>
@@ -241,7 +241,7 @@ function Panel({ icon: Icon, title, description, children, iconTone = 'green', a
             <Icon className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-lg font-bold text-[#152116]">{title}</p>
+            <p className="text-lg font-semibold text-[#152116]">{title}</p>
             <p className="mt-1 text-sm text-[#6f796c]">{description}</p>
           </div>
         </div>
@@ -255,7 +255,7 @@ function Panel({ icon: Icon, title, description, children, iconTone = 'green', a
 function Field({ label, value, onChange, type = 'text', readOnly = false }: { label: string; value: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; type?: string; readOnly?: boolean }) {
   return (
     <div>
-      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-slate-500">{label}</label>
+      <label className="mb-1.5 block text-xs font-semibold text-slate-500">{label}</label>
       <input
         type={type}
         value={value || ''}
@@ -285,8 +285,8 @@ function MetricCard({ label, value, tone = 'neutral' }: { label: string; value: 
 
   return (
     <div className={`rounded-lg border border-slate-200 p-5 ${tones[tone] || tones.neutral}`}>
-      <p className="text-xs font-semibold uppercase tracking-[0.04em] text-slate-500">{label}</p>
-      <p className="mt-3 font-display text-3xl font-extrabold tracking-tight">{value}</p>
+      <p className="text-xs font-semibold text-slate-500">{label}</p>
+      <p className="mt-3 font-display text-3xl font-semibold tracking-tight">{value}</p>
     </div>
   )
 }

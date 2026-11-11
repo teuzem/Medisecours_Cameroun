@@ -139,7 +139,7 @@ export default function EstablishmentSelector({ value, error, inputClass, onChan
       <div className="space-y-3 rounded-lg border border-emerald-200 bg-emerald-50/40 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/15">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-sm font-bold text-slate-900 dark:text-white">
+            <p className="text-sm font-semibold text-slate-900 dark:text-white">
               {t('visitor.register.manualEstablishmentTitle')}
             </p>
             <p className="mt-1 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
@@ -152,7 +152,7 @@ export default function EstablishmentSelector({ value, error, inputClass, onChan
               beginSearch()
               onChange(null)
             }}
-            className="shrink-0 text-xs font-bold text-primary-600 hover:text-primary-800 dark:text-mint-300"
+            className="shrink-0 text-xs font-semibold text-primary-600 hover:text-primary-800 dark:text-mint-300"
           >
             {t('visitor.register.backToSearch')}
           </button>
@@ -215,7 +215,7 @@ export default function EstablishmentSelector({ value, error, inputClass, onChan
         <div className="flex items-start gap-3 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 dark:border-emerald-900/70 dark:bg-emerald-950/25">
           <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold text-emerald-950 dark:text-emerald-100">
+            <p className="truncate text-sm font-semibold text-emerald-950 dark:text-emerald-100">
               {value.centre.nom}
             </p>
             <p className="mt-0.5 truncate text-[11px] text-emerald-800/80 dark:text-emerald-300/80">
@@ -228,7 +228,7 @@ export default function EstablishmentSelector({ value, error, inputClass, onChan
               beginSearch()
               onChange(null)
             }}
-            className="shrink-0 text-xs font-bold text-emerald-800 hover:text-emerald-950 dark:text-emerald-200"
+            className="shrink-0 text-xs font-semibold text-emerald-800 hover:text-emerald-950 dark:text-emerald-200"
           >
             {t('visitor.register.changeEstablishment')}
           </button>
@@ -319,7 +319,7 @@ export default function EstablishmentSelector({ value, error, inputClass, onChan
                 >
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary-500 dark:text-mint-400" />
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-bold text-slate-900 dark:text-white">
+                    <span className="block truncate text-sm font-semibold text-slate-900 dark:text-white">
                       {centre.nom}
                     </span>
                     <span className="mt-0.5 block truncate text-[11px] text-slate-500 dark:text-slate-400">
@@ -338,7 +338,7 @@ export default function EstablishmentSelector({ value, error, inputClass, onChan
                 mode: 'manual',
                 establishment: { ...emptyManual, nom: query.trim() },
               })}
-              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 px-4 text-sm font-bold text-slate-700 transition hover:border-primary-500 hover:bg-mint-50 hover:text-primary-600 dark:border-slate-700 dark:text-slate-200 dark:hover:border-mint-400 dark:hover:bg-primary-900/30"
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 px-4 text-sm font-semibold text-slate-700 transition hover:border-primary-500 hover:bg-mint-50 hover:text-primary-600 dark:border-slate-700 dark:text-slate-200 dark:hover:border-mint-400 dark:hover:bg-primary-900/30"
             >
               <Plus className="h-4 w-4" />
               {t('visitor.register.addEstablishmentManually')}

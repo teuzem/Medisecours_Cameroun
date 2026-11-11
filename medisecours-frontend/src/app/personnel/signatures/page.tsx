@@ -27,7 +27,7 @@ export default function PersonnelSignaturesPage() {
         <SignatureSettings />
 
         <GlassCard className="p-5">
-          <h2 className="flex items-center gap-2 font-display text-sm font-extrabold text-[#0F2C52] dark:text-white">
+          <h2 className="flex items-center gap-2 font-display text-sm font-semibold text-[#0F2C52] dark:text-white">
             <Stamp className="h-4 w-4 text-[#14735A]" aria-hidden="true" />
             {t('personnel.signatures.sceaux')}
           </h2>
@@ -41,12 +41,12 @@ export default function PersonnelSignaturesPage() {
                   <div className="relative h-28 w-28 overflow-hidden rounded-2xl border border-[#EDF3F8] bg-white dark:border-white/10">
                     <Image src={seal.cachetUrl} alt={t('personnel.signatures.cachet')} fill unoptimized sizes="112px" className="object-contain" />
                   </div>
-                  <p className="mt-2 text-[11px] font-bold text-[#6B7280] dark:text-[#9CA3AF]">{t('personnel.signatures.cachet')}</p>
+                  <p className="mt-2 text-[11px] font-semibold text-[#6B7280] dark:text-[#9CA3AF]">{t('personnel.signatures.cachet')}</p>
                 </div>
               ) : null}
 
               <div className="min-w-0">
-                <p className="font-display text-base font-extrabold text-[#0F2C52] dark:text-white">{seal.nom}</p>
+                <p className="font-display text-base font-semibold text-[#0F2C52] dark:text-white">{seal.nom}</p>
                 {seal.ville ? <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">{seal.ville}</p> : null}
                 {seal.dirigeantNom ? (
                   <p className="mt-2 text-xs font-semibold text-[#466F99] dark:text-white/60">
@@ -64,12 +64,12 @@ export default function PersonnelSignaturesPage() {
                       unoptimized
                       className="h-14 w-auto object-contain"
                     />
-                    <p className="text-[10px] text-[#8A9BAE] dark:text-white/40">{t('personnel.signatures.dirigeant')} · {seal.dirigeantSignature.hashShort}…</p>
+                    <p className="text-[11px] text-[#8A9BAE] dark:text-white/40">{t('personnel.signatures.dirigeant')} · {seal.dirigeantSignature.hashShort}…</p>
                   </div>
                 ) : null}
               </div>
 
-              <p className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#E7F7F0] px-3 py-1.5 text-[11px] font-bold text-[#14735A] dark:bg-emerald-500/10 dark:text-emerald-300">
+              <p className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#E7F7F0] px-3 py-1.5 text-[11px] font-semibold text-[#14735A] dark:bg-emerald-500/10 dark:text-emerald-300">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('personnel.signatures.personnel')}
                 <PenLine className="h-3.5 w-3.5" aria-hidden="true" />

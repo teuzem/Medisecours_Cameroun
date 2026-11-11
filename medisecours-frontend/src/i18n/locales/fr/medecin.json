@@ -168,7 +168,8 @@
       "profileTitle": "Profil professionnel",
       "logout": "Déconnexion",
       "account": "Mon compte",
-      "settings": "Paramètres"
+      "settings": "Paramètres",
+      "guide": "Guide d'utilisation"
     },
     "avis": {
       "patientFallback": "Patient",
@@ -223,10 +224,10 @@
       "searchUserPlaceholder": "Rechercher un utilisateur...",
       "loadingUsers": "Chargement des utilisateurs…",
       "noUserFound": "Aucun utilisateur trouvé.",
-      "photo": "📷 Photo",
-      "voiceMessage": "🎤 Message vocal",
-      "video": "🎥 Vidéo",
-      "file": "📎 {{name}}",
+      "photo": "Photo",
+      "voiceMessage": "Message vocal",
+      "video": "Vidéo",
+      "file": "{{name}}",
       "fileFallback": "Fichier",
       "justNow": "À l'instant",
       "minutesAgo": "{{count}} min",
@@ -475,7 +476,7 @@
         "patientsDistribution": "Répartition des patients",
         "patients": "Patients",
         "satisfaction": "Satisfaction patient",
-        "reviewsDistribution": "Distribution des avis reçus",
+        "reviewsDistribution": "Répartition des avis par note (sur 5)",
         "reviews": "Avis",
         "noReviews": "Aucun avis",
         "periodLabel": "Période",

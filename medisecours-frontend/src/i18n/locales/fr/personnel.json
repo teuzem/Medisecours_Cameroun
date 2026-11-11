@@ -117,8 +117,8 @@
     },
     "portail": {
       "eyebrow": "Espace professionnel de santé",
-      "titre": "Le soin continue, du premier accueil au dernier document.",
-      "intro": "Un seul espace pour accueillir, soigner, tracer et signer. Les dossiers, les actes et l'équipe restent synchronisés, du premier accueil à la sortie du patient.",
+      "titre": "Dossiers patients et suivi des soins",
+      "intro": "Gérez l'accueil, les soins, leur suivi et les signatures. Les dossiers, les actes et l'équipe partagent les informations de l'admission à la sortie du patient.",
       "points": {
         "dossier": {
           "titre": "Un dossier qui suit le patient",
@@ -146,8 +146,8 @@
       "changerLangue": "Changer de langue",
       "connexion": {
         "onglet": "Connexion",
-        "titre": "Reprendre la journée",
-        "intro": "Votre espace, vos dossiers et votre équipe, dès la première connexion.",
+        "titre": "Connexion du personnel",
+        "intro": "Connectez-vous pour accéder aux dossiers et aux outils de votre équipe.",
         "email": "Adresse email",
         "emailPlaceholder": "prenom.nom@etablissement.cm",
         "motDePasse": "Mot de passe",
@@ -171,7 +171,7 @@
       "inscription": {
         "onglet": "Inscription",
         "titre": "Rejoindre un établissement",
-        "intro": "Trois étapes, un manager, puis votre espace s'ouvre.",
+        "intro": "Renseignez votre identité, choisissez un établissement et ajoutez vos pièces pour la validation par le manager.",
         "etape": "Étape {{current}} sur 3",
         "progression": "Progression de l'inscription",
         "etape1": "Identité",
@@ -543,8 +543,8 @@
       "commentairePlaceholder": "Décrivez votre expérience (5 caractères minimum).",
       "publier": "Publier mon avis",
       "envoi": "Envoi…",
-      "avisPublie": "Votre avis a été publié. Merci !",
-      "avisMisAJour": "Votre avis a été mis à jour. Merci !",
+      "avisPublie": "Votre avis a été publié.",
+      "avisMisAJour": "Votre avis a été mis à jour.",
       "avisEchec": "Impossible de publier votre avis.",
       "noteMoyenne": "Note moyenne",
       "avisRecusTitre": "Avis reçus",
@@ -971,6 +971,7 @@
       "statEtablissements": "Établissements",
       "statNote": "Note moyenne",
       "retourCarte": "Retour à la carte",
+      "heroCredit": "Service de néonatologie, Hôpital Laquintinie, Douala · Photo : Destiny Deffo (CC BY-SA 4.0)",
       "retourAnnuaire": "Retour à l’annuaire",
       "noteTitre": "Une note, pas une vitrine",
       "noteTexte": "Seuls les patients réellement pris en charge dans l’établissement peuvent noter un professionnel. Chaque avis est rattaché à une rencontre et alimente la notation publique du soignant.",

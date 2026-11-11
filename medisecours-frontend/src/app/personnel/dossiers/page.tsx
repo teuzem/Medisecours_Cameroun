@@ -240,7 +240,7 @@ export default function PersonnelDossiersPage() {
 
   return (
     <div className="py-4 sm:py-6">
-      <h2 className="font-display text-lg font-bold text-[#0F2C52] dark:text-white">
+      <h2 className="font-display text-lg font-semibold text-[#0F2C52] dark:text-white">
         {t('personnel.dossiers.titre')}
       </h2>
 
@@ -303,7 +303,7 @@ export default function PersonnelDossiersPage() {
 
       {selected && (
         <section className="mt-6">
-          <h3 className="font-display text-sm font-bold text-[#0F2C52] dark:text-white">
+          <h3 className="font-display text-sm font-semibold text-[#0F2C52] dark:text-white">
             {t('personnel.dossiers.timeline')} · {selected.patient ? `${selected.patient.prenom} ${selected.patient.nom}` : selected.numero}
           </h3>
           <GlassCard className="mt-3 p-4">
@@ -315,7 +315,7 @@ export default function PersonnelDossiersPage() {
               <ol className="space-y-4">
                 {evenements.map((ev) => (
                   <li key={ev.id} className="relative border-l-2 border-[#E5E7EB] pl-4 dark:border-white/10">
-                    <span className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full bg-[#0F2C52] dark:bg-mint-500" aria-hidden />
+                    <span className="absolute -left-[6px] top-1.5 h-2 w-2 rounded-full bg-[#0F2C52] dark:bg-mint-500" aria-hidden />
                     <p className="text-sm font-semibold text-[#111827] dark:text-white">{ev.titre}</p>
                     <p className="mt-0.5 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
                       {t(`personnel.dossiers.types.${ev.type}`)}
@@ -327,7 +327,7 @@ export default function PersonnelDossiersPage() {
                     {ev.signatureHash && (
                       <p className="mt-1.5 flex items-center gap-1 text-xs text-mint-700 dark:text-mint-400">
                         <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
-                        {t('personnel.dossiers.signe')} · <code className="text-[10px]">{ev.signatureHash.slice(0, 16)}…</code>
+                        {t('personnel.dossiers.signe')} · <code className="text-[11px]">{ev.signatureHash.slice(0, 16)}…</code>
                       </p>
                     )}
                     {ev.cachetUrl && (
@@ -350,7 +350,7 @@ export default function PersonnelDossiersPage() {
           {/* Prise en charge : constantes, notes, documents */}
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
             <GlassCard className="p-4">
-              <h4 className="flex items-center gap-2 text-sm font-bold text-[#0F2C52] dark:text-white">
+              <h4 className="flex items-center gap-2 text-sm font-semibold text-[#0F2C52] dark:text-white">
                 <HeartPulse className="h-4 w-4 text-rose-500" aria-hidden="true" />
                 {t('personnel.actes.vitauxHistorique')}
               </h4>
@@ -360,7 +360,7 @@ export default function PersonnelDossiersPage() {
                 <ul className="mt-2 space-y-2">
                   {vitaux.slice(0, 5).map((v) => (
                     <li key={v.id} className="rounded-lg bg-[#F8FBFE] px-3 py-2 text-xs dark:bg-white/5">
-                      <p className="font-bold text-[#0F2C52] dark:text-white">
+                      <p className="font-semibold text-[#0F2C52] dark:text-white">
                         {v.temperatureC != null ? `${v.temperatureC}°C` : '-'}
                         {v.tensionArterialeGauche || v.tensionArterialeDroite ? ` · ${v.tensionArterialeGauche ?? ''}/${v.tensionArterialeDroite ?? ''}` : ''}
                         {v.poulsParMin != null ? ` · ${v.poulsParMin} bpm` : ''}
@@ -380,14 +380,14 @@ export default function PersonnelDossiersPage() {
                   <input value={vitalForm.glycemie} onChange={(e) => setVitalForm((f) => ({ ...f, glycemie: e.target.value }))} placeholder={t('personnel.accueil.glycemie')} inputMode="decimal" className={inputCls} />
                   <input value={vitalForm.poids} onChange={(e) => setVitalForm((f) => ({ ...f, poids: e.target.value }))} placeholder={t('personnel.accueil.poids')} inputMode="decimal" className={inputCls} />
                 </div>
-                <button type="submit" disabled={savingVitaux} className="w-full rounded-lg bg-[#0F2C52] px-4 py-2 text-xs font-bold text-white hover:bg-[#16395F] disabled:opacity-60 dark:bg-mint-600">
+                <button type="submit" disabled={savingVitaux} className="w-full rounded-lg bg-[#0F2C52] px-4 py-2 text-xs font-semibold text-white hover:bg-[#16395F] disabled:opacity-60 dark:bg-mint-600">
                   {savingVitaux ? <LoadingSpinner size="sm" /> : t('personnel.actes.vitauxAjouter')}
                 </button>
               </form>
             </GlassCard>
 
             <GlassCard className="p-4">
-              <h4 className="flex items-center gap-2 text-sm font-bold text-[#0F2C52] dark:text-white">
+              <h4 className="flex items-center gap-2 text-sm font-semibold text-[#0F2C52] dark:text-white">
                 <NotebookPen className="h-4 w-4 text-[#1E3A5F] dark:text-emerald-300" aria-hidden="true" />
                 {t('personnel.actes.noteAjouter')}
               </h4>
@@ -399,12 +399,12 @@ export default function PersonnelDossiersPage() {
                 </select>
                 <input value={noteTitre} onChange={(e) => setNoteTitre(e.target.value)} placeholder={t('personnel.actes.noteTitre')} className={inputCls} />
                 <textarea value={noteContenu} onChange={(e) => setNoteContenu(e.target.value)} placeholder={t('personnel.actes.noteContenu')} rows={3} className={inputCls} />
-                <button type="submit" disabled={savingNote} className="w-full rounded-lg bg-[#0F2C52] px-4 py-2 text-xs font-bold text-white hover:bg-[#16395F] disabled:opacity-60 dark:bg-mint-600">
+                <button type="submit" disabled={savingNote} className="w-full rounded-lg bg-[#0F2C52] px-4 py-2 text-xs font-semibold text-white hover:bg-[#16395F] disabled:opacity-60 dark:bg-mint-600">
                   {savingNote ? <LoadingSpinner size="sm" /> : t('personnel.actes.noteAjouter')}
                 </button>
               </form>
 
-              <h4 className="mt-5 flex items-center gap-2 text-sm font-bold text-[#0F2C52] dark:text-white">
+              <h4 className="mt-5 flex items-center gap-2 text-sm font-semibold text-[#0F2C52] dark:text-white">
                 <FileText className="h-4 w-4 text-[#14735A]" aria-hidden="true" />
                 {t('personnel.actes.documentTitre0')}
               </h4>
@@ -415,13 +415,13 @@ export default function PersonnelDossiersPage() {
                   {documents.map((acte) => (
                     <li key={acte.id} className="flex items-center justify-between gap-2 rounded-lg bg-[#F8FBFE] px-3 py-2 dark:bg-white/5">
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-[#0F2C52] dark:text-white">{acte.titre}</p>
-                        <p className="text-[10px] text-[#6B7280] dark:text-[#9CA3AF]">
+                        <p className="truncate text-xs font-semibold text-[#0F2C52] dark:text-white">{acte.titre}</p>
+                        <p className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">
                           {new Date(acte.createdAt).toLocaleDateString(locale)}
                           {typeof acte.details?.reference === 'string' ? ` · ${acte.details.reference}` : ''}
                         </p>
                       </div>
-                      <button type="button" onClick={() => downloadPdf(acte)} className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#0F2C52] px-2 py-1 text-[10px] font-bold text-white dark:bg-mint-600">
+                      <button type="button" onClick={() => downloadPdf(acte)} className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#0F2C52] px-2 py-1 text-[11px] font-semibold text-white dark:bg-mint-600">
                         <Download className="h-3 w-3" aria-hidden="true" />
                         PDF
                       </button>
@@ -434,7 +434,7 @@ export default function PersonnelDossiersPage() {
 
           {/* Émission d'un document officiel signé + cacheté */}
           <GlassCard className="mt-4 p-4 sm:p-5">
-            <h4 className="flex items-center gap-2 text-sm font-bold text-[#0F2C52] dark:text-white">
+            <h4 className="flex items-center gap-2 text-sm font-semibold text-[#0F2C52] dark:text-white">
               <PenLine className="h-4 w-4 text-[#14735A]" aria-hidden="true" />
               {t('personnel.actes.documentAjouter')}
             </h4>
@@ -453,7 +453,7 @@ export default function PersonnelDossiersPage() {
               <button
                 type="submit"
                 disabled={savingDoc || !docSignature}
-                className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent,#0F2C52)] px-4 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-50"
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent,#0F2C52)] px-4 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
               >
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 {savingDoc ? t('personnel.profil.envoi') : t('personnel.actes.signer')}
@@ -465,7 +465,7 @@ export default function PersonnelDossiersPage() {
               et porte le cachet de l'établissement. */}
           {selected?.statut === 'OUVERT' ? (
             <GlassCard className="mt-4 p-4 sm:p-5">
-              <h4 className="flex items-center gap-2 text-sm font-bold text-[#0F2C52] dark:text-white">
+              <h4 className="flex items-center gap-2 text-sm font-semibold text-[#0F2C52] dark:text-white">
                 <Lock className="h-4 w-4" aria-hidden="true" />
                 {t('personnel.dossier.cloturer')}
               </h4>
@@ -488,7 +488,7 @@ export default function PersonnelDossiersPage() {
                 type="button"
                 disabled={closing || !signature}
                 onClick={closeDossier}
-                className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent,#0F2C52)] px-4 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-50"
+                className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent,#0F2C52)] px-4 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
               >
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 {closing ? t('personnel.profil.envoi') : t('personnel.dossier.cloturer')}
@@ -496,7 +496,7 @@ export default function PersonnelDossiersPage() {
             </GlassCard>
           ) : selected ? (
             <GlassCard className="mt-4 p-4 sm:p-5">
-              <p className="flex items-center gap-2 text-sm font-bold text-mint-700 dark:text-mint-400">
+              <p className="flex items-center gap-2 text-sm font-semibold text-mint-700 dark:text-mint-400">
                 <Lock className="h-4 w-4" aria-hidden="true" />
                 {t('personnel.dossier.clotureReussie')}
               </p>

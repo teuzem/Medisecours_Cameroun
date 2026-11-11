@@ -422,13 +422,13 @@ export default function ActivityPost({
         setComments(!comments) }} aria-expanded={comments} aria-controls={`commentaires-${publication.id}`}>
         <MessageCircle aria-hidden="true" />
         <span className="hidden sm:inline">{t('personnel.profil.activite.commenter')}</span>
-        {publication.nbCommentaires > 0 ? <span className="tabular-nums text-[10px] opacity-70">{publication.nbCommentaires}</span> : null}
+        {publication.nbCommentaires > 0 ? <span className="tabular-nums text-[11px] opacity-70">{publication.nbCommentaires}</span> : null}
       </button>
 
       <button type="button" className={styles.action} onClick={() => setShareOpen(true)}>
         <Share2 aria-hidden="true" />
         <span className="hidden sm:inline">{t('personnel.profil.activite.partager')}</span>
-        {publication.nbPartages > 0 ? <span className="tabular-nums text-[10px] opacity-70">{publication.nbPartages}</span> : null}
+        {publication.nbPartages > 0 ? <span className="tabular-nums text-[11px] opacity-70">{publication.nbPartages}</span> : null}
       </button>
 
       <button type="button" className={`${styles.action} ${publication.enregistre ? styles.actionSaved : ''}`}

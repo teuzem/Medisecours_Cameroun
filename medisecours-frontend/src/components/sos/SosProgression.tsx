@@ -104,7 +104,7 @@ export function SosProgression({
       <button
         type="button"
         onClick={() => setDetails((v) => !v)}
-        className="flex w-full items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300"
+        className="flex w-full items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300"
         aria-expanded={details}
       >
         {details ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -132,7 +132,7 @@ export function SosProgression({
             type="button"
             onClick={() => void avancer(etape)}
             disabled={busy || disabled}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-primary-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-primary-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-primary-700 disabled:opacity-50"
           >
             {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <IconeEtape className="h-3.5 w-3.5" />}
             {t(LIBELLE_ETAPE[etape])}
@@ -142,7 +142,7 @@ export function SosProgression({
           type="button"
           onClick={() => void cloturer()}
           disabled={busy || disabled}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
         >
           {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
           {t('sos.cloturer')}

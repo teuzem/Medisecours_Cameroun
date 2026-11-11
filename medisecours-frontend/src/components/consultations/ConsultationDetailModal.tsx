@@ -73,7 +73,7 @@ export default function ConsultationDetailModal({ consultationId, onClose }) {
         >
           {/* Header */}
           <div className="sticky top-0 z-10 flex items-center justify-between p-5 border-b border-gray-100 dark:border-white/10 bg-white dark:bg-primary-900">
-            <h2 className="font-display text-lg font-bold text-[#0F2C52] dark:text-sable">{t('consultations.detail.title')}</h2>
+            <h2 className="font-display text-lg font-semibold text-[#0F2C52] dark:text-sable">{t('consultations.detail.title')}</h2>
             <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-primary-800 text-gray-400 dark:text-primary-300 transition-colors">
               <X className="w-5 h-5" />
             </button>
@@ -108,15 +108,15 @@ export default function ConsultationDetailModal({ consultationId, onClose }) {
 
               {/* Motif */}
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-primary-400 mb-1.5">{t('consultations.detail.reason')}</h3>
+                <h3 className="text-xs font-semibold text-gray-400 dark:text-primary-400 mb-1.5">{t('consultations.detail.reason')}</h3>
                 <p className="text-sm text-[#374151] dark:text-sable/90 leading-relaxed">{c.motif || t('consultations.detail.reasonFallback')}</p>
               </div>
 
               {/* Patient */}
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-primary-400 mb-2">{t('consultations.detail.patient')}</h3>
+                <h3 className="text-xs font-semibold text-gray-400 dark:text-primary-400 mb-2">{t('consultations.detail.patient')}</h3>
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-primary-500 dark:bg-mint-500 flex items-center justify-center text-white dark:text-primary-900 text-sm font-bold shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-primary-500 dark:bg-mint-500 flex items-center justify-center text-white dark:text-primary-900 text-sm font-semibold shrink-0">
                     {c.patient?.prenom?.[0]}{c.patient?.nom?.[0]}
                   </div>
                   <div>
@@ -132,10 +132,10 @@ export default function ConsultationDetailModal({ consultationId, onClose }) {
 
               {/* Médecin */}
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-primary-400 mb-2">{t('consultations.detail.doctor')}</h3>
+                <h3 className="text-xs font-semibold text-gray-400 dark:text-primary-400 mb-2">{t('consultations.detail.doctor')}</h3>
                 {c.medecin ? (
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center text-white text-sm font-bold shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center text-white text-sm font-semibold shrink-0">
                       {c.medecin?.prenom?.[0]}{c.medecin?.nom?.[0]}
                     </div>
                     <div>
@@ -148,13 +148,13 @@ export default function ConsultationDetailModal({ consultationId, onClose }) {
                     </div>
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-400 dark:text-primary-400 italic">{t('consultations.detail.noDoctor')}</p>
+                  <p className="text-sm text-gray-400 dark:text-primary-400">{t('consultations.detail.noDoctor')}</p>
                 )}
               </div>
 
               {/* Chronologie */}
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-primary-400 mb-3">{t('consultations.detail.timeline')}</h3>
+                <h3 className="text-xs font-semibold text-gray-400 dark:text-primary-400 mb-3">{t('consultations.detail.timeline')}</h3>
                 <div className="space-y-3">
                   <div className="flex items-start gap-3">
                     <div className="w-5 h-5 rounded-full bg-mint-100 dark:bg-primary-800/50 flex items-center justify-center shrink-0 mt-0.5">
@@ -208,7 +208,7 @@ export default function ConsultationDetailModal({ consultationId, onClose }) {
               {/* Prescriptions */}
               {c.prescriptions?.length > 0 && (
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-primary-400 mb-3">{t('consultations.detail.prescriptions')}</h3>
+                  <h3 className="text-xs font-semibold text-gray-400 dark:text-primary-400 mb-3">{t('consultations.detail.prescriptions')}</h3>
                   <div className="space-y-2">
                     {c.prescriptions.map((p) => (
                       <div key={p.id} className="p-3 rounded-xl bg-gray-50 dark:bg-primary-800 border border-gray-100 dark:border-white/10">
@@ -226,7 +226,7 @@ export default function ConsultationDetailModal({ consultationId, onClose }) {
                               </ul>
                             )}
                             {p.recommandations && (
-                              <p className="text-xs text-gray-500 dark:text-primary-400 mt-1 italic">{p.recommandations}</p>
+                              <p className="text-xs text-gray-500 dark:text-primary-400 mt-1">{p.recommandations}</p>
                             )}
                           </div>
                           <button

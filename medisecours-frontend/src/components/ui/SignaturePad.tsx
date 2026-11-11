@@ -154,7 +154,7 @@ export default function SignaturePad({ value, onChange, readOnly = false, classN
 
       {!readOnly && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <label className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900">
+          <label className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900">
             <Upload className="h-3.5 w-3.5" />
             {processing ? t('signature.processing') : t('signature.upload')}
             <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={handleUpload} disabled={processing} />
@@ -162,7 +162,7 @@ export default function SignaturePad({ value, onChange, readOnly = false, classN
           <button
             type="button"
             onClick={clear}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             {t('signature.clear')}

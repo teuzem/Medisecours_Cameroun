@@ -182,7 +182,7 @@ export default function MedecinPrescriptionsPage() {
     <div className="medecin-consultations-page py-6 lg:py-8">
       {/* En-tête */}
       <div className="medecin-consultations-header mb-8">
-        <h1 className="font-display text-2xl font-bold">{t('prescriptions.title')}</h1>
+        <h1 className="font-display text-2xl font-semibold">{t('prescriptions.title')}</h1>
         <p className="mt-1">
           {counts.BROUILLON > 0
             ? t('prescriptions.draftCount', { count: counts.BROUILLON })

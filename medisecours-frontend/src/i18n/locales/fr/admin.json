@@ -13,7 +13,7 @@
       "navSignalements": "Signalements",
       "navAvisEtablissements": "Avis établissements",
       "navParametres": "Paramètres",
-      "welcome": "Bienvenue, {{name}}",
+      "welcome": "Administration : {{name}}",
       "adminConsole": "Admin console",
       "pageMeta": {
         "overviewTitle": "Dashboard admin",
@@ -843,7 +843,7 @@
       "cancel": "Annuler",
       "download": "Télécharger",
       "downloading": "Génération...",
-      "toastSaved": "Ordonnance enregistrée !",
+      "toastSaved": "Ordonnance enregistrée.",
       "toastError": "Échec de l'enregistrement.",
       "toastPdfError": "La génération du PDF a échoué.",
       "pdfName": "Ordonnance_{{name}}.pdf"

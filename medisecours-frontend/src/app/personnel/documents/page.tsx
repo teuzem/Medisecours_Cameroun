@@ -68,7 +68,7 @@ export default function PersonnelDocumentsPage() {
                       <FileText className="h-4.5 w-4.5" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-[#0F2C52] dark:text-white">{acte.titre}</p>
+                      <p className="truncate text-sm font-semibold text-[#0F2C52] dark:text-white">{acte.titre}</p>
                       <p className="mt-0.5 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
                         {acte.patient ? `${t('personnel.documents.patient')} : ${acte.patient} · ` : ''}
                         {acte.auteur ? `${acte.auteur} · ` : ''}
@@ -110,7 +110,7 @@ export default function PersonnelDocumentsPage() {
                             URL.revokeObjectURL(url)
                           })
                       }}
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#0F2C52] px-3 text-xs font-bold text-white transition hover:bg-[#16395F] dark:bg-mint-600 dark:hover:bg-mint-500"
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#0F2C52] px-3 text-xs font-semibold text-white transition hover:bg-[#16395F] dark:bg-mint-600 dark:hover:bg-mint-500"
                     >
                       <Download className="h-3.5 w-3.5" aria-hidden="true" />
                       {t('personnel.documents.telecharger')}
@@ -124,7 +124,7 @@ export default function PersonnelDocumentsPage() {
       </GlassCard>
 
       <p className="mt-4 text-center text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-        <Link href="/personnel/dossiers" className="font-bold text-[#1E3A5F] hover:underline dark:text-emerald-300">
+        <Link href="/personnel/dossiers" className="font-semibold text-[#1E3A5F] hover:underline dark:text-emerald-300">
           {t('personnel.layout.dossiers')}
         </Link>
       </p>

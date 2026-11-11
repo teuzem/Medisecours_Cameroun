@@ -161,7 +161,7 @@ export default function PersonnelValidationPanel({ centreId }: { centreId: numbe
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-bold text-primary-900 dark:text-sable">
+        <h2 className="text-lg font-semibold text-primary-900 dark:text-sable">
           {t('etablissement.personnelValidation.titre')}
         </h2>
         <p className="mt-1 text-sm text-primary-300">
@@ -229,7 +229,7 @@ export default function PersonnelValidationPanel({ centreId }: { centreId: numbe
             <li key={p.id} className="rounded-2xl border border-primary-100 bg-white p-4 dark:border-white/5 dark:bg-primary-800">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-100 text-sm font-bold text-primary-700 dark:bg-white/10 dark:text-sable">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-100 text-sm font-semibold text-primary-700 dark:bg-white/10 dark:text-sable">
                     {initiales(p.prenom, p.nom)}
                   </div>
                   <div className="min-w-0">
@@ -250,7 +250,7 @@ export default function PersonnelValidationPanel({ centreId }: { centreId: numbe
                     {p.totalAvis > 0 && (
                       <p className="mt-1.5 flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-400">
                         <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden />
-                        <span className="font-bold">{p.noteMoyenne.toFixed(1)}</span>
+                        <span className="font-semibold">{p.noteMoyenne.toFixed(1)}</span>
                         <span className="text-primary-300">
                           ({t('etablissement.personnelValidation.avisRecus', { count: p.totalAvis })})
                         </span>

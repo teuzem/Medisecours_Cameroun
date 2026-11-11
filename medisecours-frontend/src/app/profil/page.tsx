@@ -118,7 +118,7 @@ function formFromUser(user: any) {
 
 function Card({ accent = '', className = '', children }: { accent?: string; className?: string; children: ReactNode }) {
   return (
-    <div className={`bg-white dark:bg-primary-700/40 border border-slate-100 dark:border-white/10 rounded-2xl p-5 shadow-xs transition-all ${accent} ${className}`}>
+    <div className={`bg-white dark:bg-primary-700/40 border border-slate-100 dark:border-white/10 rounded-2xl p-5 transition ${accent} ${className}`}>
       {children}
     </div>
   )
@@ -168,7 +168,7 @@ function FieldRow({ icon, label, value, placeholder, emptyLabel, editing, onChan
         {icon}
       </span>
       <div className="flex-1 min-w-0">
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">{label}</p>
+        <p className="text-xs font-semibold text-slate-400 ">{label}</p>
         {editing ? (
           phoneCountry && onValueChange ? (
             <div className="mt-1">
@@ -268,7 +268,7 @@ function ContactsEditor({ contacts, onChange }: {
       {contacts.map((c, i) => (
         <div key={i} className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-primary-900/40 p-3 space-y-2">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">{t('visitor.profil.contactNumber', { number: i + 1 })}</p>
+            <p className="text-xs font-semibold text-slate-400 ">{t('visitor.profil.contactNumber', { number: i + 1 })}</p>
             <button type="button" onClick={() => remove(i)} className="p-1 text-red-400 hover:text-red-600" title={t('visitor.profil.delete')}>
               <X className="w-4 h-4" />
             </button>
@@ -361,7 +361,7 @@ function PatientReportCard({ report }: { report: PatientReport }) {
     <article className="p-5 sm:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <p className="truncate text-base font-extrabold text-slate-900 dark:text-white">
+          <p className="truncate text-base font-semibold text-slate-900 dark:text-white">
             {doctorName === 'Dr' ? t('visitor.profil.concernedDoctor') : doctorName}
           </p>
           <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-300">
@@ -371,14 +371,14 @@ function PatientReportCard({ report }: { report: PatientReport }) {
             {t('visitor.profil.sentOn', { date: formatReportDate(report.createdAt, reportDateLocale(i18n.language)) })}
           </p>
         </div>
-        <span className={`inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold ${status.className}`}>
+        <span className={`inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${status.className}`}>
           <StatusIcon className="h-3.5 w-3.5" />
           {t(status.labelKey)}
         </span>
       </div>
 
       <div className="mt-4 rounded-2xl border border-slate-100 bg-slate-50 p-4 dark:border-white/10 dark:bg-primary-900/40">
-        <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">
+        <p className="text-[11px] font-semibold text-slate-400">
           {t(REPORT_REASON_LABELS[report.motif] ?? report.motif)}
         </p>
         <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700 dark:text-slate-200">
@@ -393,7 +393,7 @@ function PatientReportCard({ report }: { report: PatientReport }) {
       }`}>
         <div className="flex items-center gap-2">
           <MessageSquareText className={`h-4 w-4 ${report.noteAdmin ? 'text-primary-500 dark:text-mint-300' : 'text-slate-400'}`} />
-          <p className="text-xs font-extrabold uppercase tracking-[0.04em] text-slate-700 dark:text-slate-200">
+          <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
             {t('visitor.profil.adminResponse')}
           </p>
         </div>
@@ -444,7 +444,7 @@ function PatientReportRow({
         <StatusIcon className="h-4 w-4" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-extrabold text-slate-900 dark:text-white">
+        <span className="block truncate text-sm font-semibold text-slate-900 dark:text-white">
           {doctorName === 'Dr' ? t('visitor.profil.concernedDoctor') : doctorName}
         </span>
         <span className="mt-1 block truncate text-xs text-slate-500 dark:text-slate-300">
@@ -452,11 +452,11 @@ function PatientReportRow({
           <span className="mx-1.5 text-slate-300 dark:text-slate-600">·</span>
           {new Date(report.createdAt).toLocaleDateString(reportDateLocale(i18n.language))}
         </span>
-        <span className="mt-1 block text-[11px] font-bold text-slate-500 dark:text-slate-300 sm:hidden">
+        <span className="mt-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-300 sm:hidden">
           {t(status.labelKey)}
         </span>
       </span>
-      <span className={`hidden shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold sm:inline-flex ${status.className}`}>
+      <span className={`hidden shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold sm:inline-flex ${status.className}`}>
         <StatusIcon className="h-3 w-3" />
         {t(status.labelKey)}
       </span>
@@ -574,20 +574,20 @@ function AccountSecurityCard() {
       </p>
       <form onSubmit={submitPassword} className="space-y-3">
         <div>
-          <label htmlFor="sec-current" className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+          <label htmlFor="sec-current" className="text-xs font-semibold text-slate-400">
             {t('visitor.profil.securityCurrentPassword')}
           </label>
           <input id="sec-current" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required className={inputClass} />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label htmlFor="sec-new" className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <label htmlFor="sec-new" className="text-xs font-semibold text-slate-400">
               {t('visitor.profil.securityNewPassword')}
             </label>
             <input id="sec-new" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required className={inputClass} />
           </div>
           <div>
-            <label htmlFor="sec-confirm" className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <label htmlFor="sec-confirm" className="text-xs font-semibold text-slate-400">
               {t('visitor.profil.securityConfirmPassword')}
             </label>
             <input id="sec-confirm" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required className={inputClass} />
@@ -603,7 +603,7 @@ function AccountSecurityCard() {
       </form>
       <form onSubmit={submitEmail} className="mt-5 space-y-3 border-t border-slate-100 pt-5 dark:border-white/10">
         <div>
-          <label htmlFor="sec-email" className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+          <label htmlFor="sec-email" className="text-xs font-semibold text-slate-400">
             {t('visitor.profil.securityNewEmail')}
           </label>
           <input id="sec-email" type="email" autoComplete="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} required className={inputClass} />
@@ -782,7 +782,7 @@ export default function ProfilPage() {
       <div className="w-full py-6 sm:py-8 lg:py-10">
         <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 className="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-slate-950 dark:text-white">{isMedecin ? t('visitor.profil.titleDoctor') : t('visitor.profil.titlePatient')}</h1>
+            <h1 className="mt-2 font-display text-2xl sm:text-3xl font-semibold text-slate-950 dark:text-white">{isMedecin ? t('visitor.profil.titleDoctor') : t('visitor.profil.titlePatient')}</h1>
             <p className="mt-2 max-w-2xl text-sm text-slate-500 dark:text-slate-300">
               {t('visitor.profil.intro')}
             </p>
@@ -800,7 +800,7 @@ export default function ProfilPage() {
             <button
               onClick={() => editing ? handleSave() : setEditing(true)}
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-bold text-white shadow-primary-500/20 transition-colors hover:bg-primary-600 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-600 disabled:opacity-60"
             >
               {editing ? <><Save className="h-4 w-4" /> {saving ? t('visitor.profil.saving') : t('visitor.profil.save')}</> : <><Edit3 className="h-4 w-4" /> {t('visitor.profil.editProfile')}</>}
             </button>
@@ -811,7 +811,7 @@ export default function ProfilPage() {
           <section className="rounded-lg border border-slate-200/80 bg-white p-5 dark:border-white/10 dark:bg-primary-800/80 sm:p-6">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
               <div className="relative shrink-0">
-                <div className="h-28 w-28 overflow-hidden rounded-3xl bg-primary-500 text-3xl font-extrabold text-white shadow-primary-500/20 ring-4 ring-mint-50 dark:ring-white/10 flex items-center justify-center">
+                <div className="h-28 w-28 overflow-hidden rounded-3xl bg-primary-500 text-3xl font-semibold text-white ring-4 ring-mint-50 dark:ring-white/10 flex items-center justify-center">
                   {user.photoProfil ? (
                     <img src={resolveImgPath(user.photoProfil)} alt="" className="h-full w-full object-cover" onError={(e) => { const img = e.target as HTMLImageElement; img.style.display = 'none'; const fb = img.nextSibling as HTMLElement | null; if (fb) fb.style.display = 'flex' }} />
                   ) : null}
@@ -830,22 +830,22 @@ export default function ProfilPage() {
 
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-mint-100 bg-mint-50 px-3 py-1 text-xs font-bold text-primary-600 dark:border-primary-500/20 dark:bg-primary-500/10 dark:text-mint-200">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-mint-100 bg-mint-50 px-3 py-1 text-xs font-semibold text-primary-600 dark:border-primary-500/20 dark:bg-primary-500/10 dark:text-mint-200">
                     <ShieldCheck className="h-3.5 w-3.5" /> {roleLabel}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-200">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-200">
                     <Lock className="h-3.5 w-3.5" /> {t('visitor.profil.protectedData')}
                   </span>
                 </div>
-                <h2 className="mt-3 truncate font-display text-2xl font-extrabold text-slate-950 dark:text-white">{user.prenom} {user.nom}</h2>
+                <h2 className="mt-3 truncate font-display text-2xl font-semibold text-slate-950 dark:text-white">{user.prenom} {user.nom}</h2>
                 <p className="mt-1 truncate text-sm font-medium text-slate-500 dark:text-slate-300">{user.email}</p>
                 <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-primary-900/40">
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">{t('visitor.profil.mainContact')}</p>
+                    <p className="text-[11px] font-semibold text-slate-400">{t('visitor.profil.mainContact')}</p>
                     <p className="mt-1 truncate text-sm font-semibold text-slate-800 dark:text-sable">{form.telephone || t('visitor.profil.phoneNotProvided')}</p>
                   </div>
                   <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-primary-900/40">
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">{t('visitor.profil.medicalMarker')}</p>
+                    <p className="text-[11px] font-semibold text-slate-400">{t('visitor.profil.medicalMarker')}</p>
                     <p className="mt-1 truncate text-sm font-semibold text-slate-800 dark:text-sable">{primaryLocation}</p>
                   </div>
                 </div>
@@ -856,22 +856,22 @@ export default function ProfilPage() {
           <aside className="rounded-lg border border-slate-200/80 bg-white p-5 dark:border-white/10 dark:bg-primary-800/80 sm:p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.04em] text-slate-400">{t('visitor.profil.medicalRecord')}</p>
-                <h2 className="mt-2 font-display text-xl font-extrabold text-slate-950 dark:text-white">{t('visitor.profil.completion')}</h2>
+                <p className="text-xs font-semibold text-slate-400">{t('visitor.profil.medicalRecord')}</p>
+                <h2 className="mt-2 font-display text-xl font-semibold text-slate-950 dark:text-white">{t('visitor.profil.completion')}</h2>
               </div>
-              <span className="rounded-2xl bg-primary-500 px-3 py-1.5 text-sm font-extrabold text-white">{completion}%</span>
+              <span className="rounded-2xl bg-primary-500 px-3 py-1.5 text-sm font-semibold text-white">{completion}%</span>
             </div>
             <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-primary-900">
-              <div className="h-full rounded-full bg-primary-500 transition-all" style={{ width: `${completion}%` }} />
+              <div className="h-full rounded-full bg-primary-500 transition" style={{ width: `${completion}%` }} />
             </div>
             <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
               <div className="rounded-2xl border border-slate-100 bg-slate-50 p-3 dark:border-white/10 dark:bg-primary-900/40">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">{t('visitor.profil.group')}</p>
-                <p className="mt-1 font-extrabold text-slate-900 dark:text-white">{form.groupeSanguin || '-'}</p>
+                <p className="text-[11px] font-semibold text-slate-400">{t('visitor.profil.group')}</p>
+                <p className="mt-1 font-semibold text-slate-900 dark:text-white">{form.groupeSanguin || '-'}</p>
               </div>
               <div className="rounded-2xl border border-slate-100 bg-slate-50 p-3 dark:border-white/10 dark:bg-primary-900/40">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">{t('visitor.profil.allergies')}</p>
-                <p className="mt-1 font-extrabold text-slate-900 dark:text-white">{form.allergies.length}</p>
+                <p className="text-[11px] font-semibold text-slate-400">{t('visitor.profil.allergies')}</p>
+                <p className="mt-1 font-semibold text-slate-900 dark:text-white">{form.allergies.length}</p>
               </div>
             </div>
             <p className="mt-5 text-sm leading-6 text-slate-500 dark:text-slate-300">
@@ -943,12 +943,12 @@ export default function ProfilPage() {
                     ) : form.groupeSanguin ? (
                       <div className="flex items-center justify-between gap-3 rounded-2xl border border-red-100 bg-red-50 px-4 py-4 dark:border-red-500/20 dark:bg-red-500/10">
                         <span className="text-sm font-semibold text-slate-500 dark:text-slate-300">{t('visitor.profil.groupProvided')}</span>
-                        <span className="inline-flex items-center gap-2 rounded-full bg-red-600 px-4 py-2 text-sm font-extrabold text-white shadow-red-600/20">
+                        <span className="inline-flex items-center gap-2 rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white">
                           <Droplet className="h-4 w-4" /> {form.groupeSanguin}
                         </span>
                       </div>
                     ) : (
-                      <button onClick={() => setEditing(true)} className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-700 transition-colors hover:bg-amber-100">
+                      <button onClick={() => setEditing(true)} className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-700 transition-colors hover:bg-amber-100">
                         <Plus className="h-4 w-4" /> {t('visitor.profil.fillBloodGroup')}
                       </button>
                     )}
@@ -967,7 +967,7 @@ export default function ProfilPage() {
                         ))}
                       </div>
                     ) : (
-                      <div className="flex items-center gap-2 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300">
+                      <div className="flex items-center gap-2 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300">
                         <ShieldCheck className="h-4 w-4 shrink-0" /> {t('visitor.profil.noAllergy')}
                       </div>
                     )}
@@ -986,14 +986,14 @@ export default function ProfilPage() {
                             <Phone className="h-4 w-4" />
                           </span>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-extrabold text-slate-900 dark:text-white">{c.nom || t('visitor.profil.contact')}</p>
+                            <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{c.nom || t('visitor.profil.contact')}</p>
                             <p className="truncate text-xs font-medium text-slate-500 dark:text-slate-300">{c.telephone}{c.lien ? ` · ${c.lien}` : ''}</p>
                           </div>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <button onClick={() => setEditing(true)} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-red-200 px-4 py-4 text-sm font-bold text-red-500 transition-colors hover:border-red-300 hover:bg-red-50 dark:border-red-500/20 dark:hover:bg-red-500/10">
+                    <button onClick={() => setEditing(true)} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-red-200 px-4 py-4 text-sm font-semibold text-red-500 transition-colors hover:border-red-300 hover:bg-red-50 dark:border-red-500/20 dark:hover:bg-red-500/10">
                       <Plus className="h-4 w-4" /> {t('visitor.profil.addEmergencyContact')}
                     </button>
                   )}
@@ -1007,7 +1007,7 @@ export default function ProfilPage() {
                       badgeClass="bg-red-50 dark:bg-red-500/10 text-red-600"
                     />
                     {!reportsLoading && !reportsError && (
-                      <span className="w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600 dark:bg-white/10 dark:text-slate-200">
+                      <span className="w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-200">
                         {t('visitor.profil.reportsCount', { count: reports.length })}
                       </span>
                     )}
@@ -1042,7 +1042,7 @@ export default function ProfilPage() {
                           <button
                             type="button"
                             onClick={() => setReportsHistoryOpen(true)}
-                            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm font-bold text-slate-700 transition-colors hover:border-mint-200 hover:bg-mint-50 hover:text-primary-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:border-primary-500/30 dark:hover:bg-primary-500/10"
+                            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm font-semibold text-slate-700 transition-colors hover:border-mint-200 hover:bg-mint-50 hover:text-primary-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:border-primary-500/30 dark:hover:bg-primary-500/10"
                           >
                             {t('visitor.profil.viewReports', { count: reports.length })}
                             <ChevronRight className="h-4 w-4" />
@@ -1080,7 +1080,7 @@ export default function ProfilPage() {
               />
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-slate-800 dark:text-sable">{t('visitor.profil.darkTheme')}</p>
+                  <p className="text-sm font-semibold text-slate-800 dark:text-sable">{t('visitor.profil.darkTheme')}</p>
                   <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-300">
                     {t('visitor.profil.darkThemeDesc')}
                   </p>
@@ -1098,7 +1098,7 @@ export default function ProfilPage() {
                   }`}
                 >
                   <span
-                    className={`absolute left-0.5 top-0.5 flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white text-slate-500 transition-transform ${
+                    className={`absolute left-0.5 top-0.5 flex h-[24px] w-[24px] items-center justify-center rounded-full bg-white text-slate-500 transition-transform ${
                       dark ? 'translate-x-[22px]' : 'translate-x-0.5'
                     }`}
                   >

@@ -154,7 +154,7 @@ export default function Navbar() {
                   {l.label}
                   
                   {l.badge !== undefined && l.badge > 0 && !estDansLaMessagerie && (
-                    <span className="ml-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-urgence-500 text-white text-[10px] font-bold animate-pulse">
+                    <span className="ml-1 flex items-center justify-center min-w-[20px] h-[20px] px-1 rounded-full bg-urgence-500 text-white text-[11px] font-semibold animate-pulse">
                       {l.badge > 99 ? '99+' : l.badge}
                     </span>
                   )}
@@ -195,7 +195,7 @@ export default function Navbar() {
                   href={accountHref}
                   className="group relative flex items-center gap-2 pl-1 pr-3 py-1 border border-primary-500/30 text-primary-600 transition-colors hover:bg-primary-500/10 dark:border-white/20 dark:text-primary-100"
                 >
-                  <div className="w-7 h-7 rounded-full overflow-hidden bg-white/20 flex items-center justify-center text-[10px] font-bold">
+                  <div className="w-7 h-7 rounded-full overflow-hidden bg-white/20 flex items-center justify-center text-[11px] font-semibold">
                     {user?.photoProfil ? (
                       <img src={resolveImgPath(user.photoProfil)} alt="" className="w-full h-full object-cover" onError={(e) => { const img = e.target as HTMLImageElement; img.style.display = 'none'; const fb = img.nextSibling as HTMLElement | null; if (fb) fb.style.display = 'flex' }} />
                     ) : null}
@@ -275,7 +275,7 @@ export default function Navbar() {
                   >
                     <MessageCircle className="h-4 w-4" />
                     {unreadCount > 0 && !estDansLaMessagerie && (
-                      <span className="absolute -right-1 -top-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-urgence-500 px-1 text-[9px] font-bold text-white ring-2 ring-white dark:ring-slate-900">
+                      <span className="absolute -right-1 -top-1 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-urgence-500 px-1 text-[11px] font-semibold text-white ring-2 ring-white dark:ring-slate-900">
                         {unreadCount > 99 ? '99+' : unreadCount}
                       </span>
                     )}
@@ -338,7 +338,7 @@ export default function Navbar() {
                       : ''
                   }`}>
                     <Icon 
-                      className={`h-5 w-5 transition-colors duration-200 sm:h-[22px] sm:w-[22px] ${
+                      className={`h-5 w-5 transition-colors duration-200 sm:h-[24px] sm:w-[24px] ${
                         active 
                           ? 'text-primary-500 dark:text-mint-400' 
                           : 'text-primary-400 dark:text-primary-300'
@@ -348,14 +348,14 @@ export default function Navbar() {
 
                     {/* Notification badge */}
                     {item.badge !== undefined && item.badge > 0 && !estDansLaMessagerie && (
-                      <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-urgence-500 text-white text-[10px] font-bold ring-2 ring-white dark:ring-[#111827]">
+                      <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[20px] h-[20px] px-1 rounded-full bg-urgence-500 text-white text-[11px] font-semibold ring-2 ring-white dark:ring-[#111827]">
                         {item.badge > 99 ? '99+' : item.badge}
                       </span>
                     )}
                   </div>
 
                   {/* Label */}
-                  <span className={`max-w-full truncate text-[8px] font-semibold leading-tight transition-colors duration-200 sm:text-[10px] ${
+                  <span className={`max-w-full truncate text-[11px] font-semibold leading-tight transition-colors duration-200 sm:text-[11px] ${
                     active 
                       ? 'text-primary-500 dark:text-mint-400' 
                       : 'text-primary-400 dark:text-primary-300'
@@ -365,7 +365,7 @@ export default function Navbar() {
 
                   {/* Active bar indicator */}
                   {active && (
-                    <span className="absolute -bottom-1 w-5 h-[3px] bg-mint-500" />
+                    <span className="absolute -bottom-1 w-5 h-[4px] bg-mint-500" />
                   )}
                 </Link>
               )
@@ -374,8 +374,8 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* Bottom spacer so page content doesn't hide behind the tab bar */}
-        <div className={`xl:hidden h-[88px] ${
+      {/* order-last moves it below the footer in the body flex column */}
+        <div className={`order-last xl:hidden h-[88px] ${
         isMapRoute ? 'hidden' : (inConversation ? 'hidden md:block' : '')
         }`} />
       </>

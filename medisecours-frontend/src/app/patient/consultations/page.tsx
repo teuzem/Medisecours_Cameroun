@@ -385,7 +385,7 @@ export default function PatientConsultationsPage() {
       <header className="border-b border-slate-200 pb-6 dark:border-white/10">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 className="mt-2 font-display text-3xl font-bold text-slate-950 dark:text-white">
+            <h1 className="mt-2 font-display text-3xl font-semibold text-slate-950 dark:text-white">
               {t('patient.consultations.title')}
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
@@ -396,7 +396,7 @@ export default function PatientConsultationsPage() {
             <button
               type="button"
               onClick={() => setShowPrescriptions(true)}
-              className="inline-flex h-11 items-center justify-center gap-2 border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-50 dark:border-white/10 dark:bg-slate-900 dark:text-white dark:hover:bg-white/5"
+              className="inline-flex h-11 items-center justify-center gap-2 border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-white/10 dark:bg-slate-900 dark:text-white dark:hover:bg-white/5"
             >
               <Pill className="h-4 w-4" aria-hidden="true" />
               {t('visitor.nav.prescriptions')}
@@ -404,7 +404,7 @@ export default function PatientConsultationsPage() {
             <button
               type="button"
               onClick={() => setShowForm(true)}
-              className="inline-flex h-11 items-center justify-center gap-2 bg-slate-950 px-4 text-sm font-bold text-white transition hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+              className="inline-flex h-11 items-center justify-center gap-2 bg-slate-950 px-4 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               {t('patient.consultations.new')}
@@ -454,7 +454,7 @@ export default function PatientConsultationsPage() {
               <stat.icon className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className="min-w-0">
-              <strong className="block font-display text-2xl font-bold text-slate-950 dark:text-white">
+              <strong className="block font-display text-2xl font-semibold text-slate-950 dark:text-white">
                 {stat.value ?? '-'}
               </strong>
               <span className="block truncate text-xs font-semibold text-slate-500 dark:text-slate-300">
@@ -480,7 +480,7 @@ export default function PatientConsultationsPage() {
                   <Stethoscope className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 className="font-display text-xl font-bold text-slate-950 dark:text-white">
+                  <h2 className="font-display text-xl font-semibold text-slate-950 dark:text-white">
                     {t('patient.consultations.formTitle')}
                   </h2>
                   <p className="mt-1 text-sm text-slate-500 dark:text-slate-300">
@@ -501,7 +501,7 @@ export default function PatientConsultationsPage() {
 
             <div className="mt-5 grid gap-5 lg:grid-cols-[1.4fr_0.6fr]">
               <label className="block">
-                <span className="text-xs font-bold text-slate-500">
+                <span className="text-xs font-semibold text-slate-500">
                   {t('patient.consultations.symptomsLabel')}
                 </span>
                 <textarea
@@ -515,7 +515,7 @@ export default function PatientConsultationsPage() {
               </label>
 
               <fieldset>
-                <legend className="text-xs font-bold text-slate-500">
+                <legend className="text-xs font-semibold text-slate-500">
                   {t('patient.consultations.severityLabel')}
                 </legend>
                 <div className="mt-2 grid gap-2">
@@ -527,7 +527,7 @@ export default function PatientConsultationsPage() {
                         type="button"
                         aria-pressed={priorite === value}
                         onClick={() => setPriorite(value)}
-                        className={`h-11 border px-4 text-left text-sm font-bold transition ${
+                        className={`h-11 border px-4 text-left text-sm font-semibold transition ${
                           priorite === value
                             ? config.className
                             : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-white/5'
@@ -542,7 +542,7 @@ export default function PatientConsultationsPage() {
             </div>
 
             <fieldset className="mt-5 border-t border-slate-100 pt-5 dark:border-white/10">
-              <legend className="flex items-center gap-1.5 text-xs font-bold text-slate-500">
+              <legend className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
                 <Video className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('patient.consultations.modeLabel')}
               </legend>
@@ -569,7 +569,7 @@ export default function PatientConsultationsPage() {
                       aria-hidden="true"
                     />
                     <span>
-                      <span className="block text-sm font-bold text-slate-900 dark:text-white">{t(labelKey)}</span>
+                      <span className="block text-sm font-semibold text-slate-900 dark:text-white">{t(labelKey)}</span>
                       <span className="block text-xs text-slate-500 dark:text-slate-400">{t(hintKey)}</span>
                     </span>
                   </button>
@@ -579,7 +579,7 @@ export default function PatientConsultationsPage() {
 
             <div className="mt-5 border-t border-slate-100 pt-5 dark:border-white/10">
               <label className="block">
-                <span className="flex items-center gap-1.5 text-xs font-bold text-slate-500">
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
                   <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
                   {t('patient.consultations.establishmentLabel')}
                 </span>
@@ -599,14 +599,14 @@ export default function PatientConsultationsPage() {
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
-                className="inline-flex h-11 items-center justify-center border border-slate-300 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 dark:border-white/10 dark:bg-slate-900 dark:text-white dark:hover:bg-white/5"
+                className="inline-flex h-11 items-center justify-center border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-white/10 dark:bg-slate-900 dark:text-white dark:hover:bg-white/5"
               >
                 {t('common.cancel')}
               </button>
               <button
                 type="submit"
                 disabled={submitting || !motif.trim()}
-                className="inline-flex h-11 items-center justify-center gap-2 bg-emerald-700 px-5 text-sm font-bold text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                className="inline-flex h-11 items-center justify-center gap-2 bg-emerald-700 px-5 text-sm font-semibold text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-emerald-600 dark:hover:bg-emerald-500"
               >
                 <Stethoscope className="h-4 w-4" aria-hidden="true" />
                 {submitting ? t('patient.consultations.sending') : t('patient.consultations.send')}
@@ -619,7 +619,7 @@ export default function PatientConsultationsPage() {
       <section className="mt-8 border-t border-slate-200 pt-8 dark:border-white/10">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="mt-1 font-display text-2xl font-bold text-slate-950 dark:text-white">
+            <h2 className="mt-1 font-display text-2xl font-semibold text-slate-950 dark:text-white">
               {showHistory
                 ? t('patient.consultations.historyTitle')
                 : t('patient.consultations.recentTitle')}
@@ -666,7 +666,7 @@ export default function PatientConsultationsPage() {
                   type="button"
                   aria-pressed={filter === tab.key}
                   onClick={() => setFilter(tab.key)}
-                  className={`h-12 whitespace-nowrap px-3 text-xs font-bold transition ${
+                  className={`h-12 whitespace-nowrap px-3 text-xs font-semibold transition ${
                     filter === tab.key
                       ? 'bg-slate-950 text-white dark:bg-white dark:text-slate-950'
                       : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-white/5'
@@ -685,7 +685,7 @@ export default function PatientConsultationsPage() {
               <select
                 value={modeFilter}
                 onChange={(event) => setModeFilter(event.target.value as ModeFilter)}
-                className="h-full bg-transparent text-xs font-bold text-slate-600 outline-none dark:text-slate-300"
+                className="h-full bg-transparent text-xs font-semibold text-slate-600 outline-none dark:text-slate-300"
                 aria-label={t('patient.consultations.modeFilterLabel')}
               >
                 <option value="TOUS">{t('patient.consultations.modeAll')}</option>
@@ -714,7 +714,7 @@ export default function PatientConsultationsPage() {
             ) : (
               <Inbox className="mx-auto h-8 w-8 text-slate-400" aria-hidden="true" />
             )}
-            <h3 className="mt-3 font-display text-lg font-bold text-slate-950 dark:text-white">
+            <h3 className="mt-3 font-display text-lg font-semibold text-slate-950 dark:text-white">
               {searchQuery
                 ? t('patient.consultations.emptySearchTitle')
                 : filter === 'TOUTES'
@@ -736,7 +736,7 @@ export default function PatientConsultationsPage() {
               <button
                 type="button"
                 onClick={() => setShowForm(true)}
-                className="mt-5 inline-flex h-11 items-center justify-center gap-2 bg-emerald-700 px-4 text-sm font-bold text-white transition hover:bg-emerald-600"
+                className="mt-5 inline-flex h-11 items-center justify-center gap-2 bg-emerald-700 px-4 text-sm font-semibold text-white transition hover:bg-emerald-600"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 {t('patient.consultations.new')}
@@ -768,11 +768,11 @@ export default function PatientConsultationsPage() {
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <span className="flex flex-wrap items-center gap-1.5">
-                            <span className={`border px-2 py-1 text-[10px] font-semibold ${style.badge}`}>
+                            <span className={`border px-2 py-1 text-[11px] font-semibold ${style.badge}`}>
                               {t(style.labelKey)}
                             </span>
                             <span
-                              className={`inline-flex items-center gap-1 border px-2 py-1 text-[10px] font-semibold ${
+                              className={`inline-flex items-center gap-1 border px-2 py-1 text-[11px] font-semibold ${
                                 (consultation.mode ?? 'PRESENTIEL') === 'TELECONSULTATION'
                                   ? 'border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-sky-200'
                                   : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300'
@@ -796,7 +796,7 @@ export default function PatientConsultationsPage() {
                             </span>
                           </span>
                           {consultation.priorite !== 'NORMALE' && (
-                            <span className="inline-flex items-center gap-1 text-xs font-bold text-red-600 dark:text-red-300">
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 dark:text-red-300">
                               <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                               {consultation.priorite === 'CRITIQUE'
                                 ? t('patient.consultations.urgencyCritical')
@@ -804,7 +804,7 @@ export default function PatientConsultationsPage() {
                             </span>
                           )}
                         </div>
-                        <h3 className="mt-3 line-clamp-2 font-display text-lg font-bold leading-6 text-slate-950 dark:text-white">
+                        <h3 className="mt-3 line-clamp-2 font-display text-lg font-semibold leading-6 text-slate-950 dark:text-white">
                           {consultation.motif || t('patient.consultations.fallbackTitle')}
                         </h3>
                         <div className="mt-3 space-y-2 text-xs text-slate-500 dark:text-slate-300">
@@ -839,7 +839,7 @@ export default function PatientConsultationsPage() {
                         <button
                           type="button"
                           onClick={() => setDetailFor(consultation.id)}
-                          className="inline-flex h-10 items-center justify-center gap-2 border border-slate-200 px-3 text-xs font-bold text-slate-600 transition hover:bg-slate-50 hover:text-slate-950 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
+                          className="inline-flex h-10 items-center justify-center gap-2 border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-950 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
                           title={t('patient.consultations.viewDetails')}
                         >
                           <Activity className="h-4 w-4" aria-hidden="true" />
@@ -857,7 +857,7 @@ export default function PatientConsultationsPage() {
                       </div>
 
                       {consultation.statut === 'OUVERTE' && (
-                        <span className="border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-200">
+                        <span className="border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-200">
                           {t('consultations.pending')}
                         </span>
                       )}
@@ -865,14 +865,14 @@ export default function PatientConsultationsPage() {
                         <button
                           type="button"
                           onClick={() => openChat(consultation)}
-                          className="inline-flex h-10 items-center justify-center gap-2 bg-emerald-700 px-4 text-xs font-bold text-white transition hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                          className="inline-flex h-10 items-center justify-center gap-2 bg-emerald-700 px-4 text-xs font-semibold text-white transition hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500"
                         >
                           <MessageSquare className="h-4 w-4" aria-hidden="true" />
                           {t('consultations.discuss')}
                         </button>
                       )}
                       {consultation.statut === 'TERMINEE' && (
-                        <span className="border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-200">
+                        <span className="border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-200">
                           {t('consultations.finished')}
                         </span>
                       )}
@@ -894,7 +894,7 @@ export default function PatientConsultationsPage() {
                 setShowHistory(true)
                 void setSize((currentSize) => Math.max(currentSize, 2))
               }}
-              className="mt-3 inline-flex h-11 items-center justify-center gap-2 border border-slate-300 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 dark:border-white/10 dark:bg-slate-900 dark:text-white dark:hover:bg-white/5"
+              className="mt-3 inline-flex h-11 items-center justify-center gap-2 border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-white/10 dark:bg-slate-900 dark:text-white dark:hover:bg-white/5"
             >
               <ClipboardList className="h-4 w-4" aria-hidden="true" />
               {t('patient.consultations.viewHistory')}

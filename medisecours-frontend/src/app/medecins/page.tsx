@@ -76,7 +76,7 @@ function DoctorCard({
   return (
     <article className="flex min-h-[260px] flex-col border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-slate-900">
       <div className="flex min-w-0 items-start gap-4">
-        <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden bg-emerald-100 text-base font-black text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200">
+        <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden bg-emerald-100 text-base font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200">
           {photo ? (
             <Image
               src={photo}
@@ -95,7 +95,7 @@ function DoctorCard({
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <h2 className="break-words font-display text-lg font-bold text-slate-950 dark:text-white">
+                <h2 className="break-words font-display text-lg font-semibold text-slate-950 dark:text-white">
                   {doctorName(medecin)}
                 </h2>
                 {medecin.estValide && <CertifiedBadge className="h-5 w-5" />}
@@ -105,7 +105,7 @@ function DoctorCard({
               </p>
             </div>
             <span
-              className={`inline-flex shrink-0 items-center gap-1.5 px-2 py-1 text-[11px] font-bold ${
+              className={`inline-flex shrink-0 items-center gap-1.5 px-2 py-1 text-[11px] font-semibold ${
                 medecin.isDisponibleMaintenant
                   ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200'
                   : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300'
@@ -137,14 +137,14 @@ function DoctorCard({
       <div className="mt-auto grid grid-cols-1 gap-2 pt-5 sm:grid-cols-2">
         <Link
           href={`/medecins/${medecin.id}`}
-          className="inline-flex min-h-11 items-center justify-center gap-2 border border-slate-300 px-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 dark:border-white/15 dark:text-white dark:hover:bg-white/5"
+          className="inline-flex min-h-11 items-center justify-center gap-2 border border-slate-300 px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-white/15 dark:text-white dark:hover:bg-white/5"
         >
           {t('visitor.doctors.viewProfile')}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
         <Link
           href={contactHref}
-          className="inline-flex min-h-11 items-center justify-center gap-2 bg-emerald-700 px-3 text-center text-sm font-bold text-white transition hover:bg-emerald-600"
+          className="inline-flex min-h-11 items-center justify-center gap-2 bg-emerald-700 px-3 text-center text-sm font-semibold text-white transition hover:bg-emerald-600"
         >
           <MessageSquareText className="h-4 w-4" aria-hidden="true" />
           {contactLabel}
@@ -230,7 +230,7 @@ export default function MedecinsPage() {
       <header className="border-b border-slate-200 pb-7 dark:border-white/10">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end">
           <div>
-            <h1 className="mt-2 font-display text-3xl font-bold text-slate-950 dark:text-white sm:text-4xl">
+            <h1 className="mt-2 font-display text-3xl font-semibold text-slate-950 dark:text-white sm:text-4xl">
               {t('visitor.doctors.title')}
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
@@ -242,13 +242,13 @@ export default function MedecinsPage() {
             <div className="flex gap-3">
               <CircleAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
               <div>
-                <p className="text-sm font-bold">{t('visitor.doctors.dangerTitle')}</p>
+                <p className="text-sm font-semibold">{t('visitor.doctors.dangerTitle')}</p>
                 <p className="mt-1 text-xs leading-5">
                   {t('visitor.doctors.dangerDesc')}
                 </p>
                 <a
                   href={emergencyCallHref()}
-                  className="mt-3 inline-flex min-h-10 items-center gap-2 bg-red-600 px-3 text-xs font-bold text-white hover:bg-red-500"
+                  className="mt-3 inline-flex min-h-10 items-center gap-2 bg-red-600 px-3 text-xs font-semibold text-white hover:bg-red-500"
                 >
                   <PhoneCall className="h-4 w-4" aria-hidden="true" />
                   {t('visitor.doctors.callEmergency', { label: EMERGENCY_NUMBER_LABEL, number: EMERGENCY_NUMBER })}
@@ -302,7 +302,7 @@ export default function MedecinsPage() {
               }}
               className="h-4 w-4 accent-emerald-700"
             />
-            <span className="whitespace-nowrap text-sm font-bold text-slate-700 dark:text-white">
+            <span className="whitespace-nowrap text-sm font-semibold text-slate-700 dark:text-white">
               {t('visitor.doctors.availableNow')}
             </span>
           </label>
@@ -318,7 +318,7 @@ export default function MedecinsPage() {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex min-h-10 items-center gap-2 px-2 text-sm font-bold text-emerald-700 hover:text-emerald-600 dark:text-emerald-300"
+              className="inline-flex min-h-10 items-center gap-2 px-2 text-sm font-semibold text-emerald-700 hover:text-emerald-600 dark:text-emerald-300"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               {t('visitor.doctors.resetFilters')}
@@ -334,12 +334,12 @@ export default function MedecinsPage() {
         </div>
       ) : error ? (
         <div className="mt-6 border border-red-200 bg-red-50 p-5 text-sm text-red-900" role="alert">
-          <p className="font-bold">{t('visitor.doctors.loadErrorTitle')}</p>
+          <p className="font-semibold">{t('visitor.doctors.loadErrorTitle')}</p>
           <p className="mt-1">{t('visitor.doctors.loadErrorDesc')}</p>
           <button
             type="button"
             onClick={() => mutate()}
-            className="mt-4 inline-flex min-h-10 items-center gap-2 bg-red-700 px-4 font-bold text-white hover:bg-red-600"
+            className="mt-4 inline-flex min-h-10 items-center gap-2 bg-red-700 px-4 font-semibold text-white hover:bg-red-600"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             {t('visitor.doctors.retry')}
@@ -348,7 +348,7 @@ export default function MedecinsPage() {
       ) : medecins.length === 0 ? (
         <div className="mt-6 border border-slate-200 bg-white px-5 py-12 text-center dark:border-white/10 dark:bg-slate-900">
           <UserRoundSearch className="mx-auto h-10 w-10 text-slate-400" aria-hidden="true" />
-          <h2 className="mt-4 font-display text-xl font-bold text-slate-950 dark:text-white">
+          <h2 className="mt-4 font-display text-xl font-semibold text-slate-950 dark:text-white">
             {t('visitor.doctors.emptyTitle')}
           </h2>
           <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-500 dark:text-slate-400">
@@ -358,7 +358,7 @@ export default function MedecinsPage() {
             <button
               type="button"
               onClick={resetFilters}
-              className="mt-5 inline-flex min-h-11 items-center gap-2 bg-slate-950 px-4 text-sm font-bold text-white dark:bg-white dark:text-slate-950"
+              className="mt-5 inline-flex min-h-11 items-center gap-2 bg-slate-950 px-4 text-sm font-semibold text-white dark:bg-white dark:text-slate-950"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               {t('visitor.doctors.showAll')}
@@ -369,7 +369,7 @@ export default function MedecinsPage() {
         <section className="mt-6" aria-labelledby="doctor-results-title">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 id="doctor-results-title" className="font-display text-xl font-bold text-slate-950 dark:text-white">
+              <h2 id="doctor-results-title" className="font-display text-xl font-semibold text-slate-950 dark:text-white">
                 {t('visitor.doctors.resultsTitle')}
               </h2>
               <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
@@ -399,7 +399,7 @@ export default function MedecinsPage() {
                 type="button"
                 onClick={() => changePage(Math.max(1, page - 1))}
                 disabled={page <= 1}
-                className="inline-flex min-h-11 items-center gap-2 border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                className="inline-flex min-h-11 items-center gap-2 border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-slate-900 dark:text-white"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 {t('visitor.doctors.previous')}
@@ -411,7 +411,7 @@ export default function MedecinsPage() {
                 type="button"
                 onClick={() => changePage(Math.min(totalPages, page + 1))}
                 disabled={page >= totalPages}
-                className="inline-flex min-h-11 items-center gap-2 border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                className="inline-flex min-h-11 items-center gap-2 border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-slate-900 dark:text-white"
               >
                 {t('visitor.doctors.next')}
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -425,7 +425,7 @@ export default function MedecinsPage() {
         <div className="flex gap-3">
           <Stethoscope className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
           <div>
-            <h2 className="text-sm font-bold text-slate-950 dark:text-white">{t('visitor.doctors.stepProfileTitle')}</h2>
+            <h2 className="text-sm font-semibold text-slate-950 dark:text-white">{t('visitor.doctors.stepProfileTitle')}</h2>
             <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
               {t('visitor.doctors.stepProfileDesc')}
             </p>
@@ -434,7 +434,7 @@ export default function MedecinsPage() {
         <div className="flex gap-3">
           <MessageSquareText className="h-5 w-5 shrink-0 text-primary-600 dark:text-mint-300" aria-hidden="true" />
           <div>
-            <h2 className="text-sm font-bold text-slate-950 dark:text-white">{t('visitor.doctors.stepRequestTitle')}</h2>
+            <h2 className="text-sm font-semibold text-slate-950 dark:text-white">{t('visitor.doctors.stepRequestTitle')}</h2>
             <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
               {t('visitor.doctors.stepRequestDesc')}
             </p>
@@ -443,7 +443,7 @@ export default function MedecinsPage() {
         <div className="flex gap-3">
           <CalendarDays className="h-5 w-5 shrink-0 text-violet-700 dark:text-violet-300" aria-hidden="true" />
           <div>
-            <h2 className="text-sm font-bold text-slate-950 dark:text-white">{t('visitor.doctors.stepOrganizeTitle')}</h2>
+            <h2 className="text-sm font-semibold text-slate-950 dark:text-white">{t('visitor.doctors.stepOrganizeTitle')}</h2>
             <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
               {t('visitor.doctors.stepOrganizeDesc')}
             </p>

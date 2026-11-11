@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import {
   X, AlertTriangle, ShieldCheck, Activity,
-  Stethoscope, Pill, Siren, FileText, Bug
+  Stethoscope, Pill, Siren, FileText, Bug, MapPin
 } from 'lucide-react'
 import { severityLabelKey } from '../../lib/domainLabels'
 
@@ -75,7 +75,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60"
         onClick={onClose}
       >
         {/* Panneau principal */}
@@ -92,7 +92,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
           <button
             onClick={onClose}
             aria-label={t('visitor.components.maladieDetail.close')}
-            className="absolute top-4 right-4 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-black/30 backdrop-blur-sm text-white hover:bg-black/50 transition-colors"
+            className="absolute top-4 right-4 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-black/30 text-white hover:bg-black/50 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -113,7 +113,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
 
             {/* Badge de gravité en position absolue */}
             <div className="absolute bottom-4 left-5">
-              <span className={`inline-flex items-center gap-1.5 ${severity.color} text-white text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full`}>
+              <span className={`inline-flex items-center gap-1.5 ${severity.color} text-white text-xs font-semibold px-3 py-1.5 rounded-full`}>
                 <Activity className="w-3.5 h-3.5" />
                 {severityLabel}
               </span>
@@ -122,7 +122,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
             {/* Badge urgence */}
             {isUrgent && (
               <div className="absolute bottom-4 right-5">
-                <span className="inline-flex items-center gap-1 bg-red-500 text-white text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full animate-pulse">
+                <span className="inline-flex items-center gap-1 bg-red-500 text-white text-xs font-semibold px-3 py-1.5 rounded-full animate-pulse">
                   <Siren className="w-3.5 h-3.5" />
                   {t('visitor.components.maladieDetail.urgentCare')}
                 </span>
@@ -136,10 +136,10 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
             {/* En-tête : Titre, catégorie, date */}
             <div>
               <p className="text-sm text-gray-500 mb-1">
-                <span className="mr-1">📍</span>{categorieName}
+                <MapPin size={16} strokeWidth={1.5} aria-hidden="true" className="inline-block mr-1 align-text-bottom" />{categorieName}
                 {dateAjout && <span className="ml-3 text-gray-400">· {t('visitor.components.maladieDetail.addedOn', { date: dateAjout })}</span>}
               </p>
-              <h2 className="text-2xl font-extrabold text-slate-800 leading-tight">
+              <h2 className="text-2xl font-semibold text-slate-800 leading-tight">
                 {maladie.nom}
               </h2>
             </div>
@@ -165,7 +165,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
             {/* Description générale */}
             {maladie.description && (
               <div>
-                <h3 className="flex items-center gap-2 text-sm font-bold text-slate-700 uppercase tracking-wide mb-2">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-2">
                   <FileText className="w-4 h-4 text-slate-400" />
                   {t('visitor.components.maladieDetail.description')}
                 </h3>
@@ -180,7 +180,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
             {/* Section 1 : Symptômes associés */}
             {maladie.symptomes && (
               <div>
-                <h3 className="flex items-center gap-2 text-sm font-bold text-slate-700 uppercase tracking-wide mb-2">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-2">
                   <Stethoscope className="w-4 h-4 text-slate-400" />
                   {t('visitor.components.maladieDetail.symptoms')}
                 </h3>
@@ -200,7 +200,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
             {/* Section 2 : Causes */}
             {maladie.causes && (
               <div>
-                <h3 className="flex items-center gap-2 text-sm font-bold text-slate-700 uppercase tracking-wide mb-2">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-2">
                   <AlertTriangle className="w-4 h-4 text-slate-400" />
                   {t('visitor.components.maladieDetail.causes')}
                 </h3>
@@ -215,7 +215,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
             {/* Section 3 : Gestes de premiers secours */}
             {premiersSoins.length > 0 && (
               <div>
-                <h3 className="flex items-center gap-2 text-sm font-bold text-slate-700 uppercase tracking-wide mb-3">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-3">
                   <ShieldCheck className="w-4 h-4 text-emerald-500" />
                   {t('visitor.components.maladieDetail.firstAid')}
                 </h3>
@@ -223,11 +223,11 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
                   {premiersSoins.map((ps: any, i: number) => (
                     <div key={ps.id ?? i} className="bg-emerald-50/60 p-4 rounded-2xl border border-emerald-100">
                       <div className="flex items-start justify-between gap-3 mb-1.5">
-                        <h4 className="font-bold text-sm text-slate-800">
+                        <h4 className="font-semibold text-sm text-slate-800">
                           {i + 1}. {ps.titre}
                         </h4>
                         {ps.niveauUrgence && (
-                          <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white text-emerald-700 border border-emerald-200">
+                          <span className="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white text-emerald-700 border border-emerald-200">
                             {ps.niveauUrgence}
                           </span>
                         )}
@@ -244,7 +244,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
             {/* Section 4 : Précautions */}
             {maladie.precautions && (
               <div>
-                <h3 className="flex items-center gap-2 text-sm font-bold text-slate-700 uppercase tracking-wide mb-2">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-2">
                   <ShieldCheck className="w-4 h-4 text-slate-400" />
                   {t('visitor.components.maladieDetail.precautions')}
                 </h3>
@@ -259,7 +259,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
             {/* Section 5 : Traitement */}
             {maladie.traitement && (
               <div>
-                <h3 className="flex items-center gap-2 text-sm font-bold text-slate-700 uppercase tracking-wide mb-2">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-2">
                   <Pill className="w-4 h-4 text-slate-400" />
                   {t('visitor.components.maladieDetail.treatment')}
                 </h3>

@@ -12,7 +12,7 @@ export default function NotFound() {
       <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', bounce: 0.5 }}>
         <HeartCrack className="w-20 h-20 text-urgence-500 mx-auto mb-6" />
       </motion.div>
-      <h1 className="font-display font-extrabold text-5xl text-primary-900 dark:text-sable mb-2">404</h1>
+      <h1 className="font-display font-semibold text-5xl text-primary-900 dark:text-sable mb-2">404</h1>
       <p className="text-lg font-semibold text-primary-700 dark:text-sable mb-1">{t('visitor.notFound.title')}</p>
       <p className="text-primary-300 max-w-sm mb-8">
         {t('visitor.notFound.description')}

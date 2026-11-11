@@ -70,7 +70,7 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ id: s
           </Link>
           <div className="flex items-center gap-3 mb-2">
             <CategoryIcon iconName={category.icone} categoryName={category.nom} size="md" />
-            <h1 className="font-display font-bold text-3xl text-primary-900 dark:text-sable">{category.nom}</h1>
+            <h1 className="font-display font-semibold text-3xl text-primary-900 dark:text-sable">{category.nom}</h1>
           </div>
           <p className="text-primary-300 max-w-2xl">{category.description}</p>
         </div>

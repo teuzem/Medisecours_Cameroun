@@ -161,13 +161,13 @@ function LoginForm() {
         >
           <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-300" aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-red-900 dark:text-red-100">{t('visitor.login.backendDownTitle')}</p>
+            <p className="text-sm font-semibold text-red-900 dark:text-red-100">{t('visitor.login.backendDownTitle')}</p>
             <p className="mt-1 text-xs leading-5 text-red-700 dark:text-red-300">{t('visitor.login.backendDownDesc')}</p>
           </div>
           <button
             type="button"
             onClick={() => void checkBackend()}
-            className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg bg-red-600 px-3 text-xs font-bold text-white transition hover:bg-red-700"
+            className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg bg-red-600 px-3 text-xs font-semibold text-white transition hover:bg-red-700"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             {t('visitor.login.backendDownRetry')}
@@ -303,7 +303,7 @@ function LoginForm() {
         <button
           type="submit"
           disabled={loading}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-primary-600 focus:outline-none focus:ring-4 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-600 focus:outline-none focus:ring-4 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading && <LoaderCircle className="h-4 w-4 animate-spin" />}
           {loading ? t('visitor.login.loggingIn') : t('visitor.login.loginButton')}
@@ -332,7 +332,7 @@ function LoginForm() {
 
       <p className="mt-7 text-center text-sm text-slate-500 dark:text-slate-400">
         {t('visitor.login.noAccountYet')}{' '}
-        <Link href="/register" className="font-bold text-primary-500 hover:text-primary-700 dark:text-mint-400">
+        <Link href="/register" className="font-semibold text-primary-500 hover:text-primary-700 dark:text-mint-400">
           {t('visitor.login.createAccount')}
         </Link>
       </p>

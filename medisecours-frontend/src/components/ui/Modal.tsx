@@ -53,7 +53,7 @@ export default function Modal({
 
   return createPortal(
     <div
-      className="dashboard-theme fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      className="dashboard-theme fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60"
       onClick={handleBackdropClick}
       onKeyDown={handleKeyDown}
       tabIndex={0}
@@ -63,7 +63,7 @@ export default function Modal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-primary-100 dark:border-white/5">
-          <h2 className="font-display font-bold text-lg text-primary-900 dark:text-sable">
+          <h2 className="font-display font-semibold text-lg text-primary-900 dark:text-sable">
             {title}
           </h2>
           <button

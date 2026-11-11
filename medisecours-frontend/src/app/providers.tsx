@@ -45,6 +45,17 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     document.documentElement.lang = stored
   }, [])
 
+  const content = hideShell ? (
+    children
+  ) : (
+    <>
+      <Navbar />
+      <main className="flex-1 flex flex-col min-h-0">{children}</main>
+      {!isMessagingRoute && !isCentresRoute && <Footer />}
+      {!isCentresRoute && <FloatingHelpButton />}
+    </>
+  )
+
   return (
     // SWRConfig global : sans fetcher, `useSWR(clé)` ne déclenche AUCUNE
     // requête dans SWR 2 (data=undefined, isLoading=false, error=undefined).
@@ -55,16 +66,8 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       <StableGoogleProvider>
         <AuthProvider key={currentLang}>
           <ToastProvider>
-            {hideShell ? (
-              children
-            ) : (
-              <NotificationProvider>
-                <Navbar />
-                <main className="flex-1 flex flex-col min-h-0">{children}</main>
-                {!isMessagingRoute && !isCentresRoute && <Footer />}
-                {!isCentresRoute && <FloatingHelpButton />}
-              </NotificationProvider>
-            )}
+            {/* The medecin layout mounts its own provider; nesting would open a second socket. */}
+            {isMedecinRoute ? content : <NotificationProvider>{content}</NotificationProvider>}
           </ToastProvider>
         </AuthProvider>
       </StableGoogleProvider>

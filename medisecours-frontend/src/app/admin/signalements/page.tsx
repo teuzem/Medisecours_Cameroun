@@ -206,16 +206,16 @@ export default function AdminSignalementsPage() {
             </div>
 
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.04em] text-[#7c8778]">
+              <p className="text-xs font-semibold text-[#7c8778]">
                 {t('admin.signalements.motifLabel')}
               </p>
-              <p className="mt-2 text-sm font-bold text-[#172216]">
+              <p className="mt-2 text-sm font-semibold text-[#172216]">
                 {MOTIF_LABELS[selected.motif] ? t(MOTIF_LABELS[selected.motif]) : selected.motif}
               </p>
             </div>
 
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.04em] text-[#7c8778]">
+              <p className="text-xs font-semibold text-[#7c8778]">
                 {t('admin.signalements.descriptionPatient')}
               </p>
               <p className="mt-2 whitespace-pre-wrap rounded-lg bg-[#f4f6f1] p-4 text-sm leading-6 text-[#334032]">
@@ -225,7 +225,7 @@ export default function AdminSignalementsPage() {
 
             <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
               <div>
-                <label htmlFor="report-status" className="text-xs font-bold uppercase tracking-[0.04em] text-[#7c8778]">
+                <label htmlFor="report-status" className="text-xs font-semibold text-[#7c8778]">
                   {t('admin.signalements.statutLabel')}
                 </label>
                 <select
@@ -240,7 +240,7 @@ export default function AdminSignalementsPage() {
                 </select>
               </div>
               <div>
-                <label htmlFor="admin-note" className="text-xs font-bold uppercase tracking-[0.04em] text-[#7c8778]">
+                <label htmlFor="admin-note" className="text-xs font-semibold text-[#7c8778]">
                   {t('admin.signalements.noteAdmin')}
                 </label>
                 <textarea
@@ -260,7 +260,7 @@ export default function AdminSignalementsPage() {
                 type="button"
                 onClick={() => setDeleteTarget(selected)}
                 disabled={saving}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-red-50 px-4 text-sm font-bold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-red-50 px-4 text-sm font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
               >
                 <Trash2 className="h-4 w-4" />
                 {t('admin.signalements.delete')}
@@ -269,7 +269,7 @@ export default function AdminSignalementsPage() {
                 type="button"
                 onClick={saveReport}
                 disabled={saving}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#0f2418] px-5 text-sm font-bold text-white disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#0f2418] px-5 text-sm font-semibold text-white disabled:opacity-50"
               >
                 <ShieldCheck className="h-4 w-4" />
                 {saving ? t('admin.signalements.saving') : t('admin.signalements.saveTreatment')}
@@ -280,7 +280,7 @@ export default function AdminSignalementsPage() {
       </Modal>
 
       <section className="border border-primary-500/20 bg-primary-500 p-5 text-white sm:p-6">
-        <h1 className="font-display text-2xl font-extrabold sm:text-3xl">
+        <h1 className="font-display text-2xl font-semibold sm:text-3xl">
           {t('admin.signalements.title')}
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
@@ -399,7 +399,7 @@ function ReportRow({ report, onOpen }: { report: DoctorReport; onOpen: () => voi
       <div className="flex min-w-0 items-center gap-3">
         <Avatar name={`${report.patient?.prenom ?? ''} ${report.patient?.nom ?? ''}`} size="sm" />
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold text-[#172216]">
+          <p className="truncate text-sm font-semibold text-[#172216]">
             {report.patient?.prenom} {report.patient?.nom}
           </p>
           <p className="truncate text-xs text-[#768172]">{report.patient?.email}</p>
@@ -413,7 +413,7 @@ function ReportRow({ report, onOpen }: { report: DoctorReport; onOpen: () => voi
           {MOTIF_LABELS[report.motif] ? t(MOTIF_LABELS[report.motif]) : report.motif}
         </p>
       </div>
-      <span className={`inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${status.className}`}>
+      <span className={`inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${status.className}`}>
         <StatusIcon className="h-3.5 w-3.5" />
         {t(status.labelKey)}
       </span>
@@ -436,11 +436,11 @@ function PersonBlock({
 }) {
   return (
     <div className="border border-[#e3e7df] bg-[#f8faf6] p-4">
-      <p className="text-xs font-bold uppercase tracking-[0.04em] text-[#7c8778]">{title}</p>
+      <p className="text-xs font-semibold text-[#7c8778]">{title}</p>
       <div className="mt-3 flex items-center gap-3">
         <Avatar name={`${person?.prenom ?? ''} ${person?.nom ?? ''}`} />
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold text-[#172216]">
+          <p className="truncate text-sm font-semibold text-[#172216]">
             {doctor ? 'Dr ' : ''}{person?.prenom} {person?.nom}
           </p>
           <p className="truncate text-xs text-[#768172]">{person?.email}</p>
@@ -471,8 +471,8 @@ function Metric({
 
   return (
     <div className={`border border-[#e3e7df] p-4 ${tones[tone]}`}>
-      <p className="text-xs font-bold uppercase tracking-[0.04em] opacity-65">{label}</p>
-      <p className="mt-2 text-2xl font-extrabold">{value}</p>
+      <p className="text-xs font-semibold opacity-65">{label}</p>
+      <p className="mt-2 text-2xl font-semibold">{value}</p>
     </div>
   )
 }

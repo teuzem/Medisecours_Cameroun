@@ -44,13 +44,6 @@ async function dashboardFetcher(url: string): Promise<DashboardData> {
 
 /* Helpers */
 
-function getGreeting(t: (key: string) => string): string {
-  const h = new Date().getHours()
-  if (h < 12) return t('medecin.overview.greetingMorning')
-  if (h < 18) return t('medecin.overview.greetingAfternoon')
-  return t('medecin.overview.greetingEvening')
-}
-
 const CAL_LABEL_KEYS = [
   'medecin.dayShort.dimanche',
   'medecin.dayShort.lundi',
@@ -204,8 +197,8 @@ export default function MedecinDashboard() {
             />
           </div>
           <div className="relative z-10 max-w-[68%]">
-            <h2 className="text-2xl font-bold mb-1">
-              {getGreeting(t)}, Dr. {user?.prenom} {user?.estValide && <CertifiedBadge className="inline-block h-5 w-5 align-middle" />}
+            <h2 className="text-2xl font-semibold mb-1">
+              {t('medecin.overview.eyebrow')} : Dr. {user?.prenom} {user?.estValide && <CertifiedBadge className="inline-block h-5 w-5 align-middle" />}
             </h2>
             <p className="mb-4 text-sm leading-relaxed">
               {t('medecin.overview.statsLead')}{' '}
@@ -233,7 +226,7 @@ export default function MedecinDashboard() {
         {/* Category Cards (like "You Need to hire" section) */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-bold text-[#0F2C52]">{t('medecin.overview.patientsDistribution')}</h3>
+            <h3 className="text-sm font-semibold text-[#0F2C52]">{t('medecin.overview.patientsDistribution')}</h3>
             <Link href="/medecin/patients" className="medecin-overview-link text-xs font-semibold hover:underline flex items-center gap-1">
               {t('medecin.overview.seeAll')} <ChevronRight className="h-3 w-3" />
             </Link>
@@ -245,14 +238,14 @@ export default function MedecinDashboard() {
               { value: kpis.consultations, labelKey: 'medecin.overview.kpiConsultations', icon: HeartPulse, tone: 'pink' },
               { value: kpis.enAttente, labelKey: 'medecin.overview.kpiPending', icon: CalendarCheck, tone: 'teal' },
             ].map(({ value, labelKey, icon: Icon, tone }, i) => (
-              <div key={i} className={`medecin-overview-kpi medecin-overview-kpi-${tone} flex min-h-[126px] flex-col rounded-xl p-4`}>
+              <div key={i} className={`medecin-overview-kpi medecin-overview-kpi-${tone} flex min-h-[128px] flex-col rounded-xl p-4`}>
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-[12px] font-medium text-[color:var(--dashboard-text-muted)]">{t(labelKey)}</p>
                   <span className="medecin-overview-kpi-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
                     <Icon className="h-4 w-4" />
                   </span>
                 </div>
-                <p className="mt-auto pt-3 text-[1.65rem] font-bold leading-none tabular-nums">{value}</p>
+                <p className="mt-auto pt-3 text-[1.65rem] font-semibold leading-none tabular-nums">{value}</p>
               </div>
             ))}
           </div>
@@ -267,7 +260,7 @@ export default function MedecinDashboard() {
         {/* Consultation Progress Table (like "Recruitment Progress") */}
         <div className="dashboard-panel rounded-xl p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-bold text-[#0F2C52]">{t('medecin.overview.trackingTitle')}</h3>
+            <h3 className="text-sm font-semibold text-[#0F2C52]">{t('medecin.overview.trackingTitle')}</h3>
             <Link href="/medecin/consultations" className="medecin-overview-link text-xs font-semibold hover:underline flex items-center gap-1">
               {t('medecin.overview.seeAll')} <ChevronRight className="h-3 w-3" />
             </Link>
@@ -302,18 +295,18 @@ export default function MedecinDashboard() {
                             <Avatar name={`${patient?.prenom || ''} ${patient?.nom || ''}`} size="sm" src={patient?.photoProfil ? imgUrl(patient.photoProfil) : null} />
                             <div>
                               <p className="font-semibold text-[#0F2C52] text-[13px]">{patient?.prenom} {patient?.nom}</p>
-                              <p className="text-[10px] text-[#9CA3AF]">{patient?.telephone || patient?.email || ''}</p>
+                              <p className="text-[11px] text-[#9CA3AF]">{patient?.telephone || patient?.email || ''}</p>
                             </div>
                           </div>
                         </td>
                         <td className="py-3 pr-4 text-[13px] text-[#374151] max-w-[160px] truncate">{c.motif || t('common.none')}</td>
                         <td className="py-3 pr-4">
-                          <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${pb.bg} ${pb.text}`}>
+                          <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${pb.bg} ${pb.text}`}>
                             {c.priorite}
                           </span>
                         </td>
                         <td className="py-3 pr-4">
-                          <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${sc.bg} ${sc.text}`}>
+                          <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${sc.bg} ${sc.text}`}>
                             <span className={`h-1.5 w-1.5 rounded-full ${sc.dot}`} />
                             {c.statut}
                           </span>
@@ -344,8 +337,11 @@ export default function MedecinDashboard() {
         {riskConsultations.length > 0 && (
           <div className="dashboard-panel rounded-xl p-5">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-bold text-[#0F2C52]">⚠️ {t('medecin.overview.riskPatients')}</h3>
-              <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-[10px] font-bold text-red-600">
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-[#0F2C52]">
+                <AlertTriangle size={16} strokeWidth={1.5} aria-hidden="true" className="shrink-0 text-amber-600" />
+                {t('medecin.overview.riskPatients')}
+              </h3>
+              <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-semibold text-red-600">
                 {t('medecin.overview.cases', { count: riskConsultations.length })}
               </span>
             </div>
@@ -364,7 +360,7 @@ export default function MedecinDashboard() {
                       <p className="text-sm font-semibold text-[#0F2C52] truncate">{patient?.prenom} {patient?.nom}</p>
                       <p className="text-[11px] text-[#6B7280] truncate">{c.motif || '-'}</p>
                     </div>
-                    <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${isCritique ? 'bg-red-200 text-red-800' : 'bg-amber-200 text-amber-800'}`}>
+                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${isCritique ? 'bg-red-200 text-red-800' : 'bg-amber-200 text-amber-800'}`}>
                       {c.priorite}
                     </span>
                   </button>
@@ -381,7 +377,7 @@ export default function MedecinDashboard() {
         {/* Doctor Profile Card */}
         <div className="text-center">
           <div className="relative inline-block mb-2">
-            <div className="w-16 h-16 rounded-full bg-primary-500 text-white flex items-center justify-center text-xl font-bold overflow-hidden mx-auto ring-3 ring-primary-100">
+            <div className="w-16 h-16 rounded-full bg-primary-500 text-white flex items-center justify-center text-xl font-semibold overflow-hidden mx-auto ring-3 ring-primary-100">
               {user?.photoProfil
                 ? <img src={imgUrl(user.photoProfil) || ''} alt="" className="w-full h-full object-cover" />
                 : `${user?.prenom?.[0] || ''}${user?.nom?.[0] || ''}`.toUpperCase()
@@ -390,7 +386,7 @@ export default function MedecinDashboard() {
             <span className="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-emerald-400 border-2 border-white" />
           </div>
           <div className="flex items-center justify-center gap-1.5">
-            <h4 className="font-bold text-[#0F2C52] text-sm">Dr. {user?.prenom} {user?.nom}</h4>
+            <h4 className="font-semibold text-[#0F2C52] text-sm">Dr. {user?.prenom} {user?.nom}</h4>
             {user?.estValide && <CertifiedBadge className="h-3.5 w-3.5" />}
           </div>
           <p className="text-[11px] text-[#6B7280] mb-1">{user?.specialite || t('medecin.overview.doctorFallback')}</p>
@@ -412,7 +408,7 @@ export default function MedecinDashboard() {
         {/* Schedule Calendar */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h4 className="text-sm font-bold text-[#0F2C52]">{t('medecin.overview.schedule')}</h4>
+            <h4 className="text-sm font-semibold text-[#0F2C52]">{t('medecin.overview.schedule')}</h4>
             <div className="flex items-center gap-1">
               <Calendar className="h-3.5 w-3.5 text-primary-500" />
               <span className="text-[11px] font-semibold text-primary-500">
@@ -435,11 +431,11 @@ export default function MedecinDashboard() {
                     d.isToday ? 'bg-primary-500 text-white' : 'bg-[#F9FAFB] text-[#374151]'
                   }`}
                 >
-                  <span className={`text-[9px] font-medium ${d.isToday ? 'text-white/70' : 'text-[#9CA3AF]'}`}>{d.label}</span>
-                  <span className="text-sm font-bold">{d.day}</span>
+                  <span className={`text-[11px] font-medium ${d.isToday ? 'text-white/70' : 'text-[#9CA3AF]'}`}>{d.label}</span>
+                  <span className="text-sm font-semibold">{d.day}</span>
                   <span
                     aria-label={t('medecin.overview.upcomingAppointments')}
-                    className={`mt-0.5 min-w-4 rounded-full px-1 text-[9px] font-semibold tabular-nums ${
+                    className={`mt-0.5 min-w-4 rounded-full px-1 text-[11px] font-semibold tabular-nums ${
                       count > 0
                         ? d.isToday ? 'bg-white/20 text-white' : 'bg-mint-100 text-primary-600'
                         : d.isToday ? 'text-white/40' : 'text-[#C3C9D2]'
@@ -458,7 +454,7 @@ export default function MedecinDashboard() {
         {/* Upcoming Appointments (sidebar) */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h4 className="text-sm font-bold text-[#0F2C52]">{t('medecin.overview.upcomingAppointments')}</h4>
+            <h4 className="text-sm font-semibold text-[#0F2C52]">{t('medecin.overview.upcomingAppointments')}</h4>
             <Link href="/medecin/consultations" className="text-[11px] text-primary-500 font-semibold hover:underline">{t('medecin.overview.all')}</Link>
           </div>
           {upcomingAppointments.length > 0 ? (
@@ -475,13 +471,13 @@ export default function MedecinDashboard() {
                     <Avatar name={`${patient?.prenom || ''} ${patient?.nom || ''}`} size="sm" src={patient?.photoProfil ? imgUrl(patient.photoProfil) : null} />
                     <div className="flex-1 min-w-0">
                       <p className="text-[12px] font-semibold text-[#0F2C52] truncate">{patient?.prenom} {patient?.nom}</p>
-                      <p className="text-[10px] text-[#9CA3AF] truncate">{c.motif || t('medecin.overview.motifFallback')}</p>
+                      <p className="text-[11px] text-[#9CA3AF] truncate">{c.motif || t('medecin.overview.motifFallback')}</p>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="text-[10px] font-semibold text-[#374151]">
+                      <p className="text-[11px] font-semibold text-[#374151]">
                         {d.toLocaleDateString(locale, { day: 'numeric', month: 'short' })}
                       </p>
-                      <p className="text-[9px] text-[#9CA3AF]">
+                      <p className="text-[11px] text-[#9CA3AF]">
                         {d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
                       </p>
                     </div>
@@ -499,7 +495,7 @@ export default function MedecinDashboard() {
         {/* Recent Patients (like "New Applicants") */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h4 className="text-sm font-bold text-[#0F2C52]">{t('medecin.overview.recentPatients')}</h4>
+            <h4 className="text-sm font-semibold text-[#0F2C52]">{t('medecin.overview.recentPatients')}</h4>
             <Link href="/medecin/patients" className="text-[11px] text-primary-500 font-semibold hover:underline">{t('medecin.overview.all')}</Link>
           </div>
           {recentPatients.length > 0 ? (
@@ -514,7 +510,7 @@ export default function MedecinDashboard() {
                     <Avatar name={`${p.prenom || ''} ${p.nom || ''}`} size="sm" src={p.photoProfil ? imgUrl(p.photoProfil) : null} />
                     <div className="flex-1 min-w-0">
                       <p className="text-[12px] font-semibold text-[#0F2C52] truncate">{p.prenom} {p.nom}</p>
-                      <p className="text-[10px] text-[#9CA3AF]">{p.telephone || p.email || '-'}</p>
+                      <p className="text-[11px] text-[#9CA3AF]">{p.telephone || p.email || '-'}</p>
                     </div>
                     <div className="flex gap-0.5">
                       <button
@@ -545,23 +541,23 @@ export default function MedecinDashboard() {
 
         {/* Quick Stats (like "Ready For Training") */}
         <div>
-          <h4 className="text-sm font-bold text-[#0F2C52] mb-3">{t('medecin.overview.quickSummary')}</h4>
+          <h4 className="text-sm font-semibold text-[#0F2C52] mb-3">{t('medecin.overview.quickSummary')}</h4>
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-xl bg-primary-50 p-3 text-center">
-              <p className="text-lg font-bold text-primary-500">{kpis.terminees}</p>
-              <p className="text-[10px] text-[#6B7280] font-medium">{t('medecin.overview.finished')}</p>
+              <p className="text-lg font-semibold text-primary-500">{kpis.terminees}</p>
+              <p className="text-[11px] text-[#6B7280] font-medium">{t('medecin.overview.finished')}</p>
             </div>
             <div className="rounded-xl bg-emerald-50 p-3 text-center">
-              <p className="text-lg font-bold text-emerald-600">{totalAvis}</p>
-              <p className="text-[10px] text-[#6B7280] font-medium">{t('medecin.overview.receivedReviews')}</p>
+              <p className="text-lg font-semibold text-emerald-600">{totalAvis}</p>
+              <p className="text-[11px] text-[#6B7280] font-medium">{t('medecin.overview.receivedReviews')}</p>
             </div>
             <div className="rounded-xl bg-amber-50 p-3 text-center">
-              <p className="text-lg font-bold text-amber-600">{kpis.enAttente}</p>
-              <p className="text-[10px] text-[#6B7280] font-medium">{t('medecin.overview.pending')}</p>
+              <p className="text-lg font-semibold text-amber-600">{kpis.enAttente}</p>
+              <p className="text-[11px] text-[#6B7280] font-medium">{t('medecin.overview.pending')}</p>
             </div>
             <div className="rounded-xl bg-pink-50 p-3 text-center">
-              <p className="text-lg font-bold text-pink-600">{riskConsultations.length}</p>
-              <p className="text-[10px] text-[#6B7280] font-medium">{t('medecin.overview.urgent')}</p>
+              <p className="text-lg font-semibold text-pink-600">{riskConsultations.length}</p>
+              <p className="text-[11px] text-[#6B7280] font-medium">{t('medecin.overview.urgent')}</p>
             </div>
           </div>
         </div>

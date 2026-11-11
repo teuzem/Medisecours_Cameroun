@@ -46,8 +46,9 @@ class DossierMedicalRepository extends ServiceEntityRepository
                 ->setParameter('q', '%'.trim($query).'%');
         }
 
+        // A fetch join on an association hydrates root entities only, not [dossier, patient] pairs.
         return array_map(
-            static fn (array $row): array => ['dossier' => $row[0], 'patient' => $row[1]],
+            static fn (DossierMedical $dossier): array => ['dossier' => $dossier, 'patient' => $dossier->getPatient()],
             $qb->getQuery()->getResult()
         );
     }

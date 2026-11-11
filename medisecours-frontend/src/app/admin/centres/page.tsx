@@ -223,7 +223,7 @@ export default function AdminCentresPage() {
     <div className="space-y-6">
       {/* Header */}
       <section className="bg-primary-500 p-6 text-white">
-        <h1 className="font-display text-3xl font-extrabold tracking-tight">{t('admin.centres.title')}</h1>
+        <h1 className="font-display text-3xl font-semibold tracking-tight">{t('admin.centres.title')}</h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-white/72">
           {t('admin.centres.description')}
         </p>
@@ -295,7 +295,7 @@ export default function AdminCentresPage() {
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: color }} />
-                    <span className="font-display font-bold text-lg text-primary-900 dark:text-sable">
+                    <span className="font-display font-semibold text-lg text-primary-900 dark:text-sable">
                       {TYPE_LABELS[type] || type}
                     </span>
                     <span className="text-sm text-primary-400 font-medium">{getTypeCount(items.length, t)}</span>
@@ -404,7 +404,7 @@ export default function AdminCentresPage() {
             <motion.div
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={() => setViewCentre(null)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50"
+              className="fixed inset-0 bg-black/60 z-50"
             />
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
               <motion.div
@@ -468,7 +468,7 @@ export default function AdminCentresPage() {
                   {/* Titre + badges */}
                   <div className="flex items-start justify-between gap-4 mb-5">
                     <div>
-                      <h3 className="font-display font-bold text-xl text-primary-900 dark:text-sable">
+                      <h3 className="font-display font-semibold text-xl text-primary-900 dark:text-sable">
                         {viewCentre.nom}
                       </h3>
                       <p className="text-sm text-primary-400 mt-0.5">{TYPE_LABELS[viewCentre.type as keyof typeof TYPE_LABELS] || viewCentre.type}</p>
@@ -505,7 +505,7 @@ export default function AdminCentresPage() {
                       <div key={label} className="flex items-start gap-3 p-3 rounded-lg bg-primary-50 dark:bg-primary-900/40">
                         <Icon className="w-4 h-4 text-primary-300 shrink-0 mt-0.5" />
                         <div className="min-w-0">
-                          <p className="text-[10px] font-semibold text-primary-300 uppercase tracking-wide">{label}</p>
+                          <p className="text-[11px] font-semibold text-primary-300 ">{label}</p>
                           <p className="text-sm text-primary-900 dark:text-sable break-words">{value}</p>
                         </div>
                       </div>
@@ -517,7 +517,7 @@ export default function AdminCentresPage() {
                     <div className="flex items-start gap-3 p-3 rounded-lg bg-primary-50 dark:bg-primary-900/40 mt-3">
                       <Stethoscope className="w-4 h-4 text-primary-300 shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-[10px] font-semibold text-primary-300 uppercase tracking-wide">{t('admin.centres.detailSpecialites')}</p>
+                        <p className="text-[11px] font-semibold text-primary-300 ">{t('admin.centres.detailSpecialites')}</p>
                         <div className="flex flex-wrap gap-1.5 mt-1">
                           {viewCentre.specialites.map((s: string) => (
                             <span key={s} className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-mint-100 text-mint-700">
@@ -534,7 +534,7 @@ export default function AdminCentresPage() {
                     <div className="flex items-start gap-3 p-3 rounded-lg bg-primary-50 dark:bg-primary-900/40 mt-3">
                       <AlertCircle className="w-4 h-4 text-primary-300 shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-[10px] font-semibold text-primary-300 uppercase tracking-wide">{t('admin.centres.detailDescription')}</p>
+                        <p className="text-[11px] font-semibold text-primary-300 ">{t('admin.centres.detailDescription')}</p>
                         <p className="text-sm text-primary-900 dark:text-sable">{viewCentre.description}</p>
                       </div>
                     </div>
@@ -643,7 +643,7 @@ export default function AdminCentresPage() {
           <>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={() => setEditCentre(null)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50" />
+              className="fixed inset-0 bg-black/60 z-50" />
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
               <motion.form onSubmit={handleEditSave}
                 initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
@@ -651,7 +651,7 @@ export default function AdminCentresPage() {
                 className="bg-white dark:bg-primary-800 rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
               >
                 <div className="flex items-center justify-between px-6 py-4 border-b border-primary-100 dark:border-white/5">
-                  <h3 className="font-display font-bold text-lg text-primary-900 dark:text-sable">{t('admin.centres.editTitle')}</h3>
+                  <h3 className="font-display font-semibold text-lg text-primary-900 dark:text-sable">{t('admin.centres.editTitle')}</h3>
                   <button type="button" onClick={() => setEditCentre(null)}
                     className="p-1.5 rounded-lg hover:bg-primary-100 dark:hover:bg-primary-700 text-primary-400 transition">
                     <X className="w-4 h-4" />
@@ -661,7 +661,7 @@ export default function AdminCentresPage() {
                   <div className="grid grid-cols-2 gap-4">
                     <Field label={t('admin.centres.fieldNom')} value={editCentre.nom} onChange={(v: string) => setEditCentre((p: any) => ({ ...p, nom: v }))} required />
                     <div>
-                      <label className="block text-xs font-semibold text-primary-300 uppercase tracking-wide mb-1">{t('admin.centres.fieldType')}</label>
+                      <label className="block text-xs font-semibold text-primary-300 mb-1">{t('admin.centres.fieldType')}</label>
                       <select value={editCentre.type} onChange={(e) => setEditCentre((p: any) => ({ ...p, type: e.target.value }))}
                         className="w-full px-3 py-2 rounded-lg bg-primary-50 dark:bg-primary-900/40 border border-primary-100 dark:border-white/10 text-sm text-primary-900 dark:text-sable focus:outline-none focus:ring-2 focus:ring-mint-500/40">
                         {TYPE_ORDER.map((t) => (
@@ -674,7 +674,7 @@ export default function AdminCentresPage() {
                   <div className="grid grid-cols-2 gap-4">
                     <Field label={t('admin.centres.fieldVille')} value={editCentre.ville} onChange={(v: string) => setEditCentre((p: any) => ({ ...p, ville: v }))} />
                     <div>
-                      <label className="block text-xs font-semibold text-primary-300 uppercase tracking-wide mb-1">{t('admin.centres.fieldRegion')}</label>
+                      <label className="block text-xs font-semibold text-primary-300 mb-1">{t('admin.centres.fieldRegion')}</label>
                       <select value={editCentre.region} onChange={(e) => setEditCentre((p: any) => ({ ...p, region: e.target.value }))}
                         className="w-full px-3 py-2 rounded-lg bg-primary-50 dark:bg-primary-900/40 border border-primary-100 dark:border-white/10 text-sm text-primary-900 dark:text-sable focus:outline-none focus:ring-2 focus:ring-mint-500/40">
                         {REGIONS.map((r) => (
@@ -693,7 +693,7 @@ export default function AdminCentresPage() {
                   </div>
                   <Field label={t('admin.centres.fieldHoraires')} value={editCentre.horaires || ''} onChange={(v: string) => setEditCentre((p: any) => ({ ...p, horaires: v }))} />
                   <div>
-                    <label className="block text-xs font-semibold text-primary-300 uppercase tracking-wide mb-1">{t('admin.centres.fieldStatut')}</label>
+                    <label className="block text-xs font-semibold text-primary-300 mb-1">{t('admin.centres.fieldStatut')}</label>
                     <select value={editCentre.statut} onChange={(e) => setEditCentre((p: any) => ({ ...p, statut: e.target.value }))}
                       className="w-full px-3 py-2 rounded-lg bg-primary-50 dark:bg-primary-900/40 border border-primary-100 dark:border-white/10 text-sm text-primary-900 dark:text-sable focus:outline-none focus:ring-2 focus:ring-mint-500/40">
                       {Object.entries(STATUT_LABELS).map(([k, v]) => (
@@ -738,7 +738,7 @@ export default function AdminCentresPage() {
           <>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={() => setDeleteConfirmId(null)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50" />
+              className="fixed inset-0 bg-black/60 z-50" />
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
@@ -747,7 +747,7 @@ export default function AdminCentresPage() {
                 <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-urgence-100 dark:bg-urgence-900/30 flex items-center justify-center">
                   <Trash2 className="w-6 h-6 text-urgence-500" />
                 </div>
-                <h3 className="font-display font-bold text-lg text-primary-900 dark:text-sable mb-2">{t('admin.centres.deleteConfirmTitle')}</h3>
+                <h3 className="font-display font-semibold text-lg text-primary-900 dark:text-sable mb-2">{t('admin.centres.deleteConfirmTitle')}</h3>
                 <p className="text-sm text-primary-500 mb-6">
                   {t('admin.centres.deleteConfirmMessage')}
                 </p>
@@ -773,7 +773,7 @@ export default function AdminCentresPage() {
 function Field({ label, value, onChange, required }: { label: string; value: string; onChange: (v: string) => void; required?: boolean }) {
   return (
     <div>
-      <label className="block text-xs font-semibold text-primary-300 uppercase tracking-wide mb-1">{label}{required && ' *'}</label>
+      <label className="block text-xs font-semibold text-primary-300 mb-1">{label}{required && ' *'}</label>
       <input type="text" value={value} onChange={(e) => onChange(e.target.value)}
         className="w-full px-3 py-2 rounded-lg bg-primary-50 dark:bg-primary-900/40 border border-primary-100 dark:border-white/10 text-sm text-primary-900 dark:text-sable placeholder:text-primary-300 focus:outline-none focus:ring-2 focus:ring-mint-500/40 transition" />
     </div>
@@ -787,7 +787,7 @@ function StatCard({ label, value, color, icon: Icon }: { label: string; value: a
         <Icon className="w-5 h-5" style={{ color }} />
       </div>
       <p className="text-xs text-primary-300 mb-1">{label}</p>
-      <p className="font-display font-bold text-3xl text-primary-900 dark:text-sable">{value}</p>
+      <p className="font-display font-semibold text-3xl text-primary-900 dark:text-sable">{value}</p>
     </div>
   )
 }

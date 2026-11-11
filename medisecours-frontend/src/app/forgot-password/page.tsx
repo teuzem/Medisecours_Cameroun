@@ -48,7 +48,7 @@ export default function ForgotPasswordPage() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="w-full max-w-md bg-white/80 dark:bg-primary-700/50 backdrop-blur-xl border border-white/50 dark:border-white/10 rounded-2xl shadow-glass p-8"
+        className="w-full max-w-md bg-white/80 dark:bg-primary-700/50 border border-white/50 dark:border-white/10 rounded-2xl p-8"
       >
         {/* Logo */}
         <div className="flex flex-col items-center mb-6">
@@ -57,7 +57,7 @@ export default function ForgotPasswordPage() {
           </div>
           {!sent ? (
             <>
-              <h1 className="font-display font-bold text-2xl text-primary-900 dark:text-sable">
+              <h1 className="font-display font-semibold text-2xl text-primary-900 dark:text-sable">
                 {t('visitor.forgotPassword.title')}
               </h1>
               <p className="text-sm text-primary-300 text-center mt-1">
@@ -67,7 +67,7 @@ export default function ForgotPasswordPage() {
           ) : (
             <>
               <CheckCircle className="w-12 h-12 text-mint-500 mb-2" />
-              <h1 className="font-display font-bold text-2xl text-primary-900 dark:text-sable">
+              <h1 className="font-display font-semibold text-2xl text-primary-900 dark:text-sable">
                 {t('visitor.forgotPassword.sentTitle')}
               </h1>
             </>

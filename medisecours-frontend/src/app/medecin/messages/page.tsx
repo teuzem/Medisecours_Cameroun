@@ -922,7 +922,7 @@ function MedecinMessagesContent() {
         <div className={`w-full lg:w-[360px] shrink-0 border-r border-gray-200 bg-white flex flex-col ${activeId ? 'hidden lg:flex' : 'flex'}`}>
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-4 border-b border-gray-200">
-            <h2 className="text-sm font-bold text-slate-900">{t('medecin.messages.title')}</h2>
+            <h2 className="text-sm font-semibold text-slate-900">{t('medecin.messages.title')}</h2>
             <button onClick={openNewConversation} className="w-8 h-8 rounded-lg bg-primary-500 hover:bg-primary-500 text-white flex items-center justify-center transition-colors">
               <Plus className="w-4 h-4" />
             </button>
@@ -936,7 +936,7 @@ function MedecinMessagesContent() {
                 value={convSearch}
                 onChange={(e) => setConvSearch(e.target.value)}
                 placeholder={t('medecin.messages.searchConvPlaceholder')}
-                className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition"
               />
             </div>
 
@@ -985,7 +985,7 @@ function MedecinMessagesContent() {
                             <ReadStatus statut={c.dernierMessage.statut} sending={false} />
                           )}
                           {c.unread > 0 && !isActive && (
-                            <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-primary-500 text-white text-[10px] font-bold flex items-center justify-center">
+                            <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-primary-500 text-white text-[11px] font-semibold flex items-center justify-center">
                               {c.unread}
                             </span>
                           )}
@@ -1071,7 +1071,7 @@ function MedecinMessagesContent() {
                         {mediaKind === 'VOIX' && msgMediaUrl(m) && (
                           <div className={`px-4 py-3 ${mine ? 'bg-primary-500' : 'bg-gray-100'} ${m.contenu ? 'rounded-t-lg' : 'rounded-lg'} ${mine ? 'text-white rounded-br-[4px]' : 'rounded-bl-[4px]'}`}>
                             <audio controls src={msgMediaUrl(m)} className="w-full h-10" />
-                            {m.dureeVoix > 0 && <p className={`text-[10px] mt-1 ${mine ? 'text-white/70' : 'text-gray-500'}`}>{formatDuration(m.dureeVoix)}</p>}
+                            {m.dureeVoix > 0 && <p className={`text-[11px] mt-1 ${mine ? 'text-white/70' : 'text-gray-500'}`}>{formatDuration(m.dureeVoix)}</p>}
                           </div>
                         )}
                         {/* File */}
@@ -1093,7 +1093,7 @@ function MedecinMessagesContent() {
                           }`}>
                             <p className="text-sm leading-relaxed">{m.contenu}</p>
                             <div className={`flex items-center gap-1 mt-1 ${mine ? 'justify-end' : 'justify-start'}`}>
-                              <span className={`text-[10px] ${mine ? 'text-white/60' : 'text-gray-400'}`}>
+                              <span className={`text-[11px] ${mine ? 'text-white/60' : 'text-gray-400'}`}>
                                 {formatMsgTime(m.createdAt, t, locale)}
                               </span>
                               {mine && <ReadStatus statut={m.statut} sending={m._sending} />}
@@ -1104,7 +1104,7 @@ function MedecinMessagesContent() {
                       {mine && !prevSameSender && (
                         <div className="ml-2 self-end shrink-0">
                           <div
-                            className="w-9 h-9 rounded-full flex items-center justify-center text-white font-semibold text-[10px]"
+                            className="w-9 h-9 rounded-full flex items-center justify-center text-white font-semibold text-[11px]"
                             style={{ backgroundColor: 'var(--dashboard-accent, #1E3A5F)', fontSize: 10 }}
                           >
                             <UserAvatar user={user} size={36} />
@@ -1162,16 +1162,16 @@ function MedecinMessagesContent() {
                     {showAttachMenu && (
                       <div className="absolute bottom-full left-0 mb-2 bg-white rounded-2xl border border-gray-200 p-2 flex gap-1 z-10">
                         <button onClick={() => handleAttach('camera')} className="flex flex-col items-center gap-1 px-3 py-2 rounded-xl hover:bg-gray-50 text-slate-900 transition-colors">
-                          <Camera className="w-5 h-5" /><span className="text-[10px] font-medium">{t('medecin.messages.attachCamera')}</span>
+                          <Camera className="w-5 h-5" /><span className="text-[11px] font-medium">{t('medecin.messages.attachCamera')}</span>
                         </button>
                         <button onClick={() => handleAttach('gallery')} className="flex flex-col items-center gap-1 px-3 py-2 rounded-xl hover:bg-gray-50 text-slate-900 transition-colors">
-                          <ImageIcon className="w-5 h-5" /><span className="text-[10px] font-medium">{t('medecin.messages.attachPhotos')}</span>
+                          <ImageIcon className="w-5 h-5" /><span className="text-[11px] font-medium">{t('medecin.messages.attachPhotos')}</span>
                         </button>
                         <button onClick={() => handleAttach('doc')} className="flex flex-col items-center gap-1 px-3 py-2 rounded-xl hover:bg-gray-50 text-slate-900 transition-colors">
-                          <FileText className="w-5 h-5" /><span className="text-[10px] font-medium">{t('medecin.messages.attachDocument')}</span>
+                          <FileText className="w-5 h-5" /><span className="text-[11px] font-medium">{t('medecin.messages.attachDocument')}</span>
                         </button>
                         <button onClick={() => handleAttach('voice')} className="flex flex-col items-center gap-1 px-3 py-2 rounded-xl hover:bg-gray-50 text-slate-900 transition-colors">
-                          <Mic className="w-5 h-5" /><span className="text-[10px] font-medium">{t('medecin.messages.attachVoice')}</span>
+                          <Mic className="w-5 h-5" /><span className="text-[11px] font-medium">{t('medecin.messages.attachVoice')}</span>
                         </button>
                       </div>
                     )}
@@ -1193,7 +1193,7 @@ function MedecinMessagesContent() {
                     type="button"
                     onClick={handleSend}
                     disabled={sending || (!draft.trim() && attachments.length === 0) || recording}
-                    className={`text-xs font-bold transition-colors ${
+                    className={`text-xs font-semibold transition-colors ${
                       draft.trim() || attachments.length > 0 ? 'text-primary-500 hover:text-primary-600' : 'text-gray-300'
                     } disabled:opacity-50`}
                   >
@@ -1221,10 +1221,10 @@ function MedecinMessagesContent() {
 
       {/* New Conversation Modal */}
       {showNew && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-6" onClick={() => setShowNew(false)}>
+        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-6" onClick={() => setShowNew(false)}>
           <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-2xl w-full max-w-md p-5">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-display font-bold text-slate-900">{t('medecin.messages.newConversation')}</h3>
+              <h3 className="font-display font-semibold text-slate-900">{t('medecin.messages.newConversation')}</h3>
               <button onClick={() => setShowNew(false)} className="p-1 rounded-lg hover:bg-gray-100 transition-colors"><X className="w-5 h-5 text-gray-400" /></button>
             </div>
 
@@ -1235,7 +1235,7 @@ function MedecinMessagesContent() {
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
                 placeholder={t('medecin.messages.searchUserPlaceholder')}
-                className="w-full pl-9 pr-3 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                className="w-full pl-9 pr-3 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition"
               />
             </div>
 

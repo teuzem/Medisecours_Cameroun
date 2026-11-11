@@ -107,7 +107,7 @@ export default function DiseaseDetailModal({ maladie, onClose, onMutate }) {
       <motion.div
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         onClick={onClose}
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50"
+        className="fixed inset-0 bg-black/60 z-50"
       />
       <div className="dashboard-theme fixed inset-0 z-50 flex items-center justify-center p-4">
         <motion.div
@@ -186,7 +186,7 @@ export default function DiseaseDetailModal({ maladie, onClose, onMutate }) {
                   <CategoryIcon iconName={maladie.categorie.icone} categoryName={maladie.categorie.nom} size="lg" />
                 )}
                 <div>
-                  <h3 className="font-bold text-xl text-[#152116]">{maladie.nom}</h3>
+                  <h3 className="font-semibold text-xl text-[#152116]">{maladie.nom}</h3>
                   {maladie.categorie && (
                     <p className="text-sm text-[#6f796c] mt-0.5">{maladie.categorie.nom}</p>
                   )}
@@ -222,7 +222,7 @@ export default function DiseaseDetailModal({ maladie, onClose, onMutate }) {
                 <div key={key} className="flex items-start gap-3 p-4 rounded-2xl bg-[#f8faf6] border border-[#eef2ec]">
                   <Icon className="w-5 h-5 text-[#2f6b45] shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-[10px] font-semibold text-[#7a8578] uppercase tracking-[0.04em]">{t(`admin.maladieDetail.${labelKey}`)}</p>
+                    <p className="text-[11px] font-semibold text-[#7a8578] ">{t(`admin.maladieDetail.${labelKey}`)}</p>
                     <p className="mt-1 text-sm text-[#223023] leading-relaxed whitespace-pre-wrap">{maladie[key]}</p>
                   </div>
                 </div>
@@ -234,7 +234,7 @@ export default function DiseaseDetailModal({ maladie, onClose, onMutate }) {
               <div className="flex items-start gap-3 p-4 rounded-2xl bg-[#f8faf6] border border-[#eef2ec] mt-3">
                 <Bone className="w-5 h-5 text-[#2f6b45] shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-[10px] font-semibold text-[#7a8578] uppercase tracking-[0.04em]">{t('admin.maladieDetail.typeAccident')}</p>
+                  <p className="text-[11px] font-semibold text-[#7a8578] ">{t('admin.maladieDetail.typeAccident')}</p>
                   <p className="mt-1 text-sm text-[#223023]">{maladie.typeAccident}</p>
                 </div>
               </div>
@@ -245,10 +245,10 @@ export default function DiseaseDetailModal({ maladie, onClose, onMutate }) {
               <Baby className="w-5 h-5 text-[#2f6b45] shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[10px] font-semibold text-[#7a8578] uppercase tracking-[0.04em]">{t('admin.maladieDetail.premiersSoins')}</p>
+                  <p className="text-[11px] font-semibold text-[#7a8578] ">{t('admin.maladieDetail.premiersSoins')}</p>
                   <button
                     onClick={() => setEditingPs({ titre: '', description: '', symptomes: null, niveauUrgence: 'MOYEN' })}
-                    className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#2f6b45] hover:text-[#1f4a2e] transition shrink-0"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2f6b45] hover:text-[#1f4a2e] transition shrink-0"
                   >
                     <Plus className="w-3 h-3" /> {t('admin.maladieDetail.ajouter')}
                   </button>
@@ -257,14 +257,14 @@ export default function DiseaseDetailModal({ maladie, onClose, onMutate }) {
                   <ol className="mt-2 space-y-2">
                     {premiersSoins.map((ps, i) => (
                       <li key={ps.id} className="group flex gap-2">
-                        <span className="w-5 h-5 rounded-full bg-[#2f6b45] text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
+                        <span className="w-5 h-5 rounded-full bg-[#2f6b45] text-white text-[11px] font-semibold flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
                               <p className="text-sm font-semibold text-[#223023] truncate">{ps.titre}</p>
                               <p className="text-xs text-[#6f796c] mt-0.5 line-clamp-2">{ps.description}</p>
                               {ps.niveauUrgence && (
-                                <span className="inline-block mt-0.5 text-[10px] font-bold uppercase tracking-wide text-[#2f6b45]">{ps.niveauUrgence}</span>
+                                <span className="inline-block mt-0.5 text-[11px] font-semibold text-[#2f6b45]">{ps.niveauUrgence}</span>
                               )}
                             </div>
                             <div className="flex gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition">

@@ -65,8 +65,8 @@ export default function FirstAidDetailContent({ protocol }: { protocol: FirstAid
       <header className={`mt-3 min-w-0 border p-4 sm:mt-5 sm:p-6 ${urgencyStyle[protocol.niveauUrgence]}`}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <p className="text-[11px] font-black uppercase leading-5 opacity-70 sm:text-xs">{t('visitor.firstAidDetail.protocolType')}</p>
-            <h1 className="mt-2 break-words font-display text-2xl font-bold leading-tight sm:text-3xl [overflow-wrap:anywhere]">{protocol.titre}</h1>
+            <p className="text-[11px] font-semibold leading-5 opacity-70 sm:text-xs">{t('visitor.firstAidDetail.protocolType')}</p>
+            <h1 className="mt-2 break-words font-display text-2xl font-semibold leading-tight sm:text-3xl [overflow-wrap:anywhere]">{protocol.titre}</h1>
             <div className="mt-3 flex min-w-0 flex-wrap gap-x-2 gap-y-1 text-sm font-medium opacity-80">
               <span className="min-w-0 break-words [overflow-wrap:anywhere]">{t('visitor.firstAidDetail.population', { value: protocol.population })}</span>
               <span aria-hidden="true">·</span>
@@ -80,7 +80,7 @@ export default function FirstAidDetailContent({ protocol }: { protocol: FirstAid
             </div>
           </div>
           <div className="flex flex-col items-start gap-2">
-            <span className="w-fit max-w-full break-words bg-white/80 px-3 py-2 text-xs font-black uppercase leading-5 text-slate-950 dark:bg-white/10 dark:text-white">
+            <span className="w-fit max-w-full break-words bg-white/80 px-3 py-2 text-xs font-semibold leading-5 text-slate-950 dark:bg-white/10 dark:text-white">
               {t('visitor.firstAidDetail.urgency', { level: protocol.niveauUrgence })}
             </span>
           </div>
@@ -92,7 +92,7 @@ export default function FirstAidDetailContent({ protocol }: { protocol: FirstAid
             {t('visitor.firstAidDetail.emergencyDesc1')}{' '}
             <a
               href={emergencyCallHref()}
-              className="font-black underline decoration-current underline-offset-2"
+              className="font-semibold underline decoration-current underline-offset-2"
             >
               {t('visitor.firstAid.callEmergency', { label: EMERGENCY_NUMBER_LABEL, number: EMERGENCY_NUMBER })}
             </a>{' '}
@@ -105,7 +105,7 @@ export default function FirstAidDetailContent({ protocol }: { protocol: FirstAid
         <section className="min-w-0">
           <div className="flex items-center gap-2 border-b border-slate-200 pb-3 dark:border-white/10">
             <FileCheck2 className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
-            <h2 className="min-w-0 break-words text-base font-bold text-slate-950 sm:text-lg dark:text-white">{t('visitor.firstAidDetail.stepsTitle')}</h2>
+            <h2 className="min-w-0 break-words text-base font-semibold text-slate-950 sm:text-lg dark:text-white">{t('visitor.firstAidDetail.stepsTitle')}</h2>
           </div>
           {protocol.population !== 'TOUS' && (
             <div className="mt-4 grid min-w-0 grid-cols-[20px_minmax(0,1fr)] gap-3 border border-mint-200 bg-mint-50 p-4 text-sm leading-6 text-primary-900 dark:border-primary-500/20 dark:bg-primary-500/10 dark:text-mint-100">
@@ -125,16 +125,16 @@ export default function FirstAidDetailContent({ protocol }: { protocol: FirstAid
               const Icon = presentation.Icon
               return (
                 <li key={`${step.position}-${step.instruction}`} className="grid min-w-0 grid-cols-[34px_minmax(0,1fr)] gap-3 border border-slate-200 bg-white p-3 sm:grid-cols-[38px_minmax(0,1fr)] sm:p-4 dark:border-white/10 dark:bg-slate-900">
-                  <span className="flex h-8 w-8 items-center justify-center bg-slate-950 text-sm font-black text-white sm:h-9 sm:w-9 dark:bg-white dark:text-slate-950">
+                  <span className="flex h-8 w-8 items-center justify-center bg-slate-950 text-sm font-semibold text-white sm:h-9 sm:w-9 dark:bg-white dark:text-slate-950">
                     {step.position}
                   </span>
                   <div className="min-w-0">
-                    <span className={`inline-flex max-w-full items-center gap-1.5 px-2 py-1 text-[10px] font-black uppercase leading-4 ${presentation.className}`}>
+                    <span className={`inline-flex max-w-full items-center gap-1.5 px-2 py-1 text-[11px] font-semibold leading-4 ${presentation.className}`}>
                       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       {t(presentation.labelKey)}
                     </span>
                     {step.titre && (
-                      <h3 className="mt-2 min-w-0 break-words font-display text-base font-bold leading-6 text-slate-950 [overflow-wrap:anywhere] dark:text-white sm:text-lg">
+                      <h3 className="mt-2 min-w-0 break-words font-display text-base font-semibold leading-6 text-slate-950 [overflow-wrap:anywhere] dark:text-white sm:text-lg">
                         {step.titre}
                       </h3>
                     )}
@@ -153,7 +153,7 @@ export default function FirstAidDetailContent({ protocol }: { protocol: FirstAid
             <section className="min-w-0 border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-slate-900">
               <div className="flex items-center gap-2">
                 <Users className="h-5 w-5 shrink-0 text-slate-600 dark:text-slate-300" aria-hidden="true" />
-                <h2 className="font-bold text-slate-950 dark:text-white">{t('visitor.firstAidDetail.restrictionsTitle')}</h2>
+                <h2 className="font-semibold text-slate-950 dark:text-white">{t('visitor.firstAidDetail.restrictionsTitle')}</h2>
               </div>
               <p className="mt-3 min-w-0 break-words text-sm leading-6 text-slate-700 [overflow-wrap:anywhere] dark:text-slate-200">
                 {protocol.restrictionsPopulations}
@@ -164,11 +164,11 @@ export default function FirstAidDetailContent({ protocol }: { protocol: FirstAid
           <section className="min-w-0 border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-slate-900">
             <div className="flex items-center gap-2">
               <Clock3 className="h-5 w-5 shrink-0 text-slate-600 dark:text-slate-300" aria-hidden="true" />
-              <h2 className="font-bold text-slate-950 dark:text-white">{t('visitor.firstAidDetail.sourceTitle')}</h2>
+              <h2 className="font-semibold text-slate-950 dark:text-white">{t('visitor.firstAidDetail.sourceTitle')}</h2>
             </div>
             <p className="mt-3 min-w-0 break-words text-xs leading-5 text-slate-600 [overflow-wrap:anywhere] dark:text-slate-300">{protocol.sourceClinique}</p>
             {url && (
-              <a href={url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex max-w-full items-center gap-1.5 break-words text-xs font-bold text-emerald-700 hover:underline dark:text-emerald-300">
+              <a href={url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex max-w-full items-center gap-1.5 break-words text-xs font-semibold text-emerald-700 hover:underline dark:text-emerald-300">
                 {t('visitor.firstAidDetail.viewSource')}
                 <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               </a>
@@ -176,11 +176,11 @@ export default function FirstAidDetailContent({ protocol }: { protocol: FirstAid
           </section>
 
           <div className="grid gap-2">
-            <Link href="/maladies" className="inline-flex min-h-11 min-w-0 items-center justify-between gap-3 bg-slate-950 px-4 py-3 text-sm font-bold text-white dark:bg-emerald-600">
+            <Link href="/maladies" className="inline-flex min-h-11 min-w-0 items-center justify-between gap-3 bg-slate-950 px-4 py-3 text-sm font-semibold text-white dark:bg-emerald-600">
               <span className="min-w-0 break-words">{t('visitor.firstAidDetail.checkSymptoms')}</span>
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </Link>
-            <Link href="/centres" className="inline-flex min-h-11 min-w-0 items-center justify-between gap-3 border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-800 dark:border-white/10 dark:bg-slate-900 dark:text-white">
+            <Link href="/centres" className="inline-flex min-h-11 min-w-0 items-center justify-between gap-3 border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 dark:border-white/10 dark:bg-slate-900 dark:text-white">
               <span className="min-w-0 break-words">{t('visitor.firstAidDetail.findCentre')}</span>
               <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
             </Link>

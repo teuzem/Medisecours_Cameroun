@@ -454,7 +454,7 @@ function CatalogTagEditor({
           {value.map((item) => (
             <span
               key={item}
-              className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:bg-white/10 dark:text-slate-200"
+              className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:bg-white/10 dark:text-slate-200"
             >
               {(() => {
                 const known = catalog.find(
@@ -481,7 +481,7 @@ function CatalogTagEditor({
       )}
       {kind === 'service' && recommendations.length > 0 && (
         <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/70 p-2.5 dark:border-slate-700 dark:bg-slate-950/40">
-          <p className="mb-2 text-[10px] font-bold text-slate-400">
+          <p className="mb-2 text-[11px] font-semibold text-slate-400">
             {value.length > 0 ? t('etablissement.ficheRelatedServices') : t('etablissement.fichePopularServices')}
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -490,7 +490,7 @@ function CatalogTagEditor({
                 key={item.id}
                 type="button"
                 onClick={() => commit(item.fr)}
-                className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-bold text-slate-600 transition hover:border-transparent hover:text-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition hover:border-transparent hover:text-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
                 onMouseEnter={(event) => { event.currentTarget.style.backgroundColor = accent }}
                 onMouseLeave={(event) => { event.currentTarget.style.backgroundColor = '' }}
               >
@@ -533,14 +533,14 @@ function CatalogTagEditor({
                 className="flex w-full items-start justify-between gap-3 rounded-md px-3 py-2 text-left text-xs transition hover:bg-slate-50 dark:hover:bg-slate-800"
               >
                 <span className="min-w-0">
-                  <span className="block truncate font-bold text-slate-800 dark:text-slate-100">
+                  <span className="block truncate font-semibold text-slate-800 dark:text-slate-100">
                     {language === 'en' ? item.en : item.fr}
                   </span>
-                  <span className="block truncate text-[10px] text-slate-400">
+                  <span className="block truncate text-[11px] text-slate-400">
                     {language === 'en' ? item.fr : item.en}
                   </span>
                 </span>
-                <span className="shrink-0 rounded-full px-2 py-0.5 text-[9px] font-semibold text-white" style={{ backgroundColor: accent }}>
+                <span className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold text-white" style={{ backgroundColor: accent }}>
                   {kind === 'service' ? t('etablissement.ficheServicesLabel') : t('etablissement.ficheSpecialitiesLabel')}
                 </span>
               </button>
@@ -551,7 +551,7 @@ function CatalogTagEditor({
           type="button"
           onClick={() => commit()}
           disabled={!draft.trim()}
-          className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
+          className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
         >
           <Plus className="h-3.5 w-3.5" />
         </button>
@@ -590,8 +590,8 @@ function OptionMultiSelect({
   }
   return (
     <fieldset className="rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-950/40">
-      <legend className="px-1 text-xs font-bold text-slate-800 dark:text-slate-100">{label}</legend>
-      {description && <p className="mb-3 text-[10px] leading-4 text-slate-500 dark:text-slate-400">{description}</p>}
+      <legend className="px-1 text-xs font-semibold text-slate-800 dark:text-slate-100">{label}</legend>
+      {description && <p className="mb-3 text-[11px] leading-4 text-slate-500 dark:text-slate-400">{description}</p>}
       <div className="relative">
         <button
           type="button"
@@ -611,20 +611,20 @@ function OptionMultiSelect({
                 {value.slice(0, 2).map((id) => {
                   const option = options.find((item) => item.id === id)
                   return option ? (
-                    <span key={id} className="max-w-[45%] truncate rounded-full border border-mint-200 bg-white px-2 py-0.5 text-[10px] font-bold text-primary-700 dark:border-primary-500/40 dark:bg-slate-900 dark:text-mint-100">
+                    <span key={id} className="max-w-[45%] truncate rounded-full border border-mint-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-primary-700 dark:border-primary-500/40 dark:bg-slate-900 dark:text-mint-100">
                       {t(option.labelKey)}
                     </span>
                   ) : null
                 })}
                 {value.length > 2 && (
-                  <span className="rounded-full border border-mint-200 bg-white px-2 py-0.5 text-[10px] font-bold text-primary-700 dark:border-primary-500/40 dark:bg-slate-900 dark:text-mint-100">
+                  <span className="rounded-full border border-mint-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-primary-700 dark:border-primary-500/40 dark:bg-slate-900 dark:text-mint-100">
                     {t('etablissement.ficheOptionsSelectedMore', { count: value.length - 2 })}
                   </span>
                 )}
               </>
             )}
           </span>
-          <span className="flex shrink-0 items-center gap-2 text-[10px] font-bold text-slate-400">
+          <span className="flex shrink-0 items-center gap-2 text-[11px] font-semibold text-slate-400">
             {value.length > 0 && t('etablissement.ficheOptionsSelectedCount', { count: value.length })}
             <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180 text-primary-500' : ''}`} />
           </span>
@@ -672,12 +672,12 @@ function OptionMultiSelect({
               )}
             </div>
             <div className="flex items-center justify-between border-t border-slate-100 px-3 py-2 dark:border-slate-800">
-              <span className="text-[10px] font-semibold text-slate-400">{t('etablissement.ficheOptionsSelectedCount', { count: value.length })}</span>
+              <span className="text-[11px] font-semibold text-slate-400">{t('etablissement.ficheOptionsSelectedCount', { count: value.length })}</span>
               {value.length > 0 && (
                 <button
                   type="button"
                   onClick={() => onChange([])}
-                  className="text-[10px] font-bold text-primary-600 hover:underline dark:text-mint-300"
+                  className="text-[11px] font-semibold text-primary-600 hover:underline dark:text-mint-300"
                 >
                   {t('etablissement.ficheOptionsClear')}
                 </button>
@@ -748,11 +748,11 @@ function LanguageMultiSelect({
 
   return (
     <fieldset className="rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-950/40">
-      <legend className="flex items-center gap-1.5 px-1 text-xs font-bold text-slate-800 dark:text-slate-100">
+      <legend className="flex items-center gap-1.5 px-1 text-xs font-semibold text-slate-800 dark:text-slate-100">
         <Languages className="h-3.5 w-3.5 text-primary-500" />
         {label}
       </legend>
-      {description && <p className="mb-3 text-[10px] leading-4 text-slate-500 dark:text-slate-400">{description}</p>}
+      {description && <p className="mb-3 text-[11px] leading-4 text-slate-500 dark:text-slate-400">{description}</p>}
 
       {value.length > 0 && (
         <div className="mb-2 flex flex-wrap gap-1.5">
@@ -761,7 +761,7 @@ function LanguageMultiSelect({
               type="button"
               key={id}
               onClick={() => toggle(id)}
-              className="inline-flex items-center gap-1 rounded-full border border-mint-200 bg-mint-50 px-2.5 py-1 text-[10px] font-semibold text-primary-700 transition-colors hover:border-mint-400 dark:border-primary-500/40 dark:bg-primary-500/10 dark:text-mint-100"
+              className="inline-flex items-center gap-1 rounded-full border border-mint-200 bg-mint-50 px-2.5 py-1 text-[11px] font-semibold text-primary-700 transition-colors hover:border-mint-400 dark:border-primary-500/40 dark:bg-primary-500/10 dark:text-mint-100"
               aria-label={t('etablissement.removeLanguage', { language: labelFor(id) })}
             >
               {labelFor(id)}
@@ -810,7 +810,7 @@ function LanguageMultiSelect({
                 >
                   <span className="min-w-0">
                     <span className="block truncate font-semibold">{languageName}</span>
-                    {'classification' in language && <span className="block truncate text-[10px] text-slate-400">{String(language.classification)}</span>}
+                    {'classification' in language && <span className="block truncate text-[11px] text-slate-400">{String(language.classification)}</span>}
                   </span>
                   <span aria-hidden="true" className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${checked ? 'border-primary-500 bg-primary-500 text-white' : 'border-slate-300 text-transparent dark:border-slate-600'}`}>
                     <Check className="h-3.5 w-3.5" strokeWidth={3} />
@@ -820,13 +820,13 @@ function LanguageMultiSelect({
             }) : (
               <p className="px-3 py-4 text-center text-[11px] text-slate-500">{t('etablissement.ficheLanguagesNoResults')}</p>
             )}
-            <p className="border-t border-slate-100 px-3 py-2 text-[10px] text-slate-400 dark:border-slate-800">
+            <p className="border-t border-slate-100 px-3 py-2 text-[11px] text-slate-400 dark:border-slate-800">
               {t('etablissement.ficheLanguagesSource', { count: CAMEROON_LANGUAGE_SOURCE.count })}
             </p>
           </div>
         )}
       </div>
-      <button type="button" className="mt-2 text-[10px] font-semibold text-slate-500 underline decoration-slate-300 underline-offset-2 hover:text-primary-600" onClick={() => setOpen((current) => !current)}>
+      <button type="button" className="mt-2 text-[11px] font-semibold text-slate-500 underline decoration-slate-300 underline-offset-2 hover:text-primary-600" onClick={() => setOpen((current) => !current)}>
         {open ? t('etablissement.ficheLanguagesClose') : t('etablissement.ficheLanguagesBrowse')}
       </button>
     </fieldset>
@@ -1053,7 +1053,7 @@ export default function FichePanel({
             <Building2 className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-sm font-extrabold text-slate-500 dark:text-slate-400">
+            <h2 className="text-sm font-semibold text-slate-500 dark:text-slate-400">
               {t('etablissement.ficheTitle')}
             </h2>
             <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
@@ -1063,7 +1063,7 @@ export default function FichePanel({
         </div>
         <Link
           href={`/carte?centre=${centre.id}`}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
         >
           <ExternalLink className="h-3.5 w-3.5" />
           {t('etablissement.fichePublicLink')}
@@ -1073,19 +1073,19 @@ export default function FichePanel({
       {(verificationChip || centre.noteMoyenne != null) && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {verificationChip && (
-            <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold ${verificationChip.cls}`}>
+            <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${verificationChip.cls}`}>
               <verificationChip.Icon className="h-3.5 w-3.5" />
               {verificationChip.label}
             </span>
           )}
           {centre.noteMoyenne != null && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/15 dark:text-amber-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/15 dark:text-amber-300">
               <Star className="h-3.5 w-3.5 fill-current" />
               {Number(centre.noteMoyenne).toFixed(1)}/5 · {centre.totalAvis ?? 0} {t('etablissement.avisCountLabel')}
             </span>
           )}
           {!!centre.images?.length && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-sky-700 dark:border-sky-500/25 dark:bg-sky-500/15 dark:text-sky-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-[11px] font-semibold text-sky-700 dark:border-sky-500/25 dark:bg-sky-500/15 dark:text-sky-300">
               <FileImage className="h-3.5 w-3.5" />
               {centre.images.length} {t('etablissement.ficheMediaCount')}
             </span>
@@ -1096,10 +1096,10 @@ export default function FichePanel({
       <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-950/40">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-[10px] font-bold text-slate-400">
+            <p className="text-[11px] font-semibold text-slate-400">
               {t('etablissement.ficheCompletionTitle')}
             </p>
-            <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
+            <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
               {completionPercent === 100
                 ? t('etablissement.ficheCompletionReady')
                 : t('etablissement.ficheCompletionProgress', { count: completionPercent })}
@@ -1111,12 +1111,12 @@ export default function FichePanel({
           <span className="text-2xl font-semibold text-slate-900 dark:text-white">{completionPercent}%</span>
         </div>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-          <div className="h-full rounded-full transition-all" style={{ width: `${completionPercent}%`, backgroundColor: accent }} />
+          <div className="h-full rounded-full transition" style={{ width: `${completionPercent}%`, backgroundColor: accent }} />
         </div>
         <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {completionItems.map((item) => (
             <div key={item.key} className={`flex items-center gap-2 text-xs font-semibold ${item.complete ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'}`}>
-              <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-semibold ${item.complete ? 'bg-emerald-100 dark:bg-emerald-500/20' : 'bg-slate-200 dark:bg-slate-800'}`}>
+              <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold ${item.complete ? 'bg-emerald-100 dark:bg-emerald-500/20' : 'bg-slate-200 dark:bg-slate-800'}`}>
                 {item.complete ? '✓' : '·'}
               </span>
               {item.label}
@@ -1257,14 +1257,14 @@ export default function FichePanel({
           />
 
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-700 dark:bg-slate-950/40">
-            <p className="mb-2 text-[10px] font-bold text-slate-400">{t('etablissement.ficheHoursDetailsTitle')}</p>
+            <p className="mb-2 text-[11px] font-semibold text-slate-400">{t('etablissement.ficheHoursDetailsTitle')}</p>
             <div className="space-y-2">
               {Object.entries(draft.horairesDetails.weekly).map(([day, value]) => (
                 <div key={day} className="grid grid-cols-[84px_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2">
                   <span className="text-xs font-semibold capitalize text-slate-600 dark:text-slate-300">{day}</span>
                   <input type="time" value={value.open} disabled={value.closed} onChange={(event) => setDraft((current) => ({ ...current, horairesDetails: { ...current.horairesDetails, weekly: { ...current.horairesDetails.weekly, [day]: { ...value, open: event.target.value } } } }))} className={inputCls} />
                   <input type="time" value={value.close} disabled={value.closed} onChange={(event) => setDraft((current) => ({ ...current, horairesDetails: { ...current.horairesDetails, weekly: { ...current.horairesDetails.weekly, [day]: { ...value, close: event.target.value } } } }))} className={inputCls} />
-                  <label className="flex items-center gap-1 text-[10px] font-semibold text-slate-500"><input type="checkbox" checked={value.closed} onChange={(event) => setDraft((current) => ({ ...current, horairesDetails: { ...current.horairesDetails, weekly: { ...current.horairesDetails.weekly, [day]: { ...value, closed: event.target.checked } } } }))} />{t('etablissement.ficheClosedLabel')}</label>
+                  <label className="flex items-center gap-1 text-[11px] font-semibold text-slate-500"><input type="checkbox" checked={value.closed} onChange={(event) => setDraft((current) => ({ ...current, horairesDetails: { ...current.horairesDetails, weekly: { ...current.horairesDetails.weekly, [day]: { ...value, closed: event.target.checked } } } }))} />{t('etablissement.ficheClosedLabel')}</label>
                 </div>
               ))}
             </div>
@@ -1277,17 +1277,17 @@ export default function FichePanel({
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-700 dark:bg-slate-950/40">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <p className="text-[10px] font-bold text-slate-400">
+                <p className="text-[11px] font-semibold text-slate-400">
                   {t('etablissement.ficheServiceHoursTitle', { defaultValue: 'Horaires de disponibilité par service' })}
                 </p>
-                <p className="mt-0.5 text-[10px] text-slate-400">
+                <p className="mt-0.5 text-[11px] text-slate-400">
                   {t('etablissement.ficheServiceHoursHint', { defaultValue: 'Distincts des horaires d’ouverture et de fermeture des portes.' })}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={addServiceSchedule}
-                className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-[10px] font-bold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
               >
                 <Plus className="h-3 w-3" />
                 {t('etablissement.ficheServiceHoursAdd', { defaultValue: 'Ajouter un service' })}
@@ -1297,7 +1297,7 @@ export default function FichePanel({
               {services.map((service) => <option key={service} value={service} />)}
             </datalist>
             {draft.servicesHoraires.length === 0 ? (
-              <p className="mt-2 rounded-lg border border-dashed border-slate-200 px-3 py-3 text-[10px] text-slate-400 dark:border-slate-700">
+              <p className="mt-2 rounded-lg border border-dashed border-slate-200 px-3 py-3 text-[11px] text-slate-400 dark:border-slate-700">
                 {t('etablissement.ficheServiceHoursEmpty', { defaultValue: 'Aucun horaire spécifique. Les patients verront les horaires des portes.' })}
               </p>
             ) : (
@@ -1334,10 +1334,10 @@ export default function FichePanel({
                         const value = service.weekly[day]
                         return (
                           <div key={day} className="grid grid-cols-[72px_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2">
-                            <span className="text-[10px] font-semibold capitalize text-slate-500 dark:text-slate-400">{day}</span>
+                            <span className="text-[11px] font-semibold capitalize text-slate-500 dark:text-slate-400">{day}</span>
                             <input type="time" value={value.open} disabled={value.closed} onChange={(event) => updateServiceDay(index, day, { open: event.target.value })} className={inputCls} />
                             <input type="time" value={value.close} disabled={value.closed} onChange={(event) => updateServiceDay(index, day, { close: event.target.value })} className={inputCls} />
-                            <label className="flex items-center gap-1 text-[10px] font-semibold text-slate-500">
+                            <label className="flex items-center gap-1 text-[11px] font-semibold text-slate-500">
                               <input type="checkbox" checked={value.closed} onChange={(event) => updateServiceDay(index, day, { closed: event.target.checked })} />
                               {t('etablissement.ficheClosedLabel')}
                             </label>
@@ -1371,7 +1371,7 @@ export default function FichePanel({
                 href={mapsUrl}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg border border-emerald-300/60 bg-white/60 px-2.5 text-[10px] font-bold text-emerald-700 transition hover:bg-white dark:border-emerald-700/60 dark:bg-slate-950/40 dark:text-emerald-300"
+                className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg border border-emerald-300/60 bg-white/60 px-2.5 text-[11px] font-semibold text-emerald-700 transition hover:bg-white dark:border-emerald-700/60 dark:bg-slate-950/40 dark:text-emerald-300"
               >
                 <Navigation className="h-3 w-3" />
                 {t('etablissement.ficheGpsOpen')}
@@ -1391,8 +1391,8 @@ export default function FichePanel({
               className={`relative h-6 w-11 shrink-0 rounded-full transition ${draft.urgences24h ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'}`}
             >
               <span
-                className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${
-                  draft.urgences24h ? 'left-[22px]' : 'left-0.5'
+                className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition ${
+                  draft.urgences24h ? 'left-[24px]' : 'left-0.5'
                 }`}
               />
             </button>
@@ -1412,7 +1412,7 @@ export default function FichePanel({
               {t('etablissement.ficheAmbulanceLabel')}
             </span>
             <button type="button" role="switch" aria-checked={draft.ambulancesDisponibles} onClick={() => update('ambulancesDisponibles', !draft.ambulancesDisponibles)} className={`relative h-6 w-11 shrink-0 rounded-full transition ${draft.ambulancesDisponibles ? 'bg-red-600' : 'bg-slate-300 dark:bg-slate-700'}`}>
-              <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${draft.ambulancesDisponibles ? 'left-[22px]' : 'left-0.5'}`} />
+              <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition ${draft.ambulancesDisponibles ? 'left-[24px]' : 'left-0.5'}`} />
             </button>
           </div>
 
@@ -1513,7 +1513,7 @@ export default function FichePanel({
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg px-6 text-sm font-bold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg px-6 text-sm font-semibold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
           style={{ backgroundColor: accent }}
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
@@ -1529,5 +1529,5 @@ const inputCls =
   'min-h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-primary-500 focus:bg-white focus:ring-4 focus:ring-primary-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:bg-slate-900'
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
-  return <label className="mb-1.5 block text-xs font-bold text-slate-600 dark:text-slate-300">{children}</label>
+  return <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">{children}</label>
 }

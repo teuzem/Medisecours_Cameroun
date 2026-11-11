@@ -35,7 +35,7 @@ export default function DashboardBloodAllergies({
   if (!hasAny) {
     return (
       <div className="rounded-xl border border-[#E1DCD0] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33]">
-        <h3 className="text-sm font-bold text-[#0F2C52] mb-1">{t('medecin.dashboard.blood.patients')}</h3>
+        <h3 className="text-sm font-semibold text-[#0F2C52] mb-1">{t('medecin.dashboard.blood.patients')}</h3>
         <div className="flex h-[200px] items-center justify-center">
           <p className="text-sm text-[#9CA3AF]">{t('medecin.dashboard.blood.noPatientData')}</p>
         </div>
@@ -45,7 +45,7 @@ export default function DashboardBloodAllergies({
 
   return (
     <div className="rounded-xl border border-[#E1DCD0] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33]">
-      <h3 className="text-sm font-bold text-[#0F2C52] mb-1">{t('medecin.dashboard.blood.patients')}</h3>
+      <h3 className="text-sm font-semibold text-[#0F2C52] mb-1">{t('medecin.dashboard.blood.patients')}</h3>
       <p className="text-xs text-[#6B7280] mb-3">{t('medecin.dashboard.blood.subtitle')}</p>
 
       {hasBloodData && (
@@ -70,7 +70,7 @@ export default function DashboardBloodAllergies({
           </ResponsiveContainer>
           <div className="grid grid-cols-2 gap-1.5 mb-3">
             {bloodData.map((b) => (
-              <div key={b.name} className="flex items-center justify-between text-[10px]">
+              <div key={b.name} className="flex items-center justify-between text-[11px]">
                 <span className="flex items-center gap-1 text-[#374151]">
                   <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: b.color }} />
                   {b.name}
@@ -84,18 +84,18 @@ export default function DashboardBloodAllergies({
 
       {hasAllergies && (
         <div>
-          <p className="flex items-center gap-1 text-[10px] font-semibold text-[#6B7280] mb-1.5">
+          <p className="flex items-center gap-1 text-[11px] font-semibold text-[#6B7280] mb-1.5">
             <FlaskConical className="h-3 w-3" /> {t('medecin.dashboard.blood.frequentAllergies')}
           </p>
           <div className="flex flex-wrap gap-1">
             {allergies!.slice(0, 4).map((a) => (
               <span
                 key={a.name}
-                className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700"
+                className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700"
                 title={t('medecin.dashboard.blood.patientCount', { count: a.count })}
               >
                 {a.name}
-                <span className="text-[9px] text-amber-500">{a.count}</span>
+                <span className="text-[11px] text-amber-500">{a.count}</span>
               </span>
             ))}
           </div>

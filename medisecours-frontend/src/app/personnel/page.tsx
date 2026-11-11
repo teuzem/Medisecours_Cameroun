@@ -438,24 +438,6 @@ function PersonnelPortalInner() {
     <div className="min-h-dvh bg-[#F4F0E8] text-[#142B44]">
       <div className="flex min-h-dvh w-full flex-col lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <aside className="relative hidden overflow-hidden bg-[#0B1A33] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              backgroundImage:
-                'linear-gradient(135deg, rgba(16,185,129,0.14) 0%, transparent 52%), linear-gradient(315deg, rgba(56,130,190,0.16) 0%, transparent 48%)',
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-[0.05]"
-            style={{
-              backgroundImage:
-                'linear-gradient(rgba(255,255,255,.8) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.8) 1px, transparent 1px)',
-              backgroundSize: '56px 56px',
-            }}
-          />
-
           <div className="relative flex h-full flex-col px-10 py-9 xl:px-14 xl:py-11">
             <Link
               href="/"
@@ -466,7 +448,7 @@ function PersonnelPortalInner() {
             </Link>
 
             <div className="mt-14 max-w-[540px] xl:mt-20">
-              <h1 className="font-display text-[2.6rem] font-bold leading-[1.06] text-white xl:text-[3.1rem]">
+              <h1 className="font-display text-[2.6rem] font-semibold leading-[1.06] text-white xl:text-[3.1rem]">
                 {t('personnel.portail.titre')}
               </h1>
               <p className="mt-5 max-w-[470px] text-[14px] leading-7 text-white/62">
@@ -484,7 +466,7 @@ function PersonnelPortalInner() {
                 return (
                   <li key={item.base} className="flex gap-3.5">
                     <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/12 bg-white/[0.06] text-emerald-200">
-                      <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                      <Icon className="h-[20px] w-[20px]" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
                       <p className="text-[13px] font-semibold text-white/92">
@@ -518,7 +500,7 @@ function PersonnelPortalInner() {
         </aside>
 
         <main className="flex min-h-dvh min-w-0 flex-col">
-          <header className="flex h-16 items-center gap-3 border-b border-[#E2DDD1] bg-[#FBFAF6]/90 px-4 backdrop-blur-xl sm:px-8 lg:border-b-0 lg:bg-transparent">
+          <header className="flex h-16 items-center gap-3 border-b border-[#E2DDD1] bg-[#FBFAF6]/90 px-4 sm:px-8 lg:border-b-0 lg:bg-transparent">
             <Link href="/" aria-label={t('personnel.portail.retourSite')} className="lg:hidden">
               <BrandLogo size="sm" priority />
             </Link>
@@ -589,7 +571,7 @@ function PersonnelPortalInner() {
                   {mode === 'connexion' ? (
                     <motion.div key="connexion" {...reveal}>
                       <div className="mt-6">
-                        <h2 className="font-display text-[1.55rem] font-bold text-[#0F2C52]">
+                        <h2 className="font-display text-[1.55rem] font-semibold text-[#0F2C52]">
                           {t('personnel.portail.connexion.titre')}
                         </h2>
                         <p className="mt-1.5 text-[13px] leading-6 text-[#6B7C93]">
@@ -721,7 +703,7 @@ function PersonnelPortalInner() {
                               {t('personnel.portail.connexion.demoRemplir')}
                             </button>
                           </div>
-                          <p className="mt-2 text-[10px] leading-4 text-[#98A3B1]">
+                          <p className="mt-2 text-[11px] leading-4 text-[#98A3B1]">
                             {t('personnel.portail.connexion.demoNote')}
                           </p>
                         </div>
@@ -743,7 +725,7 @@ function PersonnelPortalInner() {
                       <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-50 text-emerald-700 ring-8 ring-emerald-50/60">
                         <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
                       </span>
-                      <h2 className="mt-5 font-display text-[1.5rem] font-bold text-[#0F2C52]">
+                      <h2 className="mt-5 font-display text-[1.5rem] font-semibold text-[#0F2C52]">
                         {t('personnel.portail.inscription.succesTitre')}
                       </h2>
                       <p className="mx-auto mt-2 max-w-[420px] text-[13px] leading-6 text-[#6B7C93]">
@@ -759,7 +741,7 @@ function PersonnelPortalInner() {
                           'succesEtape3',
                         ].map((key, index) => (
                           <li key={key} className="flex items-start gap-3 rounded-xl border border-[#E4DED2] bg-white px-3.5 py-3">
-                            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#EAF0F7] text-[10px] font-bold text-[#1E3A5F]">
+                            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#EAF0F7] text-[11px] font-semibold text-[#1E3A5F]">
                               {index + 1}
                             </span>
                             <span className="text-[12px] leading-5 text-[#4D5D72]">
@@ -796,14 +778,14 @@ function PersonnelPortalInner() {
                     <motion.div key="inscription" {...reveal}>
                       <div className="mt-6 flex items-start justify-between gap-3">
                         <div>
-                          <h2 className="font-display text-[1.55rem] font-bold text-[#0F2C52]">
+                          <h2 className="font-display text-[1.55rem] font-semibold text-[#0F2C52]">
                             {t('personnel.portail.inscription.titre')}
                           </h2>
                           <p className="mt-1.5 max-w-[430px] text-[13px] leading-6 text-[#6B7C93]">
                             {t('personnel.portail.inscription.intro')}
                           </p>
                         </div>
-                        <span className="shrink-0 rounded-full border border-[#DDE3EA] bg-white px-2.5 py-1 text-[10px] font-semibold text-[#6B7C93]">
+                        <span className="shrink-0 rounded-full border border-[#DDE3EA] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#6B7C93]">
                           {t('personnel.portail.inscription.etape', { current: step })}
                         </span>
                       </div>
@@ -819,7 +801,7 @@ function PersonnelPortalInner() {
                           return (
                             <li key={item.number} className="flex min-w-0 flex-1 items-center gap-2">
                               <span
-                                className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-bold transition ${
+                                className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-semibold transition ${
                                   done
                                     ? 'bg-emerald-600 text-white'
                                     : active
@@ -993,7 +975,7 @@ function PersonnelPortalInner() {
                                         type="button"
                                         onClick={() => patchDraft({ typePersonnel: account.type })}
                                         aria-pressed={selected}
-                                        className={`flex min-h-[78px] flex-col items-start gap-2 rounded-xl border p-2.5 text-left transition ${
+                                        className={`flex min-h-[80px] flex-col items-start gap-2 rounded-xl border p-2.5 text-left transition ${
                                           selected
                                             ? 'border-[#1E3A5F] bg-[#EDF2F8]'
                                             : 'border-[#E1DCD0] bg-white hover:border-[#B9C7D8] hover:bg-[#F8FAFC]'
@@ -1288,7 +1270,7 @@ function PersonnelPortalInner() {
                                         <p className="truncate text-[11px] font-medium text-[#4D5D72]">
                                           {doc.fileName || t('personnel.portail.inscription.aucunFichier')}
                                         </p>
-                                        <p className="mt-0.5 text-[10px] text-[#98A3B1]">
+                                        <p className="mt-0.5 text-[11px] text-[#98A3B1]">
                                           {doc.size > 0
                                             ? `${Math.max(1, Math.round(doc.size / 1024))} Ko`
                                             : t('personnel.portail.inscription.formatFichier')}

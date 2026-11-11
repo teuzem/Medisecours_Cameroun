@@ -88,12 +88,12 @@ export default function PrescriptionPreview({ prescription, consultation, medeci
         >
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-gray-100 shrink-0">
-            <h3 className="font-display text-base font-bold text-[#0F2C52]">{t('consultations.prescriptionPreview.title')}</h3>
+            <h3 className="font-display text-base font-semibold text-[#0F2C52]">{t('consultations.prescriptionPreview.title')}</h3>
             <div className="flex items-center gap-2">
               <button
                 onClick={generatePDF}
                 disabled={downloading}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#E5ECEC] hover:bg-[#D1E0E0] text-[#0F4C5C] font-semibold text-sm transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#E5ECEC] hover:bg-[#D1E0E0] text-[#0F4C5C] font-semibold text-sm transition-colors ease-[var(--ease-out)] disabled:opacity-50"
                 title={t('consultations.prescriptionPreview.downloadPdf')}
               >
                 {downloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
@@ -104,7 +104,7 @@ export default function PrescriptionPreview({ prescription, consultation, medeci
 
               <button
                 onClick={() => setZoom((z) => Math.max(0.4, z - 0.2))}
-                className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 transition-colors"
+                className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 transition-colors ease-[var(--ease-out)]"
                 title={t('consultations.prescriptionPreview.zoomOut')}
               >
                 <ZoomOut className="w-4 h-4" />
@@ -112,7 +112,7 @@ export default function PrescriptionPreview({ prescription, consultation, medeci
               <span className="text-xs text-gray-500 w-12 text-center font-medium">{Math.round(zoom * 100)}%</span>
               <button
                 onClick={() => setZoom((z) => Math.min(2, z + 0.2))}
-                className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 transition-colors"
+                className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 transition-colors ease-[var(--ease-out)]"
                 title={t('consultations.prescriptionPreview.zoomIn')}
               >
                 <ZoomIn className="w-4 h-4" />
@@ -120,7 +120,7 @@ export default function PrescriptionPreview({ prescription, consultation, medeci
               
               <div className="w-px h-5 bg-gray-200 mx-1" />
               
-              <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-red-50 hover:text-red-500 text-gray-400 transition-colors">
+              <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-red-50 hover:text-red-500 text-gray-400 transition-colors ease-[var(--ease-out)]">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -132,10 +132,10 @@ export default function PrescriptionPreview({ prescription, consultation, medeci
               style={{ 
                 transform: `scale(${zoom})`, 
                 transformOrigin: 'top center',
-                transition: 'transform 0.2s ease-out'
+                transition: 'transform 0.2s var(--ease-out)'
               }}
             >
-              <div style={{ boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', border: '1px solid rgba(0,0,0,0.05)' }} id="prescription-pdf-preview-content">
+              <div style={{ border: '1px solid rgba(0,0,0,0.05)' }} id="prescription-pdf-preview-content">
                 <PrescriptionPDFTemplate
                   diagnostic={prescription.diagnostic || ''}
                   medicaments={prescription.medicaments || []}

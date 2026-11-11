@@ -56,7 +56,7 @@ export default function LegalPage({
       <div className="w-full py-12 sm:py-16">
         <Link
           href="/"
-          className="inline-flex min-h-10 items-center gap-2 text-sm font-bold text-[var(--color-ms-600)] hover:text-[var(--color-ms-800)]"
+          className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-[var(--color-ms-600)] hover:text-[var(--color-ms-800)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {t('visitor.legal.back')}
@@ -65,7 +65,7 @@ export default function LegalPage({
         <header className="mt-6 max-w-3xl">
           <h1 className="ms-display text-3xl sm:text-4xl">{t(`visitor.legal.${slug}.title`)}</h1>
           <p className="ms-lede mt-4">{t(`visitor.legal.${slug}.intro`)}</p>
-          <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-[var(--color-ms-100)] px-3 py-1.5 text-xs font-bold text-[var(--color-ms-600)]">
+          <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-[var(--color-ms-100)] px-3 py-1.5 text-xs font-semibold text-[var(--color-ms-600)]">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             {updatedAt}
           </p>
@@ -73,7 +73,7 @@ export default function LegalPage({
 
         <div className="mt-12 grid gap-10 lg:grid-cols-[240px_minmax(0,1fr)]">
           <nav aria-label={t('visitor.legal.summary')} className="lg:sticky lg:top-28 lg:self-start">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.06em] text-[var(--color-ms-400)]">
+            <p className="mb-3 text-xs font-semibold text-[var(--color-ms-400)]">
               {t('visitor.legal.summary')}
             </p>
             <ul className="space-y-2">
@@ -93,7 +93,7 @@ export default function LegalPage({
           <article className="min-w-0 space-y-10">
             {sections.map((section) => (
               <section key={section.id} id={section.id} className="scroll-mt-28">
-                <h2 className="font-display text-xl font-bold text-[var(--color-ms-800)]">
+                <h2 className="font-display text-xl font-semibold text-[var(--color-ms-800)]">
                   {t(section.label)}
                 </h2>
                 <div className="mt-3 space-y-4 text-[15px] leading-7 text-[var(--color-ms-500)]">

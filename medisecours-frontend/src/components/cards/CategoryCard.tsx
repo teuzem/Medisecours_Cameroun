@@ -10,21 +10,21 @@ export default function CategoryCard({ category, onExplore }: { category: any; o
   const color = category.couleur || '#10B981'
 
   return (
-    <div className="group flex flex-col justify-between h-full rounded-3xl bg-white dark:bg-[#162032] border border-slate-100 dark:border-white/[0.06] p-7 hover:border-slate-200 dark:hover:border-white/[0.12] transition-all duration-300 hover: dark:hover: hover:-translate-y-1">
+    <div className="group flex flex-col justify-between h-full rounded-3xl bg-white dark:bg-[#162032] border border-slate-100 dark:border-white/[0.06] p-7 hover:border-slate-200 dark:hover:border-white/[0.12] transition-colors duration-150">
       <div>
         <div className="flex items-start justify-between mb-5">
           <div
-            className="w-12 h-12 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-105"
+            className="w-12 h-12 rounded-2xl flex items-center justify-center transition-transform"
             style={{ backgroundColor: `${color}1A`, color: color }}
           >
             <CategoryIcon iconName={category.icone} categoryName={category.nom} size="md" />
           </div>
-          <span className="text-[11px] font-bold tracking-wide uppercase px-3 py-1.5 rounded-full bg-slate-50 dark:bg-white/[0.03] text-slate-500 dark:text-slate-400 border border-slate-100 dark:border-white/[0.05]">
+          <span className="text-[11px] font-semibold px-3 py-1.5 rounded-full bg-slate-50 dark:bg-white/[0.03] text-slate-500 dark:text-slate-400 border border-slate-100 dark:border-white/[0.05]">
             {t('visitor.components.categoryCard.diseaseCount', { count })}
           </span>
         </div>
 
-        <h3 className="font-display font-bold text-lg text-slate-900 dark:text-white mb-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+        <h3 className="font-display font-semibold text-lg text-slate-900 dark:text-white mb-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
           {category.nom}
         </h3>
         <p className="text-sm text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">

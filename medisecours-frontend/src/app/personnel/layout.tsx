@@ -183,10 +183,10 @@ function Navigation({
                     }`}
                   >
                     {active ? (
-                      <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-emerald-300" aria-hidden="true" />
+                      <span className="absolute left-0 top-2 bottom-2 w-[4px] rounded-r-full bg-emerald-300" aria-hidden="true" />
                     ) : null}
                     <Icon
-                      className={`h-[17px] w-[17px] shrink-0 ${active ? 'text-emerald-300' : 'text-white/50 group-hover:text-white/80'}`}
+                      className={`h-[16px] w-[16px] shrink-0 ${active ? 'text-emerald-300' : 'text-white/50 group-hover:text-white/80'}`}
                       strokeWidth={active ? 2.2 : 1.9}
                       aria-hidden="true"
                     />
@@ -230,7 +230,7 @@ function AccountPanel({
 
       <div className="rounded-xl border border-white/10 bg-white/[0.06] p-3">
         <div className="flex items-center gap-2.5">
-          <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-white/25 bg-emerald-500/20 text-sm font-bold text-emerald-100">
+          <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-white/25 bg-emerald-500/20 text-sm font-semibold text-emerald-100">
             {photo ? (
               // eslint-disable-next-line @next/next/no-img-element -- photo de profil téléversée
               <img src={photo} alt={fullName} className="h-full w-full object-cover" />
@@ -347,7 +347,7 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-500/10">
             <ShieldCheck className="h-7 w-7 text-amber-600" aria-hidden="true" />
           </div>
-          <h1 className="font-display text-xl font-bold text-[#0F2C52] dark:text-white">
+          <h1 className="font-display text-xl font-semibold text-[#0F2C52] dark:text-white">
             {t('personnel.layout.erreurProfil')}
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-[#6B7280] dark:text-[#9CA3AF]">
@@ -381,7 +381,7 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-500/10">
             <ClipboardList className="h-7 w-7 text-amber-600" aria-hidden="true" />
           </div>
-          <h1 className="font-display text-xl font-bold text-[#0F2C52] dark:text-white">
+          <h1 className="font-display text-xl font-semibold text-[#0F2C52] dark:text-white">
             {statut === 'REJETE' ? t('personnel.attente.rejeteTitre') : t('personnel.attente.titre')}
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-[#6B7280] dark:text-[#9CA3AF]">
@@ -423,14 +423,6 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="dashboard-theme dashboard-shell flex min-h-dvh">
       <aside className="sticky top-0 hidden h-dvh w-[276px] shrink-0 flex-col overflow-hidden bg-[#0B1A33] lg:flex">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-64 opacity-60"
-          style={{
-            backgroundImage:
-              'linear-gradient(0deg, rgba(16,185,129,0.16) 0%, rgba(16,185,129,0.04) 45%, transparent 100%)',
-          }}
-        />
         <div className="relative border-b border-white/10 px-4 py-5">
           <PersonnelBrand />
           <p className="mt-4 text-[11px] font-medium text-white/45">
@@ -456,7 +448,7 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-40 bg-[#06101F]/60 backdrop-blur-sm lg:hidden"
+              className="fixed inset-0 z-40 bg-[#06101F]/60 lg:hidden"
               onClick={() => setMobileOpen(false)}
               aria-label={t('personnel.layout.fermerMenu')}
             />
@@ -489,7 +481,7 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
       </AnimatePresence>
 
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-[#E5E0D5] bg-[#FBFAF6]/92 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-[#E5E0D5] bg-[#FBFAF6]/92 px-4 sm:px-6 lg:px-8">
           <button
             type="button"
             className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[#51617A] transition hover:bg-[#EDE9DF] lg:hidden"
@@ -509,7 +501,7 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
           <div className="ml-auto flex items-center gap-2.5">
             <span className="hidden items-center gap-1.5 rounded-full border border-[#E3DED2] bg-white/70 px-3 py-1.5 text-[11px] font-medium text-[#66758A] xl:inline-flex">
               <CalendarDays className="h-3.5 w-3.5 text-[#1E3A5F]" aria-hidden="true" />
-              <span className="first-letter:uppercase">{today}</span>
+              <span className="">{today}</span>
             </span>
             <span className="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700 sm:inline-flex">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" aria-hidden="true" />
@@ -520,7 +512,7 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
               className="relative flex items-center gap-2 rounded-full border border-[#E3DED2] bg-white p-1 pr-2.5 transition hover:border-[#C9D2DE]"
               aria-label={t('personnel.layout.parametres')}
             >
-              <span className="relative h-8 w-8 overflow-hidden rounded-full bg-[#E7F7F0] text-xs font-bold text-[#14735A]">
+              <span className="relative h-8 w-8 overflow-hidden rounded-full bg-[#E7F7F0] text-xs font-semibold text-[#14735A]">
                 {photo ? (
                   // eslint-disable-next-line @next/next/no-img-element -- photo de profil téléversée
                   <img src={photo} alt={fullName} className="h-full w-full object-cover" />

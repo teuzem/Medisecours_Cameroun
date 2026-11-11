@@ -59,11 +59,11 @@ export default function PersonnelCouverture() {
       <SectionHeader title={t('personnel.dashboard.couverture')} description={t('personnel.dashboard.couvertureAide')} />
 
       <div className="mt-4 flex flex-wrap items-center gap-4">
-        <div className="relative h-28 w-full max-w-md overflow-hidden rounded-xl bg-gradient-to-br from-primary-800 via-primary-700 to-emerald-700">
+        <div className="relative h-28 w-full max-w-md overflow-hidden rounded-xl bg-[var(--color-ms-500)]">
           {url ? (
             <Image src={url} alt="" fill unoptimized className="object-cover" />
           ) : (
-            <div className="grid h-full w-full place-items-center text-xs font-bold text-white/70">
+            <div className="grid h-full w-full place-items-center text-xs font-semibold text-white/70">
               {t('personnel.dashboard.couvertureVide')}
             </div>
           )}
@@ -90,7 +90,7 @@ export default function PersonnelCouverture() {
             type="button"
             disabled={busy}
             onClick={() => inputRef.current?.click()}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[var(--accent,#1E3A5F)] px-4 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-60"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[var(--accent,#1E3A5F)] px-4 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
           >
             <ImageUp className="h-4 w-4" aria-hidden="true" />
             {t('personnel.dashboard.modifierCouverture')}
@@ -99,7 +99,7 @@ export default function PersonnelCouverture() {
           {url && (
             <Link
               href={`/personnel/${(user as any)?.id ?? ''}`}
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 text-xs font-bold text-slate-700 transition hover:bg-slate-50 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/5"
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/5"
             >
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
               {t('personnel.dashboard.voirMonProfil')}
@@ -124,7 +124,7 @@ export default function PersonnelCouverture() {
                   setBusy(false)
                 }
               }}
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-red-200 px-4 text-xs font-bold text-red-700 transition hover:bg-red-50 dark:border-red-500/25 dark:text-red-200"
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-red-200 px-4 text-xs font-semibold text-red-700 transition hover:bg-red-50 dark:border-red-500/25 dark:text-red-200"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
               {t('personnel.dashboard.supprimerCouverture')}

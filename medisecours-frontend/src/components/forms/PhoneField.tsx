@@ -137,7 +137,7 @@ export default function PhoneField({
           </button>
 
           {open ? (
-            <div className="absolute left-0 top-full z-50 mt-1 w-[290px] rounded-lg border border-[#D8D2C5] bg-white dark:border-white/10 dark:bg-[#0B1A33]">
+            <div className="absolute left-0 top-full z-50 mt-1 w-[292px] rounded-lg border border-[#D8D2C5] bg-white dark:border-white/10 dark:bg-[#0B1A33]">
               <div className="border-b border-[#EDE8DC] p-2 dark:border-white/10">
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8A97A8]" aria-hidden="true" />
@@ -166,7 +166,7 @@ export default function PhoneField({
                         }`}
                       >
                         <span className="flex min-w-0 items-center gap-2">
-                          <span className="w-7 shrink-0 rounded border border-[#D8D2C5] text-center text-[10px] font-bold leading-4 text-[#5D6C80] dark:border-white/15 dark:text-white/60">
+                          <span className="w-7 shrink-0 rounded border border-[#D8D2C5] text-center text-[11px] font-semibold leading-4 text-[#5D6C80] dark:border-white/15 dark:text-white/60">
                             {option.code}
                           </span>
                           <span className="truncate">{option.name}</span>

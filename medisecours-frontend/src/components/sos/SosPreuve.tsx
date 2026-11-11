@@ -49,7 +49,7 @@ export function SosPreuve({ preuve, type }: { preuve: string | null; type?: stri
 
   return (
     <details className="group relative">
-      <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-white/5">
+      <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-white/5">
         {video ? <Video className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         {video ? t('sos.preuveVideo') : t('sos.preuve')}
       </summary>

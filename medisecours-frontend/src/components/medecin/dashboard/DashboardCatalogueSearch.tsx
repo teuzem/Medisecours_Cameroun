@@ -49,7 +49,7 @@ export default function DashboardCatalogueSearch() {
     <div className="rounded-xl border border-[#E1DCD0] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33]">
       <div className="flex items-center gap-2 mb-3">
         <BookOpen className="h-4 w-4 text-[#8B5CF6]" />
-        <h3 className="text-sm font-bold text-[#0F2C52]">{t('medecin.dashboard.catalogue.title')}</h3>
+        <h3 className="text-sm font-semibold text-[#0F2C52]">{t('medecin.dashboard.catalogue.title')}</h3>
       </div>
 
       <div ref={ref} className="relative">

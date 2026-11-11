@@ -117,8 +117,8 @@
     },
     "portail": {
       "eyebrow": "Health professionals' space",
-      "titre": "Care carries on, from first welcome to final document.",
-      "intro": "One space to welcome, treat, record and sign. Patient files, clinical acts and the team stay in sync, from admission to discharge.",
+      "titre": "Patient records and care tracking",
+      "intro": "Manage reception, care, records and signatures. Patient files, clinical acts and the team share information from admission to discharge.",
       "points": {
         "dossier": {
           "titre": "A file that follows the patient",
@@ -146,8 +146,8 @@
       "changerLangue": "Change language",
       "connexion": {
         "onglet": "Sign in",
-        "titre": "Pick up the day",
-        "intro": "Your space, your files and your team, from the very first sign-in.",
+        "titre": "Staff sign-in",
+        "intro": "Sign in to access patient records and your team's tools.",
         "email": "Email address",
         "emailPlaceholder": "first.last@facility.cm",
         "motDePasse": "Password",
@@ -171,7 +171,7 @@
       "inscription": {
         "onglet": "Registration",
         "titre": "Join a facility",
-        "intro": "Three steps, one manager, then your space opens.",
+        "intro": "Enter your identity, choose a facility and upload your documents for manager approval.",
         "etape": "Step {{current}} of 3",
         "progression": "Registration progress",
         "etape1": "Identity",
@@ -543,8 +543,8 @@
       "commentairePlaceholder": "Describe your experience (5 characters minimum).",
       "publier": "Publish my review",
       "envoi": "Sending…",
-      "avisPublie": "Your review has been published. Thank you!",
-      "avisMisAJour": "Your review has been updated. Thank you!",
+      "avisPublie": "Your review has been published.",
+      "avisMisAJour": "Your review has been updated.",
       "avisEchec": "Your review could not be published.",
       "noteMoyenne": "Average rating",
       "avisRecusTitre": "Reviews received",
@@ -971,6 +971,7 @@
       "statEtablissements": "Facilities",
       "statNote": "Average rating",
       "retourCarte": "Back to the map",
+      "heroCredit": "Neonatal unit, Laquintinie Hospital, Douala · Photo: Destiny Deffo (CC BY-SA 4.0)",
       "retourAnnuaire": "Back to the directory",
       "noteTitre": "A rating, not a showcase",
       "noteTexte": "Only patients actually cared for at the facility can rate a professional. Every review is tied to a real encounter and feeds the caregiver public rating.",

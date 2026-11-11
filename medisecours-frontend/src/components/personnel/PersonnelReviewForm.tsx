@@ -136,7 +136,7 @@ export default function PersonnelReviewForm({
           {monAvis ? t('personnel.profil.avisModifierTitre') : t('personnel.profil.noterTitre')}
         </h3>
         {monAvis ? (
-          <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-[#E7F7F0] px-2 py-1 text-[10px] font-bold text-[#14735A]">
+          <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-[#E7F7F0] px-2 py-1 text-[11px] font-semibold text-[#14735A]">
             <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
             {t('personnel.profil.avisPublieBadge')}
           </span>

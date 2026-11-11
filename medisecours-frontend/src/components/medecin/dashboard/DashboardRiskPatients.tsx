@@ -32,18 +32,18 @@ export default function DashboardRiskPatients({ riskConsultations }: { riskConsu
     <div className="rounded-xl border border-[#E1DCD0] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33]">
       <div className="flex items-center justify-between mb-3">
         <div>
-          <h3 className="text-sm font-bold text-[#0F2C52]">{t('medecin.dashboard.risk.title')}</h3>
+          <h3 className="text-sm font-semibold text-[#0F2C52]">{t('medecin.dashboard.risk.title')}</h3>
           <p className="text-xs text-[#6B7280]">{t('medecin.dashboard.risk.subtitle')}</p>
         </div>
         {hasRisk && (
           <div className="flex gap-1">
             {counts.critiques > 0 && (
-              <span className="flex h-6 items-center gap-1 rounded-full bg-red-100 px-2 text-[10px] font-bold text-red-600">
+              <span className="flex h-6 items-center gap-1 rounded-full bg-red-100 px-2 text-[11px] font-semibold text-red-600">
                 <AlertOctagon className="h-3 w-3" /> {counts.critiques}
               </span>
             )}
             {counts.urgentes > 0 && (
-              <span className="flex h-6 items-center gap-1 rounded-full bg-amber-100 px-2 text-[10px] font-bold text-amber-600">
+              <span className="flex h-6 items-center gap-1 rounded-full bg-amber-100 px-2 text-[11px] font-semibold text-amber-600">
                 <AlertTriangle className="h-3 w-3" /> {counts.urgentes}
               </span>
             )}

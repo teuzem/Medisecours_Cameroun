@@ -16,7 +16,7 @@ export default function DashboardRecentPatients({ recentPatients }: { recentPati
   if (patients.length === 0) {
     return (
       <div className="rounded-xl border border-[#E1DCD0] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33]">
-        <h3 className="text-sm font-bold text-[#0F2C52] mb-1">{t('medecin.dashboard.recent.title')}</h3>
+        <h3 className="text-sm font-semibold text-[#0F2C52] mb-1">{t('medecin.dashboard.recent.title')}</h3>
         <div className="flex h-[240px] items-center justify-center"><p className="text-sm text-[#9CA3AF]">{t('medecin.dashboard.recent.noPatients')}</p></div>
       </div>
     )
@@ -24,7 +24,7 @@ export default function DashboardRecentPatients({ recentPatients }: { recentPati
 
   return (
     <div className="rounded-xl border border-[#E1DCD0] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33]">
-      <h3 className="text-sm font-bold text-[#0F2C52] mb-1">{t('medecin.dashboard.recent.title')}</h3>
+      <h3 className="text-sm font-semibold text-[#0F2C52] mb-1">{t('medecin.dashboard.recent.title')}</h3>
       <p className="text-xs text-[#6B7280] mb-4">{t('medecin.dashboard.recent.subtitle')}</p>
 
       <div className="space-y-1">

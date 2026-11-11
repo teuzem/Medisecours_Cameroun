@@ -5,8 +5,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import {
-  Ban, Check, Eye, EyeOff, Mail, Pencil, Phone, Plus, Search,
-  ShieldCheck, Stethoscope, UserCheck, Users, X,
+  AlertTriangle, Ban, Check, Droplet, Eye, EyeOff, Mail, Pencil, Phone, Plus, Search,
+  ShieldCheck, Stethoscope, User, UserCheck, Users, X,
 } from 'lucide-react'
 import api from '../../../api/axios'
 import LoadingSpinner from '../../../components/ui/LoadingSpinner'
@@ -322,7 +322,7 @@ export default function UtilisateursPage() {
             <motion.div
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={() => setViewModal(null)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50"
+              className="fixed inset-0 bg-black/60 z-50"
             />
             <motion.div
               initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
@@ -332,7 +332,7 @@ export default function UtilisateursPage() {
               <div className="p-6">
                 {/* Header */}
                 <div className="flex items-center justify-between mb-6">
-                  <h3 className="font-display font-bold text-xl text-primary-900 dark:text-sable">
+                  <h3 className="font-display font-semibold text-xl text-primary-900 dark:text-sable">
                     {t('admin.utilisateurs.detailTitle')}
                   </h3>
                   <button onClick={() => setViewModal(null)} className="text-primary-300 hover:text-primary-700">
@@ -355,7 +355,11 @@ export default function UtilisateursPage() {
                         ? 'bg-mint-100 text-primary-600'
                         : 'bg-mint-100 text-mint-700'
                     }`}>
-                      {primaryRole(viewModal.roles) === 'ROLE_MEDECIN' ? `🩺 ${t('admin.utilisateurs.roleMedecin')}` : `👤 ${t('admin.utilisateurs.rolePatient')}`}
+                      {primaryRole(viewModal.roles) === 'ROLE_MEDECIN' ? (
+                        <><Stethoscope size={16} strokeWidth={1.5} aria-hidden="true" />{t('admin.utilisateurs.roleMedecin')}</>
+                      ) : (
+                        <><User size={16} strokeWidth={1.5} aria-hidden="true" />{t('admin.utilisateurs.rolePatient')}</>
+                      )}
                     </span>
                     {viewModal.banni ? (
                       <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-urgence-100 text-urgence-700">
@@ -372,7 +376,7 @@ export default function UtilisateursPage() {
                     )}
                     {!viewModal.emailVerified && (
                       <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-600">
-                        ⚠️ {t('admin.utilisateurs.emailNonVerifie')}
+                        <AlertTriangle size={16} strokeWidth={1.5} aria-hidden="true" /> {t('admin.utilisateurs.emailNonVerifie')}
                       </span>
                     )}
                   </div>
@@ -392,7 +396,7 @@ export default function UtilisateursPage() {
                       {Icon && <Icon className="w-4 h-4 text-primary-300 shrink-0 mt-0.5" />}
                       {!Icon && <span className="w-4 h-4 shrink-0" />}
                       <div>
-                        <p className="text-[10px] font-semibold text-primary-300 uppercase tracking-wide">{label}</p>
+                        <p className="text-[11px] font-semibold text-primary-300 ">{label}</p>
                         <p className="text-sm text-primary-900 dark:text-sable">{value}</p>
                       </div>
                     </div>
@@ -405,7 +409,7 @@ export default function UtilisateursPage() {
                         <div className="flex items-start gap-3 p-3 rounded-xl bg-mint-50 dark:bg-primary-800/10">
                           <Stethoscope className="w-4 h-4 text-primary-500 shrink-0 mt-0.5" />
                           <div>
-                            <p className="text-[10px] font-semibold text-primary-500 uppercase tracking-wide">{t('admin.utilisateurs.detailSpecialite')}</p>
+                            <p className="text-[11px] font-semibold text-primary-500 ">{t('admin.utilisateurs.detailSpecialite')}</p>
                             <p className="text-sm text-primary-900 dark:text-sable">{viewModal.specialite}</p>
                           </div>
                         </div>
@@ -414,7 +418,7 @@ export default function UtilisateursPage() {
                         <div className="flex items-start gap-3 p-3 rounded-xl bg-mint-50 dark:bg-primary-800/10">
                           <ShieldCheck className="w-4 h-4 text-primary-500 shrink-0 mt-0.5" />
                           <div>
-                            <p className="text-[10px] font-semibold text-primary-500 uppercase tracking-wide">{t('admin.utilisateurs.detailNumeroOrdre')}</p>
+                            <p className="text-[11px] font-semibold text-primary-500 ">{t('admin.utilisateurs.detailNumeroOrdre')}</p>
                             <p className="text-sm text-primary-900 dark:text-sable font-mono">{viewModal.numeroOrdre}</p>
                           </div>
                         </div>
@@ -422,9 +426,9 @@ export default function UtilisateursPage() {
                       <div className="flex items-start gap-3 p-3 rounded-xl bg-mint-50 dark:bg-primary-800/10">
                         <ShieldCheck className="w-4 h-4 text-primary-500 shrink-0 mt-0.5" />
                         <div>
-                          <p className="text-[10px] font-semibold text-primary-500 uppercase tracking-wide">{t('admin.utilisateurs.detailValidationAdmin')}</p>
+                          <p className="text-[11px] font-semibold text-primary-500 ">{t('admin.utilisateurs.detailValidationAdmin')}</p>
                           <p className="text-sm text-primary-900 dark:text-sable">
-                            {viewModal.estValide ? `✅ ${t('admin.utilisateurs.detailCompteValide')}` : `⏳ ${t('admin.utilisateurs.detailEnAttenteValidation')}`}
+                            {viewModal.estValide ? t('admin.utilisateurs.detailCompteValide') : t('admin.utilisateurs.detailEnAttenteValidation')}
                           </p>
                         </div>
                       </div>
@@ -436,18 +440,18 @@ export default function UtilisateursPage() {
                     <>
                       {viewModal.groupeSanguin && (
                         <div className="flex items-start gap-3 p-3 rounded-xl bg-urgence-50 dark:bg-urgence-900/10">
-                          <span className="text-urgence-500 shrink-0 mt-0.5 text-base">🩸</span>
+                          <Droplet size={16} strokeWidth={1.5} aria-hidden="true" className="text-urgence-500 shrink-0 mt-0.5" />
                           <div>
-                            <p className="text-[10px] font-semibold text-urgence-500 uppercase tracking-wide">{t('admin.utilisateurs.detailGroupeSanguin')}</p>
+                            <p className="text-[11px] font-semibold text-urgence-500 ">{t('admin.utilisateurs.detailGroupeSanguin')}</p>
                             <p className="text-sm text-primary-900 dark:text-sable font-semibold">{viewModal.groupeSanguin}</p>
                           </div>
                         </div>
                       )}
                       {Array.isArray(viewModal.allergies) && viewModal.allergies.length > 0 && (
                         <div className="flex items-start gap-3 p-3 rounded-xl bg-urgence-50 dark:bg-urgence-900/10">
-                          <span className="text-urgence-500 shrink-0 mt-0.5 text-base">⚠️</span>
+                          <AlertTriangle size={16} strokeWidth={1.5} aria-hidden="true" className="text-urgence-500 shrink-0 mt-0.5" />
                           <div>
-                            <p className="text-[10px] font-semibold text-urgence-500 uppercase tracking-wide">{t('admin.utilisateurs.detailAllergies')}</p>
+                            <p className="text-[11px] font-semibold text-urgence-500 ">{t('admin.utilisateurs.detailAllergies')}</p>
                             <p className="text-sm text-primary-900 dark:text-sable">{viewModal.allergies.join(', ')}</p>
                           </div>
                         </div>
@@ -499,7 +503,7 @@ export default function UtilisateursPage() {
             </div>
             <FormField label={t('admin.utilisateurs.email')} type="email" value={createForm.email} onChange={(e) => setCreateForm((prev) => ({ ...prev, email: e.target.value }))} required />
             <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-slate-500">{t('admin.utilisateurs.password')}</label>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-500">{t('admin.utilisateurs.password')}</label>
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -531,7 +535,7 @@ export default function UtilisateursPage() {
             </div>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-slate-500">{t('admin.utilisateurs.telephone')}</label>
+                <label className="mb-1.5 block text-xs font-semibold text-slate-500">{t('admin.utilisateurs.telephone')}</label>
                 <input
                   type="tel"
                   value={createForm.telephone}
@@ -608,7 +612,7 @@ export default function UtilisateursPage() {
 
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-[1.4fr_1fr]">
         <div className="bg-primary-500 p-6 text-white">
-          <h1 className="font-display text-3xl font-extrabold tracking-tight">{t('admin.utilisateurs.title')}</h1>
+          <h1 className="font-display text-3xl font-semibold tracking-tight">{t('admin.utilisateurs.title')}</h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-white/72">
             {t('admin.utilisateurs.description')}
           </p>
@@ -639,7 +643,7 @@ export default function UtilisateursPage() {
       <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div>
-            <p className="text-lg font-bold text-[#152116]">{t('admin.utilisateurs.searchTitle')}</p>
+            <p className="text-lg font-semibold text-[#152116]">{t('admin.utilisateurs.searchTitle')}</p>
             <p className="mt-1 text-sm text-[#6f796c]">{t('admin.utilisateurs.searchSubtitle')}</p>
           </div>
           <div className="flex flex-1 flex-col gap-3 xl:max-w-3xl xl:flex-row xl:items-center xl:justify-end">
@@ -684,7 +688,7 @@ export default function UtilisateursPage() {
           <div className="overflow-x-auto rounded-lg">
             <table className="w-full min-w-[860px] text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-[0.04em] text-slate-500">
+                <tr className="text-left text-xs text-slate-500">
                   <th className="px-5 py-4 font-semibold">{t('admin.utilisateurs.thUtilisateur')}</th>
                   <th className="px-5 py-4 font-semibold">{t('admin.utilisateurs.thContact')}</th>
                   <th className="px-5 py-4 font-semibold">{t('admin.utilisateurs.thRole')}</th>
@@ -770,8 +774,8 @@ function StatCard({ label, value, icon: Icon, tone = 'neutral' }) {
     <div className={`rounded-lg border border-slate-200 p-5 ${tones[tone] || tones.neutral}`}>
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.04em] text-slate-500">{label}</p>
-          <p className="mt-3 font-display text-3xl font-extrabold tracking-tight">{value}</p>
+          <p className="text-xs font-semibold text-slate-500">{label}</p>
+          <p className="mt-3 font-display text-3xl font-semibold tracking-tight">{value}</p>
         </div>
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white">
           <Icon className="h-5 w-5" />
@@ -845,7 +849,7 @@ function ActionButton({ children, onClick, title, tone = 'neutral' }) {
 function FormField({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
   return (
     <div>
-      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-slate-500">{label}</label>
+      <label className="mb-1.5 block text-xs font-semibold text-slate-500">{label}</label>
       <input
         type={type}
         value={value}
@@ -861,7 +865,7 @@ function FormField({ label, value, onChange, type = 'text', required = false, pl
 function FormSelect({ label, value, onChange, options }) {
   return (
     <div>
-      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-slate-500">{label}</label>
+      <label className="mb-1.5 block text-xs font-semibold text-slate-500">{label}</label>
       <select
         value={value}
         onChange={onChange}
@@ -878,7 +882,7 @@ function FormSelect({ label, value, onChange, options }) {
 function DetailBlock({ label, value, icon: Icon }) {
   return (
     <div className="rounded-lg border border-[#e5e9e1] bg-[#fbfcfa] p-4">
-      <p className="text-xs font-semibold uppercase tracking-[0.04em] text-slate-500">{label}</p>
+      <p className="text-xs font-semibold text-slate-500">{label}</p>
       <p className="mt-2 flex items-center gap-2 text-sm font-medium text-[#243124]">
         {Icon ? <Icon className="h-4 w-4 text-slate-500" /> : null}
         {value}

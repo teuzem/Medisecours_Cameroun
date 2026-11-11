@@ -39,7 +39,7 @@ export default function Button({
       {...props}
       disabled={isDisabled}
       className={`
-        inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all
+        inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition
         ${VARIANTS[variant]}
         ${SIZES[size]}
         ${isDisabled ? 'opacity-50 cursor-not-allowed' : ''}

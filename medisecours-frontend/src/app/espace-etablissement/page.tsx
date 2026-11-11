@@ -1056,12 +1056,12 @@ export default function EtablissementEspacePage() {
 
   return (
     <div
-      className="etablissement-dashboard overflow-x-clip"
+      className="dashboard-theme etablissement-dashboard overflow-x-clip"
       style={{ ['--accent' as never]: accent }}
       data-surface={prefs.surface}
       data-anim={prefs.animations ? 'on' : 'off'}
     >
-      <div className="relative min-h-[calc(100dvh-76px)] w-full overflow-x-clip bg-slate-50 dark:bg-slate-950 xl:min-h-[calc(100dvh-96px)]">
+      <div className="relative min-h-[calc(100dvh-76px)] w-full overflow-x-clip bg-[var(--dashboard-bg)] xl:min-h-[calc(100dvh-96px)]">
         <div className="relative flex w-full items-start gap-6 py-4 sm:py-6 xl:py-8">
           <EtablissementSidebar
             sections={mon?.centre ? sectionsAutorisees : []}
@@ -1512,7 +1512,7 @@ function EtablissementSidebar({
         <p className="mt-0.5 truncate text-[13px] font-semibold text-white/90" title={centreName}>
           {centreName || t('etablissement.subtitle')}
         </p>
-        <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-mint-300/25 bg-mint-400/10 px-2 py-0.5 text-[10px] font-semibold text-mint-200">
+        <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-mint-300/25 bg-mint-400/10 px-2 py-0.5 text-[11px] font-semibold text-mint-200">
           <ShieldCheck className="h-3 w-3" aria-hidden="true" />
           {isAdmin ? t('etablissement.sidebarAdmin') : t('etablissement.sidebarManager')}
         </span>
@@ -1541,12 +1541,12 @@ function EtablissementSidebar({
                   >
                     {active ? (
                       <span
-                        className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-mint-300"
+                        className="absolute bottom-2 left-0 top-2 w-[4px] rounded-r-full bg-mint-300"
                         aria-hidden="true"
                       />
                     ) : null}
                     <Icon
-                      className={`h-[17px] w-[17px] shrink-0 ${active ? 'text-mint-300' : 'text-white/45 group-hover:text-white/80'}`}
+                      className={`h-[16px] w-[16px] shrink-0 ${active ? 'text-mint-300' : 'text-white/45 group-hover:text-white/80'}`}
                       strokeWidth={active ? 2.2 : 1.9}
                       aria-hidden="true"
                     />
@@ -1595,7 +1595,7 @@ function EtablissementSidebar({
       <div className="border-t border-white/10 p-3">
         <div className="rounded-xl border border-white/10 bg-white/[0.06] p-3">
           <div className="flex items-center gap-2.5">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20 bg-mint-500/20 text-sm font-bold text-mint-100">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20 bg-mint-500/20 text-sm font-semibold text-mint-100">
               {initials}
             </span>
             <div className="min-w-0 flex-1">
@@ -1726,7 +1726,7 @@ function GuardCard({
       <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EAF0F7] text-[#1E3A5F] dark:bg-white/5 dark:text-emerald-300">
         <ShieldCheck className="h-6 w-6" />
       </div>
-      <h2 className="text-lg font-bold text-slate-900 dark:text-white">{title}</h2>
+      <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{title}</h2>
       <div className="mt-6 flex flex-col gap-3">
         <Link
           href={primary.href}
@@ -1769,7 +1769,7 @@ function HeaderChip({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+      className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
         isAccent
           ? 'border-transparent text-white hover:brightness-105'
           : 'border-white/80 bg-white/80 text-slate-700 hover:bg-white dark:border-white/10 dark:bg-slate-950/70 dark:text-slate-200 dark:hover:bg-slate-900'
@@ -1857,7 +1857,7 @@ function DashboardHeader({
               accent={accent}
             />
             <div className="min-w-0">
-              <h1 className="break-words font-display text-[1.4rem] font-bold text-slate-900 dark:text-white sm:text-[1.65rem]">
+              <h1 className="break-words font-display text-[1.4rem] font-semibold text-slate-900 dark:text-white sm:text-[1.65rem]">
                 {centre?.nom || userNom || t('etablissement.subtitle')}
               </h1>
               <div className="mt-1.5 flex flex-wrap items-center gap-2">
@@ -1900,7 +1900,7 @@ function DashboardHeader({
             {centre && (
               <Link
                 href={`/carte?centre=${centre.id}`}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
               >
                 <ArrowUpRight className="h-4 w-4" />
                 {t('etablissement.fichePublicLink')}
@@ -2068,7 +2068,7 @@ function StatsSosWidget({ dashboard, prefs }: { dashboard: DashboardData | null;
           <div className="absolute inset-0 grid place-items-center">
             <div className="text-center">
               <p className="wdg__value text-2xl">{center}</p>
-              <p className="text-[10px] font-bold text-slate-400">{t('etablissement.sosEnCours')}</p>
+              <p className="text-[11px] font-semibold text-slate-400">{t('etablissement.sosEnCours')}</p>
             </div>
           </div>
         </div>
@@ -2077,14 +2077,14 @@ function StatsSosWidget({ dashboard, prefs }: { dashboard: DashboardData | null;
             <div key={row.key}>
               <div className="mb-1 flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 <span>{row.key}</span>
-                <span className="font-bold text-slate-700 dark:text-slate-200">{row.value}</span>
+                <span className="font-semibold text-slate-700 dark:text-slate-200">{row.value}</span>
               </div>
               <div className="wdg-progress" style={{ background: `color-mix(in srgb, ${row.color} 18%, transparent)` }}>
                 <div
                   className="wdg-progress__bar"
                   style={{
                     width: `${total > 0 ? Math.max(4, Math.round((row.value / total) * 100)) : 0}%`,
-                    background: `linear-gradient(90deg, ${row.color}, ${row.color})`,
+                    background: row.color,
                     animationDelay: `${150 + index * 120}ms`,
                   }}
                 />
@@ -2133,7 +2133,7 @@ function StatsAvisWidget({ dashboard, reviews }: { dashboard: DashboardData | nu
       <div className="mt-5 flex items-center gap-4">
         <div className="text-center">
           <p className="wdg__value text-4xl text-amber-500">{note != null ? Number(note).toFixed(1) : '-'}</p>
-          <p className="mt-1 text-[10px] font-bold text-slate-400">/ 5</p>
+          <p className="mt-1 text-[11px] font-semibold text-slate-400">/ 5</p>
           <div className="relative mt-1.5 inline-flex">
             <div className="flex gap-0.5 text-slate-200 dark:text-slate-700">
               {[1, 2, 3, 4, 5].map((n) => (
@@ -2159,7 +2159,7 @@ function StatsAvisWidget({ dashboard, reviews }: { dashboard: DashboardData | nu
                   className="wdg-progress__bar"
                   style={{
                     width: `${Math.max(d.count > 0 ? 6 : 0, Math.round((d.count / max) * 100))}%`,
-                    background: 'linear-gradient(90deg, #f59e0b, #fbbf24)',
+                    background: '#b56b00',
                     animationDelay: `${150 + index * 90}ms`,
                   }}
                 />
@@ -2220,10 +2220,10 @@ function StatsEquipeWidget({ dashboard, equipe }: { dashboard: DashboardData | n
           return (
             <div key={role}>
               <div className="mb-1 flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                <span className="wdg-chip wdg-chip--slate px-2 py-0.5 text-[10px]">
+                <span className="wdg-chip wdg-chip--slate px-2 py-0.5 text-[11px]">
                   {t(`etablissement.${ROLE_LABELS[role] ?? 'roleLecture'}`)}
                 </span>
-                <span className="font-bold text-slate-700 dark:text-slate-200">{value}</span>
+                <span className="font-semibold text-slate-700 dark:text-slate-200">{value}</span>
               </div>
               <div className={`wdg-progress mb-3 ${tone}`} style={{ background: 'color-mix(in srgb, var(--accent,#10b981) 14%, transparent)' }}>
                 <div
@@ -2250,7 +2250,7 @@ function StatsEquipeWidget({ dashboard, equipe }: { dashboard: DashboardData | n
               />
             ))}
             {extra > 0 && (
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-slate-200 text-[10px] font-extrabold text-slate-600 dark:border-slate-900 dark:bg-slate-700 dark:text-slate-200">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-slate-200 text-[11px] font-semibold text-slate-600 dark:border-slate-900 dark:bg-slate-700 dark:text-slate-200">
                 +{extra}
               </span>
             )}
@@ -2297,7 +2297,7 @@ function ClaimWizard({
           <Building2 className="h-5 w-5" />
         </div>
         <div>
-          <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
             {isManager ? t('etablissement.switchCentre') : t('etablissement.noClaim')}
           </h2>
           <p className="mt-0.5 text-xs leading-5 text-slate-500 dark:text-slate-400">
@@ -2326,7 +2326,7 @@ function ClaimWizard({
         <button
           type="submit"
           disabled={searching || searchQuery.trim().length < 2}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-bold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
           style={{ backgroundColor: accent }}
         >
           {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
@@ -2348,7 +2348,7 @@ function ClaimWizard({
               className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3 transition hover:border-slate-300 dark:border-slate-700 dark:bg-slate-950/40 dark:hover:border-slate-600"
             >
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{centre.nom}</p>
+                <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{centre.nom}</p>
                 <p className="mt-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                   {t(`etablissement.types.${TYPE_TRANSLATION_KEYS[centre.type] ?? 'unknown'}`, {
                     defaultValue: centre.type,
@@ -2361,7 +2361,7 @@ function ClaimWizard({
                 type="button"
                 disabled={claiming}
                 onClick={() => onClaim(centre.id)}
-                className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-xs font-bold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
                 style={{ backgroundColor: accent }}
               >
                 {isClaiming ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
@@ -2476,7 +2476,7 @@ function TeamPanel({
         <button
           type="submit"
           disabled={adding || memberEmail.trim().length < 3}
-          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-[var(--accent,#10b981)] px-4 text-sm font-bold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-[var(--accent,#10b981)] px-4 text-sm font-semibold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
           {t('etablissement.addMember')}
@@ -2546,7 +2546,7 @@ function TeamPanel({
                   size="sm"
                 />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-slate-900 dark:text-white">
+                  <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
                     {member.prenom} {member.nom}
                   </p>
                   <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">{member.email}</p>
@@ -2560,7 +2560,7 @@ function TeamPanel({
                   value={member.role}
                   onChange={(event) => onRoleChange(member, event.target.value)}
                   aria-label={t('etablissement.roleSelectLabel')}
-                  className="max-w-28 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-bold text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                  className="max-w-28 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-semibold text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                 >
                   {TEAM_ROLES.map((role) => (
                     <option key={role} value={role}>
@@ -2572,7 +2572,7 @@ function TeamPanel({
                   value={member.statut}
                   onChange={(event) => onStatusChange(member, event.target.value)}
                   aria-label={t('etablissement.statusSelectLabel')}
-                  className="max-w-24 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-bold text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                  className="max-w-24 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-semibold text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                 >
                   {Object.keys(STATUS_LABELS).map((status) => (
                     <option key={status} value={status}>
@@ -2581,7 +2581,7 @@ function TeamPanel({
                   ))}
                 </select>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                     member.statut === 'ACTIF'
                       ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
                       : member.statut === 'REVOQUE'
@@ -2667,7 +2667,7 @@ function MediaPanel({
               {items.length}
             </span>
             {canManageMedia && (
-              <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-[var(--accent,#10b981)] px-4 text-xs font-bold text-white transition hover:brightness-105">
+              <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-[var(--accent,#10b981)] px-4 text-xs font-semibold text-white transition hover:brightness-105">
               {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                 {uploading ? t('etablissement.mediaUploading') : t('etablissement.mediaAdd')}
                 <input
@@ -2764,7 +2764,7 @@ function MediaPanel({
             }}
           >
             <FileImage className="h-7 w-7 text-slate-400" />
-            <p className="mt-2 text-sm font-bold text-slate-700 dark:text-slate-200">
+            <p className="mt-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
               {dragActive ? t('etablissement.mediaDropActive') : t('etablissement.galleryEmpty')}
             </p>
             <p className="mt-1 text-xs text-slate-500">{t('etablissement.mediaSizeHint')}</p>
@@ -2808,7 +2808,7 @@ function MediaPanel({
                     )}
                     <Video className="pointer-events-none absolute left-2 top-2 h-5 w-5 text-white" />
                     {item.provider && (
-                      <span className="absolute bottom-8 left-2 rounded-full bg-black/70 px-1.5 py-0.5 text-[9px] font-bold text-white">
+                      <span className="absolute bottom-8 left-2 rounded-full bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold text-white">
                         {item.provider}
                       </span>
                     )}
@@ -2817,7 +2817,7 @@ function MediaPanel({
                   <img src={source} alt={item.originalName || t('etablissement.mediaImage')} className="h-full w-full object-cover" />
                 )}
                 {hidden && (
-                  <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-md bg-red-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                  <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-md bg-red-600 px-2 py-0.5 text-[11px] font-semibold text-white">
                     <EyeOff className="h-3 w-3" />
                     {t('etablissement.mediaHiddenBadge')}
                   </span>
@@ -2853,14 +2853,14 @@ function MediaPanel({
                     type="button"
                     disabled={settingCover}
                     onClick={() => onSetCover(isCover ? null : item)}
-                    className={`absolute left-2 top-2 inline-flex min-h-7 items-center gap-1 rounded-md px-2 text-[10px] font-bold transition ${isCover ? 'bg-emerald-600 text-white' : 'bg-white/90 text-slate-700 hover:bg-emerald-50 dark:bg-slate-950/85 dark:text-slate-200 dark:hover:bg-emerald-950/50'}`}
+                    className={`absolute left-2 top-2 inline-flex min-h-7 items-center gap-1 rounded-md px-2 text-[11px] font-semibold transition ${isCover ? 'bg-emerald-600 text-white' : 'bg-white/90 text-slate-700 hover:bg-emerald-50 dark:bg-slate-950/85 dark:text-slate-200 dark:hover:bg-emerald-950/50'}`}
                     aria-pressed={isCover}
                   >
                     <FileImage className="h-3 w-3" />
                     {isCover ? t('etablissement.coverActive') : t('etablissement.setAsCover')}
                   </button>
                 )}
-                <p className="absolute inset-x-0 bottom-0 truncate bg-slate-950/75 px-2 py-2 text-[10px] font-semibold text-white">
+                <p className="absolute inset-x-0 bottom-0 truncate bg-slate-950/75 px-2 py-2 text-[11px] font-semibold text-white">
                   {item.originalName || (item.kind === 'video' ? t('etablissement.mediaVideo') : t('etablissement.mediaImage'))}
                 </p>
               </div>
@@ -2970,7 +2970,7 @@ function ReviewsPanel({
           type="button"
           aria-pressed={reportedOnly}
           onClick={() => setReportedOnly((current) => !current)}
-          className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-bold transition ${
+          className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition ${
             reportedOnly
               ? 'border-red-300 bg-red-50 text-red-700 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-300'
               : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
@@ -2992,11 +2992,11 @@ function ReviewsPanel({
               <div className="flex min-w-0 items-start gap-3">
                 <Avatar name={item.auteurNom || 'U'} size="sm" />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-slate-900 dark:text-white">
+                  <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
                     {item.auteurNom || t('etablissement.moderationUser')}
                   </p>
                   <div className="mt-1 flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-600">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600">
                       <Star className="h-3.5 w-3.5 fill-current" />
                       {item.note}/5
                     </span>
@@ -3044,7 +3044,7 @@ function ReviewsPanel({
                       )}
                       <Video className="pointer-events-none absolute left-1.5 top-1.5 h-4 w-4 text-white" aria-hidden="true" />
                       {image.provider && (
-                        <span className="absolute bottom-1 left-1 rounded-full bg-black/70 px-1.5 py-0.5 text-[9px] font-bold text-white">
+                        <span className="absolute bottom-1 left-1 rounded-full bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold text-white">
                           {image.provider}
                         </span>
                       )}
@@ -3074,7 +3074,7 @@ function ReviewsPanel({
                   type="button"
                   onClick={() => onModerate(item, 'PUBLIE')}
                   disabled={moderatingId === item.id || item.statut === 'PUBLIE'}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-700 disabled:opacity-40 dark:border-white/10 dark:text-slate-200"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-700 disabled:opacity-40 dark:border-white/10 dark:text-slate-200"
                 >
                   {moderatingId === item.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Eye className="h-3.5 w-3.5" />}
                   {t('etablissement.moderationPublish')}
@@ -3083,7 +3083,7 @@ function ReviewsPanel({
                   type="button"
                   onClick={() => onModerate(item, 'REJETE')}
                   disabled={moderatingId === item.id || item.statut === 'REJETE'}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-700 transition hover:bg-red-50 hover:text-red-700 disabled:opacity-40 dark:border-white/10 dark:text-slate-200"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 transition hover:bg-red-50 hover:text-red-700 disabled:opacity-40 dark:border-white/10 dark:text-slate-200"
                 >
                   <EyeOff className="h-3.5 w-3.5" />
                   {t('etablissement.moderationHide')}
@@ -3122,7 +3122,7 @@ function PanelState({ kind, onRetry }: { kind: 'loading' | 'error'; onRetry?: ()
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-red-300 px-2.5 text-[11px] font-bold hover:bg-red-100 dark:border-red-800 dark:hover:bg-red-950/40"
+          className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-red-300 px-2.5 text-[11px] font-semibold hover:bg-red-100 dark:border-red-800 dark:hover:bg-red-950/40"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           {t('etablissement.retry')}
@@ -3396,7 +3396,7 @@ function PersonalizationPanel({
             onClick={() => onChange({ ...prefs, accent: color })}
             aria-pressed={prefs.accent === color}
             aria-label={t(`etablissement.accentNames.${ACCENT_NAMES[color] ?? 'emerald'}`)}
-            className="flex h-9 w-9 items-center justify-center rounded-full transition hover:scale-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-300"
+            className="flex h-9 w-9 items-center justify-center rounded-full transition focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-300"
             style={{
               backgroundColor: color,
               outline: prefs.accent === color ? `2px solid ${color}` : undefined,
@@ -3471,7 +3471,7 @@ function PersonalizationPanel({
       <p className="mt-6 text-[13px] font-semibold text-slate-500">{t('etablissement.languageRegionTitle')}</p>
       <div className="mt-2 grid gap-3 sm:grid-cols-2">
         <label className="block">
-          <span className="text-xs font-bold text-slate-600 dark:text-slate-300">{t('etablissement.languageLabel')}</span>
+          <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{t('etablissement.languageLabel')}</span>
           <select
             value={prefs.language}
             onChange={(event) => {
@@ -3486,7 +3486,7 @@ function PersonalizationPanel({
           </select>
         </label>
         <label className="block">
-          <span className="text-xs font-bold text-slate-600 dark:text-slate-300">{t('etablissement.weekStartLabel')}</span>
+          <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{t('etablissement.weekStartLabel')}</span>
           <select
             value={prefs.weekStart}
             onChange={(event) => onChange({ ...prefs, weekStart: event.target.value as 'monday' | 'sunday' })}
@@ -3536,7 +3536,7 @@ function PersonalizationPanel({
               type="button"
               onClick={() => void persistLogo(logoDraft.trim() || null)}
               disabled={savingLogo}
-              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
               style={{ backgroundColor: accent }}
             >
               {savingLogo ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ImageIcon className="h-3.5 w-3.5" />}
@@ -3545,7 +3545,7 @@ function PersonalizationPanel({
           </div>
 
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            <label className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+            <label className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
               {uploadTarget === 'logo' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
               {t('etablissement.uploadLogo')}
               <input
@@ -3583,7 +3583,7 @@ function PersonalizationPanel({
               type="button"
               onClick={() => void persistLogo(null)}
               disabled={savingLogo}
-              className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-600 transition hover:bg-white disabled:opacity-60 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
+              className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-white disabled:opacity-60 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
             >
               <Trash2 className="h-3.5 w-3.5" />
               {t('etablissement.removeLogo')}
@@ -3609,7 +3609,7 @@ function PersonalizationPanel({
           <p className="mt-1 text-xs leading-5 text-slate-500">{t('etablissement.heroCoverDescription')}</p>
 
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <label className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+            <label className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
               {uploadTarget === 'cover' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
               {t('etablissement.uploadCover')}
               <input
@@ -3647,7 +3647,7 @@ function PersonalizationPanel({
               type="button"
               onClick={() => void onSetCover(null)}
               disabled={settingCover}
-              className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-600 transition hover:bg-white disabled:opacity-60 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
+              className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-white disabled:opacity-60 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
             >
               <Trash2 className="h-3.5 w-3.5" />
               {t('etablissement.removeCover')}
@@ -3676,12 +3676,12 @@ function PersonalizationPanel({
                 )}
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold text-slate-700 dark:text-slate-200">{t('etablissement.stampLabel')}</p>
+                <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">{t('etablissement.stampLabel')}</p>
                 <p className="mt-1 text-xs leading-5 text-slate-500">{t('etablissement.stampDescription')}</p>
               </div>
             </div>
 
-            <label className="mt-3 inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+            <label className="mt-3 inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
               {processingCachet ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
               {processingCachet ? t('etablissement.stampProcessing') : t('etablissement.stampUpload')}
               <input
@@ -3696,12 +3696,12 @@ function PersonalizationPanel({
                 }}
               />
             </label>
-            <p className="mt-1 text-[10px] text-slate-400">{t('etablissement.stampBackgroundRemovedHint')}</p>
+            <p className="mt-1 text-[11px] text-slate-400">{t('etablissement.stampBackgroundRemovedHint')}</p>
           </div>
 
           <div>
             <label className="block">
-              <span className="text-xs font-bold text-slate-600 dark:text-slate-300">{t('etablissement.directorNameLabel')}</span>
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{t('etablissement.directorNameLabel')}</span>
               <input
                 type="text"
                 value={dirigeantNomDraft}
@@ -3712,7 +3712,7 @@ function PersonalizationPanel({
               />
             </label>
             <label className="mt-3 block">
-              <span className="text-xs font-bold text-slate-600 dark:text-slate-300">{t('etablissement.directorGradeLabel')}</span>
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{t('etablissement.directorGradeLabel')}</span>
               <input
                 type="text"
                 value={dirigeantGradeDraft}
@@ -3725,12 +3725,12 @@ function PersonalizationPanel({
 
             {centre.dirigeantSignature ? (
               <div className="mt-3 rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
-                <p className="flex items-center gap-1.5 text-[11px] font-bold text-mint-600 dark:text-mint-400">
+                <p className="flex items-center gap-1.5 text-[11px] font-semibold text-mint-600 dark:text-mint-400">
                   <BadgeCheck className="h-3.5 w-3.5" />
                   {t('etablissement.directorSignedLabel')}
                 </p>
                 <img src={centre.dirigeantSignature.imageData} alt={t('etablissement.directorSignedLabel')} className="mt-2 max-h-14 w-auto" />
-                <p className="mt-1 text-[10px] text-slate-400">
+                <p className="mt-1 text-[11px] text-slate-400">
                   {centre.dirigeantSignature.hashShort} · {new Date(centre.dirigeantSignature.signedAt).toLocaleDateString('fr-FR')}
                 </p>
               </div>
@@ -3741,7 +3741,7 @@ function PersonalizationPanel({
                 type="button"
                 onClick={() => void persistCachet()}
                 disabled={savingCachet || (!cachetDraft && dirigeantNomDraft.trim() === (centre.dirigeantNom ?? '') && dirigeantGradeDraft.trim() === (centre.dirigeantGrade ?? ''))}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
                 style={{ backgroundColor: accent }}
               >
                 {savingCachet ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
@@ -3752,7 +3752,7 @@ function PersonalizationPanel({
                 onClick={() => void confirmDirectorSignature()}
                 disabled={!mySignature || savingCachet}
                 title={mySignature ? t('etablissement.directorSignHint') : t('signature.noneYet')}
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-700 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-900"
+                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-900"
               >
                 {centre.dirigeantSignature ? <BadgeCheck className="h-3.5 w-3.5" /> : <ShieldCheck className="h-3.5 w-3.5" />}
                 {centre.dirigeantSignature ? t('etablissement.directorSignAgain') : t('etablissement.directorSign')}
@@ -3760,7 +3760,7 @@ function PersonalizationPanel({
             </div>
             {!mySignature && (
               <div className="mt-3 rounded-lg border border-dashed border-slate-300 bg-white p-3 dark:border-slate-600 dark:bg-slate-900">
-                <p className="text-xs font-bold text-slate-700 dark:text-slate-200">{t('etablissement.directorPadTitle')}</p>
+                <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">{t('etablissement.directorPadTitle')}</p>
                 <p className="mt-1 text-[11px] leading-5 text-slate-500">{t('etablissement.directorPadDescription')}</p>
                 <div className="mt-2">
                   <SignaturePad value={dirSignatureDraft} onChange={setDirSignatureDraft} />
@@ -3769,7 +3769,7 @@ function PersonalizationPanel({
                   type="button"
                   onClick={() => void saveMySignature()}
                   disabled={!dirSignatureDraft || savingMySignature}
-                  className="mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
                   style={{ backgroundColor: accent }}
                 >
                   {savingMySignature ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
@@ -3787,7 +3787,7 @@ function PersonalizationPanel({
             <p className="text-[13px] font-semibold text-slate-500">{t('etablissement.coverLibraryTitle')}</p>
             <p className="mt-1 text-xs leading-5 text-slate-500">{t('etablissement.coverLibraryDescription')}</p>
           </div>
-          <span className="text-[10px] font-semibold text-slate-400">
+          <span className="text-[11px] font-semibold text-slate-400">
             {t('etablissement.coverProviderAttribution', { provider: coverProvider === 'pexels' ? 'Pexels' : 'Pixabay' })}
           </span>
         </div>
@@ -3821,7 +3821,7 @@ function PersonalizationPanel({
             type="button"
             onClick={() => void searchCovers()}
             disabled={coverSearching || coverQuery.trim().length < 2}
-            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-900"
+            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-900"
           >
             {coverSearching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
             {coverSearching ? t('etablissement.searching') : t('etablissement.search')}
@@ -3847,9 +3847,9 @@ function PersonalizationPanel({
                   <img
                     src={result.previewUrl}
                     alt={t('etablissement.coverResultAlt', { author: result.author })}
-                    className="aspect-[4/3] w-full object-cover transition duration-200 group-hover:scale-[1.02]"
+                    className="aspect-[4/3] w-full object-cover transition duration-200"
                   />
-                  <span className="block truncate px-2.5 pt-2 text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                  <span className="block truncate px-2.5 pt-2 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
                     {importingCoverId === result.id ? (
                       <span className="inline-flex items-center gap-1.5">
                         <Loader2 className="h-3 w-3 animate-spin" />
@@ -3862,7 +3862,7 @@ function PersonalizationPanel({
                   href={result.sourceUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex min-h-7 items-center gap-1 truncate px-2.5 pb-2 text-[10px] font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                  className="flex min-h-7 items-center gap-1 truncate px-2.5 pb-2 text-[11px] font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
                 >
                   {result.author}
                   <ArrowUpRight className="h-3 w-3 shrink-0" />
@@ -3877,7 +3877,7 @@ function PersonalizationPanel({
       <button
         type="button"
         onClick={onReset}
-        className="mt-5 inline-flex min-h-9 items-center gap-2 rounded-lg border border-slate-200 px-3.5 text-xs font-bold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
+        className="mt-5 inline-flex min-h-9 items-center gap-2 rounded-lg border border-slate-200 px-3.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
       >
         <RefreshCw className="h-3.5 w-3.5" />
         {t('etablissement.resetSettings')}

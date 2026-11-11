@@ -25,7 +25,7 @@ function PanelFallback({ error, reset }: { error: unknown; reset: () => void }) 
       <button
         type="button"
         onClick={reset}
-        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-amber-600 px-3 text-xs font-bold text-white transition hover:bg-amber-700"
+        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-amber-600 px-3 text-xs font-semibold text-white transition hover:bg-amber-700"
       >
         <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
         {t('common.boundaryRetry')}

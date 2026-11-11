@@ -38,7 +38,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((t: any) => (
           <div
             key={t.id}
-            className="flex items-start gap-3 bg-white/90 dark:bg-primary-700/90 backdrop-blur-md border border-white/40 dark:border-white/10 rounded-2xl shadow-glass px-4 py-3"
+            className="flex items-start gap-3 bg-white/90 dark:bg-primary-700/90 border border-white/40 dark:border-white/10 rounded-2xl px-4 py-3"
           >
             {icons[t.type]}
             <p className="text-sm flex-1 text-primary-900 dark:text-sable">{t.message}</p>

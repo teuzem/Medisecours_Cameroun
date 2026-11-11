@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowRight, ShieldCheck, AlertTriangle, Activity } from 'lucide-react'
+import { ArrowRight, ShieldCheck, AlertTriangle, Activity, MapPin } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { severityLabelKey } from '../../lib/domainLabels'
 
@@ -36,7 +36,7 @@ export default function MaladieCard({ maladie }: MaladieCardProps) {
   return (
     <Link
       href={`/maladies/${maladie.id}`}
-      className="group flex flex-col bg-white dark:bg-[#162032] rounded-3xl overflow-hidden border border-gray-100 dark:border-white/[0.06] hover: dark:hover: hover:-translate-y-1 transition-all duration-300 cursor-pointer"
+      className="group flex flex-col bg-white dark:bg-[#162032] rounded-3xl overflow-hidden border border-gray-100 dark:border-white/[0.06] hover:border-primary-300 dark:hover:border-primary-500 transition-colors duration-150 cursor-pointer"
     >
       {/* Zone image */}
       <div className="relative h-56 w-full overflow-hidden bg-gray-100 dark:bg-slate-800">
@@ -45,13 +45,13 @@ export default function MaladieCard({ maladie }: MaladieCardProps) {
           alt={maladie.nom}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
+          className="object-cover transition-transform duration-500"
           unoptimized
         />
 
         {/* Badge « Guide disponible » */}
         <div className="absolute top-3 left-3">
-          <span className="inline-flex items-center gap-1.5 bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm text-gray-700 dark:text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-full">
+          <span className="inline-flex items-center gap-1.5 bg-white/90 dark:bg-slate-800/90 text-gray-700 dark:text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-full">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
             {t('visitor.components.maladieCard.guideAvailable')}
           </span>
@@ -60,7 +60,7 @@ export default function MaladieCard({ maladie }: MaladieCardProps) {
         {/* Badge urgence (optionnel) */}
         {isUrgent && (
           <div className="absolute top-3 right-3">
-            <span className="inline-flex items-center gap-1 bg-red-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">
+            <span className="inline-flex items-center gap-1 bg-red-500 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full">
               <AlertTriangle className="w-3 h-3" />
               {t('visitor.components.maladieCard.urgent')}
             </span>
@@ -72,12 +72,12 @@ export default function MaladieCard({ maladie }: MaladieCardProps) {
       <div className="flex flex-col flex-1 p-5">
         {/* Catégorie */}
         <p className="text-sm text-gray-500 dark:text-slate-400 mb-1">
-          <span className="mr-1">📍</span>
+          <MapPin size={16} strokeWidth={1.5} aria-hidden="true" className="inline-block mr-1 align-text-bottom" />
           {categorieName}
         </p>
 
         {/* Titre */}
-        <h3 className="font-bold text-lg text-gray-800 dark:text-white leading-snug mb-3 group-hover:text-[#143d2c] dark:group-hover:text-mint-400 transition-colors">
+        <h3 className="font-semibold text-lg text-gray-800 dark:text-white leading-snug mb-3 group-hover:text-[#143d2c] dark:group-hover:text-mint-400 transition-colors">
           {maladie.nom}
         </h3>
 
@@ -99,11 +99,11 @@ export default function MaladieCard({ maladie }: MaladieCardProps) {
 
         {/* Footer : gravité + bouton */}
         <div className="flex items-center justify-between mt-auto">
-          <span className={`text-sm font-extrabold ${severity.color}`}>
+          <span className={`text-sm font-semibold ${severity.color}`}>
             {severityLabel}
           </span>
 
-          <span className="inline-flex items-center gap-1.5 bg-[#143d2c] dark:bg-mint-500 text-white dark:text-slate-900 px-4 py-2.5 rounded-xl font-bold text-sm group-hover:bg-[#1a5038] dark:group-hover:bg-mint-400 transition-colors">
+          <span className="inline-flex items-center gap-1.5 bg-[#143d2c] dark:bg-mint-500 text-white dark:text-slate-900 px-4 py-2.5 rounded-xl font-semibold text-sm group-hover:bg-[#1a5038] dark:group-hover:bg-mint-400 transition-colors">
             {t('visitor.components.maladieCard.viewGuide')}
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </span>

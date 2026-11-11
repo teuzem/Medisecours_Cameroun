@@ -127,7 +127,7 @@ export default function NotificationsPage() {
               <Bell className="h-6 w-6 text-primary-500 dark:text-mint-400" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-[#0F2C52]">{t('visitor.notifications.title')}</h1>
+              <h1 className="text-2xl font-semibold tracking-tight text-[#0F2C52]">{t('visitor.notifications.title')}</h1>
               <p className="mt-0.5 text-sm text-[#6B7280]">
                 {unreadCount > 0
                   ? t('visitor.notifications.unreadCount', { count: unreadCount })
@@ -209,18 +209,18 @@ export default function NotificationsPage() {
                     }
                     router.push(n.link)
                   }}
-                  className={`group relative flex w-full items-start gap-4 rounded-2xl p-4 text-left transition-all active:scale-[0.98] ${
-                    n.unread ? 'bg-[#F0F4FF] shadow-primary-500/5' : 'bg-white hover:bg-[#F9FAFB]'
+                  className={`group relative flex w-full items-start gap-4 rounded-2xl p-4 text-left transition active:scale-[0.98] ${
+                    n.unread ? 'bg-[#F0F4FF]' : 'bg-white hover:bg-[#F9FAFB]'
                   }`}
                   style={{ transition: 'transform 0.1s ease-out, background 0.2s ease-out' }}
                 >
                   {n.unread && <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-primary-500 dark:bg-mint-400" />}
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-500/10 dark:bg-mint-500/10 backdrop-blur-sm">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-500/10 dark:bg-mint-500/10">
                     <MessageSquare className="h-5 w-5 text-primary-500 dark:text-mint-400" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <p className={`text-sm ${n.unread ? 'font-bold text-[#0F2C52]' : 'font-semibold text-[#374151]'}`}>{n.title}</p>
+                      <p className={`text-sm ${n.unread ? 'font-semibold text-[#0F2C52]' : 'font-semibold text-[#374151]'}`}>{n.title}</p>
                       <span className="flex shrink-0 items-center gap-1 text-[11px] text-[#9CA3AF]">
                         <Clock className="h-3 w-3" />
                         {timeAgo(n.time, t)}

@@ -59,7 +59,7 @@ export default function PatientFavorisPage() {
         action={
           <Link
             href="/patient/etablissements"
-            className="inline-flex min-h-8 items-center rounded-lg bg-primary-900 px-3 text-xs font-bold text-white transition hover:bg-primary-800 dark:bg-white dark:text-primary-900"
+            className="inline-flex min-h-8 items-center rounded-lg bg-primary-900 px-3 text-xs font-semibold text-white transition hover:bg-primary-800 dark:bg-white dark:text-primary-900"
           >
             {t('patient.favoris.explore')}
           </Link>
@@ -73,11 +73,11 @@ export default function PatientFavorisPage() {
       ) : centres.length === 0 ? (
         <GlassCard className="mt-4 p-8 text-center">
           <Heart className="mx-auto h-6 w-6 text-slate-300 dark:text-slate-600" aria-hidden="true" />
-          <p className="mt-2 text-xs font-bold text-slate-600 dark:text-slate-300">{t('patient.favoris.emptyTitle')}</p>
+          <p className="mt-2 text-xs font-semibold text-slate-600 dark:text-slate-300">{t('patient.favoris.emptyTitle')}</p>
           <p className="mt-1 text-[11px] text-slate-400">{t('patient.favoris.emptyDesc')}</p>
           <Link
             href="/patient/etablissements"
-            className="mt-3 inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-primary-900 px-3 text-xs font-bold text-white transition hover:bg-primary-800 dark:bg-white dark:text-primary-900"
+            className="mt-3 inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-primary-900 px-3 text-xs font-semibold text-white transition hover:bg-primary-800 dark:bg-white dark:text-primary-900"
           >
             <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
             {t('patient.favoris.explore')}

@@ -122,7 +122,7 @@ export default function MedecinGuidePage() {
       {/* Hero */}
       <section className="border-b border-primary-400 bg-primary-500 py-16 text-white dark:border-white/10 dark:bg-primary-700 sm:py-20">
         <div>
-          <h1 className="mt-3 font-display text-4xl font-bold leading-tight sm:text-5xl">
+          <h1 className="mt-3 font-display text-4xl font-semibold leading-tight sm:text-5xl">
             {t('medecin.guide.title')}
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-7 text-slate-300 sm:text-lg">
@@ -133,7 +133,7 @@ export default function MedecinGuidePage() {
               <a
                 key={item.href}
                 href={item.href}
-                className="inline-flex min-h-11 items-center justify-center gap-2 border border-white/25 bg-white/10 px-5 text-sm font-bold text-white transition hover:bg-white/20"
+                className="inline-flex min-h-11 items-center justify-center gap-2 border border-white/25 bg-white/10 px-5 text-sm font-semibold text-white transition hover:bg-white/20"
               >
                 {t(item.labelKey)}
                 <ArrowRight className="h-4 w-4" />
@@ -148,7 +148,7 @@ export default function MedecinGuidePage() {
         <div className="flex items-start gap-3">
           <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-300" />
           <div>
-            <p className="text-sm font-bold text-red-950 dark:text-red-100">
+            <p className="text-sm font-semibold text-red-950 dark:text-red-100">
               {t('medecin.guide.dangerTitle')}
             </p>
             <p className="mt-1 text-sm leading-6 text-red-800 dark:text-red-200">
@@ -161,7 +161,7 @@ export default function MedecinGuidePage() {
       {/* Steps */}
       <section id="dashboard" className="scroll-mt-24 py-12 sm:py-16">
         <div>
-          <h2 className="mt-2 font-display text-3xl font-bold text-slate-950 dark:text-white">
+          <h2 className="mt-2 font-display text-3xl font-semibold text-slate-950 dark:text-white">
             {t('medecin.guide.sectionTitle')}
           </h2>
           <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">
@@ -180,7 +180,7 @@ export default function MedecinGuidePage() {
                     <p className="text-[13px] font-semibold text-slate-500">
                       {t('visitor.guide.stepPrefix', { number: index + 1 })}
                     </p>
-                    <h3 className="mt-1 font-display text-lg font-bold text-slate-950 dark:text-white">
+                    <h3 className="mt-1 font-display text-lg font-semibold text-slate-950 dark:text-white">
                       {t(step.titleKey)}
                     </h3>
                     <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
@@ -202,7 +202,7 @@ export default function MedecinGuidePage() {
                           <Link
                             key={link.href}
                             href={link.href}
-                            className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:opacity-75"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:opacity-75"
                           >
                             {t(link.labelKey)}
                             <ArrowRight className="h-3.5 w-3.5" />
@@ -221,7 +221,7 @@ export default function MedecinGuidePage() {
       {/* FAQ */}
       <section id="faq" className="scroll-mt-24 border-t border-slate-200 bg-slate-50 py-12 dark:border-white/10 dark:bg-slate-900 sm:py-16">
         <div>
-          <h2 className="mt-2 font-display text-3xl font-bold text-slate-950 dark:text-white">
+          <h2 className="mt-2 font-display text-3xl font-semibold text-slate-950 dark:text-white">
             {t('medecin.guide.faqTitle')}
           </h2>
           <div className="mt-7 grid gap-x-10 border-y border-slate-200 dark:border-white/10 md:grid-cols-2">
@@ -230,7 +230,7 @@ export default function MedecinGuidePage() {
                 key={item.questionKey}
                 className="border-b border-slate-200 py-5 last:border-b-0 dark:border-white/10 md:[&:nth-last-child(-n+2)]:border-b-0"
               >
-                <h3 className="text-sm font-bold text-slate-950 dark:text-white">{t(item.questionKey)}</h3>
+                <h3 className="text-sm font-semibold text-slate-950 dark:text-white">{t(item.questionKey)}</h3>
                 <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{t(item.answerKey)}</p>
               </article>
             ))}
@@ -240,7 +240,7 @@ export default function MedecinGuidePage() {
             <div className="flex items-start gap-3">
               <Building2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-300" />
               <div>
-                <p className="text-sm font-bold text-slate-950 dark:text-white">
+                <p className="text-sm font-semibold text-slate-950 dark:text-white">
                   {t('medecin.guide.endTitle')}
                 </p>
                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
@@ -250,7 +250,7 @@ export default function MedecinGuidePage() {
             </div>
             <Link
               href="/medecin"
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 bg-slate-950 px-5 text-sm font-bold text-white transition hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 bg-slate-950 px-5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
             >
               {t('medecin.guide.backDashboard')}
               <ArrowRight className="h-4 w-4" />

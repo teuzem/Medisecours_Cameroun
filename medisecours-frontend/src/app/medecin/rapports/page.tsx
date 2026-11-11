@@ -145,7 +145,7 @@ export default function MedecinRapportsPage() {
       <div className={`w-full shrink-0 pb-4 pt-5 lg:pb-6 lg:pt-8 ${
         selectedId ? 'hidden lg:block' : 'block'
       }`}>
-        <h2 className="font-display text-xl font-bold text-[#0F2C52] sm:text-2xl">{t('medecin.rapports.pageTitle')}</h2>
+        <h2 className="font-display text-xl font-semibold text-[#0F2C52] sm:text-2xl">{t('medecin.rapports.pageTitle')}</h2>
         <p className="mt-1 text-sm text-[#6B7280]">{t('medecin.rapports.pageDesc')}</p>
       </div>
 
@@ -197,7 +197,7 @@ export default function MedecinRapportsPage() {
                           {patientName}
                         </p>
                         <p className="text-xs text-[#9CA3AF] truncate">{c.motif || t('medecin.rapports.noMotif')}</p>
-                        <p className="text-[10px] text-[#9CA3AF]">{formatDate(c.createdAt, locale)}</p>
+                        <p className="text-[11px] text-[#9CA3AF]">{formatDate(c.createdAt, locale)}</p>
                       </div>
                       <ChevronRight className={`h-4 w-4 shrink-0 ${isActive ? 'text-primary-500' : 'text-[#D1D5DB]'}`} />
                     </button>
@@ -237,7 +237,7 @@ export default function MedecinRapportsPage() {
                   <FileText className="h-4 w-4 text-primary-500" />
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-[#0F2C52]">
+                  <p className="truncate text-sm font-semibold text-[#0F2C52]">
                     {selected.patient?.prenom || ''} {selected.patient?.nom || ''}
                   </p>
                   <p className="text-[11px] text-[#9CA3AF]">{t('medecin.rapports.medicalReport')}</p>
@@ -253,7 +253,7 @@ export default function MedecinRapportsPage() {
                       <User className="h-5 w-5 text-primary-500" />
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-[#0F2C52]">
+                      <p className="truncate text-sm font-semibold text-[#0F2C52]">
                         {selected.patient?.prenom || ''} {selected.patient?.nom || ''}
                       </p>
                       <p className="break-words text-xs text-[#6B7280]">
@@ -262,7 +262,7 @@ export default function MedecinRapportsPage() {
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                       selected.statut === 'TERMINEE' ? 'bg-emerald-100 text-emerald-700' :
                       selected.statut === 'EN_COURS' ? 'bg-amber-100 text-amber-700' :
                       'bg-mint-100 text-primary-600'
@@ -270,7 +270,7 @@ export default function MedecinRapportsPage() {
                       {selected.statut}
                     </span>
                     {selected.compteRendu && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600">
                         <CheckCircle2 className="h-3 w-3" /> {t('medecin.rapports.written')}
                       </span>
                     )}

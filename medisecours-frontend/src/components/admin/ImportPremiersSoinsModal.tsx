@@ -149,7 +149,7 @@ export function ImportPremiersSoinsModal({ isOpen, onClose, onSuccess }: { isOpe
                             leaveFrom="opacity-100 scale-100"
                             leaveTo="opacity-0 scale-95"
                         >
-                            <Dialog.Panel className="dashboard-theme w-full max-w-3xl transform overflow-hidden rounded-2xl bg-white p-6 transition-all">
+                            <Dialog.Panel className="dashboard-theme w-full max-w-3xl transform overflow-hidden rounded-2xl bg-white p-6 transition">
                                 <div className="flex items-center justify-between mb-4">
                                     <Dialog.Title className="text-xl font-semibold text-gray-900">
                                         {t('admin.import.titlePremiersSoins')}
@@ -182,7 +182,7 @@ export function ImportPremiersSoinsModal({ isOpen, onClose, onSuccess }: { isOpe
                                     <div
                                         onDragOver={(e) => e.preventDefault()}
                                         onDrop={handleFileDrop}
-                                        className={`border-2 border-dashed rounded-lg p-8 text-center transition-all ${
+                                        className={`border-2 border-dashed rounded-lg p-8 text-center transition ${
                                             file ? 'border-green-500 bg-green-50' : 'border-gray-300 hover:border-primary-500'
                                         }`}
                                     >
@@ -255,7 +255,7 @@ export function ImportPremiersSoinsModal({ isOpen, onClose, onSuccess }: { isOpe
                                         <div className="space-y-2">
                                             <div className="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
                                                 <div
-                                                    className="bg-primary-500 h-2.5 rounded-full transition-all duration-300"
+                                                    className="bg-primary-500 h-2.5 rounded-full transition duration-300"
                                                     style={{ width: `${progress}%` }}
                                                 />
                                             </div>

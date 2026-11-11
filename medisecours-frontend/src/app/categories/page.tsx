@@ -78,7 +78,7 @@ export default function CategoriesPage() {
     <div className="py-16">
       <div className="flex items-center gap-3 mb-3">
         <LayoutGrid className="w-8 h-8 text-mint-500" />
-        <h1 className="font-display font-bold text-4xl text-primary-900 dark:text-sable">{t('visitor.categories.title')}</h1>
+        <h1 className="font-display font-semibold text-4xl text-primary-900 dark:text-sable">{t('visitor.categories.title')}</h1>
       </div>
       <p className="text-primary-400 dark:text-primary-300 text-lg mb-12">{t('visitor.categories.subtitle')}</p>
 
@@ -112,7 +112,7 @@ export default function CategoriesPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
             onClick={closeModal}
           >
             <motion.div
@@ -138,7 +138,7 @@ export default function CategoriesPage() {
                   <CategoryIcon iconName={selectedCategory.icone} categoryName={selectedCategory.nom} size="md" />
                 )}
                 <div>
-                  <h2 className="font-display font-bold text-2xl text-slate-900 dark:text-white">
+                  <h2 className="font-display font-semibold text-2xl text-slate-900 dark:text-white">
                     {selectedCategory.nom}
                   </h2>
                   <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -164,13 +164,13 @@ export default function CategoriesPage() {
                     >
                       <div className="flex items-start justify-between gap-4">
                         <div className="min-w-0 flex-1">
-                          <h4 className="font-bold text-slate-900 dark:text-white mb-1">{m.nom}</h4>
+                          <h4 className="font-semibold text-slate-900 dark:text-white mb-1">{m.nom}</h4>
                           <p className="text-sm text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
                             {m.symptomes || m.description}
                           </p>
                         </div>
                         {m.niveauGravite && (
-                          <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800/30">
+                          <span className="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800/30">
                             {sevLabel(m.niveauGravite)}
                           </span>
                         )}

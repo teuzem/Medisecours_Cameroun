@@ -122,7 +122,7 @@ export default function PharmacyPage() {
   return (
     <div className="w-full py-6 lg:py-8">
       <div className="medecin-consultations-header mb-8">
-        <h1 className="font-display text-2xl font-bold">{t('medecin.pharmacy.title')}</h1>
+        <h1 className="font-display text-2xl font-semibold">{t('medecin.pharmacy.title')}</h1>
         <p className="mt-1 max-w-3xl">{t('medecin.pharmacy.description')}</p>
       </div>
 
@@ -165,7 +165,7 @@ export default function PharmacyPage() {
       <section className="mb-10">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="font-display text-lg font-bold text-primary-900 dark:text-white">
+            <h2 className="font-display text-lg font-semibold text-primary-900 dark:text-white">
               {t('medecin.pharmacy.prescriptionsTitle')}
             </h2>
             <p className="mt-1 text-sm text-primary-300 dark:text-slate-400">
@@ -194,7 +194,7 @@ export default function PharmacyPage() {
         ) : toSend.length === 0 ? (
           <div className="rounded-xl border border-dashed border-primary-100 bg-white/60 px-6 py-10 text-center dark:border-white/10 dark:bg-white/5">
             <CheckCircle2 className="mx-auto h-7 w-7 text-emerald-400" />
-            <p className="mt-3 text-sm font-bold text-primary-900 dark:text-white">
+            <p className="mt-3 text-sm font-semibold text-primary-900 dark:text-white">
               {t('medecin.pharmacy.noToSendTitle')}
             </p>
             <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-primary-300 dark:text-slate-400">
@@ -266,7 +266,7 @@ export default function PharmacyPage() {
 
         {sent.length > 0 ? (
           <div className="mt-6">
-            <p className="mb-2 text-[11px] font-bold text-primary-300">
+            <p className="mb-2 text-[11px] font-semibold text-primary-300">
               {t('medecin.pharmacy.recentlySent')}
             </p>
             <div className="divide-y divide-primary-50 overflow-hidden rounded-xl border border-primary-100 bg-white dark:divide-white/5 dark:border-white/10 dark:bg-primary-900">
@@ -299,7 +299,7 @@ export default function PharmacyPage() {
       <section>
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="font-display text-lg font-bold text-primary-900 dark:text-white">
+            <h2 className="font-display text-lg font-semibold text-primary-900 dark:text-white">
               {t('medecin.pharmacy.directoryTitle')}
             </h2>
             <p className="mt-1 text-sm text-primary-300 dark:text-slate-400">
@@ -331,7 +331,7 @@ export default function PharmacyPage() {
         ) : pharmacies.length === 0 ? (
           <div className="rounded-xl border border-dashed border-primary-100 bg-white/60 px-6 py-10 text-center dark:border-white/10 dark:bg-white/5">
             <Building2 className="mx-auto h-7 w-7 text-primary-200" />
-            <p className="mt-3 text-sm font-bold text-primary-900 dark:text-white">
+            <p className="mt-3 text-sm font-semibold text-primary-900 dark:text-white">
               {query ? t('medecin.pharmacy.noResultTitle') : t('medecin.pharmacy.noPharmacyTitle')}
             </p>
             <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-primary-300 dark:text-slate-400">
@@ -341,7 +341,7 @@ export default function PharmacyPage() {
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-primary-600 hover:underline dark:text-mint-300"
+                className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600 hover:underline dark:text-mint-300"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 {t('medecin.pharmacy.clearSearch')}
@@ -360,7 +360,7 @@ export default function PharmacyPage() {
                     <Pill className="h-5 w-5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-sm font-bold text-primary-900 dark:text-white" title={pharmacy.nom}>
+                    <h3 className="truncate text-sm font-semibold text-primary-900 dark:text-white" title={pharmacy.nom}>
                       {pharmacy.nom}
                     </h3>
                     <p className="mt-0.5 flex items-center gap-1 text-xs text-primary-300 dark:text-slate-400">
@@ -395,14 +395,14 @@ export default function PharmacyPage() {
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-primary-50 pt-4 dark:border-white/5">
                   <Link
                     href={`/carte?centre=${pharmacy.id}`}
-                    className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-primary-100 px-3 text-xs font-bold text-primary-700 transition hover:bg-primary-50 dark:border-white/10 dark:text-mint-300 dark:hover:bg-white/5"
+                    className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-primary-100 px-3 text-xs font-semibold text-primary-700 transition hover:bg-primary-50 dark:border-white/10 dark:text-mint-300 dark:hover:bg-white/5"
                   >
                     <MapPin className="h-3.5 w-3.5" />
                     {t('medecin.pharmacy.viewOnMap')}
                   </Link>
                   <Link
                     href={`/etablissements/${pharmacy.id}`}
-                    className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-primary-100 px-3 text-xs font-bold text-primary-700 transition hover:bg-primary-50 dark:border-white/10 dark:text-mint-300 dark:hover:bg-white/5"
+                    className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-primary-100 px-3 text-xs font-semibold text-primary-700 transition hover:bg-primary-50 dark:border-white/10 dark:text-mint-300 dark:hover:bg-white/5"
                   >
                     <Building2 className="h-3.5 w-3.5" />
                     {t('medecin.pharmacy.viewSheet')}

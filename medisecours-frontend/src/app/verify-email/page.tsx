@@ -66,7 +66,7 @@ function VerifyEmailContent() {
     return (
       <StatusCard>
         <XCircle className="w-14 h-14 text-urgence-500 mx-auto mb-4" />
-        <h1 className="font-display font-bold text-2xl text-primary-900 dark:text-sable mb-2">{t('visitor.verifyEmail.invalidTitle')}</h1>
+        <h1 className="font-display font-semibold text-2xl text-primary-900 dark:text-sable mb-2">{t('visitor.verifyEmail.invalidTitle')}</h1>
         <p className="text-primary-400 mb-6">{t('visitor.verifyEmail.missingToken')}</p>
         <Link href="/login" className="inline-block px-6 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-700 text-white font-semibold text-sm transition">
           {t('visitor.verifyEmail.login')}
@@ -80,7 +80,7 @@ function VerifyEmailContent() {
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md bg-white/80 dark:bg-primary-700/50 backdrop-blur-xl border border-white/50 dark:border-white/10 rounded-2xl shadow-glass p-8 text-center"
+        className="w-full max-w-md bg-white/80 dark:bg-primary-700/50 border border-white/50 dark:border-white/10 rounded-2xl p-8 text-center"
       >
         <div className="w-12 h-12 rounded-2xl bg-primary-500 flex items-center justify-center mx-auto mb-6">
           <HeartPulse className="w-6 h-6 text-white" />
@@ -91,7 +91,7 @@ function VerifyEmailContent() {
         {status === 'success' && (
           <>
             <CheckCircle className="w-14 h-14 text-mint-500 mx-auto mb-4" />
-            <h1 className="font-display font-bold text-2xl text-primary-900 dark:text-sable mb-2">{t('visitor.verifyEmail.successTitle')}</h1>
+            <h1 className="font-display font-semibold text-2xl text-primary-900 dark:text-sable mb-2">{t('visitor.verifyEmail.successTitle')}</h1>
             <p className="text-primary-400 mb-6">{message}</p>
             <p className="text-sm text-primary-300 mb-4">{t('visitor.verifyEmail.redirecting')}</p>
             <Link href={target} className="inline-block px-6 py-2.5 rounded-xl bg-mint-500 hover:bg-mint-700 text-white font-semibold text-sm transition">
@@ -103,7 +103,7 @@ function VerifyEmailContent() {
         {status === 'error' && (
           <>
             <XCircle className="w-14 h-14 text-urgence-500 mx-auto mb-4" />
-            <h1 className="font-display font-bold text-2xl text-primary-900 dark:text-sable mb-2">{t('visitor.verifyEmail.invalidTitle')}</h1>
+            <h1 className="font-display font-semibold text-2xl text-primary-900 dark:text-sable mb-2">{t('visitor.verifyEmail.invalidTitle')}</h1>
             <p className="text-primary-400 mb-6">{message}</p>
             <div className="flex flex-col gap-2">
               <Link href="/login" className="inline-block px-6 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-700 text-white font-semibold text-sm transition">
@@ -126,7 +126,7 @@ function StatusCard({ children }: { children: React.ReactNode }) {
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md bg-white/80 dark:bg-primary-700/50 backdrop-blur-xl border border-white/50 dark:border-white/10 rounded-2xl shadow-glass p-8 text-center"
+        className="w-full max-w-md bg-white/80 dark:bg-primary-700/50 border border-white/50 dark:border-white/10 rounded-2xl p-8 text-center"
       >
         {children}
       </motion.div>

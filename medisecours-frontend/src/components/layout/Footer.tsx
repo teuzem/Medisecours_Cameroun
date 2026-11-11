@@ -16,7 +16,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
       <footer className="w-full border-t border-primary-500/20 bg-white pb-24 dark:border-white/10 dark:bg-primary-900 lg:pb-0">
         <div className="flex flex-col gap-5 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="font-display text-base font-bold text-primary-500 dark:text-white">MediSecours</p>
+            <p className="font-display text-base font-semibold text-primary-500 dark:text-white">MediSecours</p>
             <p className="mt-1 max-w-xl text-xs leading-5 text-primary-400 dark:text-primary-200">
               {t('visitor.footer.tagline')}
             </p>
@@ -35,12 +35,12 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <footer className="mt-10 w-full min-w-0 overflow-x-clip border-t border-primary-500/20 bg-white pb-20 dark:border-white/10 dark:bg-primary-900 lg:pb-0">
+    <footer className="mt-10 w-full min-w-0 overflow-x-clip border-t border-primary-500/20 bg-white dark:border-white/10 dark:bg-primary-900">
       <div className="w-full min-w-0 px-4 py-10 sm:px-6 sm:py-16 lg:py-20">
         
         {/* --- TOP SECTION: Main CTA --- */}
         <div className="mb-12 min-w-0 border-b border-primary-500/20 pb-12 text-center dark:border-white/10 sm:mb-16 sm:pb-16">
-          <h2 className="mb-5 min-w-0 break-words font-display text-2xl font-extrabold leading-tight text-primary-500 sm:mb-6 sm:text-4xl lg:text-5xl dark:text-white">
+          <h2 className="mb-5 min-w-0 break-words font-display text-2xl font-semibold leading-tight text-primary-500 sm:mb-6 sm:text-4xl lg:text-5xl dark:text-white">
             {t('visitor.footer.ctaLine1')}
             <br />
             <span className="break-words text-mint-600 dark:text-mint-400">
@@ -55,7 +55,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
           <div className="flex min-w-0 flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4">
             <Link
               href={isAuthenticated ? '/patient/consultations' : '/register'}
-              className="group inline-flex min-h-12 min-w-0 items-center justify-center gap-2.5 bg-primary-500 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-primary-600 sm:px-8 sm:py-4 dark:bg-mint-500 dark:text-primary-900 dark:hover:bg-mint-400"
+              className="group inline-flex min-h-12 min-w-0 items-center justify-center gap-2.5 bg-primary-500 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-600 sm:px-8 sm:py-4 dark:bg-mint-500 dark:text-primary-900 dark:hover:bg-mint-400"
             >
               <span className="min-w-0 break-words">{isAuthenticated ? t('visitor.footer.openConsultation') : t('visitor.footer.createFreeAccount')}</span>
               <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
@@ -78,7 +78,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
              {/* Logo */}
              <Link
                href="/"
-               className="mb-8 inline-flex h-[86px] w-[230px] items-center justify-center overflow-hidden rounded-xl dark:bg-white/90 dark:"
+               className="mb-8 inline-flex h-[88px] w-[232px] items-center justify-center overflow-hidden rounded-xl dark:bg-white/90"
                aria-label={t('visitor.nav.homeAria')}
              >
                   <BrandLogo size="lg" />
@@ -93,7 +93,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
                <input 
                  type="email" 
                  placeholder={t('visitor.footer.newsletterPlaceholder')} 
-                 className="min-h-12 w-full min-w-0 border border-primary-500/30 bg-white py-3.5 pl-4 pr-4 text-sm text-primary-500 transition-all focus:outline-none focus:ring-2 focus:ring-mint-500/60 sm:pr-[110px] dark:border-white/20 dark:bg-primary-800 dark:text-white"
+                 className="min-h-12 w-full min-w-0 border border-primary-500/30 bg-white py-3.5 pl-4 pr-4 text-sm text-primary-500 transition focus:outline-none focus:ring-2 focus:ring-mint-500/60 sm:pr-[112px] dark:border-white/20 dark:bg-primary-800 dark:text-white"
                />
                <button 
                  type="button" 

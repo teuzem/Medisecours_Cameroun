@@ -28,7 +28,7 @@ interface Message {
 
 const CONTACTS: Contact[] = [
   { id: 1, name: 'Temitope Ola', avatar: '', online: true, lastMessage: 'Boss, the design is ready for review', timestamp: '08:52 am', unread: 2 },
-  { id: 2, name: 'Sarah Kone', avatar: '', online: true, lastMessage: 'Thanks for the update! 😊', timestamp: '11:23 am', unread: 0 },
+  { id: 2, name: 'Sarah Kone', avatar: '', online: true, lastMessage: 'Thanks for the update!', timestamp: '11:23 am', unread: 0 },
   { id: 3, name: 'James Osei', avatar: '', online: false, lastMessage: 'Let me know when you\'re free', timestamp: '5 days', unread: 0 },
   { id: 4, name: 'Amara Diallo', avatar: '', online: true, lastMessage: 'Can we reschedule?', timestamp: '2 days', unread: 1 },
   { id: 5, name: 'Kofi Mensah', avatar: '', online: false, lastMessage: 'Great work on the project!', timestamp: '20 days', unread: 0 },
@@ -40,7 +40,7 @@ const CURRENT_USER_ID = 0
 const MESSAGES_BY_CONVERSATION: Record<number, Message[]> = {
   1: [
     { id: 1, senderId: 1, text: 'Hi Emma, just checked the latest mockups you sent over.', timestamp: '10:30 am', type: 'text' },
-    { id: 2, senderId: 1, text: 'They look great overall, but I noticed a few alignment issues on the dashboard page. 😎', timestamp: '10:31 am', type: 'text' },
+    { id: 2, senderId: 1, text: 'They look great overall, but I noticed a few alignment issues on the dashboard page.', timestamp: '10:31 am', type: 'text' },
     { id: 3, senderId: 0, text: 'Morning Temitope! Thanks for the review. Could you point out which specific elements need adjustment?', timestamp: '10:33 am', type: 'text' },
     { id: 4, senderId: 1, text: '', timestamp: '10:35 am', type: 'image', images: ['https://picsum.photos/seed/design1/300/200', 'https://picsum.photos/seed/design2/300/200'] },
     { id: 5, senderId: 1, text: 'Mostly the card spacing and the button alignment in the header section.', timestamp: '10:35 am', type: 'text' },
@@ -51,7 +51,7 @@ const MESSAGES_BY_CONVERSATION: Record<number, Message[]> = {
   2: [
     { id: 1, senderId: 2, text: 'Hey! How\'s the project going?', timestamp: '11:00 am', type: 'text' },
     { id: 2, senderId: 0, text: 'Going well! Finishing up the frontend now.', timestamp: '11:05 am', type: 'text' },
-    { id: 3, senderId: 2, text: 'Thanks for the update! 😊', timestamp: '11:23 am', type: 'text' },
+    { id: 3, senderId: 2, text: 'Thanks for the update!', timestamp: '11:23 am', type: 'text' },
   ],
   3: [
     { id: 1, senderId: 3, text: 'Hi, let me know when you\'re free to discuss the new requirements.', timestamp: '2:00 pm', type: 'text' },
@@ -86,15 +86,15 @@ function TopNav() {
   return (
     <div className="flex items-center justify-between px-6 py-3 bg-white border-b border-gray-200">
       <div className="flex items-center gap-4">
-        <div className="w-8 h-8 rounded-lg bg-primary-500 flex items-center justify-center text-white font-bold text-sm">Q</div>
+        <div className="w-8 h-8 rounded-lg bg-primary-500 flex items-center justify-center text-white font-semibold text-sm">Q</div>
         <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
       </div>
-      <span className="absolute left-1/2 -translate-x-1/2 text-[11px] font-bold tracking-[0.04em] text-gray-700">{t('visitor.chatPreview.messages')}</span>
+      <span className="absolute left-1/2 -translate-x-1/2 text-[11px] font-semibold text-gray-700">{t('visitor.chatPreview.messages')}</span>
       <div className="flex items-center gap-6">
-        <button className="text-[11px] font-semibold tracking-wider text-gray-400 uppercase hover:text-gray-600 transition-colors">{t('visitor.chatPreview.downloadApp')}</button>
-        <button className="text-[11px] font-semibold tracking-wider text-gray-400 uppercase hover:text-gray-600 transition-colors">{t('visitor.chatPreview.logout')}</button>
+        <button className="text-[11px] font-semibold text-gray-400 hover:text-gray-600 transition-colors">{t('visitor.chatPreview.downloadApp')}</button>
+        <button className="text-[11px] font-semibold text-gray-400 hover:text-gray-600 transition-colors">{t('visitor.chatPreview.logout')}</button>
       </div>
     </div>
   )
@@ -152,7 +152,7 @@ function ConversationItem({
             {contact.lastMessage}
           </span>
           {contact.unread > 0 && !active && (
-            <span className="w-5 h-5 rounded-full bg-primary-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+            <span className="w-5 h-5 rounded-full bg-primary-500 text-white text-[11px] font-semibold flex items-center justify-center shrink-0">
               {contact.unread}
             </span>
           )}
@@ -179,7 +179,7 @@ function MessageBubble({ message, isMine, showAvatar }: { message: Message; isMi
               <div key={i} className="relative group rounded-lg overflow-hidden" style={{ width: 140, height: 100 }}>
                 <img src={img} alt="" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
-                <div className="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-full bg-white/90 shadow flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-full bg-white/90 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                   <svg className="w-3 h-3 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                   </svg>
@@ -193,7 +193,7 @@ function MessageBubble({ message, isMine, showAvatar }: { message: Message; isMi
             </p>
           )}
           <div className={`flex items-center gap-1 mt-0.5 ${isMine ? 'justify-end' : 'justify-start'}`}>
-            <span className={`text-[10px] ${isMine ? 'text-white/60' : 'text-gray-400'}`}>{message.timestamp}</span>
+            <span className={`text-[11px] ${isMine ? 'text-white/60' : 'text-gray-400'}`}>{message.timestamp}</span>
           </div>
         </div>
         {isMine && showAvatar && (
@@ -225,7 +225,7 @@ function MessageBubble({ message, isMine, showAvatar }: { message: Message; isMi
           {message.text}
         </div>
         <div className={`flex items-center gap-1 mt-0.5 ${isMine ? 'justify-end' : 'justify-start'}`}>
-          <span className="text-[10px] text-gray-400">{message.timestamp}</span>
+          <span className="text-[11px] text-gray-400">{message.timestamp}</span>
         </div>
       </div>
       {isMine && showAvatar && (
@@ -258,7 +258,7 @@ function DateDivider({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-4 my-6">
       <div className="flex-1 h-px bg-gray-200" />
-      <span className="text-[11px] font-semibold tracking-wider text-gray-400 uppercase">{t(label)}</span>
+      <span className="text-[11px] font-semibold text-gray-400">{t(label)}</span>
       <div className="flex-1 h-px bg-gray-200" />
     </div>
   )
@@ -295,7 +295,7 @@ function MessageInput({ onSend }: { onSend: (text: string) => void }) {
       <button
         onClick={handleSend}
         disabled={!value.trim()}
-        className={`text-xs font-bold tracking-wider uppercase transition-colors ${
+        className={`text-xs font-semibold transition-colors ${
           value.trim() ? 'text-primary-500 hover:text-primary-600' : 'text-gray-300'
         }`}
       >

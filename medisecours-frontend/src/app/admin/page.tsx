@@ -232,7 +232,7 @@ export default function AdminOverview() {
     <div className="space-y-6">
       <section className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div>
-          <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-900">
             {t('admin.dashboard.title')}
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-500">
@@ -279,7 +279,7 @@ export default function AdminOverview() {
         <SoftPanel className="p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-lg font-bold text-slate-900">{t('admin.dashboard.distributionTitle')}</p>
+              <p className="text-lg font-semibold text-slate-900">{t('admin.dashboard.distributionTitle')}</p>
               <p className="mt-1 text-sm text-slate-500">{t('admin.dashboard.distributionSubtitle')}</p>
             </div>
             <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-500">
@@ -319,8 +319,8 @@ export default function AdminOverview() {
 
               <div className="space-y-3">
                 <div className="rounded-lg bg-slate-50 p-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.04em] text-slate-500">{t('admin.dashboard.volumeGlobal')}</p>
-                  <p className="mt-2 font-display text-3xl font-extrabold text-slate-900">
+                  <p className="text-xs font-semibold text-slate-500">{t('admin.dashboard.volumeGlobal')}</p>
+                  <p className="mt-2 font-display text-3xl font-semibold text-slate-900">
                     {formatNumber(distributionTotal)}
                   </p>
                   <p className="mt-1 text-sm text-slate-500">{t('admin.dashboard.volumeDescription')}</p>
@@ -346,7 +346,7 @@ export default function AdminOverview() {
           <SoftPanel className="p-5 sm:p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-lg font-bold text-slate-900">{t('admin.dashboard.quickActionsTitle')}</p>
+                <p className="text-lg font-semibold text-slate-900">{t('admin.dashboard.quickActionsTitle')}</p>
                 <p className="mt-1 text-sm text-slate-500">{t('admin.dashboard.quickActionsSubtitle')}</p>
               </div>
             </div>
@@ -365,7 +365,7 @@ export default function AdminOverview() {
         <SoftPanel className="p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-lg font-bold text-slate-900">{t('admin.dashboard.recommendationsTitle')}</p>
+              <p className="text-lg font-semibold text-slate-900">{t('admin.dashboard.recommendationsTitle')}</p>
               <p className="mt-1 text-sm text-slate-500">{t('admin.dashboard.recommendationsSubtitle')}</p>
             </div>
             <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-500">
@@ -382,7 +382,7 @@ export default function AdminOverview() {
         <SoftPanel className="p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-lg font-bold text-slate-900">{t('admin.dashboard.activityTitle')}</p>
+              <p className="text-lg font-semibold text-slate-900">{t('admin.dashboard.activityTitle')}</p>
               <p className="mt-1 text-sm text-slate-500">{t('admin.dashboard.activitySubtitle')}</p>
             </div>
             <Link href="/admin/avis" className="text-sm font-semibold text-mint-600 hover:text-[#1E3A5F]">
@@ -430,7 +430,7 @@ function DoctorsActivityPanel() {
     <SoftPanel className="p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-lg font-bold text-slate-900">{t('admin.dashboard.docteursActivityTitle')}</p>
+          <p className="text-lg font-semibold text-slate-900">{t('admin.dashboard.docteursActivityTitle')}</p>
           <p className="mt-1 text-sm text-slate-500">{t('admin.dashboard.docteursActivitySubtitle')}</p>
         </div>
         <Link
@@ -450,10 +450,10 @@ function DoctorsActivityPanel() {
         <div className="mt-5 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
           <div className="rounded-lg bg-slate-50 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.04em] text-slate-500">
+              <p className="text-xs font-semibold text-slate-500">
                 {t('admin.dashboard.docteursTopSpecialites')}
               </p>
-              <div className="flex items-center gap-2 text-xs font-bold">
+              <div className="flex items-center gap-2 text-xs font-semibold">
                 <span className="rounded-full bg-mint-50 px-3 py-1 text-mint-700">
                   {formatNumber(valides.length)} {t('admin.medecins.statValides')}
                 </span>
@@ -469,21 +469,18 @@ function DoctorsActivityPanel() {
               </p>
             ) : (
               <div className="mt-4 space-y-3">
-                {specialites.map(([label, value], index) => (
+                {specialites.map(([label, value]) => (
                   <div key={label}>
                     <div className="mb-1 flex items-center justify-between text-xs">
                       <span className="truncate font-semibold text-[#1E293B]">{label}</span>
-                      <span className="font-bold text-slate-900">{formatNumber(value)}</span>
+                      <span className="font-semibold text-slate-900">{formatNumber(value)}</span>
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
                       <div
-                        className="h-full rounded-full transition-all"
+                        className="h-full rounded-full transition"
                         style={{
                           width: `${Math.max(4, Math.round((value / max) * 100))}%`,
-                          background:
-                            index === 0
-                              ? 'linear-gradient(90deg, #12263F, #1E3A5F)'
-                              : 'linear-gradient(90deg, #059669, #10B981)',
+                          background: 'var(--dashboard-accent)',
                         }}
                       />
                     </div>
@@ -494,7 +491,7 @@ function DoctorsActivityPanel() {
           </div>
 
           <div className="rounded-lg bg-slate-50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.04em] text-slate-500">
+            <p className="text-xs font-semibold text-slate-500">
               {t('admin.dashboard.docteursPendingTitle')}
             </p>
             {enAttente.length === 0 ? (
@@ -508,15 +505,15 @@ function DoctorsActivityPanel() {
                   <Link
                     key={med.id}
                     href="/admin/medecins"
-                    className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 transition hover:-translate-y-0.5 hover:border-gray-300 hover:"
+                    className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 transition hover:border-gray-300"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-slate-900">
+                      <p className="truncate text-sm font-semibold text-slate-900">
                         Dr {med.prenom} {med.nom}
                       </p>
                       <p className="truncate text-xs text-slate-500">{med.specialite || t('admin.dashboard.docteursSpecialiteNone')}</p>
                     </div>
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-50 px-2.5 py-1 text-[10px] font-bold text-red-700">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-700">
                       <Clock className="h-3 w-3" />
                       {t('admin.medecins.statEnAttente')}
                     </span>
@@ -564,12 +561,12 @@ function ToolbarButton({ children, onClick, disabled = false }: { children: Reac
 function HeroCard({ heroValue, heroTrend, secondary = [] }: { heroValue?: number; heroTrend?: number; secondary?: { label: string; value: number }[] }) {
   const { t } = useTranslation()
   return (
-    <SoftPanel className="overflow-hidden bg-[linear-gradient(135deg,#101F33_0%,#1E3A5F_60%,#24486F_100%)] p-5 text-white sm:p-6">
+    <div className="overflow-hidden rounded-lg border border-slate-200 bg-primary-900 p-5 text-white sm:p-6">
       <div className="flex h-full flex-col justify-between gap-6">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-sm text-white/70">{t('admin.dashboard.heroLabel')}</p>
-            <p className="mt-3 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
+            <p className="mt-3 font-display text-4xl font-semibold tracking-tight sm:text-5xl">
               {formatNumber(heroValue)}
             </p>
             <p className="mt-2 max-w-md text-sm text-white/70">
@@ -583,14 +580,14 @@ function HeroCard({ heroValue, heroTrend, secondary = [] }: { heroValue?: number
 
         <div className="grid gap-3 sm:grid-cols-2">
           {secondary?.map((item) => (
-            <div key={item.label} className="rounded-lg border border-white/10 bg-white/6 p-4 backdrop-blur-sm">
-              <p className="text-xs uppercase tracking-[0.04em] text-white/55">{item.label}</p>
-              <p className="mt-2 text-2xl font-bold text-white">{formatNumber(item.value)}</p>
+            <div key={item.label} className="rounded-lg border border-white/10 bg-white/6 p-4">
+              <p className="text-xs text-white/55">{item.label}</p>
+              <p className="mt-2 text-2xl font-semibold text-white">{formatNumber(item.value)}</p>
             </div>
           ))}
         </div>
       </div>
-    </SoftPanel>
+    </div>
   )
 }
 
@@ -622,7 +619,7 @@ function SummaryCard({ label, value, delta, tone }: { label: string; value?: num
         <span className={`h-2.5 w-2.5 rounded-full ${ui.dot}`} />
         {label}
       </div>
-      <p className="mt-4 font-display text-3xl font-extrabold tracking-tight text-slate-900">
+      <p className="mt-4 font-display text-3xl font-semibold tracking-tight text-slate-900">
         {formatNumber(value)}
       </p>
       <div className="mt-4">
@@ -646,7 +643,7 @@ function InsightCard({ alert }: { alert?: any }) {
         <Sparkles className="h-4 w-4 text-mint-400" />
         {t('admin.dashboard.insightLabel')}
       </div>
-      <p className="mt-4 text-2xl font-bold leading-tight">
+      <p className="mt-4 text-2xl font-semibold leading-tight">
         {message}
       </p>
       <p className="mt-3 text-sm text-white/70">
@@ -667,12 +664,12 @@ function QuickActionCard({ href, label, description, icon: Icon }: { href: strin
   return (
     <Link
       href={href}
-      className="rounded-lg border border-slate-200 bg-slate-50 p-4 transition hover:-translate-y-0.5 hover:border-gray-300 hover:bg-white"
+      className="rounded-lg border border-slate-200 bg-slate-50 p-4 transition hover:border-gray-300 hover:bg-white"
     >
       <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-mint-600">
         <Icon className="h-5 w-5" />
       </div>
-      <p className="mt-4 text-sm font-bold text-slate-900">{label}</p>
+      <p className="mt-4 text-sm font-semibold text-slate-900">{label}</p>
       <p className="mt-1 text-xs leading-5 text-slate-500">{description}</p>
     </Link>
   )
@@ -683,12 +680,12 @@ function RecommendationCard({ title, description, href, icon: Icon }: { title: s
   return (
     <Link
       href={href}
-      className="group rounded-lg border border-slate-200 bg-slate-50 p-4 transition hover:-translate-y-0.5 hover:border-gray-300 hover:bg-white"
+      className="group rounded-lg border border-slate-200 bg-slate-50 p-4 transition hover:border-gray-300 hover:bg-white"
     >
       <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F0FDF4] text-mint-600">
         <Icon className="h-5 w-5" />
       </div>
-      <p className="mt-4 text-lg font-bold text-slate-900">{title}</p>
+      <p className="mt-4 text-lg font-semibold text-slate-900">{title}</p>
       <p className="mt-2 text-sm leading-6 text-slate-500">{description}</p>
       <div className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-mint-600">
         {t('admin.dashboard.open')}

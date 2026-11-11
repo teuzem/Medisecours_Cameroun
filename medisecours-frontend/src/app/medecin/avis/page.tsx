@@ -75,7 +75,7 @@ export default function MedecinAvisPage() {
       <div className="rounded-2xl bg-white dark:bg-primary-800 border border-primary-100 dark:border-white/5 p-8">
         <div className="flex flex-col sm:flex-row items-center gap-8">
           <div className="text-center shrink-0">
-            <p className="font-display font-extrabold text-6xl text-primary-900 dark:text-sable">{noteMoyenne}<span className="text-2xl text-primary-300">/5</span></p>
+            <p className="font-display font-semibold text-6xl text-primary-900 dark:text-sable">{noteMoyenne}<span className="text-2xl text-primary-300">/5</span></p>
             <div className="flex items-center justify-center gap-1 mt-2">
               {[1, 2, 3, 4, 5].map((i) => (
                 <Star key={i} className={`w-5 h-5 ${i <= Math.round(Number(noteMoyenne)) ? 'text-amber-400' : 'text-gray-200 dark:text-primary-700'}`} fill="currentColor" />
@@ -154,9 +154,9 @@ export default function MedecinAvisPage() {
 
       {/* Report modal */}
       {reportTarget && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-6" onClick={() => setReportTarget(null)}>
+        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-6" onClick={() => setReportTarget(null)}>
           <div onClick={(e) => e.stopPropagation()} className="bg-white dark:bg-primary-800 rounded-xl w-full max-w-sm p-5">
-            <h3 className="font-display font-bold text-primary-900 dark:text-sable mb-3">{t('medecin.avis.reportTitle')}</h3>
+            <h3 className="font-display font-semibold text-primary-900 dark:text-sable mb-3">{t('medecin.avis.reportTitle')}</h3>
             <textarea
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}

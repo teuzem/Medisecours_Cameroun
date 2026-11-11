@@ -129,13 +129,13 @@ export default function PatientHomePage() {
             <Siren className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-sm font-bold text-red-900 dark:text-red-100">{t('patient.home.sosBanner')}</p>
+            <p className="text-sm font-semibold text-red-900 dark:text-red-100">{t('patient.home.sosBanner')}</p>
             <p className="text-xs text-red-700 dark:text-red-300">{t('patient.home.sosBannerDesc')}</p>
           </div>
         </div>
         <Link
           href="/carte#sos"
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-red-600 px-3 text-xs font-bold text-white transition hover:bg-red-700"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-red-600 px-3 text-xs font-semibold text-white transition hover:bg-red-700"
         >
           <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
           {t('patient.home.sosTrigger')}
@@ -178,7 +178,7 @@ export default function PatientHomePage() {
                 <action.icon className="h-4.5 w-4.5" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-xs font-bold text-slate-800 dark:text-slate-100">{action.title}</span>
+                <span className="block truncate text-xs font-semibold text-slate-800 dark:text-slate-100">{action.title}</span>
                 <span className="block truncate text-[11px] text-slate-400 dark:text-slate-500">{action.desc}</span>
               </span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-300 transition group-hover:text-primary-500 dark:text-slate-600" aria-hidden="true" />
@@ -198,11 +198,11 @@ export default function PatientHomePage() {
         {consultationList.length === 0 ? (
           <div className="mt-3 rounded-lg border border-dashed border-slate-200 p-5 text-center dark:border-slate-700">
             <ClipboardList className="mx-auto h-6 w-6 text-slate-300 dark:text-slate-600" aria-hidden="true" />
-            <p className="mt-2 text-xs font-bold text-slate-600 dark:text-slate-300">{t('patient.home.emptyConsultations')}</p>
+            <p className="mt-2 text-xs font-semibold text-slate-600 dark:text-slate-300">{t('patient.home.emptyConsultations')}</p>
             <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-500">{t('patient.home.emptyConsultationsDesc')}</p>
             <Link
               href="/patient/consultations?new=1"
-              className="mt-3 inline-flex min-h-8 items-center rounded-lg bg-primary-900 px-3 text-xs font-bold text-white transition hover:bg-primary-800 dark:bg-white dark:text-primary-900"
+              className="mt-3 inline-flex min-h-8 items-center rounded-lg bg-primary-900 px-3 text-xs font-semibold text-white transition hover:bg-primary-800 dark:bg-white dark:text-primary-900"
             >
               {t('patient.home.startConsultation')}
             </Link>
@@ -212,14 +212,14 @@ export default function PatientHomePage() {
             {consultationList.map((c: any) => (
               <li key={c.id} className="flex items-center justify-between gap-3 py-2.5">
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-bold text-slate-800 dark:text-slate-100">{c.motif || t('patient.consultations.fallbackTitle')}</p>
+                  <p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">{c.motif || t('patient.consultations.fallbackTitle')}</p>
                   <p className="mt-0.5 text-[11px] text-slate-400">
                     {new Date(c.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
                     {c.etablissement?.nom ? ` · ${c.etablissement.nom}` : ''}
                   </p>
                 </div>
                 <span
-                  className={`shrink-0 rounded-md border px-2 py-0.5 text-[10px] font-bold ${
+                  className={`shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
                     c.statut === 'OUVERTE'
                       ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-200'
                       : c.statut === 'EN_COURS'

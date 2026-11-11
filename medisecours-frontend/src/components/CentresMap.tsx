@@ -4,6 +4,7 @@ import React, { useEffect, useMemo } from 'react'
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import { useTranslation } from 'react-i18next'
+import { MapPin } from 'lucide-react'
 
 // Fix default Leaflet icon paths
 delete (L.Icon.Default.prototype as any)._getIconUrl
@@ -290,7 +291,8 @@ export default function CentresMap({
         >
           <Popup>
             <div className="text-sm font-medium text-center" role="dialog" aria-label={t('visitor.components.centresMap.yourPosition')}>
-              📍 {t('visitor.components.centresMap.yourPosition')}
+              <MapPin size={16} strokeWidth={1.5} aria-hidden="true" className="inline-block mr-1 align-text-bottom" />
+              {t('visitor.components.centresMap.yourPosition')}
             </div>
           </Popup>
         </Marker>

@@ -180,7 +180,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <HeartPulse className="h-5 w-5" />
           </div>
           <div>
-            <p className="font-display text-base font-extrabold tracking-tight text-[#162117]">MediSecours</p>
+            <p className="font-display text-base font-semibold tracking-tight text-[#162117]">MediSecours</p>
             <p className="text-[11px] font-medium text-[#7a8577]">{t('admin.layout.adminConsole')}</p>
           </div>
         </Link>
@@ -197,7 +197,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <nav className="flex-1 space-y-5 overflow-y-auto px-4 pb-4">
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
-            <p className="px-2 pb-2 text-[10px] font-bold uppercase tracking-[0.04em] text-slate-500">{group.label}</p>
+            <p className="px-2 pb-2 text-[11px] font-semibold text-slate-500">{group.label}</p>
             <div className="space-y-1.5">
               {group.items.map(({ href, label, icon: Icon, exact, badge }: { href: string; label: string; icon: any; exact?: boolean; badge?: string }) => {
                 const active = isActive(href, exact)
@@ -219,12 +219,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                       <span className="font-medium">{label}</span>
                     </span>
                     {badge === 'pending' && pendingCount > 0 && (
-                      <span className={`min-w-[22px] rounded-full px-1.5 py-0.5 text-center text-[10px] font-bold ${active ? 'bg-mint-500 text-primary-900' : 'bg-primary-800 text-white'}`}>
+                      <span className={`min-w-[24px] rounded-full px-1.5 py-0.5 text-center text-[11px] font-semibold ${active ? 'bg-mint-500 text-primary-900' : 'bg-primary-800 text-white'}`}>
                         {pendingCount}
                       </span>
                     )}
                     {badge === 'reports' && reportCount > 0 && (
-                      <span className={`min-w-[22px] rounded-full px-1.5 py-0.5 text-center text-[10px] font-bold ${active ? 'bg-red-300 text-red-950' : 'bg-red-600 text-white'}`}>
+                      <span className={`min-w-[24px] rounded-full px-1.5 py-0.5 text-center text-[11px] font-semibold ${active ? 'bg-red-300 text-red-950' : 'bg-red-600 text-white'}`}>
                         {reportCount}
                       </span>
                     )}
@@ -253,7 +253,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         <div className="rounded-lg border border-slate-200 bg-white px-4 py-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0f2418] text-sm font-bold text-white">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0f2418] text-sm font-semibold text-white">
               {initials}
             </div>
             <div className="min-w-0 flex-1">
@@ -290,7 +290,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="dashboard-theme dashboard-shell min-h-screen p-3 sm:p-5 md:pl-0">
       <div className="flex min-h-[calc(100vh-1.5rem)] gap-4 lg:gap-5">
-        <aside className="hidden w-[290px] shrink-0 md:block md:sticky md:top-5 md:self-start md:max-h-[calc(100vh-2.5rem)] md:overflow-y-auto">
+        <aside className="hidden w-[292px] shrink-0 md:block md:sticky md:top-5 md:self-start md:max-h-[calc(100vh-2.5rem)] md:overflow-y-auto">
           <SidebarBlock className="flex h-full flex-col md:rounded-l-none md:border-l-0">
             <div className="flex items-center justify-between px-5 py-5">
               <Link href="/admin" className="flex items-center gap-3">
@@ -298,7 +298,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   <HeartPulse className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="font-display text-base font-extrabold tracking-tight text-[#162117]">MediSecours</p>
+                  <p className="font-display text-base font-semibold tracking-tight text-[#162117]">MediSecours</p>
                   <p className="text-[11px] font-medium text-[#7a8577]">{t('admin.layout.adminConsole')}</p>
                 </div>
               </Link>
@@ -307,7 +307,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <nav className="flex-1 space-y-5 overflow-y-auto px-4 pb-4">
               {NAV_GROUPS.map((group) => (
                 <div key={group.label}>
-                  <p className="px-2 pb-2 text-[10px] font-bold uppercase tracking-[0.04em] text-slate-500">{group.label}</p>
+                  <p className="px-2 pb-2 text-[11px] font-semibold text-slate-500">{group.label}</p>
                   <div className="space-y-1.5">
                     {group.items.map(({ href, label, icon: Icon, exact, badge }: { href: string; label: string; icon: any; exact?: boolean; badge?: string }) => {
                       const active = isActive(href, exact)
@@ -328,17 +328,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                             <span className="font-medium">{label}</span>
                           </span>
                           {badge === 'pending' && pendingCount > 0 && (
-                            <span className={`min-w-[22px] rounded-full px-1.5 py-0.5 text-center text-[10px] font-bold ${active ? 'bg-mint-500 text-primary-900' : 'bg-primary-800 text-white'}`}>
+                            <span className={`min-w-[24px] rounded-full px-1.5 py-0.5 text-center text-[11px] font-semibold ${active ? 'bg-mint-500 text-primary-900' : 'bg-primary-800 text-white'}`}>
                               {pendingCount}
                             </span>
                           )}
 {badge === 'sos' && openSosCount > 0 && (
-                            <span className={`min-w-[22px] animate-pulse rounded-full px-1.5 py-0.5 text-center text-[10px] font-bold ${active ? 'bg-red-300 text-red-950' : 'bg-red-600 text-white'}`}>
+                            <span className={`min-w-[24px] animate-pulse rounded-full px-1.5 py-0.5 text-center text-[11px] font-semibold ${active ? 'bg-red-300 text-red-950' : 'bg-red-600 text-white'}`}>
                               {openSosCount}
                             </span>
                           )}
                           {badge === 'reports' && reportCount > 0 && (
-                            <span className={`min-w-[22px] rounded-full px-1.5 py-0.5 text-center text-[10px] font-bold ${active ? 'bg-red-300 text-red-950' : 'bg-red-600 text-white'}`}>
+                            <span className={`min-w-[24px] rounded-full px-1.5 py-0.5 text-center text-[11px] font-semibold ${active ? 'bg-red-300 text-red-950' : 'bg-red-600 text-white'}`}>
                               {reportCount}
                             </span>
                           )}
@@ -367,7 +367,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
               <div className="rounded-lg border border-slate-200 bg-white px-4 py-3">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0f2418] text-sm font-bold text-white">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0f2418] text-sm font-semibold text-white">
                     {initials}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -404,7 +404,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 z-40 bg-primary-900/40 backdrop-blur-sm md:hidden"
+                className="fixed inset-0 z-40 bg-primary-900/40 md:hidden"
                 onClick={() => setMobileOpen(false)}
               />
               <motion.aside
@@ -412,7 +412,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 animate={{ x: 0 }}
                 exit={{ x: -320 }}
                 transition={{ type: 'tween', duration: 0.22 }}
-                className="fixed inset-y-3 left-3 z-50 w-[290px] md:hidden"
+                className="fixed inset-y-3 left-3 z-50 w-[292px] md:hidden"
               >
                 {sidebarContent}
               </motion.aside>
@@ -434,8 +434,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     <Menu className="h-4 w-4" />
                   </button>
 
-                  <div className="hidden h-12 w-12 items-center justify-center rounded-full bg-[radial-gradient(circle_at_top,_#ffffff,_#dbe4d8)] shadow-inner sm:flex">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0f2418] text-sm font-bold text-white">
+                  <div className="hidden h-12 w-12 items-center justify-center rounded-full border border-[var(--dashboard-border)] bg-[var(--dashboard-surface-muted)] sm:flex">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0f2418] text-sm font-semibold text-white">
                       {initials}
                     </div>
                   </div>

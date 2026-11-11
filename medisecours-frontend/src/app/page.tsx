@@ -17,6 +17,8 @@ import {
   Lock,
   MapPin,
   MessageSquare,
+  Pause,
+  Play,
   ScanLine,
   FlaskConical,
   ShieldAlert,
@@ -102,9 +104,9 @@ function LogoEtablissement({ centre }: { centre: CarteCentre }) {
         name={centre.nom}
         size="md"
         shape="rounded"
-        className="transition duration-300 group-hover:-translate-y-0.5 group-hover:"
+        className="transition-colors"
       />
-      <span className="line-clamp-1 max-w-[120px] text-center text-[10px] font-medium text-[#6B7280] dark:text-white/55">
+      <span className="line-clamp-1 max-w-[120px] text-center text-[11px] font-medium text-[#6B7280] dark:text-white/55">
         {centre.nom}
       </span>
     </Link>
@@ -140,10 +142,10 @@ const SLIDE_HREFS: Array<[string, string]> = [
 ]
 
 const SLIDE_BACKGROUNDS = [
-  'radial-gradient(ellipse 70% 90% at 85% 10%, rgba(52,211,153,0.28), transparent 55%), linear-gradient(135deg, #0B1A33 0%, #1E3A5F 55%, #12305A 100%)',
-  'radial-gradient(ellipse 70% 90% at 85% 10%, rgba(255,255,255,0.18), transparent 55%), linear-gradient(135deg, #5C1720 0%, #8E2B35 55%, #12305A 100%)',
-  'radial-gradient(ellipse 70% 90% at 85% 10%, rgba(52,211,153,0.30), transparent 55%), linear-gradient(135deg, #0F2C52 0%, #1E6B58 60%, #12305A 100%)',
-  'radial-gradient(ellipse 70% 90% at 85% 10%, rgba(255,255,255,0.20), transparent 55%), linear-gradient(135deg, #12365C 0%, #1E3A5F 55%, #1E6B58 100%)',
+  'var(--color-ms-800)',
+  'var(--color-ms-900)',
+  'var(--color-ms-700)',
+  'var(--color-ms-600)',
 ]
 
 /**
@@ -177,21 +179,12 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
   return (
     <div
       className="relative overflow-hidden rounded-[2rem] text-white"
-      style={{ backgroundImage: SLIDE_BACKGROUNDS[index % SLIDE_BACKGROUNDS.length] }}
+      style={{ backgroundColor: SLIDE_BACKGROUNDS[index % SLIDE_BACKGROUNDS.length] }}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
-      <div
-        className="pointer-events-none absolute inset-0 opacity-20"
-        aria-hidden="true"
-        style={{
-          backgroundImage:
-            'radial-gradient(circle at 16% 15%, rgba(255,255,255,.6) 0, transparent 40%), radial-gradient(circle at 88% 80%, rgba(52,211,153,.45) 0, transparent 42%)',
-        }}
-      />
-
       {/* Barre de progression segmentée (lecteur vidéo) */}
       <div className="relative z-10 flex items-center gap-2 px-5 pt-5 sm:px-8" role="tablist" aria-label={t('visitor.landing.hero.badge')}>
         {slides.map((segment, segmentIndex) => (
@@ -224,9 +217,9 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
           onClick={() => setPaused((value) => !value)}
           aria-label={paused ? t('visitor.landing.hero.play') : t('visitor.landing.hero.pause')}
           aria-pressed={paused}
-          className="ml-1 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/25"
+          className="ml-1 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
         >
-          <span aria-hidden="true" className="text-[10px] font-black">{paused ? '▶' : '❚❚'}</span>
+          {paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
         </button>
       </div>
 
@@ -237,13 +230,9 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
           animate={{ opacity: 1, x: 0, scale: 1 }}
           exit={{ opacity: 0, x: reducedMotion ? 0 : -28, scale: 0.98 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 grid items-center gap-10 px-5 pb-16 pt-10 sm:px-10 sm:pb-20 lg:min-h-[430px] lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:px-14"
+          className="relative z-10 grid items-center gap-10 px-5 pb-16 pt-10 sm:px-10 sm:pb-20 lg:min-h-[432px] lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:px-14"
         >
           <div className="min-w-0">
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1.5 text-[11px] font-bold text-white/85 ring-1 ring-white/20 backdrop-blur">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" aria-hidden="true" />
-              {t('visitor.landing.hero.badge')} · {index + 1}/{slides.length}
-            </p>
             <h2 className="ms-display max-w-2xl text-[2.4rem] leading-[1.04] text-white sm:text-[3.3rem] lg:text-[3.6rem]">
               {slide.title}
             </h2>
@@ -254,7 +243,7 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
                 {slide.ctaPrimary}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link href={hrefs[1]} className="ms-btn border border-white/25 bg-white/10 text-white backdrop-blur transition hover:bg-white/20">
+              <Link href={hrefs[1]} className="ms-btn border border-white/25 bg-white/10 text-white transition hover:bg-white/20">
                 {slide.ctaSecondary}
               </Link>
             </div>
@@ -266,23 +255,13 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
               initial={reducedMotion ? {} : { rotateY: -8, rotateX: 3, y: 12 }}
               animate={{ rotateY: 0, rotateX: 0, y: 0 }}
               transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-              className="relative overflow-hidden rounded-3xl border border-white/25 bg-white/10 backdrop-blur-xl"
+              className="relative overflow-hidden rounded-3xl border border-white/25 bg-white/10"
             >
-              <div className="flex items-center gap-2 border-b border-white/15 px-5 py-3">
-                <span className="h-2.5 w-2.5 rounded-full bg-white/40" aria-hidden="true" />
-                <span className="h-2.5 w-2.5 rounded-full bg-white/40" aria-hidden="true" />
-                <span className="h-2.5 w-2.5 rounded-full bg-white/40" aria-hidden="true" />
-                <span className="ml-2 text-[11px] font-semibold text-white/50">medisecours.app/dossier</span>
-                <span className="ml-auto inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-emerald-200">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" aria-hidden="true" />
-                  LIVE
-                </span>
-              </div>
               <div className="p-5 sm:p-6">
-                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-white/45">
+                <p className="text-[11px] font-semibold text-white/45">
                   {t('visitor.landing.hero.mock.label')}
                 </p>
-                <p className="mt-2 font-display text-lg font-bold text-white">
+                <p className="mt-2 font-display text-lg font-semibold text-white">
                   {t('visitor.landing.hero.mock.title')}
                 </p>
                 <div className="mt-4 space-y-2.5">
@@ -295,14 +274,6 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
                     <div key={ligne.k} className="flex items-center gap-3">
                       <span className={`h-2 w-2 shrink-0 rounded-full ${ligne.tone}`} aria-hidden="true" />
                       <span className="text-sm text-white/75">{t(`visitor.landing.hero.mock.steps.${ligne.k}`)}</span>
-                      <span className="ml-auto h-1.5 w-16 overflow-hidden rounded-full bg-white/15">
-                        <motion.span
-                          className="block h-full rounded-full bg-white/70"
-                          initial={{ width: '20%' }}
-                          animate={{ width: ['20%', '85%', '55%'] }}
-                          transition={reducedMotion ? { duration: 0 } : { duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                        />
-                      </span>
                     </div>
                   ))}
                 </div>
@@ -313,25 +284,6 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
               </div>
             </motion.div>
 
-            {/* Pastilles flottantes : profondeur 3D légère. */}
-            <motion.span
-              aria-hidden="true"
-              className="absolute -left-4 top-8 hidden items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-xl sm:inline-flex"
-              animate={reducedMotion ? {} : { y: [0, -7, 0] }}
-              transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-            >
-              <BadgeCheck className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
-              {t('visitor.landing.hero.point1')}
-            </motion.span>
-            <motion.span
-              aria-hidden="true"
-              className="absolute -right-3 bottom-8 hidden items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-xl sm:inline-flex"
-              animate={reducedMotion ? {} : { y: [0, 7, 0] }}
-              transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-            >
-              <Lock className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
-              {t('visitor.landing.hero.point2')}
-            </motion.span>
           </div>
         </motion.div>
       </AnimatePresence>
@@ -350,7 +302,7 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
           <Users className="h-4 w-4 text-emerald-300" aria-hidden="true" />
           {t('visitor.landing.hero.point3')}
         </span>
-        <Link href="/personnels" className="ml-auto inline-flex items-center gap-1.5 text-sm font-bold text-emerald-200 transition hover:text-white">
+        <Link href="/personnels" className="ml-auto inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-200 transition hover:text-white">
           {t('visitor.landing.postes.voirEspace')}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
@@ -460,13 +412,13 @@ export default function LandingPage() {
       {/* Urgence */}
       <section className="bg-[var(--color-urgence-500)] text-white">
         <div className="flex w-full flex-wrap items-center justify-between gap-4 py-4">
-          <p className="flex items-center gap-2.5 text-sm font-bold">
+          <p className="flex items-center gap-2.5 text-sm font-semibold">
             <Siren className="h-5 w-5" aria-hidden="true" />
             {t('visitor.landing.emergency.title')}
           </p>
           <a
             href={emergencyCallHref()}
-            className="inline-flex min-h-10 items-center gap-2 rounded-md bg-white px-4 text-sm font-bold text-[var(--color-urgence-600)] transition hover:bg-white/90"
+            className="inline-flex min-h-10 items-center gap-2 rounded-md bg-white px-4 text-sm font-semibold text-[var(--color-urgence-600)] transition hover:bg-white/90"
           >
             {EMERGENCY_NUMBER}
           </a>
@@ -478,12 +430,11 @@ export default function LandingPage() {
         <div className="w-full">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
-              <p className="text-sm font-bold text-[var(--color-ms-500)]">{t('visitor.landing.liveStats.eyebrow')}</p>
-              <h2 className="ms-display mt-3 text-3xl sm:text-4xl">{t('visitor.landing.liveStats.titre')}</h2>
+              <h2 className="ms-display text-3xl sm:text-4xl">{t('visitor.landing.liveStats.titre')}</h2>
               <p className="ms-lede mt-4">{t('visitor.landing.liveStats.sousTitre')}</p>
             </div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1.5 text-[11px] font-bold text-[var(--color-mint-600)]">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--color-mint-500)]" aria-hidden="true" />
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1.5 text-[11px] font-semibold text-[var(--color-mint-600)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-mint-500)]" aria-hidden="true" />
               {t('visitor.landing.liveStats.misAJour')}
             </p>
           </div>
@@ -498,7 +449,7 @@ export default function LandingPage() {
                 <span className="grid h-11 w-11 place-items-center rounded-[var(--radius-ms-md)] bg-[var(--color-ms-100)] text-[var(--color-ms-600)]">
                   <stat.icon className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <p className="mt-4 font-display text-4xl font-extrabold tabular-nums tracking-[-0.02em] text-[var(--color-ms-800)]">
+                <p className="mt-4 font-display text-4xl font-semibold tabular-nums tracking-[-0.02em] text-[var(--color-ms-800)]">
                   {stat.valeur > 0 ? stat.valeur.toLocaleString('fr-FR') : '-'}
                 </p>
                 <p className="mt-1 text-sm font-semibold text-[var(--color-ms-500)]">{stat.label}</p>
@@ -510,8 +461,7 @@ export default function LandingPage() {
 
       {/* Les 4 postes */}
       <section className="w-full py-20" id="postes">
-        <p className="text-sm font-bold text-[var(--color-ms-500)]">{t('visitor.landing.roles.eyebrow')}</p>
-        <h2 className="ms-display mt-3 max-w-2xl text-3xl sm:text-4xl">{t('visitor.landing.roles.title')}</h2>
+        <h2 className="ms-display max-w-2xl text-3xl sm:text-4xl">{t('visitor.landing.roles.title')}</h2>
         <p className="ms-lede mt-4 max-w-2xl">{t('visitor.landing.roles.subtitle')}</p>
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -520,13 +470,13 @@ export default function LandingPage() {
               <span className="grid h-11 w-11 place-items-center rounded-[var(--radius-ms-md)] bg-[var(--color-ms-100)] text-[var(--color-ms-600)] transition group-hover:bg-[var(--color-ms-500)] group-hover:text-white">
                 <role.icon className="h-5 w-5" aria-hidden="true" />
               </span>
-              <h3 className="mt-4 font-display text-lg font-bold text-[var(--color-ms-800)]">
+              <h3 className="mt-4 font-display text-lg font-semibold text-[var(--color-ms-800)]">
                 {t(`visitor.landing.roles.items.${role.key}.title`)}
               </h3>
               <p className="mt-2 text-sm leading-6 text-[var(--color-ms-500)]">
                 {t(`visitor.landing.roles.items.${role.key}.description`)}
               </p>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--color-ms-600)]">
+              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-ms-600)]">
                 {t('visitor.landing.roles.discover')}
                 <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden="true" />
               </span>
@@ -537,8 +487,7 @@ export default function LandingPage() {
 
       {/* Les 9 postes */}
       <section className="w-full py-20" id="postes-pro">
-        <p className="text-sm font-bold text-[var(--color-ms-500)]">{t('visitor.landing.postes.eyebrow')}</p>
-        <h2 className="ms-display mt-3 max-w-2xl text-3xl sm:text-4xl">{t('visitor.landing.postes.titre')}</h2>
+        <h2 className="ms-display max-w-2xl text-3xl sm:text-4xl">{t('visitor.landing.postes.titre')}</h2>
         <p className="ms-lede mt-4 max-w-2xl">{t('visitor.landing.postes.sousTitre')}</p>
 
         <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -548,10 +497,10 @@ export default function LandingPage() {
                 <poste.icon className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block font-display text-sm font-bold text-[var(--color-ms-800)]">
+                <span className="block font-display text-sm font-semibold text-[var(--color-ms-800)]">
                   {t(`visitor.landing.postes.${poste.key}`)}
                 </span>
-                <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-bold text-[var(--color-ms-600)]">
+                <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-ms-600)]">
                   {t('visitor.landing.postes.voirEspace')}
                   <ArrowRight className="h-3 w-3 transition group-hover:translate-x-1" aria-hidden="true" />
                 </span>
@@ -570,10 +519,10 @@ export default function LandingPage() {
           <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
             {PARCOURS.map((etape, index) => (
               <li key={etape.key} className="relative">
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--color-ms-500)] text-xs font-black text-white">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--color-ms-500)] text-xs font-semibold text-white">
                   {index + 1}
                 </span>
-                <h3 className="mt-4 font-display text-base font-bold text-[var(--color-ms-800)]">
+                <h3 className="mt-4 font-display text-base font-semibold text-[var(--color-ms-800)]">
                   {t(`visitor.landing.journey.steps.${etape.key}.title`)}
                 </h3>
                 <p className="mt-1.5 text-sm leading-6 text-[var(--color-ms-500)]">
@@ -629,7 +578,7 @@ export default function LandingPage() {
             {SOLUTION_ITEMS.map((item) => (
               <div key={item.key}>
                 <item.icon className="h-6 w-6 text-[var(--color-mint-400)]" aria-hidden="true" />
-                <h3 className="mt-3 font-display text-base font-bold">
+                <h3 className="mt-3 font-display text-base font-semibold">
                   {t(`visitor.landing.solution.items.${item.key}.title`)}
                 </h3>
                 <p className="mt-1.5 text-sm leading-6 text-white/60">
@@ -652,7 +601,7 @@ export default function LandingPage() {
                 <div key={item.key} className="flex gap-3">
                   <item.icon className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-mint-600)]" aria-hidden="true" />
                   <div>
-                    <h3 className="font-display text-sm font-bold text-[var(--color-ms-800)]">
+                    <h3 className="font-display text-sm font-semibold text-[var(--color-ms-800)]">
                       {t(`visitor.landing.trust.items.${item.key}.title`)}
                     </h3>
                     <p className="mt-1 text-sm leading-6 text-[var(--color-ms-500)]">

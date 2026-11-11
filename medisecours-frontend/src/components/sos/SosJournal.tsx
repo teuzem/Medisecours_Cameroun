@@ -35,7 +35,7 @@ export function SosJournal({ sosId, onClose }: { sosId: number; onClose: () => v
 
   return (
     <div
-      className="fixed inset-0 z-[2600] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-[2600] flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -47,7 +47,7 @@ export function SosJournal({ sosId, onClose }: { sosId: number; onClose: () => v
       >
         <header className="flex items-center gap-2 border-b border-slate-100 px-4 py-3 dark:border-white/10">
           <History className="h-4 w-4 text-primary-600 dark:text-mint-400" />
-          <h3 className="font-display flex-1 text-sm font-bold text-slate-900 dark:text-white">
+          <h3 className="font-display flex-1 text-sm font-semibold text-slate-900 dark:text-white">
             {t('sos.journal')}
           </h3>
           <button

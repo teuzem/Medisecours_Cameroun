@@ -147,14 +147,14 @@ function Vide({ filtre, items, onVoirTout }: { filtre: Filtre; items: number; on
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-white/5 dark:text-slate-500">
           {filtre === 'OUVERTES' ? <CheckCircle2 className="h-7 w-7" /> : <History className="h-7 w-7" />}
         </span>
-        <p className="text-base font-bold text-slate-800 dark:text-slate-100">
+        <p className="text-base font-semibold text-slate-800 dark:text-slate-100">
           {filtre === 'OUVERTES' ? t('sos.videOuvertes') : t('sos.videTerminees')}
         </p>
         <p className="max-w-sm text-sm text-slate-500 dark:text-slate-400">{t('sos.videFiltreDesc', { count: items })}</p>
         <button
           type="button"
           onClick={onVoirTout}
-          className="mt-1 min-h-9 rounded-lg bg-slate-900 px-4 py-2 text-sm font-bold text-white transition hover:bg-slate-700 dark:bg-white dark:text-slate-900"
+          className="mt-1 min-h-9 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 dark:bg-white dark:text-slate-900"
         >
           {t('sos.voirToutes', { count: items })}
         </button>
@@ -168,7 +168,7 @@ function Vide({ filtre, items, onVoirTout }: { filtre: Filtre; items: number; on
       <span className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-white/5 dark:text-slate-500">
         <Radio className="h-7 w-7" />
       </span>
-      <p className="text-base font-bold text-slate-800 dark:text-slate-100">{t('sos.aucune')}</p>
+      <p className="text-base font-semibold text-slate-800 dark:text-slate-100">{t('sos.aucune')}</p>
       <p className="max-w-sm text-sm text-slate-500 dark:text-slate-400">{t('sos.aucuneDesc')}</p>
     </div>
   )
@@ -357,7 +357,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
         {/* Titre + identité */}
         <div className="px-5 pt-2">
           <p className={`font-semibold leading-snug text-slate-900 dark:text-white ${estOuverte ? 'text-base' : 'truncate text-[15px]'}`}>
-            {sos.description || <span className="font-normal italic text-slate-400">{t('sos.pasDescription')}</span>}
+            {sos.description || <span className="font-normal text-slate-400">{t('sos.pasDescription')}</span>}
           </p>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
             <span className="inline-flex items-center gap-1.5">
@@ -416,7 +416,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
                   onClick={() => void relayer(sos)}
                   disabled={busyId === sos.id}
                   title={t('sos.relayerHint')}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"
                 >
                   {busyId === sos.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Forward className="h-4 w-4" />}
                   {t('sos.relayer')}
@@ -425,7 +425,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
               <button
                 type="button"
                 onClick={() => void ouvrirJournal(sos)}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-bold text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"
               >
                 {journalLoading === sos.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <History className="h-4 w-4" />}
                 {t('sos.journal')}
@@ -437,7 +437,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
                   setExpandId(detail ? null : sos.id)
                 }}
                 aria-expanded={detail}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-bold text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"
               >
                 <ScrollText className="h-4 w-4" />
                 {t('sos.options')}
@@ -459,7 +459,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
                     type="button"
                     onClick={() => setDecision('REEL')}
                     aria-pressed={decision === 'REEL'}
-                    className={`flex flex-col items-center gap-0.5 rounded-lg border px-3 py-2.5 text-sm font-bold transition ${
+                    className={`flex flex-col items-center gap-0.5 rounded-lg border px-3 py-2.5 text-sm font-semibold transition ${
                       decision === 'REEL'
                         ? 'border-red-500 bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300'
                         : 'border-slate-200 bg-white text-slate-500 hover:border-red-300 dark:border-white/10 dark:bg-slate-900 dark:text-slate-400'
@@ -475,7 +475,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
                     type="button"
                     onClick={() => setDecision('FAUX')}
                     aria-pressed={decision === 'FAUX'}
-                    className={`flex flex-col items-center gap-0.5 rounded-lg border px-3 py-2.5 text-sm font-bold transition ${
+                    className={`flex flex-col items-center gap-0.5 rounded-lg border px-3 py-2.5 text-sm font-semibold transition ${
                       decision === 'FAUX'
                         ? 'border-slate-500 bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-200'
                         : 'border-slate-200 bg-white text-slate-500 hover:border-slate-400 dark:border-white/10 dark:bg-slate-900 dark:text-slate-400'
@@ -491,7 +491,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
 
                 {decision === 'REEL' && (
                   <div className="mt-3">
-                    <span className="mb-1.5 block text-sm font-bold text-slate-600 dark:text-slate-300">
+                    <span className="mb-1.5 block text-sm font-semibold text-slate-600 dark:text-slate-300">
                       {t('sos.graviteLabel')}
                     </span>
                     <div
@@ -521,7 +521,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
                 )}
 
                 <label className="mt-3 block">
-                  <span className="mb-1.5 block text-sm font-bold text-slate-600 dark:text-slate-300">
+                  <span className="mb-1.5 block text-sm font-semibold text-slate-600 dark:text-slate-300">
                     {t('sos.commentaireLabel')}
                   </span>
                   <input
@@ -537,7 +537,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
                   type="button"
                   onClick={() => void validerDecision(sos)}
                   disabled={busyId === sos.id}
-                  className={`mt-3.5 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-bold text-white transition disabled:opacity-60 ${
+                  className={`mt-3.5 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold text-white transition disabled:opacity-60 ${
                     decision === 'REEL' ? 'bg-red-600 hover:bg-red-700' : 'bg-slate-700 hover:bg-slate-800 dark:bg-slate-600'
                   }`}
                 >
@@ -563,7 +563,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
                   type="button"
                   onClick={() => void cloturer(sos)}
                   disabled={busyId === sos.id}
-                  className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                  className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
                 >
                   {busyId === sos.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                   {t('sos.cloturer')}
@@ -573,7 +573,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
 
             {/* Journal d'audit */}
             <div className="mt-4 border-t border-slate-200/70 pt-3.5 dark:border-white/5">
-              <p className="mb-2.5 flex items-center gap-1.5 text-sm font-bold text-slate-500 dark:text-slate-400">
+              <p className="mb-2.5 flex items-center gap-1.5 text-sm font-semibold text-slate-500 dark:text-slate-400">
                 <History className="h-4 w-4" />
                 {t('sos.journal')}
               </p>
@@ -590,7 +590,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
                         </p>
                         <p className="tabular-nums text-slate-400 dark:text-slate-500">{heureExacte(tr.createdAt, locale)}</p>
                         {tr.details && typeof tr.details.commentaire === 'string' && tr.details.commentaire && (
-                          <p className="mt-0.5 italic text-slate-500 dark:text-slate-400">« {tr.details.commentaire} »</p>
+                          <p className="mt-0.5 text-slate-500 dark:text-slate-400">« {tr.details.commentaire} »</p>
                         )}
                       </div>
                     </li>
@@ -663,7 +663,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
             role="tab"
             aria-selected={filtre === cle}
             onClick={() => setFiltre(cle)}
-            className={`inline-flex min-h-9 items-center gap-2 rounded-md px-4 py-2 text-sm font-bold transition ${
+            className={`inline-flex min-h-9 items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition ${
               filtre === cle
                 ? 'bg-white text-slate-900  dark:bg-slate-800 dark:text-white'
                 : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100'
@@ -695,7 +695,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
           <button
             type="button"
             onClick={() => void charger()}
-            className="min-h-9 rounded-lg bg-slate-900 px-4 py-2 text-sm font-bold text-white dark:bg-white dark:text-slate-900"
+            className="min-h-9 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white dark:bg-white dark:text-slate-900"
           >
             {t('sos.actualiser')}
           </button>

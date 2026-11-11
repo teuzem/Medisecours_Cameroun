@@ -36,7 +36,7 @@ export default function AdminCataloguePage() {
   return (
     <div className="space-y-6">
       <section className="bg-primary-500 p-6 text-white">
-        <h1 className="font-display text-3xl font-extrabold tracking-tight">{t('admin.catalogue.title')}</h1>
+        <h1 className="font-display text-3xl font-semibold tracking-tight">{t('admin.catalogue.title')}</h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-white/72">
           {t('admin.catalogue.description')}
         </p>

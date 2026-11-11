@@ -26,20 +26,20 @@ export default function RouteErrorFallback({
         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300">
           <AlertTriangle className="h-6 w-6" aria-hidden="true" />
         </span>
-        <h1 className="mt-5 text-xl font-bold text-[#0F2C52] dark:text-white">{t('common.boundaryPageTitle')}</h1>
+        <h1 className="mt-5 text-xl font-semibold text-[#0F2C52] dark:text-white">{t('common.boundaryPageTitle')}</h1>
         <p className="mt-2 text-sm leading-6 text-[#6B7C93] dark:text-slate-400">{t('common.boundaryPageDesc')}</p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
             onClick={() => retry()}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#0F2C52] px-5 text-sm font-bold text-white transition hover:bg-[#142B44]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#0F2C52] px-5 text-sm font-semibold text-white transition hover:bg-[#142B44]"
           >
             <RotateCw className="h-4 w-4" aria-hidden="true" />
             {t('common.boundaryRetry')}
           </button>
           <Link
             href={homeHref}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#E4DED0] px-5 text-sm font-bold text-[#0F2C52] transition hover:bg-[#F3F0E8] dark:border-white/10 dark:text-white dark:hover:bg-slate-800"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#E4DED0] px-5 text-sm font-semibold text-[#0F2C52] transition hover:bg-[#F3F0E8] dark:border-white/10 dark:text-white dark:hover:bg-slate-800"
           >
             <Home className="h-4 w-4" aria-hidden="true" />
             {t('common.boundaryHome')}

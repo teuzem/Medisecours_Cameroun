@@ -165,7 +165,7 @@ export default function MedecinsPage() {
           >
             <Icon className="w-4 h-4" />
             {label}
-            <span className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+            <span className={`ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-semibold ${
               tab === key ? 'bg-white/20 text-white' : 'bg-primary-100 dark:bg-primary-700 text-primary-500'
             }`}>
               {key === 'tous' ? medecins.length : key === 'valides' ? valides.length : enAttente.length}
@@ -237,7 +237,7 @@ export default function MedecinsPage() {
                               <Clock className="w-3 h-3" /> {t('admin.medecins.enAttente')}
                             </span>
                           )}
-                          <span className={`inline-flex items-center gap-1 text-[10px] font-semibold ${
+                          <span className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
                             med.verificationIdentite?.complet ? 'text-emerald-600' : 'text-rose-600'
                           }`}>
                             {med.verificationIdentite?.complet
@@ -308,7 +308,7 @@ export default function MedecinsPage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setViewModal(null)}
-              className="fixed inset-0 z-50 bg-primary-950/75 backdrop-blur-sm"
+              className="fixed inset-0 z-50 bg-primary-950/75"
             />
             <div className="fixed inset-0 z-50 flex items-center justify-center p-0 pointer-events-none sm:p-4">
               <motion.section
@@ -326,15 +326,15 @@ export default function MedecinsPage() {
                     <Avatar name={`${viewModal.prenom || ''} ${viewModal.nom || ''}`} size="sm" />
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="truncate font-display text-lg font-bold text-primary-900 dark:text-sable">
+                        <h3 className="truncate font-display text-lg font-semibold text-primary-900 dark:text-sable">
                           Dr {viewModal.prenom} {viewModal.nom}
                         </h3>
                         {viewModal.estValide ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-mint-100 px-2.5 py-1 text-[10px] font-bold text-mint-700">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-mint-100 px-2.5 py-1 text-[11px] font-semibold text-mint-700">
                             <CheckCircle2 className="h-3 w-3" /> {t('admin.medecins.valide')}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-700">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-700">
                             <Clock className="h-3 w-3" /> {t('admin.medecins.aVerifier')}
                           </span>
                         )}
@@ -357,7 +357,7 @@ export default function MedecinsPage() {
                 <div className="min-h-0 flex-1 overflow-y-auto">
                   <div className="grid min-h-full lg:grid-cols-[320px_minmax(0,1fr)]">
                     <aside className="border-b border-primary-100 bg-primary-50/70 p-4 dark:border-white/10 dark:bg-primary-950/30 sm:p-6 lg:border-b-0 lg:border-r">
-                      <p className="mb-3 text-[11px] font-bold uppercase text-primary-300">
+                      <p className="mb-3 text-[11px] font-semibold text-primary-300">
                         {t('admin.medecins.infoDeclarees')}
                       </p>
                       <dl className="divide-y divide-primary-100 border-y border-primary-100 dark:divide-white/10 dark:border-white/10">
@@ -370,7 +370,7 @@ export default function MedecinsPage() {
                           <div key={label} className="flex gap-3 py-3">
                             <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary-300" />
                             <div className="min-w-0">
-                              <dt className="text-[10px] font-bold uppercase text-primary-300">{label}</dt>
+                              <dt className="text-[11px] font-semibold text-primary-300">{label}</dt>
                               <dd className="mt-0.5 break-words text-sm font-semibold text-primary-900 dark:text-sable">
                                 {value || t('admin.medecins.nonRenseigne')}
                               </dd>
@@ -383,10 +383,10 @@ export default function MedecinsPage() {
                         <div className="mt-6">
                           <div className="mb-3 flex items-center justify-between">
                             <div>
-                              <p className="text-sm font-bold text-primary-900 dark:text-sable">{t('admin.medecins.checklistTitle')}</p>
+                              <p className="text-sm font-semibold text-primary-900 dark:text-sable">{t('admin.medecins.checklistTitle')}</p>
                               <p className="text-[11px] text-primary-300">{t('admin.medecins.checklistSubtitle')}</p>
                             </div>
-                            <span className="text-xs font-bold text-primary-500">
+                            <span className="text-xs font-semibold text-primary-500">
                               {Object.values(reviewChecks).filter(Boolean).length}/3
                             </span>
                           </div>
@@ -417,14 +417,14 @@ export default function MedecinsPage() {
                     <main className="p-4 sm:p-6">
                       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                         <div>
-                          <h4 className="font-display text-lg font-bold text-primary-900 dark:text-sable">
+                          <h4 className="font-display text-lg font-semibold text-primary-900 dark:text-sable">
                             {t('admin.medecins.comparaisonTitle')}
                           </h4>
                           <p className="mt-1 max-w-2xl text-xs leading-5 text-primary-300">
                             {t('admin.medecins.comparaisonDesc')}
                           </p>
                         </div>
-                        <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${
+                        <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${
                           viewModal.verificationIdentite?.complet
                             ? 'bg-emerald-100 text-emerald-700'
                             : 'bg-rose-100 text-rose-700'
@@ -457,7 +457,7 @@ export default function MedecinsPage() {
                       ) : (
                         <div className="flex min-h-64 flex-col items-center justify-center border border-dashed border-rose-300 bg-rose-50 p-8 text-center dark:border-rose-900 dark:bg-rose-950/20">
                           <FileWarning className="mb-3 h-8 w-8 text-rose-500" />
-                          <p className="font-bold text-rose-800 dark:text-rose-200">{t('admin.medecins.justificatifsManquants')}</p>
+                          <p className="font-semibold text-rose-800 dark:text-rose-200">{t('admin.medecins.justificatifsManquants')}</p>
                           <p className="mt-1 max-w-md text-sm text-rose-700 dark:text-rose-300">
                             {t('admin.medecins.justificatifsManquantsDesc')}
                           </p>
@@ -475,7 +475,7 @@ export default function MedecinsPage() {
                     <button
                       type="button"
                       onClick={() => { openRejectModal(viewModal); setViewModal(null) }}
-                      className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-urgence-200 px-4 text-sm font-bold text-urgence-500 transition hover:bg-urgence-50 sm:flex-none"
+                      className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-urgence-200 px-4 text-sm font-semibold text-urgence-500 transition hover:bg-urgence-50 sm:flex-none"
                     >
                       <XCircle className="h-4 w-4" />
                       {viewModal.estValide ? t('admin.medecins.invalider') : t('admin.medecins.refuser')}
@@ -485,7 +485,7 @@ export default function MedecinsPage() {
                         type="button"
                         onClick={() => handleValidate(viewModal)}
                         disabled={!viewModal.verificationIdentite?.complet || !reviewCompleted || actionId === viewModal.id}
-                        className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-mint-500 px-5 text-sm font-bold text-white transition hover:bg-mint-700 disabled:cursor-not-allowed disabled:opacity-45 sm:flex-none"
+                        className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-mint-500 px-5 text-sm font-semibold text-white transition hover:bg-mint-700 disabled:cursor-not-allowed disabled:opacity-45 sm:flex-none"
                       >
                         {actionId === viewModal.id
                           ? <LoaderCircle className="h-4 w-4 animate-spin" />
@@ -509,7 +509,7 @@ export default function MedecinsPage() {
             <motion.div
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={() => setRejectModal(null)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50"
+              className="fixed inset-0 bg-black/60 z-50"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -519,14 +519,14 @@ export default function MedecinsPage() {
               onClick={(e) => e.stopPropagation()}
               className="fixed inset-0 z-50 flex items-center justify-center p-6"
             >
-              <div className="w-full max-w-md bg-white dark:bg-primary-800 rounded-2xl shadow-glass p-6">
+              <div className="w-full max-w-md bg-white dark:bg-primary-800 rounded-2xl p-6">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-urgence-100 flex items-center justify-center">
                       <XCircle className="w-5 h-5 text-urgence-500" />
                     </div>
                     <div>
-                      <h4 className="font-display font-bold text-primary-900 dark:text-sable">
+                      <h4 className="font-display font-semibold text-primary-900 dark:text-sable">
                         {t('admin.medecins.rejectTitle', { action: rejectModal.estValide ? t('admin.medecins.invalider') : t('admin.medecins.refuser') })}
                       </h4>
                       <p className="text-xs text-primary-300">
@@ -596,8 +596,8 @@ function ReviewCheck({ checked, onChange, title, description }) {
         className="mt-0.5 h-4 w-4 shrink-0 accent-emerald-600"
       />
       <span>
-        <span className="block text-xs font-bold text-primary-900 dark:text-sable">{title}</span>
-        <span className="mt-0.5 block text-[10px] leading-4 text-primary-300">{description}</span>
+        <span className="block text-xs font-semibold text-primary-900 dark:text-sable">{title}</span>
+        <span className="mt-0.5 block text-[11px] leading-4 text-primary-300">{description}</span>
       </span>
     </label>
   )
@@ -634,8 +634,8 @@ function ProtectedIdentityMedia({ label, media, portrait = false }) {
     <figure className="overflow-hidden rounded-lg border border-primary-100 bg-primary-50 dark:border-white/10 dark:bg-primary-900/40">
       <div className="flex items-center justify-between gap-3 border-b border-primary-100 px-3 py-2 dark:border-white/10">
         <div className="min-w-0">
-          <p className="text-xs font-bold text-primary-900 dark:text-sable">{label}</p>
-          <p className="truncate text-[10px] text-primary-300">{media.nom}</p>
+          <p className="text-xs font-semibold text-primary-900 dark:text-sable">{label}</p>
+          <p className="truncate text-[11px] text-primary-300">{media.nom}</p>
         </div>
         {objectUrl && (
           <a
@@ -692,7 +692,7 @@ function StatCard({ label, value, color, icon: Icon, badge }) {
         <Icon className="w-5 h-5" style={{ color }} />
       </div>
       <p className="text-xs text-primary-300 mb-1">{label}</p>
-      <p className="font-display font-bold text-3xl text-primary-900 dark:text-sable">{value}</p>
+      <p className="font-display font-semibold text-3xl text-primary-900 dark:text-sable">{value}</p>
     </div>
   )
 }

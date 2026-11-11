@@ -205,8 +205,8 @@ export default function MedecinHeader() {
                   <div key={key}>
                     <div className="sticky top-0 bg-white z-10 px-4 py-1.5 border-b border-[#E5E7EB] flex items-center gap-2">
                       <config.icon className="h-3.5 w-3.5" style={{ color: config.color }} />
-                      <span className="text-[10px] font-semibold" style={{ color: config.color }}>{t(config.labelKey)}</span>
-                      <span className="ml-auto text-[10px] text-[#9CA3AF]">{results![key]!.length}</span>
+                      <span className="text-[11px] font-semibold" style={{ color: config.color }}>{t(config.labelKey)}</span>
+                      <span className="ml-auto text-[11px] text-[#9CA3AF]">{results![key]!.length}</span>
                     </div>
                     {results![key]!.map((item) => (
                       <button
@@ -283,7 +283,7 @@ export default function MedecinHeader() {
         >
           <Bell className={`h-5 w-5 ${notifOpen ? 'text-primary-500' : 'text-[#6B7280]'}`} />
           {!estSurPageNotifications && notificationCount > 0 && (
-            <span className="absolute right-1.5 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#EF4444] px-1 text-[10px] font-bold leading-none text-white">
+            <span className="absolute right-1.5 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#EF4444] px-1 text-[11px] font-semibold leading-none text-white">
               {notificationCount > 99 ? '99+' : notificationCount}
             </span>
           )}
@@ -291,7 +291,7 @@ export default function MedecinHeader() {
         {notifOpen && (
           <div className="absolute right-0 top-full mt-2 w-[380px] origin-top-right rounded-xl border border-[#E5E7EB] bg-white">
             <div className="flex items-center justify-between border-b border-[#E5E7EB] px-4 py-3">
-              <h3 className="text-sm font-bold text-[#0F2C52]">{t('medecin.header.notifications')}</h3>
+              <h3 className="text-sm font-semibold text-[#0F2C52]">{t('medecin.header.notifications')}</h3>
               <div className="flex items-center gap-3">
                 {notifications.some(n => n.unread) && (
                   <button
@@ -332,8 +332,8 @@ export default function MedecinHeader() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <p className={`truncate text-sm ${n.unread ? 'font-bold text-[#0F2C52]' : 'font-medium text-[#374151]'}`}>{n.title}</p>
-                          <span className="flex shrink-0 items-center gap-1 text-[10px] text-[#9CA3AF]">
+                          <p className={`truncate text-sm ${n.unread ? 'font-semibold text-[#0F2C52]' : 'font-medium text-[#374151]'}`}>{n.title}</p>
+                          <span className="flex shrink-0 items-center gap-1 text-[11px] text-[#9CA3AF]">
                             <Clock className="h-3 w-3" />
                             {timeAgo(n.time, t)}
                           </span>

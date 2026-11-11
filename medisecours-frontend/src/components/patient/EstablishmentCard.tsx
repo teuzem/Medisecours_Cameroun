@@ -41,7 +41,7 @@ export default function EstablishmentCard({
         )}
         <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-900/60 to-transparent" aria-hidden="true" />
         <span
-          className="absolute left-2 top-2 rounded-md px-2 py-0.5 text-[10px] font-bold text-white"
+          className="absolute left-2 top-2 rounded-md px-2 py-0.5 text-[11px] font-semibold text-white"
           style={{ backgroundColor: accent }}
         >
           {t(`visitor.carte.type.${centre.type}`)}
@@ -61,7 +61,7 @@ export default function EstablishmentCard({
 
       <div className="flex flex-1 flex-col gap-2 p-3">
         <div className="min-w-0">
-          <h3 className="truncate text-sm font-bold text-slate-900 dark:text-white" title={centre.nom}>
+          <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-white" title={centre.nom}>
             {centre.nom}
           </h3>
           <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-slate-500 dark:text-slate-400">
@@ -72,7 +72,7 @@ export default function EstablishmentCard({
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
           {note != null && (
-            <span className="inline-flex items-center gap-1 font-bold text-slate-700 dark:text-slate-200">
+            <span className="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-200">
               <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
               <span className="tabular-nums">{note.toLocaleString(locale)}</span>
               {centre.totalAvis != null && centre.totalAvis > 0 && (
@@ -87,13 +87,13 @@ export default function EstablishmentCard({
             </span>
           )}
           {centre.urgences24h && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-red-50 px-1.5 py-0.5 text-[10px] font-bold text-red-700 dark:bg-red-500/10 dark:text-red-300">
+            <span className="inline-flex items-center gap-1 rounded-md bg-red-50 px-1.5 py-0.5 text-[11px] font-semibold text-red-700 dark:bg-red-500/10 dark:text-red-300">
               <Clock className="h-3 w-3" aria-hidden="true" />
               {t('patient.etablissements.urgencies24h')}
             </span>
           )}
           {centre.teleconsultation && (
-            <span className="rounded-md bg-mint-50 px-1.5 py-0.5 text-[10px] font-bold text-primary-700 dark:bg-primary-500/10 dark:text-mint-200">
+            <span className="rounded-md bg-mint-50 px-1.5 py-0.5 text-[11px] font-semibold text-primary-700 dark:bg-primary-500/10 dark:text-mint-200">
               {t('patient.etablissements.teleconsultation')}
             </span>
           )}
@@ -102,7 +102,7 @@ export default function EstablishmentCard({
         <div className="mt-auto flex items-center gap-1.5 pt-1">
           <Link
             href={`/etablissements/${centre.id}`}
-            className="inline-flex min-h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary-900 px-2 text-xs font-bold text-white transition hover:bg-primary-800 dark:bg-white dark:text-primary-900 dark:hover:bg-slate-100"
+            className="inline-flex min-h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary-900 px-2 text-xs font-semibold text-white transition hover:bg-primary-800 dark:bg-white dark:text-primary-900 dark:hover:bg-slate-100"
           >
             {t('patient.etablissements.viewFiche')}
           </Link>

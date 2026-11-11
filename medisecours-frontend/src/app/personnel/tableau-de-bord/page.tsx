@@ -9,7 +9,6 @@ import {
   Activity,
   Ambulance,
   ArrowUpRight,
-  BadgeCheck,
   ClipboardList,
   FileText,
   FlaskConical,
@@ -48,7 +47,7 @@ async function dashboardFetcher(url: string) {
   return res.data
 }
 
-const CHART_COLORS = ['#1E3A5F', '#10B981', '#F59E0B', '#8B5CF6', '#EF4444']
+const CHART_COLORS = ['var(--dashboard-accent)', '#10B981']
 
 type ActivitePoint = {
   date: string
@@ -76,47 +75,11 @@ type DashboardData = {
   }
 }
 
-type KpiTone = 'navy' | 'mint' | 'amber' | 'rose'
-
-const KPI_TONES: Record<KpiTone, string> = {
-  navy: 'bg-[#EAF0F7] text-[#1E3A5F]',
-  mint: 'bg-[#E7F7F0] text-[#14735A]',
-  amber: 'bg-[#FFF4DA] text-[#8A5A00]',
-  rose: 'bg-[#FFEDEA] text-[#B23A2E]',
-}
-
-/** Tuile d'indicateur : valeur lisible, icône teintée, survol discret. */
-function KpiCard({
-  icon: Icon,
-  label,
-  value,
-  tone = 'navy',
-  caption,
-}: {
-  icon: LucideIcon
-  label: string
-  value: number | string
-  tone?: KpiTone
-  caption?: string
-}) {
+function KpiCard({ label, value }: { label: string; value: number | string }) {
   return (
-    <div className="rounded-xl border border-[#E1DCD0] bg-white p-4 transition-colors hover:border-[#C9D2DE] dark:border-white/10 dark:bg-[#0B1A33]">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[12px] font-medium text-[#6B7C93] dark:text-white/50">
-            {label}
-          </p>
-          <p className="mt-1.5 font-display text-[1.85rem] font-bold leading-none tabular-nums text-[#0F2C52] dark:text-white">
-            {value}
-          </p>
-          {caption ? (
-            <p className="mt-1.5 text-[11px] text-[#8695A8] dark:text-white/40">{caption}</p>
-          ) : null}
-        </div>
-        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${KPI_TONES[tone]}`}>
-          <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
-        </span>
-      </div>
+    <div className="dashboard-panel min-h-28 rounded-xl border p-5">
+      <p className="text-sm text-[var(--dashboard-text-muted)]">{label}</p>
+      <p className="mt-3 font-mono text-3xl font-medium leading-none tabular-nums">{value}</p>
     </div>
   )
 }
@@ -128,14 +91,10 @@ function ReceptionStats({ stats }: { stats: Record<string, number> }) {
       <KpiCard
         label={t('personnel.dashboard.dossiersOuverts')}
         value={stats?.dossiersOuverts ?? 0}
-        icon={ClipboardList}
-        tone="navy"
       />
       <KpiCard
         label={t('personnel.dashboard.admissionsJour')}
         value={stats?.admissionsJour ?? 0}
-        icon={Users}
-        tone="mint"
       />
     </>
   )
@@ -148,14 +107,10 @@ function CareStats({ stats }: { stats: Record<string, any> }) {
       <KpiCard
         label={t('personnel.dashboard.soinsPlanifies')}
         value={stats?.soins?.PLANIFIE ?? 0}
-        icon={Activity}
-        tone="navy"
       />
       <KpiCard
         label={t('personnel.dashboard.soinsRealisesJour')}
         value={stats?.realisesJour ?? 0}
-        icon={ClipboardList}
-        tone="mint"
       />
     </>
   )
@@ -168,20 +123,14 @@ function PharmacyStats({ stats }: { stats: Record<string, any> }) {
       <KpiCard
         label={t('personnel.dashboard.ordonnancesRecues')}
         value={stats?.ordonnances?.RECUE ?? 0}
-        icon={Package}
-        tone="navy"
       />
       <KpiCard
         label={t('personnel.dashboard.enAttentePaiement')}
         value={stats?.ordonnances?.FACTUREE ?? 0}
-        icon={ClipboardList}
-        tone="amber"
       />
       <KpiCard
         label={t('personnel.dashboard.aAdministrer')}
         value={stats?.ordonnances?.A_ADMINISTRER ?? 0}
-        icon={Activity}
-        tone="mint"
       />
     </>
   )
@@ -194,14 +143,10 @@ function AmbulanceStats({ stats }: { stats: Record<string, any> }) {
       <KpiCard
         label={t('personnel.dashboard.interventionsJour')}
         value={stats?.interventionsJour ?? 0}
-        icon={Ambulance}
-        tone="rose"
       />
       <KpiCard
         label={t('personnel.dashboard.sosEnCours')}
         value={stats?.sos?.EN_COURS ?? stats?.sos?.EN_COURSE ?? 0}
-        icon={Activity}
-        tone="amber"
       />
     </>
   )
@@ -214,20 +159,14 @@ function SpecialisedStats({ stats }: { stats: Record<string, any> }) {
       <KpiCard
         label={t('personnel.dashboard.resultatsJour')}
         value={stats?.resultatsJour ?? 0}
-        icon={Activity}
-        tone="navy"
       />
       <KpiCard
         label={t('personnel.dashboard.documentsJour')}
         value={stats?.documentsJour ?? 0}
-        icon={ClipboardList}
-        tone="mint"
       />
       <KpiCard
         label={t('personnel.dashboard.dossiersOuverts')}
         value={stats?.dossiersOuverts ?? 0}
-        icon={Users}
-        tone="amber"
       />
     </>
   )
@@ -269,15 +208,18 @@ function ActiviteChart({ activite }: { activite: ActivitePoint[] }) {
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
-            <XAxis dataKey="jour" tick={{ fontSize: 10, fill: '#9CA3AF' }} axisLine={false} tickLine={false} interval="preserveStartEnd" />
-            <YAxis tick={{ fontSize: 10, fill: '#9CA3AF' }} axisLine={false} tickLine={false} allowDecimals={false} />
+            <XAxis dataKey="jour" tick={{ fontSize: 12, fill: 'var(--dashboard-text-muted)' }} axisLine={false} tickLine={false} interval="preserveStartEnd" />
+            <YAxis tick={{ fontSize: 12, fill: 'var(--dashboard-text-muted)' }} axisLine={false} tickLine={false} allowDecimals={false} />
             <Tooltip
               contentStyle={{
                 borderRadius: 12,
-                border: '1px solid #E1DCD0',
+                border: '1px solid var(--dashboard-border)',
+                background: 'var(--dashboard-surface)',
+                color: 'var(--dashboard-text)',
+                boxShadow: 'none',
                 fontSize: 12,
               }}
-              labelStyle={{ fontWeight: 700, color: '#0F2C52' }}
+              labelStyle={{ fontWeight: 500, color: 'var(--dashboard-text)' }}
             />
             <Area
               type="monotone"
@@ -285,6 +227,7 @@ function ActiviteChart({ activite }: { activite: ActivitePoint[] }) {
               name={t('personnel.dashboard.admissions')}
               stroke="#1E3A5F"
               strokeWidth={2}
+              isAnimationActive={false}
               fill="url(#admGradient)"
             />
             <Area
@@ -293,6 +236,7 @@ function ActiviteChart({ activite }: { activite: ActivitePoint[] }) {
               name={t('personnel.dashboard.soins')}
               stroke="#10B981"
               strokeWidth={2}
+              isAnimationActive={false}
               fill="url(#soinGradient)"
             />
             <Area
@@ -301,6 +245,7 @@ function ActiviteChart({ activite }: { activite: ActivitePoint[] }) {
               name={t('personnel.dashboard.consultations')}
               stroke="#F59E0B"
               strokeWidth={2}
+              isAnimationActive={false}
               fillOpacity={0}
             />
             <Area
@@ -309,6 +254,7 @@ function ActiviteChart({ activite }: { activite: ActivitePoint[] }) {
               name={t('personnel.dashboard.pharmacie')}
               stroke="#8B5CF6"
               strokeWidth={2}
+              isAnimationActive={false}
               fillOpacity={0}
             />
           </AreaChart>
@@ -360,6 +306,7 @@ function DossiersChart({ dossiers }: { dossiers: DashboardData['dossiers'] }) {
               outerRadius="88%"
               paddingAngle={3}
               stroke="none"
+              isAnimationActive={false}
             >
               {data.map((entry, index) => (
                 <Cell key={entry.name} fill={CHART_COLORS[index % CHART_COLORS.length]} />
@@ -368,15 +315,18 @@ function DossiersChart({ dossiers }: { dossiers: DashboardData['dossiers'] }) {
             <Tooltip
               contentStyle={{
                 borderRadius: 12,
-                border: '1px solid #E1DCD0',
+                border: '1px solid var(--dashboard-border)',
+                background: 'var(--dashboard-surface)',
+                color: 'var(--dashboard-text)',
+                boxShadow: 'none',
                 fontSize: 12,
               }}
-              labelStyle={{ fontWeight: 700, color: '#0F2C52' }}
+              labelStyle={{ fontWeight: 500, color: 'var(--dashboard-text)' }}
             />
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="font-display text-2xl font-bold tabular-nums text-[#0F2C52] dark:text-white">
+          <span className="font-display text-2xl font-semibold tabular-nums text-[#0F2C52] dark:text-white">
             {dossiers?.total ?? 0}
           </span>
           <span className="text-[11px] font-medium text-[#8A9BAE] dark:text-white/40">
@@ -391,7 +341,7 @@ function DossiersChart({ dossiers }: { dossiers: DashboardData['dossiers'] }) {
               <span className="h-2 w-2 rounded-full" style={{ backgroundColor: CHART_COLORS[index] }} aria-hidden="true" />
               {entry.name}
             </span>
-            <span className="font-bold tabular-nums text-[#0F2C52] dark:text-white">{entry.value}</span>
+            <span className="font-semibold tabular-nums text-[#0F2C52] dark:text-white">{entry.value}</span>
           </li>
         ))}
       </ul>
@@ -406,7 +356,7 @@ function NotationChart({ notation }: { notation: DashboardData['notation'] }) {
   const data = useMemo(
     () =>
       [5, 4, 3, 2, 1].map((note) => ({
-        note: `${note}★`,
+        note: `${note}/5`,
         total: notation?.distribution?.[note] ?? 0,
       })),
     [notation],
@@ -422,21 +372,17 @@ function NotationChart({ notation }: { notation: DashboardData['notation'] }) {
         <BarChart data={data} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
           <XAxis dataKey="note" tick={{ fontSize: 11, fill: '#9CA3AF' }} axisLine={false} tickLine={false} />
-          <YAxis tick={{ fontSize: 10, fill: '#9CA3AF' }} axisLine={false} tickLine={false} allowDecimals={false} />
+          <YAxis tick={{ fontSize: 12, fill: 'var(--dashboard-text-muted)' }} axisLine={false} tickLine={false} allowDecimals={false} />
           <Tooltip
             contentStyle={{
               borderRadius: 12,
               border: '1px solid #E1DCD0',
               fontSize: 12,
             }}
-            labelStyle={{ fontWeight: 700, color: '#0F2C52' }}
+            labelStyle={{ fontWeight: 500, color: 'var(--dashboard-text)' }}
             cursor={{ fill: 'rgba(30,58,95,0.05)' }}
           />
-          <Bar dataKey="total" name={t('personnel.dashboard.avis')} radius={[6, 6, 0, 0]} maxBarSize={38}>
-            {data.map((entry, index) => (
-              <Cell key={entry.note} fill={CHART_COLORS[index % CHART_COLORS.length]} />
-            ))}
-          </Bar>
+          <Bar dataKey="total" name={t('personnel.dashboard.avis')} fill="var(--dashboard-accent)" radius={[4, 4, 0, 0]} maxBarSize={38} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -493,7 +439,7 @@ const QUICK_ACTIONS: Record<string, QuickAction[]> = {
 
 export default function PersonnelDashboardPage() {
   const { t } = useTranslation()
-  const { data, isLoading, error } = useSWR<DashboardData>('/api/personnel/dashboard', dashboardFetcher, {
+  const { data, isLoading, error, mutate, isValidating } = useSWR<DashboardData>('/api/personnel/dashboard', dashboardFetcher, {
     revalidateOnFocus: false,
     keepPreviousData: true,
   })
@@ -506,11 +452,19 @@ export default function PersonnelDashboardPage() {
     return <div className="flex justify-center py-24"><LoadingSpinner /></div>
   }
 
-  if (error) {
+  if (error && !data) {
     return (
       <div className="p-6">
-        <div className="rounded-2xl border border-[#E1DCD0] bg-white p-6 text-center text-sm text-[#6B7C93] dark:border-white/10 dark:bg-[#0B1A33] dark:text-white/55">
-          {t('personnel.commun.erreur')}
+        <div role="alert" aria-busy={isValidating} className="dashboard-panel rounded-2xl border p-6 text-center text-sm">
+          <p>{t('personnel.commun.erreur')}</p>
+          <button
+            type="button"
+            onClick={() => void mutate()}
+            disabled={isValidating}
+            className="mt-4 inline-flex min-h-10 items-center rounded-full border border-[#C9D2DE] px-4 text-[13px] font-semibold text-[#0F2C52] transition hover:bg-[#FAF8F3] disabled:opacity-60 dark:border-white/20 dark:text-white dark:hover:bg-white/5"
+          >
+            {t('personnel.commun.reessayer')}
+          </button>
         </div>
       </div>
     )
@@ -532,14 +486,10 @@ export default function PersonnelDashboardPage() {
         {cover ? (
           <Image src={cover} alt="" fill unoptimized sizes="100vw" className="object-cover opacity-25" />
         ) : null}
-        <div
-          className="absolute inset-0 bg-gradient-to-r from-[#0B1A33]/96 via-[#0E2744]/92 to-[#16453F]/72"
-          aria-hidden="true"
-        />
 
         <div className="relative flex flex-col gap-5 p-5 sm:p-7 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex items-center gap-4">
-            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-white/35 bg-[#E7F7F0] text-xl font-bold text-[#14735A] sm:h-20 sm:w-20">
+            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-white/35 bg-[#E7F7F0] text-xl font-semibold text-[#14735A] sm:h-20 sm:w-20">
               {photo ? (
                 <Image src={photo} alt={fullName} fill unoptimized sizes="80px" className="object-cover" onError={onPhotoError} />
               ) : (
@@ -552,22 +502,18 @@ export default function PersonnelDashboardPage() {
                 {roleLabel}
                 {data?.etablissement?.nom ? <span className="text-white/45">· {data.etablissement.nom}</span> : null}
               </p>
-              <h1 className="mt-1.5 break-words font-display text-[1.7rem] font-bold sm:text-[2rem]">
+              <h1 className="mt-1.5 break-words font-display text-[1.7rem] font-semibold sm:text-[2rem]">
                 {fullName || t('personnel.layout.espace')}
               </h1>
               <p className="mt-1 max-w-xl text-[12px] leading-5 text-white/58">{t('personnel.dashboard.heroSousTitre')}</p>
-              <p className="mt-1.5 flex items-center gap-1.5 text-[12px] font-medium text-white/65">
-                <BadgeCheck className="h-4 w-4 text-emerald-300" aria-hidden="true" />
-                {t('personnel.profil.compteCertifie')}
-              </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex items-center gap-2.5 rounded-xl border border-white/12 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur">
-              <Star className="h-[18px] w-[18px] fill-amber-400 text-amber-400" aria-hidden="true" />
+            <div className="inline-flex items-center gap-2.5 rounded-xl border border-white/12 bg-white/[0.08] px-3.5 py-2.5">
+              <Star className="h-[20px] w-[20px] fill-amber-400 text-amber-400" aria-hidden="true" />
               <div>
-                <p className="text-[10px] font-medium text-white/55">
+                <p className="text-[11px] font-medium text-white/55">
                   {t('personnel.dashboard.notationRecue')}
                 </p>
                 <p className="text-[13px] font-semibold">
@@ -609,9 +555,9 @@ export default function PersonnelDashboardPage() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4 dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
+        <section className="dashboard-panel rounded-2xl border p-4 sm:p-5">
           <header className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 font-display text-sm font-bold text-[#0F2C52] dark:text-white">
+            <h2 className="flex items-center gap-2 font-display text-sm font-semibold text-[#0F2C52] dark:text-white">
               <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#EAF0F7] text-[#1E3A5F] dark:bg-white/5 dark:text-emerald-300">
                 <TrendingUp className="h-4 w-4" aria-hidden="true" />
               </span>
@@ -626,8 +572,8 @@ export default function PersonnelDashboardPage() {
 
         <div className="space-y-4">
           {actions.length > 0 ? (
-            <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4 dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
-              <h2 className="flex items-center gap-2 font-display text-sm font-bold text-[#0F2C52] dark:text-white">
+            <section className="dashboard-panel rounded-2xl border p-4 sm:p-5">
+              <h2 className="flex items-center gap-2 font-display text-sm font-semibold text-[#0F2C52] dark:text-white">
                 <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#E7F7F0] text-[#14735A] dark:bg-white/5 dark:text-emerald-300">
                   <Zap className="h-4 w-4" aria-hidden="true" />
                 </span>
@@ -646,7 +592,7 @@ export default function PersonnelDashboardPage() {
                         <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#F3F0E8] text-[#1E3A5F] transition group-hover:bg-[#E7F7F0] group-hover:text-[#14735A] dark:bg-white/5 dark:text-emerald-300">
                           <Icon className="h-4 w-4" aria-hidden="true" />
                         </span>
-                        <span className="text-sm font-bold text-[#0F2C52] dark:text-white">{t(action.labelKey)}</span>
+                        <span className="text-sm font-semibold text-[#0F2C52] dark:text-white">{t(action.labelKey)}</span>
                       </span>
                       <ArrowUpRight className="h-4 w-4 shrink-0 text-[#8A9BAE] transition group-hover:text-[#14735A] dark:text-white/35" aria-hidden="true" />
                     </Link>
@@ -656,8 +602,8 @@ export default function PersonnelDashboardPage() {
             </section>
           ) : null}
 
-          <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4 dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
-            <h2 className="font-display text-sm font-bold text-[#0F2C52] dark:text-white">
+          <section className="dashboard-panel rounded-2xl border p-4 sm:p-5">
+            <h2 className="font-display text-sm font-semibold text-[#0F2C52] dark:text-white">
               {t('personnel.dashboard.identiteProfessionnelle')}
             </h2>
             <dl className="mt-3 space-y-2.5">
@@ -680,7 +626,7 @@ export default function PersonnelDashboardPage() {
             </dl>
 
             <div className="mt-4 rounded-xl bg-[#E7F7F0] p-3 dark:bg-emerald-500/10">
-              <p className="flex items-center gap-1.5 text-[11px] font-bold text-[#14735A] dark:text-emerald-300">
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#14735A] dark:text-emerald-300">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('personnel.dashboard.profilPublie')}
               </p>
@@ -690,7 +636,7 @@ export default function PersonnelDashboardPage() {
               {identite.id ? (
                 <Link
                   href={`/personnel/${identite.id}`}
-                  className="mt-2 inline-flex min-h-8 items-center gap-1 text-xs font-bold text-[#14735A] hover:underline dark:text-emerald-300"
+                  className="mt-2 inline-flex min-h-8 items-center gap-1 text-xs font-semibold text-[#14735A] hover:underline dark:text-emerald-300"
                 >
                   {t('personnel.dashboard.monProfilPublic')}
                   <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -702,15 +648,15 @@ export default function PersonnelDashboardPage() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4 dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
-          <h2 className="font-display text-sm font-bold text-[#0F2C52] dark:text-white">
+        <section className="dashboard-panel rounded-2xl border p-4 sm:p-5">
+          <h2 className="font-display text-sm font-semibold text-[#0F2C52] dark:text-white">
             {t('personnel.dashboard.repartitionDossiers')}
           </h2>
           <DossiersChart dossiers={data?.dossiers} />
         </section>
 
-        <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4 dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
-          <h2 className="font-display text-sm font-bold text-[#0F2C52] dark:text-white">
+        <section className="dashboard-panel rounded-2xl border p-4 sm:p-5">
+          <h2 className="font-display text-sm font-semibold text-[#0F2C52] dark:text-white">
             {t('personnel.dashboard.notesRecues')}
           </h2>
           <NotationChart notation={notation} />

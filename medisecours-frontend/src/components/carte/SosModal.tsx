@@ -624,7 +624,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
 
   return (
     <div
-      className="fixed inset-0 z-[1500] flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-[1500] flex items-end justify-center bg-black/60 sm:items-center sm:p-4"
       onClick={(event) => {
         if (event.target === event.currentTarget) handleClose()
       }}
@@ -632,7 +632,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
       aria-modal="true"
       aria-label={t('visitor.carte.sos.title')}
     >
-      <div className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl dark:bg-slate-900 sm:rounded-3xl">
+      <div className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white dark:bg-slate-900 sm:rounded-3xl">
         {/* En-tête */}
         <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-white/10">
           <div className="flex items-center gap-2">
@@ -640,10 +640,10 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
               <AlertTriangle className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.04em] text-red-600 dark:text-red-400">
+              <p className="text-xs font-semibold text-red-600 dark:text-red-400">
                 {t('visitor.carte.sos.eyebrow')}
               </p>
-              <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
+              <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-white">
                 {t('visitor.carte.sos.title')}
               </h2>
             </div>
@@ -665,12 +665,12 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
               <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-500/25 dark:bg-emerald-500/10">
                 <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600 dark:text-emerald-400" />
                 <div>
-                  <p className="font-bold text-slate-950 dark:text-white">{t('visitor.carte.sos.successTitle')}</p>
+                  <p className="font-semibold text-slate-950 dark:text-white">{t('visitor.carte.sos.successTitle')}</p>
                   <p className="text-sm text-slate-600 dark:text-slate-300">{t('visitor.carte.sos.successDesc')}</p>
                 </div>
               </div>
               <div>
-                <h3 className="mb-2 text-sm font-bold text-slate-800 dark:text-slate-100">
+                <h3 className="mb-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
                   {t('visitor.carte.sos.nearestTitle')}
                 </h3>
                 <div className="space-y-2">
@@ -680,7 +680,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                       className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-slate-800"
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{proche.nom}</p>
+                        <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{proche.nom}</p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">
                           {proche.distance != null && `${formatDistanceKm(proche.distance)} · `}
                           {proche.ville || proche.adresse}
@@ -706,7 +706,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
               <button
                 type="button"
                 onClick={reset}
-                className="w-full rounded-xl bg-red-600 py-3 text-sm font-bold text-white transition hover:bg-red-700"
+                className="w-full rounded-xl bg-red-600 py-3 text-sm font-semibold text-white transition hover:bg-red-700"
               >
                 {t('visitor.carte.sos.newAlerte')}
               </button>
@@ -737,10 +737,10 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                   )}
                 </span>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold uppercase tracking-wide text-red-600 dark:text-red-400">
+                  <p className="text-xs font-semibold text-red-600 dark:text-red-400">
                     {t('visitor.carte.sos.suiviTitle')}
                   </p>
-                  <p className="font-bold text-slate-950 dark:text-white">
+                  <p className="font-semibold text-slate-950 dark:text-white">
                     {statut === 'EN_COURS' && t('visitor.carte.sos.suiviWait')}
                     {statut === 'VERIFIEE' && t('visitor.carte.sos.suiviConfirmed')}
                     {statut === 'EN_PRISE_EN_CHARGE' && t('visitor.carte.sos.suiviInProgress')}
@@ -806,7 +806,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
               {suivi?.etablissement && (
                 <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-slate-800">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-slate-900 dark:text-white">
+                    <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
                       {suivi.etablissement.nom}
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">{t('visitor.carte.sos.targetLabel')}</p>
@@ -831,7 +831,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
               <button
                 type="button"
                 onClick={reset}
-                className="w-full rounded-xl bg-red-600 py-3 text-sm font-bold text-white transition hover:bg-red-700"
+                className="w-full rounded-xl bg-red-600 py-3 text-sm font-semibold text-white transition hover:bg-red-700"
               >
                 {t('visitor.carte.sos.newAlerte')}
               </button>
@@ -843,13 +843,13 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                 <LocateFixed className="h-8 w-8" />
               </span>
               <div>
-                <p className="font-bold text-slate-950 dark:text-white">{t('visitor.carte.sos.noPositionTitle')}</p>
+                <p className="font-semibold text-slate-950 dark:text-white">{t('visitor.carte.sos.noPositionTitle')}</p>
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t('visitor.carte.sos.noPositionDesc')}</p>
               </div>
               <button
                 type="button"
                 onClick={onLocate}
-                className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-primary-700"
+                className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-700"
               >
                 <LocateFixed className="h-4 w-4" />
                 {t('visitor.carte.sos.locateCta')}
@@ -860,7 +860,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
             <div className="space-y-4">
               {/* Établissement ciblé */}
               <div className="rounded-xl border border-primary-100 bg-primary-50/60 px-3 py-2.5 dark:border-primary-400/20 dark:bg-primary-400/10">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-primary-700 dark:text-primary-300">
+                <p className="text-[11px] font-semibold text-primary-700 dark:text-primary-300">
                   {t('visitor.carte.sos.targetLabel')}
                 </p>
                 <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
@@ -874,7 +874,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-slate-800/60">
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">
+                    <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                       <Camera className="mr-1 inline h-3.5 w-3.5" />
                       {t('visitor.carte.sos.cameraTitle')}
                     </p>
@@ -886,7 +886,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                     <button
                       type="button"
                       onClick={retakePhoto}
-                      className="flex h-8 shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 text-xs font-bold text-slate-600 transition hover:bg-slate-100 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300"
+                      className="flex h-8 shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       {t('visitor.carte.sos.cameraRetake')}
@@ -899,7 +899,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                     <>
                       <div className="relative overflow-hidden rounded-xl border border-emerald-300 dark:border-emerald-500/40">
                         <video src={previewUrl ?? preuve ?? undefined} controls playsInline preload="metadata" className="max-h-48 w-full bg-black object-contain" />
-                        <span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-1 text-[10px] font-bold uppercase text-white">
+                        <span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-1 text-[11px] font-semibold text-white">
                           <CheckCircle2 className="h-3 w-3" />
                           {t('visitor.carte.sos.cameraVideoReady')}
                         </span>
@@ -914,7 +914,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                   <div className="relative overflow-hidden rounded-xl border border-emerald-300 dark:border-emerald-500/40">
                     {/* eslint-disable-next-line @next/next/no-img-element -- aperçu base64 de la capture caméra */}
                     <img src={preuve} alt={t('visitor.carte.sos.cameraCaptured')} className="max-h-48 w-full object-cover" />
-                    <span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-1 text-[10px] font-bold uppercase text-white">
+                    <span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-1 text-[11px] font-semibold text-white">
                       <CheckCircle2 className="h-3 w-3" />
                       {t('visitor.carte.sos.cameraCaptured')}
                     </span>
@@ -936,7 +936,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                               setPreuveMode(modeOption)
                               if (modeOption === 'video') autoVideoRef.current = true
                             }}
-                            className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition ${preuveMode === modeOption ? 'bg-white text-slate-900 shadow dark:bg-slate-900 dark:text-white' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}
+                            className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition ${preuveMode === modeOption ? 'bg-white text-slate-900 dark:bg-slate-900 dark:text-white' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}
                           >
                             {modeOption === 'photo' ? <Camera className="h-3.5 w-3.5" /> : <Video className="h-3.5 w-3.5" />}
                             {t(modeOption === 'photo' ? 'visitor.carte.sos.cameraModePhoto' : 'visitor.carte.sos.cameraModeVideo')}
@@ -947,12 +947,12 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                     {preuveMode === 'video' ? (
                       <div className="relative overflow-hidden rounded-xl border border-slate-300 dark:border-white/15">
                         <video ref={videoRef} playsInline muted autoPlay className="max-h-48 w-full bg-black object-cover" />
-                        <span className="absolute left-2 top-2 flex items-center gap-1.5 rounded-full bg-red-600 px-2 py-1 text-[10px] font-black uppercase tracking-wider text-white">
+                        <span className="absolute left-2 top-2 flex items-center gap-1.5 rounded-full bg-red-600 px-2 py-1 text-[11px] font-semibold text-white">
                           <span className={`h-2 w-2 rounded-full bg-white ${recording ? 'animate-pulse' : ''}`} aria-hidden />
                           {t('visitor.carte.sos.cameraRecording')} 0:{String(Math.min(recordSecs, 99)).padStart(2, '0')} / 0:{String(MAX_VIDEO_SECS).padStart(2, '0')}
                         </span>
                         {compressing ? (
-                          <p className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 py-2 text-xs font-bold text-slate-900 shadow-lg">
+                          <p className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 py-2 text-xs font-semibold text-slate-900">
                             <Loader2 className="h-4 w-4 animate-spin" />
                             {t('visitor.carte.sos.cameraCompressing')}
                           </p>
@@ -960,7 +960,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                           <button
                             type="button"
                             onClick={() => stopRecording()}
-                            className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-slate-900 shadow-lg transition hover:bg-slate-100"
+                            className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-slate-100"
                           >
                             <Square className="h-4 w-4" />
                             {t('visitor.carte.sos.cameraStop')}
@@ -969,7 +969,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                           <button
                             type="button"
                             onClick={() => { autoVideoRef.current = false; startRecording() }}
-                            className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-slate-900 shadow-lg transition hover:bg-slate-100"
+                            className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-slate-100"
                           >
                             <Video className="h-4 w-4" />
                             {t('visitor.carte.sos.cameraRecord')}
@@ -982,7 +982,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                       <button
                         type="button"
                         onClick={capturePhoto}
-                        className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-slate-900 shadow-lg transition hover:bg-slate-100"
+                        className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-slate-100"
                       >
                         <Camera className="h-4 w-4" />
                         {t('visitor.carte.sos.cameraCapture')}
@@ -1000,7 +1000,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                         className="mt-0.5 h-4 w-4 rounded border-slate-300 text-red-600 focus:ring-red-500"
                       />
                       <span className="text-xs leading-5 text-slate-600 dark:text-slate-300">
-                        <span className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100">
+                        <span className="flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-100">
                           <VideoOff className="h-3.5 w-3.5" />
                           {cameraBloquee ? t('visitor.carte.sos.cameraDenied') : t('visitor.carte.sos.noCameraLabel')}
                         </span>
@@ -1013,7 +1013,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                       <button
                         type="button"
                         onClick={retryCamera}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-white/15 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/15 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                         {t('visitor.carte.sos.cameraRetry')}
@@ -1024,7 +1024,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                         permission refusée bloque l'envoi de l'alerte. */}
                     <label className="flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-primary-400 bg-primary-50/50 px-3 py-3 text-center transition hover:bg-primary-50 dark:border-primary-500/40 dark:bg-primary-500/10 dark:hover:bg-primary-500/20">
                       <Upload className="h-4 w-4 text-primary-600 dark:text-primary-300" />
-                      <span className="text-xs font-bold text-primary-800 dark:text-primary-200">
+                      <span className="text-xs font-semibold text-primary-800 dark:text-primary-200">
                         {t('visitor.carte.sos.importTitle')}
                       </span>
                       <span className="text-[11px] leading-4 text-slate-500 dark:text-slate-400">
@@ -1046,7 +1046,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                   <button
                     type="button"
                     onClick={() => void startCamera()}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:border-white/15 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/15 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     <Camera className="h-4 w-4" />
                     {t('visitor.carte.sos.cameraEnable')}
@@ -1055,7 +1055,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
               </div>
 
               <label className="block">
-                <span className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <span className="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">
                   {t('visitor.carte.sos.telephoneLabel')}
                 </span>
                 <input
@@ -1069,7 +1069,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
               </label>
 
               <label className="block">
-                <span className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <span className="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">
                   {t('visitor.carte.sos.descriptionLabel')}
                 </span>
                 <textarea
@@ -1084,7 +1084,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
               {/* Triage : âge + grossesse (priorité enfants, seniors, femmes enceintes) */}
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
-                  <span className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  <span className="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">
                     {t('visitor.carte.sos.ageLabel')}
                   </span>
                   <input
@@ -1105,7 +1105,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                     onChange={(event) => setEnceinte(event.target.checked)}
                     className="h-5 w-5 rounded border-slate-300 text-red-600 focus:ring-red-500"
                   />
-                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300">{t('visitor.carte.sos.enceinteLabel')}</span>
+                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{t('visitor.carte.sos.enceinteLabel')}</span>
                 </label>
               </div>
 
@@ -1120,7 +1120,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                   className="mt-0.5 h-5 w-5 rounded border-red-300 text-red-600 focus:ring-red-500"
                 />
                 <span>
-                  <span className="block text-sm font-black text-red-700 dark:text-red-300">{t('visitor.carte.sos.urgenceVitaleLabel')}</span>
+                  <span className="block text-sm font-semibold text-red-700 dark:text-red-300">{t('visitor.carte.sos.urgenceVitaleLabel')}</span>
                   <span className="mt-0.5 block text-xs leading-5 text-red-600/80 dark:text-red-400/80">{t('visitor.carte.sos.urgenceVitaleDesc')}</span>
                 </span>
               </label>
@@ -1129,7 +1129,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                 type="button"
                 onClick={handleSend}
                 disabled={sending || !preuveOk}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-600/25 transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 py-3.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
               >
                 {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                 {sending ? t('visitor.carte.sos.sending') : t('visitor.carte.sos.send')}

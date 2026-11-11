@@ -238,7 +238,7 @@ export default function FirstAidPage() {
       <header className="border-b border-slate-200 pb-6 dark:border-white/10">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 className="mt-2 font-display text-3xl font-bold text-slate-950 dark:text-white">
+            <h1 className="mt-2 font-display text-3xl font-semibold text-slate-950 dark:text-white">
               {t('visitor.firstAid.title')}
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
@@ -248,14 +248,14 @@ export default function FirstAidPage() {
           <div className="flex flex-wrap items-center gap-2">
             <a
               href={emergencyCallHref()}
-              className="inline-flex h-11 items-center justify-center gap-2 bg-red-600 px-4 text-sm font-bold text-white transition hover:bg-red-500"
+              className="inline-flex h-11 items-center justify-center gap-2 bg-red-600 px-4 text-sm font-semibold text-white transition hover:bg-red-500"
             >
               <PhoneCall className="h-4 w-4" aria-hidden="true" />
               {t('visitor.firstAid.callEmergency', { label: EMERGENCY_NUMBER_LABEL, number: EMERGENCY_NUMBER })}
             </a>
             <Link
               href="/maladies"
-              className="inline-flex h-11 items-center justify-center gap-2 bg-slate-950 px-4 text-sm font-bold text-white transition hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+              className="inline-flex h-11 items-center justify-center gap-2 bg-slate-950 px-4 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
             >
               <Siren className="h-4 w-4" aria-hidden="true" />
               {t('visitor.firstAid.orientationButton')}
@@ -288,7 +288,7 @@ export default function FirstAidPage() {
                 setUrgency(value)
                 setPage(1)
               }}
-              className={`h-12 px-3 text-xs font-bold transition ${
+              className={`h-12 px-3 text-xs font-semibold transition ${
                 urgency === value
                   ? 'bg-slate-950 text-white dark:bg-white dark:text-slate-950'
                   : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300'
@@ -309,7 +309,7 @@ export default function FirstAidPage() {
               setCategory(CATEGORY_SLUG)
               setPage(1)
             }}
-            className={`h-9 px-3 text-xs font-bold transition ${
+            className={`h-9 px-3 text-xs font-semibold transition ${
               category === CATEGORY_SLUG
                 ? 'bg-emerald-700 text-white dark:bg-emerald-500 dark:text-slate-950'
                 : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300'
@@ -326,7 +326,7 @@ export default function FirstAidPage() {
                 setCategory(item.slug)
                 setPage(1)
               }}
-              className={`h-9 px-3 text-xs font-bold transition ${
+              className={`h-9 px-3 text-xs font-semibold transition ${
                 category === item.slug
                   ? 'bg-emerald-700 text-white dark:bg-emerald-500 dark:text-slate-950'
                   : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300'
@@ -350,7 +350,7 @@ export default function FirstAidPage() {
 
       {!debouncedQuery && category === CATEGORY_SLUG && urgency === 'TOUS' && (
         <section className="mt-5 border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-500/20 dark:bg-emerald-500/10">
-          <p className="text-sm font-bold text-emerald-950 dark:text-emerald-100">
+          <p className="text-sm font-semibold text-emerald-950 dark:text-emerald-100">
             {t('visitor.firstAid.cameroonBannerTitle')}
           </p>
           <p className="mt-1 text-xs leading-5 text-emerald-800 dark:text-emerald-200">
@@ -360,7 +360,7 @@ export default function FirstAidPage() {
             {CAMEROON_PRIORITY_LABELS.map((key) => (
               <span
                 key={key}
-                className="border border-emerald-200 bg-white px-2.5 py-1 text-[11px] font-bold text-emerald-800 dark:border-emerald-400/20 dark:bg-slate-950/40 dark:text-emerald-200"
+                className="border border-emerald-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-800 dark:border-emerald-400/20 dark:bg-slate-950/40 dark:text-emerald-200"
               >
                 {t(key)}
               </span>
@@ -381,13 +381,13 @@ export default function FirstAidPage() {
       ) : visible.length === 0 ? (
         <div className="mt-6 border border-slate-200 bg-white px-5 py-10 text-center dark:border-white/10 dark:bg-slate-900">
           <ShieldAlert className="mx-auto h-8 w-8 text-slate-400" aria-hidden="true" />
-          <h2 className="mt-3 font-bold text-slate-900 dark:text-white">{t('visitor.firstAid.emptyTitle')}</h2>
+          <h2 className="mt-3 font-semibold text-slate-900 dark:text-white">{t('visitor.firstAid.emptyTitle')}</h2>
           <p className="mt-2 text-sm text-slate-500">{t('visitor.firstAid.emptyDesc')}</p>
         </div>
       ) : (
         <section className="mt-6">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
               {t('visitor.firstAid.resultsCount', { count: debouncedQuery ? visible.length : displayedTotal })}
             </h2>
             <p className="text-xs text-slate-500">
@@ -406,15 +406,15 @@ export default function FirstAidPage() {
                 <Link
                   key={protocol.slug}
                   href={`/premiers-soins/${protocol.slug}`}
-                  className="group grid min-h-[176px] grid-cols-[48px_minmax(0,1fr)] gap-4 border border-slate-200 bg-white p-4 transition hover:border-emerald-400 hover: dark:border-white/10 dark:bg-slate-900 dark:hover:border-emerald-500/50"
+                  className="group grid min-h-[176px] grid-cols-[48px_minmax(0,1fr)] gap-4 border border-slate-200 bg-white p-4 transition hover:border-emerald-400 dark:border-white/10 dark:bg-slate-900 dark:hover:border-emerald-500/50"
                 >
                   <span className="flex h-12 w-12 items-center justify-center bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
                     <Icon className="h-6 w-6" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-start justify-between gap-2">
-                      <h3 className="font-display text-lg font-bold text-slate-950 dark:text-white">{protocol.titre}</h3>
-                      <span className={`px-2 py-1 text-[10px] font-black ${urgencyStyle[protocol.niveauUrgence]}`}>
+                      <h3 className="font-display text-lg font-semibold text-slate-950 dark:text-white">{protocol.titre}</h3>
+                      <span className={`px-2 py-1 text-[11px] font-semibold ${urgencyStyle[protocol.niveauUrgence]}`}>
                         {protocol.niveauUrgence}
                       </span>
                     </div>
@@ -427,11 +427,11 @@ export default function FirstAidPage() {
                         {t('visitor.firstAid.version', { version: protocol.version })}
                       </span>
                       {protocol.variantKey && protocol.variantKey !== 'STANDARD' && (
-                        <span className="bg-slate-100 px-2 py-1 font-bold text-slate-600 dark:bg-white/10 dark:text-slate-200">
+                        <span className="bg-slate-100 px-2 py-1 font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-200">
                           {t('visitor.firstAid.context', { variant: formatVariant(protocol.variantKey) })}
                         </span>
                       )}
-                      <span className="inline-flex items-center gap-1 font-bold text-emerald-700 transition group-hover:translate-x-0.5 dark:text-emerald-300">
+                      <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 transition group-hover:translate-x-0.5 dark:text-emerald-300">
                         {t('visitor.firstAid.open')} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
                     </div>
@@ -449,7 +449,7 @@ export default function FirstAidPage() {
                 type="button"
                 onClick={() => changePage(Math.max(1, page - 1))}
                 disabled={page <= 1}
-                className="min-h-11 border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                className="min-h-11 border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-slate-900 dark:text-white"
               >
                 {t('visitor.firstAid.previous')}
               </button>
@@ -463,7 +463,7 @@ export default function FirstAidPage() {
                 type="button"
                 onClick={() => changePage(Math.min(paginatedData?.totalPages ?? page, page + 1))}
                 disabled={page >= (paginatedData?.totalPages ?? 1)}
-                className="min-h-11 border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                className="min-h-11 border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-slate-900 dark:text-white"
               >
                 {t('visitor.firstAid.next')}
               </button>

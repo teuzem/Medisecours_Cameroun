@@ -305,7 +305,7 @@ function KpiCard({
           <Icon className="h-4 w-4" aria-hidden="true" />
         </span>
       </div>
-      <p className="mt-2 font-display text-[1.6rem] font-bold leading-none tabular-nums text-[#0F2C52] dark:text-white">
+      <p className="mt-2 font-display text-[1.6rem] font-semibold leading-none tabular-nums text-[#0F2C52] dark:text-white">
         {value}
       </p>
       {caption && <p className="mt-1.5 text-[11px] text-[#8A97A8] dark:text-white/40">{caption}</p>}
@@ -329,7 +329,7 @@ function BulletinTimeline({
     <div className="relative">
       <div className="h-1.5 overflow-hidden rounded-full bg-[#ECE8DE] dark:bg-white/10">
         <div
-          className={`h-full rounded-full transition-all duration-500 ${cancelled ? 'bg-red-400' : 'bg-emerald-500'}`}
+          className={`h-full rounded-full transition duration-500 ${cancelled ? 'bg-red-400' : 'bg-emerald-500'}`}
           style={{ width: `${cancelled ? 100 : Math.max(0, Math.min(100, (rank / 5) * 100))}%` }}
         />
       </div>
@@ -350,7 +350,7 @@ function BulletinTimeline({
             >
               <div className="flex items-center gap-1.5">
                 <span
-                  className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold ${
+                  className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${
                     done
                       ? 'bg-emerald-500 text-white'
                       : current
@@ -370,7 +370,7 @@ function BulletinTimeline({
                   {label}
                 </p>
               </div>
-              <p className="mt-1 truncate text-[10px] text-[#8A97A8] dark:text-white/40">
+              <p className="mt-1 truncate text-[11px] text-[#8A97A8] dark:text-white/40">
                 {dates[index] || '\u00a0'}
               </p>
             </li>
@@ -914,7 +914,7 @@ export default function LaboratoirePage() {
                 <FlaskConical className="h-5 w-5" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <h1 className="font-display text-[1.4rem] font-bold text-[#0F2C52] dark:text-white sm:text-[1.65rem]">
+                <h1 className="font-display text-[1.4rem] font-semibold text-[#0F2C52] dark:text-white sm:text-[1.65rem]">
                   {t('personnel.laboratoire.titre')}
                 </h1>
                 <p className="mt-1 max-w-2xl text-sm leading-6 text-[#5B6B7F] dark:text-white/60">
@@ -1029,7 +1029,7 @@ export default function LaboratoirePage() {
                 value={prioriteFilter}
                 onChange={(event) => setPrioriteFilter(event.target.value)}
                 aria-label={t('personnel.laboratoire.filtres.priorite')}
-                className={`${FIELD_CLASS} min-h-10 w-auto min-w-[170px]`}
+                className={`${FIELD_CLASS} min-h-10 w-auto min-w-[172px]`}
               >
                 <option value="">{t('personnel.laboratoire.filtres.priorite')}</option>
                 {PRIORITIES.map((priority) => (
@@ -1057,7 +1057,7 @@ export default function LaboratoirePage() {
               }`}
             >
               {t('personnel.laboratoire.filtres.tous')}
-              <span className="rounded-full bg-black/10 px-1.5 py-0.5 text-[10px] dark:bg-white/10">
+              <span className="rounded-full bg-black/10 px-1.5 py-0.5 text-[11px] dark:bg-white/10">
                 {formatNumber(totalCount, locale)}
               </span>
             </button>
@@ -1073,7 +1073,7 @@ export default function LaboratoirePage() {
                 }`}
               >
                 {t(`personnel.laboratoire.statuts.${status}`)}
-                <span className="rounded-full bg-black/10 px-1.5 py-0.5 text-[10px] dark:bg-white/10">
+                <span className="rounded-full bg-black/10 px-1.5 py-0.5 text-[11px] dark:bg-white/10">
                   {formatNumber(statutCount(status), locale)}
                 </span>
               </button>
@@ -1104,7 +1104,7 @@ export default function LaboratoirePage() {
             <>
               <div className="hidden md:block">
                 <table className="min-w-full text-left text-sm">
-                  <thead className="bg-[#FBFAF6] text-[10px] uppercase tracking-[0.12em] text-[#8A97A8] dark:bg-white/[0.03] dark:text-white/40">
+                  <thead className="bg-[#FBFAF6] text-[11px] text-[#8A97A8] dark:bg-white/[0.03] dark:text-white/40">
                     <tr>
                       <th className="w-3 py-2.5 pl-4" aria-label="Priorité" />
                       <th className="py-2.5 pr-3 font-semibold">{t('personnel.laboratoire.liste.patient')}</th>
@@ -1205,7 +1205,7 @@ export default function LaboratoirePage() {
                           </div>
                           <div className="flex shrink-0 flex-col items-end gap-1.5">
                             <span
-                              className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${STATUS_TONES[exam.statut] ?? STATUS_TONES.DEMANDE}`}
+                              className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${STATUS_TONES[exam.statut] ?? STATUS_TONES.DEMANDE}`}
                             >
                               {t(`personnel.laboratoire.statuts.${exam.statut}`)}
                             </span>
@@ -1371,11 +1371,11 @@ export default function LaboratoirePage() {
             <div className="rounded-xl border border-[#E7E2D6] bg-[#FCFBF7] p-4 dark:border-white/10 dark:bg-white/5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex min-w-0 items-start gap-3">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#1E3A5F] text-sm font-bold text-white">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#1E3A5F] text-sm font-semibold text-white">
                     {initialsOf(patientName(selected.patient) || t('personnel.laboratoire.detail.patient'))}
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-base font-bold text-[#132B45] dark:text-white">
+                    <p className="truncate text-base font-semibold text-[#132B45] dark:text-white">
                       {patientName(selected.patient) || t('personnel.laboratoire.detail.patient')}
                     </p>
                     <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#6B7280] dark:text-white/50">
@@ -1443,7 +1443,7 @@ export default function LaboratoirePage() {
 
             <div className="rounded-xl border border-[#ECE8DE] p-4 dark:border-white/10">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-[#132B45] dark:text-white">
+                <h3 className="text-sm font-semibold text-[#132B45] dark:text-white">
                   {t('personnel.laboratoire.detail.parcours')}
                 </h3>
                 <p className="text-[11px] font-medium text-[#8A97A8] dark:text-white/40">
@@ -1517,7 +1517,7 @@ export default function LaboratoirePage() {
             <section className="rounded-xl border border-[#ECE8DE] p-4 dark:border-white/10">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-bold text-[#132B45] dark:text-white">
+                  <h3 className="text-sm font-semibold text-[#132B45] dark:text-white">
                     {t('personnel.laboratoire.resultats.titre')}
                   </h3>
                   <p className="mt-0.5 text-[11px] text-[#8A97A8] dark:text-white/40">
@@ -1536,7 +1536,7 @@ export default function LaboratoirePage() {
 
               {editable ? (
                 <form onSubmit={saveResults} className="mt-4 space-y-3">
-                  <div className="hidden gap-2 px-1 text-[10px] font-semibold text-[#8A97A8] dark:text-white/40 md:grid md:grid-cols-[74px_minmax(0,1.35fr)_86px_74px_minmax(0,1fr)_104px_32px]">
+                  <div className="hidden gap-2 px-1 text-[11px] font-semibold text-[#8A97A8] dark:text-white/40 md:grid md:grid-cols-[74px_minmax(0,1.35fr)_86px_74px_minmax(0,1fr)_104px_32px]">
                     <span>{t('personnel.laboratoire.resultats.code')}</span>
                     <span>{t('personnel.laboratoire.resultats.libelle')}</span>
                     <span>{t('personnel.laboratoire.resultats.valeur')}</span>
@@ -1724,13 +1724,13 @@ export default function LaboratoirePage() {
                           {line.reference ? ` · ${t('personnel.laboratoire.resultats.reference')} ${line.reference}` : ''}
                         </p>
                       </div>
-                      <p className={`text-sm font-bold ${interpretationTone(line.interpretation)}`}>
+                      <p className={`text-sm font-semibold ${interpretationTone(line.interpretation)}`}>
                         {line.valeur || t('personnel.laboratoire.detail.nonRenseigne')}
                         {line.unite ? ` ${line.unite}` : ''}
                       </p>
                       {line.interpretation ? (
                         <span
-                          className={`inline-flex justify-self-start rounded-full px-2 py-0.5 text-[10px] font-semibold ${interpretationChip(line.interpretation)}`}
+                          className={`inline-flex justify-self-start rounded-full px-2 py-0.5 text-[11px] font-semibold ${interpretationChip(line.interpretation)}`}
                         >
                           {t(
                             `personnel.laboratoire.resultats.${
@@ -1754,7 +1754,7 @@ export default function LaboratoirePage() {
 
               {!editable && selected.conclusion && (
                 <div className="mt-3 rounded-lg bg-[#F8FBF9] px-3 py-2 dark:bg-emerald-500/5">
-                  <p className="text-[10px] font-semibold text-[#8A97A8] dark:text-white/40">
+                  <p className="text-[11px] font-semibold text-[#8A97A8] dark:text-white/40">
                     {t('personnel.laboratoire.resultats.conclusion')}
                   </p>
                   <p className="mt-1 whitespace-pre-line text-xs leading-5 text-[#374151] dark:text-white/70">
@@ -1771,7 +1771,7 @@ export default function LaboratoirePage() {
                       <p className="text-[11px] font-semibold text-[#26384F] dark:text-white/80">
                         {t('personnel.laboratoire.detail.documentSource')}
                       </p>
-                      <p className="truncate text-[10px] text-[#8A97A8] dark:text-white/40">
+                      <p className="truncate text-[11px] text-[#8A97A8] dark:text-white/40">
                         {t('personnel.laboratoire.scan.joint')}
                       </p>
                     </div>
@@ -1794,7 +1794,7 @@ export default function LaboratoirePage() {
                 <div className="flex items-start gap-2.5">
                   <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-violet-700 dark:text-violet-300" aria-hidden="true" />
                   <div className="min-w-0">
-                    <h3 className="text-sm font-bold text-violet-950 dark:text-violet-100">
+                    <h3 className="text-sm font-semibold text-violet-950 dark:text-violet-100">
                       {t('personnel.laboratoire.validation.titre')}
                     </h3>
                     <p className="mt-0.5 text-xs leading-5 text-violet-800/80 dark:text-violet-100/65">
@@ -1832,7 +1832,7 @@ export default function LaboratoirePage() {
                 <div className="flex items-start gap-2.5">
                   <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
                   <div className="min-w-0">
-                    <h3 className="text-sm font-bold text-[#132B45] dark:text-white">
+                    <h3 className="text-sm font-semibold text-[#132B45] dark:text-white">
                       {t('personnel.laboratoire.validation.titre')}
                     </h3>
                     <p className="mt-1 text-xs leading-5 text-[#5B6B7F] dark:text-white/55">
@@ -1843,9 +1843,9 @@ export default function LaboratoirePage() {
                       · {formatDateTime(selected.valideAt, locale)}
                     </p>
                     {selected.signatureHash && (
-                      <p className="mt-1.5 text-[10px] text-[#8A97A8] dark:text-white/40">
+                      <p className="mt-1.5 text-[11px] text-[#8A97A8] dark:text-white/40">
                         {t('personnel.laboratoire.validation.empreinte')} :{' '}
-                        <code className="break-all rounded bg-[#F3F4F6] px-1 py-0.5 text-[10px] dark:bg-white/10">
+                        <code className="break-all rounded bg-[#F3F4F6] px-1 py-0.5 text-[11px] dark:bg-white/10">
                           {selected.signatureHash}
                         </code>
                       </p>
@@ -1904,7 +1904,7 @@ export default function LaboratoirePage() {
                 <div className="flex items-start gap-2.5">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
                   <div className="min-w-0">
-                    <h3 className="text-sm font-bold text-emerald-950 dark:text-emerald-100">
+                    <h3 className="text-sm font-semibold text-emerald-950 dark:text-emerald-100">
                       {t('personnel.laboratoire.validation.dejaPublie')}
                     </h3>
                     <p className="mt-1 text-xs leading-5 text-emerald-900/75 dark:text-emerald-100/65">
@@ -1915,9 +1915,9 @@ export default function LaboratoirePage() {
                         : ''}
                     </p>
                     {selected.signatureHash && (
-                      <p className="mt-1.5 text-[10px] text-emerald-900/55 dark:text-emerald-100/40">
+                      <p className="mt-1.5 text-[11px] text-emerald-900/55 dark:text-emerald-100/40">
                         {t('personnel.laboratoire.validation.empreinte')} :{' '}
-                        <code className="break-all rounded bg-white/70 px-1 py-0.5 text-[10px] dark:bg-black/20">
+                        <code className="break-all rounded bg-white/70 px-1 py-0.5 text-[11px] dark:bg-black/20">
                           {selected.signatureHash}
                         </code>
                       </p>
@@ -1932,7 +1932,7 @@ export default function LaboratoirePage() {
                 <div className="flex items-start gap-2.5">
                   <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-slate-500 dark:text-white/40" aria-hidden="true" />
                   <div>
-                    <h3 className="text-sm font-bold text-slate-700 dark:text-white/70">
+                    <h3 className="text-sm font-semibold text-slate-700 dark:text-white/70">
                       {t('personnel.laboratoire.statuts.ANNULE')}
                     </h3>
                     {selected.commentaire && (
@@ -2073,7 +2073,7 @@ export default function LaboratoirePage() {
                 <div>
                   <div className="h-2 overflow-hidden rounded-full bg-[#ECE8DE] dark:bg-white/10">
                     <div
-                      className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                      className="h-full rounded-full bg-emerald-500 transition duration-300"
                       style={{ width: `${Math.round(scanProgress * 100)}%` }}
                     />
                   </div>
@@ -2151,12 +2151,12 @@ export default function LaboratoirePage() {
                           <p className="truncate font-semibold text-[#26384F] dark:text-white/80">
                             {line.libelle}
                           </p>
-                          <p className="text-[10px] text-[#8A97A8] dark:text-white/40">
+                          <p className="text-[11px] text-[#8A97A8] dark:text-white/40">
                             {line.code || ''}
                             {line.reference ? ` · ${line.reference}` : ''}
                           </p>
                         </div>
-                        <p className="font-bold text-[#132B45] dark:text-white">
+                        <p className="font-semibold text-[#132B45] dark:text-white">
                           {line.valeur} {line.unite}
                         </p>
                       </div>

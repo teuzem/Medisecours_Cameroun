@@ -76,7 +76,7 @@ function Stars({ value, onPick }: { value: number; onPick?: (note: number) => vo
           disabled={!onPick}
           onClick={() => onPick?.(star)}
           aria-label={t('visitor.medecinDetail.starAria', { count: star, value: star })}
-          className={onPick ? 'cursor-pointer transition hover:scale-110' : 'cursor-default'}
+          className={onPick ? 'cursor-pointer transition' : 'cursor-default'}
         >
           <Star
             className={`h-4 w-4 ${star <= value ? 'fill-amber-400 text-amber-400' : 'text-slate-300 dark:text-slate-600'}`}
@@ -235,7 +235,7 @@ export function MediaGallery({
                   ? 'h-40'
                   : index === 0
                     ? 'row-span-2 h-52'
-                    : 'h-[102px]'
+                    : 'h-[104px]'
               }`}
             >
               {isVideo ? (
@@ -247,10 +247,10 @@ export function MediaGallery({
                       className="h-full w-full object-cover"
                     />
                     <span className="absolute inset-0 flex items-center justify-center bg-black/20 text-white">
-                      <PlayCircle className="h-10 w-10 drop-shadow" />
+                      <PlayCircle className="h-10 w-10" />
                     </span>
                     {media.provider && (
-                      <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                      <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white">
                         {media.provider}
                       </span>
                     )}
@@ -259,7 +259,7 @@ export function MediaGallery({
                   <>
                     <video src={mediaUrl(media)} muted preload="metadata" className="h-full w-full object-cover" />
                     <span className="absolute inset-0 flex items-center justify-center bg-black/20 text-white">
-                      <PlayCircle className="h-10 w-10 drop-shadow" />
+                      <PlayCircle className="h-10 w-10" />
                     </span>
                   </>
                 )
@@ -267,11 +267,11 @@ export function MediaGallery({
                 <img
                   src={mediaUrl(media)}
                   alt={`${centre.nom} - media ${index + 1}`}
-                  className="h-full w-full object-cover transition duration-300 hover:scale-[1.02]"
+                  className="h-full w-full object-cover transition duration-300"
                 />
               )}
               {!compact && index === preview.length - 1 && medias.length > preview.length && (
-                <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-xs font-bold text-white">
+                <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-xs font-semibold text-white">
                   <ImageIcon className="h-3.5 w-3.5" />
                   +{medias.length - preview.length}
                 </span>
@@ -395,7 +395,7 @@ export function FicheInfos({
           <div key={row.key} className="flex items-start gap-3">
             <row.icon className="mt-0.5 h-4.5 w-4.5 shrink-0 text-primary-500" />
             <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-wide text-slate-400">{t(`visitor.carte.info.${row.key}`)}</p>
+              <p className="text-xs font-semibold text-slate-400">{t(`visitor.carte.info.${row.key}`)}</p>
               {row.href ? (
                 <a href={row.href} className="text-sm font-semibold text-mint-700 hover:underline dark:text-mint-400">
                   {row.value}
@@ -412,12 +412,12 @@ export function FicheInfos({
       {(fiche.accessibilite?.length || fiche.ambulancesDisponibles) && (
         <div className="flex flex-wrap gap-2">
           {fiche.accessibilite && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-mint-50 px-2.5 py-1 text-xs font-bold text-primary-600 dark:bg-primary-500/15 dark:text-mint-300" title="Accessibilité pour les personnes handicapées">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-mint-50 px-2.5 py-1 text-xs font-semibold text-primary-600 dark:bg-primary-500/15 dark:text-mint-300" title="Accessibilité pour les personnes handicapées">
               <Accessibility className="h-3.5 w-3.5" /> {Array.isArray(fiche.accessibilite) ? fiche.accessibilite.join(', ') : fiche.accessibilite}
             </span>
           )}
           {fiche.ambulancesDisponibles && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-1 text-xs font-bold text-red-700 dark:bg-red-500/15 dark:text-red-300" title="Ambulances disponibles">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 dark:bg-red-500/15 dark:text-red-300" title="Ambulances disponibles">
               <Ambulance className="h-3.5 w-3.5" /> Ambulances disponibles
             </span>
           )}
@@ -438,7 +438,7 @@ export function FicheInfos({
 
       {services.length > 0 && (
         <div>
-          <p className="mb-2 text-sm font-bold text-slate-800 dark:text-slate-100">{t('visitor.carte.info.services')}</p>
+          <p className="mb-2 text-sm font-semibold text-slate-800 dark:text-slate-100">{t('visitor.carte.info.services')}</p>
           <div className="flex flex-wrap gap-2">
             {services.map((service) => (
               onServiceSelect ? (
@@ -462,7 +462,7 @@ export function FicheInfos({
 
       {specialites.length > 0 && (
         <div>
-          <p className="mb-2 text-sm font-bold text-slate-800 dark:text-slate-100">{t('visitor.carte.info.specialities')}</p>
+          <p className="mb-2 text-sm font-semibold text-slate-800 dark:text-slate-100">{t('visitor.carte.info.specialities')}</p>
           <div className="flex flex-wrap gap-2">
             {specialites.map((specialite) => (
               onServiceSelect ? (
@@ -486,7 +486,7 @@ export function FicheInfos({
 
       {(equipements.length > 0 || accessibilite.length > 0 || routeAccess.length > 0 || parking.length > 0 || langues.length > 0 || paiement.length > 0 || assurance.length > 0 || evacuation.length > 0 || fiche.teleconsultation || fiche.priseRendezVous || fiche.urgence) && (
         <div className="maps-about-facts">
-          <p className="mb-3 text-sm font-bold text-slate-800 dark:text-slate-100">{t('visitor.carte.info.practicalInformation')}</p>
+          <p className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-100">{t('visitor.carte.info.practicalInformation')}</p>
           <div className="maps-fact-grid">
             {routeAccess.length > 0 && <div><strong>{t('visitor.carte.info.roadAccess')}</strong><span>{routeAccess.map(item => optionLabel('roadAccess', item)).join(', ')}</span></div>}
             {parking.length > 0 && <div><strong>{t('visitor.carte.info.parking')}</strong><span>{parking.map(item => optionLabel('parking', item)).join(', ')}</span></div>}
@@ -505,14 +505,14 @@ export function FicheInfos({
 
       {fiche.description && (
         <div>
-          <p className="mb-1 text-sm font-bold text-slate-800 dark:text-slate-100">{t('visitor.carte.info.description')}</p>
+          <p className="mb-1 text-sm font-semibold text-slate-800 dark:text-slate-100">{t('visitor.carte.info.description')}</p>
           <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">{fiche.description}</p>
         </div>
       )}
 
       {/* Médecins affiliés */}
       <div>
-        <p className="mb-2 text-sm font-bold text-slate-800 dark:text-slate-100">{t('visitor.carte.info.medecinsTitle')}</p>
+        <p className="mb-2 text-sm font-semibold text-slate-800 dark:text-slate-100">{t('visitor.carte.info.medecinsTitle')}</p>
         {fiche.medecins && fiche.medecins.length > 0 ? (
           <div className="space-y-2">
             {fiche.medecins.map((medecin) => (
@@ -521,7 +521,7 @@ export function FicheInfos({
                   <Stethoscope className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-slate-900 dark:text-white">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
                     {medecin.prenom} {medecin.nom}
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -529,7 +529,7 @@ export function FicheInfos({
                     {medecin.salle ? ` · ${medecin.salle}` : ''}
                   </p>
                   {medecin.teleconsultation && (
-                    <p className="mt-1 inline-flex rounded-full bg-primary-100 px-2 py-0.5 text-[10px] font-bold text-primary-700 dark:bg-primary-500/15 dark:text-primary-200">
+                    <p className="mt-1 inline-flex rounded-full bg-primary-100 px-2 py-0.5 text-[11px] font-semibold text-primary-700 dark:bg-primary-500/15 dark:text-primary-200">
                       {t('visitor.carte.info.consultations')}
                     </p>
                   )}
@@ -546,14 +546,14 @@ export function FicheInfos({
             type="button"
             onClick={onJoin}
             disabled={joining}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-mint-600 py-2.5 text-sm font-bold text-white transition hover:bg-mint-700 disabled:cursor-wait disabled:opacity-60"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-mint-600 py-2.5 text-sm font-semibold text-white transition hover:bg-mint-700 disabled:cursor-wait disabled:opacity-60"
           >
             {joining ? <Loader2 className="h-4 w-4 animate-spin" /> : <Medal className="h-4 w-4" />}
             {joining ? t('visitor.carte.info.joinPending') : t('visitor.carte.info.joinCta')}
           </button>
         )}
         {isMedecin && medecinJoined && (
-          <p className="mt-3 rounded-xl bg-mint-50 px-3 py-2 text-center text-xs font-bold text-mint-700 dark:bg-mint-500/10 dark:text-mint-300">
+          <p className="mt-3 rounded-xl bg-mint-50 px-3 py-2 text-center text-xs font-semibold text-mint-700 dark:bg-mint-500/10 dark:text-mint-300">
             {t('visitor.carte.info.joinSent')}
           </p>
         )}
@@ -755,12 +755,12 @@ export default function EtablissementDrawer({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onBackToList}
-            className="pointer-events-auto absolute inset-0 bg-slate-950/20 backdrop-blur-[1px] xl:hidden"
+            className="pointer-events-auto absolute inset-0 bg-slate-950/20 xl:hidden"
           />
         )}
       </AnimatePresence>
 
-      <nav className="pointer-events-auto absolute bottom-3 left-3 top-3 hidden w-16 flex-col items-center gap-2 rounded-2xl border border-slate-200/80 bg-white/95 px-1.5 py-3 backdrop-blur xl:flex dark:border-white/10 dark:bg-slate-950/95">
+      <nav className="pointer-events-auto absolute bottom-3 left-3 top-3 hidden w-16 flex-col items-center gap-2 rounded-2xl border border-slate-200/80 bg-white/95 px-1.5 py-3 xl:flex dark:border-white/10 dark:bg-slate-950/95">
         {([
           ['explore', MapIcon, t('visitor.carte.viewExplore')],
           ['saved', Bookmark, t('visitor.carte.viewSaved')],
@@ -773,7 +773,7 @@ export default function EtablissementDrawer({
               setView(key)
               onBackToList()
             }}
-            className={`flex w-full flex-col items-center gap-1 rounded-xl px-1 py-2 text-[10px] font-bold transition ${
+            className={`flex w-full flex-col items-center gap-1 rounded-xl px-1 py-2 text-[11px] font-semibold transition ${
               view === key
                 ? 'bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-200'
                 : 'text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/10'
@@ -790,7 +790,7 @@ export default function EtablissementDrawer({
       <aside
         data-map-drawer
         aria-label={t('visitor.carte.title')}
-        className="pointer-events-auto absolute inset-x-2 bottom-2 flex min-h-0 max-h-[72dvh] flex-col overflow-hidden rounded-t-2xl border border-slate-200/70 bg-white dark:border-white/10 dark:bg-slate-950/95 xl:inset-x-auto xl:bottom-3 xl:left-20 xl:top-3 xl:w-[430px] xl:max-h-none xl:rounded-2xl"
+        className="pointer-events-auto absolute inset-x-2 bottom-2 flex min-h-0 max-h-[72dvh] flex-col overflow-hidden rounded-t-2xl border border-slate-200/70 bg-white dark:border-white/10 dark:bg-slate-950/95 xl:inset-x-auto xl:bottom-3 xl:left-20 xl:top-3 xl:w-[432px] xl:max-h-none xl:rounded-2xl"
       >
 
         {selectedCentre ? (
@@ -818,12 +818,12 @@ export default function EtablissementDrawer({
                     shape="rounded"
                     plate
                     priority
-                    className="border-white/40 bg-white/95 shadow-lg"
+                    className="border-white/40 bg-white/95"
                   />
                   <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span
-                      className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+                      className="rounded-full px-2 py-0.5 text-[11px] font-semibold "
                       style={{
                         backgroundColor: FACILITY_COLORS[selectedCentre.type] ?? '#64748B',
                       }}
@@ -831,18 +831,18 @@ export default function EtablissementDrawer({
                       {t(TYPE_LABEL_KEYS[selectedCentre.type] ?? 'visitor.carte.type.all')}
                     </span>
                     {selectedCentre.verificationStatut === 'VERIFIE' && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-mint-700">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-mint-700">
                         <ShieldCheck className="h-3 w-3" />
                         {t('visitor.carte.verified')}
                       </span>
                     )}
                     {selectedCentre.urgences24h && (
-                      <span className="rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide">
+                      <span className="rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-semibold ">
                         {t('visitor.carte.info.urgences24h')}
                       </span>
                     )}
                   </div>
-                  <h2 className="mt-1 line-clamp-2 font-display text-xl font-bold leading-tight drop-shadow-md">
+                  <h2 className="mt-1 line-clamp-2 font-display text-xl font-semibold leading-tight">
                     {selectedCentre.nom}
                   </h2>
                   </div>
@@ -856,7 +856,7 @@ export default function EtablissementDrawer({
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex items-center gap-1.5">
                     <Stars value={Math.round(selectedCentre.noteMoyenne ?? 0)} />
-                    <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                       {(selectedCentre.noteMoyenne ?? 0).toFixed(1)}
                     </span>
                   </div>
@@ -864,7 +864,7 @@ export default function EtablissementDrawer({
                     {t('visitor.carte.reviews.count', { count: selectedCentre.totalAvis ?? 0 })}
                   </span>
                   {position && (
-                    <span className="items-center gap-1 rounded-full bg-mint-100 px-2 py-0.5 text-[10px] font-bold text-mint-800 dark:bg-mint-500/15 dark:text-mint-300">
+                    <span className="items-center gap-1 rounded-full bg-mint-100 px-2 py-0.5 text-[11px] font-semibold text-mint-800 dark:bg-mint-500/15 dark:text-mint-300">
                       {formatDistanceKm(haversineKm(position, selectedCentre))}
                     </span>
                   )}
@@ -885,10 +885,10 @@ export default function EtablissementDrawer({
               </div>
 
               <div data-facility-actions className="grid grid-cols-4 gap-2 pt-1">
-                <button type="button" onClick={() => { onRequestDirections(); setTab('directions') }} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/10">
+                <button type="button" onClick={() => { onRequestDirections(); setTab('directions') }} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/10">
                   <Navigation className="h-5 w-5 text-primary-600" />Itineraire
                 </button>
-                <button type="button" onClick={() => onToggleFavorite(selectedCentre.id)} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/10">
+                <button type="button" onClick={() => onToggleFavorite(selectedCentre.id)} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/10">
                   <Bookmark className={`h-5 w-5 ${isFavorite ? 'fill-primary-500 text-primary-500' : 'text-primary-600'}`} />Enregistrer
                 </button>
                 <button type="button" onClick={() => {
@@ -899,7 +899,7 @@ export default function EtablissementDrawer({
                     const nextValues = next ? [...new Set([...current, selectedCentre.id])] : current.filter((id: number) => id !== selectedCentre.id)
                     window.localStorage.setItem('medisecours_carte_souhaits', JSON.stringify(nextValues))
                   } catch {}
-                }} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/10">
+                }} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/10">
                   <Star className={`h-5 w-5 ${wishlisted ? 'fill-amber-400 text-amber-400' : 'text-amber-500'}`} />Souhait
                 </button>
                 <button type="button" onClick={() => {
@@ -910,19 +910,19 @@ export default function EtablissementDrawer({
                     const nextValues = next ? [...new Set([...current, selectedCentre.id])] : current.filter((id: number) => id !== selectedCentre.id)
                     window.localStorage.setItem('medisecours_carte_collections', JSON.stringify(nextValues))
                   } catch {}
-                }} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/10">
+                }} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/10">
                   <Bookmark className={`h-5 w-5 ${collectionSaved ? 'fill-primary-500 text-primary-500' : 'text-primary-600'}`} />Collection
                 </button>
-                <button type="button" onClick={() => toast.info(position ? formatDistanceKm(haversineKm(position, selectedCentre)) : 'Activez la localisation')} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/10">
+                <button type="button" onClick={() => toast.info(position ? formatDistanceKm(haversineKm(position, selectedCentre)) : 'Activez la localisation')} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/10">
                   <MapPin className="h-5 w-5 text-primary-600" />A proximite
                 </button>
-                <a href={selectedCentre.telephone ? `sms:${selectedCentre.telephone}?body=${encodeURIComponent(`${selectedCentre.nom} - ${selectedCentre.adresse}`)}` : undefined} aria-disabled={!selectedCentre.telephone} className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/10 ${!selectedCentre.telephone ? 'pointer-events-none opacity-40' : ''}`}>
+                <a href={selectedCentre.telephone ? `sms:${selectedCentre.telephone}?body=${encodeURIComponent(`${selectedCentre.nom} - ${selectedCentre.adresse}`)}` : undefined} aria-disabled={!selectedCentre.telephone} className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/10 ${!selectedCentre.telephone ? 'pointer-events-none opacity-40' : ''}`}>
                   <Phone className="h-5 w-5 text-primary-600" />Vers telephone
                 </a>
-                <button type="button" onClick={() => { void navigator.clipboard?.writeText(window.location.href); toast.success(t('visitor.carte.toastLinkCopied')) }} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/10">
+                <button type="button" onClick={() => { void navigator.clipboard?.writeText(window.location.href); toast.success(t('visitor.carte.toastLinkCopied')) }} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/10">
                   <Share2 className="h-5 w-5 text-primary-600" />Partager
                 </button>
-                <button type="button" onClick={onSosClick} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-rose-600 text-[11px] font-bold text-white hover:bg-rose-700">
+                <button type="button" onClick={onSosClick} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-rose-600 text-[11px] font-semibold text-white hover:bg-rose-700">
                   <Phone className="h-5 w-5" />SOS urgence
                 </button>
               </div>
@@ -934,9 +934,9 @@ export default function EtablissementDrawer({
                     key={key}
                     type="button"
                     onClick={() => setTab(key)}
-                    className={`min-h-9 flex-1 rounded-lg text-xs font-bold transition ${
+                    className={`min-h-9 flex-1 rounded-lg text-xs font-semibold transition ${
                       tab === key
-                        ? 'bg-white text-primary-700 shadow-sm dark:bg-slate-800 dark:text-white'
+                        ? 'bg-white text-primary-700 dark:bg-slate-800 dark:text-white'
                         : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                     }`}
                   >
@@ -989,7 +989,7 @@ export default function EtablissementDrawer({
                     <button
                       type="button"
                       onClick={onRequestDirections}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 py-3 text-sm font-bold text-white transition hover:bg-primary-700"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 py-3 text-sm font-semibold text-white transition hover:bg-primary-700"
                     >
                       <Navigation className="h-4 w-4" />
                       {t('visitor.carte.actions.directions')}
@@ -1006,7 +1006,7 @@ export default function EtablissementDrawer({
                               type="button"
                               onClick={() => onModeChange(m)}
                               aria-pressed={mode === m}
-                              className={`flex min-h-10 items-center justify-center gap-1.5 rounded-xl border text-xs font-bold transition ${
+                              className={`flex min-h-10 items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold transition ${
                                 mode === m
                                   ? 'border-primary-600 bg-primary-600 text-white'
                                   : 'border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10'
@@ -1032,16 +1032,16 @@ export default function EtablissementDrawer({
                         <>
                           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-white/5">
                             <div className="flex flex-wrap items-center gap-4">
-                              <p className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-100">
+                              <p className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
                                 <Route className="h-4 w-4 text-primary-500" />
                                 {formatDistanceKm(distance ? distance / 1000 : null)}
                               </p>
-                              <p className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-100">
+                              <p className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
                                 <Clock className="h-4 w-4 text-primary-500" />
                                 {formatDuration(duration)}
                               </p>
                               {isFallback && (
-                                <span className="rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+                                <span className="rounded-full bg-amber-100 px-2 py-1 text-[11px] font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
                                   {t('visitor.carte.directions.approx')}
                                 </span>
                               )}
@@ -1051,7 +1051,7 @@ export default function EtablissementDrawer({
                                 href={toGoogleMapsUrl(selectedCentre)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                               >
                                 <ExternalLink className="h-3.5 w-3.5" />
                                 {t('visitor.carte.directions.openGmaps')}
@@ -1060,7 +1060,7 @@ export default function EtablissementDrawer({
                                 href={toWazeUrl(selectedCentre)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                               >
                                 <Navigation className="h-3.5 w-3.5" />
                                 {t('visitor.carte.directions.openWaze')}
@@ -1070,13 +1070,13 @@ export default function EtablissementDrawer({
 
                           {steps.length > 0 && (
                             <div>
-                              <p className="mb-2 text-sm font-bold text-slate-800 dark:text-slate-100">
+                              <p className="mb-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
                                 {t('visitor.carte.directions.steps')}
                               </p>
                               <ol className="space-y-2">
                                 {steps.map((step, index) => (
                                   <li key={index} className="flex items-start gap-3 rounded-xl border border-slate-200 p-3 dark:border-white/10">
-                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-100 text-[10px] font-bold text-primary-700 dark:bg-primary-500/15 dark:text-primary-200">
+                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-100 text-[11px] font-semibold text-primary-700 dark:bg-primary-500/15 dark:text-primary-200">
                                       {index + 1}
                                     </span>
                                     <div className="min-w-0 flex-1">
@@ -1103,10 +1103,10 @@ export default function EtablissementDrawer({
                   {/* Écrire un avis */}
                   {isAuthenticated ? (
                     <div className="rounded-xl border border-slate-200 p-3 dark:border-white/10">
-                      <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{t('visitor.carte.reviews.writeTitle')}</p>
+                      <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{t('visitor.carte.reviews.writeTitle')}</p>
                       <div className="mt-2 flex items-center justify-between gap-3">
                         <Stars value={note} onPick={setNote} />
-                        <span className="text-xs font-bold text-slate-500">{note > 0 ? `${note}/5` : '-'}</span>
+                        <span className="text-xs font-semibold text-slate-500">{note > 0 ? `${note}/5` : '-'}</span>
                       </div>
                       <textarea
                         value={commentaire}
@@ -1119,7 +1119,7 @@ export default function EtablissementDrawer({
                         type="button"
                         onClick={handleSubmitAvis}
                         disabled={submitting}
-                        className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-primary-600 py-2.5 text-sm font-bold text-white transition hover:bg-primary-700 disabled:cursor-wait disabled:opacity-60"
+                        className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-primary-600 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700 disabled:cursor-wait disabled:opacity-60"
                       >
                         {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                         {t('visitor.carte.reviews.submit')}
@@ -1158,7 +1158,7 @@ export default function EtablissementDrawer({
                               <div className="flex items-center gap-2">
                                 <ReviewAvatar nom={avis.auteurNom} photo={avis.auteurPhoto} />
                                 <div>
-                                  <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                                     {avis.auteurNom || t('visitor.carte.reviews.anonymousAuthor')}
                                   </p>
                                   <p className="text-[11px] text-slate-400">{formatRelativeDate(avis.createdAt, i18n.language)}</p>
@@ -1185,7 +1185,7 @@ export default function EtablissementDrawer({
                                 <ThumbsUp className={`h-4 w-4 ${like.aime ? 'fill-current' : ''}`} />
                                 {t('visitor.carte.likeButton')}
                                 {like.nbJaime > 0 && (
-                                  <span className="inline-grid h-[18px] min-w-[18px] place-items-center rounded-full bg-slate-100 px-1.5 text-[11px] font-bold text-slate-700 dark:bg-white/10 dark:text-slate-200">
+                                  <span className="inline-grid h-[20px] min-w-[20px] place-items-center rounded-full bg-slate-100 px-1.5 text-[11px] font-semibold text-slate-700 dark:bg-white/10 dark:text-slate-200">
                                     {like.nbJaime}
                                   </span>
                                 )}
@@ -1225,7 +1225,7 @@ export default function EtablissementDrawer({
           <>
             <div className="shrink-0 border-b border-slate-100 px-4 pb-3 pt-4 dark:border-white/10">
               <div className="flex items-center justify-between gap-2">
-                <h1 className="font-display text-lg font-bold text-slate-950 dark:text-white">{t('visitor.carte.title')}</h1>
+                <h1 className="font-display text-lg font-semibold text-slate-950 dark:text-white">{t('visitor.carte.title')}</h1>
                 <button
                   type="button"
                   onClick={onClose}
@@ -1246,9 +1246,9 @@ export default function EtablissementDrawer({
                     key={key}
                     type="button"
                     onClick={() => setView(key)}
-                    className={`flex min-h-9 items-center justify-center gap-1 rounded-lg text-[11px] font-bold ${
+                    className={`flex min-h-9 items-center justify-center gap-1 rounded-lg text-[11px] font-semibold ${
                       view === key
-                        ? 'bg-white text-primary-700 shadow-sm dark:bg-slate-800 dark:text-white'
+                        ? 'bg-white text-primary-700 dark:bg-slate-800 dark:text-white'
                         : 'text-slate-500 dark:text-slate-400'
                     }`}
                   >
@@ -1285,7 +1285,7 @@ export default function EtablissementDrawer({
                   type="button"
                   onClick={() => onUrgenceChange(!onlyUrgence)}
                   aria-pressed={onlyUrgence}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                     onlyUrgence
                       ? 'bg-red-600 text-white'
                       : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-white/10 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-white/10'
@@ -1307,7 +1307,7 @@ export default function EtablissementDrawer({
                 </div>
               ) : displayedCentres.length === 0 ? (
                 <div className="py-10 text-center">
-                  <p className="font-bold text-slate-800 dark:text-slate-100">
+                  <p className="font-semibold text-slate-800 dark:text-slate-100">
                     {t('visitor.carte.noResultTitle')}
                   </p>
                   <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t('visitor.carte.noResultDesc')}</p>
@@ -1320,7 +1320,7 @@ export default function EtablissementDrawer({
                       key={centre.id}
                       type="button"
                       onClick={() => onSelect(centre.id)}
-                      className="flex w-full items-start gap-3 rounded-xl border border-slate-200 p-3 text-left transition hover:border-primary-300 hover:shadow-md dark:border-white/10 dark:hover:border-primary-500/50"
+                      className="flex w-full items-start gap-3 rounded-xl border border-slate-200 p-3 text-left transition hover:border-primary-300 dark:border-white/10 dark:hover:border-primary-500/50"
                     >
                       <span
                         className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full"
@@ -1336,9 +1336,9 @@ export default function EtablissementDrawer({
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="line-clamp-2 text-sm font-bold text-slate-900 dark:text-white">{centre.nom}</p>
+                          <p className="line-clamp-2 text-sm font-semibold text-slate-900 dark:text-white">{centre.nom}</p>
                           {centreDistance != null && (
-                            <span className="shrink-0 rounded-full bg-mint-100 px-2 py-0.5 text-[10px] font-bold text-mint-800 dark:bg-mint-500/15 dark:text-mint-300">
+                            <span className="shrink-0 rounded-full bg-mint-100 px-2 py-0.5 text-[11px] font-semibold text-mint-800 dark:bg-mint-500/15 dark:text-mint-300">
                               {formatDistanceKm(centreDistance)}
                             </span>
                           )}
@@ -1347,7 +1347,7 @@ export default function EtablissementDrawer({
                           {centre.adresse || centre.ville || t('visitor.carte.info.addressUnknown')}
                         </p>
                         <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                          <span className="rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ backgroundColor: `${FACILITY_COLORS[centre.type] ?? '#64748B'}1A`, color: FACILITY_COLORS[centre.type] ?? '#64748B' }}>
+                          <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ backgroundColor: `${FACILITY_COLORS[centre.type] ?? '#64748B'}1A`, color: FACILITY_COLORS[centre.type] ?? '#64748B' }}>
                             {t(TYPE_LABEL_KEYS[centre.type] ?? 'visitor.carte.type.all')}
                           </span>
                           {(centre.noteMoyenne ?? 0) > 0 && (
@@ -1357,7 +1357,7 @@ export default function EtablissementDrawer({
                             </span>
                           )}
                           {centre.urgences24h && (
-                            <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700 dark:bg-red-500/15 dark:text-red-300">
+                            <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-700 dark:bg-red-500/15 dark:text-red-300">
                               {t('visitor.carte.info.open24h')}
                             </span>
                           )}

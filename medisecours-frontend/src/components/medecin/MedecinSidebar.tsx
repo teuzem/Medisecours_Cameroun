@@ -100,7 +100,7 @@ export default function MedecinSidebar({ setMobileOpen }: { setMobileOpen: (open
     <aside className="dashboard-sidebar flex h-full flex-col">
       <div className="dashboard-sidebar-brand">
         <div className="dashboard-sidebar-mark">
-          <HeartPulse className="h-[18px] w-[18px]" strokeWidth={2.2} />
+          <HeartPulse className="h-[20px] w-[20px]" strokeWidth={2.2} />
         </div>
         <div className="min-w-0">
           <p className="dashboard-sidebar-wordmark">MediSecours<span>+</span></p>
@@ -130,7 +130,7 @@ export default function MedecinSidebar({ setMobileOpen }: { setMobileOpen: (open
                     className={`dashboard-sidebar-link ${active ? 'dashboard-sidebar-link-active' : ''}`}
                   >
                     <span className="dashboard-sidebar-link-icon">
-                      <Icon className="h-[17px] w-[17px]" strokeWidth={active ? 2.4 : 2} />
+                      <Icon className="h-[16px] w-[16px]" strokeWidth={active ? 2.4 : 2} />
                     </span>
                     <span className="min-w-0 flex-1 truncate">{t(labelKey)}</span>
                     {renderBadge(badge)}

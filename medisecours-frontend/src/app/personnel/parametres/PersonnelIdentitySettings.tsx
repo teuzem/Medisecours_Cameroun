@@ -146,7 +146,7 @@ export default function PersonnelIdentitySettings() {
     <section className="rounded-2xl border border-[#E1DCD0] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33] sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg font-bold text-[#0F2C52] dark:text-white">
+          <h2 className="font-display text-lg font-semibold text-[#0F2C52] dark:text-white">
             {t('personnel.parametres.identiteTitre')}
           </h2>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-[#6B7789] dark:text-white/55">

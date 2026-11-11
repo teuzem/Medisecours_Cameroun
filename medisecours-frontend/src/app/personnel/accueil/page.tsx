@@ -121,7 +121,7 @@ export default function PersonnelAccueilPage() {
 
   return (
     <div className="py-4 sm:py-6">
-      <h2 className="font-display text-lg font-bold text-[#0F2C52] dark:text-white">
+      <h2 className="font-display text-lg font-semibold text-[#0F2C52] dark:text-white">
         {t('personnel.accueil.titre')}
       </h2>
 
@@ -164,7 +164,7 @@ export default function PersonnelAccueilPage() {
           <GlassCard className="p-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0F2C52] text-sm font-bold text-white dark:bg-mint-600">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0F2C52] text-sm font-semibold text-white dark:bg-mint-600">
                   {selected.prenom?.[0]}{selected.nom?.[0]}
                 </div>
                 <div>
@@ -194,7 +194,7 @@ export default function PersonnelAccueilPage() {
               />
             </div>
 
-            <h3 className="mt-5 font-display text-sm font-bold text-[#0F2C52] dark:text-white">
+            <h3 className="mt-5 font-display text-sm font-semibold text-[#0F2C52] dark:text-white">
               {t('personnel.accueil.signesVitaux')}
             </h3>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

@@ -130,7 +130,7 @@ export default function PersonnelSoinsPage() {
     <div className="py-4 sm:py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg font-bold text-[#0F2C52] dark:text-white">{t('personnel.soins.titre')}</h2>
+          <h2 className="font-display text-lg font-semibold text-[#0F2C52] dark:text-white">{t('personnel.soins.titre')}</h2>
           <p className="mt-1 text-sm text-[#6B7280] dark:text-[#9CA3AF]">{t('personnel.soins.intro')}</p>
         </div>
         <button

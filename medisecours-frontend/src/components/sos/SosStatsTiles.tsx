@@ -17,13 +17,13 @@ export function SosStatsTiles({ stats }: { stats: SosStatsMoi | null }) {
   const cases = [
     {
       label: t('sos.statsEnCours'),
-      valeur: String(stats.enCours),
+      valeur: String(stats.enCours ?? 0),
       icone: Ambulance,
-      teinte: stats.enCours > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400',
+      teinte: (stats.enCours ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400',
     },
     {
       label: t('sos.statsTraitees'),
-      valeur: String(stats.traitees),
+      valeur: String(stats.traitees ?? 0),
       icone: HeartPulse,
       teinte: 'text-mint-600 dark:text-mint-400',
     },
@@ -52,10 +52,10 @@ export function SosStatsTiles({ stats }: { stats: SosStatsMoi | null }) {
             <Icone className={`h-4 w-4 ${teinte}`} />
           </span>
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+            <p className="text-xs font-semibold text-slate-400 dark:text-slate-500">
               {label}
             </p>
-            <p className="font-display text-lg font-black text-slate-900 dark:text-white">{valeur}</p>
+            <p className="font-display text-lg font-semibold text-slate-900 dark:text-white">{valeur}</p>
           </div>
         </div>
       ))}

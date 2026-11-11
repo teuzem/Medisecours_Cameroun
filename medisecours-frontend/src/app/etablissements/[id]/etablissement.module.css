@@ -9,10 +9,7 @@
   --org-green-soft: #e7f7f0;
   --org-gold: #b07b12;
   min-height: 100dvh;
-  background:
-    radial-gradient(circle at 10% -8%, rgba(20, 115, 90, .08), transparent 36rem),
-    radial-gradient(circle at 90% 0%, rgba(176, 123, 18, .07), transparent 30rem),
-    var(--org-sand);
+  background: var(--org-sand);
   color: var(--org-ink);
   overflow-wrap: anywhere;
 }
@@ -30,9 +27,7 @@
   top: 0;
   z-index: 40;
   border-bottom: 1px solid color-mix(in srgb, var(--org-line) 76%, transparent);
-  background: color-mix(in srgb, var(--org-sand) 82%, transparent);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  background: var(--org-sand);
 }
 
 .hero {
@@ -48,16 +43,14 @@
   position: relative;
   height: clamp(10rem, 23vw, 19rem);
   overflow: hidden;
-  background: linear-gradient(135deg, #12335a 0%, #1e4a72 48%, #14735a 100%);
+  background: var(--color-ms-500);
 }
 
 .cover::after {
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at 18% 20%, rgba(231, 247, 240, .18), transparent 42%),
-    linear-gradient(180deg, rgba(9, 27, 48, 0) 45%, rgba(9, 27, 48, .3) 100%);
+  background: linear-gradient(180deg, rgba(9, 27, 48, 0) 45%, rgba(9, 27, 48, .3) 100%);
   pointer-events: none;
 }
 

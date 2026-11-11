@@ -62,7 +62,7 @@ export default function MaladieDetailPage({ params }: { params: Promise<{ id: st
       </button>
 
       <header className="mt-4 border-b border-slate-200 pb-6 dark:border-white/10">
-        <h1 className="mt-2 font-display text-3xl font-bold text-slate-950 dark:text-white sm:text-4xl">{maladie.nom}</h1>
+        <h1 className="mt-2 font-display text-3xl font-semibold text-slate-950 dark:text-white sm:text-4xl">{maladie.nom}</h1>
         <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
           {t('visitor.maladieDetail.intro')}
         </p>
@@ -72,7 +72,7 @@ export default function MaladieDetailPage({ params }: { params: Promise<{ id: st
         <section className="mt-6 flex gap-3 border border-red-200 bg-red-50 p-4 text-red-900 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-100">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
           <div>
-            <h2 className="font-bold">{t('visitor.maladieDetail.urgentTitle')}</h2>
+            <h2 className="font-semibold">{t('visitor.maladieDetail.urgentTitle')}</h2>
             <p className="mt-1 text-sm leading-6">
               {t('visitor.maladieDetail.urgentDesc')}
             </p>
@@ -93,7 +93,7 @@ export default function MaladieDetailPage({ params }: { params: Promise<{ id: st
               <ul className="space-y-2">
                 {symptoms.map((symptom) => (
                   <li key={symptom} className="flex gap-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                    <span className="font-black text-emerald-700 dark:text-emerald-300">•</span>
+                    <span className="font-semibold text-emerald-700 dark:text-emerald-300">•</span>
                     <span>{symptom}</span>
                   </li>
                 ))}
@@ -112,7 +112,7 @@ export default function MaladieDetailPage({ params }: { params: Promise<{ id: st
               <ul className="space-y-2">
                 {precautions.map((item) => (
                   <li key={item} className="flex gap-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                    <span className="font-black text-primary-600 dark:text-mint-300">•</span>
+                    <span className="font-semibold text-primary-600 dark:text-mint-300">•</span>
                     <span>{item}</span>
                   </li>
                 ))}
@@ -122,18 +122,18 @@ export default function MaladieDetailPage({ params }: { params: Promise<{ id: st
         </article>
 
         <aside className="h-fit border border-slate-200 bg-slate-50 p-5 dark:border-white/10 dark:bg-slate-900">
-          <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">{t('visitor.maladieDetail.nextStepTitle')}</h2>
+          <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-white">{t('visitor.maladieDetail.nextStepTitle')}</h2>
           <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
             {t('visitor.maladieDetail.nextStepDesc')}
           </p>
           <div className="mt-4 space-y-2">
-            <Link href="/medecins" className="flex h-11 items-center justify-center gap-2 bg-emerald-700 px-4 text-sm font-bold text-white hover:bg-emerald-600">
+            <Link href="/medecins" className="flex h-11 items-center justify-center gap-2 bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-600">
               <MessageSquareText className="h-4 w-4" /> {t('visitor.maladieDetail.consultDoctor')}
             </Link>
-            <Link href="/centres" className="flex h-11 items-center justify-center gap-2 border border-slate-300 bg-white px-4 text-sm font-bold text-slate-800 hover:bg-slate-100 dark:border-white/15 dark:bg-slate-950 dark:text-white">
+            <Link href="/centres" className="flex h-11 items-center justify-center gap-2 border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-100 dark:border-white/15 dark:bg-slate-950 dark:text-white">
               <Building2 className="h-4 w-4" /> {t('visitor.maladieDetail.findCentre')}
             </Link>
-            <Link href="/premiers-soins" className="flex h-11 items-center justify-center gap-2 border border-slate-300 bg-white px-4 text-sm font-bold text-slate-800 hover:bg-slate-100 dark:border-white/15 dark:bg-slate-950 dark:text-white">
+            <Link href="/premiers-soins" className="flex h-11 items-center justify-center gap-2 border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-100 dark:border-white/15 dark:bg-slate-950 dark:text-white">
               <ShieldAlert className="h-4 w-4" /> {t('visitor.maladieDetail.firstAid')}
             </Link>
           </div>
@@ -146,7 +146,7 @@ export default function MaladieDetailPage({ params }: { params: Promise<{ id: st
 function InfoSection({ title, icon: Icon, children }: { title: string; icon: any; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="flex items-center gap-2 font-display text-xl font-bold text-slate-950 dark:text-white">
+      <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-slate-950 dark:text-white">
         <Icon className="h-5 w-5 text-emerald-700 dark:text-emerald-300" />
         {title}
       </h2>

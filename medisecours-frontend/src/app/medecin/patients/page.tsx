@@ -82,7 +82,7 @@ export default function MedecinPatientsPage() {
         <div className="medecin-patients-list-header p-4 border-b">
           <div className="mb-3 flex items-start justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold">{t('medecin.patients.title')}</h2>
+              <h2 className="text-base font-semibold">{t('medecin.patients.title')}</h2>
             </div>
             <span className="medecin-patients-count">{patients.length}</span>
           </div>
@@ -146,14 +146,14 @@ export default function MedecinPatientsPage() {
                     src={imgUrl(p.photoProfil)}
                   />
                   <div className="flex-1 min-w-0">
-                    <p className={`text-sm truncate ${selectedId === p.id ? 'font-bold' : 'font-semibold'}`}>
+                    <p className={`text-sm truncate ${selectedId === p.id ? 'font-semibold' : 'font-semibold'}`}>
                       {p.prenom} {p.nom}
                     </p>
                     <p className="medecin-patient-meta text-[11px] truncate">
                       {p.telephone || p.email || '-'}
                     </p>
                     {consCount > 0 && (
-                      <p className="medecin-patient-consults text-[10px] mt-0.5">{t('medecin.patients.consultationsCount', { count: consCount })}</p>
+                      <p className="medecin-patient-consults text-[11px] mt-0.5">{t('medecin.patients.consultationsCount', { count: consCount })}</p>
                     )}
                   </div>
                   <ChevronRight className={`h-4 w-4 ${selectedId === p.id ? 'text-primary-500' : 'text-[#D1D5DB]'}`} />
@@ -162,7 +162,7 @@ export default function MedecinPatientsPage() {
             })
           )}
         </div>
-        <div className="p-3 border-t border-[#E5E7EB] text-center text-[10px] text-[#9CA3AF]">
+        <div className="p-3 border-t border-[#E5E7EB] text-center text-[11px] text-[#9CA3AF]">
           {t('medecin.patients.footerCount', { total: patients.length, shown: filteredPatients.length })}
         </div>
       </div>
@@ -188,7 +188,7 @@ export default function MedecinPatientsPage() {
                 src={imgUrl(selectedPatient.photoProfil)}
               />
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-[#0F2C52]">
+                <p className="truncate text-sm font-semibold text-[#0F2C52]">
                   {selectedPatient.prenom} {selectedPatient.nom}
                 </p>
                 <p className="text-[11px] text-[#9CA3AF]">{t('medecin.patients.record')}</p>
@@ -208,7 +208,7 @@ export default function MedecinPatientsPage() {
               <div className="flex-1 min-w-0">
                 <div className="flex min-w-0 items-start justify-between gap-4">
                   <div>
-                    <h1 className="break-words text-lg font-bold text-[#0F2C52] sm:text-xl">
+                    <h1 className="break-words text-lg font-semibold text-[#0F2C52] sm:text-xl">
                       {selectedPatient.prenom} {selectedPatient.nom}
                     </h1>
                     <p className="text-sm text-[#6B7280] mt-0.5">{t('medecin.patients.role')} · {selectedPatient.quartier || t('medecin.patients.addressFallback')}</p>
@@ -235,7 +235,7 @@ export default function MedecinPatientsPage() {
 
             {/* Health Summary */}
             <div className="medecin-patient-panel rounded-xl p-5">
-              <h3 className="text-sm font-bold text-[#0F2C52] flex items-center gap-2 mb-4">
+              <h3 className="text-sm font-semibold text-[#0F2C52] flex items-center gap-2 mb-4">
                 <HeartPulse className="h-4 w-4 text-[#EF4444]" /> {t('medecin.patients.healthSummary')}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -246,7 +246,7 @@ export default function MedecinPatientsPage() {
                     <span className="text-xs font-semibold text-[#6B7280]">{t('medecin.patients.bloodGroup')}</span>
                   </div>
                   {selectedPatient.groupeSanguin ? (
-                    <p className="text-2xl font-bold text-[#0F2C52]">{selectedPatient.groupeSanguin}</p>
+                    <p className="text-2xl font-semibold text-[#0F2C52]">{selectedPatient.groupeSanguin}</p>
                   ) : (
                     <p className="text-sm text-[#9CA3AF]">{t('medecin.patients.notProvided')}</p>
                   )}
@@ -296,7 +296,7 @@ export default function MedecinPatientsPage() {
 
             {/* Quick Actions */}
             <div className="medecin-patient-panel rounded-xl p-5">
-              <h3 className="text-sm font-bold text-[#0F2C52] mb-3">{t('medecin.patients.quickActions')}</h3>
+              <h3 className="text-sm font-semibold text-[#0F2C52] mb-3">{t('medecin.patients.quickActions')}</h3>
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <button
                   onClick={() => router.push(`/medecin/messages?patient=${selectedPatient.id}`)}
@@ -317,7 +317,7 @@ export default function MedecinPatientsPage() {
             {/* Consultation History */}
             <div className="medecin-patient-panel rounded-xl p-5">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="flex min-w-0 items-center gap-2 text-sm font-bold text-[#0F2C52]">
+                <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-[#0F2C52]">
                   <FileText className="h-4 w-4 text-primary-500" /> {t('medecin.patients.historyTitle')}
                 </h3>
                 <span className="ml-3 shrink-0 text-xs text-[#9CA3AF]">{t('medecin.patients.totalCount', { count: patientConsults.length })}</span>
@@ -327,17 +327,17 @@ export default function MedecinPatientsPage() {
                   {patientConsults.map((c) => (
                     <div key={c.id} className="medecin-consultation-row flex items-start gap-3 rounded-lg border p-3 transition sm:gap-4 sm:p-4">
                       <div className="flex flex-col items-center min-w-[44px]">
-                        <span className="text-xs font-bold text-[#0F2C52]">
+                        <span className="text-xs font-semibold text-[#0F2C52]">
                           {new Date(c.createdAt).toLocaleDateString(locale, { day: 'numeric' })}
                         </span>
-                        <span className="text-[10px] text-[#9CA3AF]">
+                        <span className="text-[11px] text-[#9CA3AF]">
                           {new Date(c.createdAt).toLocaleDateString(locale, { month: 'short' })}
                         </span>
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="break-words text-sm font-semibold text-[#374151]">{c.motif || t('medecin.patients.noMotif')}</p>
                         <div className="mt-1 flex flex-wrap items-center gap-2 sm:gap-3">
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${STATUT_BADGE[c.statut] || ''}`}>
+                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${STATUT_BADGE[c.statut] || ''}`}>
                             {STATUT_LABEL[c.statut] || c.statut}
                           </span>
                           <span className="text-[11px] text-[#9CA3AF] flex items-center gap-1">
@@ -364,7 +364,7 @@ export default function MedecinPatientsPage() {
           <div className="flex h-full items-center justify-center">
             <div className="text-center">
               <User className="mx-auto h-16 w-16 text-[#D1D5DB] mb-4" />
-              <h3 className="text-lg font-bold text-[#0F2C52] mb-1">{t('medecin.patients.selectPatient')}</h3>
+              <h3 className="text-lg font-semibold text-[#0F2C52] mb-1">{t('medecin.patients.selectPatient')}</h3>
               <p className="text-sm text-[#9CA3AF]">{t('medecin.patients.selectPatientDesc')}</p>
             </div>
           </div>

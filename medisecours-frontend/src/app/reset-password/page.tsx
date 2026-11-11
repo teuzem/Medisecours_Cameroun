@@ -104,13 +104,13 @@ function ResetPasswordForm() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="w-full max-w-md bg-white/80 dark:bg-primary-700/50 backdrop-blur-xl border border-white/50 dark:border-white/10 rounded-2xl shadow-glass p-8"
+        className="w-full max-w-md bg-white/80 dark:bg-primary-700/50 border border-white/50 dark:border-white/10 rounded-2xl p-8"
       >
         <div className="flex flex-col items-center mb-6">
           <div className="w-12 h-12 rounded-2xl bg-primary-500 flex items-center justify-center mb-3">
             <HeartPulse className="w-6 h-6 text-white" />
           </div>
-          <h1 className="font-display font-bold text-2xl text-primary-900 dark:text-sable">
+          <h1 className="font-display font-semibold text-2xl text-primary-900 dark:text-sable">
             {t('visitor.resetPassword.title')}
           </h1>
           <p className="text-sm text-primary-300 text-center mt-1">
@@ -197,10 +197,10 @@ function StatusScreen({ icon, title, message, action }) {
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5 }}
-        className="w-full max-w-md bg-white/80 dark:bg-primary-700/50 backdrop-blur-xl border border-white/50 dark:border-white/10 rounded-2xl shadow-glass p-8 text-center"
+        className="w-full max-w-md bg-white/80 dark:bg-primary-700/50 border border-white/50 dark:border-white/10 rounded-2xl p-8 text-center"
       >
         {icon}
-        <h1 className="font-display font-bold text-2xl text-primary-900 dark:text-sable mb-2">{title}</h1>
+        <h1 className="font-display font-semibold text-2xl text-primary-900 dark:text-sable mb-2">{title}</h1>
         <p className="text-primary-400 text-sm">{message}</p>
         {action}
       </motion.div>

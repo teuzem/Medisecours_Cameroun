@@ -248,7 +248,7 @@ export default function MedecinProfilPage() {
         <div className="lg:col-span-1">
           <div className="rounded-2xl bg-white dark:bg-primary-800 border border-primary-100 dark:border-white/5 p-6 sticky top-20 text-center">
             <div className="relative inline-block mb-4">
-              <div className="w-20 h-20 rounded-full bg-mint-500 text-white flex items-center justify-center text-2xl font-bold overflow-hidden mx-auto">
+              <div className="w-20 h-20 rounded-full bg-mint-500 text-white flex items-center justify-center text-2xl font-semibold overflow-hidden mx-auto">
                 {user.photoProfil ? <img src={imgUrl(user.photoProfil) || ''} alt="" className="w-full h-full object-cover" /> : `${user.prenom?.[0] || ''}${user.nom?.[0] || ''}`.toUpperCase()}
               </div>
               <button
@@ -261,7 +261,7 @@ export default function MedecinProfilPage() {
               <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={handleUpload} />
             </div>
             <div className="flex items-center justify-center gap-2">
-              <h2 className="font-display font-bold text-lg text-primary-900 dark:text-sable">Dr. {user.prenom} {user.nom}</h2>
+              <h2 className="font-display font-semibold text-lg text-primary-900 dark:text-sable">Dr. {user.prenom} {user.nom}</h2>
               {user.estValide && <CertifiedBadge className="h-5 w-5" />}
             </div>
             <span className="inline-block mt-1 mb-3 text-xs font-semibold px-2.5 py-1 rounded-full bg-mint-100 text-mint-700">{user.specialite}</span>
@@ -285,13 +285,13 @@ export default function MedecinProfilPage() {
               <div className="grid grid-cols-2 gap-2 text-left">
                 <div className="rounded-xl bg-primary-50 dark:bg-primary-900/40 p-3">
                   <ClipboardList className="w-4 h-4 text-primary-500 mb-1" />
-                  <p className="font-display font-bold text-primary-900 dark:text-sable">{consultationsCount}</p>
-                  <p className="text-[10px] text-primary-300">{t('medecin.profil.consultations')}</p>
+                  <p className="font-display font-semibold text-primary-900 dark:text-sable">{consultationsCount}</p>
+                  <p className="text-[11px] text-primary-300">{t('medecin.profil.consultations')}</p>
                 </div>
                 <div className="rounded-xl bg-primary-50 dark:bg-primary-900/40 p-3">
                   <MessageSquare className="w-4 h-4 text-primary-500 mb-1" />
-                  <p className="font-display font-bold text-primary-900 dark:text-sable">{messagesCount}</p>
-                  <p className="text-[10px] text-primary-300">{t('medecin.profil.messages')}</p>
+                  <p className="font-display font-semibold text-primary-900 dark:text-sable">{messagesCount}</p>
+                  <p className="text-[11px] text-primary-300">{t('medecin.profil.messages')}</p>
                 </div>
               </div>
             )}
@@ -301,7 +301,7 @@ export default function MedecinProfilPage() {
         {/* Right form */}
         <div className="lg:col-span-2 space-y-6">
           <div className="rounded-2xl bg-white dark:bg-primary-800 border border-primary-100 dark:border-white/5 p-6">
-            <h3 className="font-display font-bold text-lg text-primary-900 dark:text-sable mb-4">{t('medecin.profil.personalInfo')}</h3>
+            <h3 className="font-display font-semibold text-lg text-primary-900 dark:text-sable mb-4">{t('medecin.profil.personalInfo')}</h3>
             <div className="grid grid-cols-2 gap-4">
               <Field label={t('medecin.profil.firstName')} value={form.prenom} onChange={set('prenom')} />
               <Field label={t('medecin.profil.lastName')} value={form.nom} onChange={set('nom')} />
@@ -339,7 +339,7 @@ export default function MedecinProfilPage() {
           </div>
 
           <div className="rounded-2xl bg-white dark:bg-primary-800 border border-primary-100 dark:border-white/5 p-6">
-            <h3 className="font-display font-bold text-lg text-primary-900 dark:text-sable mb-4">{t('medecin.profil.professionalInfo')}</h3>
+            <h3 className="font-display font-semibold text-lg text-primary-900 dark:text-sable mb-4">{t('medecin.profil.professionalInfo')}</h3>
             <div className="grid grid-cols-2 gap-4 mb-6">
               <Field label={t('medecin.profil.specialty')} value={form.specialite} onChange={set('specialite')} />
               <Field label={t('medecin.profil.ordreLabel')} value={user.numeroOrdre} readOnly />
@@ -353,7 +353,7 @@ export default function MedecinProfilPage() {
                   <button
                     key={dayKey}
                     onClick={() => toggleDay(dayKey)}
-                    className={`w-12 h-10 rounded-xl text-xs font-bold transition ${active ? 'bg-mint-500 text-white' : 'bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-sable hover:bg-primary-200'}`}
+                    className={`w-12 h-10 rounded-xl text-xs font-semibold transition ${active ? 'bg-mint-500 text-white' : 'bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-sable hover:bg-primary-200'}`}
                   >
                     {t(`medecin.dayShort.${dayKey}`)}
                   </button>
@@ -390,7 +390,7 @@ export default function MedecinProfilPage() {
           </div>
 
           <div className="rounded-2xl bg-white dark:bg-primary-800 border border-primary-100 dark:border-white/5 p-6">
-            <h3 className="font-display font-bold text-lg text-primary-900 dark:text-sable">{t('personnel.parametres.liensPublics', { defaultValue: 'Liens publics' })}</h3>
+            <h3 className="font-display font-semibold text-lg text-primary-900 dark:text-sable">{t('personnel.parametres.liensPublics', { defaultValue: 'Liens publics' })}</h3>
             <p className="mt-1 mb-4 text-xs text-primary-300">{t('personnel.parametres.liensPublicsAide', { defaultValue: 'Site web et réseaux sociaux affichés sur votre profil public.' })}</p>
             <div className="grid gap-4 sm:grid-cols-2">
               {([

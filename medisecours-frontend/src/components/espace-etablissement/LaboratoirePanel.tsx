@@ -125,15 +125,15 @@ function KpiTile({
       style={{ animationDelay: `${delay}ms` }}
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500">
+        <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">
           {label}
         </p>
         <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-white ${tone}`}>
           <Icon className="h-4 w-4" aria-hidden="true" />
         </span>
       </div>
-      <p className="mt-2 font-display text-2xl font-bold leading-none text-slate-900 dark:text-white">{value}</p>
-      {caption && <p className="mt-1.5 text-[10px] font-medium text-slate-400 dark:text-slate-500">{caption}</p>}
+      <p className="mt-2 font-display text-2xl font-semibold leading-none text-slate-900 dark:text-white">{value}</p>
+      {caption && <p className="mt-1.5 text-[11px] font-medium text-slate-400 dark:text-slate-500">{caption}</p>}
     </div>
   )
 }
@@ -265,7 +265,7 @@ export default function LaboratoirePanel({ centreId }: { centreId: number }) {
         action={
           <div className="flex items-center gap-2">
             {maj && (
-              <span className="hidden text-[10px] font-medium text-slate-400 sm:inline dark:text-slate-500">
+              <span className="hidden text-[11px] font-medium text-slate-400 sm:inline dark:text-slate-500">
                 {t('etablissement.labo.maj', { time: formatTime(maj, locale) })}
               </span>
             )}
@@ -335,7 +335,7 @@ export default function LaboratoirePanel({ centreId }: { centreId: number }) {
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.15fr_1fr]">
         <div className="rounded-xl border border-slate-200/80 p-4 dark:border-white/10">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400">
+            <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               {t('etablissement.labo.fluxTitre')}
             </h3>
             <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">
@@ -358,7 +358,7 @@ export default function LaboratoirePanel({ centreId }: { centreId: number }) {
                 {serie.map((row) => (
                   <span
                     key={row.statut}
-                    className="h-full transition-all duration-500"
+                    className="h-full transition duration-500"
                     style={{
                       width: `${Math.max(4, (row.total / total) * 100)}%`,
                       background: STATUT_COLORS[row.statut],
@@ -380,7 +380,7 @@ export default function LaboratoirePanel({ centreId }: { centreId: number }) {
                         {t(`personnel.laboratoire.statuts.${row.statut}`)}
                       </span>
                     </dt>
-                    <dd className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                    <dd className="text-xs font-semibold text-slate-800 dark:text-slate-100">
                       {formatNumber(row.total, locale)}
                     </dd>
                   </div>
@@ -399,7 +399,7 @@ export default function LaboratoirePanel({ centreId }: { centreId: number }) {
                   {t('etablissement.labo.equipeValeur', { value: formatNumber(data.techniciens ?? 0, locale) })}
                 </span>
               </div>
-              <p className="mt-1.5 text-[10px] leading-4 text-slate-400 dark:text-slate-500">
+              <p className="mt-1.5 text-[11px] leading-4 text-slate-400 dark:text-slate-500">
                 {t('etablissement.labo.delaiAide')}
               </p>
             </>
@@ -408,7 +408,7 @@ export default function LaboratoirePanel({ centreId }: { centreId: number }) {
 
         <div className="rounded-xl border border-slate-200/80 p-4 dark:border-white/10">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400">
+            <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               {t('etablissement.labo.recentTitre')}
             </h3>
             <a
@@ -446,7 +446,7 @@ export default function LaboratoirePanel({ centreId }: { centreId: number }) {
                           {nom || t('etablissement.labo.patient')}
                         </p>
                         <span
-                          className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                          className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
                             STATUT_CHIPS[examen.statut] ?? STATUT_CHIPS.DEMANDE
                           }`}
                         >
@@ -456,7 +456,7 @@ export default function LaboratoirePanel({ centreId }: { centreId: number }) {
                       <p className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">
                         {examen.libelle}
                       </p>
-                      <p className="mt-0.5 truncate text-[10px] text-slate-400 dark:text-slate-500">
+                      <p className="mt-0.5 truncate text-[11px] text-slate-400 dark:text-slate-500">
                         {examen.dossier?.numero ? `${t('etablissement.labo.dossier')} ${examen.dossier.numero} · ` : ''}
                         {formatTime(examen.publieAt ?? examen.valideAt ?? examen.createdAt, locale)}
                       </p>

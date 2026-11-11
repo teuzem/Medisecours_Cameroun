@@ -26,8 +26,8 @@ function MetricCard({ label, value, tone = 'neutral' }: { label: string; value: 
   }
   return (
     <div className={`rounded-lg border border-slate-200 p-5 ${tones[tone] || tones.neutral}`}>
-      <p className="text-xs font-semibold uppercase tracking-[0.04em] text-[#7c8778]">{label}</p>
-      <p className="mt-3 font-display text-3xl font-extrabold tracking-tight">{value}</p>
+      <p className="text-xs font-semibold text-[#7c8778]">{label}</p>
+      <p className="mt-3 font-display text-3xl font-semibold tracking-tight">{value}</p>
     </div>
   )
 }
@@ -88,7 +88,7 @@ function FieldEditor({ field, value, onChange, error }: { field: any; value: any
   const { t } = useTranslation()
   return (
     <div>
-      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7a8578]">
+      <label className="mb-1.5 block text-xs font-semibold text-[#7a8578]">
         {field.label}
       </label>
       {field.type === 'textarea' ? (
@@ -203,7 +203,7 @@ function IconPickerField({ value, onChange, error }: { value?: string; onChange:
             key={name}
             type="button"
             onClick={() => onChange(name)}
-            className={`rounded-xl border-2 p-1.5 transition hover:scale-110 ${
+            className={`rounded-xl border-2 p-1.5 transition ${
               value === name ? 'border-[#2f6b45] bg-[#edf2ea]' : 'border-transparent bg-white/50 hover:border-[#bfd0bd] hover:bg-white'
             }`}
           >
@@ -285,7 +285,7 @@ function ImageGallery({ endpoint, entityId, images, onMutate, entityType = 'mala
 
   return (
     <div className="rounded-2xl border border-[#dfe5db] bg-[#f8faf6] p-4">
-      <label className="mb-3 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7a8578]">
+      <label className="mb-3 block text-xs font-semibold text-[#7a8578]">
         {t('admin.crudTable.imagesIcones')}
       </label>
       {imageList.length > 0 && (
@@ -484,7 +484,7 @@ export default function CrudTable({
       <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div>
-            <p className="text-lg font-bold text-[#152116]">{title}</p>
+            <p className="text-lg font-semibold text-[#152116]">{title}</p>
             <p className="mt-1 text-sm text-[#6f796c]">
               {description || t('admin.crudTable.descriptionFallback', { title })}
             </p>
@@ -525,7 +525,7 @@ export default function CrudTable({
           <div className="overflow-x-auto rounded-lg">
             <table className="w-full min-w-[760px] text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-[0.04em] text-[#7a8578]">
+                <tr className="text-left text-xs text-[#7a8578]">
                   {previewFields.map((field: any) => (
                     <th key={field.key} className="px-5 py-4 font-semibold">
                       <button

@@ -150,18 +150,18 @@ function PatientNavigation({
                 >
                   {active ? (
                     <span
-                      className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-mint-300"
+                      className="absolute bottom-2 left-0 top-2 w-[4px] rounded-r-full bg-mint-300"
                       aria-hidden="true"
                     />
                   ) : null}
                   <Icon
-                    className={`h-[17px] w-[17px] shrink-0 ${active ? 'text-mint-300' : 'text-white/50 group-hover:text-white/80'}`}
+                    className={`h-[16px] w-[16px] shrink-0 ${active ? 'text-mint-300' : 'text-white/50 group-hover:text-white/80'}`}
                     strokeWidth={active ? 2.2 : 1.9}
                     aria-hidden="true"
                   />
                   <span className="min-w-0 flex-1 truncate">{t(`patient.layout.${item.key}`)}</span>
                   {badge > 0 ? (
-                    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 py-0.5 text-[11px] font-semibold text-white">
                       {badge > 99 ? '99+' : badge}
                     </span>
                   ) : null}
@@ -178,7 +178,7 @@ function PatientNavigation({
         onClick={onNavigate}
         className="mt-2 flex min-h-10 items-center gap-3 rounded-lg border border-red-400/25 bg-red-500/10 px-3 text-[13px] font-semibold text-red-200 transition hover:bg-red-500/20"
       >
-        <Siren className="h-[17px] w-[17px] shrink-0" aria-hidden="true" />
+        <Siren className="h-[16px] w-[16px] shrink-0" aria-hidden="true" />
         <span className="min-w-0 flex-1 truncate">{t('patient.layout.sos')}</span>
       </Link>
     </nav>
@@ -215,7 +215,7 @@ function PatientAccount({
 
       <div className="rounded-xl border border-white/10 bg-white/[0.06] p-3">
         <div className="flex items-center gap-2.5">
-          <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-white/25 bg-mint-500/20 text-sm font-bold text-mint-100">
+          <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-white/25 bg-mint-500/20 text-sm font-semibold text-mint-100">
             {photo ? (
               // eslint-disable-next-line @next/next/no-img-element -- photo de profil téléversée
               <img src={photo} alt={name} className="h-full w-full object-cover" />
@@ -283,14 +283,6 @@ function PatientShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="dashboard-theme dashboard-shell flex min-h-dvh">
       <aside className="sticky top-0 hidden h-dvh w-[276px] shrink-0 flex-col overflow-hidden bg-[#0B1A33] lg:flex">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-64 opacity-60"
-          style={{
-            backgroundImage:
-              'linear-gradient(0deg, rgba(16,185,129,0.16) 0%, rgba(16,185,129,0.04) 45%, transparent 100%)',
-          }}
-        />
         <div className="relative border-b border-white/10 px-4 py-5">
           <PatientBrand />
           <p className="mt-4 text-[11px] font-medium text-white/45">{t('patient.layout.espace')}</p>
@@ -314,7 +306,7 @@ function PatientShell({ children }: { children: React.ReactNode }) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-40 bg-[#06101F]/60 backdrop-blur-sm lg:hidden"
+              className="fixed inset-0 z-40 bg-[#06101F]/60 lg:hidden"
               onClick={() => setMobileOpen(false)}
               aria-label={t('patient.layout.fermerMenu')}
             />
@@ -351,7 +343,7 @@ function PatientShell({ children }: { children: React.ReactNode }) {
       </AnimatePresence>
 
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-[#E5E0D5] bg-[#FBFAF6]/92 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-[#E5E0D5] bg-[#FBFAF6]/92 px-4 sm:px-6 lg:px-8">
           <button
             type="button"
             className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[#51617A] transition hover:bg-[#EDE9DF] lg:hidden"
@@ -374,7 +366,7 @@ function PatientShell({ children }: { children: React.ReactNode }) {
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               {unreadMessages > 0 ? (
-                <span className="absolute -right-1 -top-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-[18px] text-white">
+                <span className="absolute -right-1 -top-1 inline-flex min-w-[20px] items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-semibold leading-[18px] text-white">
                   {unreadMessages > 99 ? '99+' : unreadMessages}
                 </span>
               ) : null}
@@ -384,7 +376,7 @@ function PatientShell({ children }: { children: React.ReactNode }) {
               className="flex items-center gap-2 rounded-full border border-[#E3DED2] bg-white p-1 pr-2.5 transition hover:border-[#C9D2DE]"
               aria-label={t('patient.layout.parametres')}
             >
-              <span className="relative h-8 w-8 overflow-hidden rounded-full bg-[#E7F7F0] text-xs font-bold text-[#14735A]">
+              <span className="relative h-8 w-8 overflow-hidden rounded-full bg-[#E7F7F0] text-xs font-semibold text-[#14735A]">
                 {photo ? (
                   // eslint-disable-next-line @next/next/no-img-element -- photo de profil téléversée
                   <img src={photo} alt={fullName} className="h-full w-full object-cover" />

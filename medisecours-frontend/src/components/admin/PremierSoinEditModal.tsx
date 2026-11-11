@@ -114,7 +114,7 @@ export default function PremierSoinEditModal({
 
   return createPortal(
     <div
-      className="dashboard-theme fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      className="dashboard-theme fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60"
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
       <div className="flex max-h-[85vh] w-full max-w-lg flex-col bg-white rounded-3xl" onClick={(e) => e.stopPropagation()}>
@@ -124,10 +124,10 @@ export default function PremierSoinEditModal({
           </button>
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10">
-              <span className="text-xl leading-none text-white font-bold">+</span>
+              <span className="text-xl leading-none text-white font-semibold">+</span>
             </div>
             <div>
-              <h2 className="text-lg font-bold text-white">{isNew ? t('admin.premierSoinModal.titleNew') : t('admin.premierSoinModal.titleEdit')}</h2>
+              <h2 className="text-lg font-semibold text-white">{isNew ? t('admin.premierSoinModal.titleNew') : t('admin.premierSoinModal.titleEdit')}</h2>
               {currentMaladie && (
                 <p className="mt-0.5 text-sm text-white/60">{currentMaladie.nom}</p>
               )}
@@ -138,7 +138,7 @@ export default function PremierSoinEditModal({
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
           <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7a8578]">{t('admin.premierSoinModal.titre')}</label>
+              <label className="mb-1.5 block text-xs font-semibold text-[#7a8578]">{t('admin.premierSoinModal.titre')}</label>
               <input
                 type="text"
                 value={getValue('titre')}
@@ -150,7 +150,7 @@ export default function PremierSoinEditModal({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7a8578]">{t('admin.premierSoinModal.maladieLiee')}</label>
+              <label className="mb-1.5 block text-xs font-semibold text-[#7a8578]">{t('admin.premierSoinModal.maladieLiee')}</label>
               <Combobox
                 value={currentMaladie}
                 onChange={(m) => setValue('maladie', m?.['@id'] || '')}
@@ -203,7 +203,7 @@ export default function PremierSoinEditModal({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7a8578]">{t('admin.premierSoinModal.niveauUrgence')}</label>
+              <label className="mb-1.5 block text-xs font-semibold text-[#7a8578]">{t('admin.premierSoinModal.niveauUrgence')}</label>
               <select
                 value={getValue('niveauUrgence')}
                 onChange={(e) => setValue('niveauUrgence', e.target.value)}
@@ -218,7 +218,7 @@ export default function PremierSoinEditModal({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7a8578]">{t('admin.premierSoinModal.description')}</label>
+              <label className="mb-1.5 block text-xs font-semibold text-[#7a8578]">{t('admin.premierSoinModal.description')}</label>
               <textarea
                 value={getValue('description')}
                 onChange={(e) => setValue('description', e.target.value)}
@@ -230,7 +230,7 @@ export default function PremierSoinEditModal({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7a8578]">{t('admin.premierSoinModal.symptomesOptionnel')}</label>
+              <label className="mb-1.5 block text-xs font-semibold text-[#7a8578]">{t('admin.premierSoinModal.symptomesOptionnel')}</label>
               <textarea
                 value={getValue('symptomes') || ''}
                 onChange={(e) => setValue('symptomes', e.target.value)}

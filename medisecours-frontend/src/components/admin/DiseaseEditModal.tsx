@@ -102,7 +102,7 @@ export default function DiseaseEditModal({
 
   return createPortal(
     <div
-      className="dashboard-theme fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      className="dashboard-theme fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60"
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
       onKeyDown={handleKeyDown}
       tabIndex={0}
@@ -115,7 +115,7 @@ export default function DiseaseEditModal({
           <div className="flex items-center gap-4">
             <CategoryIcon iconName={editing.categorie?.icone} categoryName={editing.categorie?.nom} size="lg" />
             <div>
-              <h2 className="text-lg font-bold text-white">{isNew ? t('admin.maladieModal.titleNew') : t('admin.maladieModal.titleEdit')}</h2>
+              <h2 className="text-lg font-semibold text-white">{isNew ? t('admin.maladieModal.titleNew') : t('admin.maladieModal.titleEdit')}</h2>
               <p className="mt-0.5 text-sm text-white/60">{isNew ? t('admin.maladieModal.subtitleNew') : t('admin.maladieModal.subtitleEdit')}</p>
             </div>
           </div>
@@ -126,7 +126,7 @@ export default function DiseaseEditModal({
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7a8578]">{t('admin.maladieModal.nom')}</label>
+                  <label className="mb-1.5 block text-xs font-semibold text-[#7a8578]">{t('admin.maladieModal.nom')}</label>
                   <input
                     type="text"
                     value={editing.nom || ''}
@@ -136,7 +136,7 @@ export default function DiseaseEditModal({
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7a8578]">{t('admin.maladieModal.gravite')}</label>
+                  <label className="mb-1.5 block text-xs font-semibold text-[#7a8578]">{t('admin.maladieModal.gravite')}</label>
                   <select
                     value={editing.niveauGravite || ''}
                     onChange={(e) => onFieldChange('niveauGravite', e.target.value)}
@@ -151,7 +151,7 @@ export default function DiseaseEditModal({
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7a8578]">{t('admin.maladieModal.categorie')}</label>
+                <label className="mb-1.5 block text-xs font-semibold text-[#7a8578]">{t('admin.maladieModal.categorie')}</label>
                 <CategorySelect value={editing.categorie} onChange={(iri) => onFieldChange('categorie', iri)} />
               </div>
 
@@ -187,7 +187,7 @@ export default function DiseaseEditModal({
 
               {editing.isAccident && (
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7a8578]">{t('admin.maladieModal.typeAccident')}</label>
+                  <label className="mb-1.5 block text-xs font-semibold text-[#7a8578]">{t('admin.maladieModal.typeAccident')}</label>
                   <input
                     type="text"
                     value={editing.typeAccident || ''}
@@ -199,7 +199,7 @@ export default function DiseaseEditModal({
               )}
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7a8578]">{t('admin.maladieModal.description')}</label>
+                <label className="mb-1.5 block text-xs font-semibold text-[#7a8578]">{t('admin.maladieModal.description')}</label>
                 <textarea
                   value={editing.description || ''}
                   onChange={(e) => onFieldChange('description', e.target.value)}
@@ -210,7 +210,7 @@ export default function DiseaseEditModal({
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7a8578]">{t('admin.maladieModal.symptomes')}</label>
+                <label className="mb-1.5 block text-xs font-semibold text-[#7a8578]">{t('admin.maladieModal.symptomes')}</label>
                 <textarea
                   value={editing.symptomes || ''}
                   onChange={(e) => onFieldChange('symptomes', e.target.value)}
@@ -221,7 +221,7 @@ export default function DiseaseEditModal({
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7a8578]">{t('admin.maladieModal.causes')}</label>
+                <label className="mb-1.5 block text-xs font-semibold text-[#7a8578]">{t('admin.maladieModal.causes')}</label>
                 <textarea
                   value={editing.causes || ''}
                   onChange={(e) => onFieldChange('causes', e.target.value)}
@@ -232,7 +232,7 @@ export default function DiseaseEditModal({
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7a8578]">{t('admin.maladieModal.traitement')}</label>
+                <label className="mb-1.5 block text-xs font-semibold text-[#7a8578]">{t('admin.maladieModal.traitement')}</label>
                 <textarea
                   value={editing.traitement || ''}
                   onChange={(e) => onFieldChange('traitement', e.target.value)}
@@ -243,7 +243,7 @@ export default function DiseaseEditModal({
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7a8578]">{t('admin.maladieModal.precautions')}</label>
+                <label className="mb-1.5 block text-xs font-semibold text-[#7a8578]">{t('admin.maladieModal.precautions')}</label>
                 <textarea
                   value={editing.precautions || ''}
                   onChange={(e) => onFieldChange('precautions', e.target.value)}
@@ -254,7 +254,7 @@ export default function DiseaseEditModal({
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7a8578]">{t('admin.maladieModal.imageUrlExternal')}</label>
+                <label className="mb-1.5 block text-xs font-semibold text-[#7a8578]">{t('admin.maladieModal.imageUrlExternal')}</label>
                 <div className="flex items-center gap-3">
                   {editing.imageUrl && (
                     <img
@@ -275,7 +275,7 @@ export default function DiseaseEditModal({
               </div>
 
               <div className="border-t border-[#dfe5db] pt-4">
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7a8578]">{t('admin.maladieModal.photos')}</label>
+                <label className="mb-2 block text-xs font-semibold text-[#7a8578]">{t('admin.maladieModal.photos')}</label>
                 <div className="flex flex-wrap gap-3" id="disease-images">
                   {existingImages.map((img, idx) => (
                     <div key={`existing-${idx}`} className="group relative h-20 w-20 overflow-hidden rounded-xl border border-[#dfe5db] bg-[#f8faf6]">

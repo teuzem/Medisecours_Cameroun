@@ -365,7 +365,7 @@ function StackedActivityChart({
       {metric === 'all' && (
         <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
           {ANALYTIC_TYPES.map((key) => (
-            <span key={key} className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+            <span key={key} className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
               <span className="h-2 w-2 rounded-full" style={{ backgroundColor: TYPE_COLORS[key] }} />
               {t(`etablissement.analytics.types.${key}`)}
             </span>
@@ -434,7 +434,7 @@ function TypeDonut({ totaux, accent }: { totaux: Record<string, number>; accent:
       </ResponsiveContainer>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-xl font-semibold tabular-nums text-slate-900 dark:text-white">{data.reduce((sum, d) => sum + d.value, 0)}</span>
-        <span className="text-[10px] text-slate-400">{t('etablissement.analytics.totalLabel')}</span>
+        <span className="text-[11px] text-slate-400">{t('etablissement.analytics.totalLabel')}</span>
       </div>
     </div>
   )
@@ -462,14 +462,14 @@ function EngagementFunnel({ totals }: { totals: Record<string, number> }) {
           </span>
           <div className="min-w-0">
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate text-xs font-bold text-slate-700 dark:text-slate-200">{label}</span>
+              <span className="truncate text-xs font-semibold text-slate-700 dark:text-slate-200">{label}</span>
               <span className="text-xs font-semibold tabular-nums text-slate-900 dark:text-white">{value}</span>
             </div>
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-              <div className="h-full rounded-full transition-all" style={{ width: `${Math.max((value / max) * 100, value > 0 ? 4 : 0)}%`, backgroundColor: color }} />
+              <div className="h-full rounded-full transition" style={{ width: `${Math.max((value / max) * 100, value > 0 ? 4 : 0)}%`, backgroundColor: color }} />
             </div>
           </div>
-          <span className="text-[10px] font-bold text-slate-400">{max > 0 ? `${Math.round((value / max) * 100)}%` : '0%'}</span>
+          <span className="text-[11px] font-semibold text-slate-400">{max > 0 ? `${Math.round((value / max) * 100)}%` : '0%'}</span>
         </div>
       ))}
     </div>
@@ -495,18 +495,18 @@ function ConversionOverview({ totals, accent }: { totals: Record<string, number>
           <div key={stage.key} title={`${stage.label}: ${stage.value} · ${rate}%`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
             <div className="min-w-0">
               <div className="mb-1 flex items-center justify-between gap-2">
-                <span className="truncate text-[11px] font-bold text-slate-700 dark:text-slate-200">{stage.label}</span>
-                <span className="text-[10px] font-semibold tabular-nums text-slate-500 dark:text-slate-400">{rate}%</span>
+                <span className="truncate text-[11px] font-semibold text-slate-700 dark:text-slate-200">{stage.label}</span>
+                <span className="text-[11px] font-semibold tabular-nums text-slate-500 dark:text-slate-400">{rate}%</span>
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                <div className="h-full rounded-full transition-all" style={{ width: `${Math.max((stage.value / max) * 100, stage.value > 0 ? 3 : 0)}%`, backgroundColor: accent }} />
+                <div className="h-full rounded-full transition" style={{ width: `${Math.max((stage.value / max) * 100, stage.value > 0 ? 3 : 0)}%`, backgroundColor: accent }} />
               </div>
             </div>
             <span className="w-12 text-right text-xs font-semibold tabular-nums text-slate-900 dark:text-white">{stage.value}</span>
           </div>
         )
       })}
-      <p className="rounded-lg bg-slate-50 px-3 py-2 text-[10px] font-semibold leading-4 text-slate-600 dark:bg-slate-900/70 dark:text-slate-300">
+      <p className="rounded-lg bg-slate-50 px-3 py-2 text-[11px] font-semibold leading-4 text-slate-600 dark:bg-slate-900/70 dark:text-slate-300">
         {t('etablissement.analytics.storyConversion', { rate: finalRate })}
       </p>
     </div>
@@ -536,16 +536,16 @@ function WeekdayActivity({ serie, accent }: { serie: SeriePoint[]; accent: strin
         <div key={day.index} title={`${day.label}: ${day.total}`} className="min-w-0 text-center">
           <div className="flex h-24 items-end justify-center rounded-md bg-slate-50 p-1 dark:bg-slate-950/40">
             <div
-              className="w-full max-w-6 rounded-sm transition-all"
+              className="w-full max-w-6 rounded-sm transition"
               style={{ height: `${Math.max((day.total / max) * 100, day.total > 0 ? 6 : 2)}%`, backgroundColor: accent }}
               title={`${day.label}: ${day.total}`}
             />
           </div>
-          <p className="mt-1 truncate text-[10px] font-bold text-slate-400">{day.label}</p>
+          <p className="mt-1 truncate text-[11px] font-semibold text-slate-400">{day.label}</p>
           <p className="text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-200">{day.total}</p>
         </div>
       ))}
-      <p className="col-span-full mt-1 text-[10px] font-semibold text-slate-400">{t('etablissement.analytics.weekdayHint')}</p>
+      <p className="col-span-full mt-1 text-[11px] font-semibold text-slate-400">{t('etablissement.analytics.weekdayHint')}</p>
     </div>
   )
 }
@@ -713,7 +713,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
                   key={p}
                   type="button"
                   onClick={() => selectPeriod(p)}
-                  className={`rounded-md px-2.5 py-1.5 text-xs font-bold transition ${
+                  className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition ${
                     period === p
                       ? 'bg-primary-900 text-white dark:bg-white dark:text-primary-900'
                       : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
@@ -760,7 +760,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
           <button
             type="button"
             onClick={refresh}
-            className="rounded-lg bg-primary-900 px-4 py-2 text-xs font-bold text-white transition hover:opacity-90 dark:bg-white dark:text-primary-900"
+            className="rounded-lg bg-primary-900 px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 dark:bg-white dark:text-primary-900"
           >
             {t('etablissement.analytics.retry')}
           </button>
@@ -769,7 +769,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
         <div className="mt-6 space-y-5">
           {/* Live status + growth */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex w-fit items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-[11px] font-bold text-slate-500 dark:bg-slate-800/80 dark:text-slate-300">
+            <div className="inline-flex w-fit items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-[11px] font-semibold text-slate-500 dark:bg-slate-800/80 dark:text-slate-300">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-mint-500 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-mint-500" />
@@ -782,7 +782,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
               )}
             </div>
             <div
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold ${
                 growthTone === 'up'
                   ? 'bg-mint-50 text-primary-700 dark:bg-primary-500/10 dark:text-mint-200'
                   : growthTone === 'down'
@@ -809,7 +809,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
             <GlassCard className="!p-4">
               <div className="flex items-center gap-2">
                 <Lightbulb className="h-4 w-4" style={{ color: accent }} />
-                <p className="text-sm font-extrabold text-slate-900 dark:text-white">{t('etablissement.analytics.insightsTitle')}</p>
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">{t('etablissement.analytics.insightsTitle')}</p>
               </div>
               <p className="mt-0.5 text-[11px] font-semibold text-slate-400 dark:text-slate-500">{t('etablissement.analytics.insightsSubtitle')}</p>
               <ul className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -841,16 +841,16 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
                 <div>
                   <div className="flex items-center gap-2">
                     <TrendingUp className="h-4 w-4" style={{ color: accent }} />
-                    <p className="text-sm font-extrabold text-slate-900 dark:text-white">{t('etablissement.analytics.stackTitle')}</p>
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white">{t('etablissement.analytics.stackTitle')}</p>
                   </div>
                   <p className="mt-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500">{t('etablissement.analytics.stackSubtitle')}</p>
                 </div>
-                <label className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
+                <label className="flex items-center gap-2 text-[11px] font-semibold text-slate-400">
                   <span>{t('etablissement.analytics.metricLabel')}</span>
                   <select
                     value={metric}
                     onChange={(event) => setMetric(event.target.value as (typeof METRIC_OPTIONS)[number])}
-                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold normal-case tracking-normal text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold normal-case tracking-normal text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                   >
                     {METRIC_OPTIONS.map((key) => (
                       <option key={key} value={key}>
@@ -867,13 +867,13 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
             <GlassCard className="!p-5">
               <div className="flex items-center gap-2">
                 <Target className="h-4 w-4 text-slate-500 dark:text-slate-400" />
-                <p className="text-sm font-extrabold text-slate-900 dark:text-white">{t('etablissement.analytics.funnelTitle')}</p>
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">{t('etablissement.analytics.funnelTitle')}</p>
               </div>
               <p className="mt-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500">{t('etablissement.analytics.funnelSubtitle')}</p>
               <div className="mt-5">
                 <EngagementFunnel totals={data.totaux} />
               </div>
-              <p className="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-[10px] font-semibold leading-4 text-slate-600 dark:bg-slate-900/70 dark:text-slate-300">
+              <p className="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-[11px] font-semibold leading-4 text-slate-600 dark:bg-slate-900/70 dark:text-slate-300">
                 {t('etablissement.analytics.storyFunnel', {
                   reach: data.totaux.fiche ?? 0,
                   care: (data.totaux.sos ?? 0) + (data.totaux.avis ?? 0) + (data.totaux.service ?? 0),
@@ -888,7 +888,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
               <GlassCard className="!p-5 lg:col-span-2">
                 <div className="flex items-center gap-2">
                   <Clock className="h-4 w-4" style={{ color: accent }} />
-                  <p className="text-sm font-extrabold text-slate-900 dark:text-white">{t('etablissement.analytics.hourlyTitle')}</p>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{t('etablissement.analytics.hourlyTitle')}</p>
                 </div>
                 <p className="mt-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500">{t('etablissement.analytics.hourlySubtitle')}</p>
                 <div className="mt-3">
@@ -898,7 +898,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
               <GlassCard className="!p-5">
                 <div className="flex items-center gap-2">
                   <BarChart3 className="h-4 w-4" style={{ color: accent }} />
-                  <p className="text-sm font-extrabold text-slate-900 dark:text-white">{t('etablissement.analytics.breakdownTitle')}</p>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{t('etablissement.analytics.breakdownTitle')}</p>
                 </div>
                 <p className="mt-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500">{t('etablissement.analytics.breakdownSubtitle')}</p>
                 <div className="mt-3">
@@ -912,7 +912,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
           <GlassCard className="!p-5">
             <div className="flex items-center gap-2">
               <Target className="h-4 w-4" style={{ color: accent }} />
-              <p className="text-sm font-extrabold text-slate-900 dark:text-white">{t('etablissement.analytics.conversionTitle')}</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">{t('etablissement.analytics.conversionTitle')}</p>
             </div>
             <p className="mt-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500">{t('etablissement.analytics.conversionSubtitle')}</p>
             <div className="mt-4">
@@ -925,7 +925,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
               <GlassCard className="flex flex-col justify-between !p-5">
                 <div>
-                  <p className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500">{t('etablissement.analytics.totalLabel')}</p>
+                  <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">{t('etablissement.analytics.totalLabel')}</p>
                   <p className="mt-2 font-display text-4xl font-semibold tracking-tight text-slate-900 dark:text-white">
                     <LiveNumber target={data.total} />
                   </p>
@@ -934,7 +934,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
                   </p>
                   {data.comparaison && (
                     <p className="mt-2 text-[11px] text-slate-400 dark:text-slate-500">
-                      {t('etablissement.analytics.previousPeriod')}: <span className="font-bold tabular-nums">{data.comparaison.totalPeriodePrecedente}</span>
+                      {t('etablissement.analytics.previousPeriod')}: <span className="font-semibold tabular-nums">{data.comparaison.totalPeriodePrecedente}</span>
                     </p>
                   )}
                 </div>
@@ -942,7 +942,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
               <GlassCard className="!p-5 lg:col-span-2">
                 <div className="flex items-center gap-2">
                   <CalendarDays className="h-4 w-4" style={{ color: accent }} />
-                  <p className="text-sm font-extrabold text-slate-900 dark:text-white">{t('etablissement.analytics.weekdayTitle')}</p>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{t('etablissement.analytics.weekdayTitle')}</p>
                 </div>
                 <p className="mt-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500">{t('etablissement.analytics.weekdaySubtitle')}</p>
                 <div className="mt-4">
@@ -960,7 +960,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
           {/* Breakdown list + top services */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <GlassCard className="!p-5">
-              <p className="text-sm font-extrabold text-slate-900 dark:text-white">{t('etablissement.analytics.breakdownTitle')}</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">{t('etablissement.analytics.breakdownTitle')}</p>
               <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">{t('etablissement.analytics.breakdownSubtitle')}</p>
               <div className="mt-4 space-y-3">
                 {breakdown.length === 0 ? (
@@ -974,11 +974,11 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
                         <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg" style={{ background: `${color}1a`, color }}>
                           <TypeIcon type={row.type} className="h-3.5 w-3.5" />
                         </span>
-                        <span className="min-w-0 flex-1 truncate text-xs font-bold text-slate-700 dark:text-slate-200">
+                        <span className="min-w-0 flex-1 truncate text-xs font-semibold text-slate-700 dark:text-slate-200">
                           {t(`etablissement.analytics.types.${row.type}`)}
                         </span>
                         <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                          <div className="h-full rounded-full transition-all" style={{ width: `${Math.max((row.count / maxCount) * 100, 6)}%`, backgroundColor: color }} />
+                          <div className="h-full rounded-full transition" style={{ width: `${Math.max((row.count / maxCount) * 100, 6)}%`, backgroundColor: color }} />
                         </div>
                         <span className="w-10 text-right text-xs font-semibold tabular-nums text-slate-900 dark:text-white">
                           <LiveNumber target={row.count} />
@@ -991,7 +991,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
             </GlassCard>
 
             <GlassCard className="!p-5">
-              <p className="text-sm font-extrabold text-slate-900 dark:text-white">{t('etablissement.analytics.topServicesTitle')}</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">{t('etablissement.analytics.topServicesTitle')}</p>
               <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">{t('etablissement.analytics.topServicesSubtitle')}</p>
               <div className="mt-4 space-y-3">
                 {data.topServices.length === 0 ? (
@@ -1009,16 +1009,16 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
                           <span className={i > 2 ? 'text-slate-500 dark:text-slate-300' : ''}>{i + 1}</span>
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-bold text-slate-800 dark:text-slate-100">
+                          <p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">
                             {svc.service}
                             {i === 0 && (
-                              <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-semibold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+                              <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
                                 {t('etablissement.analytics.tendance')}
                               </span>
                             )}
                           </p>
                           <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                            <div className="h-full rounded-full bg-amber-500 transition-all" style={{ width: `${Math.max((svc.nb / maxCount) * 100, 6)}%` }} />
+                            <div className="h-full rounded-full bg-amber-500 transition" style={{ width: `${Math.max((svc.nb / maxCount) * 100, 6)}%` }} />
                           </div>
                         </div>
                         <span className="text-xs font-semibold tabular-nums text-slate-900 dark:text-white">
@@ -1037,11 +1037,11 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
             <GlassCard className="!p-5 lg:col-span-2">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-sm font-extrabold text-slate-900 dark:text-white">{t('etablissement.analytics.docsTitle')}</p>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{t('etablissement.analytics.docsTitle')}</p>
                   <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">{t('etablissement.analytics.docsSubtitle')}</p>
                 </div>
                 {data.medecinsActivite.length > 0 && (
-                  <span className="rounded-full bg-mint-100 px-2.5 py-1 text-[10px] font-semibold text-primary-700 dark:bg-primary-500/15 dark:text-mint-200">
+                  <span className="rounded-full bg-mint-100 px-2.5 py-1 text-[11px] font-semibold text-primary-700 dark:bg-primary-500/15 dark:text-mint-200">
                     {data.medecinsActivite.length} {t('etablissement.analytics.docsCount')}
                   </span>
                 )}
@@ -1068,8 +1068,8 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
                         </span>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2">
-                            <p className="truncate text-xs font-extrabold text-slate-900 dark:text-white">{name}</p>
-                            <span className="text-[10px] font-semibold tabular-nums text-slate-500 dark:text-slate-300">
+                            <p className="truncate text-xs font-semibold text-slate-900 dark:text-white">{name}</p>
+                            <span className="text-[11px] font-semibold tabular-nums text-slate-500 dark:text-slate-300">
                               {m.consultations} {t('etablissement.analytics.docsConsultations')} · {m.prescriptions} {t('etablissement.analytics.docsPrescriptions')}
                             </span>
                           </div>
@@ -1077,14 +1077,14 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
                           <div className="mt-2 flex h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                             {total > 0 ? (
                               <>
-                                <div className="h-full rounded-l-full bg-mint-500 transition-all" style={{ width: `${(m.consultations / Math.max(maxDocActivity, 1)) * 100}%` }} />
-                                <div className="h-full rounded-r-full bg-primary-500 transition-all" style={{ width: `${(m.prescriptions / Math.max(maxDocActivity, 1)) * 100}%` }} />
+                                <div className="h-full rounded-l-full bg-mint-500 transition" style={{ width: `${(m.consultations / Math.max(maxDocActivity, 1)) * 100}%` }} />
+                                <div className="h-full rounded-r-full bg-primary-500 transition" style={{ width: `${(m.prescriptions / Math.max(maxDocActivity, 1)) * 100}%` }} />
                               </>
                             ) : (
                               <div className="h-full w-full rounded-full bg-slate-100 dark:bg-slate-800" />
                             )}
                           </div>
-                          <p className="mt-1.5 text-[10px] font-semibold text-slate-400 dark:text-slate-500">
+                          <p className="mt-1.5 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
                             {total > 0 ? `${t('etablissement.analytics.lastActivity')} ${fullDate(m.dernierActivite, locale)}` : t('etablissement.analytics.docsAucune')}
                           </p>
                         </div>
@@ -1097,14 +1097,14 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
             <GlassCard className="!p-5">
               <div className="flex items-center gap-2">
                 <UsersRound className="h-4 w-4 text-slate-500 dark:text-slate-400" />
-                <p className="text-sm font-extrabold text-slate-900 dark:text-white">{t('etablissement.analytics.teamSignalTitle')}</p>
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">{t('etablissement.analytics.teamSignalTitle')}</p>
               </div>
               <p className="mt-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500">{t('etablissement.analytics.teamSignalSubtitle')}</p>
               <div className="mt-5 space-y-3">
                 <SignalRow label={t('etablissement.analytics.teamMembers')} value={data.equipe?.total ?? 0} />
                 <SignalRow label={t('etablissement.analytics.teamDoctors')} value={data.equipe?.medecinsAffilies ?? data.medecinsActivite.length} />
                 <SignalRow label={t('etablissement.analytics.teamActive')} value={Object.values(data.equipe?.actifs ?? {}).reduce((sum, count) => sum + count, 0)} />
-                <div className="flex items-center gap-2 pt-2 text-[10px] font-semibold text-slate-400">
+                <div className="flex items-center gap-2 pt-2 text-[11px] font-semibold text-slate-400">
                   <span className="h-2 w-2 rounded-full bg-mint-500" />
                   {t('etablissement.analytics.generatedAt', { date: fullDate(data.generatedAt, locale) })}
                 </div>

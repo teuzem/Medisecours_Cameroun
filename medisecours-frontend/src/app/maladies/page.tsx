@@ -145,7 +145,7 @@ function OrientationContent() {
   return (
     <main className="w-full py-8 sm:py-10">
       <header className="border-b border-slate-200 pb-6 dark:border-white/10">
-        <h1 className="mt-2 font-display text-3xl font-bold text-slate-950 dark:text-white">
+        <h1 className="mt-2 font-display text-3xl font-semibold text-slate-950 dark:text-white">
           {t('visitor.orientation.title')}
         </h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">
@@ -172,7 +172,7 @@ function OrientationContent() {
       <form onSubmit={submit} className="mt-6 border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-slate-900 sm:p-6">
         <div className="flex flex-col gap-3 border-b border-slate-100 pb-5 dark:border-white/10 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="font-display text-xl font-bold text-slate-950 dark:text-white">{t('visitor.orientation.observedSigns')}</h2>
+            <h2 className="font-display text-xl font-semibold text-slate-950 dark:text-white">{t('visitor.orientation.observedSigns')}</h2>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-300">
               {t('visitor.orientation.observedSignsDesc')}
             </p>
@@ -186,7 +186,7 @@ function OrientationContent() {
 
         <div className="mt-5 grid gap-6 lg:grid-cols-[1.35fr_0.85fr]">
           <div>
-            <label className="text-xs font-bold uppercase text-slate-500">{t('visitor.orientation.searchSign')}</label>
+            <label className="text-xs font-semibold text-slate-500">{t('visitor.orientation.searchSign')}</label>
             <div className="mt-2 flex h-11 items-center gap-2 border border-slate-200 bg-slate-50 px-3 dark:border-white/10 dark:bg-slate-950">
               <Search className="h-4 w-4 text-slate-400" />
               <input
@@ -207,14 +207,14 @@ function OrientationContent() {
             {selectedSymptoms.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2">
                 {selectedSymptoms.map((symptom) => (
-                  <button key={symptom.id} type="button" onClick={() => toggleSymptom(Number(symptom.id))} className="inline-flex items-center gap-2 bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white">
+                  <button key={symptom.id} type="button" onClick={() => toggleSymptom(Number(symptom.id))} className="inline-flex items-center gap-2 bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white">
                     <CheckCircle2 className="h-3.5 w-3.5" /> {symptom.nom}
                   </button>
                 ))}
               </div>
             )}
 
-            <label className="mt-5 block text-xs font-bold uppercase text-slate-500">{t('visitor.orientation.freeDescription')}</label>
+            <label className="mt-5 block text-xs font-semibold text-slate-500">{t('visitor.orientation.freeDescription')}</label>
             <textarea
               value={freeText}
               onChange={(event) => { setFreeText(event.target.value); setTriage(null) }}
@@ -227,11 +227,11 @@ function OrientationContent() {
 
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
-              <label className="text-xs font-bold uppercase text-slate-500">
+              <label className="text-xs font-semibold text-slate-500">
                 {t('visitor.orientation.durationDays')}
                 <input type="number" min="0" max="3650" value={durationDays} onChange={(event) => { setDurationDays(event.target.value); setTriage(null) }} className="mt-2 h-11 w-full border border-slate-200 bg-white px-3 text-sm font-normal outline-none dark:border-white/10 dark:bg-slate-950 dark:text-white" />
               </label>
-              <label className="text-xs font-bold uppercase text-slate-500">
+              <label className="text-xs font-semibold text-slate-500">
                 {t('visitor.orientation.intensity')}
                 <select value={intensity} onChange={(event) => { setIntensity(event.target.value); setTriage(null) }} className="mt-2 h-11 w-full border border-slate-200 bg-white px-3 text-sm font-normal outline-none dark:border-white/10 dark:bg-slate-950 dark:text-white">
                   <option value="LEGERE">{t('visitor.orientation.intensityLight')}</option>
@@ -241,7 +241,7 @@ function OrientationContent() {
               </label>
             </div>
             <div>
-              <p className="text-xs font-bold uppercase text-slate-500">{t('visitor.orientation.context')}</p>
+              <p className="text-xs font-semibold text-slate-500">{t('visitor.orientation.context')}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {CONTEXT_OPTIONS.map((option) => (
                   <button key={option.value} type="button" onClick={() => toggleContext(option.value)} className={`border px-3 py-1.5 text-xs font-semibold ${contexts.includes(option.value) ? 'border-primary-600 bg-primary-600 text-white' : 'border-slate-200 bg-white text-slate-600 dark:border-white/10 dark:bg-slate-950 dark:text-slate-200'}`}>
@@ -250,7 +250,7 @@ function OrientationContent() {
                 ))}
               </div>
             </div>
-            <button type="submit" disabled={submitting} className="inline-flex h-12 w-full items-center justify-center gap-2 bg-slate-950 px-5 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-60 dark:bg-emerald-600 dark:hover:bg-emerald-500">
+            <button type="submit" disabled={submitting} className="inline-flex h-12 w-full items-center justify-center gap-2 bg-slate-950 px-5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60 dark:bg-emerald-600 dark:hover:bg-emerald-500">
               <Stethoscope className="h-4 w-4" />
               {submitting ? t('visitor.orientation.orienting') : t('visitor.orientation.getOrientation')}
             </button>
@@ -263,7 +263,7 @@ function OrientationContent() {
       <section className="mt-10 border-t border-slate-200 pt-8 dark:border-white/10">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="mt-1 font-display text-2xl font-bold text-slate-950 dark:text-white">{t('visitor.orientation.catalogTitle')}</h2>
+            <h2 className="mt-1 font-display text-2xl font-semibold text-slate-950 dark:text-white">{t('visitor.orientation.catalogTitle')}</h2>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">
               {t('visitor.orientation.catalogDesc')}
             </p>
@@ -281,8 +281,8 @@ function OrientationContent() {
               <Link key={item.id} href={`/maladies/${item.id}`} className="group border border-slate-200 bg-white p-4 transition hover:border-emerald-400 dark:border-white/10 dark:bg-slate-900">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-bold uppercase text-slate-400">{item.categorie?.nom ?? t('visitor.orientation.generalHealth')}</p>
-                    <h3 className="mt-1 font-bold text-slate-950 group-hover:text-emerald-700 dark:text-white dark:group-hover:text-emerald-300">{item.nom}</h3>
+                    <p className="text-xs font-semibold text-slate-400">{item.categorie?.nom ?? t('visitor.orientation.generalHealth')}</p>
+                    <h3 className="mt-1 font-semibold text-slate-950 group-hover:text-emerald-700 dark:text-white dark:group-hover:text-emerald-300">{item.nom}</h3>
                   </div>
                   <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-1" />
                 </div>
@@ -334,10 +334,10 @@ function OrientationResult({ data }: { data: any }) {
         <div className="flex gap-3">
           <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0" />
           <div>
-            <h2 className="mt-1 font-display text-xl font-bold">{orientation.messageOrientation}</h2>
+            <h2 className="mt-1 font-display text-xl font-semibold">{orientation.messageOrientation}</h2>
           </div>
         </div>
-        <span className="w-fit border border-current/20 bg-white/60 px-3 py-1 text-xs font-black uppercase dark:bg-white/10">
+        <span className="w-fit border border-current/20 bg-white/60 px-3 py-1 text-xs font-semibold dark:bg-white/10">
           {levelLabel[level] ?? level}
         </span>
       </div>
@@ -357,10 +357,10 @@ function OrientationResult({ data }: { data: any }) {
 
       {orientation.protocoles?.length > 0 && (
         <div className="mt-5">
-          <p className="text-xs font-bold text-current/80">{t('visitor.orientation.associatedFirstAid')}</p>
+          <p className="text-xs font-semibold text-current/80">{t('visitor.orientation.associatedFirstAid')}</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {orientation.protocoles.map((protocol: any) => (
-              <Link key={protocol.slug} href={`/premiers-soins/${protocol.slug}`} className="flex items-center justify-between gap-3 border border-current/15 bg-white/70 p-3 text-sm font-bold transition hover:bg-white dark:bg-white/10 dark:hover:bg-white/15">
+              <Link key={protocol.slug} href={`/premiers-soins/${protocol.slug}`} className="flex items-center justify-between gap-3 border border-current/15 bg-white/70 p-3 text-sm font-semibold transition hover:bg-white dark:bg-white/10 dark:hover:bg-white/15">
                 {protocol.titre}
                 <ArrowRight className="h-4 w-4 shrink-0" />
               </Link>
@@ -371,25 +371,25 @@ function OrientationResult({ data }: { data: any }) {
 
       <div className="mt-5 flex flex-wrap gap-2 border-t border-current/15 pt-5">
         {(isCritical || isHigh) && (
-          <a href={emergencyCallHref()} className="inline-flex h-11 items-center gap-2 bg-red-700 px-4 text-sm font-bold text-white hover:bg-red-600">
+          <a href={emergencyCallHref()} className="inline-flex h-11 items-center gap-2 bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-600">
             <PhoneCall className="h-4 w-4" /> {t('visitor.orientation.callEmergency', { number: EMERGENCY_NUMBER })}
           </a>
         )}
-        <Link href="/medecins" className="inline-flex h-11 items-center gap-2 bg-slate-950 px-4 text-sm font-bold text-white hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500">
+        <Link href="/medecins" className="inline-flex h-11 items-center gap-2 bg-slate-950 px-4 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500">
           <MessageSquareText className="h-4 w-4" /> {t('visitor.orientation.consultDoctor')}
         </Link>
-        <Link href="/centres" className="inline-flex h-11 items-center gap-2 border border-current/20 bg-white/60 px-4 text-sm font-bold hover:bg-white dark:bg-white/10">
+        <Link href="/centres" className="inline-flex h-11 items-center gap-2 border border-current/20 bg-white/60 px-4 text-sm font-semibold hover:bg-white dark:bg-white/10">
           <Building2 className="h-4 w-4" /> {t('visitor.orientation.findCentre')}
         </Link>
       </div>
 
       {data.causesAEvaluer?.length > 0 && (
         <details className="mt-5 border-t border-current/15 pt-4">
-          <summary className="cursor-pointer text-sm font-bold">{t('visitor.orientation.doctorMayAssess')}</summary>
+          <summary className="cursor-pointer text-sm font-semibold">{t('visitor.orientation.doctorMayAssess')}</summary>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {data.causesAEvaluer.map((cause: any) => (
               <div key={cause.id ?? cause.nom} className="border border-current/15 bg-white/60 p-3 dark:bg-white/10">
-                <p className="text-sm font-bold">{cause.nom}</p>
+                <p className="text-sm font-semibold">{cause.nom}</p>
                 <p className="mt-1 text-xs leading-5 opacity-80">{cause.raisonOrientation}</p>
               </div>
             ))}
@@ -405,13 +405,13 @@ function OrientationResult({ data }: { data: any }) {
 function ResultList({ title, items, icon: Icon, ordered = false }: { title: string; items: string[]; icon: any; ordered?: boolean }) {
   return (
     <div className="mt-5 border-t border-current/15 pt-4">
-      <p className="flex items-center gap-2 text-xs font-bold">
+      <p className="flex items-center gap-2 text-xs font-semibold">
         <Icon className="h-4 w-4" /> {title}
       </p>
       <ol className="mt-3 space-y-2 text-sm leading-6">
         {items.map((item, index) => (
           <li key={`${title}-${item}`} className="flex gap-3">
-            <span className="font-black">{ordered ? `${index + 1}.` : '•'}</span>
+            <span className="font-semibold">{ordered ? `${index + 1}.` : '•'}</span>
             <span>{item}</span>
           </li>
         ))}

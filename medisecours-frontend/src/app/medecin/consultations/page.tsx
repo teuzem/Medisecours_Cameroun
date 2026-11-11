@@ -145,7 +145,7 @@ export default function MedecinConsultationsPage() {
     <div className="medecin-consultations-page py-6 lg:py-8">
       {/* En-tête */}
       <div className="medecin-consultations-header mb-8">
-        <h1 className="font-display text-2xl font-bold">{t('consultations.title')}</h1>
+        <h1 className="font-display text-2xl font-semibold">{t('consultations.title')}</h1>
         <p className="mt-1">
           {counts.OUVERTE > 0
             ? t('consultations.pendingCount', { count: counts.OUVERTE })
@@ -288,9 +288,9 @@ export default function MedecinConsultationsPage() {
                       <span className="medecin-consultation-detail-label">{t('consultations.priority')}</span>
                       <span className="medecin-consultation-detail-value">
                         {c.priorite === 'CRITIQUE' ? (
-                          <span className="text-red-500 font-bold flex items-center gap-1"><AlertTriangle className="w-3 h-3" /> {t('consultations.priorityCritical')}</span>
+                          <span className="text-red-500 font-semibold flex items-center gap-1"><AlertTriangle className="w-3 h-3" /> {t('consultations.priorityCritical')}</span>
                         ) : c.priorite === 'URGENTE' ? (
-                          <span className="text-amber-500 font-bold flex items-center gap-1"><AlertTriangle className="w-3 h-3" /> {t('consultations.priorityUrgent')}</span>
+                          <span className="text-amber-500 font-semibold flex items-center gap-1"><AlertTriangle className="w-3 h-3" /> {t('consultations.priorityUrgent')}</span>
                         ) : (
                           <span className="text-emerald-500 font-medium">{t('consultations.priorityNormal')}</span>
                         )}

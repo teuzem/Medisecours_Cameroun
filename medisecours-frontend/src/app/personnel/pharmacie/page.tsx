@@ -163,7 +163,7 @@ export default function PersonnelPharmaciePage() {
   return (
     <div className="py-4 sm:py-6">
       <div>
-        <h2 className="font-display text-lg font-bold text-[#0F2C52] dark:text-white">{t('personnel.pharmacie.titre')}</h2>
+        <h2 className="font-display text-lg font-semibold text-[#0F2C52] dark:text-white">{t('personnel.pharmacie.titre')}</h2>
         <p className="mt-1 text-sm text-[#6B7280] dark:text-[#9CA3AF]">{t('personnel.pharmacie.intro')}</p>
       </div>
 
@@ -282,22 +282,22 @@ export default function PersonnelPharmaciePage() {
         {detailFor ? (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-bold text-[#0F2C52] dark:text-white">
+              <p className="text-sm font-semibold text-[#0F2C52] dark:text-white">
                 {detailFor.patient ? `${detailFor.patient.prenom} ${detailFor.patient.nom}` : `#${detailFor.id}`}
               </p>
-              <span className="rounded-full bg-[#EAF0F7] px-2.5 py-1 text-xs font-bold text-[#1E3A5F] dark:bg-white/10 dark:text-white">
+              <span className="rounded-full bg-[#EAF0F7] px-2.5 py-1 text-xs font-semibold text-[#1E3A5F] dark:bg-white/10 dark:text-white">
                 {t(`personnel.pharmacie.statuts.${detailFor.statut}`)}
               </span>
             </div>
 
             {detailFor.montantTotal != null ? (
-              <p className="text-lg font-extrabold tabular-nums text-[#0F2C52] dark:text-white">
+              <p className="text-lg font-semibold tabular-nums text-[#0F2C52] dark:text-white">
                 {Number(detailFor.montantTotal).toLocaleString('fr-FR')} FCFA
               </p>
             ) : null}
 
             <div>
-              <h3 className="text-xs font-bold text-[#8A9BAE] dark:text-white/40">
+              <h3 className="text-xs font-semibold text-[#8A9BAE] dark:text-white/40">
                 {t('personnel.pharmacie.medicaments')}
               </h3>
               {(detailFor.medicaments ?? []).length === 0 ? (
@@ -308,7 +308,7 @@ export default function PersonnelPharmaciePage() {
                 <ul className="mt-2 space-y-2">
                   {(detailFor.medicaments ?? []).map((m, index) => (
                     <li key={m.id ?? index} className="rounded-xl bg-[#F8FBFE] p-3 dark:bg-white/5">
-                      <p className="text-sm font-bold text-[#0F2C52] dark:text-white">{m.nom}</p>
+                      <p className="text-sm font-semibold text-[#0F2C52] dark:text-white">{m.nom}</p>
                       <p className="mt-1 text-xs leading-5 text-[#6B7280] dark:text-[#9CA3AF]">
                         {m.posologie}
                         {m.duree ? ` · ${m.duree}` : ''}
@@ -329,14 +329,14 @@ export default function PersonnelPharmaciePage() {
             <dl className="grid gap-2 sm:grid-cols-2">
               {detailFor.facturePar ? (
                 <div className="rounded-lg bg-[#F8FBFE] p-3 dark:bg-white/5">
-                  <dt className="text-[11px] font-bold text-[#8A9BAE] dark:text-white/40">{t('personnel.pharmacie.facturePar')}</dt>
-                  <dd className="mt-0.5 text-sm font-bold text-[#0F2C52] dark:text-white">{detailFor.facturePar}</dd>
+                  <dt className="text-[11px] font-semibold text-[#8A9BAE] dark:text-white/40">{t('personnel.pharmacie.facturePar')}</dt>
+                  <dd className="mt-0.5 text-sm font-semibold text-[#0F2C52] dark:text-white">{detailFor.facturePar}</dd>
                 </div>
               ) : null}
               {detailFor.payePar ? (
                 <div className="rounded-lg bg-[#F8FBFE] p-3 dark:bg-white/5">
-                  <dt className="text-[11px] font-bold text-[#8A9BAE] dark:text-white/40">{t('personnel.pharmacie.payePar')}</dt>
-                  <dd className="mt-0.5 text-sm font-bold text-[#0F2C52] dark:text-white">{detailFor.payePar}</dd>
+                  <dt className="text-[11px] font-semibold text-[#8A9BAE] dark:text-white/40">{t('personnel.pharmacie.payePar')}</dt>
+                  <dd className="mt-0.5 text-sm font-semibold text-[#0F2C52] dark:text-white">{detailFor.payePar}</dd>
                 </div>
               ) : null}
             </dl>

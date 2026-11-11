@@ -82,7 +82,7 @@ function Review({ review }: { review: PublicMedecinAvis }) {
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap justify-between gap-2">
-            <p className="font-bold text-slate-900 dark:text-white">{patient}</p>
+            <p className="font-semibold text-slate-900 dark:text-white">{patient}</p>
             <time dateTime={review.createdAt} className="text-xs text-slate-500">{date}</time>
           </div>
           <div className="mt-1"><Stars note={review.note} size="h-3.5 w-3.5" /></div>
@@ -216,13 +216,13 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
     return (
       <main className="mx-auto max-w-2xl px-4 py-16 text-center sm:px-6">
         <Stethoscope className="mx-auto h-12 w-12 text-slate-400" aria-hidden="true" />
-        <h1 className="mt-4 font-display text-2xl font-bold text-slate-950 dark:text-white">
+        <h1 className="mt-4 font-display text-2xl font-semibold text-slate-950 dark:text-white">
           {t('visitor.medecinDetail.notFoundTitle')}
         </h1>
         <p className="mt-2 text-sm text-slate-500">{t('visitor.medecinDetail.notFoundDesc')}</p>
         <Link
           href="/medecins"
-          className="mt-6 inline-flex min-h-11 items-center gap-2 bg-slate-950 px-4 text-sm font-bold text-white"
+          className="mt-6 inline-flex min-h-11 items-center gap-2 bg-slate-950 px-4 text-sm font-semibold text-white"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {t('visitor.medecinDetail.backToDoctors')}
@@ -260,7 +260,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
             {t('visitor.medecinDetail.reportPrivateNote')}
           </div>
           <div>
-            <label htmlFor="report-reason" className="text-sm font-bold text-slate-900 dark:text-white">
+            <label htmlFor="report-reason" className="text-sm font-semibold text-slate-900 dark:text-white">
               {t('visitor.medecinDetail.reportReasonLabel')}
             </label>
             <select
@@ -277,7 +277,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
             </select>
           </div>
           <div>
-            <label htmlFor="report-description" className="text-sm font-bold text-slate-900 dark:text-white">
+            <label htmlFor="report-description" className="text-sm font-semibold text-slate-900 dark:text-white">
               {t('visitor.medecinDetail.reportDescriptionLabel')}
             </label>
             <textarea
@@ -300,14 +300,14 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
               type="button"
               onClick={() => setReportOpen(false)}
               disabled={reportSending}
-              className="min-h-11 border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 disabled:opacity-50 dark:border-white/15 dark:bg-slate-900 dark:text-white"
+              className="min-h-11 border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 disabled:opacity-50 dark:border-white/15 dark:bg-slate-900 dark:text-white"
             >
               {t('visitor.medecinDetail.reportCancel')}
             </button>
             <button
               type="submit"
               disabled={reportSending || !reportReason || reportDescription.trim().length < 20}
-              className="min-h-11 bg-red-700 px-4 text-sm font-bold text-white hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-11 bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {reportSending ? t('visitor.medecinDetail.reportSending') : t('visitor.medecinDetail.reportSubmit')}
             </button>
@@ -317,7 +317,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
 
       <Link
         href="/medecins"
-        className="inline-flex min-h-10 items-center gap-2 text-sm font-bold text-slate-600 hover:text-slate-950 dark:text-slate-300"
+        className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-950 dark:text-slate-300"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         {t('visitor.medecinDetail.allDoctors')}
@@ -326,7 +326,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
       <section className="mt-4 border border-slate-200 bg-white dark:border-white/10 dark:bg-slate-900">
         <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="flex min-w-0 flex-col gap-5 sm:flex-row">
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden bg-emerald-100 text-xl font-black text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200">
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden bg-emerald-100 text-xl font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200">
               {photo ? (
                 <Image
                   src={photo}
@@ -341,11 +341,11 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="break-words font-display text-2xl font-bold text-slate-950 dark:text-white sm:text-3xl">
+                <h1 className="break-words font-display text-2xl font-semibold text-slate-950 dark:text-white sm:text-3xl">
                   {fullName(medecin)}
                 </h1>
                 {medecin.estValide && <CertifiedBadge className="h-6 w-6" />}
-                <span className="inline-flex items-center gap-1.5 bg-mint-100 px-2 py-1 text-[11px] font-bold text-primary-700 dark:bg-[#1DA1F2]/15 dark:text-[#60A5FA]">
+                <span className="inline-flex items-center gap-1.5 bg-mint-100 px-2 py-1 text-[11px] font-semibold text-primary-700 dark:bg-[#1DA1F2]/15 dark:text-[#60A5FA]">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   {t('visitor.medecinDetail.certifiedAccount')}
                 </span>
@@ -369,7 +369,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
           </div>
 
           <aside className="border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-slate-950">
-            <p className={`inline-flex items-center gap-2 text-sm font-bold ${
+            <p className={`inline-flex items-center gap-2 text-sm font-semibold ${
               medecin.isDisponibleMaintenant
                 ? 'text-emerald-700 dark:text-emerald-300'
                 : 'text-slate-600 dark:text-slate-300'
@@ -384,7 +384,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
             </p>
             <Link
               href={contactHref}
-              className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-emerald-700 px-4 text-center text-sm font-bold text-white hover:bg-emerald-600"
+              className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-emerald-700 px-4 text-center text-sm font-semibold text-white hover:bg-emerald-600"
             >
               <MessageSquareText className="h-4 w-4" aria-hidden="true" />
               {contactLabel}
@@ -393,7 +393,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
               <>
                 <Link
                   href="/patient/consultations?new=1"
-                  className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 dark:border-white/15 dark:bg-slate-900 dark:text-white"
+                  className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 dark:border-white/15 dark:bg-slate-900 dark:text-white"
                 >
                   <CalendarDays className="h-4 w-4" aria-hidden="true" />
                   {t('visitor.medecinDetail.newConsultation')}
@@ -402,7 +402,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
                   <button
                     type="button"
                     onClick={() => setReportOpen(true)}
-                    className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 border border-red-200 bg-red-50 px-4 text-sm font-bold text-red-700 hover:bg-red-100 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-200"
+                    className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 border border-red-200 bg-red-50 px-4 text-sm font-semibold text-red-700 hover:bg-red-100 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-200"
                   >
                     <Flag className="h-4 w-4" aria-hidden="true" />
                     {t('visitor.medecinDetail.reportDoctor')}
@@ -424,7 +424,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
             <PhoneCall className="h-5 w-5 shrink-0 text-red-700" aria-hidden="true" />
             <p className="text-xs leading-5 text-slate-600 dark:text-slate-300">
               {t('visitor.medecinDetail.emergencyHint')}{' '}
-              <a href={emergencyCallHref()} className="font-bold text-red-700 underline">{EMERGENCY_NUMBER}</a>.
+              <a href={emergencyCallHref()} className="font-semibold text-red-700 underline">{EMERGENCY_NUMBER}</a>.
             </p>
           </div>
         </div>
@@ -433,7 +433,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
       <section className="mt-8" aria-labelledby="reviews-title">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 id="reviews-title" className="font-display text-xl font-bold text-slate-950 dark:text-white">
+            <h2 id="reviews-title" className="font-display text-xl font-semibold text-slate-950 dark:text-white">
               {t('visitor.medecinDetail.reviewsTitle')}
             </h2>
             <p className="mt-1 text-xs text-slate-500">
@@ -450,7 +450,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
             onSubmit={submitReview}
             className="mt-5 border border-slate-200 bg-slate-50 p-5 dark:border-white/10 dark:bg-slate-900"
           >
-            <h3 className="text-sm font-bold text-slate-950 dark:text-white">{t('visitor.medecinDetail.shareExperience')}</h3>
+            <h3 className="text-sm font-semibold text-slate-950 dark:text-white">{t('visitor.medecinDetail.shareExperience')}</h3>
             <div className="mt-3 flex gap-1" role="group" aria-label={t('visitor.medecinDetail.chooseRatingAria')}>
               {[1, 2, 3, 4, 5].map((value) => (
                 <button
@@ -481,7 +481,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
             <button
               type="submit"
               disabled={sending || note === 0}
-              className="mt-3 min-h-11 bg-emerald-700 px-5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-3 min-h-11 bg-emerald-700 px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
               {sending ? t('visitor.medecinDetail.publishing') : t('visitor.medecinDetail.publishReview')}
             </button>

@@ -110,18 +110,18 @@ export default function PrescriptionModal({ consultation, onClose, onSaved }) {
                     <button
                       onClick={downloadPDF}
                       disabled={downloading}
-                      className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary-500 hover:bg-primary-700 text-white font-semibold text-sm transition-colors disabled:opacity-50"
+                      className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary-500 hover:bg-primary-700 text-white font-semibold text-sm transition-colors ease-[var(--ease-out)] disabled:opacity-50"
                     >
                       {downloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
                       {downloading ? t('admin.prescriptionLegacy.downloading') : t('admin.prescriptionLegacy.download')}
                     </button>
-                    <button onClick={onClose} className="p-2 rounded-xl hover:bg-red-50 hover:text-red-500 text-primary-400 transition-colors">
+                    <button onClick={onClose} className="p-2 rounded-xl hover:bg-red-50 hover:text-red-500 text-primary-400 transition-colors ease-[var(--ease-out)]">
                       <X className="w-5 h-5" />
                     </button>
                   </div>
                 </div>
                 <div className="overflow-auto p-6 bg-[#F3F4F6] flex justify-center items-start">
-                  <div style={{ boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', border: '1px solid rgba(0,0,0,0.05)' }} className="shrink-0" id="prescription-pdf-content">
+                  <div style={{ border: '1px solid rgba(0,0,0,0.05)' }} className="shrink-0" id="prescription-pdf-content">
                     <PrescriptionPDFTemplate
                       diagnostic={diagnostic}
                       medicaments={medicaments.filter((m) => m.nom.trim())}
@@ -227,7 +227,7 @@ export default function PrescriptionModal({ consultation, onClose, onSaved }) {
                     <button
                       type="submit"
                       disabled={saving || !diagnostic.trim()}
-                      className="px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold bg-primary-500 hover:bg-primary-700 text-white disabled:opacity-75 transition-all"
+                      className="px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold bg-primary-500 hover:bg-primary-700 text-white disabled:opacity-75 transition-colors ease-[var(--ease-out)]"
                     >
                       {saving && <Loader2 className="w-4 h-4 animate-spin" />}
                       {saving ? t('admin.prescriptionLegacy.saving') : t('admin.prescriptionLegacy.save')}

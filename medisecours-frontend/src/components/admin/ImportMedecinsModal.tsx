@@ -96,18 +96,18 @@ export function ImportMedecinsModal({ isOpen, onClose, onSuccess }) {
 
   return (
     <Dialog open={isOpen} onClose={handleClose} className="relative z-50">
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" aria-hidden="true" />
+      <div className="fixed inset-0 bg-black/60" aria-hidden="true" />
       <div className="fixed inset-0 flex items-center justify-center p-4">
         <Dialog.Panel
           as={motion.div}
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.2 }}
-          className="w-full max-w-xl rounded-2xl bg-white dark:bg-primary-800 shadow-glass p-6"
+          className="w-full max-w-xl rounded-2xl bg-white dark:bg-primary-800 p-6"
         >
           {/* Header */}
           <div className="flex items-center justify-between mb-5">
-            <Dialog.Title className="font-display font-bold text-xl text-primary-900 dark:text-sable">
+            <Dialog.Title className="font-display font-semibold text-xl text-primary-900 dark:text-sable">
               {t('admin.import.titleMedecins')}
             </Dialog.Title>
             <button onClick={handleClose} className="text-primary-300 hover:text-primary-700">
@@ -169,7 +169,7 @@ export function ImportMedecinsModal({ isOpen, onClose, onSuccess }) {
               <div className="space-y-1">
                 <div className="w-full h-2 rounded-full bg-primary-100 dark:bg-primary-700 overflow-hidden">
                   <div
-                    className="h-full bg-mint-500 rounded-full transition-all duration-300"
+                    className="h-full bg-mint-500 rounded-full transition duration-300"
                     style={{ width: `${progress}%` }}
                   />
                 </div>

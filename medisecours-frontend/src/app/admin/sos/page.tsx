@@ -227,7 +227,7 @@ export default function AdminSosPage() {
           <Siren className="h-6 w-6" />
         </span>
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-2xl font-black text-slate-950 dark:text-white">{t('admin.sos.titre')}</h1>
+          <h1 className="font-display text-2xl font-semibold text-slate-950 dark:text-white">{t('admin.sos.titre')}</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">{t('admin.sos.intro')}</p>
         </div>
         <div className="flex items-center gap-2">
@@ -235,7 +235,7 @@ export default function AdminSosPage() {
             value={jours}
             onChange={(event) => setJours(Number(event.target.value))}
             aria-label={t('admin.sos.periode')}
-            className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 dark:border-white/10 dark:bg-slate-900 dark:text-slate-200"
+            className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 dark:border-white/10 dark:bg-slate-900 dark:text-slate-200"
           >
             {PERIODES.map((periode) => (
               <option key={periode.valeur} value={periode.valeur}>
@@ -255,7 +255,7 @@ export default function AdminSosPage() {
             type="button"
             onClick={() => setFilOuvert((v) => !v)}
             aria-expanded={filOuvert}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"
           >
             <Filter className="h-3.5 w-3.5" />
             {t('admin.sos.filtres')}
@@ -265,7 +265,7 @@ export default function AdminSosPage() {
 
       {filOuvert && (
         <div className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-slate-900">
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <p className="mb-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
             {t('sos.statut.EN_COURS')} · {t('sos.graviteLabel')}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -275,7 +275,7 @@ export default function AdminSosPage() {
                 type="button"
                 onClick={() => basculer(statuts, statut, setStatuts)}
                 aria-pressed={statuts.includes(statut)}
-                className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
                   statuts.includes(statut) ? 'text-white' : 'text-slate-600 ring-1 ring-inset ring-slate-200 dark:text-slate-300 dark:ring-white/10'
                 }`}
                 style={statuts.includes(statut) ? { background: COULEUR_STATUT[statut] } : undefined}
@@ -290,7 +290,7 @@ export default function AdminSosPage() {
                 type="button"
                 onClick={() => basculer(gravites, gravite, setGravites)}
                 aria-pressed={gravites.includes(gravite)}
-                className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
                   gravites.includes(gravite) ? 'text-white' : 'text-slate-600 ring-1 ring-inset ring-slate-200 dark:text-slate-300 dark:ring-white/10'
                 }`}
                 style={gravites.includes(gravite) ? { background: COULEUR_GRAVITE[gravite] } : undefined}
@@ -314,11 +314,11 @@ export default function AdminSosPage() {
                   : 'border-slate-200 bg-white dark:border-white/10 dark:bg-slate-900'
               }`}
             >
-              <p className={`flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide ${tuile.accent ? 'text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}`}>
+              <p className={`flex items-center gap-1.5 text-[11px] font-semibold ${tuile.accent ? 'text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}`}>
                 <Icone className="h-3.5 w-3.5" />
                 {tuile.label}
               </p>
-              <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{tuile.valeur}</p>
+              <p className="mt-1 text-2xl font-semibold text-slate-900 dark:text-white">{tuile.valeur}</p>
             </div>
           )
         })}
@@ -326,7 +326,7 @@ export default function AdminSosPage() {
 
       {/* Tendance nationale */}
       <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-slate-900">
-        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+        <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
           <TrendingUp className="h-3.5 w-3.5" />
           {t('admin.sos.graphiqueTendance')}
         </p>
@@ -355,7 +355,7 @@ export default function AdminSosPage() {
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-slate-900">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
             <Siren className="h-3.5 w-3.5" />
             {t('sos.graphiqueGraviteTitre')}
           </p>
@@ -375,7 +375,7 @@ export default function AdminSosPage() {
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-slate-900">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
             <Radio className="h-3.5 w-3.5" />
             {t('sos.graphiqueHeureTitre')}
           </p>
@@ -393,7 +393,7 @@ export default function AdminSosPage() {
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-slate-900">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
             <Activity className="h-3.5 w-3.5" />
             {t('sos.statsParStatut')}
           </p>
@@ -417,7 +417,7 @@ export default function AdminSosPage() {
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-slate-900">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
             <AlarmClock className="h-3.5 w-3.5" />
             {t('sos.statsDelaisTitre')}
           </p>
@@ -453,7 +453,7 @@ export default function AdminSosPage() {
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-slate-900">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
             <Building2 className="h-3.5 w-3.5" />
             {t('admin.sos.topEtablissements')}
           </p>
@@ -481,12 +481,12 @@ export default function AdminSosPage() {
               <li key={String(ligne.id ?? ligne.nom)} className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-300">
                 <span className="min-w-0 flex-1 truncate font-semibold">{ligne.nom}</span>
                 {ligne.ouvertes > 0 && (
-                  <span className="rounded-full bg-red-100 px-2 py-0.5 font-bold text-red-700 dark:bg-red-500/15 dark:text-red-300">
+                  <span className="rounded-full bg-red-100 px-2 py-0.5 font-semibold text-red-700 dark:bg-red-500/15 dark:text-red-300">
                     {ligne.ouvertes}
                   </span>
                 )}
                 {ligne.critiques > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2 py-0.5 font-bold text-orange-700 dark:bg-orange-500/15 dark:text-orange-300">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2 py-0.5 font-semibold text-orange-700 dark:bg-orange-500/15 dark:text-orange-300">
                     <Siren className="h-3 w-3" />
                     {ligne.critiques}
                   </span>
@@ -501,12 +501,12 @@ export default function AdminSosPage() {
       {/* Fil temps réel */}
       <section className="mt-6" aria-label={t('admin.sos.filTitre')}>
         <div className="mb-3 flex items-center gap-2">
-          <h2 className="font-display text-lg font-black text-slate-900 dark:text-white">{t('admin.sos.filTitre')}</h2>
-          <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-black text-red-700 dark:bg-red-500/15 dark:text-red-400">
+          <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">{t('admin.sos.filTitre')}</h2>
+          <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-500/15 dark:text-red-400">
             {fil?.ouvertes ?? 0}
           </span>
           {(fil?.enRetard ?? 0) > 0 && (
-            <span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-black text-orange-700 dark:bg-orange-500/15 dark:text-orange-300">
+            <span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-semibold text-orange-700 dark:bg-orange-500/15 dark:text-orange-300">
               {t('admin.sos.enRetard', { count: fil?.enRetard ?? 0 })}
             </span>
           )}
@@ -529,19 +529,19 @@ export default function AdminSosPage() {
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wide text-white"
+                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-white"
                     style={{ background: COULEUR_GRAVITE[alerte.gravite] ?? '#64748b' }}
                   >
                     {t(`sos.gravite.${alerte.gravite}`)}
                   </span>
                   <span
-                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
                     style={{ background: `${COULEUR_STATUT[alerte.statut] ?? '#64748b'}22`, color: COULEUR_STATUT[alerte.statut] ?? '#64748b' }}
                   >
                     {t(`sos.statut.${alerte.statut}`)}
                   </span>
                   {alerte.sireneActive && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-black text-white">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
                       <Siren className="h-3 w-3 animate-pulse" />
                       {t('sos.sireneActiveLabel')}
                     </span>
@@ -580,8 +580,8 @@ export default function AdminSosPage() {
                     </span>
                   )}
                   {alerte.agePatient != null && <span>{t('sos.agePatient', { age: alerte.agePatient })}</span>}
-                  {alerte.enceinte && <span className="font-bold text-pink-600 dark:text-pink-400">{t('sos.enceinteBadge')}</span>}
-                  {alerte.urgenceVitale && <span className="font-bold text-red-600 dark:text-red-400">{t('admin.sos.urgenceVitale')}</span>}
+                  {alerte.enceinte && <span className="font-semibold text-pink-600 dark:text-pink-400">{t('sos.enceinteBadge')}</span>}
+                  {alerte.urgenceVitale && <span className="font-semibold text-red-600 dark:text-red-400">{t('admin.sos.urgenceVitale')}</span>}
                 </div>
 
                 <SosPosition latitude={alerte.latitude} longitude={alerte.longitude} nom={alerte.nom} telephone={alerte.telephone} />

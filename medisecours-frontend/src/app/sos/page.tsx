@@ -101,10 +101,10 @@ export default function SosPage() {
         {/* Hero : cap visuel + statut live */}
         <section className="grid items-center gap-10 pt-16 md:grid-cols-2 md:pt-24">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-red-600 dark:text-red-400">
+            <p className="text-[11px] font-semibold text-red-600 dark:text-red-400">
               {t('visitor.sosPage.eyebrow')}
             </p>
-            <h1 className="mt-3 max-w-xl text-4xl font-black leading-[1.1] tracking-tight md:text-5xl">
+            <h1 className="mt-3 max-w-xl text-4xl font-semibold leading-[1.1] tracking-tight md:text-5xl">
               {t('visitor.sosPage.title')}
             </h1>
             <p className="mt-4 max-w-[52ch] text-base leading-relaxed text-slate-600 dark:text-slate-300">
@@ -113,12 +113,12 @@ export default function SosPage() {
             <div className="mt-7 flex flex-wrap items-center gap-4">
               <Link
                 href="/carte"
-                className="inline-flex items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-bold text-white shadow-red-600/25 transition hover:bg-red-700 active:scale-[0.98]"
+                className="inline-flex items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-red-700 active:scale-[0.98]"
               >
                 {t('visitor.sosPage.cta')}
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <a href="#fonctionnement" className="text-sm font-bold text-red-700 underline-offset-4 hover:underline dark:text-red-300">
+              <a href="#fonctionnement" className="text-sm font-semibold text-red-700 underline-offset-4 hover:underline dark:text-red-300">
                 {t('visitor.sosPage.ctaSecondaire')}
               </a>
             </div>
@@ -129,7 +129,7 @@ export default function SosPage() {
             role="status"
             aria-live="polite"
           >
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <p className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
               <span className="relative flex h-2.5 w-2.5">
                 <span
                   className={`absolute inline-flex h-full w-full rounded-full opacity-75 motion-reduce:animate-none ${
@@ -144,7 +144,7 @@ export default function SosPage() {
               </span>
               {t('visitor.sosPage.statutTitre')}
             </p>
-            <p className="mt-3 text-2xl font-black">
+            <p className="mt-3 text-2xl font-semibold">
               {state === 'loading' && t('visitor.sosPage.statutChargement')}
               {state === 'ok' && t('visitor.sosPage.statutOk')}
               {state === 'degraded' && t('visitor.sosPage.statutDegrade')}
@@ -163,7 +163,7 @@ export default function SosPage() {
               ].map(({ icone: Icone, label }) => (
                 <div key={label} className="flex flex-col items-center gap-1.5">
                   <Icone className="h-5 w-5 text-red-600 dark:text-red-400" />
-                  <span className="text-[11px] font-bold leading-tight text-slate-600 dark:text-slate-300">{label}</span>
+                  <span className="text-[11px] font-semibold leading-tight text-slate-600 dark:text-slate-300">{label}</span>
                 </div>
               ))}
             </div>
@@ -172,20 +172,20 @@ export default function SosPage() {
 
         {/* Fonctionnement en 5 étapes */}
         <section id="fonctionnement" className="mt-20 scroll-mt-20 md:mt-28">
-          <h2 className="max-w-xl text-3xl font-black tracking-tight">
+          <h2 className="max-w-xl text-3xl font-semibold tracking-tight">
             {t('visitor.sosPage.etapesTitre')}
           </h2>
           <ol className="mt-8 space-y-0">
             {ETAPES.map(({ icone: Icone, titreKey, descKey }, index) => (
               <li key={titreKey} className="relative flex gap-5 pb-8 last:pb-0">
                 {index < ETAPES.length - 1 && (
-                  <span aria-hidden className="absolute left-[21px] top-12 h-[calc(100%-3rem)] w-0.5 bg-red-100 dark:bg-red-500/20" />
+                  <span aria-hidden className="absolute left-[20px] top-12 h-[calc(100%-3rem)] w-0.5 bg-red-100 dark:bg-red-500/20" />
                 )}
-                <span className="z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-red-600 text-white shadow-red-600/20">
+                <span className="z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-red-600 text-white">
                   <Icone className="h-5 w-5" />
                 </span>
                 <div className="min-w-0 pt-1">
-                  <p className="text-sm font-black">
+                  <p className="text-sm font-semibold">
                     <span className="mr-2 text-red-600 dark:text-red-400">{index + 1}</span>
                     {t(titreKey)}
                   </p>
@@ -200,11 +200,11 @@ export default function SosPage() {
 
         {/* Gravités : 1 bannière + 2 tuiles */}
         <section className="mt-20 md:mt-28">
-          <h2 className="max-w-xl text-3xl font-black tracking-tight">
+          <h2 className="max-w-xl text-3xl font-semibold tracking-tight">
             {t('visitor.sosPage.graviteTitre')}
           </h2>
-          <div className="mt-8 rounded-2xl bg-red-600 p-6 text-white shadow-red-600/20 sm:p-8">
-            <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.14em] text-red-100">
+          <div className="mt-8 rounded-2xl bg-red-600 p-6 text-white sm:p-8">
+            <p className="flex items-center gap-2 text-xs font-semibold text-red-100">
               <Siren className="h-4 w-4" />
               {t('visitor.sosPage.graviteCritique')}
             </p>
@@ -214,7 +214,7 @@ export default function SosPage() {
           </div>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 dark:border-amber-500/25 dark:bg-amber-500/10">
-              <p className="flex items-center gap-2 text-sm font-black text-amber-800 dark:text-amber-300">
+              <p className="flex items-center gap-2 text-sm font-semibold text-amber-800 dark:text-amber-300">
                 <AlertTriangle className="h-4 w-4" />
                 {t('visitor.sosPage.graviteUrgente')}
               </p>
@@ -223,7 +223,7 @@ export default function SosPage() {
               </p>
             </div>
             <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 dark:border-emerald-500/25 dark:bg-emerald-500/10">
-              <p className="flex items-center gap-2 text-sm font-black text-emerald-800 dark:text-emerald-300">
+              <p className="flex items-center gap-2 text-sm font-semibold text-emerald-800 dark:text-emerald-300">
                 <CheckCircle2 className="h-4 w-4" />
                 {t('visitor.sosPage.graviteLegere')}
               </p>
@@ -236,7 +236,7 @@ export default function SosPage() {
 
         {/* Système complet : documentation de prise en main */}
         <section className="mt-20 md:mt-28">
-          <h2 className="max-w-xl text-3xl font-black tracking-tight">
+          <h2 className="max-w-xl text-3xl font-semibold tracking-tight">
             {t('visitor.sosPage.sysTitre')}
           </h2>
           <p className="mt-2 max-w-[62ch] text-sm leading-relaxed text-slate-600 dark:text-slate-300">
@@ -249,7 +249,7 @@ export default function SosPage() {
                   <Icone className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <dt className="text-sm font-black">{t(titreKey)}</dt>
+                  <dt className="text-sm font-semibold">{t(titreKey)}</dt>
                   <dd className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                     {t(descKey)}
                   </dd>
@@ -261,7 +261,7 @@ export default function SosPage() {
 
         {/* FAQ */}
         <section className="mt-20 md:mt-28">
-          <h2 className="max-w-xl text-3xl font-black tracking-tight">
+          <h2 className="max-w-xl text-3xl font-semibold tracking-tight">
             {t('visitor.sosPage.faqTitre')}
           </h2>
           <p className="mt-2 max-w-[62ch] text-sm leading-relaxed text-slate-600 dark:text-slate-300">
@@ -273,9 +273,9 @@ export default function SosPage() {
                 key={qKey}
                 className={`group bg-white px-5 py-4 transition dark:bg-slate-900 ${index > 0 ? 'border-t border-slate-200 dark:border-white/10' : ''} open:bg-slate-50 dark:open:bg-white/5`}
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
                   {t(qKey)}
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-red-600/10 text-lg font-black leading-none text-red-600 transition group-open:rotate-45 dark:text-red-400">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-red-600/10 text-lg font-semibold leading-none text-red-600 transition group-open:rotate-45 dark:text-red-400">
                     +
                   </span>
                 </summary>
@@ -289,17 +289,17 @@ export default function SosPage() {
 
         {/* Conditions d'utilisation */}
         <section className="mt-20 md:mt-28">
-          <h2 className="max-w-xl text-3xl font-black tracking-tight">
+          <h2 className="max-w-xl text-3xl font-semibold tracking-tight">
             {t('visitor.sosPage.conditionsTitre')}
           </h2>
           <div className="mt-6 divide-y divide-slate-200 rounded-2xl border border-slate-200 dark:divide-white/10 dark:border-white/10">
             {MODALITES.map(({ titreKey, descKey }, index) => (
               <div key={titreKey} className="grid gap-1 p-5 sm:grid-cols-[48px_1fr] sm:gap-4 sm:p-6">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-sm font-black text-slate-600 dark:bg-white/10 dark:text-slate-300">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300">
                   {index + 1}
                 </span>
                 <div className="min-w-0">
-                  <p className="flex items-center gap-2 text-sm font-black">
+                  <p className="flex items-center gap-2 text-sm font-semibold">
                     <FileText className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
                     {t(titreKey)}
                   </p>
@@ -315,7 +315,7 @@ export default function SosPage() {
         {/* Appel final */}
         <section className="mt-20 rounded-2xl bg-slate-950 px-6 py-12 text-center dark:bg-white md:mt-28">
           <Siren className="mx-auto h-8 w-8 text-red-500" />
-          <h2 className="mx-auto mt-4 max-w-xl text-3xl font-black tracking-tight text-white dark:text-slate-950">
+          <h2 className="mx-auto mt-4 max-w-xl text-3xl font-semibold tracking-tight text-white dark:text-slate-950">
             {t('visitor.sosPage.ctaTitre')}
           </h2>
           <p className="mx-auto mt-2 max-w-[52ch] text-sm leading-relaxed text-slate-300 dark:text-slate-600">
@@ -323,7 +323,7 @@ export default function SosPage() {
           </p>
           <Link
             href="/carte"
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-red-600 px-7 py-3 text-sm font-bold text-white shadow-red-600/25 transition hover:bg-red-500 active:scale-[0.98]"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-red-600 px-7 py-3 text-sm font-semibold text-white transition hover:bg-red-500 active:scale-[0.98]"
           >
             {t('visitor.sosPage.ctaButton')}
             <ArrowRight className="h-4 w-4" />

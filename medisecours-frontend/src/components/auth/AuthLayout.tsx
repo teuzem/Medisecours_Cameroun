@@ -36,7 +36,7 @@ export default function AuthLayout({ title, description, children, variant = 'lo
   ]
   return (
     <div className="flex min-h-dvh items-center justify-center bg-sable px-3 py-3 text-primary-600 sm:px-6 sm:py-6 dark:bg-primary-900 dark:text-primary-100">
-      <section className="grid w-full max-w-[1180px] overflow-hidden border border-primary-500/20 bg-white lg:min-h-[720px] lg:grid-cols-[0.86fr_1.14fr] dark:border-white/10 dark:bg-primary-800 dark:">
+      <section className="grid w-full max-w-[1180px] overflow-hidden border border-primary-500/20 bg-white lg:min-h-[720px] lg:grid-cols-[0.86fr_1.14fr] dark:border-white/10 dark:bg-primary-800">
         <aside className="relative isolate flex min-h-[240px] flex-col overflow-hidden bg-primary-500 text-white sm:min-h-[280px] lg:min-h-full lg:justify-between dark:bg-primary-700">
           <Image
             src={visual.src}
@@ -57,23 +57,23 @@ export default function AuthLayout({ title, description, children, variant = 'lo
               <ArrowLeft className="h-4 w-4" />
               {t('visitor.authLayout.backToSite')}
             </Link>
-            <span className="border border-white/40 bg-black/20 px-3 py-1 text-[11px] font-semibold backdrop-blur-sm">
+            <span className="border border-white/40 bg-black/20 px-3 py-1 text-[11px] font-semibold">
               MediSecours+
             </span>
           </div>
 
           <div className="relative mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center px-5 py-5 text-center sm:px-8 lg:py-10">
-            <div className="mb-4 flex h-[76px] w-[218px] items-center justify-center overflow-hidden bg-white p-2 sm:h-[84px] sm:w-[238px]">
+            <div className="mb-4 flex h-[76px] w-[220px] items-center justify-center overflow-hidden bg-white p-2 sm:h-[84px] sm:w-[240px]">
               <Image
                 src="/brand/medisecours-logo.png"
                 alt="MediSecours"
                 width={853}
                 height={299}
                 priority
-                className="h-auto w-[210px] object-contain sm:w-[230px]"
+                className="h-auto w-[212px] object-contain sm:w-[232px]"
               />
             </div>
-            <h2 className="mt-2 font-display text-2xl font-extrabold leading-tight text-white drop- sm:text-3xl lg:text-4xl">
+            <h2 className="mt-2 font-display text-2xl font-semibold leading-tight text-white drop- sm:text-3xl lg:text-4xl">
               {t('visitor.authLayout.headline')}
             </h2>
             <p className="mt-4 hidden text-sm leading-6 text-white/85 sm:block">
@@ -102,7 +102,7 @@ export default function AuthLayout({ title, description, children, variant = 'lo
         <div className="flex min-w-0 items-center bg-white px-5 py-8 sm:px-10 sm:py-10 lg:px-14 xl:px-16 dark:bg-primary-800">
           <div className="mx-auto w-full max-w-[540px]">
             <div className="mb-7">
-              <h1 className="font-display text-2xl font-extrabold text-primary-500 sm:text-3xl dark:text-white">
+              <h1 className="font-display text-2xl font-semibold text-primary-500 sm:text-3xl dark:text-white">
                 {title}
               </h1>
               <p className="mt-2 text-sm leading-6 text-primary-400 dark:text-primary-200">{description}</p>

@@ -48,9 +48,11 @@ function getLocaleSnapshot(): AppLocale {
 export function useLocale() {
   const locale = useSyncExternalStore(subscribeLocale, getLocaleSnapshot, () => DEFAULT_LOCALE)
 
+  // A render-time locale can be stale on hydration; the stored choice is the source of truth.
   useEffect(() => {
-    if (i18n.language !== locale) {
-      changeLanguage(locale)
+    const stored = getStoredLocale()
+    if (i18n.language !== stored) {
+      changeLanguage(stored)
     }
   }, [locale])
 

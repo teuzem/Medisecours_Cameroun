@@ -250,7 +250,7 @@ export default function EstablishmentSearchSelect({
               event.preventDefault()
               select(null)
             }}
-            className="cursor-pointer border-t border-slate-100 px-3 py-2 text-xs font-bold text-slate-500 transition hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-white/5"
+            className="cursor-pointer border-t border-slate-100 px-3 py-2 text-xs font-semibold text-slate-500 transition hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-white/5"
           >
             {t('patient.consultations.establishmentAny')}
           </li>

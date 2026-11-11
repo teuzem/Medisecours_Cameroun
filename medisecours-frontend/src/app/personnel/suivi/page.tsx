@@ -104,7 +104,7 @@ export default function PersonnelSuiviPage() {
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
               </div>
-              <p className="mt-2 text-[1.6rem] font-bold leading-none tabular-nums text-[#0F2C52] dark:text-white">
+              <p className="mt-2 text-[1.6rem] font-semibold leading-none tabular-nums text-[#0F2C52] dark:text-white">
                 {compteurs[compteur.key] ?? 0}
               </p>
             </div>
@@ -113,7 +113,7 @@ export default function PersonnelSuiviPage() {
       </div>
 
       <GlassCard className="p-4 sm:p-5">
-        <h2 className="flex items-center gap-2 font-display text-sm font-bold text-[#0F2C52] dark:text-white">
+        <h2 className="flex items-center gap-2 font-display text-sm font-semibold text-[#0F2C52] dark:text-white">
           <Gauge className="h-4 w-4 text-[#14735A]" aria-hidden="true" />
           {t('personnel.suivi.dernieresActions')}
         </h2>
@@ -132,7 +132,7 @@ export default function PersonnelSuiviPage() {
                   <Activity className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold text-[#0F2C52] dark:text-white">{action.titre}</p>
+                  <p className="text-sm font-semibold text-[#0F2C52] dark:text-white">{action.titre}</p>
                   <p className="mt-0.5 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
                     {action.patient ? `${action.patient} · ` : ''}
                     {action.auteur ? `${action.auteur} · ` : ''}

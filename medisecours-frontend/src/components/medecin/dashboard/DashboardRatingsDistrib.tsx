@@ -35,7 +35,7 @@ export default function DashboardRatingsDistrib({
   if (total === 0) {
     return (
       <div className="rounded-xl border border-[#E1DCD0] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33]">
-        <h3 className="text-sm font-bold text-[#0F2C52] mb-1">{t('medecin.dashboard.ratings.title')}</h3>
+        <h3 className="text-sm font-semibold text-[#0F2C52] mb-1">{t('medecin.dashboard.ratings.title')}</h3>
         <div className="flex h-[200px] items-center justify-center"><p className="text-sm text-[#9CA3AF]">{t('medecin.dashboard.ratings.noReviews')}</p></div>
       </div>
     )
@@ -44,11 +44,11 @@ export default function DashboardRatingsDistrib({
   return (
     <div className="rounded-xl border border-[#E1DCD0] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33]">
       <div className="flex items-center justify-between mb-1">
-        <h3 className="text-sm font-bold text-[#0F2C52]">{t('medecin.dashboard.ratings.title')}</h3>
+        <h3 className="text-sm font-semibold text-[#0F2C52]">{t('medecin.dashboard.ratings.title')}</h3>
         {noteMoyenne > 0 && (
           <div className="flex items-center gap-1">
             <Star className="h-3.5 w-3.5 text-amber-400" fill="currentColor" />
-            <span className="text-sm font-bold text-[#0F2C52]">{noteMoyenne}</span>
+            <span className="text-sm font-semibold text-[#0F2C52]">{noteMoyenne}</span>
             <span className="text-[11px] text-[#9CA3AF]">/5</span>
           </div>
         )}
@@ -63,7 +63,7 @@ export default function DashboardRatingsDistrib({
               {d.stars}
             </div>
             <div className="flex-1 h-2 rounded-full bg-[#F3F4F6]">
-              <div className="h-2 rounded-full transition-all" style={{ width: `${d.pct}%`, backgroundColor: d.color }} />
+              <div className="h-2 rounded-full transition" style={{ width: `${d.pct}%`, backgroundColor: d.color }} />
             </div>
             <span className="w-8 text-right font-semibold text-[#0F2C52]">{d.count}</span>
           </div>

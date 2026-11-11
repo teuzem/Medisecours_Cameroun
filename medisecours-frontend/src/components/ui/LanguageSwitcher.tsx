@@ -60,7 +60,7 @@ export default function LanguageSwitcher({ className = '' }: { className?: strin
         title="Langue / Language"
       >
         <Languages className="h-5 w-5" />
-        <span className="text-sm font-semibold uppercase">{current}</span>
+        <span className="text-sm font-semibold">{current}</span>
       </button>
       {open && pos
         ? createPortal(

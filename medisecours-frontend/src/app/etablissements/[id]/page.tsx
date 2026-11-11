@@ -206,7 +206,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
   const typeLabel = centre
     ? (i18n.exists(`visitor.carte.type.${centre.type}`)
       ? t(`visitor.carte.type.${centre.type}`)
-      : centre.type.replaceAll('_', ' '))
+      : (centre.type ?? '').replaceAll('_', ' '))
     : ''
 
   async function copyLink() {
@@ -311,7 +311,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
           <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-[#1E3A5F]">
             <Building2 className="h-7 w-7" aria-hidden="true" />
           </span>
-          <p className="mt-5 font-display text-2xl font-bold text-[#0F2C52]">{t('patient.fiche.notFound')}</p>
+          <p className="mt-5 font-display text-2xl font-semibold text-[#0F2C52]">{t('patient.fiche.notFound')}</p>
           <p className="mt-2 max-w-md text-sm leading-6 text-[#6B7C93]">
             {t('patient.fiche.notFoundAide', { defaultValue: "Cet établissement n'existe pas ou n'est plus publié." })}
           </p>
@@ -419,7 +419,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <h1 className={styles.name}>{centre.nom}</h1>
                     {centre.verificationStatut === 'verifie' || centre.verificationStatut === 'VERIFIE' ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#E7F7F0] px-2 py-1 text-[10px] font-bold text-[#14735A]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#E7F7F0] px-2 py-1 text-[11px] font-semibold text-[#14735A]">
                         <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
                         {t('personnel.profil.compteCertifie')}
                       </span>
@@ -475,22 +475,22 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
 
             <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-[#EEF1F4] pt-5 sm:grid-cols-4">
               <div>
-                <p className="font-display text-2xl font-bold tabular-nums text-[#0F2C52]">
+                <p className="font-display text-2xl font-semibold tabular-nums text-[#0F2C52]">
                   {centre.noteMoyenne != null && (centre.totalAvis ?? 0) > 0 ? centre.noteMoyenne.toFixed(1) : '-'}
                 </p>
                 <div className="mt-1"><Stars note={centre.noteMoyenne ?? 0} size="h-3.5 w-3.5" /></div>
                 <p className="mt-1 text-[11px] font-medium text-[#7B889A]">{t('personnel.profil.heroNote')}</p>
               </div>
               <div>
-                <p className="font-display text-2xl font-bold tabular-nums text-[#0F2C52]">{centre.totalAvis ?? avisList.length}</p>
+                <p className="font-display text-2xl font-semibold tabular-nums text-[#0F2C52]">{centre.totalAvis ?? avisList.length}</p>
                 <p className="mt-1 text-[11px] font-medium text-[#7B889A]">{t('personnel.profil.heroAvis')}</p>
               </div>
               <div className="min-w-0">
-                <p className="truncate font-display text-lg font-bold text-[#0F2C52]">{centre.ville ?? t('personnel.profil.nonRenseigne')}</p>
+                <p className="truncate font-display text-lg font-semibold text-[#0F2C52]">{centre.ville ?? t('personnel.profil.nonRenseigne')}</p>
                 <p className="mt-1 text-[11px] font-medium text-[#7B889A]">{t('patient.fiche.city', { defaultValue: 'Ville' })}</p>
               </div>
               <div className="min-w-0">
-                <p className="truncate font-display text-lg font-bold text-[#0F2C52]">
+                <p className="truncate font-display text-lg font-semibold text-[#0F2C52]">
                   {doorHours ? (Object.values(doorHours).some((entry) => entry && !entry.closed) ? t('etablissement.public.porteOuverte', { defaultValue: 'Portes avec horaires' }) : t('etablissement.public.porteFermee', { defaultValue: 'Sur rendez-vous' })) : t('personnel.profil.nonRenseigne')}
                 </p>
                 <p className="mt-1 text-[11px] font-medium text-[#7B889A]">{t('etablissement.public.accesPortes', { defaultValue: 'Accueil et portes' })}</p>
@@ -500,7 +500,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
         </motion.section>
 
         <nav
-          className="sticky top-16 z-30 mt-4 flex gap-1 overflow-x-auto border-b border-[#DED8CB] bg-[#F3F0E8]/92 py-1.5 backdrop-blur-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="sticky top-16 z-30 mt-4 flex gap-1 overflow-x-auto border-b border-[#DED8CB] bg-[#F3F0E8]/92 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           aria-label={t('personnel.profil.sections')}
         >
           {[
@@ -542,7 +542,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
             <motion.section id="a-propos" {...reveal} className={styles.card}>
               <div className="flex items-start gap-3">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#EAF0F7] text-[#1E3A5F]">
-                  <Building2 className="h-[18px] w-[18px]" aria-hidden="true" />
+                  <Building2 className="h-[20px] w-[20px]" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
                   <h2 className={styles.cardTitle}>{t('personnel.profil.aPropos')}</h2>
@@ -629,7 +629,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
             <motion.section id="services" {...reveal} className={styles.card}>
               <div className="flex items-start gap-3">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#EAF0F7] text-[#1E3A5F]">
-                  <Clock className="h-[18px] w-[18px]" aria-hidden="true" />
+                  <Clock className="h-[20px] w-[20px]" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
                   <h2 className={styles.cardTitle}>{t('etablissement.public.servicesHoraires', { defaultValue: 'Services et horaires de disponibilité' })}</h2>
@@ -729,7 +729,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#EAF0F7] text-[#1E3A5F]">
-                    <Users className="h-[18px] w-[18px]" aria-hidden="true" />
+                    <Users className="h-[20px] w-[20px]" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
                     <h2 className={styles.cardTitle}>{t('patient.fiche.team')}</h2>
@@ -846,11 +846,11 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                           <p className="min-w-0 break-words text-[13px] font-semibold text-[#142B44]">{avis.auteurNom ?? t('personnel.profil.patientAnonyme')}</p>
-                          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#7B889A]">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#7B889A]">
                             <BadgeCheck className="h-3 w-3 text-emerald-600" aria-hidden="true" />
                             {t('personnel.profil.avisVerifie')}
                           </span>
-                          <time dateTime={avis.createdAt} className="ml-auto shrink-0 text-[10px] text-[#98A3B1]">
+                          <time dateTime={avis.createdAt} className="ml-auto shrink-0 text-[11px] text-[#98A3B1]">
                             {new Date(avis.createdAt).toLocaleDateString(dateLocale, { day: 'numeric', month: 'long', year: 'numeric' })}
                           </time>
                         </div>
@@ -909,11 +909,11 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
             <section className={styles.card}>
               <div className="flex items-center gap-2.5">
                 <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#EAF0F7] text-[#1E3A5F]">
-                  <Clock className="h-[18px] w-[18px]" aria-hidden="true" />
+                  <Clock className="h-[20px] w-[20px]" aria-hidden="true" />
                 </span>
                 <div>
                   <h2 className="text-[13px] font-semibold text-[#165C48]">{t('etablissement.public.portes', { defaultValue: 'Ouverture et fermeture des portes' })}</h2>
-                  <p className="text-[10px] text-[#7B889A]">{t('etablissement.public.portesAide', { defaultValue: 'Accueil de la structure, hors horaires des services.' })}</p>
+                  <p className="text-[11px] text-[#7B889A]">{t('etablissement.public.portesAide', { defaultValue: 'Accueil de la structure, hors horaires des services.' })}</p>
                 </div>
               </div>
               {doorHours ? (
@@ -935,11 +935,11 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
             <section className="rounded-2xl border border-[#DDE8E2] bg-[#F4FAF7] p-5">
               <div className="flex items-center gap-2.5">
                 <span className="grid h-9 w-9 place-items-center rounded-lg bg-white text-emerald-700">
-                  <ShieldCheck className="h-[18px] w-[18px]" aria-hidden="true" />
+                  <ShieldCheck className="h-[20px] w-[20px]" aria-hidden="true" />
                 </span>
                 <div>
                   <h2 className="text-[13px] font-semibold text-[#165C48]">{t('personnel.profil.confianceTitre')}</h2>
-                  <p className="text-[10px] text-[#5E8A7C]">{t('personnel.profil.confianceSousTitre')}</p>
+                  <p className="text-[11px] text-[#5E8A7C]">{t('personnel.profil.confianceSousTitre')}</p>
                 </div>
               </div>
               <ul className="mt-4 space-y-2.5">

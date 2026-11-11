@@ -382,9 +382,13 @@ class PersonnelController extends AbstractController
             ];
         }
 
-        $compter = static function (array $series, iterable $dates, string $cle): void {
+        $compter = static function (array &$series, iterable $dates, string $cle): void {
             foreach ($dates as $date) {
-                $jour = $date?->format('Y-m-d');
+                $jour = match (true) {
+                    $date instanceof \DateTimeInterface => $date->format('Y-m-d'),
+                    is_string($date) && $date !== '' => substr($date, 0, 10),
+                    default => null,
+                };
                 if ($jour !== null && isset($series[$jour])) {
                     ++$series[$jour][$cle];
                 }
@@ -399,7 +403,7 @@ class PersonnelController extends AbstractController
             ->setParameter('debut', $debut)
             ->getQuery()
             ->getScalarResult();
-        $compter($series, $admissions, 'admissions');
+        $compter($series, array_column($admissions, 'createdAt'), 'admissions');
 
         $soins = $this->em->getRepository(\App\Entity\SoinAdministre::class)->createQueryBuilder('s')
             ->select('s.createdAt', 's.realisedAt')
@@ -419,7 +423,7 @@ class PersonnelController extends AbstractController
             ->setParameter('debut', $debut)
             ->getQuery()
             ->getScalarResult();
-        $compter($series, $consultations, 'consultations');
+        $compter($series, array_column($consultations, 'createdAt'), 'consultations');
 
         $pharmacie = $this->em->getRepository(\App\Entity\OrdonnancePharmacie::class)->createQueryBuilder('o')
             ->select('o.createdAt')
@@ -429,7 +433,7 @@ class PersonnelController extends AbstractController
             ->setParameter('debut', $debut)
             ->getQuery()
             ->getScalarResult();
-        $compter($series, $pharmacie, 'pharmacie');
+        $compter($series, array_column($pharmacie, 'createdAt'), 'pharmacie');
 
         return array_values($series);
     }

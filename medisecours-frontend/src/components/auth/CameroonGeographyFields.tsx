@@ -308,7 +308,7 @@ export default function CameroonGeographyFields({ value, onChange, inputClass, e
       )}
       {locationMessage && <p role="status" className="text-[11px] text-[#5D6C80] dark:text-slate-300">{locationMessage}</p>}
       {error && <p className="text-xs font-medium text-red-600 dark:text-red-400">{error}</p>}
-      <p className="text-[10px] leading-4 text-[#98A3B1]">{t('visitor.register.geographySource')}</p>
+      <p className="text-[11px] leading-4 text-[#98A3B1]">{t('visitor.register.geographySource')}</p>
     </div>
   )
 }

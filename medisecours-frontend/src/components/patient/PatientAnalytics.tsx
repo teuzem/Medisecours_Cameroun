@@ -98,7 +98,7 @@ export default function PatientAnalytics() {
   return (
     <section aria-label={t('patient.analytics.title')} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-sm font-bold text-primary-900 dark:text-white">{t('patient.analytics.title')}</h2>
+        <h2 className="text-sm font-semibold text-primary-900 dark:text-white">{t('patient.analytics.title')}</h2>
         <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900" role="group" aria-label={t('patient.analytics.periodLabel')}>
           {PERIODS.map((value) => (
             <button
@@ -106,7 +106,7 @@ export default function PatientAnalytics() {
               type="button"
               onClick={() => setPeriod(value)}
               aria-pressed={period === value}
-              className={`min-h-8 rounded-lg px-2.5 text-[11px] font-bold transition ${
+              className={`min-h-8 rounded-lg px-2.5 text-[11px] font-semibold transition ${
                 period === value
                   ? 'bg-primary-900 text-white'
                   : 'text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800'
@@ -131,14 +131,14 @@ export default function PatientAnalytics() {
                 <kpi.icon className="h-3.5 w-3.5" />
                 {kpi.label}
               </p>
-              <p className="mt-1 text-2xl font-bold text-primary-900 dark:text-white">{kpi.value}</p>
+              <p className="mt-1 text-2xl font-semibold text-primary-900 dark:text-white">{kpi.value}</p>
             </div>
           ))}
         </div>
       )}
 
       {croissance !== null && (
-        <div className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold ${
+        <div className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold ${
           croissance >= 0
             ? 'border-mint-200 bg-mint-50 text-mint-700 dark:border-mint-900 dark:bg-mint-950/40 dark:text-mint-400'
             : 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-400'
@@ -153,7 +153,7 @@ export default function PatientAnalytics() {
       {data && modeTotal > 0 && (
         <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-bold text-primary-900 dark:text-white">{t('patient.analytics.modeTitle')}</p>
+            <p className="text-xs font-semibold text-primary-900 dark:text-white">{t('patient.analytics.modeTitle')}</p>
             <p className="text-[13px] font-semibold text-slate-500">{modeTelePct}% {t('patient.analytics.modeTele')}</p>
           </div>
           <div
@@ -180,7 +180,7 @@ export default function PatientAnalytics() {
       {data && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[60%_40%]">
           <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-xs font-bold text-primary-900 dark:text-white">{t('patient.analytics.timelineTitle')}</p>
+            <p className="text-xs font-semibold text-primary-900 dark:text-white">{t('patient.analytics.timelineTitle')}</p>
             <div className="mt-3 h-[200px] w-full">
               {timelineData.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
@@ -205,7 +205,7 @@ export default function PatientAnalytics() {
           </div>
 
           <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-xs font-bold text-primary-900 dark:text-white">{t('patient.analytics.statusTitle')}</p>
+            <p className="text-xs font-semibold text-primary-900 dark:text-white">{t('patient.analytics.statusTitle')}</p>
             <div className="mt-3 h-[200px] w-full relative">
               {statusData.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
@@ -222,8 +222,8 @@ export default function PatientAnalytics() {
                 <div className="flex h-full items-center justify-center text-sm text-slate-400">{t('patient.analytics.noData')}</div>
               )}
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center pointer-events-none">
-                <span className="text-xl font-bold text-primary-900 dark:text-white">{statusData.reduce((a, c) => a + c.value, 0)}</span>
-                <span className="text-[10px] text-slate-500">{t('patient.analytics.totalLabel')}</span>
+                <span className="text-xl font-semibold text-primary-900 dark:text-white">{statusData.reduce((a, c) => a + c.value, 0)}</span>
+                <span className="text-[11px] text-slate-500">{t('patient.analytics.totalLabel')}</span>
               </div>
             </div>
           </div>
@@ -233,7 +233,7 @@ export default function PatientAnalytics() {
       {data && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-xs font-bold text-primary-900 dark:text-white">{t('patient.analytics.weekdayTitle')}</p>
+            <p className="text-xs font-semibold text-primary-900 dark:text-white">{t('patient.analytics.weekdayTitle')}</p>
             <div className="mt-3 h-[180px] w-full">
               {weekdayData.some((d) => d.count > 0) ? (
                 <ResponsiveContainer width="100%" height="100%">
@@ -252,7 +252,7 @@ export default function PatientAnalytics() {
           </div>
 
           <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-xs font-bold text-primary-900 dark:text-white">{t('patient.analytics.etablissementTitle')}</p>
+            <p className="text-xs font-semibold text-primary-900 dark:text-white">{t('patient.analytics.etablissementTitle')}</p>
             <div className="mt-3 h-[180px] w-full">
               {etablissementData.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">

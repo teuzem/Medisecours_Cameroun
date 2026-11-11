@@ -18,7 +18,7 @@ export default function SearchBar({ value, onChange, placeholder, size = 'md' }:
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder || t('visitor.components.searchBar.placeholder')}
-        className={`w-full ${sizeClasses} pl-12 pr-10 rounded-2xl bg-white/80 dark:bg-primary-700/60 backdrop-blur-md border border-white/50 dark:border-white/10 shadow-glass placeholder:text-primary-300 focus:outline-none focus:ring-2 focus:ring-mint-500 transition`}
+        className={`w-full ${sizeClasses} pl-12 pr-10 rounded-2xl bg-white/80 dark:bg-primary-700/60 border border-white/50 dark:border-white/10 placeholder:text-primary-300 focus:outline-none focus:ring-2 focus:ring-mint-500 transition`}
       />
       {value && (
         <button

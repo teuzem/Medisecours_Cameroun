@@ -69,13 +69,13 @@ function PersonnelReviewCard({
                 {personnel ? (
                   <Link
                     href={`/personnel/${personnel.id}`}
-                    className="inline-flex items-center gap-1 truncate text-xs font-bold text-slate-800 hover:text-primary-600 dark:text-slate-100 dark:hover:text-mint-300"
+                    className="inline-flex items-center gap-1 truncate text-xs font-semibold text-slate-800 hover:text-primary-600 dark:text-slate-100 dark:hover:text-mint-300"
                   >
                     {fullName || t('patient.avisPage.personnelNotFound')}
                     <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
                   </Link>
                 ) : (
-                  <p className="truncate text-xs font-bold text-slate-800 dark:text-slate-100">
+                  <p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">
                     {t('patient.avisPage.personnelNotFound')}
                   </p>
                 )}
@@ -102,7 +102,7 @@ function PersonnelReviewCard({
               {personnel ? (
                 <Link
                   href={`/personnel/${personnel.id}#avis`}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-primary-700 transition hover:text-primary-900 dark:text-mint-300 dark:hover:text-mint-200"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary-700 transition hover:text-primary-900 dark:text-mint-300 dark:hover:text-mint-200"
                 >
                   <Pencil className="h-3 w-3" aria-hidden="true" />
                   {t('patient.avisPage.editPersonnel')}
@@ -118,7 +118,7 @@ function PersonnelReviewCard({
             {review.commentaire ? (
               <p className="mt-1.5 text-xs leading-5 text-slate-500 dark:text-slate-400">{review.commentaire}</p>
             ) : null}
-            <p className="mt-1.5 text-[10px] text-slate-400">
+            <p className="mt-1.5 text-[11px] text-slate-400">
               {t('patient.avisPage.published', {
                 date: new Date(review.createdAt).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }),
               })}
@@ -199,7 +199,7 @@ export default function PatientAvisPage() {
         action={
           <Link
             href="/patient/etablissements"
-            className="inline-flex min-h-8 items-center rounded-lg bg-primary-900 px-3 text-xs font-bold text-white transition hover:bg-primary-800 dark:bg-white dark:text-primary-900"
+            className="inline-flex min-h-8 items-center rounded-lg bg-primary-900 px-3 text-xs font-semibold text-white transition hover:bg-primary-800 dark:bg-white dark:text-primary-900"
           >
             {t('patient.avisPage.explore')}
           </Link>
@@ -212,16 +212,16 @@ export default function PatientAvisPage() {
         </div>
       ) : error ? (
         <GlassCard className="mt-4 p-8 text-center">
-          <p className="text-xs font-bold text-slate-600 dark:text-slate-300">{t('patient.avisPage.loadError')}</p>
+          <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">{t('patient.avisPage.loadError')}</p>
         </GlassCard>
       ) : myReviews.length === 0 ? (
         <GlassCard className="mt-4 p-8 text-center">
           <Star className="mx-auto h-6 w-6 text-slate-300 dark:text-slate-600" aria-hidden="true" />
-          <p className="mt-2 text-xs font-bold text-slate-600 dark:text-slate-300">{t('patient.avisPage.emptyTitle')}</p>
+          <p className="mt-2 text-xs font-semibold text-slate-600 dark:text-slate-300">{t('patient.avisPage.emptyTitle')}</p>
           <p className="mt-1 text-[11px] text-slate-400">{t('patient.avisPage.emptyDesc')}</p>
           <Link
             href="/patient/etablissements"
-            className="mt-3 inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-primary-900 px-3 text-xs font-bold text-white transition hover:bg-primary-800 dark:bg-white dark:text-primary-900"
+            className="mt-3 inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-primary-900 px-3 text-xs font-semibold text-white transition hover:bg-primary-800 dark:bg-white dark:text-primary-900"
           >
             <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
             {t('patient.avisPage.explore')}
@@ -234,7 +234,7 @@ export default function PatientAvisPage() {
               <GlassCard className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-bold text-slate-800 dark:text-slate-100">
+                    <p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">
                       {a.etablissement?.nom || t('patient.avisPage.notFound')}
                     </p>
                     {a.etablissement?.ville && (
@@ -260,7 +260,7 @@ export default function PatientAvisPage() {
                 </div>
                 {a.commentaire && <p className="mt-1.5 text-xs leading-5 text-slate-500 dark:text-slate-400">{a.commentaire}</p>}
                 <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[10px] text-slate-400">
+                  <p className="text-[11px] text-slate-400">
                     {t('patient.avisPage.published', {
                       date: new Date(a.createdAt).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }),
                     })}
@@ -268,7 +268,7 @@ export default function PatientAvisPage() {
                   {a.etablissement?.id ? (
                     <Link
                       href={`/etablissements/${a.etablissement.id}#avis`}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-primary-700 transition hover:text-primary-900 dark:text-mint-300 dark:hover:text-mint-200"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary-700 transition hover:text-primary-900 dark:text-mint-300 dark:hover:text-mint-200"
                     >
                       <Pencil className="h-3 w-3" aria-hidden="true" />
                       {t('patient.avisPage.edit')}
@@ -285,14 +285,14 @@ export default function PatientAvisPage() {
       <section className="mt-10">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="font-display text-lg font-extrabold text-slate-800 dark:text-slate-100">
+            <h2 className="font-display text-lg font-semibold text-slate-800 dark:text-slate-100">
               {t('patient.avisPage.personnelTitle')}
             </h2>
             <p className="mt-1 text-xs leading-5 text-slate-400">{t('patient.avisPage.personnelSubtitle')}</p>
           </div>
           <Link
             href="/personnels"
-            className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-600 transition hover:border-primary-300 hover:text-primary-700 dark:border-slate-700 dark:text-slate-300 dark:hover:border-mint-500/40 dark:hover:text-mint-300"
+            className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:border-primary-300 hover:text-primary-700 dark:border-slate-700 dark:text-slate-300 dark:hover:border-mint-500/40 dark:hover:text-mint-300"
           >
             <Stethoscope className="h-3.5 w-3.5" aria-hidden="true" />
             {t('patient.avisPage.personnelDirectory')}
@@ -307,11 +307,11 @@ export default function PatientAvisPage() {
         ) : personnelReviews.length === 0 ? (
           <GlassCard className="mt-3 p-6 text-center">
             <Stethoscope className="mx-auto h-6 w-6 text-slate-300 dark:text-slate-600" aria-hidden="true" />
-            <p className="mt-2 text-xs font-bold text-slate-600 dark:text-slate-300">{t('patient.avisPage.personnelEmptyTitle')}</p>
+            <p className="mt-2 text-xs font-semibold text-slate-600 dark:text-slate-300">{t('patient.avisPage.personnelEmptyTitle')}</p>
             <p className="mt-1 text-[11px] text-slate-400">{t('patient.avisPage.personnelEmptyDesc')}</p>
             <Link
               href="/personnels"
-              className="mt-3 inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-primary-900 px-3 text-xs font-bold text-white transition hover:bg-primary-800 dark:bg-white dark:text-primary-900"
+              className="mt-3 inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-primary-900 px-3 text-xs font-semibold text-white transition hover:bg-primary-800 dark:bg-white dark:text-primary-900"
             >
               {t('patient.avisPage.personnelDirectory')}
               <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
