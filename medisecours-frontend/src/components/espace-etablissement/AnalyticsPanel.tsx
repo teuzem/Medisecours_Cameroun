@@ -313,7 +313,7 @@ function StackedActivityChart({
 }) {
   const { t, i18n } = useTranslation()
   const locale = i18n.language === 'en' ? 'en-US' : 'fr-FR'
-  const keys: readonly string[] = metric === 'all' ? ANALYTIC_TYPES : [metric]
+  const keys: readonly string[] = useMemo(() => metric === 'all' ? ANALYTIC_TYPES : [metric], [metric])
   const points = useMemo(() => {
     const sampled = sampleSerie(serie)
     return sampled.map((point) => {
@@ -324,7 +324,7 @@ function StackedActivityChart({
       for (const key of keys) row[key] = point[key] ?? 0
       return row
     })
-  }, [serie, metric, locale])
+  }, [serie, keys, locale])
 
   return (
     <div>

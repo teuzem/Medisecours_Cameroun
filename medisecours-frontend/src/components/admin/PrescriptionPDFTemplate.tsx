@@ -17,7 +17,7 @@ export default function PrescriptionPDFTemplate({
   seal,
   signature,
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const patient = consultation?.patient || {}
   const sealData = seal as EstablishmentSeal | null | undefined
   const signatureData = signature as MySignature | null | undefined
@@ -28,7 +28,7 @@ export default function PrescriptionPDFTemplate({
     <div
       id="prescription-pdf-content"
       style={{
-        width: '794px', height: '1123px', fontFamily: "'Inter', sans-serif",
+        width: '794px', height: '1123px', fontFamily: "'Source Sans 3', 'Segoe UI', sans-serif",
         background: '#fff', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden'
       }}
     >
@@ -73,11 +73,11 @@ export default function PrescriptionPDFTemplate({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
               <div style={{ display: 'flex', flex: '1', alignItems: 'flex-end' }}>
                 <span style={{ color: '#555', fontSize: '11px', fontWeight: 500, marginRight: '8px', whiteSpace: 'nowrap' }}>{t('admin.pdfTemplate.address')}:</span>
-                <div style={{ flex: '1', borderBottom: '1px solid #999', fontSize: '13px', fontWeight: 500, paddingBottom: '3px', color: '#111' }}>{patient.quartier || patient.adresse || '\u2014'}</div>
+                <div style={{ flex: '1', borderBottom: '1px solid #999', fontSize: '13px', fontWeight: 500, paddingBottom: '3px', color: '#111' }}>{patient.quartier || patient.adresse || '-'}</div>
               </div>
               <div style={{ width: '192px', display: 'flex', alignItems: 'flex-end', marginLeft: '16px' }}>
                 <span style={{ color: '#555', fontSize: '11px', fontWeight: 500, marginRight: '8px', whiteSpace: 'nowrap' }}>{t('admin.pdfTemplate.date')}:</span>
-                <div style={{ flex: '1', borderBottom: '1px solid #999', fontSize: '13px', fontWeight: 500, paddingBottom: '3px', textAlign: 'center', color: '#111' }}>{new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })}</div>
+                <div style={{ flex: '1', borderBottom: '1px solid #999', fontSize: '13px', fontWeight: 500, paddingBottom: '3px', textAlign: 'center', color: '#111' }}>{new Date().toLocaleDateString(i18n.language.startsWith('en') ? 'en-GB' : 'fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })}</div>
               </div>
             </div>
           </div>

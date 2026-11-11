@@ -24,7 +24,7 @@ export default function PatientFavorisPage() {
     isAuthenticated ? FAVORIS_KEY : null,
     fetcherIds,
   )
-  const favoriteIds = Array.isArray(favoris) ? favoris : []
+  const favoriteIds = useMemo(() => Array.isArray(favoris) ? favoris : [], [favoris])
 
   const { data, isLoading } = useSWR(
     favoriteIds.length > 0 ? `${ETABLISSEMENTS_KEY}?estActif=true&itemsPerPage=100` : null,

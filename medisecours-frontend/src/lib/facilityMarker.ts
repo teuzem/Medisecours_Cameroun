@@ -292,6 +292,7 @@ export function bindFacilityPopupInteractions(
     handleDetails()
   }
   const handleRootKeyDown = (event: KeyboardEvent) => {
+    if (event.target !== root) return
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       handleDetails()

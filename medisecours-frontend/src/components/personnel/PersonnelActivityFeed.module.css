@@ -60,7 +60,7 @@
 .metaField { display: block; min-width: 0; }
 .metaField .fieldLabel { margin-bottom: .3rem; }
 .metaInput { display: block; width: 100%; min-width: 0; min-height: 2.4rem; border: 1px solid #d8dee6; border-radius: .55rem; background: #fff; padding: .45rem .65rem; font-size: .85rem; color: var(--act-ink); }
-.metaInput:focus { border-color: #9fb2c7; outline: none; }
+.metaInput:focus { border-color: var(--act-green, #14735a); outline: 2px solid var(--act-green, #14735a); outline-offset: 3px; }
 .removeInline { width: 2.3rem; padding: .3rem; color: #6b7a8d; }
 
 .card { position: relative; min-width: 0; scroll-margin-top: 9rem; margin-bottom: .875rem; border: 1px solid var(--act-line); border-radius: 1.125rem; background: var(--act-paper); transition: border-color .2s ease; }
@@ -149,7 +149,7 @@ a.authorName:hover { text-decoration: underline; text-underline-offset: 3px; }
 .pollEditor { display: grid; gap: .45rem; margin-top: .75rem; }
 .pollRow { display: flex; align-items: center; gap: .35rem; }
 .pollInput { flex: 1; min-width: 0; border: 1px solid #d8dee6; border-radius: .6rem; background: #fcfcfb; padding: .5rem .65rem; font-size: .86rem; color: var(--act-ink); }
-.pollInput:focus { border-color: #9fb2c7; background: #fff; outline: none; }
+.pollInput:focus { border-color: var(--act-green, #14735a); background: #fff; outline: 2px solid var(--act-green, #14735a); outline-offset: 3px; }
 .pollAdd { justify-self: start; }
 .pollHint { font-size: .75rem; line-height: 1.5; color: var(--act-muted); }
 

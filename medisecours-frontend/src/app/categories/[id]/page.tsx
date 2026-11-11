@@ -46,7 +46,7 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ id: s
       }
     })()
     return () => { active = false }
-  }, [id, toast])
+  }, [id, toast, t])
 
   const filtered = gravite ? maladies.filter((m: any) => m.niveauGravite === gravite) : maladies
 

@@ -2,8 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import {
   Activity,
   ArrowRight,
@@ -35,16 +34,6 @@ import { extractArray } from '../lib/api'
 import type { CarteCentre } from '../lib/carte'
 import EstablishmentLogo from '../components/ui/EstablishmentLogo'
 import { emergencyCallHref, EMERGENCY_NUMBER } from '@/config/firstAid'
-
-/**
- * Accueil MediSecours.
- *
- * Composition éditoriale inspirée des produits financiers modernes (hero
- * éditorial, maquette produit, mur de logos, sections courtes), mais
- * encodée dans la charte de la plateforme : palette navy / mint / sable et
- * logo officiel. Toutes les données affichées (établissements, compteurs)
- * sont charges en direct depuis l'API.
- */
 
 const SOLUTION_ITEMS = [
   { key: 'sos', icon: Siren },
@@ -148,30 +137,25 @@ const SLIDE_BACKGROUNDS = [
   'var(--color-ms-600)',
 ]
 
-/**
- * Carrousel héro façon Apple / lecteur vidéo : segments de progression,
- * pause au survol, transition directionnelle et panneau produit en verre.
- */
 function HeroCarousel({ slides }: { slides: Slide[] }) {
   const { t } = useTranslation()
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const isPaused = paused || hovered || focused
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotion,
     getServerSnapshotReducedMotion,
   )
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
-
   useEffect(() => {
-    if (paused || reducedMotion || slides.length < 2) return
-    timerRef.current = setInterval(() => {
+    if (isPaused || reducedMotion || slides.length < 2) return
+    const timer = setInterval(() => {
       setIndex((current) => (current + 1) % slides.length)
     }, 6000)
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current)
-    }
-  }, [paused, reducedMotion, slides.length])
+    return () => clearInterval(timer)
+  }, [isPaused, reducedMotion, slides.length])
 
   const slide = slides[index] ?? slides[0]
   const hrefs = SLIDE_HREFS[index % SLIDE_HREFS.length] ?? SLIDE_HREFS[0]
@@ -180,19 +164,19 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
     <div
       className="relative overflow-hidden rounded-[2rem] text-white"
       style={{ backgroundColor: SLIDE_BACKGROUNDS[index % SLIDE_BACKGROUNDS.length] }}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={() => setPaused(false)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocusCapture={() => setFocused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
+      }}
     >
-      {/* Barre de progression segmentée (lecteur vidéo) */}
-      <div className="relative z-10 flex items-center gap-2 px-5 pt-5 sm:px-8" role="tablist" aria-label={t('visitor.landing.hero.badge')}>
-        {slides.map((segment, segmentIndex) => (
+      <div className="relative z-10 flex items-center gap-2 px-5 pt-5 sm:px-8" role="group" aria-label={t('visitor.landing.ariaLabel')}>
+        {slides.map((_, segmentIndex) => (
           <button
             key={segmentIndex}
             type="button"
-            role="tab"
-            aria-selected={segmentIndex === index}
+            aria-pressed={segmentIndex === index}
             aria-label={t('visitor.landing.hero.goTo', { number: segmentIndex + 1 })}
             onClick={() => setIndex(segmentIndex)}
             className="group h-6 flex-1 rounded-full"
@@ -201,13 +185,7 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
               {segmentIndex < index ? (
                 <span className="block h-full w-full rounded-full bg-white" />
               ) : segmentIndex === index ? (
-                <motion.span
-                  key={index}
-                  className="block h-full rounded-full bg-white"
-                  initial={{ width: '0%' }}
-                  animate={{ width: paused || reducedMotion ? '100%' : '100%' }}
-                  transition={reducedMotion ? { duration: 0 } : { duration: 6, ease: 'linear' }}
-                />
+                <span className="block h-full rounded-full bg-emerald-300" />
               ) : null}
             </span>
           </button>
@@ -223,13 +201,8 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
         </button>
       </div>
 
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
+        <div
           key={index}
-          initial={{ opacity: 0, x: reducedMotion ? 0 : 28, scale: 0.98 }}
-          animate={{ opacity: 1, x: 0, scale: 1 }}
-          exit={{ opacity: 0, x: reducedMotion ? 0 : -28, scale: 0.98 }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           className="relative z-10 grid items-center gap-10 px-5 pb-16 pt-10 sm:px-10 sm:pb-20 lg:min-h-[432px] lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:px-14"
         >
           <div className="min-w-0">
@@ -249,14 +222,8 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
             </div>
           </div>
 
-          {/* Panneau produit : la plateforme en action, en verre poli. */}
-          <div className="relative min-w-0 [perspective:1200px]">
-            <motion.div
-              initial={reducedMotion ? {} : { rotateY: -8, rotateX: 3, y: 12 }}
-              animate={{ rotateY: 0, rotateX: 0, y: 0 }}
-              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-              className="relative overflow-hidden rounded-3xl border border-white/25 bg-white/10"
-            >
+          <div className="relative min-w-0">
+            <div className="relative overflow-hidden rounded-2xl border border-white/25 bg-white/10">
               <div className="p-5 sm:p-6">
                 <p className="text-[11px] font-semibold text-white/45">
                   {t('visitor.landing.hero.mock.label')}
@@ -282,11 +249,9 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
                   <span className="rounded-md bg-white/15 px-2 py-1 font-semibold text-white/80">{t('visitor.landing.hero.mock.sealed')}</span>
                 </div>
               </div>
-            </motion.div>
-
+            </div>
           </div>
-        </motion.div>
-      </AnimatePresence>
+        </div>
 
       {/* Preuves compactes sous le héro (identiques sur toutes les slides). */}
       <div className="relative z-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/12 px-5 py-4 text-sm text-white/65 sm:px-10 lg:px-14">

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { MapPin } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { loadGoogleMaps } from '../../lib/googleMaps'
@@ -56,6 +56,7 @@ export default function QuartierAutocomplete({
   const requestId = useRef(0)
   const committed = useRef('')
   const wrapRef = useRef<HTMLDivElement>(null)
+  const listboxId = useId()
 
   useEffect(() => {
     const onPointerDown = (event: MouseEvent) => {
@@ -211,7 +212,8 @@ export default function QuartierAutocomplete({
           className={`${inputClass} pl-10`}
           placeholder={placeholder || t('visitor.register.quartierPlaceholder')}
           role="combobox"
-          aria-expanded={open}
+          aria-expanded={open && trimmed.length >= 2}
+          aria-controls={listboxId}
           aria-autocomplete="list"
           aria-label={t('visitor.register.quartierLabel')}
         />
@@ -228,6 +230,7 @@ export default function QuartierAutocomplete({
       )}
       {open && trimmed.length >= 2 && (
         <ul
+          id={listboxId}
           role="listbox"
           aria-label={t('visitor.register.quartierLabel')}
           className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-lg border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"

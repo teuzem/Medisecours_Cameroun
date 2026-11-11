@@ -371,12 +371,15 @@ function NotationChart({ notation }: { notation: DashboardData['notation'] }) {
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
-          <XAxis dataKey="note" tick={{ fontSize: 11, fill: '#9CA3AF' }} axisLine={false} tickLine={false} />
+          <XAxis dataKey="note" tick={{ fontSize: 12, fill: 'var(--dashboard-text-muted)' }} axisLine={false} tickLine={false} />
           <YAxis tick={{ fontSize: 12, fill: 'var(--dashboard-text-muted)' }} axisLine={false} tickLine={false} allowDecimals={false} />
           <Tooltip
             contentStyle={{
               borderRadius: 12,
-              border: '1px solid #E1DCD0',
+              border: '1px solid var(--dashboard-border)',
+              background: 'var(--dashboard-surface)',
+              color: 'var(--dashboard-text)',
+              boxShadow: 'none',
               fontSize: 12,
             }}
             labelStyle={{ fontWeight: 500, color: 'var(--dashboard-text)' }}
