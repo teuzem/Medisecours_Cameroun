@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
+  Bell,
   Building2,
   CalendarClock,
   ChevronRight,
@@ -69,6 +70,7 @@ const NAV_GROUPS: NavGroup[] = [
     labelKey: 'patient.layout.groupeCompte',
     items: [
       { href: '/patient/messages', key: 'messages', icon: MessageCircle, badge: 'messages' },
+      { href: '/patient/notifications', key: 'notifications', icon: Bell },
       { href: '/patient/parametres', key: 'parametres', icon: Settings },
     ],
   },
@@ -83,6 +85,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/patient/favoris': 'favoris',
   '/patient/avis': 'avis',
   '/patient/messages': 'messages',
+  '/patient/notifications': 'notifications',
   '/patient/parametres': 'parametres',
 }
 

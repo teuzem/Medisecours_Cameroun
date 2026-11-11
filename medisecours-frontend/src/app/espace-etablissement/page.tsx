@@ -196,7 +196,16 @@ const ACCENT_NAMES: Record<string, string> = {
   '#d97706': 'amber',
 }
 
-const TEAM_ROLES = ['DIRECTEUR', 'GESTIONNAIRE', 'MEDECIN', 'INFIRMIER', 'LECTURE']
+const TEAM_ROLES = [
+  'DIRECTEUR',
+  'GESTIONNAIRE',
+  'MEDECIN',
+  'INFIRMIER',
+  'AIDE_SOIGNANT',
+  'RECEPTIONNISTE',
+  'PHARMACIEN',
+  'LECTURE',
+]
 
 const STATUS_LABELS: Record<string, string> = {
   ACTIF: 'statusActif',
@@ -209,6 +218,9 @@ const ROLE_LABELS: Record<string, string> = {
   GESTIONNAIRE: 'roleGest',
   MEDECIN: 'roleMedecin',
   INFIRMIER: 'roleInfirmier',
+  AIDE_SOIGNANT: 'roleAideSoignant',
+  RECEPTIONNISTE: 'roleReceptionniste',
+  PHARMACIEN: 'rolePharmacien',
   LECTURE: 'roleLecture',
 }
 
@@ -229,7 +241,26 @@ const ROLE_TONE: Record<string, 'mint' | 'blue' | 'violet' | 'amber' | 'slate'> 
   GESTIONNAIRE: 'blue',
   MEDECIN: 'mint',
   INFIRMIER: 'amber',
+  AIDE_SOIGNANT: 'mint',
+  RECEPTIONNISTE: 'blue',
+  PHARMACIEN: 'violet',
   LECTURE: 'slate',
+}
+
+function ficheCompletionPercent(centre: FicheCentre | null | undefined): number | null {
+  if (!centre) return null
+  const checks = [
+    centre.nom.trim().length >= 2 && Boolean(centre.type),
+    (centre.adresse ?? '').trim().length >= 5 && (centre.ville ?? '').trim().length >= 2 && Boolean(centre.region),
+    centre.latitude != null && centre.longitude != null,
+    Boolean((centre.telephone ?? '').trim() || (centre.email ?? '').trim()),
+    Boolean((centre.horaires ?? '').trim()),
+    (centre.description ?? '').trim().length >= 40,
+    (centre.specialites?.length ?? 0) > 0,
+    (centre.services?.length ?? 0) > 0,
+    (centre.images?.length ?? 0) > 0,
+  ]
+  return Math.round((checks.filter(Boolean).length / checks.length) * 100)
 }
 
 const PREFS_KEY = 'medisecours_etab_prefs'
@@ -1367,7 +1398,7 @@ function DashboardWorkspace({
       return (
         <div className={`${panelClass} space-y-4`}>
           <div id="dashboard-overview" {...panelProps}>
-            <KpiBand dashboard={dashboard} prefs={prefs} />
+            <KpiBand dashboard={dashboard} prefs={prefs} centre={mon.centre} />
           </div>
           <div className="dashboard-section grid grid-cols-1 gap-4 lg:grid-cols-3">
             <StatsSosWidget dashboard={dashboard} prefs={prefs} />
@@ -1877,7 +1908,15 @@ function DashboardHeader({
 
 /* Bandeau KPI */
 
-function KpiBand({ dashboard, prefs }: { dashboard: DashboardData | null; prefs: Prefs }) {
+function KpiBand({
+  dashboard,
+  prefs,
+  centre,
+}: {
+  dashboard: DashboardData | null
+  prefs: Prefs
+  centre: FicheCentre | null
+}) {
   const { t } = useTranslation()
   const sos = dashboard?.sos
   const avis = dashboard?.avis
@@ -1885,6 +1924,7 @@ function KpiBand({ dashboard, prefs }: { dashboard: DashboardData | null; prefs:
   const equipe = dashboard?.equipe
   const note = avis?.noteMoyenne
   const count = avis?.totalEnBase ?? 0
+  const completion = ficheCompletionPercent(centre)
 
   return (
     <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3`}>
@@ -1933,7 +1973,7 @@ function KpiBand({ dashboard, prefs }: { dashboard: DashboardData | null; prefs:
         icon={ShieldCheck}
         tile="mint"
         label={t('etablissement.ficheCompleteness')}
-        value="-"
+        value={completion != null ? `${completion}%` : '-'}
         caption={t('etablissement.ficheCompletenessHint')}
         delay={300}
       />

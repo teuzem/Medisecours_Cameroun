@@ -1,8 +1,9 @@
 'use client'
 
-import { use, useMemo, useState } from 'react'
+import { use, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import useSWR from 'swr'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
@@ -22,6 +23,8 @@ import {
   ShieldCheck,
   Star,
   Stethoscope,
+  UserCheck,
+  UserPlus,
   UserRound,
   Users,
 } from 'lucide-react'
@@ -54,6 +57,8 @@ type AvisPersonnelPublic = {
 type PersonnelProfil = PersonnelPublic & {
   avis?: AvisPersonnelPublic[]
   distribution?: Record<string, number>
+  abonnes?: number
+  suis?: boolean
 }
 
 type PersonnelsResponse = { items: PersonnelPublic[] }
@@ -142,6 +147,7 @@ function ProfileSkeleton() {
 export default function PersonnelPublicPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const { t, i18n } = useTranslation()
+  const router = useRouter()
   const { locale, setLocale } = useLocale()
   const reducedMotion = useReducedMotion()
   const toast = useToast()
@@ -254,6 +260,50 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') return
       toast.error(t('personnel.profil.partageEchec', { defaultValue: 'Le partage n’a pas pu être ouvert. Utilisez « Copier le lien ».' }))
+    }
+  }
+
+  const followLock = useRef(false)
+  const [followPending, setFollowPending] = useState(false)
+
+  const suivre = async () => {
+    if (!data || followLock.current) return
+    if (!mounted) return
+    if (!isAuthenticated) {
+      router.push(`/login?from=${encodeURIComponent(`/personnel/${data.id}`)}`)
+      return
+    }
+    if (String(user?.id ?? '') === data.id) return
+
+    const previous = { suis: Boolean(data.suis), abonnes: Number(data.abonnes ?? 0) }
+    const next = !previous.suis
+    followLock.current = true
+    setFollowPending(true)
+    await mutate((current) => current ? {
+      ...current,
+      suis: next,
+      abonnes: Math.max(0, previous.abonnes + (next ? 1 : -1)),
+    } : current, { revalidate: false })
+
+    try {
+      const res = next
+        ? await api.post<{ abonnes?: number; suis?: boolean }>(`/api/personnels-publics/${data.id}/suivi`)
+        : await api.delete<{ abonnes?: number; suis?: boolean }>(`/api/personnels-publics/${data.id}/suivi`)
+      await mutate((current) => current ? {
+        ...current,
+        suis: Boolean(res.data?.suis ?? next),
+        abonnes: Number(res.data?.abonnes ?? previous.abonnes + (next ? 1 : -1)),
+      } : current, { revalidate: false })
+      toast.success(next
+        ? t('personnel.profil.suiviActif', { defaultValue: 'Vous suivez ce professionnel.' })
+        : t('personnel.profil.suiviRetire', { defaultValue: 'Vous ne suivez plus ce professionnel.' }))
+    } catch (err) {
+      await mutate((current) => current ? { ...current, ...previous } : current, { revalidate: false })
+      const detail = (err as { response?: { data?: { detail?: string; error?: string } } })?.response?.data
+      toast.error(detail?.detail || detail?.error || t('personnel.profil.suiviErreur', { defaultValue: 'Impossible de mettre à jour votre abonnement.' }))
+    } finally {
+      followLock.current = false
+      setFollowPending(false)
     }
   }
 
@@ -424,14 +474,34 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                       ) : null}
                     </p>
                   ) : null}
+                  <p className="mt-2 inline-flex items-center gap-1.5 text-[12px] font-medium text-[#7B889A]">
+                    <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t('personnel.profil.abonnes', { count: data.abonnes ?? 0 })}
+                  </p>
                 </div>
               </div>
 
               <div className={styles.actions}>
+                {!peutPublier ? (
+                  <button
+                    type="button"
+                    onClick={() => void suivre()}
+                    disabled={followPending || !mounted}
+                    aria-pressed={Boolean(data.suis)}
+                    className={data.suis ? styles.secondaryButton : styles.primaryButton}
+                  >
+                    {data.suis ? <UserCheck className="h-4 w-4" aria-hidden="true" /> : <UserPlus className="h-4 w-4" aria-hidden="true" />}
+                    {followPending
+                      ? t('personnel.profil.suiviEnCours', { defaultValue: 'Mise à jour…' })
+                      : data.suis
+                        ? t('personnel.profil.suivi', { defaultValue: 'Suivi' })
+                        : t('personnel.profil.suivre', { defaultValue: 'Suivre' })}
+                  </button>
+                ) : null}
                 {data.etablissement ? (
                   <Link
                     href={`/carte?centre=${data.etablissement.id}`}
-                    className={styles.primaryButton}
+                    className={peutPublier ? styles.primaryButton : styles.secondaryButton}
                   >
                     <MapPin className="h-4 w-4" aria-hidden="true" />
                     {t('personnel.profil.voirEtablissement')}
@@ -589,7 +659,7 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h2 className="font-display text-lg font-bold text-[#0F2C52]">{t('personnel.profil.avisNav')}</h2>
+                  <h2 id="avis-titre" className="font-display text-lg font-bold text-[#0F2C52]">{t('personnel.profil.avisNav')}</h2>
                   <p className="mt-1 text-[11px] text-[#8793A3]">{t('personnel.profil.avisSousTitre')}</p>
                 </div>
                 {data.totalAvis > 0 ? (
@@ -679,7 +749,7 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                     <p className="mt-0.5 text-[11px] text-[#8793A3]">{t('personnel.profil.avisSousTitre')}</p>
                   </div>
                   {avis.length > 0 ? (
-                    <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('personnel.profil.activiteFiltreLabel')}>
+                    <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('personnel.profil.avisFiltreLabel', { defaultValue: 'Filtrer les avis par note' })}>
                       {notesFiltres.map((filtreOption) => (
                         <button
                           key={String(filtreOption.key)}
@@ -707,10 +777,14 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                     <div className="rounded-xl border border-dashed border-[#DDE2E8] px-5 py-10 text-center">
                       <MessageSquareText className="mx-auto h-6 w-6 text-[#B3BCC8]" aria-hidden="true" />
                       <p className="mt-3 text-[13px] font-semibold text-[#4B5B71]">
-                        {avis.length === 0 ? t('personnel.profil.aucunAvis') : t('personnel.profil.activiteFiltreVide')}
+                        {avis.length === 0
+                          ? t('personnel.profil.aucunAvis')
+                          : t('personnel.profil.avisFiltreVide', { defaultValue: 'Aucun avis ne correspond à ce filtre.' })}
                       </p>
                       <p className="mx-auto mt-1 max-w-sm text-[11px] leading-5 text-[#8793A3]">
-                        {t('personnel.profil.activiteVide')}
+                        {avis.length === 0
+                          ? t('personnel.profil.avisVide', { defaultValue: 'Les avis apparaîtront ici après une prise en charge.' })
+                          : t('personnel.profil.avisFiltreVideTexte', { defaultValue: 'Essayez une autre note pour consulter les autres avis.' })}
                       </p>
                     </div>
                   ) : (

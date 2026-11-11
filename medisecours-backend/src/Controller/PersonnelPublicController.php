@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\PersonnelSante;
+use App\Entity\User;
 use App\Repository\AvisPersonnelRepository;
 use App\Repository\EtablissementEquipeRepository;
+use App\Repository\PersonnelSuiviRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -31,6 +33,7 @@ class PersonnelPublicController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly AvisPersonnelRepository $avis,
         private readonly EtablissementEquipeRepository $equipe,
+        private readonly PersonnelSuiviRepository $suivis,
     ) {
     }
 
@@ -120,6 +123,11 @@ class PersonnelPublicController extends AbstractController
         }
 
         $payload = $this->serializeProfile($personnel, true);
+        $viewer = $this->getUser();
+        $viewer = $viewer instanceof User ? $viewer : null;
+        $payload['abonnes'] = $this->suivis->countForPersonnel($personnel);
+        $payload['suis'] = $viewer !== null
+            && $this->suivis->findOneByPersonnelAndUser($personnel, $viewer) !== null;
         $payload['avis'] = array_map(
             fn ($avis): array => [
                 'id' => $avis->getId(),

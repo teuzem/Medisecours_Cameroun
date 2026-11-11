@@ -441,18 +441,33 @@ export default function LaboratoirePage() {
   const [showRawText, setShowRawText] = useState(false)
   const scanInputRef = useRef<HTMLInputElement | null>(null)
 
+  const listQuery = useMemo(() => {
+    const params = new URLSearchParams()
+    if (statutFilter) params.set('statut', statutFilter)
+    if (prioriteFilter) params.set('priorite', prioriteFilter)
+    const needle = query.trim()
+    if (needle) params.set('q', needle)
+    return params.toString()
+  }, [prioriteFilter, query, statutFilter])
+  const requestId = useRef(0)
+
   const load = useCallback(
-    () => {
+    (options?: { silent?: boolean }) => {
+      const id = ++requestId.current
       return Promise.all([
         api.get<LabDashboard>('/api/personnel/laboratoire/tableau'),
-        api.get<{ examens: LabExam[] }>('/api/personnel/laboratoire/examens'),
+        api.get<{ examens: LabExam[] }>(
+          `/api/personnel/laboratoire/examens${listQuery ? `?${listQuery}` : ''}`,
+        ),
       ])
         .then(([dashboardRes, listRes]) => {
+          if (id !== requestId.current) return
           setDashboard(dashboardRes.data)
           setExamens(listRes.data?.examens ?? [])
           setLoadError('')
         })
         .catch((error: any) => {
+          if (id !== requestId.current) return
           if (error?.response?.status === 403) {
             setLoadError(t('personnel.laboratoire.erreurs.acces'))
           } else {
@@ -460,15 +475,25 @@ export default function LaboratoirePage() {
           }
         })
         .finally(() => {
+          if (id !== requestId.current) return
           setRefreshing(false)
-          setLoading(false)
+          if (!options?.silent) setLoading(false)
         })
     },
-    [t],
+    [listQuery, t],
   )
 
+  const firstLoad = useRef(true)
   useEffect(() => {
-    void load()
+    if (firstLoad.current) {
+      firstLoad.current = false
+      void load()
+      return
+    }
+    const timer = window.setTimeout(() => {
+      void load({ silent: true })
+    }, 300)
+    return () => window.clearTimeout(timer)
   }, [load])
 
   useEffect(() => {

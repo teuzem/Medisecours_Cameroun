@@ -97,7 +97,7 @@ class LaboratoireController extends AbstractController
 
         $q = trim((string) $request->query->get('q', ''));
         if ($q !== '') {
-            $qb->andWhere('(LOWER(p.nom) LIKE :q OR LOWER(p.prenom) LIKE :q OR LOWER(e.numero) LIKE :q OR LOWER(e.libelle) LIKE :q)')
+            $qb->andWhere('(LOWER(p.nom) LIKE :q OR LOWER(p.prenom) LIKE :q OR LOWER(e.numero) LIKE :q OR LOWER(e.libelle) LIKE :q OR LOWER(d.numero) LIKE :q)')
                 ->setParameter('q', '%'.mb_strtolower(mb_substr($q, 0, 80)).'%');
         }
 

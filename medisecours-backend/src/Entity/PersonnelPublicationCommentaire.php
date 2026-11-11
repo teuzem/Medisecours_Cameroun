@@ -17,6 +17,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: PersonnelPublicationCommentaireRepository::class)]
 #[ORM\Table(name: 'personnel_publication_commentaire')]
 #[ORM\Index(name: 'idx_publication_commentaire_publication', columns: ['publication_id', 'created_at'])]
+#[ORM\Index(name: 'idx_publication_commentaire_parent', columns: ['parent_id'])]
 class PersonnelPublicationCommentaire
 {
     public const MAX_CONTENU = 1000;
@@ -36,6 +37,13 @@ class PersonnelPublicationCommentaire
 
     #[ORM\Column(type: 'text')]
     private string $contenu = '';
+
+    /**
+     * Commentaire parent pour une réponse (un seul niveau de profondeur).
+     */
+    #[ORM\ManyToOne(targetEntity: self::class)]
+    #[ORM\JoinColumn(name: 'parent_id', nullable: true, onDelete: 'CASCADE')]
+    private ?self $parent = null;
 
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
@@ -82,6 +90,18 @@ class PersonnelPublicationCommentaire
     public function setContenu(string $contenu): static
     {
         $this->contenu = $contenu;
+
+        return $this;
+    }
+
+    public function getParent(): ?self
+    {
+        return $this->parent;
+    }
+
+    public function setParent(?self $parent): static
+    {
+        $this->parent = $parent;
 
         return $this;
     }

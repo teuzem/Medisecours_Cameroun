@@ -474,22 +474,22 @@ const QUICK_ACTIONS: Record<string, QuickAction[]> = {
     { href: '/personnel/accueil', labelKey: 'personnel.layout.accueil', icon: Users },
     { href: '/personnel/dossiers', labelKey: 'personnel.layout.dossiers', icon: ClipboardList },
     { href: '/personnel/soins', labelKey: 'personnel.layout.soins', icon: Activity },
-    { href: '/personnel/documents', labelKey: 'personnel.layout.documents', icon: ClipboardList },
+    { href: '/personnel/documents', labelKey: 'personnel.layout.documents', icon: FileText },
   ],
   TECHNICIEN_LABO: [
     { href: '/personnel/laboratoire', labelKey: 'personnel.layout.laboratoire', icon: FlaskConical },
     { href: '/personnel/dossiers', labelKey: 'personnel.layout.dossiers', icon: ClipboardList },
-    { href: '/personnel/documents', labelKey: 'personnel.layout.documents', icon: ClipboardList },
+    { href: '/personnel/documents', labelKey: 'personnel.layout.documents', icon: FileText },
     { href: '/personnel/suivi', labelKey: 'personnel.layout.suivi', icon: Activity },
   ],
   MANIPULATEUR_RADIO: [
     { href: '/personnel/dossiers', labelKey: 'personnel.layout.dossiers', icon: ClipboardList },
-    { href: '/personnel/documents', labelKey: 'personnel.layout.documents', icon: ClipboardList },
+    { href: '/personnel/documents', labelKey: 'personnel.layout.documents', icon: FileText },
     { href: '/personnel/suivi', labelKey: 'personnel.layout.suivi', icon: Activity },
   ],
   ARCHIVISTE: [
     { href: '/personnel/dossiers', labelKey: 'personnel.layout.dossiers', icon: ClipboardList },
-    { href: '/personnel/documents', labelKey: 'personnel.layout.documents', icon: ClipboardList },
+    { href: '/personnel/documents', labelKey: 'personnel.layout.documents', icon: FileText },
     { href: '/personnel/suivi', labelKey: 'personnel.layout.suivi', icon: Activity },
   ],
 }

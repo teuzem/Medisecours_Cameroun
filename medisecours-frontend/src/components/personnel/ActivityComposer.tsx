@@ -5,8 +5,15 @@ import { ImagePlus, LoaderCircle, Send, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import api from '@/api/axios'
 import { useToast } from '@/components/ui/Toast'
-import { activityError, validPublicationContent, withActivityLock, type PersonnelPublication } from '@/lib/personnelActivity'
-import { ActivityAvatar, ActivityImage } from './ActivityPrimitives'
+import {
+  activityError,
+  PUBLICATION_TYPES,
+  validPublicationContent,
+  withActivityLock,
+  type PersonnelPublication,
+  type PublicationType,
+} from '@/lib/personnelActivity'
+import { ActivityAvatar, ActivityImage, TYPE_META } from './ActivityPrimitives'
 import styles from './PersonnelActivityFeed.module.css'
 
 export default function ActivityComposer({ personnelId, name, photo, onPublished }: {
@@ -20,6 +27,7 @@ export default function ActivityComposer({ personnelId, name, photo, onPublished
   const id = useId()
   const fileInput = useRef<HTMLInputElement>(null)
   const locks = useRef(new Set<string>())
+  const [type, setType] = useState<PublicationType>('actualite')
   const [content, setContent] = useState('')
   const [image, setImage] = useState<{ file: File; url: string } | null>(null)
   const [error, setError] = useState('')
@@ -56,10 +64,11 @@ export default function ActivityComposer({ personnelId, name, photo, onPublished
         if (image) {
           const form = new FormData()
           form.append('contenu', texte)
+          form.append('type', type)
           form.append('image', image.file)
           publication = (await api.post<PersonnelPublication>(`/api/personnels-publics/${personnelId}/publications/image`, form)).data
         } else {
-          publication = (await api.post<PersonnelPublication>(`/api/personnels-publics/${personnelId}/publications`, { contenu: texte })).data
+          publication = (await api.post<PersonnelPublication>(`/api/personnels-publics/${personnelId}/publications`, { contenu: texte, type })).data
         }
       } catch (err) {
         setError(activityError(err, t('personnel.profil.activite.impossible')))
@@ -70,6 +79,7 @@ export default function ActivityComposer({ personnelId, name, photo, onPublished
       // The write succeeded; a failed refresh must never invite a duplicate submission.
       setContent('')
       setImage(null)
+      setType('actualite')
       if (fileInput.current) fileInput.current.value = ''
       toast.success(t('personnel.profil.activite.publicationPubliee'))
       onPublished(publication)
@@ -77,7 +87,7 @@ export default function ActivityComposer({ personnelId, name, photo, onPublished
   }
 
   return <form onSubmit={publish} className={`${styles.card} ${styles.composer}`} aria-busy={sending}>
-    <div className={styles.row}>
+    <div className={styles.composerTop}>
       <ActivityAvatar nom={name} photo={photo} />
       <div className={styles.grow}>
         <label htmlFor={id} className={styles.fieldLabel}>{t('personnel.profil.activite.composerLabel')}</label>
@@ -85,6 +95,19 @@ export default function ActivityComposer({ personnelId, name, photo, onPublished
           aria-describedby={error ? `${id}-error` : undefined} aria-invalid={Boolean(error)}
           onChange={(event) => setContent(event.target.value)} placeholder={t('personnel.profil.activite.composerPlaceholder')} />
       </div>
+    </div>
+    <div className={styles.composerTypes} role="group" aria-label={t('personnel.profil.activite.typeLabel')}>
+      {PUBLICATION_TYPES.map((value) => {
+        const { Icon } = TYPE_META[value]
+        return (
+          <button key={value} type="button" disabled={sending} aria-pressed={type === value}
+            className={`${styles.typeTab} ${type === value ? styles.typeTabActive : ''}`}
+            onClick={() => setType(value)}>
+            <Icon aria-hidden="true" />
+            {t(`personnel.profil.activite.types.${value}`)}
+          </button>
+        )
+      })}
     </div>
     {image ? <div className={styles.preview}>
       <ActivityImage key={image.url} src={image.url} alt={t('personnel.profil.activite.apercuPhoto')} />
@@ -95,7 +118,9 @@ export default function ActivityComposer({ personnelId, name, photo, onPublished
     <div className={styles.composerActions}>
       <input ref={fileInput} id={`${id}-image`} type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={sending}
         onChange={(event) => { chooseImage(event.target.files?.[0] ?? null); event.target.value = '' }} />
-      <button type="button" className={styles.button} disabled={sending} onClick={() => fileInput.current?.click()}><ImagePlus aria-hidden="true" />{t('personnel.profil.activite.ajouterPhoto')}</button>
+      <button type="button" className={styles.button} disabled={sending} onClick={() => fileInput.current?.click()}>
+        <ImagePlus aria-hidden="true" />{t('personnel.profil.activite.ajouterPhoto')}
+      </button>
       <span className={styles.counter}>{content.length}/3000</span>
       <button type="submit" className={styles.primaryButton} disabled={sending || (!content.trim() && !image)}>
         {sending ? <LoaderCircle className={styles.spinner} aria-hidden="true" /> : <Send aria-hidden="true" />}
@@ -104,3 +129,4 @@ export default function ActivityComposer({ personnelId, name, photo, onPublished
     </div>
   </form>
 }
+

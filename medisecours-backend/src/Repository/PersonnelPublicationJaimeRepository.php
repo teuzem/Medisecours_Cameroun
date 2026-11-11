@@ -93,4 +93,66 @@ class PersonnelPublicationJaimeRepository extends ServiceEntityRepository
 
         return $liked;
     }
+
+    /**
+     * Répartition des réactions par type pour une page de publications.
+     *
+     * @param int[] $publicationIds
+     *
+     * @return array<int, array<string, int>>
+     */
+    public function reactionCountsForPublications(array $publicationIds): array
+    {
+        if ($publicationIds === []) {
+            return [];
+        }
+
+        $rows = $this->createQueryBuilder('j')
+            ->select('IDENTITY(j.publication) AS publicationId, j.reaction AS reaction, COUNT(j.id) AS total')
+            ->andWhere('j.publication IN (:ids)')
+            ->setParameter('ids', $publicationIds)
+            ->groupBy('j.publication')
+            ->addGroupBy('j.reaction')
+            ->getQuery()
+            ->getArrayResult();
+
+        $counts = [];
+        foreach ($rows as $row) {
+            $publicationId = (int) $row['publicationId'];
+            $counts[$publicationId] ??= [];
+            $counts[$publicationId][(string) $row['reaction']] = (int) $row['total'];
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Réaction actuelle de l'utilisateur pour chaque publication demandée.
+     *
+     * @param int[] $publicationIds
+     *
+     * @return array<int, string>
+     */
+    public function reactionsForUser(array $publicationIds, User $user): array
+    {
+        if ($publicationIds === []) {
+            return [];
+        }
+
+        $rows = $this->createQueryBuilder('j')
+            ->select('IDENTITY(j.publication) AS publicationId, j.reaction AS reaction')
+            ->andWhere('j.publication IN (:ids)')
+            ->andWhere('j.user = :user')
+            ->setParameter('ids', $publicationIds)
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->getArrayResult();
+
+        $reactions = [];
+        foreach ($rows as $row) {
+            $reactions[(int) $row['publicationId']] = (string) $row['reaction'];
+        }
+
+        return $reactions;
+    }
 }

@@ -1,10 +1,10 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import useSWR, { mutate as globalMutate } from 'swr'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Bell, MessageSquare, ArrowRight, Clock } from 'lucide-react'
+import { Bell, MessageSquare, ArrowRight, CheckCheck, Clock, LoaderCircle, Trash2 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../components/ui/Toast'
 import LoadingSpinner from '../../components/ui/LoadingSpinner'
@@ -78,6 +78,39 @@ export default function NotificationsPage() {
   }, [notifications])
 
   const unreadCount = useMemo(() => notificationItems.filter(n => n.unread).length, [notificationItems])
+  const [busy, setBusy] = useState<'read' | 'delete' | null>(null)
+
+  const markAllRead = async () => {
+    if (busy || unreadCount === 0) return
+    setBusy('read')
+    try {
+      await api.patch('/api/notifications/mark-all-read')
+      const readAt = new Date().toISOString()
+      await mutate((current) => current?.map((item) => item.readAt ? item : { ...item, readAt }), { revalidate: false })
+      await globalMutate(UNREAD_NOTIFICATIONS_KEY, { unreadCount: 0 }, { revalidate: false })
+      toast.success(t('visitor.notifications.allReadSuccess'))
+    } catch {
+      toast.error(t('visitor.notifications.actionError'))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const deleteAll = async () => {
+    if (busy || notificationItems.length === 0) return
+    if (!window.confirm(t('visitor.notifications.deleteAllConfirm'))) return
+    setBusy('delete')
+    try {
+      await api.delete('/api/notifications')
+      await mutate([], { revalidate: false })
+      await globalMutate(UNREAD_NOTIFICATIONS_KEY, { unreadCount: 0 }, { revalidate: false })
+      toast.success(t('visitor.notifications.deleteAllSuccess'))
+    } catch {
+      toast.error(t('visitor.notifications.actionError'))
+    } finally {
+      setBusy(null)
+    }
+  }
 
   if (!mounted || isLoading) return (
     <div className="flex min-h-[60vh] items-center justify-center">
@@ -88,18 +121,42 @@ export default function NotificationsPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 pb-12 pt-6 sm:px-6 sm:pt-8">
       <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', damping: 20, stiffness: 300 }} className="mb-8">
-        <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-500/10 dark:bg-mint-500/10">
-            <Bell className="h-6 w-6 text-primary-500 dark:text-mint-400" />
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-500/10 dark:bg-mint-500/10">
+              <Bell className="h-6 w-6 text-primary-500 dark:text-mint-400" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-[#0F2C52]">{t('visitor.notifications.title')}</h1>
+              <p className="mt-0.5 text-sm text-[#6B7280]">
+                {unreadCount > 0
+                  ? t('visitor.notifications.unreadCount', { count: unreadCount })
+                  : t('visitor.notifications.allCaughtUp')}
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-[#0F2C52]">{t('visitor.notifications.title')}</h1>
-            <p className="mt-0.5 text-sm text-[#6B7280]">
-              {unreadCount > 0
-                ? t('visitor.notifications.unreadCount', { count: unreadCount })
-                : t('visitor.notifications.allCaughtUp')}
-            </p>
-          </div>
+          {notificationItems.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void markAllRead()}
+                disabled={busy !== null || unreadCount === 0}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#DDE3EA] bg-white px-3 text-xs font-semibold text-[#1E3A5F] transition hover:bg-[#F7F9FB] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {busy === 'read' ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />}
+                {t('visitor.notifications.markAllRead')}
+              </button>
+              <button
+                type="button"
+                onClick={() => void deleteAll()}
+                disabled={busy !== null}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {busy === 'delete' ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                {t('visitor.notifications.deleteAll')}
+              </button>
+            </div>
+          ) : null}
         </div>
       </motion.div>
 

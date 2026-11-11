@@ -36,10 +36,10 @@ function coordonnee(value: number | number[] | null): number | null {
   return null
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
- * Espace amblancier : cas LÃ‰GERS vÃ©rifiÃ©s de l'Ã©tablissement + interventions.
- * Les cas urgents/critiques restent rÃ©servÃ©s aux mÃ©decins (tri Ã  la lecture).
- * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ──────────────────────────────────────────────────────────────────────────
+ * Espace amblancier : cas LÉGERS vérifiés de l'établissement + interventions.
+ * Les cas urgents/critiques restent réservés aux médecins (tri à la lecture).
+ * ────────────────────────────────────────────────────────────────────────── */
 export default function PersonnelAmbulancePage() {
   const { t, i18n } = useTranslation()
   const toast = useToast()
@@ -139,7 +139,7 @@ export default function PersonnelAmbulancePage() {
                 <History className="h-3.5 w-3.5" />
                 {t('sos.journal')}
               </button>
-              {/* SosPosition porte la carte, l'itinÃ©raire, l'appel et les partages. */}
+              {/* SosPosition porte la carte, l'itinéraire, l'appel et les partages. */}
               <SosPosition latitude={lat} longitude={lng} nom={sos.nom} telephone={sos.telephone} />
               {mode === 'ouverte' && (
                 <button

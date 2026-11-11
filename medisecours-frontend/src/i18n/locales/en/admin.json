@@ -744,6 +744,7 @@
       "thDate": "Date",
       "thAction": "Action",
       "thEntite": "Entity",
+      "thUtilisateur": "Author",
       "infoTitle": "Platform information",
       "infoDesc": "Quick view of the product characteristics.",
       "infoNom": "Name",

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { Activity, Info, Key, Save, ShieldCheck } from 'lucide-react'
 import api from '../../../api/axios'
@@ -12,6 +13,7 @@ import { useToast } from '../../../components/ui/Toast'
 
 export default function AdminParametresPage() {
   const { user, updateUser, logout } = useAuth()
+  const router = useRouter()
   const { t, i18n } = useTranslation()
   const toast = useToast()
   const [savingProfile, setSavingProfile] = useState(false)
@@ -75,7 +77,7 @@ export default function AdminParametresPage() {
       setShowPasswordModal(false)
       setPasswordForm({ current: '', new: '', confirm: '' })
       await logout()
-      window.location.assign('/login')
+      router.push('/login')
     } catch {
       toast.error(t('admin.parametres.toastPasswordError'))
     } finally {
@@ -142,21 +144,26 @@ export default function AdminParametresPage() {
                 {t('admin.parametres.auditEmpty')}
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-lg border border-slate-200">
-                <table className="w-full min-w-[640px] text-sm">
-                  <thead>
+              <div className="max-h-[420px] overflow-x-auto overflow-y-auto rounded-lg border border-slate-200">
+                <table className="w-full min-w-[720px] text-sm">
+                  <thead className="sticky top-0 bg-white">
                     <tr className="text-left text-xs uppercase tracking-[0.04em] text-slate-500">
                       <th className="px-5 py-4 font-semibold">{t('admin.parametres.thDate')}</th>
                       <th className="px-5 py-4 font-semibold">{t('admin.parametres.thAction')}</th>
                       <th className="px-5 py-4 font-semibold">{t('admin.parametres.thEntite')}</th>
+                      <th className="px-5 py-4 font-semibold">{t('admin.parametres.thUtilisateur')}</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {auditLog.slice(0, 10).map((entry: any, index: number) => (
-                      <tr key={index} className="border-t border-slate-200">
+                    {auditLog.map((entry: any) => (
+                      <tr key={entry.id ?? `${entry.loggedAt}-${entry.action}`} className="border-t border-slate-200">
                         <td className="px-5 py-4 text-[#4c584c]">{new Date(entry.loggedAt).toLocaleString(i18n.language?.startsWith('en') ? 'en-US' : 'fr-FR')}</td>
                         <td className="px-5 py-4 font-medium text-[#172216]">{entry.action}</td>
-                        <td className="px-5 py-4 text-[#4c584c]">{entry.objectClass?.split('\\').pop()}</td>
+                        <td className="px-5 py-4 text-[#4c584c]">
+                          {entry.objectClass?.split('\\').pop()}
+                          {entry.objectId != null ? <span className="text-slate-400"> #{entry.objectId}</span> : null}
+                        </td>
+                        <td className="px-5 py-4 text-[#4c584c]">{entry.username || '—'}</td>
                       </tr>
                     ))}
                   </tbody>

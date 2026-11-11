@@ -19,6 +19,20 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(name: 'idx_publication_jaime_publication', columns: ['publication_id'])]
 class PersonnelPublicationJaime
 {
+    public const REACTION_LIKE = 'like';
+    public const REACTION_LOVE = 'love';
+    public const REACTION_SUPPORT = 'support';
+    public const REACTION_CELEBRATE = 'celebrate';
+    public const REACTION_INSIGHTFUL = 'insightful';
+
+    public const REACTIONS = [
+        self::REACTION_LIKE,
+        self::REACTION_LOVE,
+        self::REACTION_SUPPORT,
+        self::REACTION_CELEBRATE,
+        self::REACTION_INSIGHTFUL,
+    ];
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -32,14 +46,30 @@ class PersonnelPublicationJaime
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?User $user = null;
 
+    #[ORM\Column(length: 20, options: ['default' => self::REACTION_LIKE])]
+    private string $reaction = self::REACTION_LIKE;
+
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
-    public function __construct(PersonnelPublication $publication, User $user)
+    public function __construct(PersonnelPublication $publication, User $user, string $reaction = self::REACTION_LIKE)
     {
         $this->publication = $publication;
         $this->user = $user;
+        $this->reaction = in_array($reaction, self::REACTIONS, true) ? $reaction : self::REACTION_LIKE;
         $this->createdAt = new \DateTimeImmutable();
+    }
+
+    public function getReaction(): string
+    {
+        return $this->reaction;
+    }
+
+    public function setReaction(string $reaction): static
+    {
+        $this->reaction = in_array($reaction, self::REACTIONS, true) ? $reaction : self::REACTION_LIKE;
+
+        return $this;
     }
 
     public function getId(): ?int

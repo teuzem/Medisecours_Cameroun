@@ -422,19 +422,35 @@ export default function MedecinDashboard() {
             </div>
           </div>
           <div className="flex gap-1.5">
-            {calDays.map((d, i) => (
-              <button
-                key={i}
-                className={`flex-1 flex flex-col items-center py-2 rounded-xl text-center transition ${
-                  d.isToday
-                    ? 'bg-primary-500 text-white shadow-md shadow-primary-200'
-                    : 'bg-[#F9FAFB] text-[#374151] hover:bg-[#F3F4F6]'
-                }`}
-              >
-                <span className={`text-[9px] font-medium ${d.isToday ? 'text-white/70' : 'text-[#9CA3AF]'}`}>{d.label}</span>
-                <span className="text-sm font-bold">{d.day}</span>
-              </button>
-            ))}
+            {calDays.map((d) => {
+              const count = upcomingAppointments.filter((c) => {
+                const date = new Date(c.dateConsultation || c.createdAt)
+                return date.toDateString() === d.date.toDateString()
+              }).length
+              return (
+                <div
+                  key={d.date.toISOString()}
+                  aria-current={d.isToday ? 'date' : undefined}
+                  title={`${d.day} ${d.label}${count > 0 ? ` · ${count}` : ''}`}
+                  className={`flex flex-1 flex-col items-center rounded-xl py-2 text-center ${
+                    d.isToday ? 'bg-primary-500 text-white shadow-md shadow-primary-200' : 'bg-[#F9FAFB] text-[#374151]'
+                  }`}
+                >
+                  <span className={`text-[9px] font-medium ${d.isToday ? 'text-white/70' : 'text-[#9CA3AF]'}`}>{d.label}</span>
+                  <span className="text-sm font-bold">{d.day}</span>
+                  <span
+                    aria-label={t('medecin.overview.upcomingAppointments')}
+                    className={`mt-0.5 min-w-4 rounded-full px-1 text-[9px] font-semibold tabular-nums ${
+                      count > 0
+                        ? d.isToday ? 'bg-white/20 text-white' : 'bg-mint-100 text-primary-600'
+                        : d.isToday ? 'text-white/40' : 'text-[#C3C9D2]'
+                    }`}
+                  >
+                    {count > 0 ? count : '·'}
+                  </span>
+                </div>
+              )
+            })}
           </div>
         </div>
 

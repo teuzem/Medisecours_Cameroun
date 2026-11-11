@@ -161,7 +161,6 @@ export default function PersonnelReviewForm({
                 checked={note === value}
                 onChange={() => { setNote(value); if (invalidField === 'note') { setError(null); setInvalidField(null) } }}
                 aria-label={t('personnel.profil.noteAria', { note: value })}
-                aria-invalid={invalidField === 'note'}
                 className="peer sr-only"
               />
               <span className="grid h-11 w-11 place-items-center rounded-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-500 peer-disabled:opacity-60">

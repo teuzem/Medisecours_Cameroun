@@ -16,12 +16,35 @@ export type PublicationAuteur = {
   etablissement: string | null
 }
 
+export type PublicationType = 'actualite' | 'conseil' | 'disponibilite' | 'formation'
+
+export type ReactionType = 'like' | 'love' | 'support' | 'celebrate' | 'insightful'
+
+export const PUBLICATION_TYPES: readonly PublicationType[] = [
+  'actualite',
+  'conseil',
+  'disponibilite',
+  'formation',
+]
+
+export const REACTIONS: readonly ReactionType[] = [
+  'like',
+  'love',
+  'support',
+  'celebrate',
+  'insightful',
+]
+
 export type PublicationCommentaire = {
   id: number
   publicationId: number
+  parentId: number | null
   contenu: string
   createdAt: string
   auteur: PublicationAuteur | null
+  nbJaime: number
+  aime: boolean
+  reaction: ReactionType | null
   peutSupprimer: boolean
 }
 
@@ -29,12 +52,18 @@ export type PersonnelPublication = {
   id: number
   personnelId?: string
   contenu: string
+  type?: PublicationType
   imageUrl: string | null
   createdAt: string
   updatedAt: string
   auteur: PublicationAuteur | null
   nbJaime: number
   aime: boolean
+  reaction: ReactionType | null
+  reactions: Partial<Record<ReactionType, number>>
+  nbPartages: number
+  aPartage: boolean
+  enregistre: boolean
   nbCommentaires: number
   commentaires: PublicationCommentaire[]
   peutModifier: boolean
@@ -80,7 +109,7 @@ export function activityPageKey(
     ? `/api/personnels-publics/${encodeURIComponent(personnelId)}/publications`
     : `/api/publications/${publicationId}/commentaires`
   return [publicationId === undefined ? 'personnel-feed' : 'personnel-comments', personnelId, identity,
-    `${url}?page=${pageIndex + 1}&limit=${publicationId === undefined ? 8 : 20}`]
+    `${url}?page=${pageIndex + 1}&limit=${publicationId === undefined ? 8 : 50}`]
 }
 
 /** Offset pagination can overlap when newer entries arrive; the first copy wins. */
@@ -104,6 +133,17 @@ export function patchPublicationPages(
   }))
 }
 
+export function patchCommentPages(
+  pages: CommentairesPage[] | undefined,
+  id: number,
+  patch: Partial<PublicationCommentaire>,
+): CommentairesPage[] | undefined {
+  return pages?.map((page) => ({
+    ...page,
+    items: page.items.map((item) => item.id === id ? { ...item, ...patch } : item),
+  }))
+}
+
 export function insertPublication(pages: PublicationsPage[] | undefined, publication: PersonnelPublication): PublicationsPage[] {
   if (!pages?.length) return [{ items: [publication], total: 1, page: 1, limit: 8 }]
   const exists = pages.some((page) => page.items.some((item) => item.id === publication.id))
@@ -114,6 +154,23 @@ export function insertPublication(pages: PublicationsPage[] | undefined, publica
       ? [publication, ...page.items.filter((item) => item.id !== publication.id)]
       : page.items.filter((item) => item.id !== publication.id),
   }))
+}
+
+export function reactionTotal(reactions: Partial<Record<ReactionType, number>> | undefined | null): number {
+  if (!reactions) return 0
+  return REACTIONS.reduce((total, reaction) => total + Number(reactions[reaction] ?? 0), 0)
+}
+
+/** Adds one reaction and removes the previous one for an optimistic local update. */
+export function applyReaction(
+  reactions: Partial<Record<ReactionType, number>> | undefined,
+  previous: ReactionType | null,
+  next: ReactionType | null,
+): Partial<Record<ReactionType, number>> {
+  const draft: Partial<Record<ReactionType, number>> = { ...(reactions ?? {}) }
+  if (previous) draft[previous] = Math.max(0, Number(draft[previous] ?? 0) - 1)
+  if (next) draft[next] = Number(draft[next] ?? 0) + 1
+  return draft
 }
 
 export function publicationIdFromHash(hash: string): number | null {

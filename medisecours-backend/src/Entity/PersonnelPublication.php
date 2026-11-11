@@ -26,6 +26,18 @@ class PersonnelPublication
 {
     public const MAX_CONTENU = 3000;
 
+    public const TYPE_ACTUALITE = 'actualite';
+    public const TYPE_CONSEIL = 'conseil';
+    public const TYPE_DISPONIBILITE = 'disponibilite';
+    public const TYPE_FORMATION = 'formation';
+
+    public const TYPES = [
+        self::TYPE_ACTUALITE,
+        self::TYPE_CONSEIL,
+        self::TYPE_DISPONIBILITE,
+        self::TYPE_FORMATION,
+    ];
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -41,6 +53,9 @@ class PersonnelPublication
 
     #[ORM\Column(type: 'text')]
     private string $contenu = '';
+
+    #[ORM\Column(length: 20, options: ['default' => self::TYPE_ACTUALITE])]
+    private string $type = self::TYPE_ACTUALITE;
 
     #[ORM\ManyToOne(targetEntity: MediaObject::class)]
     #[ORM\JoinColumn(name: 'image_media_id', nullable: true, onDelete: 'SET NULL')]
@@ -95,6 +110,18 @@ class PersonnelPublication
     public function setContenu(string $contenu): static
     {
         $this->contenu = $contenu;
+
+        return $this;
+    }
+
+    public function getType(): string
+    {
+        return $this->type;
+    }
+
+    public function setType(string $type): static
+    {
+        $this->type = in_array($type, self::TYPES, true) ? $type : self::TYPE_ACTUALITE;
 
         return $this;
     }

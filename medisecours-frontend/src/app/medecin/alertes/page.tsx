@@ -42,7 +42,7 @@ function coordonnee(value: number | number[] | null): number | null {
 }
 
 function heureExacte(iso: string | null, locale: string): string {
-  if (!iso) return 'â€”'
+  if (!iso) return '—'
   try {
     return new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
   } catch {
@@ -50,11 +50,11 @@ function heureExacte(iso: string | null, locale: string): string {
   }
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
- * Vue mÃ©decin : alertes vÃ©rifiÃ©es Ã  prendre + interventions en cours.
- * L'habilitation (affiliation / Ã©quipe / ouverte) est recalculÃ©e serveur
- * Ã  chaque appel ; le refus s'affiche avec son motif exact.
- * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ──────────────────────────────────────────────────────────────────────────
+ * Vue médecin : alertes vérifiées à prendre + interventions en cours.
+ * L'habilitation (affiliation / équipe / ouverte) est recalculée serveur
+ * à chaque appel ; le refus s'affiche avec son motif exact.
+ * ────────────────────────────────────────────────────────────────────────── */
 export default function MedecinAlertesPage() {
   const { t, i18n } = useTranslation()
   const locale = i18n.language === 'en' ? 'en-US' : 'fr-FR'
@@ -169,7 +169,7 @@ export default function MedecinAlertesPage() {
                 {t('sos.journal')}
               </button>
 
-              {/* SosPosition porte la carte, l'itinÃ©raire, l'appel et les partages. */}
+              {/* SosPosition porte la carte, l'itinéraire, l'appel et les partages. */}
               <SosPosition latitude={lat} longitude={lng} nom={sos.nom} telephone={sos.telephone} />
 
               {mode === 'ouverte' ? (
@@ -252,7 +252,7 @@ export default function MedecinAlertesPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {/* â”€â”€ Alertes Ã  prendre â”€â”€ */}
+          {/* ── Alertes à prendre ── */}
           <section aria-labelledby="sos-ouvertes-title">
             <div className="mb-3 flex items-center gap-2">
               <h3 id="sos-ouvertes-title" className="font-display text-base font-bold text-slate-900 dark:text-white">
@@ -275,7 +275,7 @@ export default function MedecinAlertesPage() {
             )}
           </section>
 
-          {/* â”€â”€ Mes prises en charge â”€â”€ */}
+          {/* ── Mes prises en charge ── */}
           <section aria-labelledby="sos-prises-title">
             <div className="mb-3 flex items-center gap-2">
               <h3 id="sos-prises-title" className="font-display text-base font-bold text-slate-900 dark:text-white">
@@ -300,7 +300,7 @@ export default function MedecinAlertesPage() {
         </div>
       )}
 
-{/* â”€â”€ Visionneuse de preuve â”€â”€ */}
+{/* ── Visionneuse de preuve ── */}
       {journalId !== null && <SosJournal sosId={journalId} onClose={() => setJournalId(null)} />}
     </div>
   )

@@ -132,7 +132,7 @@ export default function PersonnelCard({
         ) : null}
       </div>
 
-      <div className={`relative flex flex-1 flex-col ${compact ? 'px-3 pb-3' : 'px-4 pb-4'}`}>
+      <div className={`flex flex-1 flex-col ${compact ? 'px-3 pb-3' : 'px-4 pb-4'}`}>
         <div className="-mt-7 flex items-end justify-between gap-2">
           <div
             className={`${
@@ -162,7 +162,7 @@ export default function PersonnelCard({
             <h3 className={`min-w-0 [overflow-wrap:anywhere] font-display font-bold text-primary-900 dark:text-white ${compact ? 'text-sm' : 'text-base'}`}>
               <Link
                 href={`/personnel/${personnel.id}`}
-                className="inline-flex min-h-11 items-center rounded-sm underline-offset-2 transition hover:text-primary-500 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:focus-visible:outline-mint-300 dark:hover:text-mint-200"
+                className="inline-flex min-h-11 items-center rounded-sm underline-offset-2 transition after:absolute after:inset-0 after:content-[''] hover:text-primary-500 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:focus-visible:outline-mint-300 dark:hover:text-mint-200"
                 title={fullName}
               >
                 {fullName}
@@ -195,13 +195,10 @@ export default function PersonnelCard({
 
         <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#EEF1F4] pt-3 dark:border-white/10">
           <Stars note={personnel.noteMoyenne} />
-          <Link
-            href={`/personnel/${personnel.id}`}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1E3A5F] underline-offset-2 transition hover:underline dark:text-emerald-300"
-          >
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1E3A5F] transition group-hover:underline group-hover:underline-offset-2 dark:text-emerald-300">
             {t('personnel.annuaire.voirProfil')}
             <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-          </Link>
+          </span>
         </div>
       </div>
     </article>

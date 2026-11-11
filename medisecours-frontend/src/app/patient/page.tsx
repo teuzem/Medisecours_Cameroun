@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Link from 'next/link'
 import {
@@ -12,6 +12,7 @@ import {
   Heart,
   MessageSquare,
   MapPin,
+  Navigation,
   Settings,
   Siren,
   Star,
@@ -34,6 +35,7 @@ import StatCard from '../../components/ui/StatCard'
 import EstablishmentCard from '../../components/patient/EstablishmentCard'
 import PatientAnalytics from '../../components/patient/PatientAnalytics'
 import type { CarteCentre } from '../../lib/carte'
+import { haversineKm } from '../../lib/carte'
 import { extractArray } from '../../lib/api'
 
 type ConsultationStats = { total: number; pending: number; inProgress: number; finished: number; cancelled: number }
@@ -47,7 +49,10 @@ export default function PatientHomePage() {
   const { data: unreadMessages } = useSWR<{ count: number }>(UNREAD_MESSAGES_KEY, fetcher)
   const { data: unreadNotifs } = useSWR<{ count: number }>(UNREAD_NOTIFICATIONS_KEY, fetcher)
   const { data: recentConsultations } = useSWR(`${CONSULTATIONS_KEY}?itemsPerPage=3&order[createdAt]=desc`, fetcher)
-  const { data: nearby } = useSWR(`${ETABLISSEMENTS_KEY}?estActif=true&itemsPerPage=3`, fetcher)
+  const { data: nearby } = useSWR(`${ETABLISSEMENTS_KEY}?estActif=true&itemsPerPage=20`, fetcher)
+  const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null)
+  const [locating, setLocating] = useState(false)
+  const [locError, setLocError] = useState(false)
 
   const { data: myReviews } = useSWR(AVIS_ETABLISSEMENTS_KEY, (url: string) =>
     fetcher(`${url}?itemsPerPage=100&statut=PUBLIE`).catch(() => []),
@@ -59,10 +64,41 @@ export default function PatientHomePage() {
     return Array.isArray(raw) ? raw : []
   }, [recentConsultations])
 
-  const nearbyList = useMemo(() => (extractArray(nearby as any) as CarteCentre[]).slice(0, 3), [nearby])
+  const nearbyList = useMemo(() => {
+    const list = extractArray(nearby as any) as CarteCentre[]
+    if (!position) return list.slice(0, 3)
+    return list
+      .map((centre) => {
+        const distance = haversineKm(position, { lat: centre.latitude, lng: centre.longitude })
+        return distance != null ? { ...centre, distance } : centre
+      })
+      .sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity))
+      .slice(0, 3)
+  }, [nearby, position])
   const favoriteCount = Array.isArray(favoris) ? favoris.length : 0
   const reviewCount = Array.isArray(myReviews) ? myReviews.length : 0
   const firstName = (user as any)?.prenom || (user as any)?.nom || ''
+
+  const locate = () => {
+    if (locating) return
+    if (!navigator.geolocation) {
+      setLocError(true)
+      return
+    }
+    setLocating(true)
+    setLocError(false)
+    navigator.geolocation.getCurrentPosition(
+      (result) => {
+        setPosition({ lat: result.coords.latitude, lng: result.coords.longitude })
+        setLocating(false)
+      },
+      () => {
+        setLocError(true)
+        setLocating(false)
+      },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 },
+    )
+  }
 
   const quickActions = [
     { href: '/patient/etablissements', icon: Building2, title: t('patient.home.actionFindEstablishment'), desc: t('patient.home.actionFindEstablishmentDesc') },
@@ -107,10 +143,18 @@ export default function PatientHomePage() {
 
       {/* KPI band */}
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard icon={ClipboardList} label={t('patient.home.statConsultations')} value={statConsultations} tile="accent" delay={0} />
-        <StatCard icon={Heart} label={t('patient.home.statFavorites')} value={favoriteCount} tile="red" delay={60} />
-        <StatCard icon={MessageSquare} label={t('patient.home.statUnreadMessages')} value={statUnreadMessages} tile="mint" delay={120} />
-        <StatCard icon={MapPin} label={t('patient.home.statUnreadNotifications')} value={statUnreadNotifs} tile="amber" delay={180} />
+        <Link href="/patient/consultations" className="block min-w-0 rounded-2xl">
+          <StatCard icon={ClipboardList} label={t('patient.home.statConsultations')} value={statConsultations} tile="accent" delay={0} />
+        </Link>
+        <Link href="/patient/favoris" className="block min-w-0 rounded-2xl">
+          <StatCard icon={Heart} label={t('patient.home.statFavorites')} value={favoriteCount} tile="red" delay={60} />
+        </Link>
+        <Link href="/patient/messages" className="block min-w-0 rounded-2xl">
+          <StatCard icon={MessageSquare} label={t('patient.home.statUnreadMessages')} value={statUnreadMessages} tile="mint" delay={120} />
+        </Link>
+        <Link href="/patient/notifications" className="block min-w-0 rounded-2xl">
+          <StatCard icon={MapPin} label={t('patient.home.statUnreadNotifications')} value={statUnreadNotifs} tile="amber" delay={180} />
+        </Link>
       </div>
 
       {/* Quick actions */}
@@ -198,18 +242,32 @@ export default function PatientHomePage() {
 
       {/* Nearby establishments */}
       <GlassCard className="mt-4 p-5">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">{t('patient.home.recentEstablishments')}</p>
-          <Link href="/patient/etablissements" className="text-xs font-bold text-primary-600 hover:text-primary-500 dark:text-mint-200">
-            {t('patient.home.viewAll')}
-          </Link>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">
+            {position ? t('patient.home.nearbyEstablishments') : t('patient.home.availableEstablishments')}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={locate}
+              disabled={locating}
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold text-[#1E3A5F] transition hover:bg-[#F1F4F7] disabled:opacity-60"
+            >
+              <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
+              {locating ? t('patient.home.locating') : t('patient.home.locateMe')}
+            </button>
+            <Link href="/patient/etablissements" className="text-xs font-bold text-primary-600 hover:text-primary-500 dark:text-mint-200">
+              {t('patient.home.viewAll')}
+            </Link>
+          </div>
         </div>
+        {locError ? <p className="mt-2 text-[11px] text-amber-700">{t('patient.home.locateError')}</p> : null}
         {nearbyList.length === 0 ? (
           <p className="mt-3 text-xs text-slate-400">{t('patient.etablissements.emptyTitle')}</p>
         ) : (
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {nearbyList.map((centre) => (
-              <EstablishmentCard key={centre.id} centre={centre} />
+              <EstablishmentCard key={centre.id} centre={centre} showDistance={Boolean(position)} />
             ))}
           </div>
         )}

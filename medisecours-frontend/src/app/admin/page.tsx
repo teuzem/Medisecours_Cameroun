@@ -60,27 +60,6 @@ export default function AdminOverview() {
     },
   ]
 
-  const RECOMMENDATION_PRESETS = [
-    {
-      title: t('admin.dashboard.recValiderPracticiens'),
-      description: t('admin.dashboard.recValiderPracticiensDesc'),
-      href: '/admin/medecins',
-      icon: ShieldCheck,
-    },
-    {
-      title: t('admin.dashboard.recVerifierAvis'),
-      description: t('admin.dashboard.recVerifierAvisDesc'),
-      href: '/admin/avis',
-      icon: Star,
-    },
-    {
-      title: t('admin.dashboard.recMettreAJourCatalogue'),
-      description: t('admin.dashboard.recMettreAJourCatalogueDesc'),
-      href: '/admin/catalogue',
-      icon: FolderHeart,
-    },
-  ]
-
   const { data: dashboardData, error, isLoading, isValidating, mutate } = useSWR(
     `/api/admin/dashboard?period=${period}`,
     fetcher,
@@ -118,7 +97,7 @@ export default function AdminOverview() {
   }, [dashboardData, period, toast, t])
 
   const stats = dashboardData?.stats
-  const alerts = dashboardData?.alerts ?? []
+  const alerts = useMemo(() => dashboardData?.alerts ?? [], [dashboardData?.alerts])
   const activityFeed = dashboardData?.activityFeed ?? []
 
   const kpisByKey = useMemo(() => {
@@ -180,17 +159,70 @@ export default function AdminOverview() {
   const distributionTotal = distributionData.reduce((sum: number, item: any) => sum + item.value, 0)
   const mainAlert = alerts[0]
 
-  const recommendationCards = [
-      ...(alerts.slice(0, 2).map((alert: any) => ({
+  const recommendationCards = useMemo(() => {
+    const presets = [
+      {
+        title: t('admin.dashboard.recValiderPracticiens'),
+        description: t('admin.dashboard.recValiderPracticiensDesc'),
+        href: '/admin/medecins',
+        icon: ShieldCheck,
+      },
+      {
+        title: t('admin.dashboard.recVerifierAvis'),
+        description: t('admin.dashboard.recVerifierAvisDesc'),
+        href: '/admin/avis',
+        icon: Star,
+      },
+      {
+        title: t('admin.dashboard.recMettreAJourCatalogue'),
+        description: t('admin.dashboard.recMettreAJourCatalogueDesc'),
+        href: '/admin/catalogue',
+        icon: FolderHeart,
+      },
+    ]
+
+    const pendingDoctors = Number(stats?.utilisateurs?.medecinsEnAttente ?? 0)
+    const flaggedReviews = Number(stats?.activite?.avisSignales ?? 0)
+
+    const fromAlerts = alerts.slice(0, 2).map((alert: any) => ({
       title: alert.message,
       description: alert.severity === 'danger'
         ? t('admin.dashboard.recDangerDesc')
         : t('admin.dashboard.recControlDesc'),
       href: alert.href,
       icon: AlertTriangle,
-    }))),
-    ...RECOMMENDATION_PRESETS,
-  ].slice(0, 3)
+    }))
+
+    const dataDriven = [
+      ...(pendingDoctors > 0 ? [presets[0]] : []),
+      ...(flaggedReviews > 0 ? [presets[1]] : []),
+    ]
+
+    const fallback = [
+      presets[2],
+      {
+        href: '/admin/utilisateurs',
+        title: t('admin.dashboard.qaUtilisateurs'),
+        description: t('admin.dashboard.qaUtilisateursDesc'),
+        icon: Users,
+      },
+      {
+        href: '/admin/centres',
+        title: t('admin.dashboard.qaCentres'),
+        description: t('admin.dashboard.qaCentresDesc'),
+        icon: Building2,
+      },
+    ]
+
+    const seen = new Set<string | undefined>()
+    return [...fromAlerts, ...dataDriven, ...fallback]
+      .filter((card) => {
+        if (!card.href || seen.has(card.href)) return false
+        seen.add(card.href)
+        return true
+      })
+      .slice(0, 3)
+  }, [alerts, stats, t])
 
   if (isLoading && !dashboardData) {
     return <LoadingSpinner label={t('admin.dashboard.loading')} />
