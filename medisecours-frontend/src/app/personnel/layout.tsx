@@ -481,10 +481,10 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
       </AnimatePresence>
 
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-[#E5E0D5] bg-[#FBFAF6]/92 px-4 sm:px-6 lg:px-8">
+        <header className="dashboard-panel sticky top-0 z-30 flex h-16 items-center gap-3 border-b px-4 sm:px-6 lg:px-8">
           <button
             type="button"
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[#51617A] transition hover:bg-[#EDE9DF] lg:hidden"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[var(--dashboard-text-muted)] transition-colors hover:bg-[var(--dashboard-surface-muted)] lg:hidden"
             onClick={() => setMobileOpen(true)}
             aria-label={t('personnel.layout.ouvrirMenu')}
           >
@@ -492,15 +492,15 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
           </button>
 
           <div className="min-w-0">
-            <p className="text-[11px] font-medium text-[#8A97A8]">
+            <p className="text-xs text-[var(--dashboard-text-muted)]">
               {t('personnel.layout.espace')}
             </p>
-            <h1 className="truncate text-[15px] font-semibold text-[#132B45]">{pageTitle}</h1>
+            <h1 className="truncate text-[15px] font-semibold text-[var(--dashboard-text)]">{pageTitle}</h1>
           </div>
 
           <div className="ml-auto flex items-center gap-2.5">
-            <span className="hidden items-center gap-1.5 rounded-full border border-[#E3DED2] bg-white/70 px-3 py-1.5 text-[11px] font-medium text-[#66758A] xl:inline-flex">
-              <CalendarDays className="h-3.5 w-3.5 text-[#1E3A5F]" aria-hidden="true" />
+            <span className="hidden items-center gap-1.5 rounded-full border border-[var(--dashboard-border)] bg-[var(--dashboard-surface)] px-3 py-1.5 text-xs text-[var(--dashboard-text-muted)] xl:inline-flex">
+              <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="">{today}</span>
             </span>
             <span className="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700 sm:inline-flex">
@@ -509,7 +509,7 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
             </span>
             <Link
               href="/personnel/parametres"
-              className="relative flex items-center gap-2 rounded-full border border-[#E3DED2] bg-white p-1 pr-2.5 transition hover:border-[#C9D2DE]"
+              className="relative flex items-center gap-2 rounded-full border border-[var(--dashboard-border)] bg-[var(--dashboard-surface)] p-1 pr-2.5 transition-colors hover:border-[var(--dashboard-text-muted)]"
               aria-label={t('personnel.layout.parametres')}
             >
               <span className="relative h-8 w-8 overflow-hidden rounded-full bg-[#E7F7F0] text-xs font-semibold text-[#14735A]">
@@ -520,7 +520,7 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
                   <span className="grid h-full w-full place-items-center">{initials}</span>
                 )}
               </span>
-              <span className="hidden max-w-[120px] truncate text-xs font-semibold text-[#26384F] md:block">
+              <span className="hidden max-w-[120px] truncate text-xs font-semibold text-[var(--dashboard-text)] md:block">
                 {fullName}
               </span>
             </Link>

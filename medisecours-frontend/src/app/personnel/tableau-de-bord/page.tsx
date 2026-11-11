@@ -199,8 +199,8 @@ function ActiviteChart({ activite }: { activite: ActivitePoint[] }) {
           <AreaChart data={data} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
             <defs>
               <linearGradient id="admGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#1E3A5F" stopOpacity={0.35} />
-                <stop offset="100%" stopColor="#1E3A5F" stopOpacity={0.02} />
+                <stop offset="0%" stopColor="var(--dashboard-text)" stopOpacity={0.35} />
+                <stop offset="100%" stopColor="var(--dashboard-text)" stopOpacity={0.02} />
               </linearGradient>
               <linearGradient id="soinGradient" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#10B981" stopOpacity={0.35} />
@@ -225,7 +225,7 @@ function ActiviteChart({ activite }: { activite: ActivitePoint[] }) {
               type="monotone"
               dataKey="admissions"
               name={t('personnel.dashboard.admissions')}
-              stroke="#1E3A5F"
+              stroke="var(--dashboard-text)"
               strokeWidth={2}
               isAnimationActive={false}
               fill="url(#admGradient)"
@@ -262,7 +262,7 @@ function ActiviteChart({ activite }: { activite: ActivitePoint[] }) {
       </div>
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#EEF1F4] pt-3 dark:border-white/10">
         {[
-          { color: '#1E3A5F', label: t('personnel.dashboard.admissions') },
+          { color: 'var(--dashboard-text)', label: t('personnel.dashboard.admissions') },
           { color: '#10B981', label: t('personnel.dashboard.soins') },
           { color: '#F59E0B', label: t('personnel.dashboard.consultations') },
           { color: '#8B5CF6', label: t('personnel.dashboard.pharmacie') },

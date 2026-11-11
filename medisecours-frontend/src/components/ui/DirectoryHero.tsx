@@ -18,13 +18,13 @@ type DirectoryHeroProps = {
 export default function DirectoryHero({ image, credit, title, subtitle, stats, back, children }: DirectoryHeroProps) {
   return (
     <section className="relative isolate overflow-hidden bg-[#0F2C52] text-white">
-      <Image src={image} alt="" fill priority sizes="100vw" className="-z-20 object-cover object-[70%_center]" />
+      <Image src={image} alt="" fill priority sizes="100vw" className="object-cover object-[70%_center]" />
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(15,44,82,0.78)_0%,rgba(15,44,82,0.92)_55%,#0F2C52_100%)] lg:bg-[linear-gradient(90deg,#0F2C52_0%,rgba(15,44,82,0.95)_36%,rgba(15,44,82,0.66)_68%,rgba(15,44,82,0.4)_100%)]"
+        className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,44,82,0.78)_0%,rgba(15,44,82,0.92)_55%,#0F2C52_100%)] lg:bg-[linear-gradient(90deg,#0F2C52_0%,rgba(15,44,82,0.95)_36%,rgba(15,44,82,0.66)_68%,rgba(15,44,82,0.4)_100%)]"
       />
 
-      <div className="px-5 pb-10 pt-7 sm:px-8 sm:pb-14 sm:pt-9 lg:px-12 lg:pb-16 lg:pt-11">
+      <div className="relative px-5 pb-10 pt-7 sm:px-8 sm:pb-14 sm:pt-9 lg:px-12 lg:pb-16 lg:pt-11">
         {back ? (
           <Link
             href={back.href}
