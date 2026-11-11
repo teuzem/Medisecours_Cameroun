@@ -49,7 +49,7 @@ export default function SignatureSettings() {
       <GlassCard className="p-5">
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-mint-500" />
-          <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">
+          <p className="text-[13px] font-semibold text-slate-500">
             {t('medecin.settings.signatureTitle')}
           </p>
         </div>
@@ -88,7 +88,7 @@ export default function SignatureSettings() {
           </div>
 
           <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-[10px] font-bold uppercase tracking-[0.04em] text-slate-400">
+            <p className="text-[10px] font-bold text-slate-400">
               {t('signature.registeredTitle')}
             </p>
             {signature ? (
@@ -119,7 +119,7 @@ export default function SignatureSettings() {
       <GlassCard className="mt-4 p-5">
         <div className="flex items-center gap-2">
           <Stamp className="h-4 w-4 text-primary-500" />
-          <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">
+          <p className="text-[13px] font-semibold text-slate-500">
             {t('medecin.settings.affiliationStampsTitle')}
           </p>
         </div>

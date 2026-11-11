@@ -22,6 +22,7 @@ import {
   LogIn,
   LogOut,
   MapPin,
+  Megaphone,
   MessageSquare,
   Palette,
   Image as ImageIcon,
@@ -30,7 +31,6 @@ import {
   Search,
   ShieldCheck,
   Siren,
-  Sparkles,
   Stamp,
   Star,
   Stethoscope,
@@ -50,6 +50,7 @@ import AnalyticsPanel from '../../components/espace-etablissement/AnalyticsPanel
 import SosAlertesPanel from '../../components/espace-etablissement/SosAlertesPanel'
 import SosStatsPanel from '../../components/espace-etablissement/SosStatsPanel'
 import AffiliationsPanel from '../../components/espace-etablissement/AffiliationsPanel'
+import AnnoncesPanel from '../../components/espace-etablissement/AnnoncesPanel'
 import LaboratoirePanel from '../../components/espace-etablissement/LaboratoirePanel'
 import PersonnelValidationPanel from '../../components/espace-etablissement/PersonnelValidationPanel'
 import { useAuth } from '../../hooks/useAuth'
@@ -275,6 +276,7 @@ type DashboardSectionId =
   | 'dashboard-affiliations'
   | 'dashboard-personnel'
   | 'dashboard-media'
+  | 'dashboard-annonces'
   | 'dashboard-reviews'
   | 'dashboard-analytics'
   | 'dashboard-settings'
@@ -286,6 +288,7 @@ const DASHBOARD_SECTION_IDS: DashboardSectionId[] = [
   'dashboard-affiliations',
   'dashboard-personnel',
   'dashboard-media',
+  'dashboard-annonces',
   'dashboard-reviews',
   'dashboard-analytics',
   'dashboard-settings',
@@ -324,6 +327,7 @@ const DASHBOARD_SECTION_META: Array<{
   { id: 'dashboard-affiliations', labelKey: 'etablissement.navAffiliations', icon: UserCheck },
   { id: 'dashboard-personnel', labelKey: 'etablissement.navPersonnel', icon: ShieldCheck },
   { id: 'dashboard-media', labelKey: 'etablissement.navMedia', icon: FileImage },
+  { id: 'dashboard-annonces', labelKey: 'etablissement.navAnnonces', icon: Megaphone },
   { id: 'dashboard-reviews', labelKey: 'etablissement.navReviews', icon: MessageSquare },
   { id: 'dashboard-analytics', labelKey: 'etablissement.navAnalytics', icon: Activity },
   { id: 'dashboard-settings', labelKey: 'etablissement.navSettings', icon: Palette },
@@ -1052,12 +1056,6 @@ export default function EtablissementEspacePage() {
       data-anim={prefs.animations ? 'on' : 'off'}
     >
       <div className="relative min-h-[calc(100dvh-76px)] w-full overflow-x-clip bg-slate-50 dark:bg-slate-950 xl:min-h-[calc(100dvh-96px)]">
-        {/* Halo décoratif (accent personnalisé) */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-32 left-1/2 h-72 w-[42rem] max-w-full -translate-x-1/2 rounded-full blur-3xl"
-          style={{ background: `color-mix(in srgb, ${accent} 14%, transparent)` }}
-        />
         <div className="relative mx-auto flex w-full max-w-[1440px] items-start gap-6 px-3 py-4 sm:px-6 sm:py-6 xl:px-8 xl:py-8">
           <EtablissementSidebar
             sections={mon?.centre ? sectionsAutorisees : []}
@@ -1346,6 +1344,14 @@ function DashboardWorkspace({
           </div>
         </div>
       )
+    case 'dashboard-annonces':
+      return (
+        <div className={panelClass}>
+          <div id="dashboard-annonces" {...panelProps}>
+            <AnnoncesPanel key={mon.centre.id} centreId={mon.centre.id} />
+          </div>
+        </div>
+      )
     case 'dashboard-reviews':
       return (
         <div className={panelClass}>
@@ -1457,7 +1463,7 @@ function EtablissementSidebar({
       <div className="border-b border-white/10 px-4 py-5">
         <Link
           href="/espace-etablissement"
-          className="inline-flex items-center rounded-xl bg-white px-3 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.18)] transition hover:bg-white/95"
+          className="inline-flex items-center rounded-xl bg-white px-3 py-2  transition hover:bg-white/95"
           aria-label={t('etablissement.title')}
         >
           <BrandLogo size="sm" priority />
@@ -1676,15 +1682,15 @@ function GuardCard({
 }) {
   const Icon = primary.icon
   return (
-    <div className="wdg wdg__glow rounded-2xl border border-white/80 bg-white/90 p-8 text-center shadow-sm dark:border-white/10 dark:bg-slate-900/80">
-      <div className="wdg__tile mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl text-white">
+    <div className="wdg rounded-xl p-8 text-center">
+      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EAF0F7] text-[#1E3A5F] dark:bg-white/5 dark:text-emerald-300">
         <ShieldCheck className="h-6 w-6" />
       </div>
-      <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">{title}</h2>
+      <h2 className="text-lg font-bold text-slate-900 dark:text-white">{title}</h2>
       <div className="mt-6 flex flex-col gap-3">
         <Link
           href={primary.href}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[var(--accent,#10b981)] px-4 text-sm font-bold text-white transition hover:brightness-105"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[var(--accent,#10b981)] px-4 text-sm font-semibold text-white transition hover:brightness-105"
         >
           <Icon className="h-4 w-4" />
           {primary.label}
@@ -1692,7 +1698,7 @@ function GuardCard({
         {secondary && (
           <Link
             href={secondary.href}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-900"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-900"
           >
             <secondary.icon className="h-4 w-4" />
             {secondary.label}
@@ -1723,7 +1729,7 @@ function HeaderChip({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-xs font-bold shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50 ${
+      className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-xs font-bold  transition disabled:cursor-not-allowed disabled:opacity-50 ${
         isAccent
           ? 'border-transparent text-white hover:brightness-105'
           : 'border-white/80 bg-white/80 text-slate-700 hover:bg-white dark:border-white/10 dark:bg-slate-950/70 dark:text-slate-200 dark:hover:bg-slate-900'
@@ -1782,7 +1788,7 @@ function DashboardHeader({
   const hasCover = prefs.showHeroCover && Boolean(coverSource)
 
   return (
-    <GlassCard as="header" glow className="relative isolate overflow-hidden p-0">
+    <GlassCard as="header" className="relative isolate overflow-hidden p-0">
       {hasCover && coverSource && (
         <div className="relative h-36 w-full overflow-hidden border-b border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-900 sm:h-44">
           <img
@@ -1794,7 +1800,7 @@ function DashboardHeader({
           <button
             type="button"
             onClick={onEditCover}
-            className="absolute bottom-2 right-2 inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-white/80 bg-white/90 px-3 text-[11px] font-bold text-slate-700 transition hover:bg-white dark:border-white/15 dark:bg-slate-950/80 dark:text-slate-200 dark:hover:bg-slate-900"
+            className="absolute bottom-2 right-2 inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-white/80 bg-white/90 px-3 text-[11px] font-semibold text-slate-700 transition hover:bg-white dark:border-white/15 dark:bg-slate-950/80 dark:text-slate-200 dark:hover:bg-slate-900"
           >
             <ImageIcon className="h-3.5 w-3.5" />
             {t('etablissement.editCover')}
@@ -1811,10 +1817,7 @@ function DashboardHeader({
               accent={accent}
             />
             <div className="min-w-0">
-              <p className="wdg__eyebrow text-slate-400 dark:text-slate-500">
-                {t('etablissement.title')}
-              </p>
-              <h1 className="break-words font-display text-xl font-extrabold text-slate-900 dark:text-white sm:text-[26px]">
+              <h1 className="break-words font-display text-[1.4rem] font-bold text-slate-900 dark:text-white sm:text-[1.65rem]">
                 {centre?.nom || userNom || t('etablissement.subtitle')}
               </h1>
               <div className="mt-1.5 flex flex-wrap items-center gap-2">
@@ -1895,7 +1898,7 @@ function DashboardHeader({
                 {t('etablissement.syncNever')}
               </span>
             )}
-            <span className="ml-auto flex items-center gap-1.5 text-[11px] font-bold text-slate-400 dark:text-slate-500">
+            <span className="ml-auto flex items-center gap-1.5 text-[13px] font-semibold text-slate-500 dark:text-slate-500">
               <span className="wdg-live-dot" />
               {t('etablissement.widgetLive')}
             </span>
@@ -2025,7 +2028,7 @@ function StatsSosWidget({ dashboard, prefs }: { dashboard: DashboardData | null;
           <div className="absolute inset-0 grid place-items-center">
             <div className="text-center">
               <p className="wdg__value text-2xl">{center}</p>
-              <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{t('etablissement.sosEnCours')}</p>
+              <p className="text-[10px] font-bold text-slate-400">{t('etablissement.sosEnCours')}</p>
             </div>
           </div>
         </div>
@@ -2090,7 +2093,7 @@ function StatsAvisWidget({ dashboard, reviews }: { dashboard: DashboardData | nu
       <div className="mt-5 flex items-center gap-4">
         <div className="text-center">
           <p className="wdg__value text-4xl text-amber-500">{note != null ? Number(note).toFixed(1) : '-'}</p>
-          <p className="mt-1 text-[10px] font-bold uppercase tracking-wide text-slate-400">/ 5</p>
+          <p className="mt-1 text-[10px] font-bold text-slate-400">/ 5</p>
           <div className="relative mt-1.5 inline-flex">
             <div className="flex gap-0.5 text-slate-200 dark:text-slate-700">
               {[1, 2, 3, 4, 5].map((n) => (
@@ -2103,14 +2106,14 @@ function StatsAvisWidget({ dashboard, reviews }: { dashboard: DashboardData | nu
               ))}
             </div>
           </div>
-          <p className="mt-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+          <p className="mt-1.5 text-[13px] font-semibold text-slate-600 dark:text-slate-300">
             {avis?.totalEnBase ?? 0} {t('etablissement.avisCountLabel')}
           </p>
         </div>
         <div className="min-w-0 flex-1 space-y-2">
           {distribution.map((d, index) => (
             <div key={d.note} className="flex items-center gap-2">
-              <span className="w-7 text-right text-[11px] font-bold text-slate-500 dark:text-slate-400">{d.note}</span>
+              <span className="w-7 text-right text-[13px] font-semibold text-slate-600 dark:text-slate-300">{d.note}</span>
               <div className="wdg-progress flex-1" style={{ background: 'color-mix(in srgb, #f59e0b 14%, transparent)' }}>
                 <div
                   className="wdg-progress__bar"
@@ -2121,7 +2124,7 @@ function StatsAvisWidget({ dashboard, reviews }: { dashboard: DashboardData | nu
                   }}
                 />
               </div>
-              <span className="w-7 text-right text-[11px] font-bold text-slate-400">{d.count}</span>
+              <span className="w-7 text-right text-[13px] font-semibold text-slate-500">{d.count}</span>
             </div>
           ))}
         </div>
@@ -2763,9 +2766,9 @@ function MediaPanel({
                     ) : (
                       <video src={source} muted preload="metadata" className="h-full w-full object-cover" />
                     )}
-                    <Video className="pointer-events-none absolute left-2 top-2 h-5 w-5 text-white drop-shadow" />
+                    <Video className="pointer-events-none absolute left-2 top-2 h-5 w-5 text-white" />
                     {item.provider && (
-                      <span className="absolute bottom-8 left-2 rounded-full bg-black/70 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+                      <span className="absolute bottom-8 left-2 rounded-full bg-black/70 px-1.5 py-0.5 text-[9px] font-bold text-white">
                         {item.provider}
                       </span>
                     )}
@@ -2999,9 +3002,9 @@ function ReviewsPanel({
                       ) : (
                         <video src={source} muted preload="metadata" className="h-full w-full object-cover" aria-hidden="true" />
                       )}
-                      <Video className="pointer-events-none absolute left-1.5 top-1.5 h-4 w-4 text-white drop-shadow" aria-hidden="true" />
+                      <Video className="pointer-events-none absolute left-1.5 top-1.5 h-4 w-4 text-white" aria-hidden="true" />
                       {image.provider && (
-                        <span className="absolute bottom-1 left-1 rounded-full bg-black/70 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+                        <span className="absolute bottom-1 left-1 rounded-full bg-black/70 px-1.5 py-0.5 text-[9px] font-bold text-white">
                           {image.provider}
                         </span>
                       )}
@@ -3344,7 +3347,7 @@ function PersonalizationPanel({
         }
       />
 
-      <p className="mt-5 text-[11px] font-bold uppercase tracking-wide text-slate-400">{t('etablissement.accentColor')}</p>
+      <p className="mt-5 text-[13px] font-semibold text-slate-500">{t('etablissement.accentColor')}</p>
       <div className="mt-2 flex flex-wrap gap-2.5">
         {ACCENTS.map((color) => (
           <button
@@ -3361,27 +3364,6 @@ function PersonalizationPanel({
             }}
           >
             {prefs.accent === color && <Check className="h-4 w-4 text-white" />}
-          </button>
-        ))}
-      </div>
-
-      <p className="mt-5 text-[11px] font-bold uppercase tracking-wide text-slate-400">{t('etablissement.surfaceStyle')}</p>
-      <div className="mt-2 grid grid-cols-2 gap-2">
-        {(['glass', 'soft'] as const).map((surface) => (
-          <button
-            key={surface}
-            type="button"
-            onClick={() => onChange({ ...prefs, surface })}
-            aria-pressed={prefs.surface === surface}
-            className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-bold transition ${
-              prefs.surface === surface
-                ? 'border-transparent text-white'
-                : 'border-slate-200 bg-slate-50/60 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-300 dark:hover:bg-slate-900'
-            }`}
-            style={prefs.surface === surface ? { backgroundColor: 'var(--accent,#10b981)' } : undefined}
-          >
-            {surface === 'glass' ? <Sparkles className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
-            {surface === 'glass' ? t('etablissement.surfaceGlass') : t('etablissement.surfaceSoft')}
           </button>
         ))}
       </div>
@@ -3414,7 +3396,7 @@ function PersonalizationPanel({
         />
       </div>
 
-      <p className="mt-6 text-[11px] font-bold uppercase tracking-wide text-slate-400">{t('etablissement.notificationsSectionTitle')}</p>
+      <p className="mt-6 text-[13px] font-semibold text-slate-500">{t('etablissement.notificationsSectionTitle')}</p>
       <div className="mt-2 space-y-3">
         <Toggle
           checked={prefs.notifications.sos}
@@ -3446,7 +3428,7 @@ function PersonalizationPanel({
         />
       </div>
 
-      <p className="mt-6 text-[11px] font-bold uppercase tracking-wide text-slate-400">{t('etablissement.languageRegionTitle')}</p>
+      <p className="mt-6 text-[13px] font-semibold text-slate-500">{t('etablissement.languageRegionTitle')}</p>
       <div className="mt-2 grid gap-3 sm:grid-cols-2">
         <label className="block">
           <span className="text-xs font-bold text-slate-600 dark:text-slate-300">{t('etablissement.languageLabel')}</span>
@@ -3476,7 +3458,7 @@ function PersonalizationPanel({
         </label>
       </div>
 
-      <p className="mt-6 text-[11px] font-bold uppercase tracking-wide text-slate-400">{t('etablissement.publicProfileTitle')}</p>
+      <p className="mt-6 text-[13px] font-semibold text-slate-500">{t('etablissement.publicProfileTitle')}</p>
       <div className="mt-2">
         <Toggle
           checked={prefs.publicProfile}
@@ -3497,7 +3479,7 @@ function PersonalizationPanel({
           <div className="flex min-w-0 items-start gap-3">
             <EstablishmentLogo src={centre.logoUrl} name={centre.nom} size="lg" shape="rounded" />
             <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">{t('etablissement.logoLabel')}</p>
+              <p className="text-[13px] font-semibold text-slate-500">{t('etablissement.logoLabel')}</p>
               <p className="mt-1 text-xs leading-5 text-slate-500">{t('etablissement.logoDescription')}</p>
             </div>
           </div>
@@ -3583,7 +3565,7 @@ function PersonalizationPanel({
               </div>
             )}
           </div>
-          <p className="mt-3 text-[11px] font-bold uppercase tracking-wide text-slate-400">{t('etablissement.heroCoverLabel')}</p>
+          <p className="mt-3 text-[13px] font-semibold text-slate-500">{t('etablissement.heroCoverLabel')}</p>
           <p className="mt-1 text-xs leading-5 text-slate-500">{t('etablissement.heroCoverDescription')}</p>
 
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -3637,7 +3619,7 @@ function PersonalizationPanel({
       <section className="mt-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-700 dark:bg-slate-950/30">
         <div className="flex items-center gap-2">
           <Stamp className="h-4 w-4 text-slate-400" />
-          <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">{t('etablissement.stampSectionTitle')}</p>
+          <p className="text-[13px] font-semibold text-slate-500">{t('etablissement.stampSectionTitle')}</p>
         </div>
         <p className="mt-1 text-xs leading-5 text-slate-500">{t('etablissement.stampSectionDescription')}</p>
 
@@ -3762,10 +3744,10 @@ function PersonalizationPanel({
       <section className="mt-4 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">{t('etablissement.coverLibraryTitle')}</p>
+            <p className="text-[13px] font-semibold text-slate-500">{t('etablissement.coverLibraryTitle')}</p>
             <p className="mt-1 text-xs leading-5 text-slate-500">{t('etablissement.coverLibraryDescription')}</p>
           </div>
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+          <span className="text-[10px] font-semibold text-slate-400">
             {t('etablissement.coverProviderAttribution', { provider: coverProvider === 'pexels' ? 'Pexels' : 'Pixabay' })}
           </span>
         </div>

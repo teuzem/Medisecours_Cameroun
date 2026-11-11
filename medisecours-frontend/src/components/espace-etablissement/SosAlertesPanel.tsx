@@ -330,7 +330,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
       >
         {/* Ligne d'état */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 pt-4">
-          <span className={`inline-flex items-center gap-2 text-sm font-black uppercase tracking-wide ${TEINTE_GRAVITE[sos.gravite] ?? TEINTE_GRAVITE.LEGERE}`}>
+          <span className={`inline-flex items-center gap-2 text-sm font-semibold ${TEINTE_GRAVITE[sos.gravite] ?? TEINTE_GRAVITE.LEGERE}`}>
             <span
               className={`h-2.5 w-2.5 shrink-0 rounded-full ${estOuverte ? `${TEINTE_STATUT[sos.statut]} ${enCours ? 'animate-pulse' : ''}` : TEINTE_STATUT[sos.statut]}`}
               aria-hidden="true"
@@ -341,7 +341,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
             {t(`sos.statut.${sos.statut}`)}
           </span>
           {sos.sireneActive && (
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-red-600 px-2 py-0.5 text-xs font-black uppercase tracking-wide text-white">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
               <BellRing className="h-3.5 w-3.5" />
               {t('sos.sireneActiveLabel')}
             </span>
@@ -506,9 +506,9 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
                           role="radio"
                           aria-checked={gravite === code}
                           onClick={() => setGravite(code)}
-                          className={`rounded-md py-2 text-xs font-black uppercase tracking-wide transition ${
+ className={`rounded-md py-2 text-xs font-semibold transition ${
                             gravite === code
-                              ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white'
+                              ? 'bg-white text-slate-900  dark:bg-slate-800 dark:text-white'
                               : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
                           }`}
                         >
@@ -573,7 +573,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
 
             {/* Journal d'audit */}
             <div className="mt-4 border-t border-slate-200/70 pt-3.5 dark:border-white/5">
-              <p className="mb-2.5 flex items-center gap-1.5 text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <p className="mb-2.5 flex items-center gap-1.5 text-sm font-bold text-slate-500 dark:text-slate-400">
                 <History className="h-4 w-4" />
                 {t('sos.journal')}
               </p>
@@ -617,11 +617,11 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
     <div className="dashboard-section">
       {/* En-tête */}
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h3 className="font-display text-xl font-black tracking-tight text-slate-950 dark:text-white">
+        <h3 className="font-display text-xl font-semibold tracking-tight text-slate-950 dark:text-white">
           {t('sos.titre')}
         </h3>
         <span
-          className={`inline-flex items-center gap-2 rounded-md px-2.5 py-1 text-sm font-black tabular-nums ${
+ className={`inline-flex items-center gap-2 rounded-md px-2.5 py-1 text-sm font-semibold tabular-nums ${
             ouvertes.length > 0
               ? 'bg-red-600 text-white'
               : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
@@ -665,7 +665,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
             onClick={() => setFiltre(cle)}
             className={`inline-flex min-h-9 items-center gap-2 rounded-md px-4 py-2 text-sm font-bold transition ${
               filtre === cle
-                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white'
+                ? 'bg-white text-slate-900  dark:bg-slate-800 dark:text-white'
                 : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100'
             }`}
           >

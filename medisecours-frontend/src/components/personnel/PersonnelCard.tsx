@@ -51,21 +51,6 @@ const ROLE_TONE: Record<string, string> = {
   ARCHIVISTE: 'bg-[#EFE9DC] text-[#7A5C2E]',
 }
 
-function Stars({ note }: { note: number }) {
-  return (
-    <span className="flex items-center gap-0.5" aria-hidden="true">
-      {[1, 2, 3, 4, 5].map((value) => (
-        <Star
-          key={value}
-          className={`h-3 w-3 ${
-            value <= Math.round(note) ? 'fill-amber-400 text-amber-400' : 'text-[#D7DCE3] dark:text-white/20'
-          }`}
-        />
-      ))}
-    </span>
-  )
-}
-
 /**
  * Carte de présentation d'un professionnel de santé.
  *
@@ -94,7 +79,7 @@ export default function PersonnelCard({
 
   return (
     <article
-      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-[#E1DCD0] bg-white shadow-[0_1px_2px_rgba(15,35,58,0.04)] transition duration-300 hover:-translate-y-0.5 hover:border-[#C9D2DE] hover:shadow-[0_22px_50px_-30px_rgba(15,35,58,0.45)] dark:border-white/10 dark:bg-[#0B1A33] dark:hover:border-white/20 ${className}`}
+      className={`group relative flex flex-col overflow-hidden rounded-xl border border-[#E1DCD0] bg-white transition-colors duration-200 hover:border-[#B9C6D6] dark:border-white/10 dark:bg-[#0B1A33] dark:hover:border-white/25 ${className}`}
     >
       <div className={`relative ${compact ? 'h-14' : 'h-[76px]'} overflow-hidden bg-[#0B1A33]`}>
         {cover ? (
@@ -125,7 +110,7 @@ export default function PersonnelCard({
         </span>
 
         {personnel.estEnLigne ? (
-          <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/92 px-2 py-1 text-[10px] font-semibold text-[#14735A] shadow-sm backdrop-blur">
+          <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/92 px-2 py-1 text-[10px] font-semibold text-[#14735A] backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
             {t('personnel.annuaire.enLigne')}
           </span>
@@ -137,7 +122,7 @@ export default function PersonnelCard({
           <div
             className={`${
               compact ? 'h-12 w-12' : 'h-14 w-14'
-            } relative shrink-0 overflow-hidden rounded-2xl border-[3px] border-white bg-[#E7F7F0] text-base font-bold text-[#14735A] shadow-[0_8px_20px_-12px_rgba(15,35,58,0.45)] dark:border-[#0B1A33]`}
+            } relative shrink-0 overflow-hidden rounded-2xl border-[3px] border-white bg-[#E7F7F0] text-base font-bold text-[#14735A] dark:border-[#0B1A33]`}
           >
             {photo ? (
               <Image src={photo} alt={fullName} fill unoptimized sizes="56px" className="object-cover" onError={onPhotoError} />
@@ -193,8 +178,7 @@ export default function PersonnelCard({
           ) : null}
         </div>
 
-        <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#EEF1F4] pt-3 dark:border-white/10">
-          <Stars note={personnel.noteMoyenne} />
+        <div className="mt-3 flex items-center justify-end gap-2 border-t border-[#EEF1F4] pt-3 dark:border-white/10">
           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1E3A5F] transition group-hover:underline group-hover:underline-offset-2 dark:text-emerald-300">
             {t('personnel.annuaire.voirProfil')}
             <ArrowUpRight className="h-3 w-3" aria-hidden="true" />

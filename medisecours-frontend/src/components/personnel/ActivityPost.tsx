@@ -33,11 +33,13 @@ import {
   type ReactionType,
 } from '@/lib/personnelActivity'
 import ActivityComments from './ActivityComments'
+import ActivityPoll from './ActivityPoll'
 import {
   ActivityAuthor,
   ActivityImage,
   ActivityText,
   ActivityTypeBadge,
+  ActivityVideo,
   REACTION_META,
   TYPE_META,
 } from './ActivityPrimitives'
@@ -331,6 +333,12 @@ export default function ActivityPost({
           </div>
         </form>
       ) : publication.contenu ? <ActivityText content={publication.contenu} /> : null}
+
+      {publication.videoUrl ? <ActivityVideo key={publication.videoUrl} src={imgUrl(publication.videoUrl) ?? publication.videoUrl} /> : null}
+
+      {publication.sondage ? (
+        <ActivityPoll publication={publication} authenticated={authenticated} onPatch={onPatch} />
+      ) : null}
 
       {publication.imageUrl ? <ActivityImage key={publication.imageUrl} src={imgUrl(publication.imageUrl) ?? publication.imageUrl} alt={t('personnel.profil.activite.photoPublication')} /> : null}
 

@@ -6,7 +6,7 @@ export default function DashboardMotifsCloud({ motifsCount }: { motifsCount: { m
   const { t } = useTranslation()
   if (!motifsCount || motifsCount.length === 0) {
     return (
-      <div className="rounded-2xl bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.06)]">
+      <div className="rounded-xl border border-[#E1DCD0] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33]">
         <h3 className="text-sm font-bold text-[#0F2C52] mb-1">{t('medecin.dashboard.motifs.title')}</h3>
         <div className="flex h-[200px] items-center justify-center"><p className="text-sm text-[#9CA3AF]">{t('medecin.dashboard.motifs.noData')}</p></div>
       </div>
@@ -24,7 +24,7 @@ export default function DashboardMotifsCloud({ motifsCount }: { motifsCount: { m
   }))
 
   return (
-    <div className="rounded-2xl bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.06)]">
+    <div className="rounded-xl border border-[#E1DCD0] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33]">
       <h3 className="text-sm font-bold text-[#0F2C52] mb-1">{t('medecin.dashboard.motifs.title')}</h3>
       <p className="text-xs text-[#6B7280] mb-3">{t('medecin.dashboard.motifs.subtitle')}</p>
       <div className="flex flex-wrap items-center gap-2.5">

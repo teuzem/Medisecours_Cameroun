@@ -42,7 +42,7 @@ function coordonnee(value: number | number[] | null): number | null {
 }
 
 function heureExacte(iso: string | null, locale: string): string {
-  if (!iso) return '—'
+  if (!iso) return '-'
   try {
     return new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
   } catch {
@@ -91,7 +91,7 @@ export default function MedecinAlertesPage() {
         className={`rounded-2xl border bg-white p-4 transition dark:bg-slate-900 ${
           mode === 'prise'
             ? 'border-mint-200 dark:border-primary-500/30'
-            : 'border-slate-200 hover:border-red-300 hover:shadow-sm dark:border-white/10'
+            : 'border-slate-200 hover:border-red-300  dark:border-white/10'
         }`}
       >
         <div className="flex items-start gap-3">
@@ -108,7 +108,7 @@ export default function MedecinAlertesPage() {
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${
+ className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
                   HABILITATION_COULEUR[hab] ?? HABILITATION_COULEUR.ouverte
                 }`}
               >
@@ -142,7 +142,7 @@ export default function MedecinAlertesPage() {
                   {lat.toFixed(4)}, {lng.toFixed(4)}
                 </span>
               )}
-              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wide ${sos.gravite === 'CRITIQUE' ? 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300' : sos.gravite === 'URGENTE' ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'}`}>
+              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${sos.gravite === 'CRITIQUE' ? 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300' : sos.gravite === 'URGENTE' ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'}`}>
                 {t(`sos.gravite.${sos.gravite || 'LEGERE'}`)}
               </span>
               {sos.agePatient != null && (
@@ -178,7 +178,7 @@ export default function MedecinAlertesPage() {
                   onClick={() => void prendre(sos)}
                   disabled={busyId === sos.id || refuse}
                   title={refuse ? t(`medecin.alertes.habilitation.${hab}`) : undefined}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white  transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {busyId === sos.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Stethoscope className="h-3.5 w-3.5" />}
                   {t('medecin.alertes.prendre')}
@@ -221,7 +221,7 @@ export default function MedecinAlertesPage() {
       )}
 
       <div className="mb-5 flex flex-wrap items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-600 text-white shadow-sm">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-600 text-white ">
           <Siren className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
@@ -258,7 +258,7 @@ export default function MedecinAlertesPage() {
               <h3 id="sos-ouvertes-title" className="font-display text-base font-bold text-slate-900 dark:text-white">
                 {t('medecin.alertes.ouvertesSection')}
               </h3>
-              <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-black text-red-700 dark:bg-red-500/15 dark:text-red-400">
+              <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-500/15 dark:text-red-400">
                 {ouvertes.length}
               </span>
             </div>
@@ -281,7 +281,7 @@ export default function MedecinAlertesPage() {
               <h3 id="sos-prises-title" className="font-display text-base font-bold text-slate-900 dark:text-white">
                 {t('medecin.alertes.mesPrisesSection')}
               </h3>
-              <span className="rounded-full bg-mint-50 px-2.5 py-0.5 text-xs font-black text-primary-600 dark:bg-primary-500/15 dark:text-mint-400">
+              <span className="rounded-full bg-mint-50 px-2.5 py-0.5 text-xs font-semibold text-primary-600 dark:bg-primary-500/15 dark:text-mint-400">
                 {mesPrises.length}
               </span>
             </div>

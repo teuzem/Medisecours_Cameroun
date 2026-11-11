@@ -270,7 +270,7 @@ export default function MedecinNotificationsPage() {
           <button
             type="button"
             onClick={() => mutate()}
-            className="mt-3 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-red-700 shadow-sm"
+            className="mt-3 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-red-700 "
           >
             {t('medecin.notifications.retry')}
           </button>
@@ -319,7 +319,7 @@ export default function MedecinNotificationsPage() {
                     disabled={markingId === notification.id}
                     className={`group relative flex w-full items-start gap-4 rounded-xl p-4 text-left transition active:scale-[0.98] disabled:cursor-wait ${
                       unread
-                        ? 'bg-[#F0F4FF] shadow-sm shadow-primary-500/5'
+                        ? 'bg-[#F0F4FF]'
                         : 'bg-white hover:bg-[#F9FAFB]'
                     }`}
                   >

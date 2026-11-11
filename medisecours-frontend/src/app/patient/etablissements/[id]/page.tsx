@@ -370,7 +370,7 @@ export default function PatientEtablissementDetailPage() {
           {centre.description && <p className="text-xs leading-5 text-slate-600 dark:text-slate-300">{centre.description}</p>}
           {specialites.length > 0 && (
             <div className="mt-3">
-              <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">{t('patient.fiche.specialites')}</p>
+              <p className="text-[13px] font-semibold text-slate-500">{t('patient.fiche.specialites')}</p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {specialites.map((s) => (
                   <span key={s} className="rounded-md bg-primary-50 px-2 py-0.5 text-[11px] font-bold text-primary-700 dark:bg-primary-500/10 dark:text-mint-200">
@@ -382,7 +382,7 @@ export default function PatientEtablissementDetailPage() {
           )}
           {services.length > 0 && (
             <div className="mt-3">
-              <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">{t('patient.fiche.services')}</p>
+              <p className="text-[13px] font-semibold text-slate-500">{t('patient.fiche.services')}</p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {services.map((s) => (
                   <span key={s} className="rounded-md border border-slate-200 px-2 py-0.5 text-[11px] text-slate-600 dark:border-slate-700 dark:text-slate-300">
@@ -398,7 +398,7 @@ export default function PatientEtablissementDetailPage() {
       {/* Hours */}
       {hours && (
         <GlassCard className="mt-4 p-5">
-          <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">{t('patient.fiche.hours')}</p>
+          <p className="text-[13px] font-semibold text-slate-500">{t('patient.fiche.hours')}</p>
           <dl className="mt-2 space-y-1">
             {WEEKDAYS.map((day) => {
               const entry = hours[day]
@@ -420,11 +420,11 @@ export default function PatientEtablissementDetailPage() {
       {/* Équipe soignante : médecins affiliés + personnels publiés */}
       <GlassCard className="mt-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">
+          <p className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-500">
             <Users className="h-3.5 w-3.5" aria-hidden="true" />
             {t('patient.fiche.team')}
             {medecins.length + personnels.length > 0 ? (
-              <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-black text-slate-600 dark:bg-white/10 dark:text-slate-300">
+              <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300">
                 {medecins.length + personnels.length}
               </span>
             ) : null}
@@ -473,7 +473,7 @@ export default function PatientEtablissementDetailPage() {
       <div id="avis" className="scroll-mt-24">
       <GlassCard className="mt-4 p-5">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">{t('patient.fiche.reviews')}</p>
+          <p className="text-[13px] font-semibold text-slate-500">{t('patient.fiche.reviews')}</p>
           {isAuthenticated && (
             <button
               type="button"

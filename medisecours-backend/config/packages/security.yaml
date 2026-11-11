@@ -47,6 +47,9 @@ security:
         # « IS_AUTHENTICATED_FULLY » ci-dessous et renvoie 401 aux visiteurs
         # anonymes, qui voient alors une liste d'avis vide.
         - { path: ^/api/etablissements/[0-9]+/avis$, methods: [GET], roles: PUBLIC_ACCESS }
+        # Annonces actives d'un établissement : lisibles par les visiteurs sur
+        # les profils publics des personnels qui y exercent.
+        - { path: ^/api/etablissements/[0-9]+/annonces$, methods: [GET], roles: PUBLIC_ACCESS }
         - { path: ^/api/protocole_premiers_gestes, methods: [GET], roles: PUBLIC_ACCESS }
         - { path: ^/api/public/conditions, methods: [GET], roles: PUBLIC_ACCESS }
         # API publique dédiée aux premiers gestes (liste, détail, catégories, recherche)

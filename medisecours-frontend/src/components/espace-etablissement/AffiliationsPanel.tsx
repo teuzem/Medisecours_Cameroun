@@ -160,7 +160,7 @@ export default function AffiliationsPanel({ centreId }: { centreId: number }) {
     <div>
       {/* En-tête */}
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-500 text-white shadow-sm">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-500 text-white ">
           <UserRoundCheck className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
@@ -204,13 +204,13 @@ export default function AffiliationsPanel({ centreId }: { centreId: number }) {
             onClick={() => setOnglet(o.id)}
             className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
               onglet === o.id
-                ? 'bg-slate-900 text-white shadow dark:bg-white dark:text-slate-900'
+                ? 'bg-slate-900 text-white  dark:bg-white dark:text-slate-900'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/15'
             }`}
           >
             {o.label}
             <span
-              className={`rounded-full px-1.5 text-[10px] font-black ${
+ className={`rounded-full px-1.5 text-[10px] font-semibold ${
                 onglet === o.id
                   ? 'bg-white/20 text-white dark:bg-slate-900/15 dark:text-slate-900'
                   : o.ton === 'amber'
@@ -257,7 +257,7 @@ export default function AffiliationsPanel({ centreId }: { centreId: number }) {
                 className="rounded-2xl border border-slate-200 bg-white p-4 transition dark:border-white/10 dark:bg-slate-900"
               >
                 <div className="flex items-start gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-mint-100 text-sm font-black text-primary-600 dark:bg-primary-500/15 dark:text-mint-300">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-mint-100 text-sm font-semibold text-primary-600 dark:bg-primary-500/15 dark:text-mint-300">
                     {initiales(m?.prenom, m?.nom)}
                   </span>
 
@@ -267,7 +267,7 @@ export default function AffiliationsPanel({ centreId }: { centreId: number }) {
                         {m ? `Dr ${m.prenom ?? ''} ${m.nom ?? ''}`.trim() : t('etablissement.affiliations.medecinInconnu')}
                       </p>
                       <span
-                        className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${
+ className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
                           STATUT_COULEUR[aff.statut] ?? STATUT_COULEUR.SUSPENDUE
                         }`}
                       >
@@ -320,7 +320,7 @@ export default function AffiliationsPanel({ centreId }: { centreId: number }) {
                             type="button"
                             onClick={() => void decision(aff, 'ACCEPTEE')}
                             disabled={busyId === aff.id}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white  transition hover:bg-emerald-700 disabled:opacity-60"
                           >
                             {busyId === aff.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
                             {t('etablissement.affiliations.accepter')}
@@ -354,7 +354,7 @@ export default function AffiliationsPanel({ centreId }: { centreId: number }) {
                           type="button"
                           onClick={() => void decision(aff, 'ACCEPTEE')}
                           disabled={busyId === aff.id}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white  transition hover:bg-emerald-700 disabled:opacity-60"
                         >
                           {busyId === aff.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UserRoundCheck className="h-3.5 w-3.5" />}
                           {t('etablissement.affiliations.reactiver')}

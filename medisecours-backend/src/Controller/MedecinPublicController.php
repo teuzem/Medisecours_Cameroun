@@ -164,6 +164,13 @@ class MedecinPublicController extends AbstractController
             'totalAvis'              => $avisRepository->countPublishedByMedecin($medecin),
             'estValide'              => $medecin->isEstValide(),
             'roles'                 => $medecin->getRoles(),
+            'siteWeb'               => $medecin->getSiteWeb(),
+            'linkedinUrl'           => $medecin->getLinkedinUrl(),
+            'facebookUrl'           => $medecin->getFacebookUrl(),
+            'instagramUrl'           => $medecin->getInstagramUrl(),
+            'xUrl'                  => $medecin->getXUrl(),
+            'tiktokUrl'             => $medecin->getTiktokUrl(),
+            'youtubeUrl'            => $medecin->getYoutubeUrl(),
         ];
     }
 

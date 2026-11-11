@@ -108,7 +108,7 @@ export default function PatientParametresPage() {
       <SectionHeader title={t('patient.settings.title')} description={t('patient.settings.subtitle')} />
 
       <GlassCard className="mt-6 p-5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">{t('patient.settings.appearanceTitle')}</p>
+        <p className="text-[13px] font-semibold text-slate-500">{t('patient.settings.appearanceTitle')}</p>
         <div className="mt-3 space-y-3">
           <Toggle
             checked={prefs.compact}
@@ -126,7 +126,7 @@ export default function PatientParametresPage() {
       </GlassCard>
 
       <GlassCard className="mt-4 p-5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">{t('patient.settings.notificationsTitle')}</p>
+        <p className="text-[13px] font-semibold text-slate-500">{t('patient.settings.notificationsTitle')}</p>
         <div className="mt-3 space-y-3">
           <Toggle
             checked={prefs.notifications.consultations}
@@ -162,7 +162,7 @@ export default function PatientParametresPage() {
       </GlassCard>
 
       <GlassCard className="mt-4 p-5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">{t('patient.settings.languageRegionTitle')}</p>
+        <p className="text-[13px] font-semibold text-slate-500">{t('patient.settings.languageRegionTitle')}</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="block">
             <span className="text-xs font-bold text-slate-600 dark:text-slate-300">{t('patient.settings.languageLabel')}</span>

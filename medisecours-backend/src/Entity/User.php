@@ -152,8 +152,8 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 255, nullable: true)]
     #[Assert\Regex(
-        pattern: '/^\+237\s?[26]\d{8}$/',
-        message: 'Format camerounais attendu : +237 6XXXXXXXX ou +237 2XXXXXXXX'
+        pattern: '/^\+[1-9]\d{6,14}$/',
+        message: 'Format international attendu, par exemple +237612345678.'
     )]
     #[Groups(['user:read', 'user:write'])]
     private ?string $telephone = null;
@@ -251,6 +251,38 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(nullable: true)]
     #[Groups(['user:read', 'user:search', 'conversation:read'])]
     private ?\DateTimeImmutable $dernierePresence = null;
+
+    /**
+     * Liens professionnels publics affichés sur le profil : site web et
+     * réseaux sociaux. Chaque valeur est validée côté client avant l'envoi.
+     */
+    #[ORM\Column(length: 500, nullable: true)]
+    #[Groups(['user:read', 'user:write'])]
+    private ?string $siteWeb = null;
+
+    #[ORM\Column(length: 500, nullable: true)]
+    #[Groups(['user:read', 'user:write'])]
+    private ?string $linkedinUrl = null;
+
+    #[ORM\Column(length: 500, nullable: true)]
+    #[Groups(['user:read', 'user:write'])]
+    private ?string $facebookUrl = null;
+
+    #[ORM\Column(length: 500, nullable: true)]
+    #[Groups(['user:read', 'user:write'])]
+    private ?string $instagramUrl = null;
+
+    #[ORM\Column(length: 500, nullable: true)]
+    #[Groups(['user:read', 'user:write'])]
+    private ?string $xUrl = null;
+
+    #[ORM\Column(length: 500, nullable: true)]
+    #[Groups(['user:read', 'user:write'])]
+    private ?string $tiktokUrl = null;
+
+    #[ORM\Column(length: 500, nullable: true)]
+    #[Groups(['user:read', 'user:write'])]
+    private ?string $youtubeUrl = null;
 
     /**
      * @var Collection<int, Message>
@@ -501,6 +533,21 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->dernierePresence = $dernierePresence;
         return $this;
     }
+
+    public function getSiteWeb(): ?string { return $this->siteWeb; }
+    public function setSiteWeb(?string $siteWeb): static { $this->siteWeb = $siteWeb; return $this; }
+    public function getLinkedinUrl(): ?string { return $this->linkedinUrl; }
+    public function setLinkedinUrl(?string $linkedinUrl): static { $this->linkedinUrl = $linkedinUrl; return $this; }
+    public function getFacebookUrl(): ?string { return $this->facebookUrl; }
+    public function setFacebookUrl(?string $facebookUrl): static { $this->facebookUrl = $facebookUrl; return $this; }
+    public function getInstagramUrl(): ?string { return $this->instagramUrl; }
+    public function setInstagramUrl(?string $instagramUrl): static { $this->instagramUrl = $instagramUrl; return $this; }
+    public function getXUrl(): ?string { return $this->xUrl; }
+    public function setXUrl(?string $xUrl): static { $this->xUrl = $xUrl; return $this; }
+    public function getTiktokUrl(): ?string { return $this->tiktokUrl; }
+    public function setTiktokUrl(?string $tiktokUrl): static { $this->tiktokUrl = $tiktokUrl; return $this; }
+    public function getYoutubeUrl(): ?string { return $this->youtubeUrl; }
+    public function setYoutubeUrl(?string $youtubeUrl): static { $this->youtubeUrl = $youtubeUrl; return $this; }
 
     /**
      * @return Collection<int, Conversation>

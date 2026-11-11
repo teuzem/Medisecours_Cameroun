@@ -56,6 +56,7 @@ export function useWsStatus(): boolean {
 
 export function useWebSocket(userId: string, token: string | null, handlers: {
   onPersonnelActivite?: (data: PersonnelActiviteEvent) => void
+  onEtablissementAnnonce?: (data: { centreId?: number; annonceId?: number; action?: string }) => void
   /** Also called after reconnection, once authentication has succeeded. */
   onConnected?: () => void
   onNewMessage?: (msg: any) => void
@@ -170,6 +171,9 @@ export function useWebSocket(userId: string, token: string | null, handlers: {
           if (evt === 'personnel_activite' && typeof payload?.personnelId === 'string'
             && Number.isSafeInteger(payload?.publicationId) && typeof payload?.action === 'string') {
             h.onPersonnelActivite?.(payload)
+          }
+          if (evt === 'etablissement_annonce' && h.onEtablissementAnnonce) {
+            h.onEtablissementAnnonce(payload)
           }
           if (evt === 'new_message' && h.onNewMessage) h.onNewMessage(payload)
           if (evt === 'message_delivered' && h.onMessageDelivered) h.onMessageDelivered(payload)

@@ -16,7 +16,10 @@ export type PublicationAuteur = {
   etablissement: string | null
 }
 
-export type PublicationType = 'actualite' | 'conseil' | 'disponibilite' | 'formation'
+export type PublicationType = 'actualite' | 'conseil' | 'disponibilite' | 'formation' | 'video' | 'sondage'
+
+/** Formats illustrés qui passent par une zone de publication dédiée. */
+export const MEDIA_PUBLICATION_TYPES: readonly PublicationType[] = ['video', 'sondage']
 
 export type ReactionType = 'like' | 'love' | 'support' | 'celebrate' | 'insightful'
 
@@ -25,7 +28,22 @@ export const PUBLICATION_TYPES: readonly PublicationType[] = [
   'conseil',
   'disponibilite',
   'formation',
+  'video',
+  'sondage',
 ]
+
+export type SondageOption = {
+  index: number
+  label: string
+  votes: number
+  pourcentage: number
+}
+
+export type SondageResultat = {
+  options: SondageOption[]
+  totalVotes: number
+  monOption: number | null
+}
 
 export const REACTIONS: readonly ReactionType[] = [
   'like',
@@ -54,6 +72,8 @@ export type PersonnelPublication = {
   contenu: string
   type?: PublicationType
   imageUrl: string | null
+  videoUrl: string | null
+  sondage: SondageResultat | null
   createdAt: string
   updatedAt: string
   auteur: PublicationAuteur | null
@@ -75,6 +95,63 @@ export type PublicationsPage = {
   total: number
   page: number
   limit: number
+}
+
+export type AnnonceCategorie =
+  | 'information'
+  | 'urgence'
+  | 'evenement'
+  | 'recrutement'
+  | 'service'
+  | 'prevention'
+
+export const ANNONCE_CATEGORIES: readonly AnnonceCategorie[] = [
+  'information',
+  'urgence',
+  'evenement',
+  'recrutement',
+  'service',
+  'prevention',
+]
+
+/** Annonce publiée par l'établissement d'exercice du professionnel. */
+export type AnnonceEtablissement = {
+  id: number
+  titre: string
+  contenu: string
+  categorie: AnnonceCategorie
+  lien: string | null
+  imageUrl: string | null
+  createdAt: string
+  updatedAt: string
+  expireAt: string | null
+  expiree: boolean
+  auteur: { id: string; nom: string | null; prenom: string | null; photoProfil: string | null } | null
+  etablissement: {
+    id: number
+    nom: string | null
+    ville: string | null
+    region: string | null
+    logoUrl: string | null
+  } | null
+  peutModifier: boolean
+}
+
+export type AnnoncesResponse = {
+  items: AnnonceEtablissement[]
+  peutGerer: boolean
+}
+
+export function sondageOptionsValides(options: string[]): boolean {
+  const cleaned = options.map((option) => option.trim()).filter(Boolean)
+  return cleaned.length >= 2
+    && cleaned.length <= 6
+    && cleaned.every((option) => Array.from(option).length <= 120)
+    && new Set(cleaned).size === cleaned.length
+}
+
+export function annonceActive(annonce: AnnonceEtablissement): boolean {
+  return !annonce.expiree && (!annonce.expireAt || new Date(annonce.expireAt).getTime() > Date.now())
 }
 
 export type CommentairesPage = {

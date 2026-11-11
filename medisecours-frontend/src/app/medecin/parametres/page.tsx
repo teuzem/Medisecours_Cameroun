@@ -112,7 +112,7 @@ export default function ParametresPage() {
       <SignatureSettings />
 
       <GlassCard className="mt-4 p-5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">{t('medecin.settings.appearanceTitle')}</p>
+        <p className="text-[13px] font-semibold text-slate-500">{t('medecin.settings.appearanceTitle')}</p>
         <div className="mt-3 space-y-3">
           <Toggle
             checked={prefs.compact}
@@ -130,7 +130,7 @@ export default function ParametresPage() {
       </GlassCard>
 
       <GlassCard className="mt-4 p-5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">{t('medecin.settings.notificationsTitle')}</p>
+        <p className="text-[13px] font-semibold text-slate-500">{t('medecin.settings.notificationsTitle')}</p>
         <div className="mt-3 space-y-3">
           <Toggle
             checked={prefs.notifications.consultations}
@@ -160,7 +160,7 @@ export default function ParametresPage() {
       </GlassCard>
 
       <GlassCard className="mt-4 p-5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">{t('medecin.settings.languageRegionTitle')}</p>
+        <p className="text-[13px] font-semibold text-slate-500">{t('medecin.settings.languageRegionTitle')}</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="block">
             <span className="text-xs font-bold text-slate-600 dark:text-slate-300">{t('medecin.settings.languageLabel')}</span>

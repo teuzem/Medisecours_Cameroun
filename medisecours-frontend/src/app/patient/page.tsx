@@ -119,6 +119,7 @@ export default function PatientHomePage() {
       <SectionHeader
         title={firstName ? t('patient.home.welcome', { name: firstName }) : t('patient.home.title')}
         description={t('patient.home.subtitle')}
+        large
       />
 
       {/* SOS banner */}
@@ -143,23 +144,23 @@ export default function PatientHomePage() {
 
       {/* KPI band */}
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Link href="/patient/consultations" className="block min-w-0 rounded-2xl">
+        <Link href="/patient/consultations" className="block min-w-0 rounded-xl">
           <StatCard icon={ClipboardList} label={t('patient.home.statConsultations')} value={statConsultations} tile="accent" delay={0} />
         </Link>
-        <Link href="/patient/favoris" className="block min-w-0 rounded-2xl">
+        <Link href="/patient/favoris" className="block min-w-0 rounded-xl">
           <StatCard icon={Heart} label={t('patient.home.statFavorites')} value={favoriteCount} tile="red" delay={60} />
         </Link>
-        <Link href="/patient/messages" className="block min-w-0 rounded-2xl">
+        <Link href="/patient/messages" className="block min-w-0 rounded-xl">
           <StatCard icon={MessageSquare} label={t('patient.home.statUnreadMessages')} value={statUnreadMessages} tile="mint" delay={120} />
         </Link>
-        <Link href="/patient/notifications" className="block min-w-0 rounded-2xl">
+        <Link href="/patient/notifications" className="block min-w-0 rounded-xl">
           <StatCard icon={MapPin} label={t('patient.home.statUnreadNotifications')} value={statUnreadNotifs} tile="amber" delay={180} />
         </Link>
       </div>
 
       {/* Quick actions */}
-      <GlassCard className="mt-4 p-5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">{t('patient.home.quickActions')}</p>
+      <GlassCard className="mt-5 p-5">
+        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{t('patient.home.quickActions')}</h2>
         <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {quickActions.map((action) => (
             <Link
@@ -189,8 +190,8 @@ export default function PatientHomePage() {
       {/* Recent consultations */}
       <GlassCard className="mt-4 p-5">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">{t('patient.home.recentConsultations')}</p>
-          <Link href="/patient/consultations" className="text-xs font-bold text-primary-600 hover:text-primary-500 dark:text-mint-200">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{t('patient.home.recentConsultations')}</h2>
+          <Link href="/patient/consultations" className="text-xs font-semibold text-primary-600 hover:text-primary-500 dark:text-mint-200">
             {t('patient.home.viewAll')}
           </Link>
         </div>
@@ -243,9 +244,9 @@ export default function PatientHomePage() {
       {/* Nearby establishments */}
       <GlassCard className="mt-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
             {position ? t('patient.home.nearbyEstablishments') : t('patient.home.availableEstablishments')}
-          </p>
+          </h2>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -256,7 +257,7 @@ export default function PatientHomePage() {
               <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
               {locating ? t('patient.home.locating') : t('patient.home.locateMe')}
             </button>
-            <Link href="/patient/etablissements" className="text-xs font-bold text-primary-600 hover:text-primary-500 dark:text-mint-200">
+            <Link href="/patient/etablissements" className="text-xs font-semibold text-primary-600 hover:text-primary-500 dark:text-mint-200">
               {t('patient.home.viewAll')}
             </Link>
           </div>

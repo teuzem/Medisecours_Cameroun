@@ -177,7 +177,7 @@ export default function MedecinGuidePage() {
                     <Icon className="h-5 w-5" />
                   </span>
                   <div>
-                    <p className="text-[11px] font-bold uppercase text-slate-400">
+                    <p className="text-[13px] font-semibold text-slate-500">
                       {t('visitor.guide.stepPrefix', { number: index + 1 })}
                     </p>
                     <h3 className="mt-1 font-display text-lg font-bold text-slate-950 dark:text-white">

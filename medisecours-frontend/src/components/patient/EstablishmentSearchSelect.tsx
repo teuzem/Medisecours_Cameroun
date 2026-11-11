@@ -209,7 +209,7 @@ export default function EstablishmentSearchSelect({
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-30 mt-1 max-h-64 w-full overflow-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900"
+          className="absolute z-30 mt-1 max-h-64 w-full overflow-auto rounded-lg border border-slate-200 bg-white py-1  dark:border-slate-700 dark:bg-slate-900"
         >
           {searching && results.length === 0 && (
             <li className="flex items-center gap-2 px-3 py-2.5 text-xs text-slate-400">

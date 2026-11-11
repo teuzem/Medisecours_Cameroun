@@ -205,7 +205,7 @@ export default function MedecinDashboard() {
           </div>
           <div className="relative z-10 max-w-[68%]">
             <h2 className="text-2xl font-bold mb-1">
-              {getGreeting(t)}, Dr. {user?.prenom} {user?.estValide && <CertifiedBadge className="inline-block h-5 w-5 align-middle" />} 👋
+              {getGreeting(t)}, Dr. {user?.prenom} {user?.estValide && <CertifiedBadge className="inline-block h-5 w-5 align-middle" />}
             </h2>
             <p className="mb-4 text-sm leading-relaxed">
               {t('medecin.overview.statsLead')}{' '}
@@ -245,15 +245,14 @@ export default function MedecinDashboard() {
               { value: kpis.consultations, labelKey: 'medecin.overview.kpiConsultations', icon: HeartPulse, tone: 'pink' },
               { value: kpis.enAttente, labelKey: 'medecin.overview.kpiPending', icon: CalendarCheck, tone: 'teal' },
             ].map(({ value, labelKey, icon: Icon, tone }, i) => (
-              <div key={i} className={`medecin-overview-kpi medecin-overview-kpi-${tone} flex min-h-[142px] flex-col rounded-xl p-4 transition`}>
-                <div className="mb-4 flex items-center justify-between">
-                  <span className="medecin-overview-kpi-icon flex h-9 w-9 items-center justify-center rounded-lg">
+              <div key={i} className={`medecin-overview-kpi medecin-overview-kpi-${tone} flex min-h-[126px] flex-col rounded-xl p-4`}>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[12px] font-medium text-[color:var(--dashboard-text-muted)]">{t(labelKey)}</p>
+                  <span className="medecin-overview-kpi-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
                     <Icon className="h-4 w-4" />
                   </span>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider opacity-60">{t('medecin.overview.period30days')}</span>
                 </div>
-                <p className="text-2xl font-bold">{value}</p>
-                <p className="mt-1 text-[11px] font-medium opacity-70">{t(labelKey)}</p>
+                <p className="mt-auto pt-3 text-[1.65rem] font-bold leading-none tabular-nums">{value}</p>
               </div>
             ))}
           </div>
@@ -278,7 +277,7 @@ export default function MedecinDashboard() {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-gray-100 text-left text-[11px] font-medium uppercase tracking-wider text-[#9CA3AF]">
+                  <tr className="border-b border-gray-100 text-left text-[11px] font-medium text-[#9CA3AF]">
                     <th className="pb-3 pr-4">{t('medecin.overview.tablePatient')}</th>
                     <th className="pb-3 pr-4">{t('medecin.overview.tableMotif')}</th>
                     <th className="pb-3 pr-4">{t('medecin.overview.tablePriority')}</th>
@@ -358,7 +357,7 @@ export default function MedecinDashboard() {
                   <button
                     key={c.id}
                     onClick={() => router.push(`/medecin/consultations?id=${c.id}`)}
-                    className={`flex items-center gap-3 rounded-xl p-3 text-left transition hover:shadow-sm ${isCritique ? 'bg-red-50 border border-red-100' : 'bg-amber-50 border border-amber-100'}`}
+                    className={`flex items-center gap-3 rounded-xl p-3 text-left transition  ${isCritique ? 'bg-red-50 border border-red-100' : 'bg-amber-50 border border-amber-100'}`}
                   >
                     <Avatar name={`${patient?.prenom || ''} ${patient?.nom || ''}`} size="sm" />
                     <div className="flex-1 min-w-0">
@@ -382,7 +381,7 @@ export default function MedecinDashboard() {
         {/* Doctor Profile Card */}
         <div className="text-center">
           <div className="relative inline-block mb-2">
-            <div className="w-16 h-16 rounded-full bg-primary-500 text-white flex items-center justify-center text-xl font-bold overflow-hidden mx-auto shadow-lg ring-3 ring-primary-100">
+            <div className="w-16 h-16 rounded-full bg-primary-500 text-white flex items-center justify-center text-xl font-bold overflow-hidden mx-auto  ring-3 ring-primary-100">
               {user?.photoProfil
                 ? <img src={imgUrl(user.photoProfil) || ''} alt="" className="w-full h-full object-cover" />
                 : `${user?.prenom?.[0] || ''}${user?.nom?.[0] || ''}`.toUpperCase()
@@ -433,7 +432,7 @@ export default function MedecinDashboard() {
                   aria-current={d.isToday ? 'date' : undefined}
                   title={`${d.day} ${d.label}${count > 0 ? ` · ${count}` : ''}`}
                   className={`flex flex-1 flex-col items-center rounded-xl py-2 text-center ${
-                    d.isToday ? 'bg-primary-500 text-white shadow-md shadow-primary-200' : 'bg-[#F9FAFB] text-[#374151]'
+                    d.isToday ? 'bg-primary-500 text-white' : 'bg-[#F9FAFB] text-[#374151]'
                   }`}
                 >
                   <span className={`text-[9px] font-medium ${d.isToday ? 'text-white/70' : 'text-[#9CA3AF]'}`}>{d.label}</span>

@@ -55,7 +55,7 @@ function PersonnelReviewCard({
     <li>
       <GlassCard className="p-4">
         <div className="flex items-start gap-3">
-          <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-primary-50 text-sm font-black text-primary-700 dark:bg-primary-500/10 dark:text-mint-200">
+          <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-primary-50 text-sm font-semibold text-primary-700 dark:bg-primary-500/10 dark:text-mint-200">
             {photo ? (
               <Image src={photo} alt={fullName} fill unoptimized sizes="44px" className="object-cover" onError={onError} />
             ) : (

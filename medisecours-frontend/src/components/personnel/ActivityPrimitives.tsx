@@ -3,6 +3,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import {
+  BarChart3,
   CalendarClock,
   GraduationCap,
   Handshake,
@@ -13,6 +14,7 @@ import {
   RefreshCw,
   Sparkles,
   ThumbsUp,
+  Video,
   type LucideIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -38,6 +40,8 @@ export const TYPE_META: Record<PublicationType, { Icon: LucideIcon; color: strin
   conseil: { Icon: Lightbulb, color: '#14735a' },
   disponibilite: { Icon: CalendarClock, color: '#8a5a00' },
   formation: { Icon: GraduationCap, color: '#5140a8' },
+  video: { Icon: Video, color: '#b02a37' },
+  sondage: { Icon: BarChart3, color: '#0f6b8a' },
 }
 
 export function ActivityTypeBadge({ type }: { type?: PublicationType }) {
@@ -175,6 +179,32 @@ export function ActivityImage({ src, alt }: { src: string; alt: string }) {
       <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} />
     )}
   </div>
+}
+
+export function ActivityVideo({ src }: { src: string }) {
+  const { t } = useTranslation()
+  const [failed, setFailed] = useState(false)
+  return (
+    <div className={`${styles.media} ${styles.video}`}>
+      {failed ? <div className={styles.mediaError} role="status">
+        <Video aria-hidden="true" />
+        <p>{t('personnel.profil.activite.videoIndisponible', { defaultValue: 'Vidéo indisponible' })}</p>
+        <button type="button" className={styles.button} onClick={() => setFailed(false)}>
+          <RefreshCw aria-hidden="true" />{t('personnel.profil.activite.reessayer')}
+        </button>
+      </div> : (
+        <video
+          key={src}
+          src={src}
+          controls
+          playsInline
+          preload="metadata"
+          aria-label={t('personnel.profil.activite.videoPublication', { defaultValue: 'Vidéo de la publication' })}
+          onError={() => setFailed(true)}
+        />
+      )}
+    </div>
+  )
 }
 
 export function ActivityLoadError({ retry }: { retry: () => void }) {

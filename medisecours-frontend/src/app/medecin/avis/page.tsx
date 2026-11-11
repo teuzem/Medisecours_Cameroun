@@ -155,7 +155,7 @@ export default function MedecinAvisPage() {
       {/* Report modal */}
       {reportTarget && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-6" onClick={() => setReportTarget(null)}>
-          <div onClick={(e) => e.stopPropagation()} className="bg-white dark:bg-primary-800 rounded-2xl shadow-glass w-full max-w-sm p-5">
+          <div onClick={(e) => e.stopPropagation()} className="bg-white dark:bg-primary-800 rounded-xl w-full max-w-sm p-5">
             <h3 className="font-display font-bold text-primary-900 dark:text-sable mb-3">{t('medecin.avis.reportTitle')}</h3>
             <textarea
               value={reportReason}

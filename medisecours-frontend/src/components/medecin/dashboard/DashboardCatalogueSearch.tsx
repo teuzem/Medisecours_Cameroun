@@ -46,7 +46,7 @@ export default function DashboardCatalogueSearch() {
   }, [])
 
   return (
-    <div className="rounded-2xl bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.06)]">
+    <div className="rounded-xl border border-[#E1DCD0] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33]">
       <div className="flex items-center gap-2 mb-3">
         <BookOpen className="h-4 w-4 text-[#8B5CF6]" />
         <h3 className="text-sm font-bold text-[#0F2C52]">{t('medecin.dashboard.catalogue.title')}</h3>
@@ -69,7 +69,7 @@ export default function DashboardCatalogueSearch() {
         </div>
 
         {open && results.length > 0 && (
-          <div className="absolute left-0 right-0 top-full mt-1 z-20 rounded-xl border border-[#E5E7EB] bg-white shadow-lg overflow-hidden">
+          <div className="absolute left-0 right-0 top-full mt-1 z-20 rounded-xl border border-[#E5E7EB] bg-white  overflow-hidden">
             {results.map((m) => (
               <button
                 key={m.id}
@@ -94,7 +94,7 @@ export default function DashboardCatalogueSearch() {
         )}
 
         {open && !isLoading && debouncedQuery.trim().length >= 2 && results.length === 0 && (
-          <div className="absolute left-0 right-0 top-full mt-1 z-20 rounded-xl border border-[#E5E7EB] bg-white shadow-lg">
+          <div className="absolute left-0 right-0 top-full mt-1 z-20 rounded-xl border border-[#E5E7EB] bg-white ">
             <div className="px-4 py-6 text-center text-sm text-[#9CA3AF]">{t('medecin.dashboard.catalogue.noResult')}</div>
           </div>
         )}

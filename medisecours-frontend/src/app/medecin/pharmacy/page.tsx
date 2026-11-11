@@ -266,7 +266,7 @@ export default function PharmacyPage() {
 
         {sent.length > 0 ? (
           <div className="mt-6">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.04em] text-primary-300">
+            <p className="mb-2 text-[11px] font-bold text-primary-300">
               {t('medecin.pharmacy.recentlySent')}
             </p>
             <div className="divide-y divide-primary-50 overflow-hidden rounded-xl border border-primary-100 bg-white dark:divide-white/5 dark:border-white/10 dark:bg-primary-900">
@@ -353,7 +353,7 @@ export default function PharmacyPage() {
             {pharmacies.map((pharmacy) => (
               <article
                 key={pharmacy.id}
-                className="flex min-w-0 flex-col rounded-2xl border border-primary-100 bg-white p-5 shadow-sm transition hover:border-mint-300 hover:shadow-md dark:border-white/10 dark:bg-primary-900"
+                className="flex min-w-0 flex-col rounded-2xl border border-primary-100 bg-white p-5  transition hover:border-mint-300  dark:border-white/10 dark:bg-primary-900"
               >
                 <div className="flex items-start gap-3">
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300">

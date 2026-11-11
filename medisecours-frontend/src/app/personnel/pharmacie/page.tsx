@@ -297,7 +297,7 @@ export default function PersonnelPharmaciePage() {
             ) : null}
 
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-[0.06em] text-[#8A9BAE] dark:text-white/40">
+              <h3 className="text-xs font-bold text-[#8A9BAE] dark:text-white/40">
                 {t('personnel.pharmacie.medicaments')}
               </h3>
               {(detailFor.medicaments ?? []).length === 0 ? (
@@ -329,13 +329,13 @@ export default function PersonnelPharmaciePage() {
             <dl className="grid gap-2 sm:grid-cols-2">
               {detailFor.facturePar ? (
                 <div className="rounded-lg bg-[#F8FBFE] p-3 dark:bg-white/5">
-                  <dt className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#8A9BAE] dark:text-white/40">{t('personnel.pharmacie.facturePar')}</dt>
+                  <dt className="text-[11px] font-bold text-[#8A9BAE] dark:text-white/40">{t('personnel.pharmacie.facturePar')}</dt>
                   <dd className="mt-0.5 text-sm font-bold text-[#0F2C52] dark:text-white">{detailFor.facturePar}</dd>
                 </div>
               ) : null}
               {detailFor.payePar ? (
                 <div className="rounded-lg bg-[#F8FBFE] p-3 dark:bg-white/5">
-                  <dt className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#8A9BAE] dark:text-white/40">{t('personnel.pharmacie.payePar')}</dt>
+                  <dt className="text-[11px] font-bold text-[#8A9BAE] dark:text-white/40">{t('personnel.pharmacie.payePar')}</dt>
                   <dd className="mt-0.5 text-sm font-bold text-[#0F2C52] dark:text-white">{detailFor.payePar}</dd>
                 </div>
               ) : null}

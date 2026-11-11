@@ -378,7 +378,7 @@ function TypeDonut({ totaux, accent }: { totaux: Record<string, number>; accent:
         </PieChart>
       </ResponsiveContainer>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-xl font-black tabular-nums text-slate-900 dark:text-white">{data.reduce((sum, d) => sum + d.value, 0)}</span>
+        <span className="text-xl font-semibold tabular-nums text-slate-900 dark:text-white">{data.reduce((sum, d) => sum + d.value, 0)}</span>
         <span className="text-[10px] text-slate-400">{t('etablissement.analytics.totalLabel')}</span>
       </div>
     </div>
@@ -408,7 +408,7 @@ function EngagementFunnel({ totals }: { totals: Record<string, number> }) {
           <div className="min-w-0">
             <div className="flex items-center justify-between gap-2">
               <span className="truncate text-xs font-bold text-slate-700 dark:text-slate-200">{label}</span>
-              <span className="text-xs font-black tabular-nums text-slate-900 dark:text-white">{value}</span>
+              <span className="text-xs font-semibold tabular-nums text-slate-900 dark:text-white">{value}</span>
             </div>
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
               <div className="h-full rounded-full transition-all" style={{ width: `${Math.max((value / max) * 100, value > 0 ? 4 : 0)}%`, backgroundColor: color }} />
@@ -441,13 +441,13 @@ function ConversionOverview({ totals, accent }: { totals: Record<string, number>
             <div className="min-w-0">
               <div className="mb-1 flex items-center justify-between gap-2">
                 <span className="truncate text-[11px] font-bold text-slate-700 dark:text-slate-200">{stage.label}</span>
-                <span className="text-[10px] font-black tabular-nums text-slate-500 dark:text-slate-400">{rate}%</span>
+                <span className="text-[10px] font-semibold tabular-nums text-slate-500 dark:text-slate-400">{rate}%</span>
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                 <div className="h-full rounded-full transition-all" style={{ width: `${Math.max((stage.value / max) * 100, stage.value > 0 ? 3 : 0)}%`, backgroundColor: accent }} />
               </div>
             </div>
-            <span className="w-12 text-right text-xs font-black tabular-nums text-slate-900 dark:text-white">{stage.value}</span>
+            <span className="w-12 text-right text-xs font-semibold tabular-nums text-slate-900 dark:text-white">{stage.value}</span>
           </div>
         )
       })}
@@ -486,8 +486,8 @@ function WeekdayActivity({ serie, accent }: { serie: SeriePoint[]; accent: strin
               title={`${day.label}: ${day.total}`}
             />
           </div>
-          <p className="mt-1 truncate text-[10px] font-bold uppercase text-slate-400">{day.label}</p>
-          <p className="text-xs font-black tabular-nums text-slate-700 dark:text-slate-200">{day.total}</p>
+          <p className="mt-1 truncate text-[10px] font-bold text-slate-400">{day.label}</p>
+          <p className="text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-200">{day.total}</p>
         </div>
       ))}
       <p className="col-span-full mt-1 text-[10px] font-semibold text-slate-400">{t('etablissement.analytics.weekdayHint')}</p>
@@ -505,7 +505,7 @@ function SignalRow({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-2.5 last:border-0 last:pb-0 dark:border-slate-800">
       <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{label}</span>
-      <span className="text-lg font-black tabular-nums text-slate-900 dark:text-white">
+      <span className="text-lg font-semibold tabular-nums text-slate-900 dark:text-white">
         <LiveNumber target={value} />
       </span>
     </div>
@@ -789,12 +789,12 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
                   </div>
                   <p className="mt-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500">{t('etablissement.analytics.stackSubtitle')}</p>
                 </div>
-                <label className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.04em] text-slate-400">
+                <label className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
                   <span>{t('etablissement.analytics.metricLabel')}</span>
                   <select
                     value={metric}
                     onChange={(event) => setMetric(event.target.value as (typeof METRIC_OPTIONS)[number])}
-                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold normal-case tracking-normal text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+ className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold normal-case tracking-normal text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                   >
                     {METRIC_OPTIONS.map((key) => (
                       <option key={key} value={key}>
@@ -869,8 +869,8 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
               <GlassCard className="flex flex-col justify-between !p-5">
                 <div>
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.04em] text-slate-400 dark:text-slate-500">{t('etablissement.analytics.totalLabel')}</p>
-                  <p className="mt-2 font-display text-4xl font-black tracking-tight text-slate-900 dark:text-white">
+                  <p className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500">{t('etablissement.analytics.totalLabel')}</p>
+                  <p className="mt-2 font-display text-4xl font-semibold tracking-tight text-slate-900 dark:text-white">
                     <LiveNumber target={data.total} />
                   </p>
                   <p className="mt-1 text-xs font-semibold text-slate-400 dark:text-slate-500">
@@ -924,7 +924,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
                         <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                           <div className="h-full rounded-full transition-all" style={{ width: `${Math.max((row.count / maxCount) * 100, 6)}%`, backgroundColor: color }} />
                         </div>
-                        <span className="w-10 text-right text-xs font-black tabular-nums text-slate-900 dark:text-white">
+                        <span className="w-10 text-right text-xs font-semibold tabular-nums text-slate-900 dark:text-white">
                           <LiveNumber target={row.count} />
                         </span>
                       </div>
@@ -946,7 +946,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
                     return (
                       <div key={svc.service} title={`${svc.service}: ${svc.nb}`} className="flex items-center gap-3">
                         <span
-                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-black text-white ${
+ className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-semibold text-white ${
                             i === 0 ? 'bg-amber-500' : i === 1 ? 'bg-slate-400' : i === 2 ? 'bg-orange-600' : 'bg-slate-200 dark:bg-slate-800'
                           }`}
                         >
@@ -956,7 +956,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
                           <p className="truncate text-xs font-bold text-slate-800 dark:text-slate-100">
                             {svc.service}
                             {i === 0 && (
-                              <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.04em] text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+                              <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-semibold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
                                 {t('etablissement.analytics.tendance')}
                               </span>
                             )}
@@ -965,7 +965,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
                             <div className="h-full rounded-full bg-amber-500 transition-all" style={{ width: `${Math.max((svc.nb / maxCount) * 100, 6)}%` }} />
                           </div>
                         </div>
-                        <span className="text-xs font-black tabular-nums text-slate-900 dark:text-white">
+                        <span className="text-xs font-semibold tabular-nums text-slate-900 dark:text-white">
                           <LiveNumber target={svc.nb} />
                         </span>
                       </div>
@@ -985,7 +985,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
                   <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">{t('etablissement.analytics.docsSubtitle')}</p>
                 </div>
                 {data.medecinsActivite.length > 0 && (
-                  <span className="rounded-full bg-mint-100 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.04em] text-primary-700 dark:bg-primary-500/15 dark:text-mint-200">
+                  <span className="rounded-full bg-mint-100 px-2.5 py-1 text-[10px] font-semibold text-primary-700 dark:bg-primary-500/15 dark:text-mint-200">
                     {data.medecinsActivite.length} {t('etablissement.analytics.docsCount')}
                   </span>
                 )}
@@ -1005,7 +1005,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
                     return (
                       <div key={m.medecinId} className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900/60">
                         <span
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg font-display text-sm font-black text-white"
+ className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg font-display text-sm font-semibold text-white"
                           style={{ background: accent }}
                         >
                           {initials || '?'}
@@ -1013,7 +1013,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2">
                             <p className="truncate text-xs font-extrabold text-slate-900 dark:text-white">{name}</p>
-                            <span className="text-[10px] font-black tabular-nums text-slate-500 dark:text-slate-300">
+                            <span className="text-[10px] font-semibold tabular-nums text-slate-500 dark:text-slate-300">
                               {m.consultations} {t('etablissement.analytics.docsConsultations')} · {m.prescriptions} {t('etablissement.analytics.docsPrescriptions')}
                             </span>
                           </div>

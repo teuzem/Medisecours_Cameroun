@@ -236,7 +236,7 @@ export default function DashboardAnalytics({
           { label: t('medecin.dashboard.analytics.distinctPatients'), value: kpisPeriode?.patientsDistinct ?? 0 },
         ].map((kpi) => (
           <div key={kpi.label} className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">{kpi.label}</p>
+            <p className="text-[13px] font-semibold text-slate-500">{kpi.label}</p>
             <p className="mt-1 text-2xl font-bold text-primary-900 dark:text-white">{kpi.value}</p>
           </div>
         ))}
@@ -260,7 +260,7 @@ export default function DashboardAnalytics({
 
       {insights.length > 0 && (
         <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
-          <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">
+          <p className="flex items-center gap-2 text-[13px] font-semibold text-slate-500">
             <Lightbulb className="h-3.5 w-3.5" />
             {t('medecin.dashboard.analytics.insights')}
           </p>

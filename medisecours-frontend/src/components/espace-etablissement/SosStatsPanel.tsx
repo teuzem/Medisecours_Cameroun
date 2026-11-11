@@ -215,11 +215,11 @@ export default function SosStatsPanel({ centreId }: { centreId: number }) {
                   key={tuile.label}
                   className={`rounded-lg border p-3 ${tuile.accent ? 'border-red-200 bg-red-50 dark:border-red-500/30 dark:bg-red-500/10' : 'border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-slate-800'}`}
                 >
-                  <p className={`flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide ${tuile.accent ? 'text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}`}>
+                  <p className={`flex items-center gap-1.5 text-[11px] font-bold ${tuile.accent ? 'text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}`}>
                     <Icone className="h-3.5 w-3.5" />
                     {tuile.label}
                   </p>
-                  <p className="mt-1 text-xl font-black text-slate-900 dark:text-white">{tuile.valeur}</p>
+                  <p className="mt-1 text-xl font-semibold text-slate-900 dark:text-white">{tuile.valeur}</p>
                 </div>
               )
             })}
@@ -227,7 +227,7 @@ export default function SosStatsPanel({ centreId }: { centreId: number }) {
 
           {/* Vue d'ensemble : alertes par jour (30 j) */}
           <div className="mt-4 rounded-lg border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-slate-800">
-            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <p className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-600 dark:text-slate-300">
               <Activity className="h-3.5 w-3.5" />
               {t('sos.graphiqueJourTitre')}
             </p>
@@ -257,7 +257,7 @@ export default function SosStatsPanel({ centreId }: { centreId: number }) {
           <div className="mt-3 grid gap-3 lg:grid-cols-3">
             {/* Gravité */}
             <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-slate-800">
-              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <p className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-600 dark:text-slate-300">
                 <Siren className="h-3.5 w-3.5" />
                 {t('sos.graphiqueGraviteTitre')}
               </p>
@@ -278,7 +278,7 @@ export default function SosStatsPanel({ centreId }: { centreId: number }) {
 
             {/* Répartition horaire (renforts) */}
             <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-slate-800">
-              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <p className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-600 dark:text-slate-300">
                 <Clock className="h-3.5 w-3.5" />
                 {t('sos.graphiqueHeureTitre')}
               </p>
@@ -297,7 +297,7 @@ export default function SosStatsPanel({ centreId }: { centreId: number }) {
 
             {/* Nature des preuves */}
             <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-slate-800">
-              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <p className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-600 dark:text-slate-300">
                 {donneesPreuves.some((p) => p.nom === t('sos.preuveVideo')) ? <Video className="h-3.5 w-3.5" /> : <Camera className="h-3.5 w-3.5" />}
                 {t('sos.graphiquePreuveTitre')}
               </p>
@@ -333,7 +333,7 @@ export default function SosStatsPanel({ centreId }: { centreId: number }) {
           <div className="mt-3 grid gap-3 md:grid-cols-2">
             {/* Délais moyens par étape */}
             <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-slate-800">
-              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <p className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-600 dark:text-slate-300">
                 <Timer className="h-3.5 w-3.5" />
                 {t('sos.statsDelaisTitre')}
               </p>
@@ -360,7 +360,7 @@ export default function SosStatsPanel({ centreId }: { centreId: number }) {
 
             {/* Statuts + intervenants */}
             <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-slate-800">
-              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <p className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-600 dark:text-slate-300">
                 <Activity className="h-3.5 w-3.5" />
                 {t('sos.statsParStatut')}
               </p>
@@ -395,7 +395,7 @@ export default function SosStatsPanel({ centreId }: { centreId: number }) {
               )}
               {donneesIntervenants.length > 0 && (
                 <>
-                  <p className="mt-3 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  <p className="mt-3 text-[13px] font-semibold text-slate-600 dark:text-slate-300">
                     {t('sos.graphiqueIntervenantTitre')}
                   </p>
                   <ul className="mt-1.5 flex flex-wrap gap-1.5">

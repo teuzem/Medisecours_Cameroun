@@ -100,13 +100,13 @@ function KpiCard({
   caption?: string
 }) {
   return (
-    <div className="group rounded-2xl border border-[#E1DCD0] bg-white p-4 shadow-[0_1px_2px_rgba(12,26,44,0.04)] transition duration-300 hover:-translate-y-0.5 hover:border-[#C9D2DE] hover:shadow-[0_18px_40px_-28px_rgba(12,26,44,0.45)] dark:border-white/10 dark:bg-[#0B1A33]">
+    <div className="rounded-xl border border-[#E1DCD0] bg-white p-4 transition-colors hover:border-[#C9D2DE] dark:border-white/10 dark:bg-[#0B1A33]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[12px] font-medium text-[#6B7C93] dark:text-white/50">
             {label}
           </p>
-          <p className="mt-1.5 font-display text-[1.85rem] font-bold leading-none tabular-nums tracking-[-0.02em] text-[#0F2C52] dark:text-white">
+          <p className="mt-1.5 font-display text-[1.85rem] font-bold leading-none tabular-nums text-[#0F2C52] dark:text-white">
             {value}
           </p>
           {caption ? (
@@ -531,7 +531,7 @@ export default function PersonnelDashboardPage() {
 
   return (
     <div className="w-full space-y-5 px-4 py-5 sm:px-6 lg:px-8">
-      <section className="relative isolate overflow-hidden rounded-2xl border border-[#E1DCD0] bg-[#0B1A33] text-white shadow-[0_26px_70px_-52px_rgba(12,26,44,0.9)] dark:border-white/10">
+      <section className="relative isolate overflow-hidden rounded-2xl border border-[#E1DCD0] bg-[#0B1A33] text-white  dark:border-white/10">
         {cover ? (
           <Image src={cover} alt="" fill unoptimized sizes="100vw" className="object-cover opacity-25" />
         ) : null}
@@ -542,7 +542,7 @@ export default function PersonnelDashboardPage() {
 
         <div className="relative flex flex-col gap-5 p-5 sm:p-7 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex items-center gap-4">
-            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-white/35 bg-[#E7F7F0] text-xl font-bold text-[#14735A] shadow-lg sm:h-20 sm:w-20">
+            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-white/35 bg-[#E7F7F0] text-xl font-bold text-[#14735A]  sm:h-20 sm:w-20">
               {photo ? (
                 <Image src={photo} alt={fullName} fill unoptimized sizes="80px" className="object-cover" onError={onPhotoError} />
               ) : (
@@ -555,7 +555,7 @@ export default function PersonnelDashboardPage() {
                 {roleLabel}
                 {data?.etablissement?.nom ? <span className="text-white/45">· {data.etablissement.nom}</span> : null}
               </p>
-              <h1 className="mt-1.5 break-words font-display text-[1.7rem] font-bold tracking-[-0.025em] sm:text-[2rem]">
+              <h1 className="mt-1.5 break-words font-display text-[1.7rem] font-bold sm:text-[2rem]">
                 {fullName || t('personnel.layout.espace')}
               </h1>
               <p className="mt-1 max-w-xl text-[12px] leading-5 text-white/58">{t('personnel.dashboard.heroSousTitre')}</p>
@@ -612,7 +612,7 @@ export default function PersonnelDashboardPage() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4 shadow-[0_1px_2px_rgba(12,26,44,0.04)] dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
+        <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4  dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
           <header className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 font-display text-sm font-bold text-[#0F2C52] dark:text-white">
               <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#EAF0F7] text-[#1E3A5F] dark:bg-white/5 dark:text-emerald-300">
@@ -629,7 +629,7 @@ export default function PersonnelDashboardPage() {
 
         <div className="space-y-4">
           {actions.length > 0 ? (
-            <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4 shadow-[0_1px_2px_rgba(12,26,44,0.04)] dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
+            <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4  dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
               <h2 className="flex items-center gap-2 font-display text-sm font-bold text-[#0F2C52] dark:text-white">
                 <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#E7F7F0] text-[#14735A] dark:bg-white/5 dark:text-emerald-300">
                   <Zap className="h-4 w-4" aria-hidden="true" />
@@ -659,7 +659,7 @@ export default function PersonnelDashboardPage() {
             </section>
           ) : null}
 
-          <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4 shadow-[0_1px_2px_rgba(12,26,44,0.04)] dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
+          <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4  dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
             <h2 className="font-display text-sm font-bold text-[#0F2C52] dark:text-white">
               {t('personnel.dashboard.identiteProfessionnelle')}
             </h2>
@@ -705,14 +705,14 @@ export default function PersonnelDashboardPage() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4 shadow-[0_1px_2px_rgba(12,26,44,0.04)] dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
+        <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4  dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
           <h2 className="font-display text-sm font-bold text-[#0F2C52] dark:text-white">
             {t('personnel.dashboard.repartitionDossiers')}
           </h2>
           <DossiersChart dossiers={data?.dossiers} />
         </section>
 
-        <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4 shadow-[0_1px_2px_rgba(12,26,44,0.04)] dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
+        <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4  dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
           <h2 className="font-display text-sm font-bold text-[#0F2C52] dark:text-white">
             {t('personnel.dashboard.notesRecues')}
           </h2>

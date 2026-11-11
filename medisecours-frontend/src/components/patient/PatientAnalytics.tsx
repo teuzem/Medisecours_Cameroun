@@ -127,7 +127,7 @@ export default function PatientAnalytics() {
             { icon: HeartPulse, label: t('patient.analytics.kpiFavorites'), value: kpis?.favoris ?? 0 },
           ].map((kpi) => (
             <div key={kpi.label} className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
-              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.04em] text-slate-400">
+              <p className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-500">
                 <kpi.icon className="h-3.5 w-3.5" />
                 {kpi.label}
               </p>
@@ -154,7 +154,7 @@ export default function PatientAnalytics() {
         <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-bold text-primary-900 dark:text-white">{t('patient.analytics.modeTitle')}</p>
-            <p className="text-[11px] font-bold text-slate-400">{modeTelePct}% {t('patient.analytics.modeTele')}</p>
+            <p className="text-[13px] font-semibold text-slate-500">{modeTelePct}% {t('patient.analytics.modeTele')}</p>
           </div>
           <div
             className="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-white/10"

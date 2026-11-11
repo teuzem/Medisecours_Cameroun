@@ -11,6 +11,7 @@ import {
   CAMEROON_REGIONS,
   isCameroonCoordinate,
   matchesGeography,
+  normalizeGeographySearch,
   type CameroonArrondissement,
   type CameroonDepartment,
   type CameroonRegion,
@@ -39,11 +40,34 @@ function label(item: { nameLocal: string; nameEn: string }, language: string) {
   return language.startsWith('fr') ? item.nameLocal : item.nameEn
 }
 
+type LocalityMatch = {
+  item: CameroonArrondissement
+  department?: CameroonDepartment
+  region?: CameroonRegion
+}
+
+const LOCALITY_INDEX = CAMEROON_ARRONDISSEMENTS.map((item) => {
+  const department = CAMEROON_DEPARTMENTS.find((entry) => entry.id === item.departmentId)
+  const region = CAMEROON_REGIONS.find((entry) => entry.id === item.regionId)
+  return {
+    item,
+    department,
+    region,
+    haystack: normalizeGeographySearch(
+      [item.nameLocal, item.nameEn, department?.nameLocal, department?.nameEn, region?.nameLocal, region?.nameEn]
+        .filter(Boolean)
+        .join(' '),
+    ),
+  }
+})
+
 export default function CameroonGeographyFields({ value, onChange, inputClass, error, compact = false }: Props) {
   const { t, i18n } = useTranslation()
   const [regionQuery, setRegionQuery] = useState('')
   const [departmentQuery, setDepartmentQuery] = useState('')
   const [arrondissementQuery, setArrondissementQuery] = useState('')
+  const [localityQuery, setLocalityQuery] = useState('')
+  const [localityOpen, setLocalityOpen] = useState(false)
   const [locating, setLocating] = useState(false)
   const [locationMessage, setLocationMessage] = useState('')
   const region = CAMEROON_REGIONS.find((item) => item.id === value.regionCode)
@@ -59,6 +83,13 @@ export default function CameroonGeographyFields({ value, onChange, inputClass, e
     () => CAMEROON_REGIONS.filter((item) => matchesGeography(item, regionQuery)),
     [regionQuery],
   )
+  const localityResults = useMemo<LocalityMatch[]>(() => {
+    const normalized = normalizeGeographySearch(localityQuery)
+    if (normalized.length < 2) return []
+    return LOCALITY_INDEX.filter((entry) => entry.haystack.includes(normalized))
+      .slice(0, 8)
+      .map(({ item, department, region: entryRegion }) => ({ item, department, region: entryRegion }))
+  }, [localityQuery])
 
   const update = (next: Partial<GeographyValue>) => onChange({
     region: next.region ?? value.region,
@@ -89,6 +120,39 @@ export default function CameroonGeographyFields({ value, onChange, inputClass, e
     arrondissement: item.nameLocal,
     arrondissementCode: item.id,
   })
+
+  const chooseManualRegion = (name: string) => update({
+    region: name,
+    regionCode: '',
+    departement: '',
+    departementCode: '',
+    arrondissement: '',
+    arrondissementCode: '',
+  })
+  const chooseManualDepartment = (name: string) => update({
+    departement: name,
+    departementCode: '',
+    arrondissement: '',
+    arrondissementCode: '',
+  })
+  const chooseManualArrondissement = (name: string) => update({
+    arrondissement: name,
+    arrondissementCode: '',
+  })
+
+  const chooseLocality = (match: LocalityMatch) => {
+    onChange({
+      ...value,
+      region: match.region?.nameLocal ?? value.region,
+      regionCode: match.region?.id ?? value.regionCode,
+      departement: match.department?.nameLocal ?? '',
+      departementCode: match.department?.id ?? '',
+      arrondissement: match.item.nameLocal,
+      arrondissementCode: match.item.id,
+    })
+    setLocalityQuery('')
+    setLocalityOpen(false)
+  }
 
   const reverseGeocode = async (latitude: number, longitude: number) => {
     const token = getMapboxToken()
@@ -175,27 +239,76 @@ export default function CameroonGeographyFields({ value, onChange, inputClass, e
   }
 
   return (
-    <div className={`space-y-3 ${compact ? '' : 'rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-700 dark:bg-slate-900/40'}`}>
+    <div className={`space-y-3 ${compact ? '' : 'rounded-xl border border-[#E5E0D4] bg-[#FBFAF6] p-4 dark:border-slate-700 dark:bg-slate-900/40'}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{t('visitor.register.geographyTitle')}</p>
-          <p className="text-[11px] leading-4 text-slate-500 dark:text-slate-400">{t('visitor.register.geographyHint')}</p>
+          <p className="text-sm font-semibold text-[#0F2C52] dark:text-slate-100">{t('visitor.register.geographyTitle')}</p>
+          <p className="text-[11px] leading-4 text-[#6B7789] dark:text-slate-400">{t('visitor.register.geographyHint')}</p>
         </div>
-        <button type="button" onClick={locate} disabled={locating} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-mint-200 bg-white px-3 text-xs font-bold text-primary-600 hover:border-mint-400 hover:bg-mint-50 disabled:opacity-60 dark:border-primary-800 dark:bg-slate-950 dark:text-mint-300">
+        <button type="button" onClick={locate} disabled={locating} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#C9D9D3] bg-white px-3 text-xs font-semibold text-[#14735A] transition hover:border-[#14735A] hover:bg-[#F1F8F5] disabled:opacity-60 dark:border-primary-800 dark:bg-slate-950 dark:text-mint-300">
           {locating ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}
           {locating ? t('visitor.register.geolocating') : t('visitor.register.useCurrentLocation')}
         </button>
       </div>
-      <div className="grid gap-3 md:grid-cols-3">
-        <SearchableSelect label={t('visitor.register.regionLabel')} query={regionQuery} setQuery={setRegionQuery} value={region ? label(region, i18n.language) : value.region} placeholder={t('visitor.register.regionPlaceholder')} items={regions} onSelect={chooseRegion} inputClass={inputClass} disabled={false} />
-        <SearchableSelect label={t('visitor.register.departmentLabel')} query={departmentQuery} setQuery={setDepartmentQuery} value={value.departement} placeholder={value.regionCode ? t('visitor.register.departmentPlaceholder') : t('visitor.register.selectRegionFirst')} items={departments} onSelect={chooseDepartment} inputClass={inputClass} disabled={!value.regionCode} />
-        <SearchableSelect label={t('visitor.register.arrondissementLabel')} query={arrondissementQuery} setQuery={setArrondissementQuery} value={value.arrondissement} placeholder={value.departementCode ? t('visitor.register.arrondissementPlaceholder') : t('visitor.register.selectDepartmentFirst')} items={arrondissements} onSelect={chooseArrondissement} inputClass={inputClass} disabled={!value.departementCode} />
+      <div
+        className="relative"
+        onFocus={() => setLocalityOpen(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setLocalityOpen(false)
+        }}
+      >
+        <label className="block text-xs font-semibold text-[#40506A] dark:text-slate-200">
+          {t('visitor.register.geographySearchLabel')}
+          <div className="relative mt-1.5">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8B96A6]" />
+            <input
+              value={localityQuery}
+              onChange={(event) => setLocalityQuery(event.target.value)}
+              placeholder={t('visitor.register.geographySearchPlaceholder')}
+              className={`${inputClass} pl-9`}
+              autoComplete="off"
+              type="search"
+            />
+          </div>
+        </label>
+        {localityOpen && localityQuery.trim().length >= 2 ? (
+          <div role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 max-h-60 overflow-y-auto rounded-lg border border-[#E1DCD0] bg-white p-1 dark:border-white/10 dark:bg-[#101C2C]">
+            {localityResults.length > 0 ? localityResults.map((match) => (
+              <button
+                key={match.item.id}
+                type="button"
+                role="option"
+                aria-selected={value.arrondissementCode === match.item.id}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => chooseLocality(match)}
+                className="block w-full rounded-md px-3 py-2 text-left text-xs text-[#243950] transition hover:bg-[#F4F7FA] dark:text-slate-200 dark:hover:bg-white/5"
+              >
+                <span className="font-semibold">{label(match.item, i18n.language)}</span>
+                <span className="ml-1.5 text-[#8793A3]">
+                  {[match.department ? label(match.department, i18n.language) : '', match.region ? label(match.region, i18n.language) : '']
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              </button>
+            )) : (
+              <p className="px-3 py-2 text-xs text-[#8793A3]">{t('visitor.register.geographySearchEmpty')}</p>
+            )}
+          </div>
+        ) : null}
       </div>
+
+      <div className="grid gap-3 md:grid-cols-3">
+        <SearchableSelect label={t('visitor.register.regionLabel')} query={regionQuery} setQuery={setRegionQuery} value={region ? label(region, i18n.language) : value.region} placeholder={t('visitor.register.regionPlaceholder')} items={regions} onSelect={chooseRegion} onManual={chooseManualRegion} inputClass={inputClass} disabled={false} />
+        <SearchableSelect label={t('visitor.register.departmentLabel')} query={departmentQuery} setQuery={setDepartmentQuery} value={value.departement} placeholder={value.region ? t('visitor.register.departmentPlaceholder') : t('visitor.register.selectRegionFirst')} items={departments} onSelect={chooseDepartment} onManual={chooseManualDepartment} inputClass={inputClass} disabled={!value.regionCode && !value.region} />
+        <SearchableSelect label={t('visitor.register.arrondissementLabel')} query={arrondissementQuery} setQuery={setArrondissementQuery} value={value.arrondissement} placeholder={value.departement ? t('visitor.register.arrondissementPlaceholder') : t('visitor.register.selectDepartmentFirst')} items={arrondissements} onSelect={chooseArrondissement} onManual={chooseManualArrondissement} inputClass={inputClass} disabled={!value.departementCode && !value.departement} />
+      </div>
+      <p className="text-[11px] leading-4 text-[#8793A3]">{t('visitor.register.geographyManualHint')}</p>
       {(value.latitude != null && value.longitude != null) && (
-        <p className="flex items-center gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-300"><MapPin className="h-3.5 w-3.5" />{t('visitor.register.coordinatesDetected', { lat: value.latitude.toFixed(5), lng: value.longitude.toFixed(5) })}</p>
+        <p className="flex items-center gap-1.5 text-[11px] text-[#14735A] dark:text-emerald-300"><MapPin className="h-3.5 w-3.5" />{t('visitor.register.coordinatesDetected', { lat: value.latitude.toFixed(5), lng: value.longitude.toFixed(5) })}</p>
       )}
-      {locationMessage && <p role="status" className="text-[11px] text-slate-600 dark:text-slate-300">{locationMessage}</p>}
+      {locationMessage && <p role="status" className="text-[11px] text-[#5D6C80] dark:text-slate-300">{locationMessage}</p>}
       {error && <p className="text-xs font-medium text-red-600 dark:text-red-400">{error}</p>}
+      <p className="text-[10px] leading-4 text-[#98A3B1]">{t('visitor.register.geographySource')}</p>
     </div>
   )
 }
@@ -208,6 +321,7 @@ function SearchableSelect<T extends { id: string; nameLocal: string; nameEn: str
   placeholder,
   items,
   onSelect,
+  onManual,
   inputClass,
   disabled,
 }: {
@@ -218,22 +332,70 @@ function SearchableSelect<T extends { id: string; nameLocal: string; nameEn: str
   placeholder: string
   items: T[]
   onSelect: (item: T) => void
+  onManual: (value: string) => void
   inputClass: string
   disabled: boolean
 }) {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const trimmed = query.trim()
+  const normalized = normalizeGeographySearch(trimmed)
+  const hasExactMatch = items.some((item) =>
+    normalizeGeographySearch(item.nameLocal) === normalized || normalizeGeographySearch(item.nameEn) === normalized,
+  )
+  const showManual = trimmed.length >= 2 && !hasExactMatch
+  const showList = open && !disabled && (items.length > 0 || showManual)
+
   return (
-    <label className="relative block text-xs font-semibold text-slate-700 dark:text-slate-200">
-      {label}
-      <div className="relative mt-1.5">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-        <input disabled={disabled} value={query || value} onChange={(event) => setQuery(event.target.value)} placeholder={placeholder} className={`${inputClass} pl-9 text-xs`} autoComplete="off" />
-      </div>
-      {!disabled && query && items.length > 0 && (
-        <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-48 overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-950">
-          {items.map((item) => <button type="button" key={item.id} onClick={() => { onSelect(item); setQuery('') }} className="block w-full rounded-md px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-mint-50 dark:text-slate-200 dark:hover:bg-primary-900/40">{i18n.language.startsWith('fr') ? item.nameLocal : item.nameEn}</button>)}
+    <div
+      className="relative"
+      onFocus={() => setOpen(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false)
+      }}
+    >
+      <label className="block text-xs font-semibold text-[#40506A] dark:text-slate-200">
+        {label}
+        <div className="relative mt-1.5">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8B96A6]" />
+          <input
+            disabled={disabled}
+            value={query || value}
+            onChange={(event) => setQuery(event.target.value)}
+            onFocus={() => setOpen(true)}
+            placeholder={placeholder}
+            className={`${inputClass} pl-9 text-xs`}
+            autoComplete="off"
+          />
         </div>
-      )}
-    </label>
+      </label>
+      {showList ? (
+        <div role="listbox" className="absolute inset-x-0 top-full z-20 mt-1 max-h-48 overflow-y-auto rounded-lg border border-[#E1DCD0] bg-white p-1 dark:border-slate-700 dark:bg-slate-950">
+          {items.map((item) => (
+            <button
+              type="button"
+              key={item.id}
+              role="option"
+              aria-selected={false}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => { onSelect(item); setQuery(''); setOpen(false) }}
+              className="block w-full rounded-md px-3 py-2 text-left text-xs font-medium text-[#243950] transition hover:bg-[#F4F7FA] dark:text-slate-200 dark:hover:bg-primary-900/40"
+            >
+              {i18n.language.startsWith('fr') ? item.nameLocal : item.nameEn}
+            </button>
+          ))}
+          {showManual ? (
+            <button
+              type="button"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => { onManual(trimmed); setQuery(''); setOpen(false) }}
+              className="mt-0.5 block w-full rounded-md border-t border-[#EEF1F4] px-3 py-2 text-left text-xs font-semibold text-[#14735A] transition hover:bg-[#F1F8F5] dark:border-white/10 dark:text-mint-300 dark:hover:bg-white/5"
+            >
+              {t('visitor.register.addManualValue', { value: trimmed })}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
   )
 }

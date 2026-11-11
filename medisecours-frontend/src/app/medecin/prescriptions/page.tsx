@@ -455,7 +455,7 @@ export default function MedecinPrescriptionsPage() {
                     onClick={() => setPage(item)}
                     className={`min-w-[32px] h-8 px-2 rounded-xl text-xs font-semibold transition ${
                       safePage === item
-                        ? 'bg-primary-500 text-white shadow-md shadow-primary-500/25'
+                        ? 'bg-primary-500 text-white'
                         : 'border border-primary-100 dark:border-white/10 text-primary-300 hover:bg-primary-50 dark:hover:bg-primary-700'
                     }`}
                   >

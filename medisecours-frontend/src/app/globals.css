@@ -659,22 +659,9 @@ table th {
 
 .medecin-overview-intro {
   min-height: 190px;
-  border: 1px solid color-mix(in srgb, var(--dashboard-accent) 22%, var(--dashboard-border));
-  background:
-    linear-gradient(105deg, color-mix(in srgb, var(--dashboard-accent) 14%, var(--dashboard-surface)) 0%, var(--dashboard-surface) 72%);
+  border: 1px solid var(--dashboard-border);
+  background: var(--dashboard-surface);
   color: var(--dashboard-text);
-}
-
-.medecin-overview-intro::after {
-  position: absolute;
-  right: -7rem;
-  top: -8rem;
-  width: 22rem;
-  height: 22rem;
-  border: 1px solid color-mix(in srgb, var(--dashboard-accent) 18%, transparent);
-  border-radius: 50%;
-  content: '';
-  pointer-events: none;
 }
 
 .medecin-overview-intro p {
@@ -702,20 +689,17 @@ table th {
 
 .medecin-overview-kpi {
   display: flex;
-  min-height: 142px;
+  min-height: 126px;
   flex-direction: column;
   justify-content: space-between;
   border: 1px solid var(--dashboard-border);
   background: var(--dashboard-surface);
   color: var(--dashboard-text);
-  box-shadow: 0 1px 2px rgba(15, 44, 82, 0.03);
 }
 
 .medecin-overview-kpi:hover {
   border-color: color-mix(in srgb, var(--dashboard-accent) 35%, var(--dashboard-border));
   background: var(--dashboard-surface-muted);
-  box-shadow: 0 8px 20px rgba(15, 44, 82, 0.08);
-  transform: translateY(-1px);
 }
 
 .medecin-overview-kpi-icon {
@@ -724,28 +708,20 @@ table th {
   background: var(--dashboard-surface-muted);
 }
 
-.medecin-overview-kpi > p:first-of-type {
-  margin-top: auto;
-}
-
-.medecin-overview-kpi > p:last-of-type {
-  min-height: 1rem;
-}
-
 .medecin-overview-kpi-blue .medecin-overview-kpi-icon {
   color: var(--dashboard-accent);
 }
 
 .medecin-overview-kpi-orange .medecin-overview-kpi-icon {
-  color: #d97706;
+  color: #b07b12;
 }
 
 .medecin-overview-kpi-pink .medecin-overview-kpi-icon {
-  color: #db2777;
+  color: #a02c66;
 }
 
 .medecin-overview-kpi-teal .medecin-overview-kpi-icon {
-  color: #0f766e;
+  color: #14735a;
 }
 
 .medecin-overview-row-risk {
@@ -1468,7 +1444,6 @@ table th {
   border-color: var(--dashboard-border);
   background: var(--dashboard-surface);
   color: var(--dashboard-text);
-  box-shadow: var(--dashboard-shadow);
 }
 
 .dashboard-icon-button {
@@ -1491,83 +1466,62 @@ table th {
   color: var(--dashboard-accent);
 }
 
-/* MediSecours Widget System : blocs de verre modernes, CSS natif.
-   Driven by `--accent` (set per workspace) for a coherent branded identity. */
+/* MediSecours widget system: flat bordered surfaces driven by `--accent`. */
 
 .wdg {
   position: relative;
   overflow: hidden;
-  border-radius: 1.15rem;
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.78) 100%);
-  box-shadow: var(--shadow-soft);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+  border-radius: 1rem;
+  border: 1px solid var(--dashboard-border, #e1dcd0);
+  background: var(--dashboard-surface, #fff);
+  transition: border-color 0.18s ease;
 }
 
 .dark .wdg {
-  border-color: rgba(255, 255, 255, 0.08);
-  background: linear-gradient(165deg, rgba(24, 41, 68, 0.86) 0%, rgba(11, 24, 42, 0.92) 100%);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.3);
+  border-color: rgba(255, 255, 255, 0.1);
+  background: #0b1a33;
 }
 
 .wdg--hover:hover {
-  transform: translateY(-3px);
-  border-color: color-mix(in srgb, var(--accent, #10b981) 32%, rgba(255, 255, 255, 0.72));
-  box-shadow: var(--shadow-lift);
+  border-color: color-mix(in srgb, var(--accent, #10b981) 35%, var(--dashboard-border, #e1dcd0));
 }
 
 .dark .wdg--hover:hover {
-  border-color: color-mix(in srgb, var(--accent, #10b981) 40%, rgba(255, 255, 255, 0.08));
-  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.4);
+  border-color: color-mix(in srgb, var(--accent, #10b981) 45%, rgba(255, 255, 255, 0.1));
 }
 
-/* Decorative radial glow in the accent color. */
-.wdg__glow::before {
-  content: '';
-  position: absolute;
-  top: -4.5rem;
-  right: -4.5rem;
-  width: 14rem;
-  height: 14rem;
-  border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent, #10b981) 20%, transparent) 0%, transparent 70%);
-  pointer-events: none;
-}
-
+.wdg__glow::before,
 .wdg__halo {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(60% 60% at 100% 0%, color-mix(in srgb, var(--accent, #10b981) 10%, transparent) 0%, transparent 65%);
+  content: none;
+  display: none;
 }
 
-/* Accent-driven gradient icon tile. */
+/* Accent-driven icon tile. */
 .wdg__tile {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 0.9rem;
   color: #fff;
-  background: linear-gradient(135deg, var(--accent, #10b981) 0%, color-mix(in srgb, var(--accent, #10b981) 55%, #0c2b4e) 100%);
-  box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--accent, #10b981) 60%, transparent);
+  background: var(--accent, #10b981);
 }
 
-.wdg__tile--mint { background: linear-gradient(135deg, #10b981, #0b8f7e); }
-.wdg__tile--blue { background: linear-gradient(135deg, #2f6bff, #1e3a5f); }
-.wdg__tile--amazon { background: linear-gradient(135deg, #059669, #0369a1); }
-.wdg__tile--red { background: linear-gradient(135deg, #f43f5e, #b91c1c); }
-.wdg__tile--amber { background: linear-gradient(135deg, #f59e0b, #b45309); }
-.wdg__tile--violet { background: linear-gradient(135deg, #8b5cf6, #5b21b6); }
-.wdg__tile--teal { background: linear-gradient(135deg, #14b8a6, #0e7490); }
-.wdg__tile--sky { background: linear-gradient(135deg, #0ea5e9, #0369a1); }
+.wdg__tile--mint { background: #0f8a6d; }
+.wdg__tile--blue { background: #2b5f9e; }
+.wdg__tile--amazon { background: #0b7a63; }
+.wdg__tile--red { background: #b23a2e; }
+.wdg__tile--amber { background: #a86412; }
+.wdg__tile--violet { background: #6a4bc4; }
+.wdg__tile--teal { background: #0f7a86; }
+.wdg__tile--sky { background: #2470a8; }
 
-/* Micro-eyebrow labels and big numeric values. */
+/* Widget labels and big numeric values. */
 .wdg__eyebrow {
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, currentColor 65%, transparent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: color-mix(in srgb, currentColor 70%, transparent);
 }
 
 .wdg__value {

@@ -14,6 +14,10 @@ import CertifiedBadge from '../../../components/ui/CertifiedBadge'
 import LoadingSpinner from '../../../components/ui/LoadingSpinner'
 import { CONVERSATIONS_KEY } from '../../../lib/keys'
 import CameroonGeographyFields from '../../../components/auth/CameroonGeographyFields'
+import PhoneField from '../../../components/forms/PhoneField'
+import UrlField from '../../../components/forms/UrlField'
+import { checkPhone } from '../../../lib/phone'
+import { checkUrl } from '../../../lib/urlValidation'
 
 const DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
 
@@ -24,6 +28,7 @@ export default function MedecinProfilPage() {
   const fileRef = useRef(null)
   const initializedProfileId = useRef(null)
   const [saving, setSaving] = useState(false)
+  const [phoneCountry, setPhoneCountry] = useState('CM')
   const [uploading, setUploading] = useState(false)
   const [avis, setAvis] = useState([])
   const [consultationsCount, setConsultationsCount] = useState(0)
@@ -44,6 +49,13 @@ export default function MedecinProfilPage() {
     arrondissementCode: user?.arrondissementCode || '',
     latitude: user?.latitude,
     longitude: user?.longitude,
+    siteWeb: user?.siteWeb || '',
+    linkedinUrl: user?.linkedinUrl || '',
+    facebookUrl: user?.facebookUrl || '',
+    instagramUrl: user?.instagramUrl || '',
+    xUrl: user?.xUrl || '',
+    tiktokUrl: user?.tiktokUrl || '',
+    youtubeUrl: user?.youtubeUrl || '',
   })
   const [dispo, setDispo] = useState(Array.isArray(user?.disponibilites) ? user.disponibilites : [])
 
@@ -67,6 +79,13 @@ export default function MedecinProfilPage() {
         arrondissementCode: user.arrondissementCode || '',
         latitude: user.latitude,
         longitude: user.longitude,
+        siteWeb: user.siteWeb || '',
+        linkedinUrl: user.linkedinUrl || '',
+        facebookUrl: user.facebookUrl || '',
+        instagramUrl: user.instagramUrl || '',
+        xUrl: user.xUrl || '',
+        tiktokUrl: user.tiktokUrl || '',
+        youtubeUrl: user.youtubeUrl || '',
       })
       setDispo(Array.isArray(user.disponibilites) ? user.disponibilites : [])
     }, 0)
@@ -88,6 +107,13 @@ export default function MedecinProfilPage() {
     user?.arrondissementCode,
     user?.latitude,
     user?.longitude,
+    user?.siteWeb,
+    user?.linkedinUrl,
+    user?.facebookUrl,
+    user?.instagramUrl,
+    user?.xUrl,
+    user?.tiktokUrl,
+    user?.youtubeUrl,
   ])
 
   useEffect(() => {
@@ -132,6 +158,26 @@ export default function MedecinProfilPage() {
     const invalidSlot = dispo.find((slot) => !slot.debut || !slot.fin || slot.debut >= slot.fin)
     if (invalidSlot) {
       toast.error(t('medecin.profil.verifyScheduleError', { day: t(`medecin.dayFull.${invalidSlot.jour}`) }))
+      return
+    }
+
+    if (form.telephone.trim() && checkPhone(form.telephone, phoneCountry).state !== 'valid') {
+      toast.error(t('visitor.fields.phoneInvalid', { country: phoneCountry, defaultValue: 'Numéro de téléphone invalide.' }))
+      return
+    }
+
+    const socialKinds = [
+      ['siteWeb', 'website'],
+      ['linkedinUrl', 'linkedin'],
+      ['facebookUrl', 'facebook'],
+      ['instagramUrl', 'instagram'],
+      ['xUrl', 'x'],
+      ['tiktokUrl', 'tiktok'],
+      ['youtubeUrl', 'youtube'],
+    ] as const
+    const invalidLink = socialKinds.find(([key, kind]) => form[key].trim() && checkUrl(form[key], kind).state !== 'valid')
+    if (invalidLink) {
+      toast.error(t('visitor.fields.urlInvalid', { defaultValue: 'Ce lien n’est pas valide.' }))
       return
     }
 
@@ -208,7 +254,7 @@ export default function MedecinProfilPage() {
               <button
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
-                className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-primary-500 text-white flex items-center justify-center shadow-lg"
+                className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-primary-500 text-white flex items-center justify-center "
               >
                 <Camera className="w-3.5 h-3.5" />
               </button>
@@ -260,7 +306,18 @@ export default function MedecinProfilPage() {
               <Field label={t('medecin.profil.firstName')} value={form.prenom} onChange={set('prenom')} />
               <Field label={t('medecin.profil.lastName')} value={form.nom} onChange={set('nom')} />
               <Field label={t('medecin.profil.email')} value={form.email} onChange={set('email')} readOnly />
-              <Field label={t('medecin.profil.phone')} value={form.telephone} onChange={set('telephone')} />
+              <div>
+                <label className="text-xs font-semibold text-primary-300  ">{t('medecin.profil.phone')}</label>
+                <div className="mt-1">
+                  <PhoneField
+                    value={form.telephone}
+                    onChange={(telephone) => setForm((current) => ({ ...current, telephone }))}
+                    country={phoneCountry}
+                    onCountryChange={setPhoneCountry}
+                    inputClass="w-full rounded-xl border border-primary-100 bg-white px-3 py-2.5 text-sm dark:border-white/10 dark:bg-primary-900/40"
+                  />
+                </div>
+              </div>
             </div>
             <div className="mt-5">
               <CameroonGeographyFields
@@ -332,10 +389,35 @@ export default function MedecinProfilPage() {
             )}
           </div>
 
+          <div className="rounded-2xl bg-white dark:bg-primary-800 border border-primary-100 dark:border-white/5 p-6">
+            <h3 className="font-display font-bold text-lg text-primary-900 dark:text-sable">{t('personnel.parametres.liensPublics', { defaultValue: 'Liens publics' })}</h3>
+            <p className="mt-1 mb-4 text-xs text-primary-300">{t('personnel.parametres.liensPublicsAide', { defaultValue: 'Site web et réseaux sociaux affichés sur votre profil public.' })}</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {([
+                ['siteWeb', 'website'],
+                ['linkedinUrl', 'linkedin'],
+                ['facebookUrl', 'facebook'],
+                ['instagramUrl', 'instagram'],
+                ['xUrl', 'x'],
+                ['tiktokUrl', 'tiktok'],
+                ['youtubeUrl', 'youtube'],
+              ] as const).map(([key, kind]) => (
+                <UrlField
+                  key={key}
+                  kind={kind}
+                  label={t(`personnel.parametres.lien_${key}`)}
+                  value={form[key]}
+                  onChange={(next) => setForm((current) => ({ ...current, [key]: next }))}
+                  inputClass="min-h-11 w-full rounded-xl border border-primary-100 bg-white px-3 py-2.5 text-sm dark:border-white/10 dark:bg-primary-900/40"
+                />
+              ))}
+            </div>
+          </div>
+
           <button
             onClick={handleSave}
             disabled={saving}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-mint-500 hover:bg-mint-700 text-white font-semibold shadow-lg transition disabled:opacity-60"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-mint-500 hover:bg-mint-700 text-white font-semibold  transition disabled:opacity-60"
           >
             <Save className="w-4 h-4" /> {saving ? t('medecin.profil.saving') : t('medecin.profil.saveChanges')}
           </button>
@@ -348,7 +430,7 @@ export default function MedecinProfilPage() {
 function Field({ label, value, onChange, readOnly }) {
   return (
     <div>
-      <label className="text-xs font-semibold text-primary-300 uppercase tracking-wide">{label}</label>
+      <label className="text-xs font-semibold text-primary-300  ">{label}</label>
       <input
         value={value || ''}
         onChange={onChange}

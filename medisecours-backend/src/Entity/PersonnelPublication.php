@@ -30,13 +30,21 @@ class PersonnelPublication
     public const TYPE_CONSEIL = 'conseil';
     public const TYPE_DISPONIBILITE = 'disponibilite';
     public const TYPE_FORMATION = 'formation';
+    public const TYPE_VIDEO = 'video';
+    public const TYPE_SONDAGE = 'sondage';
 
     public const TYPES = [
         self::TYPE_ACTUALITE,
         self::TYPE_CONSEIL,
         self::TYPE_DISPONIBILITE,
         self::TYPE_FORMATION,
+        self::TYPE_VIDEO,
+        self::TYPE_SONDAGE,
     ];
+
+    public const MAX_OPTIONS_SONDAGE = 6;
+    public const MIN_OPTIONS_SONDAGE = 2;
+    public const MAX_OPTION_LENGTH = 120;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -60,6 +68,14 @@ class PersonnelPublication
     #[ORM\ManyToOne(targetEntity: MediaObject::class)]
     #[ORM\JoinColumn(name: 'image_media_id', nullable: true, onDelete: 'SET NULL')]
     private ?MediaObject $imageMedia = null;
+
+    #[ORM\ManyToOne(targetEntity: MediaObject::class)]
+    #[ORM\JoinColumn(name: 'video_media_id', nullable: true, onDelete: 'SET NULL')]
+    private ?MediaObject $videoMedia = null;
+
+    /** Libellés des réponses d'un sondage, dans l'ordre d'affichage. */
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $sondageOptions = null;
 
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
@@ -136,6 +152,51 @@ class PersonnelPublication
         $this->imageMedia = $imageMedia;
 
         return $this;
+    }
+
+    public function getVideoMedia(): ?MediaObject
+    {
+        return $this->videoMedia;
+    }
+
+    public function setVideoMedia(?MediaObject $videoMedia): static
+    {
+        $this->videoMedia = $videoMedia;
+
+        return $this;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getSondageOptions(): array
+    {
+        $options = $this->sondageOptions;
+        if (!is_array($options)) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map(
+            static fn (mixed $option): ?string => is_string($option) && trim($option) !== '' ? trim($option) : null,
+            $options
+        )));
+    }
+
+    /**
+     * @param list<string>|null $options
+     */
+    public function setSondageOptions(?array $options): static
+    {
+        $this->sondageOptions = $options === null
+            ? null
+            : array_values(array_map(static fn (string $option): string => trim($option), $options));
+
+        return $this;
+    }
+
+    public function hasSondage(): bool
+    {
+        return count($this->getSondageOptions()) >= self::MIN_OPTIONS_SONDAGE;
     }
 
     public function getCreatedAt(): \DateTimeImmutable

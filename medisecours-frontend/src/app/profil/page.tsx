@@ -20,11 +20,12 @@ import LoadingSpinner from '../../components/ui/LoadingSpinner'
 import Modal from '../../components/ui/Modal'
 import { useTranslation } from 'react-i18next'
 import CameroonGeographyFields, { type GeographyValue } from '../../components/auth/CameroonGeographyFields'
+import PhoneField from '../../components/forms/PhoneField'
+import { checkPhone, phoneExample, type CountryCode } from '../../lib/phone'
 import type { TFunction } from 'i18next'
 
 const GROUPES_SANGUINS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
-const PHONE_RE = /^\+237\s?[26]\d{8}$/
-const PHONE_EXAMPLE = '+237 6XXXXXXXX'
+const PHONE_EXAMPLE = '+237 6 12 34 56 78'
 
 type ReportStatus = 'NOUVEAU' | 'EN_COURS' | 'TRAITE' | 'REJETE'
 
@@ -81,12 +82,12 @@ const REPORT_STATUS_META: Record<ReportStatus, {
   },
 }
 
-function validatePhone(v: string, t: TFunction): { ok: boolean; message: string } | null {
+function validatePhone(v: string, t: TFunction, country: CountryCode = 'CM'): { ok: boolean; message: string } | null {
   const value = v.trim()
   if (value === '') return null
-  return PHONE_RE.test(value)
+  return checkPhone(value, country).state === 'valid'
     ? { ok: true, message: t('visitor.profil.phoneValid') }
-    : { ok: false, message: t('visitor.profil.phoneInvalid', { example: PHONE_EXAMPLE }) }
+    : { ok: false, message: t('visitor.profil.phoneInvalid', { example: phoneExample(country, true) }) }
 }
 
 function isFilled(v: unknown): boolean {
@@ -117,7 +118,7 @@ function formFromUser(user: any) {
 
 function Card({ accent = '', className = '', children }: { accent?: string; className?: string; children: ReactNode }) {
   return (
-    <div className={`bg-white dark:bg-primary-700/40 border border-slate-100 dark:border-white/10 rounded-2xl p-5 shadow-xs transition-all hover:shadow-sm ${accent} ${className}`}>
+    <div className={`bg-white dark:bg-primary-700/40 border border-slate-100 dark:border-white/10 rounded-2xl p-5 shadow-xs transition-all  ${accent} ${className}`}>
       {children}
     </div>
   )
@@ -136,7 +137,7 @@ function CardHeading({ icon, title, badgeClass = 'bg-mint-50 dark:bg-primary-500
   )
 }
 
-function FieldRow({ icon, label, value, placeholder, emptyLabel, editing, onChange, onRequestEdit, iconBg, inputMode, hint, validation }: {
+function FieldRow({ icon, label, value, placeholder, emptyLabel, editing, onChange, onValueChange, onRequestEdit, iconBg, inputMode, hint, validation, phoneCountry, onPhoneCountryChange }: {
   icon: ReactNode
   label: string
   value: string
@@ -144,11 +145,14 @@ function FieldRow({ icon, label, value, placeholder, emptyLabel, editing, onChan
   emptyLabel?: string
   editing: boolean
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void
+  onValueChange?: (value: string) => void
   onRequestEdit: () => void
   iconBg?: string
   inputMode?: 'text' | 'tel'
   hint?: string
   validation?: (v: string) => { ok: boolean; message: string } | null
+  phoneCountry?: CountryCode
+  onPhoneCountryChange?: (country: CountryCode) => void
 }) {
   const { t } = useTranslation()
   const filled = isFilled(value)
@@ -166,23 +170,36 @@ function FieldRow({ icon, label, value, placeholder, emptyLabel, editing, onChan
       <div className="flex-1 min-w-0">
         <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">{label}</p>
         {editing ? (
-          <>
-            <input
-              value={value || ''}
-              onChange={onChange}
-              placeholder={placeholder}
-              inputMode={inputMode}
-              className={`w-full mt-1 px-3 py-2.5 rounded-xl border bg-slate-50/50 dark:bg-primary-900/40 text-sm text-slate-800 dark:text-sable focus:outline-none focus:ring-2 transition-shadow ${inputBorder}`}
-            />
-            {validation && (
-              <p className={`mt-1.5 flex items-center gap-1.5 text-xs font-medium ${feedback ? (feedback.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400') : 'text-slate-400'}`}>
-                {feedback ? (
-                  feedback.ok ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> : <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                ) : <Info className="w-3.5 h-3.5 shrink-0" />}
-                {feedback ? feedback.message : hint}
-              </p>
-            )}
-          </>
+          phoneCountry && onValueChange ? (
+            <div className="mt-1">
+              <PhoneField
+                value={value || ''}
+                onChange={onValueChange}
+                country={phoneCountry}
+                onCountryChange={onPhoneCountryChange ?? (() => {})}
+                hint={hint}
+                inputClass="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-white/10 dark:bg-primary-900/40 dark:text-sable"
+              />
+            </div>
+          ) : (
+            <>
+              <input
+                value={value || ''}
+                onChange={onChange}
+                placeholder={placeholder}
+                inputMode={inputMode}
+                className={`w-full mt-1 px-3 py-2.5 rounded-xl border bg-slate-50/50 dark:bg-primary-900/40 text-sm text-slate-800 dark:text-sable focus:outline-none focus:ring-2 transition-colors ${inputBorder}`}
+              />
+              {validation && (
+                <p className={`mt-1.5 flex items-center gap-1.5 text-xs font-medium ${feedback ? (feedback.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400') : 'text-slate-400'}`}>
+                  {feedback ? (
+                    feedback.ok ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> : <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  ) : <Info className="w-3.5 h-3.5 shrink-0" />}
+                  {feedback ? feedback.message : hint}
+                </p>
+              )}
+            </>
+          )
         ) : filled ? (
           <p className="mt-1.5 text-sm font-medium text-slate-700 dark:text-sable break-words">{value}</p>
         ) : (
@@ -629,6 +646,7 @@ export default function ProfilPage() {
   const reports = reportsData?.items ?? []
 
   const [form, setForm] = useState<any>(() => formFromUser(user))
+  const [phoneCountry, setPhoneCountry] = useState<CountryCode>('CM')
 
   useEffect(() => {
     const id = user?.id
@@ -647,7 +665,7 @@ export default function ProfilPage() {
     setForm((f: any) => ({ ...f, [key]: e.target.value }))
 
   const handleSave = async () => {
-    if (!isMedecin && form.telephone.trim() !== '' && !PHONE_RE.test(form.telephone.trim())) {
+    if (!isMedecin && checkPhone(form.telephone, phoneCountry).state === 'invalid') {
       toast.error(t('visitor.profil.phoneFormatError'))
       return
     }
@@ -774,7 +792,7 @@ export default function ProfilPage() {
             {editing && (
               <button
                 onClick={() => setEditing(false)}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition-colors hover:border-red-200 hover:text-red-600 dark:border-white/10 dark:bg-primary-800 dark:text-slate-200"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600  transition-colors hover:border-red-200 hover:text-red-600 dark:border-white/10 dark:bg-primary-800 dark:text-slate-200"
               >
                 <X className="h-4 w-4" /> {t('visitor.profil.cancel')}
               </button>
@@ -782,7 +800,7 @@ export default function ProfilPage() {
             <button
               onClick={() => editing ? handleSave() : setEditing(true)}
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-primary-500/20 transition-colors hover:bg-primary-600 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-bold text-white  shadow-primary-500/20 transition-colors hover:bg-primary-600 disabled:opacity-60"
             >
               {editing ? <><Save className="h-4 w-4" /> {saving ? t('visitor.profil.saving') : t('visitor.profil.save')}</> : <><Edit3 className="h-4 w-4" /> {t('visitor.profil.editProfile')}</>}
             </button>
@@ -790,10 +808,10 @@ export default function ProfilPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.75fr)]">
-          <section className="rounded-lg border border-slate-200/80 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-primary-800/80 sm:p-6">
+          <section className="rounded-lg border border-slate-200/80 bg-white p-5  dark:border-white/10 dark:bg-primary-800/80 sm:p-6">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
               <div className="relative shrink-0">
-                <div className="h-28 w-28 overflow-hidden rounded-3xl bg-primary-500 text-3xl font-extrabold text-white shadow-lg shadow-primary-500/20 ring-4 ring-mint-50 dark:ring-white/10 flex items-center justify-center">
+                <div className="h-28 w-28 overflow-hidden rounded-3xl bg-primary-500 text-3xl font-extrabold text-white  shadow-primary-500/20 ring-4 ring-mint-50 dark:ring-white/10 flex items-center justify-center">
                   {user.photoProfil ? (
                     <img src={resolveImgPath(user.photoProfil)} alt="" className="h-full w-full object-cover" onError={(e) => { const img = e.target as HTMLImageElement; img.style.display = 'none'; const fb = img.nextSibling as HTMLElement | null; if (fb) fb.style.display = 'flex' }} />
                   ) : null}
@@ -802,7 +820,7 @@ export default function ProfilPage() {
                 <button
                   onClick={() => fileRef.current?.click()}
                   disabled={uploading}
-                  className="absolute -bottom-2 -right-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-950 text-white shadow-md ring-4 ring-white transition-colors hover:bg-primary-600 disabled:opacity-60 dark:ring-primary-800"
+                  className="absolute -bottom-2 -right-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-950 text-white  ring-4 ring-white transition-colors hover:bg-primary-600 disabled:opacity-60 dark:ring-primary-800"
                   title={t('visitor.profil.changePhoto')}
                 >
                   <Camera className="h-4 w-4" />
@@ -835,7 +853,7 @@ export default function ProfilPage() {
             </div>
           </section>
 
-          <aside className="rounded-lg border border-slate-200/80 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-primary-800/80 sm:p-6">
+          <aside className="rounded-lg border border-slate-200/80 bg-white p-5  dark:border-white/10 dark:bg-primary-800/80 sm:p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.04em] text-slate-400">{t('visitor.profil.medicalRecord')}</p>
@@ -876,11 +894,11 @@ export default function ProfilPage() {
                       placeholder={t('visitor.profil.phoneExample', { example: PHONE_EXAMPLE })}
                       emptyLabel={t('visitor.profil.addPhone')}
                       editing={editing}
-                      onChange={set('telephone')}
+                      onValueChange={(telephone) => setForm((f: any) => ({ ...f, telephone }))}
                       onRequestEdit={() => setEditing(true)}
-                      inputMode="tel"
-                      hint={t('visitor.profil.phoneExpected', { example: PHONE_EXAMPLE })}
-                      validation={(v) => validatePhone(v, t)}
+                      hint={t('visitor.profil.phoneExpected', { example: phoneExample(phoneCountry, true) })}
+                      phoneCountry={phoneCountry}
+                      onPhoneCountryChange={setPhoneCountry}
                     />
                     <FieldRow
                       icon={<MapPin className="w-4 h-4" />}
@@ -925,7 +943,7 @@ export default function ProfilPage() {
                     ) : form.groupeSanguin ? (
                       <div className="flex items-center justify-between gap-3 rounded-2xl border border-red-100 bg-red-50 px-4 py-4 dark:border-red-500/20 dark:bg-red-500/10">
                         <span className="text-sm font-semibold text-slate-500 dark:text-slate-300">{t('visitor.profil.groupProvided')}</span>
-                        <span className="inline-flex items-center gap-2 rounded-full bg-red-600 px-4 py-2 text-sm font-extrabold text-white shadow-sm shadow-red-600/20">
+                        <span className="inline-flex items-center gap-2 rounded-full bg-red-600 px-4 py-2 text-sm font-extrabold text-white  shadow-red-600/20">
                           <Droplet className="h-4 w-4" /> {form.groupeSanguin}
                         </span>
                       </div>
@@ -1080,7 +1098,7 @@ export default function ProfilPage() {
                   }`}
                 >
                   <span
-                    className={`absolute left-0.5 top-0.5 flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white text-slate-500 shadow-sm transition-transform ${
+                    className={`absolute left-0.5 top-0.5 flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white text-slate-500  transition-transform ${
                       dark ? 'translate-x-[22px]' : 'translate-x-0.5'
                     }`}
                   >

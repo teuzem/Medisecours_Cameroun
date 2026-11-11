@@ -41,9 +41,7 @@ const TREND_TONES = {
   neutral: 'wdg-chip wdg-chip--slate',
 } as const
 
-/**
- * Modern KPI widget: accent gradient icon tile + animated count-up value.
- */
+/** KPI widget: icon tile with an animated count-up value. */
 export default function StatCard({
   icon: Icon,
   label,
@@ -66,16 +64,13 @@ export default function StatCard({
 
   return (
     <div
-      className={`wdg-anim relative flex flex-col justify-between overflow-hidden rounded-2xl border p-4 shadow-sm transition-transform hover:-translate-y-0.5 ${
+      className={`wdg-anim relative flex flex-col justify-between overflow-hidden rounded-xl border p-4 transition-colors ${
         highlight
           ? 'border-urgence-200 bg-urgence-50/70 dark:border-urgence-500/25 dark:bg-urgence-500/10'
-          : 'border-white/80 bg-white/90 dark:border-white/10 dark:bg-slate-900/70'
+          : 'border-white/80 bg-white dark:border-white/10 dark:bg-slate-900/70'
       } ${className}`}
       style={delay != null ? { animationDelay: `${delay}ms` } : undefined}
     >
-      {highlight && (
-        <span className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full bg-urgence-500/10 blur-2xl" aria-hidden="true" />
-      )}
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="wdg__eyebrow text-slate-400 dark:text-slate-500">{label}</p>

@@ -38,6 +38,10 @@ import {
   type FacilityOptionGroup,
 } from '../../lib/facilityOptions'
 import CameroonGeographyFields, { type GeographyValue } from '../auth/CameroonGeographyFields'
+import PhoneField from '../forms/PhoneField'
+import UrlField from '../forms/UrlField'
+import { checkPhone, type CountryCode } from '../../lib/phone'
+import { checkUrl } from '../../lib/urlValidation'
 import {
   CAMEROON_LANGUAGES,
   CAMEROON_LANGUAGE_SOURCE,
@@ -445,7 +449,7 @@ function CatalogTagEditor({
       )}
       {kind === 'service' && recommendations.length > 0 && (
         <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/70 p-2.5 dark:border-slate-700 dark:bg-slate-950/40">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-slate-400">
+          <p className="mb-2 text-[10px] font-bold text-slate-400">
             {value.length > 0 ? t('etablissement.ficheRelatedServices') : t('etablissement.fichePopularServices')}
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -504,7 +508,7 @@ function CatalogTagEditor({
                     {language === 'en' ? item.fr : item.en}
                   </span>
                 </span>
-                <span className="shrink-0 rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wide text-white" style={{ backgroundColor: accent }}>
+                <span className="shrink-0 rounded-full px-2 py-0.5 text-[9px] font-semibold text-white" style={{ backgroundColor: accent }}>
                   {kind === 'service' ? t('etablissement.ficheServicesLabel') : t('etablissement.ficheSpecialitiesLabel')}
                 </span>
               </button>
@@ -595,7 +599,7 @@ function OptionMultiSelect({
         </button>
 
         {open && (
-          <div className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
+          <div className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-xl border border-slate-200 bg-white  dark:border-slate-700 dark:bg-slate-900">
             <div className="border-b border-slate-100 p-2 dark:border-slate-800">
               <div className="relative">
                 <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
@@ -755,7 +759,7 @@ function LanguageMultiSelect({
           <div
             id="cameroon-language-options"
             role="listbox"
-            className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-900"
+            className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white p-1  dark:border-slate-700 dark:bg-slate-900"
           >
             {filtered.length > 0 ? filtered.map((language) => {
               const id = language.id
@@ -814,6 +818,7 @@ export default function FichePanel({
   const [specialites, setSpecialites] = useState<string[]>(centre.specialites ?? [])
   const [services, setServices] = useState<string[]>(centre.services ?? [])
   const [saving, setSaving] = useState(false)
+  const [phoneCountry, setPhoneCountry] = useState<CountryCode>('CM')
   const [prevCentre, setPrevCentre] = useState(centre)
 
   if (centre !== prevCentre) {
@@ -895,6 +900,14 @@ export default function FichePanel({
       toast.error(t('etablissement.errFicheRegion'))
       return
     }
+    if (draft.telephone.trim() && checkPhone(draft.telephone, phoneCountry).state !== 'valid') {
+      toast.error(t('visitor.fields.phoneInvalid', { country: phoneCountry }))
+      return
+    }
+    if (draft.siteWeb.trim() && checkUrl(draft.siteWeb, 'website').state !== 'valid') {
+      toast.error(t('visitor.fields.urlInvalid'))
+      return
+    }
 
     setSaving(true)
     try {
@@ -942,7 +955,7 @@ export default function FichePanel({
   }
 
   return (
-    <section className="rounded-2xl border border-white/80 bg-white/90 p-5 shadow-sm dark:border-white/10 dark:bg-slate-900/80">
+    <section className="rounded-2xl border border-white/80 bg-white/90 p-5  dark:border-white/10 dark:bg-slate-900/80">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <div
@@ -952,7 +965,7 @@ export default function FichePanel({
             <Building2 className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-sm font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <h2 className="text-sm font-extrabold text-slate-500 dark:text-slate-400">
               {t('etablissement.ficheTitle')}
             </h2>
             <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
@@ -995,7 +1008,7 @@ export default function FichePanel({
       <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-950/40">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.04em] text-slate-400">
+            <p className="text-[10px] font-bold text-slate-400">
               {t('etablissement.ficheCompletionTitle')}
             </p>
             <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
@@ -1007,7 +1020,7 @@ export default function FichePanel({
               {t('etablissement.ficheCompletionHint')}
             </p>
           </div>
-          <span className="text-2xl font-black text-slate-900 dark:text-white">{completionPercent}%</span>
+          <span className="text-2xl font-semibold text-slate-900 dark:text-white">{completionPercent}%</span>
         </div>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
           <div className="h-full rounded-full transition-all" style={{ width: `${completionPercent}%`, backgroundColor: accent }} />
@@ -1015,7 +1028,7 @@ export default function FichePanel({
         <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {completionItems.map((item) => (
             <div key={item.key} className={`flex items-center gap-2 text-xs font-semibold ${item.complete ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'}`}>
-              <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-black ${item.complete ? 'bg-emerald-100 dark:bg-emerald-500/20' : 'bg-slate-200 dark:bg-slate-800'}`}>
+              <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-semibold ${item.complete ? 'bg-emerald-100 dark:bg-emerald-500/20' : 'bg-slate-200 dark:bg-slate-800'}`}>
                 {item.complete ? '✓' : '·'}
               </span>
               {item.label}
@@ -1118,10 +1131,12 @@ export default function FichePanel({
           <div className="grid gap-3.5 sm:grid-cols-2">
             <div>
               <FieldLabel>{t('etablissement.fichePhoneLabel')}</FieldLabel>
-              <input
+              <PhoneField
                 value={draft.telephone}
-                onChange={(event) => update('telephone', event.target.value)}
-                className={inputCls}
+                onChange={(telephone) => update('telephone', telephone)}
+                country={phoneCountry}
+                onCountryChange={setPhoneCountry}
+                inputClass={inputCls}
                 placeholder={t('etablissement.fichePhonePlaceholder')}
               />
             </div>
@@ -1137,10 +1152,11 @@ export default function FichePanel({
           </div>
 
           <FieldLabel>{t('etablissement.ficheWebsiteLabel')}</FieldLabel>
-          <input
+          <UrlField
+            kind="website"
             value={draft.siteWeb}
-            onChange={(event) => update('siteWeb', event.target.value)}
-            className={inputCls}
+            onChange={(siteWeb) => update('siteWeb', siteWeb)}
+            inputClass={inputCls}
             placeholder={t('etablissement.ficheWebsitePlaceholder')}
           />
 
@@ -1153,7 +1169,7 @@ export default function FichePanel({
           />
 
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-700 dark:bg-slate-950/40">
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-slate-400">{t('etablissement.ficheHoursDetailsTitle')}</p>
+            <p className="mb-2 text-[10px] font-bold text-slate-400">{t('etablissement.ficheHoursDetailsTitle')}</p>
             <div className="space-y-2">
               {Object.entries(draft.horairesDetails.weekly).map(([day, value]) => (
                 <div key={day} className="grid grid-cols-[84px_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2">
@@ -1210,7 +1226,7 @@ export default function FichePanel({
               className={`relative h-6 w-11 shrink-0 rounded-full transition ${draft.urgences24h ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'}`}
             >
               <span
-                className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
+                className={`absolute top-0.5 h-5 w-5 rounded-full bg-white  transition-all ${
                   draft.urgences24h ? 'left-[22px]' : 'left-0.5'
                 }`}
               />
@@ -1231,7 +1247,7 @@ export default function FichePanel({
               {t('etablissement.ficheAmbulanceLabel')}
             </span>
             <button type="button" role="switch" aria-checked={draft.ambulancesDisponibles} onClick={() => update('ambulancesDisponibles', !draft.ambulancesDisponibles)} className={`relative h-6 w-11 shrink-0 rounded-full transition ${draft.ambulancesDisponibles ? 'bg-red-600' : 'bg-slate-300 dark:bg-slate-700'}`}>
-              <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${draft.ambulancesDisponibles ? 'left-[22px]' : 'left-0.5'}`} />
+              <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white  transition-all ${draft.ambulancesDisponibles ? 'left-[22px]' : 'left-0.5'}`} />
             </button>
           </div>
 

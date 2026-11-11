@@ -73,8 +73,8 @@ export default function PersonnelSuiviPage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <SectionHeader title={t('personnel.suivi.titre')} description={t('personnel.suivi.sousTitre')} />
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E7F7F0] px-3 py-1.5 text-[11px] font-bold text-[#14735A] dark:bg-emerald-500/10 dark:text-emerald-300">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E7F7F0] px-3 py-1.5 text-[11px] font-semibold text-[#14735A] dark:bg-emerald-500/10 dark:text-emerald-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
             {t('personnel.suivi.live')}
           </span>
           <button
@@ -94,16 +94,18 @@ export default function PersonnelSuiviPage() {
           return (
             <div
               key={compteur.key}
-              className="rounded-2xl border border-[#DCE6F0] bg-white p-4 shadow-[0_1px_2px_rgba(12,26,44,0.04)] dark:border-white/10 dark:bg-[#0B1A33]"
+              className="rounded-xl border border-[#E3DED2] bg-white p-4 dark:border-white/10 dark:bg-[#0B1A33]"
             >
-              <span className={`grid h-9 w-9 place-items-center rounded-xl ${compteur.tone}`}>
-                <Icon className="h-4.5 w-4.5" aria-hidden="true" />
-              </span>
-              <p className="mt-2.5 text-2xl font-extrabold tabular-nums text-[#0F2C52] dark:text-white">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-[12px] font-medium text-[#8A9BAE] dark:text-white/45">
+                  {t(compteur.labelKey)}
+                </p>
+                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${compteur.tone}`}>
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+              </div>
+              <p className="mt-2 text-[1.6rem] font-bold leading-none tabular-nums text-[#0F2C52] dark:text-white">
                 {compteurs[compteur.key] ?? 0}
-              </p>
-              <p className="mt-0.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#8A9BAE] dark:text-white/40">
-                {t(compteur.labelKey)}
               </p>
             </div>
           )
@@ -111,7 +113,7 @@ export default function PersonnelSuiviPage() {
       </div>
 
       <GlassCard className="p-4 sm:p-5">
-        <h2 className="flex items-center gap-2 font-display text-sm font-extrabold text-[#0F2C52] dark:text-white">
+        <h2 className="flex items-center gap-2 font-display text-sm font-bold text-[#0F2C52] dark:text-white">
           <Gauge className="h-4 w-4 text-[#14735A]" aria-hidden="true" />
           {t('personnel.suivi.dernieresActions')}
         </h2>
@@ -137,7 +139,7 @@ export default function PersonnelSuiviPage() {
                     {new Date(action.createdAt).toLocaleString(locale)}
                   </p>
                 </div>
-                <span className="shrink-0 rounded-full bg-[#F1F6FA] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-[#466F99] dark:bg-white/5 dark:text-white/50">
+                <span className="shrink-0 rounded-full bg-[#F1F6FA] px-2 py-0.5 text-[11px] font-medium text-[#466F99] dark:bg-white/5 dark:text-white/50">
                   {t(`personnel.dossiers.types.${action.type}`)}
                 </span>
               </li>

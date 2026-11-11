@@ -871,7 +871,7 @@ function PatientMessagesContent() {
 
   return (
     <div className="h-[calc(100dvh_-_64px_-_env(safe-area-inset-bottom,0px))] w-full overflow-hidden bg-mint-50 dark:bg-primary-950 lg:p-4">
-      <div className="h-full max-w-7xl mx-auto bg-white lg:rounded-lg lg:shadow-xl overflow-hidden relative flex flex-col">
+      <div className="h-full max-w-7xl mx-auto bg-white lg:rounded-lg  overflow-hidden relative flex flex-col">
         {/* Panels container */}
         <div className="relative flex flex-1 min-h-0">
         {/* Sidebar */}
@@ -883,7 +883,7 @@ function PatientMessagesContent() {
         >
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-4 border-b border-gray-200">
-            <h2 className="text-sm font-bold tracking-[0.04em] text-slate-900 uppercase">{t('layout.messages')}</h2>
+            <h2 className="text-sm font-bold text-slate-900 ">{t('layout.messages')}</h2>
             <button onClick={openNewConversation} className="w-8 h-8 rounded-lg bg-primary-500 hover:bg-primary-500 text-white flex items-center justify-center transition-colors">
               <Plus className="w-4 h-4" />
             </button>
@@ -1029,26 +1029,26 @@ function PatientMessagesContent() {
                       <div style={msgAnim} className={`max-w-[70%] ${mine ? 'order-1' : ''}`}>
                         {/* Image */}
                         {mediaKind === 'IMAGE' && msgMediaUrl(m) && (
-                          <div className={`overflow-hidden mb-1 ${m.contenu ? 'rounded-t-lg' : 'rounded-lg'} shadow-sm bg-white`}>
+                          <div className={`overflow-hidden mb-1 ${m.contenu ? 'rounded-t-lg' : 'rounded-lg'}  bg-white`}>
                             <img src={msgMediaUrl(m)} alt="" className="w-full max-h-64 object-cover cursor-pointer hover:opacity-95 transition-opacity" onLoad={isLatest ? () => scrollToLatestMessage('auto') : undefined} onClick={(e) => { e.stopPropagation(); window.open(msgMediaUrl(m), '_blank') }} />
                           </div>
                         )}
                         {/* Video */}
                         {mediaKind === 'VIDEO' && msgMediaUrl(m) && (
-                          <div className={`overflow-hidden mb-1 ${m.contenu ? 'rounded-t-lg' : 'rounded-lg'} bg-black shadow-sm`}>
+                          <div className={`overflow-hidden mb-1 ${m.contenu ? 'rounded-t-lg' : 'rounded-lg'} bg-black `}>
                             <video controls playsInline preload="metadata" src={msgMediaUrl(m)} onLoadedMetadata={isLatest ? () => scrollToLatestMessage('auto') : undefined} className="w-full max-h-72 bg-black" />
                           </div>
                         )}
                         {/* Voice */}
                         {mediaKind === 'VOIX' && msgMediaUrl(m) && (
-                          <div className={`px-4 py-3 shadow-sm ${mine ? 'bg-primary-500' : 'bg-gray-100'} ${m.contenu ? 'rounded-t-lg' : 'rounded-lg'} ${mine ? 'text-white rounded-br-[4px]' : 'rounded-bl-[4px]'}`}>
+                          <div className={`px-4 py-3  ${mine ? 'bg-primary-500' : 'bg-gray-100'} ${m.contenu ? 'rounded-t-lg' : 'rounded-lg'} ${mine ? 'text-white rounded-br-[4px]' : 'rounded-bl-[4px]'}`}>
                             <audio controls src={msgMediaUrl(m)} onLoadedMetadata={isLatest ? () => scrollToLatestMessage('auto') : undefined} className="w-full h-10" />
                             {m.dureeVoix > 0 && <p className={`text-[10px] mt-1 ${mine ? 'text-white/70' : 'text-gray-500'}`}>{formatDuration(m.dureeVoix)}</p>}
                           </div>
                         )}
                         {/* File */}
                         {mediaKind === 'FICHIER' && m.media && (
-                          <a href={msgMediaUrl(m)} target="_blank" rel="noopener noreferrer" className={`flex items-center gap-3 p-4 shadow-sm hover:opacity-80 transition-opacity ${mine ? 'bg-primary-500 text-white' : 'bg-white'} ${m.contenu ? 'rounded-t-lg' : 'rounded-lg'} ${mine ? 'rounded-br-[4px]' : 'rounded-bl-[4px]'}`}>
+                          <a href={msgMediaUrl(m)} target="_blank" rel="noopener noreferrer" className={`flex items-center gap-3 p-4  hover:opacity-80 transition-opacity ${mine ? 'bg-primary-500 text-white' : 'bg-white'} ${m.contenu ? 'rounded-t-lg' : 'rounded-lg'} ${mine ? 'rounded-br-[4px]' : 'rounded-bl-[4px]'}`}>
                             <div className={`p-2 rounded-lg ${mine ? 'bg-white/20' : 'bg-gray-100'}`}>
                               <FileText className={`w-5 h-5 ${mine ? 'text-white' : 'text-slate-900'}`} />
                             </div>
@@ -1060,7 +1060,7 @@ function PatientMessagesContent() {
                         )}
                         {/* Text */}
                         {(m.contenu || m.typeMessage === 'TEXTE' || (!m.typeMessage && m.contenu)) && (
-                          <div className={`px-4 py-2.5 shadow-sm ${
+                          <div className={`px-4 py-2.5  ${
                             mine ? 'bg-primary-500 text-white rounded-lg rounded-br-[4px]' : 'bg-gray-100 text-slate-900 rounded-lg rounded-bl-[4px]'
                           }`}>
                             <p className="text-sm leading-relaxed">{m.contenu}</p>
@@ -1129,7 +1129,7 @@ function PatientMessagesContent() {
                       </svg>
                     </button>
                     {showAttachMenu && (
-                      <div className="absolute bottom-full left-0 mb-2 bg-white rounded-2xl shadow-lg border border-gray-200 p-2 flex gap-1 z-10">
+                      <div className="absolute bottom-full left-0 mb-2 bg-white rounded-2xl  border border-gray-200 p-2 flex gap-1 z-10">
                         <button onClick={() => handleAttach('camera')} className="flex flex-col items-center gap-1 px-3 py-2 rounded-xl hover:bg-gray-50 text-slate-900 transition-colors">
                           <Camera className="w-5 h-5" /><span className="text-[10px] font-medium">{t('patient.messages.attachCamera')}</span>
                         </button>
@@ -1163,7 +1163,7 @@ function PatientMessagesContent() {
                     type="button"
                     onClick={handleSend}
                     disabled={sending || (!draft.trim() && attachments.length === 0) || recording}
-                    className={`text-xs font-bold tracking-wider uppercase transition-colors ${
+ className={`text-xs font-bold transition-colors ${
                       draft.trim() || attachments.length > 0 ? 'text-primary-500 hover:text-primary-600' : 'text-gray-300'
                     } disabled:opacity-50`}
                   >
@@ -1210,7 +1210,7 @@ function PatientMessagesContent() {
                 exit={{ y: '100%', opacity: 0 }}
                 transition={{ type: 'spring', damping: 28, stiffness: 350 }}
                 onClick={(e) => e.stopPropagation()}
-                className="fixed bottom-0 left-0 right-0 z-50 md:static md:w-full md:max-w-md bg-white rounded-t-2xl md:rounded-2xl shadow-xl flex flex-col max-h-[80vh] md:max-h-[520px]"
+                className="fixed bottom-0 left-0 right-0 z-50 md:static md:w-full md:max-w-md bg-white rounded-t-2xl md:rounded-2xl  flex flex-col max-h-[80vh] md:max-h-[520px]"
               >
                 {/* Handle (mobile only) */}
                 <div className="md:hidden flex justify-center pt-3 pb-1">

@@ -63,7 +63,7 @@ export default function PersonnelCouverture() {
           {url ? (
             <Image src={url} alt="" fill unoptimized className="object-cover" />
           ) : (
-            <div className="grid h-full w-full place-items-center text-xs font-bold uppercase tracking-wide text-white/70">
+            <div className="grid h-full w-full place-items-center text-xs font-bold text-white/70">
               {t('personnel.dashboard.couvertureVide')}
             </div>
           )}

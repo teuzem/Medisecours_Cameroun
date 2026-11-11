@@ -33,7 +33,7 @@ export default function DashboardTimeline({ timeline }: { timeline?: DashboardTi
 
   if (isEmpty) {
     return (
-      <div className="rounded-2xl bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.06)]">
+      <div className="rounded-xl border border-[#E1DCD0] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33]">
         <h3 className="text-sm font-bold text-[#0F2C52] mb-1">{t('medecin.dashboard.timeline.title')}</h3>
         <div className="flex h-[240px] items-center justify-center">
           <p className="text-sm text-[#9CA3AF]">{t('medecin.dashboard.timeline.noData')}</p>
@@ -43,7 +43,7 @@ export default function DashboardTimeline({ timeline }: { timeline?: DashboardTi
   }
 
   return (
-    <div className="rounded-2xl bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.06)]">
+    <div className="rounded-xl border border-[#E1DCD0] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33]">
       <div className="flex items-center justify-between mb-4">
         <div>
           <h3 className="text-sm font-bold text-[#0F2C52]">{t('medecin.dashboard.timeline.title')}</h3>

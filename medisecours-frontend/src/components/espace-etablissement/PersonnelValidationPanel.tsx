@@ -296,7 +296,7 @@ export default function PersonnelValidationPanel({ centreId }: { centreId: numbe
 
               {expandedId === p.id && (
                 <div className="mt-3 border-t border-primary-100 pt-3 dark:border-white/10">
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-primary-400">
+                  <p className="mb-2 text-xs font-semibold text-primary-400">
                     {t('etablissement.personnelValidation.documents')}
                   </p>
                   {docsLoading === p.id ? (

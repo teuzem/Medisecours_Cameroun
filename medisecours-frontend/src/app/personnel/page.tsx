@@ -465,16 +465,13 @@ function PersonnelPortalInner() {
             <Link
               href="/"
               aria-label={t('personnel.portail.retourSite')}
-              className="inline-flex w-fit items-center rounded-xl bg-white px-3.5 py-2 shadow-[0_14px_40px_rgba(0,0,0,0.22)] transition hover:bg-white/95"
+              className="inline-flex w-fit items-center rounded-xl bg-white px-3.5 py-2  transition hover:bg-white/95"
             >
               <BrandLogo size="md" priority />
             </Link>
 
             <div className="mt-14 max-w-[540px] xl:mt-20">
-              <p className="text-[12px] font-semibold text-emerald-200/85">
-                {t('personnel.portail.eyebrow')}
-              </p>
-              <h1 className="mt-4 font-display text-[2.6rem] font-bold leading-[1.06] tracking-[-0.035em] text-white xl:text-[3.1rem]">
+              <h1 className="font-display text-[2.6rem] font-bold leading-[1.06] text-white xl:text-[3.1rem]">
                 {t('personnel.portail.titre')}
               </h1>
               <p className="mt-5 max-w-[470px] text-[14px] leading-7 text-white/62">
@@ -558,7 +555,7 @@ function PersonnelPortalInner() {
 
           <div className="flex flex-1 items-center justify-center px-4 py-7 sm:px-8 sm:py-10">
             <div className="w-full max-w-[560px]">
-              <div className="rounded-[1.6rem] border border-[#E1DCD0] bg-[#FBFAF6] p-5 shadow-[0_28px_80px_-56px_rgba(15,35,58,0.55)] sm:p-7">
+              <div className="rounded-[1.6rem] border border-[#E1DCD0] bg-[#FBFAF6] p-5  sm:p-7">
                 <div
                   className="relative grid grid-cols-2 gap-1 rounded-xl border border-[#E4DED2] bg-[#F1ECE2] p-1"
                   role="tablist"
@@ -583,7 +580,7 @@ function PersonnelPortalInner() {
                         {active ? (
                           <motion.span
                             layoutId="portail-tab"
-                            className="absolute inset-0 -z-10 rounded-lg bg-white shadow-[0_2px_10px_rgba(15,35,58,0.08)]"
+                            className="absolute inset-0 -z-10 rounded-lg bg-white "
                             transition={{ type: 'spring', stiffness: 380, damping: 34 }}
                           />
                         ) : null}
@@ -597,7 +594,7 @@ function PersonnelPortalInner() {
                   {mode === 'connexion' ? (
                     <motion.div key="connexion" {...reveal}>
                       <div className="mt-6">
-                        <h2 className="font-display text-[1.55rem] font-bold tracking-[-0.02em] text-[#0F2C52]">
+                        <h2 className="font-display text-[1.55rem] font-bold text-[#0F2C52]">
                           {t('personnel.portail.connexion.titre')}
                         </h2>
                         <p className="mt-1.5 text-[13px] leading-6 text-[#6B7C93]">
@@ -676,7 +673,7 @@ function PersonnelPortalInner() {
                         <button
                           type="submit"
                           disabled={loginLoading}
-                          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#1E3A5F] px-4 text-[13px] font-semibold text-white shadow-[0_12px_28px_-16px_rgba(30,58,95,0.9)] transition hover:bg-[#142B44] disabled:cursor-wait disabled:opacity-70"
+                          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#1E3A5F] px-4 text-[13px] font-semibold text-white  transition hover:bg-[#142B44] disabled:cursor-wait disabled:opacity-70"
                         >
                           {loginLoading ? (
                             <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -751,7 +748,7 @@ function PersonnelPortalInner() {
                       <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-50 text-emerald-700 ring-8 ring-emerald-50/60">
                         <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
                       </span>
-                      <h2 className="mt-5 font-display text-[1.5rem] font-bold tracking-[-0.02em] text-[#0F2C52]">
+                      <h2 className="mt-5 font-display text-[1.5rem] font-bold text-[#0F2C52]">
                         {t('personnel.portail.inscription.succesTitre')}
                       </h2>
                       <p className="mx-auto mt-2 max-w-[420px] text-[13px] leading-6 text-[#6B7C93]">
@@ -804,7 +801,7 @@ function PersonnelPortalInner() {
                     <motion.div key="inscription" {...reveal}>
                       <div className="mt-6 flex items-start justify-between gap-3">
                         <div>
-                          <h2 className="font-display text-[1.55rem] font-bold tracking-[-0.02em] text-[#0F2C52]">
+                          <h2 className="font-display text-[1.55rem] font-bold text-[#0F2C52]">
                             {t('personnel.portail.inscription.titre')}
                           </h2>
                           <p className="mt-1.5 max-w-[430px] text-[13px] leading-6 text-[#6B7C93]">
@@ -1059,7 +1056,7 @@ function PersonnelPortalInner() {
                               {centre ? (
                                 <div className="rounded-xl border border-[#CFE3D9] bg-[#F4FAF7] p-4">
                                   <div className="flex items-start gap-3">
-                                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white text-emerald-700 shadow-sm">
+                                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white text-emerald-700 ">
                                       <Building2 className="h-5 w-5" aria-hidden="true" />
                                     </span>
                                     <div className="min-w-0 flex-1">

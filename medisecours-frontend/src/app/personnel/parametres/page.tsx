@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import SectionHeader from '../../../components/ui/SectionHeader'
 import SignatureSettings from '../../../components/medecin/SignatureSettings'
 import PersonnelCouverture from './PersonnelCouverture'
+import PersonnelIdentitySettings from './PersonnelIdentitySettings'
 
 /**
  * Paramètres du personnel de santé : la signature numérique enregistrée
@@ -20,6 +21,7 @@ export default function PersonnelParametresPage() {
         description={t('personnel.parametres.description')}
       />
       <div className="mt-5 space-y-5">
+        <PersonnelIdentitySettings />
         <PersonnelCouverture />
         <SignatureSettings />
       </div>

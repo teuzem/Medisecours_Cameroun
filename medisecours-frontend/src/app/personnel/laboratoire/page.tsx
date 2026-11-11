@@ -294,21 +294,21 @@ function KpiCard({
 }) {
   return (
     <div
-      className="wdg-anim rounded-xl border border-white/80 bg-white/85 p-3 shadow-[0_12px_28px_-26px_rgba(15,44,82,0.65)] backdrop-blur dark:border-white/10 dark:bg-white/5"
+      className="wdg-anim rounded-xl border border-[#E3DED2] bg-white p-3.5 dark:border-white/10 dark:bg-[#0B1A33]"
       style={delay != null ? { animationDelay: `${delay}ms` } : undefined}
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A97A8] dark:text-white/45">
+        <p className="text-[11px] font-medium text-[#6B7C93] dark:text-white/55">
           {label}
         </p>
         <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${KPI_TONES[tone]}`}>
           <Icon className="h-4 w-4" aria-hidden="true" />
         </span>
       </div>
-      <p className="mt-2 font-display text-2xl font-bold leading-none text-[#0F2C52] dark:text-white">
+      <p className="mt-2 font-display text-[1.6rem] font-bold leading-none tabular-nums text-[#0F2C52] dark:text-white">
         {value}
       </p>
-      {caption && <p className="mt-1.5 text-[10px] font-medium text-[#8A97A8] dark:text-white/40">{caption}</p>}
+      {caption && <p className="mt-1.5 text-[11px] text-[#8A97A8] dark:text-white/40">{caption}</p>}
     </div>
   )
 }
@@ -344,7 +344,7 @@ function BulletinTimeline({
                 done
                   ? 'border-emerald-200 bg-emerald-50/70 dark:border-emerald-500/25 dark:bg-emerald-500/10'
                   : current
-                    ? 'border-emerald-300 bg-white shadow-sm dark:border-emerald-400/40 dark:bg-white/5'
+                    ? 'border-emerald-300 bg-white  dark:border-emerald-400/40 dark:bg-white/5'
                     : 'border-[#ECE8DE] bg-[#FCFBF7] dark:border-white/10 dark:bg-white/[0.03]'
               }`}
             >
@@ -906,34 +906,22 @@ export default function LaboratoirePage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
-      <section className="relative overflow-hidden rounded-2xl border border-[#E3DED2] bg-[#FCFBF7] p-5 shadow-[0_20px_50px_-38px_rgba(15,44,82,0.6)] dark:border-white/10 dark:bg-[#0B1A33] sm:p-6">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-90"
-          style={{
-            backgroundImage:
-              'linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(246,243,236,0.75) 46%, rgba(231,247,240,0.9) 100%)',
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-emerald-200/40 blur-3xl dark:bg-emerald-500/10"
-        />
+      <section className="relative overflow-hidden rounded-xl border border-[#E3DED2] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33] sm:p-6">
         <div className="relative">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex min-w-0 items-start gap-3">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#1E3A5F] to-[#14735A] text-white shadow-[0_14px_30px_-18px_rgba(20,115,90,0.8)]">
-                <FlaskConical className="h-6 w-6" aria-hidden="true" />
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#EAF0F7] text-[#1E3A5F] dark:bg-white/5 dark:text-emerald-300">
+                <FlaskConical className="h-5 w-5" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#14735A] dark:text-emerald-300">
-                  {t('personnel.layout.poste.TECHNICIEN_LABO')}
-                </p>
-                <h1 className="mt-1 font-display text-2xl font-bold text-[#0F2C52] dark:text-white sm:text-3xl">
+                <h1 className="font-display text-[1.4rem] font-bold text-[#0F2C52] dark:text-white sm:text-[1.65rem]">
                   {t('personnel.laboratoire.titre')}
                 </h1>
                 <p className="mt-1 max-w-2xl text-sm leading-6 text-[#5B6B7F] dark:text-white/60">
                   {t('personnel.laboratoire.sousTitre')}
+                </p>
+                <p className="mt-2 text-[12px] font-medium text-[#14735A] dark:text-emerald-300">
+                  {t('personnel.layout.poste.TECHNICIEN_LABO')}
                 </p>
               </div>
             </div>
@@ -1548,7 +1536,7 @@ export default function LaboratoirePage() {
 
               {editable ? (
                 <form onSubmit={saveResults} className="mt-4 space-y-3">
-                  <div className="hidden gap-2 px-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8A97A8] dark:text-white/40 md:grid md:grid-cols-[74px_minmax(0,1.35fr)_86px_74px_minmax(0,1fr)_104px_32px]">
+                  <div className="hidden gap-2 px-1 text-[10px] font-semibold text-[#8A97A8] dark:text-white/40 md:grid md:grid-cols-[74px_minmax(0,1.35fr)_86px_74px_minmax(0,1fr)_104px_32px]">
                     <span>{t('personnel.laboratoire.resultats.code')}</span>
                     <span>{t('personnel.laboratoire.resultats.libelle')}</span>
                     <span>{t('personnel.laboratoire.resultats.valeur')}</span>
@@ -1766,7 +1754,7 @@ export default function LaboratoirePage() {
 
               {!editable && selected.conclusion && (
                 <div className="mt-3 rounded-lg bg-[#F8FBF9] px-3 py-2 dark:bg-emerald-500/5">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8A97A8] dark:text-white/40">
+                  <p className="text-[10px] font-semibold text-[#8A97A8] dark:text-white/40">
                     {t('personnel.laboratoire.resultats.conclusion')}
                   </p>
                   <p className="mt-1 whitespace-pre-line text-xs leading-5 text-[#374151] dark:text-white/70">

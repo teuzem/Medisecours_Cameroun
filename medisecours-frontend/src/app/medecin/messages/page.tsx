@@ -125,7 +125,7 @@ function DateDivider({ label }) {
   return (
     <div className="flex items-center gap-4 my-6">
       <div className="flex-1 h-px bg-gray-200 dark:bg-white/10" />
-      <span className="text-[11px] font-semibold tracking-wider text-gray-400 dark:text-slate-400 uppercase">{label}</span>
+      <span className="text-[11px] font-semibold text-gray-400 dark:text-slate-400 ">{label}</span>
       <div className="flex-1 h-px bg-gray-200 dark:bg-white/10" />
     </div>
   )
@@ -158,7 +158,7 @@ function UserAvatar({ user: u, size = 40, className = '' }) {
       <img
         src={src}
         alt={name}
-        className={`${className} rounded-full object-cover ring-2 ring-white dark:ring-primary-700 shadow-sm shrink-0`}
+        className={`${className} rounded-full object-cover ring-2 ring-white dark:ring-primary-700  shrink-0`}
         style={{ width: size, height: size }}
         onError={() => setImgErr(true)}
       />
@@ -917,12 +917,12 @@ function MedecinMessagesContent() {
 
   return (
     <div className="h-[calc(100vh-4rem)] bg-mint-50 dark:bg-primary-950 flex p-0 lg:p-4">
-      <div className="w-full h-full max-w-6xl mx-auto bg-white lg:rounded-lg shadow-none lg:shadow-xl flex overflow-hidden">
+      <div className="w-full h-full max-w-6xl mx-auto bg-white lg:rounded-lg shadow-none  flex overflow-hidden">
         {/* Sidebar */}
         <div className={`w-full lg:w-[360px] shrink-0 border-r border-gray-200 bg-white flex flex-col ${activeId ? 'hidden lg:flex' : 'flex'}`}>
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-4 border-b border-gray-200">
-            <h2 className="text-sm font-bold tracking-[0.04em] text-slate-900 uppercase">{t('medecin.messages.title')}</h2>
+            <h2 className="text-sm font-bold text-slate-900 ">{t('medecin.messages.title')}</h2>
             <button onClick={openNewConversation} className="w-8 h-8 rounded-lg bg-primary-500 hover:bg-primary-500 text-white flex items-center justify-center transition-colors">
               <Plus className="w-4 h-4" />
             </button>
@@ -1057,26 +1057,26 @@ function MedecinMessagesContent() {
                       <div style={msgAnim} className={`max-w-[70%] ${mine ? 'order-1' : ''}`}>
                         {/* Image */}
                         {mediaKind === 'IMAGE' && msgMediaUrl(m) && (
-                          <div className={`overflow-hidden mb-1 ${m.contenu ? 'rounded-t-lg' : 'rounded-lg'} shadow-sm bg-white`}>
+                          <div className={`overflow-hidden mb-1 ${m.contenu ? 'rounded-t-lg' : 'rounded-lg'}  bg-white`}>
                             <img src={msgMediaUrl(m)} alt="" className="w-full max-h-64 object-cover cursor-pointer hover:opacity-95 transition-opacity" onClick={(e) => { e.stopPropagation(); window.open(msgMediaUrl(m), '_blank') }} />
                           </div>
                         )}
                         {/* Video */}
                         {mediaKind === 'VIDEO' && msgMediaUrl(m) && (
-                          <div className={`overflow-hidden mb-1 ${m.contenu ? 'rounded-t-lg' : 'rounded-lg'} bg-black shadow-sm`}>
+                          <div className={`overflow-hidden mb-1 ${m.contenu ? 'rounded-t-lg' : 'rounded-lg'} bg-black `}>
                             <video controls playsInline preload="metadata" src={msgMediaUrl(m)} className="w-full max-h-72 bg-black" />
                           </div>
                         )}
                         {/* Voice */}
                         {mediaKind === 'VOIX' && msgMediaUrl(m) && (
-                          <div className={`px-4 py-3 shadow-sm ${mine ? 'bg-primary-500' : 'bg-gray-100'} ${m.contenu ? 'rounded-t-lg' : 'rounded-lg'} ${mine ? 'text-white rounded-br-[4px]' : 'rounded-bl-[4px]'}`}>
+                          <div className={`px-4 py-3  ${mine ? 'bg-primary-500' : 'bg-gray-100'} ${m.contenu ? 'rounded-t-lg' : 'rounded-lg'} ${mine ? 'text-white rounded-br-[4px]' : 'rounded-bl-[4px]'}`}>
                             <audio controls src={msgMediaUrl(m)} className="w-full h-10" />
                             {m.dureeVoix > 0 && <p className={`text-[10px] mt-1 ${mine ? 'text-white/70' : 'text-gray-500'}`}>{formatDuration(m.dureeVoix)}</p>}
                           </div>
                         )}
                         {/* File */}
                         {mediaKind === 'FICHIER' && m.media && (
-                          <a href={msgMediaUrl(m)} target="_blank" rel="noopener noreferrer" className={`flex items-center gap-3 p-4 shadow-sm hover:opacity-80 transition-opacity ${mine ? 'bg-primary-500 text-white' : 'bg-white'} ${m.contenu ? 'rounded-t-lg' : 'rounded-lg'} ${mine ? 'rounded-br-[4px]' : 'rounded-bl-[4px]'}`}>
+                          <a href={msgMediaUrl(m)} target="_blank" rel="noopener noreferrer" className={`flex items-center gap-3 p-4  hover:opacity-80 transition-opacity ${mine ? 'bg-primary-500 text-white' : 'bg-white'} ${m.contenu ? 'rounded-t-lg' : 'rounded-lg'} ${mine ? 'rounded-br-[4px]' : 'rounded-bl-[4px]'}`}>
                             <div className={`p-2 rounded-lg ${mine ? 'bg-white/20' : 'bg-gray-100'}`}>
                               <FileText className={`w-5 h-5 ${mine ? 'text-white' : 'text-slate-900'}`} />
                             </div>
@@ -1088,7 +1088,7 @@ function MedecinMessagesContent() {
                         )}
                         {/* Text */}
                         {(m.contenu || m.typeMessage === 'TEXTE' || (!m.typeMessage && m.contenu)) && (
-                          <div className={`px-4 py-2.5 shadow-sm ${
+                          <div className={`px-4 py-2.5  ${
                             mine ? 'bg-primary-500 text-white rounded-lg rounded-br-[4px]' : 'bg-gray-100 text-slate-900 rounded-lg rounded-bl-[4px]'
                           }`}>
                             <p className="text-sm leading-relaxed">{m.contenu}</p>
@@ -1160,7 +1160,7 @@ function MedecinMessagesContent() {
                       </svg>
                     </button>
                     {showAttachMenu && (
-                      <div className="absolute bottom-full left-0 mb-2 bg-white rounded-2xl shadow-lg border border-gray-200 p-2 flex gap-1 z-10">
+                      <div className="absolute bottom-full left-0 mb-2 bg-white rounded-2xl  border border-gray-200 p-2 flex gap-1 z-10">
                         <button onClick={() => handleAttach('camera')} className="flex flex-col items-center gap-1 px-3 py-2 rounded-xl hover:bg-gray-50 text-slate-900 transition-colors">
                           <Camera className="w-5 h-5" /><span className="text-[10px] font-medium">{t('medecin.messages.attachCamera')}</span>
                         </button>
@@ -1193,7 +1193,7 @@ function MedecinMessagesContent() {
                     type="button"
                     onClick={handleSend}
                     disabled={sending || (!draft.trim() && attachments.length === 0) || recording}
-                    className={`text-xs font-bold tracking-wider uppercase transition-colors ${
+ className={`text-xs font-bold transition-colors ${
                       draft.trim() || attachments.length > 0 ? 'text-primary-500 hover:text-primary-600' : 'text-gray-300'
                     } disabled:opacity-50`}
                   >
@@ -1222,7 +1222,7 @@ function MedecinMessagesContent() {
       {/* New Conversation Modal */}
       {showNew && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-6" onClick={() => setShowNew(false)}>
-          <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-2xl shadow-xl w-full max-w-md p-5">
+          <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-2xl  w-full max-w-md p-5">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-display font-bold text-slate-900">{t('medecin.messages.newConversation')}</h3>
               <button onClick={() => setShowNew(false)} className="p-1 rounded-lg hover:bg-gray-100 transition-colors"><X className="w-5 h-5 text-gray-400" /></button>

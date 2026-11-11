@@ -8,17 +8,22 @@ import useSWR from 'swr'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowUpRight,
+  AtSign,
   BadgeCheck,
+  Briefcase,
   Building2,
   CalendarDays,
+  Camera,
   CheckCircle2,
   ChevronRight,
   ClipboardCheck,
   Copy,
+  Globe,
   Languages,
   LoaderCircle,
   MapPin,
   MessageSquareText,
+  Music2,
   Share2,
   ShieldCheck,
   Star,
@@ -27,6 +32,7 @@ import {
   UserPlus,
   UserRound,
   Users,
+  Video,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -312,7 +318,7 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
   if (error || !data) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F3F0E8] px-4 text-center">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-[#1E3A5F] shadow-sm">
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-[#1E3A5F] ">
           <UserRound className="h-7 w-7" aria-hidden="true" />
         </span>
         <p className="mt-5 font-display text-2xl font-bold text-[#0F2C52]">{t('personnel.profil.introuvable')}</p>
@@ -340,6 +346,16 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
       ? t(`visitor.carte.type.${typeEtablissement.toLowerCase()}`)
       : typeEtablissement.replaceAll('_', ' ')
     : null
+
+  const socialLinks = [
+    { url: data.siteWeb, label: t('personnel.profil.reseauSite'), icon: Globe },
+    { url: data.linkedinUrl, label: 'LinkedIn', icon: Briefcase },
+    { url: data.facebookUrl, label: 'Facebook', icon: Users },
+    { url: data.instagramUrl, label: 'Instagram', icon: Camera },
+    { url: data.xUrl, label: 'X', icon: AtSign },
+    { url: data.tiktokUrl, label: 'TikTok', icon: Music2 },
+    { url: data.youtubeUrl, label: 'YouTube', icon: Video },
+  ].filter((item): item is { url: string; label: string; icon: typeof Globe } => Boolean(item.url))
 
   const notesFiltres: Array<{ key: 'tous' | 5 | 4 | 'low'; label: string; count: number }> = [
     { key: 'tous', label: t('personnel.profil.filtreTous'), count: avis.length },
@@ -445,8 +461,7 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                 </div>
 
                 <div className="min-w-0 pb-1">
-                  <p className="text-[13px] font-semibold text-[#14735A]">{role}</p>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <h1 className={styles.name}>
                       {fullName}
                     </h1>
@@ -460,6 +475,7 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                       </span>
                     ) : null}
                   </div>
+                  <p className="mt-1.5 text-[13px] font-semibold text-[#14735A]">{role}</p>
                   {data.etablissement ? (
                     <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[#54647A]">
                       <span className="inline-flex items-center gap-1.5">
@@ -649,6 +665,7 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
               personnelRole={role}
               personnelPhoto={data.photoProfil}
               canPublish={peutPublier}
+              etablissementId={data.etablissement?.id ?? null}
             />
 
             <motion.section
@@ -860,9 +877,34 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
               </section>
             ) : null}
 
+            {socialLinks.length > 0 ? (
+              <section className="rounded-2xl border border-[#E1DCD0] bg-white p-5">
+                <h2 className="font-display text-[15px] font-bold text-[#0F2C52]">{t('personnel.profil.reseauxTitre')}</h2>
+                <ul className="mt-3 space-y-1">
+                  {socialLinks.map((link) => {
+                    const Icon = link.icon
+                    return (
+                      <li key={link.label}>
+                        <a
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex min-h-10 items-center gap-2.5 rounded-lg px-2 text-[12px] font-medium text-[#42556C] transition hover:bg-[#F4F6F8] hover:text-[#0F2C52]"
+                        >
+                          <Icon className="h-4 w-4 shrink-0 text-[#7C8A9C]" aria-hidden="true" />
+                          {link.label}
+                          <ArrowUpRight className="ml-auto h-3.5 w-3.5 text-[#A9B3C0]" aria-hidden="true" />
+                        </a>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            ) : null}
+
             <section className="rounded-2xl border border-[#DDE8E2] bg-[#F4FAF7] p-5">
               <div className="flex items-center gap-2.5">
-                <span className="grid h-9 w-9 place-items-center rounded-lg bg-white text-emerald-700 shadow-sm">
+                <span className="grid h-9 w-9 place-items-center rounded-lg bg-white text-emerald-700 ">
                   <ShieldCheck className="h-[18px] w-[18px]" aria-hidden="true" />
                 </span>
                 <div>

@@ -164,6 +164,13 @@ class PersonnelPublicController extends AbstractController
             'estValide' => $p->estValide(),
             'estEnLigne' => $p->isEstEnLigne(),
             'dernierePresence' => $p->getDernierePresence()?->format('c'),
+            'siteWeb' => $p->getSiteWeb(),
+            'linkedinUrl' => $p->getLinkedinUrl(),
+            'facebookUrl' => $p->getFacebookUrl(),
+            'instagramUrl' => $p->getInstagramUrl(),
+            'xUrl' => $p->getXUrl(),
+            'tiktokUrl' => $p->getTiktokUrl(),
+            'youtubeUrl' => $p->getYoutubeUrl(),
             'etablissement' => $centre ? [
                 'id' => $centre->getId(),
                 'nom' => $centre->getNom(),

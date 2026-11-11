@@ -472,7 +472,7 @@ export default function PatientConsultationsPage() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             onSubmit={createConsultation}
-            className="mt-6 border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-slate-900 sm:p-6"
+            className="mt-6 border border-slate-200 bg-white p-5  dark:border-white/10 dark:bg-slate-900 sm:p-6"
           >
             <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-5 dark:border-white/10">
               <div className="flex gap-3">
@@ -501,7 +501,7 @@ export default function PatientConsultationsPage() {
 
             <div className="mt-5 grid gap-5 lg:grid-cols-[1.4fr_0.6fr]">
               <label className="block">
-                <span className="text-xs font-bold uppercase text-slate-500">
+                <span className="text-xs font-bold text-slate-500">
                   {t('patient.consultations.symptomsLabel')}
                 </span>
                 <textarea
@@ -515,7 +515,7 @@ export default function PatientConsultationsPage() {
               </label>
 
               <fieldset>
-                <legend className="text-xs font-bold uppercase text-slate-500">
+                <legend className="text-xs font-bold text-slate-500">
                   {t('patient.consultations.severityLabel')}
                 </legend>
                 <div className="mt-2 grid gap-2">
@@ -542,7 +542,7 @@ export default function PatientConsultationsPage() {
             </div>
 
             <fieldset className="mt-5 border-t border-slate-100 pt-5 dark:border-white/10">
-              <legend className="flex items-center gap-1.5 text-xs font-bold uppercase text-slate-500">
+              <legend className="flex items-center gap-1.5 text-xs font-bold text-slate-500">
                 <Video className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('patient.consultations.modeLabel')}
               </legend>
@@ -579,7 +579,7 @@ export default function PatientConsultationsPage() {
 
             <div className="mt-5 border-t border-slate-100 pt-5 dark:border-white/10">
               <label className="block">
-                <span className="flex items-center gap-1.5 text-xs font-bold uppercase text-slate-500">
+                <span className="flex items-center gap-1.5 text-xs font-bold text-slate-500">
                   <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
                   {t('patient.consultations.establishmentLabel')}
                 </span>
@@ -759,7 +759,7 @@ export default function PatientConsultationsPage() {
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
-                    className="flex min-h-56 flex-col border border-slate-200 bg-white transition hover:border-slate-300 hover:shadow-sm dark:border-white/10 dark:bg-slate-900 dark:hover:border-white/20"
+                    className="flex min-h-56 flex-col border border-slate-200 bg-white transition hover:border-slate-300  dark:border-white/10 dark:bg-slate-900 dark:hover:border-white/20"
                   >
                     <div className="flex flex-1 gap-4 p-4 sm:p-5">
                       <span className={`flex h-12 w-12 shrink-0 items-center justify-center ${style.icon}`}>
@@ -768,11 +768,11 @@ export default function PatientConsultationsPage() {
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <span className="flex flex-wrap items-center gap-1.5">
-                            <span className={`border px-2 py-1 text-[10px] font-black uppercase ${style.badge}`}>
+                            <span className={`border px-2 py-1 text-[10px] font-semibold ${style.badge}`}>
                               {t(style.labelKey)}
                             </span>
                             <span
-                              className={`inline-flex items-center gap-1 border px-2 py-1 text-[10px] font-black uppercase ${
+ className={`inline-flex items-center gap-1 border px-2 py-1 text-[10px] font-semibold ${
                                 (consultation.mode ?? 'PRESENTIEL') === 'TELECONSULTATION'
                                   ? 'border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-sky-200'
                                   : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300'

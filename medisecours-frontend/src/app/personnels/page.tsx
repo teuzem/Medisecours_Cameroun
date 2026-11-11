@@ -180,10 +180,7 @@ function PersonnelsDirectory({
 
           <div className="mt-7 grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
             <div>
-              <p className="text-[12px] font-semibold text-[#14735A]">
-                {t('personnel.annuaire.eyebrow')}
-              </p>
-              <h1 className="mt-2 max-w-3xl font-display text-[2.1rem] font-bold leading-[1.08] tracking-[-0.035em] text-[#0F2C52] dark:text-white sm:text-[2.7rem]">
+              <h1 className="max-w-3xl font-display text-[2.1rem] font-bold leading-[1.08] tracking-[-0.035em] text-[#0F2C52] dark:text-white sm:text-[2.7rem]">
                 {t('personnel.annuaire.titrePage')}
               </h1>
               <p className="mt-3 max-w-2xl text-[14px] leading-7 text-[#5D6C80] dark:text-white/60">
@@ -213,7 +210,7 @@ function PersonnelsDirectory({
       </header>
 
       <main className="mx-auto max-w-[1440px] px-4 pb-16 pt-7 sm:px-6 lg:px-8">
-        <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4 shadow-[0_14px_40px_-34px_rgba(15,35,58,0.5)] dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
+        <section className="rounded-xl border border-[#E1DCD0] bg-white p-4 dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <label className="relative flex-1">
               <span className="sr-only">{t('personnel.annuaire.recherchePlaceholder')}</span>

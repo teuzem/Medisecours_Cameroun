@@ -163,7 +163,7 @@ export default function AdminParametresPage() {
                           {entry.objectClass?.split('\\').pop()}
                           {entry.objectId != null ? <span className="text-slate-400"> #{entry.objectId}</span> : null}
                         </td>
-                        <td className="px-5 py-4 text-[#4c584c]">{entry.username || '—'}</td>
+                        <td className="px-5 py-4 text-[#4c584c]">{entry.username || '-'}</td>
                       </tr>
                     ))}
                   </tbody>

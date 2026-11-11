@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AlertCircle, LoaderCircle, Radio } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import useSWR from 'swr'
 import useSWRInfinite from 'swr/infinite'
 
 import api from '@/api/axios'
@@ -11,22 +12,38 @@ import { useWebSocket, useWsStatus } from '@/hooks/useWebSocket'
 import {
   activityIdentity,
   activityPageKey,
+  annonceActive,
   insertPublication,
   patchPublicationPages,
   PUBLICATION_TYPES,
   uniqueActivityItems,
   type ActivityKey,
+  type AnnonceEtablissement,
+  type AnnoncesResponse,
   type PersonnelPublication,
   type PublicationsPage,
   type PublicationType,
 } from '@/lib/personnelActivity'
 import ActivityComposer from './ActivityComposer'
 import ActivityPost from './ActivityPost'
+import EstablishmentAnnouncementCard from './EstablishmentAnnouncementCard'
 import { ActivityLoadError } from './ActivityPrimitives'
 import styles from './PersonnelActivityFeed.module.css'
 
 type FeedFilter = 'tous' | PublicationType
 type FeedSort = 'recent' | 'populaire'
+
+type FeedEntry =
+  | { kind: 'publication'; key: string; at: string; publication: PersonnelPublication }
+  | { kind: 'annonce'; key: string; at: string; annonce: AnnonceEtablissement }
+
+async function fetchAnnonces(url: string): Promise<AnnoncesResponse> {
+  const response = await api.get<AnnoncesResponse>(url)
+  return {
+    items: Array.isArray(response.data?.items) ? response.data.items : [],
+    peutGerer: Boolean(response.data?.peutGerer),
+  }
+}
 
 const engagement = (publication: PersonnelPublication) =>
   (publication.nbJaime ?? 0) + (publication.nbCommentaires ?? 0) * 2 + (publication.nbPartages ?? 0) * 3
@@ -48,12 +65,14 @@ export default function PersonnelActivityFeed({
   personnelRole,
   personnelPhoto,
   canPublish,
+  etablissementId,
 }: {
   personnelId: string
   personnelName: string
   personnelRole: string
   personnelPhoto: string | null
   canPublish: boolean
+  etablissementId?: number | null
 }) {
   const { t } = useTranslation()
   const { user, token, isAuthenticated, mounted } = useAuth()
@@ -76,8 +95,18 @@ export default function PersonnelActivityFeed({
     },
   )
 
+  const { data: annoncesData, mutate: mutateAnnonces } = useSWR<AnnoncesResponse>(
+    etablissementId ? `/api/etablissements/${etablissementId}/annonces?limit=6` : null,
+    fetchAnnonces,
+    { revalidateOnFocus: true, refreshInterval: 60000 },
+  )
+
   const pages = useMemo(() => data ?? [], [data])
   const items = useMemo(() => uniqueActivityItems(pages.flatMap((page) => page.items)), [pages])
+  const annonces = useMemo(
+    () => (annoncesData?.items ?? []).filter(annonceActive),
+    [annoncesData],
+  )
   const total = pages[0]?.total ?? 0
   const last = pages[pages.length - 1]
   const hasMore = Boolean(last?.items.length && last.page * last.limit < (last.total ?? 0))
@@ -104,6 +133,11 @@ export default function PersonnelActivityFeed({
     onConnected: scheduleRefresh,
     onPersonnelActivite: (event) => {
       if (event.personnelId === personnelId) scheduleRefresh()
+    },
+    onEtablissementAnnonce: (event) => {
+      if (etablissementId && Number(event?.centreId) === etablissementId) {
+        void mutateAnnonces().catch(() => undefined)
+      }
     },
   })
 
@@ -143,6 +177,8 @@ export default function PersonnelActivityFeed({
       conseil: 0,
       disponibilite: 0,
       formation: 0,
+      video: 0,
+      sondage: 0,
     }
     for (const item of items) base[item.type ?? 'actualite'] += 1
     return base
@@ -153,6 +189,27 @@ export default function PersonnelActivityFeed({
     if (tri === 'populaire') return [...filtered].sort((a, b) => engagement(b) - engagement(a))
     return filtered
   }, [items, filtre, tri])
+
+  const entries = useMemo<FeedEntry[]>(() => {
+    const publications: FeedEntry[] = displayed.map((publication) => ({
+      kind: 'publication',
+      key: `publication-${publication.id}`,
+      at: publication.createdAt,
+      publication,
+    }))
+    if (filtre !== 'tous' || tri !== 'recent') return publications
+
+    const annoncesEntries: FeedEntry[] = annonces.map((annonce) => ({
+      kind: 'annonce',
+      key: `annonce-${annonce.id}`,
+      at: annonce.createdAt,
+      annonce,
+    }))
+
+    return [...publications, ...annoncesEntries].sort(
+      (a, b) => new Date(b.at).getTime() - new Date(a.at).getTime(),
+    )
+  }, [displayed, annonces, filtre, tri])
 
   const showError = Boolean(error) && items.length === 0
   const showToolbar = items.length > 0 || filtre !== 'tous'
@@ -253,7 +310,7 @@ export default function PersonnelActivityFeed({
 
       {showError ? <ActivityLoadError retry={refresh} /> : null}
 
-      {!isLoading && displayed.length === 0 && !showError ? (
+      {!isLoading && entries.length === 0 && !showError ? (
         <div className={styles.empty}>
           <span className={styles.emptyIcon} aria-hidden="true"><Radio /></span>
           <p className={styles.emptyTitle}>
@@ -272,10 +329,12 @@ export default function PersonnelActivityFeed({
       ) : null}
 
       <div>
-        {displayed.map((publication) => (
+        {entries.map((entry) => entry.kind === 'annonce' ? (
+          <EstablishmentAnnouncementCard key={entry.key} annonce={entry.annonce} />
+        ) : (
           <ActivityPost
-            key={publication.id}
-            publication={publication}
+            key={entry.key}
+            publication={entry.publication}
             personnelId={personnelId}
             name={personnelName}
             role={personnelRole}

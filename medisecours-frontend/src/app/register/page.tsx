@@ -20,7 +20,6 @@ import {
   LoaderCircle,
   Lock,
   Mail,
-  Phone,
   RefreshCw,
   ShieldCheck,
   Stethoscope,
@@ -35,6 +34,8 @@ import EstablishmentSelector, {
 } from '../../components/auth/EstablishmentSelector'
 import CameroonGeographyFields, { type GeographyValue } from '../../components/auth/CameroonGeographyFields'
 import QuartierAutocomplete from '../../components/auth/QuartierAutocomplete'
+import PhoneField from '../../components/forms/PhoneField'
+import { checkPhone, type CountryCode } from '../../lib/phone'
 import EstablishmentLogo from '../../components/ui/EstablishmentLogo'
 import { useBackendStatus } from '../../hooks/useBackendStatus'
 
@@ -106,14 +107,8 @@ const maxIdentityFileSize = 5 * 1024 * 1024
 const inputClass =
   'auth-field min-h-12 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-primary-500 focus:bg-white focus:ring-4 focus:ring-primary-500/10 aria-invalid:border-red-500 aria-invalid:ring-4 aria-invalid:ring-red-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-mint-400 dark:focus:bg-slate-900 dark:aria-invalid:border-red-400'
 
-function isValidPhone(value: string) {
-  const trimmed = value.trim()
-  if (!trimmed) return true
-
-  const compact = trimmed.replace(/[\s().-]/g, '')
-  if (compact.startsWith('+')) return /^\+[1-9]\d{7,14}$/.test(compact)
-
-  return /^(?:237)?[26]\d{8}$/.test(compact)
+function isValidPhone(value: string, country: CountryCode) {
+  return checkPhone(value, country).state !== 'invalid'
 }
 
 function isValidOrderNumber(value: string) {
@@ -138,6 +133,7 @@ function readFileAsDataUrl(file: File): Promise<string> {
 export default function RegisterPage() {
   const [step, setStep] = useState(0)
   const [type, setType] = useState<AccountType | null>(null)
+  const [phoneCountry, setPhoneCountry] = useState<CountryCode>('CM')
   const [form, setForm] = useState<RegisterForm>(emptyForm)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [acceptedTerms, setAcceptedTerms] = useState(false)
@@ -217,7 +213,7 @@ export default function RegisterPage() {
     if (key === 'confirmPassword' && form.confirmPassword !== form.password) {
       error = t('visitor.register.errPasswordMatch')
     }
-    if (key === 'telephone' && !isValidPhone(value)) {
+    if (key === 'telephone' && !isValidPhone(value, phoneCountry)) {
       error = t('visitor.register.errPhone')
     }
     if (key === 'groupeSanguin' && value && !/^(A|B|AB|O)[+-]$/i.test(value)) {
@@ -301,7 +297,7 @@ export default function RegisterPage() {
       }
     }
 
-    if (!isValidPhone(form.telephone)) {
+    if (!isValidPhone(form.telephone, phoneCountry)) {
       nextErrors.telephone = t('visitor.register.errPhone')
     }
 
@@ -844,19 +840,17 @@ export default function RegisterPage() {
                   error={errors.telephone}
                   hint={t('visitor.register.phoneHint')}
                 >
-                  <div className="relative">
-                    <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    <input
-                      value={form.telephone}
-                      onChange={setField('telephone')}
-                      onBlur={() => validateField('telephone')}
-                      autoComplete="tel"
-                      inputMode="tel"
-                      aria-invalid={Boolean(errors.telephone)}
-                      className={`${inputClass} pl-10`}
-                      placeholder={t('visitor.register.phonePlaceholder')}
-                    />
-                  </div>
+                  <PhoneField
+                    value={form.telephone}
+                    onChange={(telephone) => {
+                      setForm((current) => ({ ...current, telephone }))
+                      if (errors.telephone) setErrors((current) => ({ ...current, telephone: undefined }))
+                    }}
+                    country={phoneCountry}
+                    onCountryChange={setPhoneCountry}
+                    inputClass={inputClass}
+                    onBlur={() => validateField('telephone')}
+                  />
                 </Field>
                 <CameroonGeographyFields value={geography} onChange={setGeography} inputClass={inputClass} error={errors.geography} />
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -1044,19 +1038,17 @@ export default function RegisterPage() {
                   error={errors.telephone}
                   hint={t('visitor.register.phoneProHint')}
                 >
-                  <div className="relative">
-                    <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    <input
-                      value={form.telephone}
-                      onChange={setField('telephone')}
-                      onBlur={() => validateField('telephone')}
-                      autoComplete="tel"
-                      inputMode="tel"
-                      aria-invalid={Boolean(errors.telephone)}
-                      className={`${inputClass} pl-10`}
-                      placeholder={t('visitor.register.phonePlaceholder')}
-                    />
-                  </div>
+                  <PhoneField
+                    value={form.telephone}
+                    onChange={(telephone) => {
+                      setForm((current) => ({ ...current, telephone }))
+                      if (errors.telephone) setErrors((current) => ({ ...current, telephone: undefined }))
+                    }}
+                    country={phoneCountry}
+                    onCountryChange={setPhoneCountry}
+                    inputClass={inputClass}
+                    onBlur={() => validateField('telephone')}
+                  />
                 </Field>
                 <p className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-[11px] leading-5 text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -1092,19 +1084,17 @@ export default function RegisterPage() {
                   error={errors.telephone}
                   hint={t('visitor.register.phoneProHint')}
                 >
-                  <div className="relative">
-                    <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    <input
-                      value={form.telephone}
-                      onChange={setField('telephone')}
-                      onBlur={() => validateField('telephone')}
-                      autoComplete="tel"
-                      inputMode="tel"
-                      aria-invalid={Boolean(errors.telephone)}
-                      className={`${inputClass} pl-10`}
-                      placeholder={t('visitor.register.phonePlaceholder')}
-                    />
-                  </div>
+                  <PhoneField
+                    value={form.telephone}
+                    onChange={(telephone) => {
+                      setForm((current) => ({ ...current, telephone }))
+                      if (errors.telephone) setErrors((current) => ({ ...current, telephone: undefined }))
+                    }}
+                    country={phoneCountry}
+                    onCountryChange={setPhoneCountry}
+                    inputClass={inputClass}
+                    onBlur={() => validateField('telephone')}
+                  />
                 </Field>
                 <Field
                   label={t('visitor.register.orderNumberLabel')}

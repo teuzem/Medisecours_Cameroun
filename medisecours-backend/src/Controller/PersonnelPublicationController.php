@@ -14,6 +14,7 @@ use App\Entity\PersonnelPublicationCommentaireJaime;
 use App\Entity\PersonnelPublicationEnregistrement;
 use App\Entity\PersonnelPublicationJaime;
 use App\Entity\PersonnelPublicationPartage;
+use App\Entity\PersonnelPublicationSondageVote;
 use App\Entity\PersonnelSante;
 use App\Entity\PersonnelSuivi;
 use App\Entity\User;
@@ -23,6 +24,7 @@ use App\Repository\PersonnelPublicationEnregistrementRepository;
 use App\Repository\PersonnelPublicationJaimeRepository;
 use App\Repository\PersonnelPublicationPartageRepository;
 use App\Repository\PersonnelPublicationRepository;
+use App\Repository\PersonnelPublicationSondageVoteRepository;
 use App\Repository\PersonnelSuiviRepository;
 use App\Service\NotificationService;
 use App\Service\WebSocketNotifier;
@@ -49,7 +51,9 @@ use Symfony\Component\Routing\Annotation\Route;
 final class PersonnelPublicationController extends AbstractController
 {
     private const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
+    private const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
     private const ALLOWED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+    private const ALLOWED_VIDEO_MIME_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
 
     public function __construct(
         private readonly EntityManagerInterface $em,
@@ -59,6 +63,7 @@ final class PersonnelPublicationController extends AbstractController
         private readonly PersonnelPublicationJaimeRepository $jaimes,
         private readonly PersonnelPublicationPartageRepository $partages,
         private readonly PersonnelPublicationEnregistrementRepository $enregistrements,
+        private readonly PersonnelPublicationSondageVoteRepository $votesSondage,
         private readonly PersonnelSuiviRepository $suivis,
         private readonly NotificationService $notifications,
         private readonly WebSocketNotifier $webSocket,
@@ -90,6 +95,8 @@ final class PersonnelPublicationController extends AbstractController
         $shareCounts = $this->partages->countsForPublications($ids);
         $shared = $viewer !== null ? $this->partages->sharedPublicationIdsForUser($ids, $viewer) : [];
         $saved = $viewer !== null ? $this->enregistrements->savedPublicationIdsForUser($ids, $viewer) : [];
+        $sondageCounts = $this->votesSondage->countsForPublications($ids);
+        $mesVotes = $viewer !== null ? $this->votesSondage->votesForUser($ids, $viewer) : [];
 
         $payload = array_map(
             fn (PersonnelPublication $publication): array => $this->serializePublication(
@@ -100,6 +107,8 @@ final class PersonnelPublicationController extends AbstractController
                 $shareCounts[$publication->getId()] ?? 0,
                 isset($shared[$publication->getId()]),
                 isset($saved[$publication->getId()]),
+                $sondageCounts[$publication->getId()] ?? [],
+                $mesVotes[$publication->getId()] ?? null,
             ),
             $items
         );
@@ -139,6 +148,8 @@ final class PersonnelPublicationController extends AbstractController
             $this->partages->countForPublication($publication),
             $viewer !== null && $this->partages->findOneByPublicationAndUser($publication, $viewer) !== null,
             $viewer !== null && $this->enregistrements->findOneByPublicationAndUser($publication, $viewer) !== null,
+            $this->votesSondage->countsForPublications([$publicationValueId])[$publicationValueId] ?? [],
+            $viewer !== null ? ($this->votesSondage->votesForUser([$publicationValueId], $viewer)[$publicationValueId] ?? null) : null,
         ));
         $response->headers->set('Cache-Control', 'private, no-store');
 
@@ -159,12 +170,19 @@ final class PersonnelPublicationController extends AbstractController
         $data = $this->decodeJson($request);
         $contenu = $this->readContenu($data);
         $this->assertContenu($contenu);
+        $type = $this->readType($data);
+        if ($type === PersonnelPublication::TYPE_VIDEO) {
+            throw new BadRequestHttpException('Sélectionnez une vidéo à publier.');
+        }
+        if ($type === PersonnelPublication::TYPE_SONDAGE) {
+            throw new BadRequestHttpException('Un sondage doit proposer au moins deux réponses.');
+        }
 
         $publication = (new PersonnelPublication())
             ->setPersonnel($personnel)
             ->setAuteur($auteur)
             ->setContenu($contenu)
-            ->setType($this->readType($data));
+            ->setType($type);
 
         $this->em->persist($publication);
         $this->em->flush();
@@ -227,7 +245,7 @@ final class PersonnelPublicationController extends AbstractController
             ->setPersonnel($personnel)
             ->setAuteur($auteur)
             ->setContenu($contenu)
-            ->setType($this->readTypeFromValue((string) $request->request->get('type', PersonnelPublication::TYPE_ACTUALITE)))
+            ->setType($this->readTypePourMedia($request))
             ->setImageMedia($media);
 
         $connection = $this->em->getConnection();
@@ -253,6 +271,166 @@ final class PersonnelPublicationController extends AbstractController
         );
     }
 
+    #[Route(
+        '/api/personnels-publics/{id}/publications/video',
+        name: 'api_personnel_publications_create_video',
+        methods: ['POST'],
+        requirements: ['id' => '[0-9a-fA-F-]{36}']
+    )]
+    public function createWithVideo(string $id, Request $request): JsonResponse
+    {
+        $personnel = $this->findPersonnel($id);
+        $auteur = $this->assertPeutPublier($personnel);
+
+        $contenu = trim((string) $request->request->get('contenu', ''));
+        $video = $request->files->get('video');
+        if (!$video instanceof UploadedFile) {
+            throw new BadRequestHttpException('Sélectionnez une vidéo à publier.');
+        }
+        if (!$video->isValid()) {
+            throw new BadRequestHttpException('La vidéo téléversée est invalide.');
+        }
+        $mimeType = strtolower((string) ($video->getMimeType() ?: $video->getClientMimeType()));
+        if (!in_array($mimeType, self::ALLOWED_VIDEO_MIME_TYPES, true)) {
+            throw new BadRequestHttpException('Format refusé. Utilisez une vidéo MP4, WebM ou MOV.');
+        }
+        if (($video->getSize() ?? 0) > self::MAX_VIDEO_BYTES) {
+            throw new BadRequestHttpException('La vidéo ne doit pas dépasser 25 Mo.');
+        }
+        $this->assertContenu($contenu, true);
+
+        $binary = file_get_contents($video->getPathname());
+        if ($binary === false || $binary === '') {
+            throw new BadRequestHttpException('La vidéo est vide ou illisible.');
+        }
+        $extension = match ($mimeType) {
+            'video/webm' => 'webm',
+            'video/quicktime' => 'mov',
+            default => 'mp4',
+        };
+        $media = (new MediaObject())
+            ->setFilePath(bin2hex(random_bytes(20)).'.'.$extension)
+            ->setOriginalName($video->getClientOriginalName())
+            ->setMimeType($mimeType)
+            ->setSize(strlen($binary))
+            ->setData($binary)
+            ->setIsPublic(true)
+            ->setPurpose(MediaObject::PURPOSE_GENERAL)
+            ->setUploadedBy($auteur);
+
+        $publication = (new PersonnelPublication())
+            ->setPersonnel($personnel)
+            ->setAuteur($auteur)
+            ->setContenu($contenu)
+            ->setType(PersonnelPublication::TYPE_VIDEO)
+            ->setVideoMedia($media);
+
+        $connection = $this->em->getConnection();
+        $connection->beginTransaction();
+        try {
+            $this->em->persist($media);
+            $this->em->persist($publication);
+            $this->em->flush();
+            $connection->commit();
+        } catch (\Throwable) {
+            if ($connection->isTransactionActive()) {
+                $connection->rollBack();
+            }
+
+            throw new BadRequestHttpException('Impossible de publier cette vidéo pour le moment.');
+        }
+
+        $this->broadcastActivity($publication, 'created');
+
+        return new JsonResponse(
+            $this->serializePublication($publication, $auteur),
+            Response::HTTP_CREATED
+        );
+    }
+
+    #[Route(
+        '/api/personnels-publics/{id}/publications/sondage',
+        name: 'api_personnel_publications_create_sondage',
+        methods: ['POST'],
+        requirements: ['id' => '[0-9a-fA-F-]{36}']
+    )]
+    public function createSondage(string $id, Request $request): JsonResponse
+    {
+        $personnel = $this->findPersonnel($id);
+        $auteur = $this->assertPeutPublier($personnel);
+
+        $data = $this->decodeJson($request);
+        $contenu = $this->readContenu($data);
+        $this->assertContenu($contenu);
+        $options = $this->readSondageOptions($data);
+
+        $publication = (new PersonnelPublication())
+            ->setPersonnel($personnel)
+            ->setAuteur($auteur)
+            ->setContenu($contenu)
+            ->setType(PersonnelPublication::TYPE_SONDAGE)
+            ->setSondageOptions($options);
+
+        $this->em->persist($publication);
+        $this->em->flush();
+        $this->broadcastActivity($publication, 'created');
+
+        return new JsonResponse(
+            $this->serializePublication($publication, $auteur),
+            Response::HTTP_CREATED
+        );
+    }
+
+    #[Route(
+        '/api/publications/{id}/sondage/vote',
+        name: 'api_publication_sondage_vote',
+        methods: ['POST', 'DELETE'],
+        requirements: ['id' => '\d+']
+    )]
+    public function voterSondage(int $id, Request $request): JsonResponse
+    {
+        $publication = $this->findPublication($id);
+        if (!$publication->hasSondage()) {
+            throw new BadRequestHttpException("Cette publication n'est pas un sondage.");
+        }
+        $viewer = $this->requireUser();
+        $options = $publication->getSondageOptions();
+        $existant = $this->votesSondage->findOneByPublicationAndUser($publication, $viewer);
+
+        if ($request->isMethod('DELETE')) {
+            if ($existant !== null) {
+                $this->em->remove($existant);
+                $this->em->flush();
+                $this->broadcastActivity($publication, 'sondage');
+            }
+        } else {
+            $data = $this->decodeJson($request);
+            $option = filter_var($data['option'] ?? null, FILTER_VALIDATE_INT);
+            if ($option === false || $option === null || !array_key_exists($option, $options)) {
+                throw new BadRequestHttpException('Réponse du sondage invalide.');
+            }
+
+            if ($existant === null) {
+                $this->em->persist(new PersonnelPublicationSondageVote($publication, $viewer, $option));
+            } elseif ($existant->getOptionIndex() !== $option) {
+                $existant->setOptionIndex($option);
+            }
+            $this->em->flush();
+            $this->broadcastActivity($publication, 'sondage');
+        }
+
+        $publicationValueId = (int) $publication->getId();
+        $counts = $this->votesSondage->countsForPublications([$publicationValueId])[$publicationValueId] ?? [];
+        $mine = $this->votesSondage->votesForUser([$publicationValueId], $viewer)[$publicationValueId] ?? null;
+
+        $response = new JsonResponse([
+            'sondage' => $this->serializeSondage($publication, $counts, $mine),
+        ]);
+        $response->headers->set('Cache-Control', 'no-store, must-revalidate');
+
+        return $response;
+    }
+
     #[Route('/api/publications/{id}', name: 'api_publication_update', methods: ['PATCH'], requirements: ['id' => '\d+'])]
     public function update(int $id, Request $request): JsonResponse
     {
@@ -262,11 +440,21 @@ final class PersonnelPublicationController extends AbstractController
 
         $data = $this->decodeJson($request);
         $contenu = $this->readContenu($data);
-        $this->assertContenu($contenu, $publication->getImageMedia() !== null);
+        $this->assertContenu(
+            $contenu,
+            $publication->getImageMedia() !== null || $publication->getVideoMedia() !== null || $publication->hasSondage()
+        );
 
         $publication->setContenu($contenu);
         if (array_key_exists('type', $data)) {
-            $publication->setType($this->readType($data));
+            $prochainType = $this->readType($data);
+            if ($prochainType === PersonnelPublication::TYPE_VIDEO && $publication->getVideoMedia() === null) {
+                throw new BadRequestHttpException('Choisissez une vidéo pour ce type de publication.');
+            }
+            if ($prochainType === PersonnelPublication::TYPE_SONDAGE && !$publication->hasSondage()) {
+                throw new BadRequestHttpException('Un sondage doit proposer au moins deux réponses.');
+            }
+            $publication->setType($prochainType);
         }
         $publication->touch();
         $this->em->flush();
@@ -282,6 +470,8 @@ final class PersonnelPublicationController extends AbstractController
             $this->partages->countForPublication($publication),
             $this->partages->findOneByPublicationAndUser($publication, $viewer) !== null,
             $this->enregistrements->findOneByPublicationAndUser($publication, $viewer) !== null,
+            $this->votesSondage->countsForPublications([$publicationValueId])[$publicationValueId] ?? [],
+            $this->votesSondage->votesForUser([$publicationValueId], $viewer)[$publicationValueId] ?? null,
         ));
     }
 
@@ -294,11 +484,16 @@ final class PersonnelPublicationController extends AbstractController
 
         $personnelId = (string) $publication->getPersonnel()?->getId();
         $this->em->wrapInTransaction(function () use ($publication): void {
-            $media = $publication->getImageMedia();
+            $image = $publication->getImageMedia();
+            $video = $publication->getVideoMedia();
             $publication->setImageMedia(null);
+            $publication->setVideoMedia(null);
             $this->em->remove($publication);
-            if ($media !== null) {
-                $this->em->remove($media);
+            if ($image !== null) {
+                $this->em->remove($image);
+            }
+            if ($video !== null) {
+                $this->em->remove($video);
             }
         });
         $this->broadcastToProfile($personnelId, $id, 'deleted');
@@ -796,6 +991,52 @@ final class PersonnelPublicationController extends AbstractController
         return $this->readTypeFromValue($data['type']);
     }
 
+    /** Un envoi multipart reste une publication illustrée classique. */
+    private function readTypePourMedia(Request $request): string
+    {
+        $type = $this->readTypeFromValue((string) $request->request->get('type', PersonnelPublication::TYPE_ACTUALITE));
+        if ($type === PersonnelPublication::TYPE_VIDEO || $type === PersonnelPublication::TYPE_SONDAGE) {
+            throw new BadRequestHttpException('Ce format nécessite sa propre zone de publication.');
+        }
+
+        return $type;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function readSondageOptions(array $data): array
+    {
+        $raw = $data['options'] ?? null;
+        if (!is_array($raw)) {
+            throw new BadRequestHttpException('Ajoutez entre 2 et 6 réponses au sondage.');
+        }
+
+        $options = [];
+        foreach ($raw as $option) {
+            if (!is_string($option)) {
+                continue;
+            }
+            $option = trim($option);
+            if ($option === '') {
+                continue;
+            }
+            if (mb_strlen($option) > PersonnelPublication::MAX_OPTION_LENGTH) {
+                throw new BadRequestHttpException('Chaque réponse est limitée à 120 caractères.');
+            }
+            if (!in_array($option, $options, true)) {
+                $options[] = $option;
+            }
+        }
+
+        $count = count($options);
+        if ($count < PersonnelPublication::MIN_OPTIONS_SONDAGE || $count > PersonnelPublication::MAX_OPTIONS_SONDAGE) {
+            throw new BadRequestHttpException('Ajoutez entre 2 et 6 réponses au sondage.');
+        }
+
+        return $options;
+    }
+
     private function readTypeFromValue(mixed $type): string
     {
         if ($type === null || $type === '') {
@@ -875,6 +1116,8 @@ final class PersonnelPublicationController extends AbstractController
         int $nbPartages = 0,
         bool $aPartage = false,
         bool $enregistre = false,
+        array $sondageCounts = [],
+        ?int $monVote = null,
     ): array {
         $auteur = $publication->getAuteur();
         $admin = $viewer !== null && in_array('ROLE_ADMIN', $viewer->getRoles(), true);
@@ -894,6 +1137,10 @@ final class PersonnelPublicationController extends AbstractController
             'contenu' => $publication->getContenu(),
             'type' => $publication->getType(),
             'imageUrl' => $publication->getImageMedia()?->getContentUrl(),
+            'videoUrl' => $publication->getVideoMedia()?->getContentUrl(),
+            'sondage' => $publication->hasSondage()
+                ? $this->serializeSondage($publication, $sondageCounts, $monVote)
+                : null,
             'createdAt' => $publication->getCreatedAt()->format('c'),
             'updatedAt' => $publication->getUpdatedAt()->format('c'),
             'auteur' => $this->serializeAuteur($auteur),
@@ -917,6 +1164,33 @@ final class PersonnelPublicationController extends AbstractController
             ),
             'peutModifier' => $estAuteur,
             'peutSupprimer' => $estAuteur || $admin,
+        ];
+    }
+
+    /**
+     * @param array<int, int> $counts
+     *
+     * @return array<string, mixed>
+     */
+    private function serializeSondage(PersonnelPublication $publication, array $counts, ?int $monVote): array
+    {
+        $options = $publication->getSondageOptions();
+        $total = array_sum($counts);
+        $payload = [];
+        foreach ($options as $index => $label) {
+            $votes = (int) ($counts[$index] ?? 0);
+            $payload[] = [
+                'index' => $index,
+                'label' => $label,
+                'votes' => $votes,
+                'pourcentage' => $total > 0 ? (int) round($votes * 100 / $total) : 0,
+            ];
+        }
+
+        return [
+            'options' => $payload,
+            'totalVotes' => $total,
+            'monOption' => $monVote,
         ];
     }
 

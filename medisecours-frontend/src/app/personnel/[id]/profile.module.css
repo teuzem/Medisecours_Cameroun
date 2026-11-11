@@ -1,4 +1,4 @@
-/* Public health-professional profile — warm editorial surface, shared with the activity feed. */
+/* Public health-professional profile: warm editorial surface shared with the activity feed. */
 .page {
   --profile-sand: #f3f0e8;
   --profile-sand-deep: #ece7db;
@@ -9,7 +9,6 @@
   --profile-green: #14735a;
   --profile-green-soft: #e7f7f0;
   --profile-gold: #b07b12;
-  --profile-shadow: 0 24px 60px -42px rgba(15, 44, 82, .55);
   min-height: 100dvh;
   background:
     radial-gradient(circle at 12% -8%, rgba(20, 115, 90, .08), transparent 36rem),
@@ -44,7 +43,6 @@
   border: 1px solid var(--profile-line);
   border-radius: 1.5rem;
   background: var(--profile-paper);
-  box-shadow: var(--profile-shadow);
 }
 
 .cover {
@@ -126,7 +124,6 @@
   color: var(--profile-green);
   font-size: 2rem;
   font-weight: 700;
-  box-shadow: 0 12px 26px -18px rgba(15, 44, 82, .7);
 }
 
 .name {
@@ -167,7 +164,6 @@
   border: 1px solid var(--profile-ink);
   background: var(--profile-ink);
   color: #fff;
-  box-shadow: 0 10px 22px -16px rgba(15, 44, 82, .85);
 }
 
 .primaryButton:hover { background: #163e69; border-color: #163e69; }
@@ -194,7 +190,6 @@
   border-radius: 1.25rem;
   background: var(--profile-paper);
   padding: clamp(1rem, 3vw, 1.5rem);
-  box-shadow: 0 1px 2px rgba(15, 44, 82, .04);
 }
 
 .reviews article { max-width: 100%; }

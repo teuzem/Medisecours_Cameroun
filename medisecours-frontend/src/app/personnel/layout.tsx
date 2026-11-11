@@ -135,7 +135,7 @@ function PersonnelBrand({ compact = false }: { compact?: boolean }) {
     <Link
       href="/"
       aria-label={t('personnel.profil.retourAccueil')}
-      className={`inline-flex items-center rounded-xl bg-white shadow-[0_8px_24px_rgba(0,0,0,0.18)] transition hover:bg-white/95 ${
+      className={`inline-flex items-center rounded-xl bg-white  transition hover:bg-white/95 ${
         compact ? 'px-2.5 py-1.5' : 'px-3 py-2'
       }`}
     >
@@ -517,7 +517,7 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
             </span>
             <Link
               href="/personnel/parametres"
-              className="relative flex items-center gap-2 rounded-full border border-[#E3DED2] bg-white p-1 pr-2.5 transition hover:border-[#C9D2DE] hover:shadow-sm"
+              className="relative flex items-center gap-2 rounded-full border border-[#E3DED2] bg-white p-1 pr-2.5 transition hover:border-[#C9D2DE] "
               aria-label={t('personnel.layout.parametres')}
             >
               <span className="relative h-8 w-8 overflow-hidden rounded-full bg-[#E7F7F0] text-xs font-bold text-[#14735A]">

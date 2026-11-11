@@ -20,6 +20,13 @@ export type PersonnelPublic = {
   estValide: boolean
   estEnLigne?: boolean
   dernierePresence?: string | null
+  siteWeb?: string | null
+  linkedinUrl?: string | null
+  facebookUrl?: string | null
+  instagramUrl?: string | null
+  xUrl?: string | null
+  tiktokUrl?: string | null
+  youtubeUrl?: string | null
   etablissement: {
     id: number
     nom: string

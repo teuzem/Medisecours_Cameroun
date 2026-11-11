@@ -125,7 +125,7 @@ function KpiTile({
       style={{ animationDelay: `${delay}ms` }}
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+        <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500">
           {label}
         </p>
         <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-white ${tone}`}>
@@ -335,7 +335,7 @@ export default function LaboratoirePanel({ centreId }: { centreId: number }) {
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.15fr_1fr]">
         <div className="rounded-xl border border-slate-200/80 p-4 dark:border-white/10">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-slate-500 dark:text-slate-400">
+            <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400">
               {t('etablissement.labo.fluxTitre')}
             </h3>
             <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">
@@ -408,7 +408,7 @@ export default function LaboratoirePanel({ centreId }: { centreId: number }) {
 
         <div className="rounded-xl border border-slate-200/80 p-4 dark:border-white/10">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-slate-500 dark:text-slate-400">
+            <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400">
               {t('etablissement.labo.recentTitre')}
             </h3>
             <a
