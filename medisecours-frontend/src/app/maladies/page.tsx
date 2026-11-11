@@ -143,7 +143,7 @@ function OrientationContent() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+    <main className="w-full py-8 sm:py-10">
       <header className="border-b border-slate-200 pb-6 dark:border-white/10">
         <h1 className="mt-2 font-display text-3xl font-bold text-slate-950 dark:text-white">
           {t('visitor.orientation.title')}
@@ -169,7 +169,7 @@ function OrientationContent() {
         </a>
       </section>
 
-      <form onSubmit={submit} className="mt-6 border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-slate-900 sm:p-6">
+      <form onSubmit={submit} className="mt-6 border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-slate-900 sm:p-6">
         <div className="flex flex-col gap-3 border-b border-slate-100 pb-5 dark:border-white/10 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h2 className="font-display text-xl font-bold text-slate-950 dark:text-white">{t('visitor.orientation.observedSigns')}</h2>

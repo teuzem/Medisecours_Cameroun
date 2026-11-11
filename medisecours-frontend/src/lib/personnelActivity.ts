@@ -10,16 +10,27 @@ export type PublicationAuteur = {
   nom: string | null
   prenom: string | null
   photoProfil: string | null
-  type: 'patient' | 'medecin' | 'personnel' | 'etablissement' | 'admin'
+  type: 'patient' | 'medecin' | 'personnel' | 'etablissement' | 'centre' | 'admin'
   typePersonnel: string | null
   fonction: string | null
   etablissement: string | null
 }
 
-export type PublicationType = 'actualite' | 'conseil' | 'disponibilite' | 'formation' | 'video' | 'sondage'
+export type PublicationType =
+  | 'actualite'
+  | 'conseil'
+  | 'disponibilite'
+  | 'formation'
+  | 'video'
+  | 'sondage'
+  | 'document'
+  | 'evenement'
+  | 'offre_emploi'
+  | 'article'
+  | 'celebration'
 
 /** Formats illustrés qui passent par une zone de publication dédiée. */
-export const MEDIA_PUBLICATION_TYPES: readonly PublicationType[] = ['video', 'sondage']
+export const MEDIA_PUBLICATION_TYPES: readonly PublicationType[] = ['video', 'sondage', 'document']
 
 export type ReactionType = 'like' | 'love' | 'support' | 'celebrate' | 'insightful'
 
@@ -28,9 +39,40 @@ export const PUBLICATION_TYPES: readonly PublicationType[] = [
   'conseil',
   'disponibilite',
   'formation',
+  'evenement',
+  'offre_emploi',
+  'article',
+  'celebration',
   'video',
+  'document',
   'sondage',
 ]
+
+export type PublicationMetadata = {
+  dateEvenement?: string | null
+  format?: 'presentiel' | 'en_ligne' | 'hybride' | null
+  lieu?: string | null
+  lien?: string | null
+  poste?: string | null
+  contrat?: string | null
+  salaire?: string | null
+  dateLimite?: string | null
+  lienCandidature?: string | null
+  email?: string | null
+  titre?: string | null
+  sousTitre?: string | null
+  tempsLecture?: number | null
+  occasion?: string | null
+}
+
+export type PublicationEtablissement = {
+  id: number
+  nom: string | null
+  ville: string | null
+  region: string | null
+  type: string | null
+  logoUrl: string | null
+}
 
 export type SondageOption = {
   index: number
@@ -69,11 +111,18 @@ export type PublicationCommentaire = {
 export type PersonnelPublication = {
   id: number
   personnelId?: string
+  etablissementId?: number | null
   contenu: string
   type?: PublicationType
   imageUrl: string | null
   videoUrl: string | null
+  documentUrl: string | null
+  documentNom: string | null
+  documentTaille: number | null
   sondage: SondageResultat | null
+  metadata: PublicationMetadata | null
+  etablissement: PublicationEtablissement | null
+  auNomEtablissement?: boolean
   createdAt: string
   updatedAt: string
   auteur: PublicationAuteur | null
@@ -95,6 +144,8 @@ export type PublicationsPage = {
   total: number
   page: number
   limit: number
+  peutPublier?: boolean
+  peutPublierAuNom?: boolean
 }
 
 export type AnnonceCategorie =
@@ -104,6 +155,11 @@ export type AnnonceCategorie =
   | 'recrutement'
   | 'service'
   | 'prevention'
+  | 'offre_emploi'
+  | 'opportunite'
+  | 'campagne'
+  | 'communique'
+  | 'travaux'
 
 export const ANNONCE_CATEGORIES: readonly AnnonceCategorie[] = [
   'information',
@@ -112,6 +168,11 @@ export const ANNONCE_CATEGORIES: readonly AnnonceCategorie[] = [
   'recrutement',
   'service',
   'prevention',
+  'offre_emploi',
+  'opportunite',
+  'campagne',
+  'communique',
+  'travaux',
 ]
 
 /** Annonce publiée par l'établissement d'exercice du professionnel. */
@@ -189,6 +250,18 @@ export function activityPageKey(
     `${url}?page=${pageIndex + 1}&limit=${publicationId === undefined ? 8 : 50}`]
 }
 
+/** Same pagination contract for the public social feed of a health establishment. */
+export function etablissementActivityPageKey(
+  centreId: number,
+  identity: string,
+  pageIndex: number,
+  previous: { items: unknown[]; page: number; limit: number; total: number } | null,
+): ActivityKey | null {
+  if (previous && (previous.items.length === 0 || previous.page * previous.limit >= previous.total)) return null
+  return ['etablissement-feed', String(centreId), identity,
+    `/api/etablissements/${centreId}/publications?page=${pageIndex + 1}&limit=8`]
+}
+
 /** Offset pagination can overlap when newer entries arrive; the first copy wins. */
 export function uniqueActivityItems<T extends { id: number }>(items: T[]): T[] {
   const seen = new Set<number>()
@@ -260,7 +333,25 @@ export function publicAuthorHref(auteur: PublicationAuteur | null): string | nul
   if (!auteur?.id) return null
   if (auteur.type === 'personnel') return `/personnel/${encodeURIComponent(auteur.id)}`
   if (auteur.type === 'medecin') return `/medecins/${encodeURIComponent(auteur.id)}`
+  if (auteur.type === 'centre') return `/etablissements/${encodeURIComponent(auteur.id)}`
   return null // Never manufacture a public patient, admin or manager profile.
+}
+
+/**
+ * Author-provided links are rendered as anchors, so only http(s) and explicit
+ * mailto addresses are accepted. Anything else is dropped instead of executed.
+ */
+export function safeUrl(value: string | null | undefined, options: { mailto?: boolean } = {}): string | null {
+  if (!value) return null
+  const raw = value.trim()
+  if (!raw) return null
+  if (options.mailto && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) return `mailto:${raw}`
+  try {
+    const url = new URL(raw.includes('://') ? raw : `https://${raw}`)
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.toString() : null
+  } catch {
+    return null
+  }
 }
 
 export function validPublicationContent(content: string, hasImage: boolean): boolean {

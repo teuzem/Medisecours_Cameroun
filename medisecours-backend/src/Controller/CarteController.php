@@ -433,7 +433,7 @@ return new JsonResponse([
 
         if (array_key_exists('horairesDetails', $data)) {
             $details = is_array($data['horairesDetails']) ? $data['horairesDetails'] : null;
-            if ($details !== null && mb_strlen((string) json_encode($details)) > 12000) {
+            if ($details !== null && mb_strlen((string) json_encode($details)) > 60000) {
                 throw new BadRequestHttpException('Les détails des horaires sont trop volumineux.');
             }
             $centre->setHorairesDetails($details);

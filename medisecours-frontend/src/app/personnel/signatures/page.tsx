@@ -20,7 +20,7 @@ export default function PersonnelSignaturesPage() {
   const seal = seaux[0] ?? null
 
   return (
-    <div className="mx-auto max-w-3xl p-4 sm:p-6">
+    <div className="py-4 sm:py-6">
       <SectionHeader title={t('personnel.signatures.titre')} description={t('personnel.signatures.sousTitre')} />
 
       <div className="mt-5 space-y-5">

@@ -13,6 +13,7 @@ import {
   activityIdentity,
   activityPageKey,
   annonceActive,
+  etablissementActivityPageKey,
   insertPublication,
   patchPublicationPages,
   PUBLICATION_TYPES,
@@ -66,6 +67,8 @@ export default function PersonnelActivityFeed({
   personnelPhoto,
   canPublish,
   etablissementId,
+  mode = 'personnel',
+  canPublishAsEstablishment = false,
 }: {
   personnelId: string
   personnelName: string
@@ -73,6 +76,8 @@ export default function PersonnelActivityFeed({
   personnelPhoto: string | null
   canPublish: boolean
   etablissementId?: number | null
+  mode?: 'personnel' | 'etablissement'
+  canPublishAsEstablishment?: boolean
 }) {
   const { t } = useTranslation()
   const { user, token, isAuthenticated, mounted } = useAuth()
@@ -83,9 +88,12 @@ export default function PersonnelActivityFeed({
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const identity = activityIdentity(user?.id ?? null, token)
+  const establishmentMode = mode === 'etablissement'
 
   const { data, error, isLoading, isValidating, size, setSize, mutate } = useSWRInfinite<PublicationsPage>(
-    (index, previous) => activityPageKey(personnelId, identity, index, previous),
+    (index, previous) => establishmentMode
+      ? etablissementActivityPageKey(Number(personnelId), identity, index, previous)
+      : activityPageKey(personnelId, identity, index, previous),
     fetchPublications,
     {
       revalidateFirstPage: true,
@@ -96,7 +104,7 @@ export default function PersonnelActivityFeed({
   )
 
   const { data: annoncesData, mutate: mutateAnnonces } = useSWR<AnnoncesResponse>(
-    etablissementId ? `/api/etablissements/${etablissementId}/annonces?limit=6` : null,
+    !establishmentMode && etablissementId ? `/api/etablissements/${etablissementId}/annonces?limit=6` : null,
     fetchAnnonces,
     { revalidateOnFocus: true, refreshInterval: 60000 },
   )
@@ -104,8 +112,8 @@ export default function PersonnelActivityFeed({
   const pages = useMemo(() => data ?? [], [data])
   const items = useMemo(() => uniqueActivityItems(pages.flatMap((page) => page.items)), [pages])
   const annonces = useMemo(
-    () => (annoncesData?.items ?? []).filter(annonceActive),
-    [annoncesData],
+    () => (establishmentMode ? [] : (annoncesData?.items ?? []).filter(annonceActive)),
+    [annoncesData, establishmentMode],
   )
   const total = pages[0]?.total ?? 0
   const last = pages[pages.length - 1]
@@ -132,10 +140,13 @@ export default function PersonnelActivityFeed({
   useWebSocket(user?.id ?? '', token, {
     onConnected: scheduleRefresh,
     onPersonnelActivite: (event) => {
-      if (event.personnelId === personnelId) scheduleRefresh()
+      if (!establishmentMode && event.personnelId === personnelId) scheduleRefresh()
+    },
+    onEtablissementPublication: (event) => {
+      if (establishmentMode && Number(event?.centreId) === Number(personnelId)) scheduleRefresh()
     },
     onEtablissementAnnonce: (event) => {
-      if (etablissementId && Number(event?.centreId) === etablissementId) {
+      if (!establishmentMode && etablissementId && Number(event?.centreId) === etablissementId) {
         void mutateAnnonces().catch(() => undefined)
       }
     },
@@ -171,16 +182,12 @@ export default function PersonnelActivityFeed({
   }, [setSize, size])
 
   const counts = useMemo(() => {
-    const base: Record<FeedFilter, number> = {
-      tous: items.length,
-      actualite: 0,
-      conseil: 0,
-      disponibilite: 0,
-      formation: 0,
-      video: 0,
-      sondage: 0,
+    const base = { tous: items.length } as Record<FeedFilter, number>
+    for (const type of PUBLICATION_TYPES) base[type] = 0
+    for (const item of items) {
+      const type = item.type ?? 'actualite'
+      base[type] = (base[type] ?? 0) + 1
     }
-    for (const item of items) base[item.type ?? 'actualite'] += 1
     return base
   }, [items])
 
@@ -213,6 +220,9 @@ export default function PersonnelActivityFeed({
 
   const showError = Boolean(error) && items.length === 0
   const showToolbar = items.length > 0 || filtre !== 'tous'
+  const canCompose = establishmentMode ? Boolean(pages[0]?.peutPublier ?? canPublish) : canPublish
+  const composeAsEstablishment = establishmentMode && Boolean(pages[0]?.peutPublierAuNom ?? canPublishAsEstablishment)
+  const basePath = establishmentMode ? `/etablissements/${personnelId}` : `/personnel/${personnelId}`
 
   return (
     <section id="activite" className={styles.feed}>
@@ -223,9 +233,13 @@ export default function PersonnelActivityFeed({
             {t('personnel.profil.activite.filTitre', { defaultValue: "Fil d'activité" })}
           </h2>
           <p className={styles.headerIntro}>
-            {t('personnel.profil.activite.filIntro', {
-              defaultValue: 'Actualités, conseils et temps forts partagés par ce professionnel.',
-            })}
+            {establishmentMode
+              ? t('personnel.profil.activite.filIntroEtablissement', {
+                defaultValue: 'Actualités, services et temps forts partagés par cet établissement.',
+              })
+              : t('personnel.profil.activite.filIntro', {
+                defaultValue: 'Actualités, conseils et temps forts partagés par ce professionnel.',
+              })}
           </p>
         </div>
         <span className={`${styles.livePill} ${wsConnected && isAuthenticated ? '' : styles.livePillIdle}`}>
@@ -236,11 +250,14 @@ export default function PersonnelActivityFeed({
         </span>
       </header>
 
-      {canPublish && mounted ? (
+      {canCompose && mounted ? (
         <ActivityComposer
-          personnelId={personnelId}
+          endpoint={establishmentMode
+            ? `/api/etablissements/${personnelId}/publications`
+            : `/api/personnels-publics/${personnelId}/publications`}
           name={personnelName || t('personnel.profil.activite.utilisateur')}
           photo={personnelPhoto}
+          etablissementNom={composeAsEstablishment ? personnelName : undefined}
           onPublished={handlePublished}
         />
       ) : null}
@@ -336,6 +353,7 @@ export default function PersonnelActivityFeed({
             key={entry.key}
             publication={entry.publication}
             personnelId={personnelId}
+            basePath={basePath}
             name={personnelName}
             role={personnelRole}
             photo={personnelPhoto}

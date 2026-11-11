@@ -142,7 +142,7 @@ export default function MedecinConsultationsPage() {
 
 
   return (
-    <div className="medecin-consultations-page max-w-7xl mx-auto px-4 sm:px-6 py-6 lg:py-8">
+    <div className="medecin-consultations-page py-6 lg:py-8">
       {/* En-tête */}
       <div className="medecin-consultations-header mb-8">
         <h1 className="font-display text-2xl font-bold">{t('consultations.title')}</h1>

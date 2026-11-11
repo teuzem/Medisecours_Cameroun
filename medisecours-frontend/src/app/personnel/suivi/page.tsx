@@ -69,7 +69,7 @@ export default function PersonnelSuiviPage() {
   const actions = useMemo(() => data?.dernieresActions ?? [], [data])
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
+    <div className="space-y-4 py-4 sm:py-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <SectionHeader title={t('personnel.suivi.titre')} description={t('personnel.suivi.sousTitre')} />
         <div className="flex items-center gap-2">

@@ -169,7 +169,7 @@ function PersonnelsDirectory({
   return (
     <div className="min-h-screen bg-[#F4F0E8] dark:bg-[#071225]">
       <header className="border-b border-[#E1DCD0] dark:border-white/10">
-        <div className="mx-auto max-w-[1440px] px-4 pb-9 pt-7 sm:px-6 sm:pb-12 lg:px-8">
+        <div className="pb-9 pt-7 sm:pb-12">
           <Link
             href="/carte"
             className="inline-flex min-h-10 items-center gap-2 text-[13px] font-semibold text-[#5D6C80] transition hover:text-[#0F2C52] dark:text-white/60 dark:hover:text-white"
@@ -209,7 +209,7 @@ function PersonnelsDirectory({
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1440px] px-4 pb-16 pt-7 sm:px-6 lg:px-8">
+      <main className="pb-16 pt-7">
         <section className="rounded-xl border border-[#E1DCD0] bg-white p-4 dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <label className="relative flex-1">

@@ -103,7 +103,7 @@ function PatientBrand({ compact = false }: { compact?: boolean }) {
     <Link
       href="/patient"
       aria-label={t('patient.layout.retourAccueil')}
-      className={`inline-flex items-center rounded-xl bg-white  transition hover:bg-white/95 ${
+      className={`inline-flex items-center rounded-xl bg-white transition hover:bg-white/95 ${
         compact ? 'px-2.5 py-1.5' : 'px-3 py-2'
       }`}
     >
@@ -144,7 +144,7 @@ function PatientNavigation({
                   aria-current={active ? 'page' : undefined}
                   className={`group relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium transition ${
                     active
-                      ? 'bg-white/10 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]'
+                      ? 'bg-white/10 text-white'
                       : 'text-white/62 hover:bg-white/[0.06] hover:text-white'
                   }`}
                 >
@@ -381,7 +381,7 @@ function PatientShell({ children }: { children: React.ReactNode }) {
             </Link>
             <Link
               href="/patient/parametres"
-              className="flex items-center gap-2 rounded-full border border-[#E3DED2] bg-white p-1 pr-2.5 transition hover:border-[#C9D2DE] "
+              className="flex items-center gap-2 rounded-full border border-[#E3DED2] bg-white p-1 pr-2.5 transition hover:border-[#C9D2DE]"
               aria-label={t('patient.layout.parametres')}
             >
               <span className="relative h-8 w-8 overflow-hidden rounded-full bg-[#E7F7F0] text-xs font-bold text-[#14735A]">

@@ -127,7 +127,7 @@ export default function PersonnelSoinsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl p-4 sm:p-6">
+    <div className="py-4 sm:py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-lg font-bold text-[#0F2C52] dark:text-white">{t('personnel.soins.titre')}</h2>

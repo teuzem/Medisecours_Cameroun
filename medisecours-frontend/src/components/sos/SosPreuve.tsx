@@ -53,7 +53,7 @@ export function SosPreuve({ preuve, type }: { preuve: string | null; type?: stri
         {video ? <Video className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         {video ? t('sos.preuveVideo') : t('sos.preuve')}
       </summary>
-      <div className="mt-2 w-full max-w-sm overflow-hidden rounded-xl border border-slate-200 bg-slate-950 shadow-lg dark:border-white/10">
+      <div className="mt-2 w-full max-w-sm overflow-hidden rounded-xl border border-slate-200 bg-slate-950 dark:border-white/10">
         {video ? (
           <video src={source} controls playsInline preload="metadata" className="max-h-[60vh] w-full bg-black" />
         ) : (

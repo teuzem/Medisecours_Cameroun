@@ -168,7 +168,7 @@ export default function PersonnelAmbulancePage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl min-w-0 px-3 py-6 sm:px-6">
+    <div className="w-full min-w-0 py-6">
       <div className="flex items-start gap-3">
         <SectionHeader title={t('personnel.ambulance.titre')} description={t('personnel.ambulance.intro')} />
         <button

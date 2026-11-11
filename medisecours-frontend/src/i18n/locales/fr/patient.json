@@ -134,7 +134,12 @@
       "shared": "Lien copié.",
       "mapPreview": "Localisation sur la carte",
       "viewOnMap": "Voir sur la carte",
-      "teamSeeAll": "Voir toute l’équipe"
+      "teamSeeAll": "Voir toute l’équipe",
+      "loading": "Chargement de l'établissement",
+      "notFoundAide": "Cet établissement n'existe pas ou n'est plus publié.",
+      "city": "Ville",
+      "rendezVous": "Prise de rendez-vous",
+      "ambulance": "Ambulance"
     },
     "favoris": {
       "title": "Mes établissements favoris",

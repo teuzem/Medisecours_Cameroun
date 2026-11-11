@@ -89,7 +89,7 @@ export default function PatientDossierPage() {
   const closeDetail = useCallback(() => setSelectedId(null), [])
 
   return (
-    <div className="mx-auto w-full max-w-5xl min-w-0 px-3 py-6 sm:px-6">
+    <div className="w-full min-w-0 py-6">
       <SectionHeader
         title={t('patient.dossier.title')}
         description={t('patient.dossier.subtitle')}
@@ -206,7 +206,7 @@ export default function PatientDossierPage() {
               key={dossier.id}
               type="button"
               onClick={() => openDetail(dossier.id)}
-              className="rounded-lg border border-slate-200 bg-white p-4 text-left transition hover:border-primary-300  dark:border-white/10 dark:bg-slate-900"
+              className="rounded-lg border border-slate-200 bg-white p-4 text-left transition hover:border-primary-300 dark:border-white/10 dark:bg-slate-900"
             >
               <div className="flex items-start justify-between gap-2">
                 <p className="text-[13px] font-semibold text-slate-500">{dossier.numero}</p>

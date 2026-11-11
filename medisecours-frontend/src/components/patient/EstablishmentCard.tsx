@@ -101,7 +101,7 @@ export default function EstablishmentCard({
 
         <div className="mt-auto flex items-center gap-1.5 pt-1">
           <Link
-            href={`/patient/etablissements/${centre.id}`}
+            href={`/etablissements/${centre.id}`}
             className="inline-flex min-h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary-900 px-2 text-xs font-bold text-white transition hover:bg-primary-800 dark:bg-white dark:text-primary-900 dark:hover:bg-slate-100"
           >
             {t('patient.etablissements.viewFiche')}

@@ -133,7 +133,7 @@ function EstablishmentLogoContent({
     <span
       className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden ${
         plate
-          ? 'border border-[#E7E2D6] bg-[#FCFBF7] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_24px_-18px_rgba(15,44,82,0.55)] dark:border-white/12 dark:bg-white/95'
+          ? 'border border-[#E7E2D6] bg-[#FCFBF7] dark:border-white/12 dark:bg-white/95'
           : 'bg-transparent'
       } ${sizeClass} ${shapeClass} ${className}`}
       style={typeof size === 'number' ? { width: dimension, height: dimension } : undefined}

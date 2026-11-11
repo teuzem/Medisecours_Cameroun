@@ -22,6 +22,8 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: PersonnelPublicationRepository::class)]
 #[ORM\Table(name: 'personnel_publication')]
 #[ORM\Index(name: 'idx_publication_personnel_created', columns: ['personnel_id', 'created_at'])]
+#[ORM\Index(name: 'idx_publication_etablissement_created', columns: ['etablissement_id', 'created_at'])]
+#[ORM\Index(name: 'idx_publication_document', columns: ['document_media_id'])]
 class PersonnelPublication
 {
     public const MAX_CONTENU = 3000;
@@ -32,6 +34,11 @@ class PersonnelPublication
     public const TYPE_FORMATION = 'formation';
     public const TYPE_VIDEO = 'video';
     public const TYPE_SONDAGE = 'sondage';
+    public const TYPE_DOCUMENT = 'document';
+    public const TYPE_EVENEMENT = 'evenement';
+    public const TYPE_OFFRE_EMPLOI = 'offre_emploi';
+    public const TYPE_ARTICLE = 'article';
+    public const TYPE_CELEBRATION = 'celebration';
 
     public const TYPES = [
         self::TYPE_ACTUALITE,
@@ -40,6 +47,11 @@ class PersonnelPublication
         self::TYPE_FORMATION,
         self::TYPE_VIDEO,
         self::TYPE_SONDAGE,
+        self::TYPE_DOCUMENT,
+        self::TYPE_EVENEMENT,
+        self::TYPE_OFFRE_EMPLOI,
+        self::TYPE_ARTICLE,
+        self::TYPE_CELEBRATION,
     ];
 
     public const MAX_OPTIONS_SONDAGE = 6;
@@ -52,8 +64,22 @@ class PersonnelPublication
     private ?int $id = null;
 
     #[ORM\ManyToOne(targetEntity: PersonnelSante::class)]
-    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'CASCADE')]
     private ?PersonnelSante $personnel = null;
+
+    /**
+     * Établissement sur le fil duquel la publication est diffusée.
+     *
+     * Une publication d'établissement peut être signée par la structure
+     * (compte entreprise) ou par un membre actif de son équipe.
+     */
+    #[ORM\ManyToOne(targetEntity: CentreDeSante::class)]
+    #[ORM\JoinColumn(name: 'etablissement_id', nullable: true, onDelete: 'CASCADE')]
+    private ?CentreDeSante $etablissement = null;
+
+    /** Le post engage l'établissement et s'affiche sous son identité. */
+    #[ORM\Column(name: 'au_nom_etablissement', options: ['default' => false])]
+    private bool $auNomEtablissement = false;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
@@ -72,6 +98,14 @@ class PersonnelPublication
     #[ORM\ManyToOne(targetEntity: MediaObject::class)]
     #[ORM\JoinColumn(name: 'video_media_id', nullable: true, onDelete: 'SET NULL')]
     private ?MediaObject $videoMedia = null;
+
+    #[ORM\ManyToOne(targetEntity: MediaObject::class)]
+    #[ORM\JoinColumn(name: 'document_media_id', nullable: true, onDelete: 'SET NULL')]
+    private ?MediaObject $documentMedia = null;
+
+    /** Champs structurés des formats événement, offre d'emploi et article. */
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $metadata = null;
 
     /** Libellés des réponses d'un sondage, dans l'ordre d'affichage. */
     #[ORM\Column(type: 'json', nullable: true)]
@@ -99,9 +133,33 @@ class PersonnelPublication
         return $this->personnel;
     }
 
-    public function setPersonnel(PersonnelSante $personnel): static
+    public function setPersonnel(?PersonnelSante $personnel): static
     {
         $this->personnel = $personnel;
+
+        return $this;
+    }
+
+    public function getEtablissement(): ?CentreDeSante
+    {
+        return $this->etablissement;
+    }
+
+    public function setEtablissement(?CentreDeSante $etablissement): static
+    {
+        $this->etablissement = $etablissement;
+
+        return $this;
+    }
+
+    public function isAuNomEtablissement(): bool
+    {
+        return $this->auNomEtablissement;
+    }
+
+    public function setAuNomEtablissement(bool $auNomEtablissement): static
+    {
+        $this->auNomEtablissement = $auNomEtablissement;
 
         return $this;
     }
@@ -162,6 +220,36 @@ class PersonnelPublication
     public function setVideoMedia(?MediaObject $videoMedia): static
     {
         $this->videoMedia = $videoMedia;
+
+        return $this;
+    }
+
+    public function getDocumentMedia(): ?MediaObject
+    {
+        return $this->documentMedia;
+    }
+
+    public function setDocumentMedia(?MediaObject $documentMedia): static
+    {
+        $this->documentMedia = $documentMedia;
+
+        return $this;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function getMetadata(): ?array
+    {
+        return $this->metadata;
+    }
+
+    /**
+     * @param array<string, mixed>|null $metadata
+     */
+    public function setMetadata(?array $metadata): static
+    {
+        $this->metadata = $metadata === [] ? null : $metadata;
 
         return $this;
     }

@@ -1,5 +1,6 @@
 'use client'
 
+import { type ReactNode } from 'react'
 import { ExternalLink, Megaphone } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { usePhotoSrc } from '@/hooks/usePhotoSrc'
@@ -15,9 +16,14 @@ const CATEGORY_TONE: Record<AnnonceCategorie, string> = {
   recrutement: styles.annonceRecrutement,
   service: styles.annonceService,
   prevention: styles.annoncePrevention,
+  offre_emploi: styles.annonceOffreEmploi,
+  opportunite: styles.annonceOpportunite,
+  campagne: styles.annonceCampagne,
+  communique: styles.annonceCommunique,
+  travaux: styles.annonceTravaux,
 }
 
-export default function EstablishmentAnnouncementCard({ annonce }: { annonce: AnnonceEtablissement }) {
+export default function EstablishmentAnnouncementCard({ annonce, actions }: { annonce: AnnonceEtablissement; actions?: ReactNode }) {
   const { t, i18n } = useTranslation()
   const { src: logo, onError } = usePhotoSrc(annonce.etablissement?.logoUrl)
   const centre = annonce.etablissement
@@ -88,6 +94,7 @@ export default function EstablishmentAnnouncementCard({ annonce }: { annonce: An
             {t('personnel.profil.activite.annonceLien', { defaultValue: 'En savoir plus' })}
           </a>
         ) : null}
+        {actions ? <div className={styles.announcementActions}>{actions}</div> : null}
       </div>
     </article>
   )

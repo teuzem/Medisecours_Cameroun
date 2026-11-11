@@ -64,7 +64,7 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ id: s
   return (
     <div>
       <div className="py-12 px-6" style={{ backgroundColor: `${category.couleur}14` }}>
-        <div className="max-w-5xl mx-auto">
+        <div>
           <Link href="/categories" className="inline-flex items-center gap-1 text-sm text-primary-300 hover:text-mint-500 mb-4">
             <ArrowLeft className="w-4 h-4" /> {t('visitor.categories.title')}
           </Link>
@@ -76,7 +76,7 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ id: s
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-6 py-10">
+      <div className="py-10">
         <div className="flex items-center gap-2 mb-6 flex-wrap">
           <Filter className="w-4 h-4 text-primary-300" />
           <button

@@ -225,7 +225,7 @@ export default function MedecinsPage() {
   return (
     <main
       id="doctor-directory"
-      className="scroll-mt-24 mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10"
+      className="scroll-mt-24 w-full py-8 sm:py-10"
     >
       <header className="border-b border-slate-200 pb-7 dark:border-white/10">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end">

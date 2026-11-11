@@ -82,6 +82,11 @@ export type FicheCentre = {
     weekly?: Record<string, { open?: string | null; close?: string | null; closed?: boolean }>
     holidays?: string[]
     exceptions?: string[]
+    services?: Array<{
+      nom: string
+      note?: string | null
+      weekly?: Record<string, { open?: string | null; close?: string | null; closed?: boolean }>
+    }>
   } | null
   accessibilite?: string[] | string
   ambulancesDisponibles?: boolean
@@ -279,6 +284,18 @@ function recommendedServices(selectedSpecialities: string[], selectedServices: s
     : SERVICE_CATALOG.filter((item) => !selectedIds.has(item.id)).slice(0, 8)
 }
 
+const WEEK_DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'] as const
+
+type ServiceScheduleDraft = {
+  nom: string
+  note: string
+  weekly: Record<string, { open: string; close: string; closed: boolean }>
+}
+
+function emptyWeek(): ServiceScheduleDraft['weekly'] {
+  return Object.fromEntries(WEEK_DAYS.map((day) => [day, { open: '', close: '', closed: false }]))
+}
+
 type Draft = {
   nom: string
   type: string
@@ -302,6 +319,7 @@ type Draft = {
     holidays: string[]
     exceptions: string[]
   }
+  servicesHoraires: ServiceScheduleDraft[]
   accessibilite: string[]
   ambulancesDisponibles: boolean
   paiement: string[]
@@ -336,7 +354,7 @@ const emptyDraft = (centre: FicheCentre): Draft => ({
   horaires: centre.horaires ?? '',
   horairesDetails: {
     weekly: Object.fromEntries(
-      ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'].map((day) => [
+      WEEK_DAYS.map((day) => [
         day,
         {
           open: centre.horairesDetails?.weekly?.[day]?.open ?? '',
@@ -348,6 +366,20 @@ const emptyDraft = (centre: FicheCentre): Draft => ({
     holidays: centre.horairesDetails?.holidays ?? [],
     exceptions: centre.horairesDetails?.exceptions ?? [],
   },
+  servicesHoraires: (centre.horairesDetails?.services ?? []).map((service) => ({
+    nom: service.nom ?? '',
+    note: service.note ?? '',
+    weekly: Object.fromEntries(
+      WEEK_DAYS.map((day) => [
+        day,
+        {
+          open: service.weekly?.[day]?.open ?? '',
+          close: service.weekly?.[day]?.close ?? '',
+          closed: Boolean(service.weekly?.[day]?.closed),
+        },
+      ]),
+    ),
+  })),
   accessibilite: Array.isArray(centre.accessibilite) ? centre.accessibilite : typeof centre.accessibilite === 'string' ? centre.accessibilite.split(',').map((item) => item.trim()).filter(Boolean) : [],
   ambulancesDisponibles: Boolean(centre.ambulancesDisponibles),
   paiement: normalizeFacilityOptions(centre.paiement),
@@ -599,7 +631,7 @@ function OptionMultiSelect({
         </button>
 
         {open && (
-          <div className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-xl border border-slate-200 bg-white  dark:border-slate-700 dark:bg-slate-900">
+          <div className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
             <div className="border-b border-slate-100 p-2 dark:border-slate-800">
               <div className="relative">
                 <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
@@ -759,7 +791,7 @@ function LanguageMultiSelect({
           <div
             id="cameroon-language-options"
             role="listbox"
-            className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white p-1  dark:border-slate-700 dark:bg-slate-900"
+            className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900"
           >
             {filtered.length > 0 ? filtered.map((language) => {
               const id = language.id
@@ -879,6 +911,44 @@ export default function FichePanel({
     setDraft((current) => ({ ...current, [field]: nextValue }))
   }
 
+  const addServiceSchedule = () => {
+    setDraft((current) => ({
+      ...current,
+      servicesHoraires: [
+        ...current.servicesHoraires,
+        { nom: '', note: '', weekly: emptyWeek() },
+      ],
+    }))
+  }
+
+  const updateServiceSchedule = (index: number, patch: Partial<ServiceScheduleDraft>) => {
+    setDraft((current) => ({
+      ...current,
+      servicesHoraires: current.servicesHoraires.map((service, position) =>
+        position === index ? { ...service, ...patch } : service),
+    }))
+  }
+
+  const updateServiceDay = (
+    index: number,
+    day: string,
+    patch: Partial<{ open: string; close: string; closed: boolean }>,
+  ) => {
+    setDraft((current) => ({
+      ...current,
+      servicesHoraires: current.servicesHoraires.map((service, position) => position === index
+        ? { ...service, weekly: { ...service.weekly, [day]: { ...service.weekly[day], ...patch } } }
+        : service),
+    }))
+  }
+
+  const removeServiceSchedule = (index: number) => {
+    setDraft((current) => ({
+      ...current,
+      servicesHoraires: current.servicesHoraires.filter((_, position) => position !== index),
+    }))
+  }
+
   const handleSave = async () => {
     if (saving || readOnly) return
     const nom = draft.nom.trim()
@@ -929,7 +999,25 @@ export default function FichePanel({
         email: draft.email.trim() || null,
         siteWeb: draft.siteWeb.trim() || null,
         horaires: draft.horaires.trim() || null,
-        horairesDetails: draft.horairesDetails,
+        horairesDetails: {
+          ...draft.horairesDetails,
+          services: draft.servicesHoraires
+            .filter((service) => service.nom.trim())
+            .map((service) => ({
+              nom: service.nom.trim(),
+              note: service.note.trim() || null,
+              weekly: Object.fromEntries(
+                WEEK_DAYS.map((day) => [
+                  day,
+                  {
+                    open: service.weekly[day]?.open || null,
+                    close: service.weekly[day]?.close || null,
+                    closed: Boolean(service.weekly[day]?.closed),
+                  },
+                ]),
+              ),
+            })),
+        },
         accessibilite: draft.accessibilite,
         ambulancesDisponibles: draft.ambulancesDisponibles,
         paiement: draft.paiement,
@@ -955,7 +1043,7 @@ export default function FichePanel({
   }
 
   return (
-    <section className="rounded-2xl border border-white/80 bg-white/90 p-5  dark:border-white/10 dark:bg-slate-900/80">
+    <section className="rounded-2xl border border-white/80 bg-white/90 p-5 dark:border-white/10 dark:bg-slate-900/80">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <div
@@ -1186,6 +1274,83 @@ export default function FichePanel({
             </div>
           </div>
 
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-700 dark:bg-slate-950/40">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <p className="text-[10px] font-bold text-slate-400">
+                  {t('etablissement.ficheServiceHoursTitle', { defaultValue: 'Horaires de disponibilité par service' })}
+                </p>
+                <p className="mt-0.5 text-[10px] text-slate-400">
+                  {t('etablissement.ficheServiceHoursHint', { defaultValue: 'Distincts des horaires d’ouverture et de fermeture des portes.' })}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={addServiceSchedule}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-[10px] font-bold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+              >
+                <Plus className="h-3 w-3" />
+                {t('etablissement.ficheServiceHoursAdd', { defaultValue: 'Ajouter un service' })}
+              </button>
+            </div>
+            <datalist id="service-schedule-options">
+              {services.map((service) => <option key={service} value={service} />)}
+            </datalist>
+            {draft.servicesHoraires.length === 0 ? (
+              <p className="mt-2 rounded-lg border border-dashed border-slate-200 px-3 py-3 text-[10px] text-slate-400 dark:border-slate-700">
+                {t('etablissement.ficheServiceHoursEmpty', { defaultValue: 'Aucun horaire spécifique. Les patients verront les horaires des portes.' })}
+              </p>
+            ) : (
+              <div className="mt-2 space-y-3">
+                {draft.servicesHoraires.map((service, index) => (
+                  <div key={index} className="rounded-lg border border-slate-200 bg-white p-2.5 dark:border-slate-700 dark:bg-slate-900">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        list="service-schedule-options"
+                        value={service.nom}
+                        maxLength={120}
+                        onChange={(event) => updateServiceSchedule(index, { nom: event.target.value })}
+                        className={`${inputCls} min-w-0 flex-1`}
+                        placeholder={t('etablissement.ficheServiceHoursName', { defaultValue: 'Service (ex. Urgences)' })}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeServiceSchedule(index)}
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10"
+                        aria-label={t('etablissement.ficheServiceHoursRemove', { defaultValue: 'Retirer ce service' })}
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    <input
+                      value={service.note}
+                      maxLength={160}
+                      onChange={(event) => updateServiceSchedule(index, { note: event.target.value })}
+                      className={`${inputCls} mt-2`}
+                      placeholder={t('etablissement.ficheServiceHoursNote', { defaultValue: 'Précision (ex. sur rendez-vous)' })}
+                    />
+                    <div className="mt-2 space-y-1.5">
+                      {WEEK_DAYS.map((day) => {
+                        const value = service.weekly[day]
+                        return (
+                          <div key={day} className="grid grid-cols-[72px_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2">
+                            <span className="text-[10px] font-semibold capitalize text-slate-500 dark:text-slate-400">{day}</span>
+                            <input type="time" value={value.open} disabled={value.closed} onChange={(event) => updateServiceDay(index, day, { open: event.target.value })} className={inputCls} />
+                            <input type="time" value={value.close} disabled={value.closed} onChange={(event) => updateServiceDay(index, day, { close: event.target.value })} className={inputCls} />
+                            <label className="flex items-center gap-1 text-[10px] font-semibold text-slate-500">
+                              <input type="checkbox" checked={value.closed} onChange={(event) => updateServiceDay(index, day, { closed: event.target.checked })} />
+                              {t('etablissement.ficheClosedLabel')}
+                            </label>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           <div
             className={`flex items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-xs font-semibold ${
               hasGps
@@ -1226,7 +1391,7 @@ export default function FichePanel({
               className={`relative h-6 w-11 shrink-0 rounded-full transition ${draft.urgences24h ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'}`}
             >
               <span
-                className={`absolute top-0.5 h-5 w-5 rounded-full bg-white  transition-all ${
+                className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${
                   draft.urgences24h ? 'left-[22px]' : 'left-0.5'
                 }`}
               />
@@ -1247,7 +1412,7 @@ export default function FichePanel({
               {t('etablissement.ficheAmbulanceLabel')}
             </span>
             <button type="button" role="switch" aria-checked={draft.ambulancesDisponibles} onClick={() => update('ambulancesDisponibles', !draft.ambulancesDisponibles)} className={`relative h-6 w-11 shrink-0 rounded-full transition ${draft.ambulancesDisponibles ? 'bg-red-600' : 'bg-slate-300 dark:bg-slate-700'}`}>
-              <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white  transition-all ${draft.ambulancesDisponibles ? 'left-[22px]' : 'left-0.5'}`} />
+              <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${draft.ambulancesDisponibles ? 'left-[22px]' : 'left-0.5'}`} />
             </button>
           </div>
 

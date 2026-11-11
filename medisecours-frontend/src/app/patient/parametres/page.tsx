@@ -104,7 +104,7 @@ export default function PatientParametresPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl min-w-0 px-3 py-6 sm:px-6">
+    <div className="w-full min-w-0 py-6">
       <SectionHeader title={t('patient.settings.title')} description={t('patient.settings.subtitle')} />
 
       <GlassCard className="mt-6 p-5">

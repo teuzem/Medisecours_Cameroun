@@ -27,12 +27,13 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   const isAdminRoute = pathname?.startsWith('/admin')
   const isMedecinRoute = pathname === '/medecin' || pathname?.startsWith('/medecin/')
   const isPersonnelRoute = pathname === '/personnel' || pathname?.startsWith('/personnel/')
+  const isEtablissementProfileRoute = pathname?.startsWith('/etablissements/')
   const isFocusedAuthRoute = pathname === '/login' || pathname === '/register'
   const isMapRoute = pathname === '/carte'
   // L'espace personnel possède sa propre coque : portail d'authentification,
   // profil public et tableau de bord plein écran. Le header et le footer du
   // site public ne doivent jamais s'y superposer.
-  const hideShell = isAdminRoute || isMedecinRoute || isPersonnelRoute || isFocusedAuthRoute || isMapRoute
+  const hideShell = isAdminRoute || isMedecinRoute || isPersonnelRoute || isEtablissementProfileRoute || isFocusedAuthRoute || isMapRoute
   const isMessagingRoute = pathname === '/messages' || pathname?.startsWith('/patient/messages')
   const isCentresRoute = pathname === '/centres'
 

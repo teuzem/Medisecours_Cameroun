@@ -25,7 +25,7 @@ export default function Avatar({ name, size = 'md', src }: {
         src={src}
         alt={name || ''}
         onError={() => setImgError(true)}
-        className={`${baseClass} object-cover ring-2 ring-white shadow-sm`}
+        className={`${baseClass} object-cover ring-2 ring-white`}
       />
     )
   }

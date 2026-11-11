@@ -119,7 +119,7 @@ export default function Navbar() {
        *  DESKTOP Floating Navbar (hidden on mobile/tablet)
        */}
       <div className="hidden xl:block fixed top-0 inset-x-0 z-50 border-b-2 border-primary-500 bg-white dark:border-primary-300 dark:bg-primary-900">
-        <header className="mx-auto flex h-16 w-full max-w-[1500px] items-center gap-2 px-4">
+        <header className="flex h-16 w-full items-center gap-2 px-4">
           
           {/* Logotype officiel */}
           <Link
@@ -149,7 +149,7 @@ export default function Navbar() {
                   {l.label}
                   
                   {l.badge !== undefined && l.badge > 0 && !estDansLaMessagerie && (
-                    <span className="ml-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-urgence-500 text-white text-[10px] font-bold shadow-sm animate-pulse">
+                    <span className="ml-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-urgence-500 text-white text-[10px] font-bold animate-pulse">
                       {l.badge > 99 ? '99+' : l.badge}
                     </span>
                   )}
@@ -301,7 +301,7 @@ export default function Navbar() {
       </div>
 
       {/* Mobile top spacer */}
-      <div className="xl:hidden h-[76px]" />
+        <div className="xl:hidden h-[76px]" />
       </div>
 
 
@@ -343,7 +343,7 @@ export default function Navbar() {
 
                     {/* Notification badge */}
                     {item.badge !== undefined && item.badge > 0 && !estDansLaMessagerie && (
-                      <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-urgence-500 text-white text-[10px] font-bold shadow-md ring-2 ring-white dark:ring-[#111827]">
+                      <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-urgence-500 text-white text-[10px] font-bold ring-2 ring-white dark:ring-[#111827]">
                         {item.badge > 99 ? '99+' : item.badge}
                       </span>
                     )}
@@ -370,9 +370,9 @@ export default function Navbar() {
       </nav>
 
       {/* Bottom spacer so page content doesn't hide behind the tab bar */}
-      <div className={`xl:hidden h-[88px] ${
+        <div className={`xl:hidden h-[88px] ${
         isMapRoute ? 'hidden' : (inConversation ? 'hidden md:block' : '')
-      }`} />
+        }`} />
       </>
           )}
         </ConversationAware>

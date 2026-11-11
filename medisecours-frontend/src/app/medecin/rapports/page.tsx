@@ -142,14 +142,14 @@ export default function MedecinRapportsPage() {
 
   return (
     <div className="flex h-[calc(100dvh-4rem)] min-h-0 flex-col overflow-hidden">
-      <div className={`mx-auto w-full max-w-7xl shrink-0 px-4 pb-4 pt-5 sm:px-6 lg:pb-6 lg:pt-8 ${
+      <div className={`w-full shrink-0 pb-4 pt-5 lg:pb-6 lg:pt-8 ${
         selectedId ? 'hidden lg:block' : 'block'
       }`}>
         <h2 className="font-display text-xl font-bold text-[#0F2C52] sm:text-2xl">{t('medecin.rapports.pageTitle')}</h2>
         <p className="mt-1 text-sm text-[#6B7280]">{t('medecin.rapports.pageDesc')}</p>
       </div>
 
-      <div className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 lg:gap-6 lg:px-6 lg:pb-8">
+      <div className="flex min-h-0 w-full flex-1 lg:gap-6 lg:pb-8">
         {/* Left panel - consultation list */}
         <div className={`h-full w-full shrink-0 lg:w-[380px] ${
           selectedId ? 'hidden lg:block' : 'block'
@@ -244,7 +244,7 @@ export default function MedecinRapportsPage() {
                 </div>
               </div>
 
-              <div className="overflow-hidden border-y border-[#E5E7EB] bg-white lg:rounded-2xl lg:border">
+            <div className="overflow-hidden border-y border-[#E5E7EB] bg-white lg:rounded-2xl lg:border">
               {/* Patient info header */}
               <div className="border-b border-[#E5E7EB] bg-[#F8FAFF] px-4 py-4 sm:px-6">
                 <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">

@@ -836,8 +836,8 @@ export default function MessagesPage() {
   if (convLoading) return <LoadingSpinner label={t('visitor.messages.loadingMessaging')} />
 
   return (
-    <div className={`max-w-6xl mx-auto w-full p-0 lg:px-6 lg:py-10 flex flex-col overflow-hidden relative ${activeId ? 'h-[100dvh] xl:h-[calc(100dvh_-_96px)]' : 'flex-1 min-h-0'}`}>
-      <div className="grid grid-cols-1 lg:grid-cols-3 flex-1 min-h-0 lg:rounded-2xl overflow-hidden border border-primary-100 dark:border-white/10 shadow-xl">
+    <div className={`w-full p-0 lg:py-10 flex flex-col overflow-hidden relative ${activeId ? 'h-[100dvh] xl:h-[calc(100dvh_-_96px)]' : 'flex-1 min-h-0'}`}>
+      <div className="grid grid-cols-1 lg:grid-cols-3 flex-1 min-h-0 lg:rounded-2xl overflow-hidden border border-primary-100 dark:border-white/10">
 
         <div className={`lg:col-span-1 min-h-0 border-r border-primary-100 dark:border-white/10 bg-white/70 dark:bg-primary-700/40 flex flex-col ${activeId ? 'hidden lg:flex' : 'flex'}`}>
           <div className="flex items-center justify-between p-4 border-b border-primary-100 dark:border-white/10">

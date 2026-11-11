@@ -276,7 +276,6 @@ function ActiviteChart({ activite }: { activite: ActivitePoint[] }) {
                 borderRadius: 12,
                 border: '1px solid #E1DCD0',
                 fontSize: 12,
-                boxShadow: '0 18px 40px -24px rgba(12,26,44,0.45)',
               }}
               labelStyle={{ fontWeight: 700, color: '#0F2C52' }}
             />
@@ -371,7 +370,6 @@ function DossiersChart({ dossiers }: { dossiers: DashboardData['dossiers'] }) {
                 borderRadius: 12,
                 border: '1px solid #E1DCD0',
                 fontSize: 12,
-                boxShadow: '0 18px 40px -24px rgba(12,26,44,0.45)',
               }}
               labelStyle={{ fontWeight: 700, color: '#0F2C52' }}
             />
@@ -430,7 +428,6 @@ function NotationChart({ notation }: { notation: DashboardData['notation'] }) {
               borderRadius: 12,
               border: '1px solid #E1DCD0',
               fontSize: 12,
-              boxShadow: '0 18px 40px -24px rgba(12,26,44,0.45)',
             }}
             labelStyle={{ fontWeight: 700, color: '#0F2C52' }}
             cursor={{ fill: 'rgba(30,58,95,0.05)' }}
@@ -531,7 +528,7 @@ export default function PersonnelDashboardPage() {
 
   return (
     <div className="w-full space-y-5 px-4 py-5 sm:px-6 lg:px-8">
-      <section className="relative isolate overflow-hidden rounded-2xl border border-[#E1DCD0] bg-[#0B1A33] text-white  dark:border-white/10">
+      <section className="relative isolate overflow-hidden rounded-2xl border border-[#E1DCD0] bg-[#0B1A33] text-white dark:border-white/10">
         {cover ? (
           <Image src={cover} alt="" fill unoptimized sizes="100vw" className="object-cover opacity-25" />
         ) : null}
@@ -542,7 +539,7 @@ export default function PersonnelDashboardPage() {
 
         <div className="relative flex flex-col gap-5 p-5 sm:p-7 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex items-center gap-4">
-            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-white/35 bg-[#E7F7F0] text-xl font-bold text-[#14735A]  sm:h-20 sm:w-20">
+            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-white/35 bg-[#E7F7F0] text-xl font-bold text-[#14735A] sm:h-20 sm:w-20">
               {photo ? (
                 <Image src={photo} alt={fullName} fill unoptimized sizes="80px" className="object-cover" onError={onPhotoError} />
               ) : (
@@ -612,7 +609,7 @@ export default function PersonnelDashboardPage() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4  dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
+        <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4 dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
           <header className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 font-display text-sm font-bold text-[#0F2C52] dark:text-white">
               <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#EAF0F7] text-[#1E3A5F] dark:bg-white/5 dark:text-emerald-300">
@@ -629,7 +626,7 @@ export default function PersonnelDashboardPage() {
 
         <div className="space-y-4">
           {actions.length > 0 ? (
-            <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4  dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
+            <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4 dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
               <h2 className="flex items-center gap-2 font-display text-sm font-bold text-[#0F2C52] dark:text-white">
                 <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#E7F7F0] text-[#14735A] dark:bg-white/5 dark:text-emerald-300">
                   <Zap className="h-4 w-4" aria-hidden="true" />
@@ -659,7 +656,7 @@ export default function PersonnelDashboardPage() {
             </section>
           ) : null}
 
-          <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4  dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
+          <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4 dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
             <h2 className="font-display text-sm font-bold text-[#0F2C52] dark:text-white">
               {t('personnel.dashboard.identiteProfessionnelle')}
             </h2>
@@ -705,14 +702,14 @@ export default function PersonnelDashboardPage() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4  dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
+        <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4 dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
           <h2 className="font-display text-sm font-bold text-[#0F2C52] dark:text-white">
             {t('personnel.dashboard.repartitionDossiers')}
           </h2>
           <DossiersChart dossiers={data?.dossiers} />
         </section>
 
-        <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4  dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
+        <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4 dark:border-white/10 dark:bg-[#0B1A33] sm:p-5">
           <h2 className="font-display text-sm font-bold text-[#0F2C52] dark:text-white">
             {t('personnel.dashboard.notesRecues')}
           </h2>

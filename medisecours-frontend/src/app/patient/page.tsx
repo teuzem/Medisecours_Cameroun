@@ -115,7 +115,7 @@ export default function PatientHomePage() {
   const statUnreadNotifs = unreadNotifs?.count ?? 0
 
   return (
-    <div className="mx-auto w-full max-w-5xl min-w-0 px-3 py-6 sm:px-6">
+    <div className="w-full min-w-0 py-6">
       <SectionHeader
         title={firstName ? t('patient.home.welcome', { name: firstName }) : t('patient.home.title')}
         description={t('patient.home.subtitle')}

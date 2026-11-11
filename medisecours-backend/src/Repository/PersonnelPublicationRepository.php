@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\CentreDeSante;
 use App\Entity\PersonnelPublication;
 use App\Entity\PersonnelSante;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -43,6 +44,35 @@ class PersonnelPublicationRepository extends ServiceEntityRepository
             ->select('COUNT(p.id)')
             ->andWhere('p.personnel = :personnel')
             ->setParameter('personnel', $personnel)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Page du fil d'un établissement : posts signés par la structure et posts
+     * déposés par ses membres actifs.
+     *
+     * @return PersonnelPublication[]
+     */
+    public function findPageForEtablissement(CentreDeSante $centre, int $page, int $limit): array
+    {
+        return $this->createQueryBuilder('p')
+            ->andWhere('p.etablissement = :centre')
+            ->setParameter('centre', $centre)
+            ->orderBy('p.createdAt', 'DESC')
+            ->addOrderBy('p.id', 'DESC')
+            ->setFirstResult(max(0, ($page - 1) * $limit))
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function countForEtablissement(CentreDeSante $centre): int
+    {
+        return (int) $this->createQueryBuilder('p')
+            ->select('COUNT(p.id)')
+            ->andWhere('p.etablissement = :centre')
+            ->setParameter('centre', $centre)
             ->getQuery()
             ->getSingleScalarResult();
     }

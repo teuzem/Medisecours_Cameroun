@@ -242,7 +242,7 @@ export default function MedecinProfilPage() {
   const noteMoyenne = avis.length ? (avis.reduce((s, a) => s + a.note, 0) / avis.length).toFixed(1) : 0
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <div className="py-8">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left card */}
         <div className="lg:col-span-1">
@@ -254,7 +254,7 @@ export default function MedecinProfilPage() {
               <button
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
-                className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-primary-500 text-white flex items-center justify-center "
+                className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-primary-500 text-white flex items-center justify-center"
               >
                 <Camera className="w-3.5 h-3.5" />
               </button>
@@ -307,7 +307,7 @@ export default function MedecinProfilPage() {
               <Field label={t('medecin.profil.lastName')} value={form.nom} onChange={set('nom')} />
               <Field label={t('medecin.profil.email')} value={form.email} onChange={set('email')} readOnly />
               <div>
-                <label className="text-xs font-semibold text-primary-300  ">{t('medecin.profil.phone')}</label>
+                <label className="text-xs font-semibold text-primary-300">{t('medecin.profil.phone')}</label>
                 <div className="mt-1">
                   <PhoneField
                     value={form.telephone}
@@ -417,7 +417,7 @@ export default function MedecinProfilPage() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-mint-500 hover:bg-mint-700 text-white font-semibold  transition disabled:opacity-60"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-mint-500 hover:bg-mint-700 text-white font-semibold transition disabled:opacity-60"
           >
             <Save className="w-4 h-4" /> {saving ? t('medecin.profil.saving') : t('medecin.profil.saveChanges')}
           </button>
@@ -430,7 +430,7 @@ export default function MedecinProfilPage() {
 function Field({ label, value, onChange, readOnly }) {
   return (
     <div>
-      <label className="text-xs font-semibold text-primary-300  ">{label}</label>
+      <label className="text-xs font-semibold text-primary-300">{label}</label>
       <input
         value={value || ''}
         onChange={onChange}

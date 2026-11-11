@@ -97,7 +97,7 @@ export default function SosPage() {
 
   return (
     <main className="min-h-dvh bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <div className="mx-auto w-full max-w-6xl px-4 pb-20 sm:px-6">
+      <div className="w-full pb-20">
         {/* Hero : cap visuel + statut live */}
         <section className="grid items-center gap-10 pt-16 md:grid-cols-2 md:pt-24">
           <div>
@@ -113,7 +113,7 @@ export default function SosPage() {
             <div className="mt-7 flex flex-wrap items-center gap-4">
               <Link
                 href="/carte"
-                className="inline-flex items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-red-600/25 transition hover:bg-red-700 active:scale-[0.98]"
+                className="inline-flex items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-bold text-white shadow-red-600/25 transition hover:bg-red-700 active:scale-[0.98]"
               >
                 {t('visitor.sosPage.cta')}
                 <ArrowRight className="h-4 w-4" />
@@ -181,7 +181,7 @@ export default function SosPage() {
                 {index < ETAPES.length - 1 && (
                   <span aria-hidden className="absolute left-[21px] top-12 h-[calc(100%-3rem)] w-0.5 bg-red-100 dark:bg-red-500/20" />
                 )}
-                <span className="z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-red-600 text-white shadow-md shadow-red-600/20">
+                <span className="z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-red-600 text-white shadow-red-600/20">
                   <Icone className="h-5 w-5" />
                 </span>
                 <div className="min-w-0 pt-1">
@@ -203,7 +203,7 @@ export default function SosPage() {
           <h2 className="max-w-xl text-3xl font-black tracking-tight">
             {t('visitor.sosPage.graviteTitre')}
           </h2>
-          <div className="mt-8 rounded-2xl bg-red-600 p-6 text-white shadow-xl shadow-red-600/20 sm:p-8">
+          <div className="mt-8 rounded-2xl bg-red-600 p-6 text-white shadow-red-600/20 sm:p-8">
             <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.14em] text-red-100">
               <Siren className="h-4 w-4" />
               {t('visitor.sosPage.graviteCritique')}
@@ -323,7 +323,7 @@ export default function SosPage() {
           </p>
           <Link
             href="/carte"
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-red-600 px-7 py-3 text-sm font-bold text-white shadow-lg shadow-red-600/25 transition hover:bg-red-500 active:scale-[0.98]"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-red-600 px-7 py-3 text-sm font-bold text-white shadow-red-600/25 transition hover:bg-red-500 active:scale-[0.98]"
           >
             {t('visitor.sosPage.ctaButton')}
             <ArrowRight className="h-4 w-4" />

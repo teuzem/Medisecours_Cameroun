@@ -327,7 +327,7 @@ export default function UtilisateursPage() {
             <motion.div
               initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 220 }}
-              className="fixed right-0 top-0 h-full w-full max-w-md bg-white dark:bg-primary-800 shadow-2xl z-50 overflow-y-auto"
+              className="fixed right-0 top-0 h-full w-full max-w-md bg-white dark:bg-primary-800 z-50 overflow-y-auto"
             >
               <div className="p-6">
                 {/* Header */}
@@ -607,7 +607,7 @@ export default function UtilisateursPage() {
       )}
 
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-[1.4fr_1fr]">
-        <div className="bg-primary-500 p-6 text-white shadow-[0_18px_45px_rgba(15,36,24,0.16)]">
+        <div className="bg-primary-500 p-6 text-white">
           <h1 className="font-display text-3xl font-extrabold tracking-tight">{t('admin.utilisateurs.title')}</h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-white/72">
             {t('admin.utilisateurs.description')}
@@ -636,7 +636,7 @@ export default function UtilisateursPage() {
         </div>
       </section>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-[0_18px_45px_rgba(15,36,24,0.05)] sm:p-6">
+      <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div>
             <p className="text-lg font-bold text-[#152116]">{t('admin.utilisateurs.searchTitle')}</p>
@@ -672,7 +672,7 @@ export default function UtilisateursPage() {
         </div>
       </section>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-2 shadow-[0_18px_45px_rgba(15,36,24,0.05)] sm:p-3">
+      <section className="rounded-lg border border-slate-200 bg-white p-2 sm:p-3">
         {filtered.length === 0 ? (
           <div className="p-6">
             <EmptyState
@@ -767,13 +767,13 @@ function StatCard({ label, value, icon: Icon, tone = 'neutral' }) {
   }
 
   return (
-    <div className={`rounded-lg border border-slate-200 p-5 shadow-[0_18px_45px_rgba(15,36,24,0.05)] ${tones[tone] || tones.neutral}`}>
+    <div className={`rounded-lg border border-slate-200 p-5 ${tones[tone] || tones.neutral}`}>
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.04em] text-slate-500">{label}</p>
           <p className="mt-3 font-display text-3xl font-extrabold tracking-tight">{value}</p>
         </div>
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-[0_8px_18px_rgba(15,36,24,0.06)]">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white">
           <Icon className="h-5 w-5" />
         </div>
       </div>

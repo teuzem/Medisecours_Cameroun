@@ -357,7 +357,7 @@ export default function MedecinDashboard() {
                   <button
                     key={c.id}
                     onClick={() => router.push(`/medecin/consultations?id=${c.id}`)}
-                    className={`flex items-center gap-3 rounded-xl p-3 text-left transition  ${isCritique ? 'bg-red-50 border border-red-100' : 'bg-amber-50 border border-amber-100'}`}
+                    className={`flex items-center gap-3 rounded-xl p-3 text-left transition ${isCritique ? 'bg-red-50 border border-red-100' : 'bg-amber-50 border border-amber-100'}`}
                   >
                     <Avatar name={`${patient?.prenom || ''} ${patient?.nom || ''}`} size="sm" />
                     <div className="flex-1 min-w-0">
@@ -381,7 +381,7 @@ export default function MedecinDashboard() {
         {/* Doctor Profile Card */}
         <div className="text-center">
           <div className="relative inline-block mb-2">
-            <div className="w-16 h-16 rounded-full bg-primary-500 text-white flex items-center justify-center text-xl font-bold overflow-hidden mx-auto  ring-3 ring-primary-100">
+            <div className="w-16 h-16 rounded-full bg-primary-500 text-white flex items-center justify-center text-xl font-bold overflow-hidden mx-auto ring-3 ring-primary-100">
               {user?.photoProfil
                 ? <img src={imgUrl(user.photoProfil) || ''} alt="" className="w-full h-full object-cover" />
                 : `${user?.prenom?.[0] || ''}${user?.nom?.[0] || ''}`.toUpperCase()

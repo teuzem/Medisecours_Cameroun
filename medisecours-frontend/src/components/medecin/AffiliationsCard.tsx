@@ -171,7 +171,7 @@ export default function AffiliationsCard() {
                       {aff.etablissement?.nom ?? '-'}
                     </p>
                     <span
- className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${
                         STATUT_COULEUR[aff.statut] ?? STATUT_COULEUR.SUSPENDUE
                       }`}
                     >

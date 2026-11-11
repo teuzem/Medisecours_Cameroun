@@ -195,7 +195,7 @@ export default function MedecinPatientsPage() {
               </div>
             </div>
 
-            <div className="mx-auto max-w-5xl space-y-4 p-4 sm:space-y-5 sm:p-7">
+          <div className="space-y-4 py-4 sm:space-y-5 sm:py-7">
             {/* Profile Header */}
             <div className="medecin-patient-panel flex flex-col items-start gap-4 rounded-xl p-4 sm:flex-row sm:gap-5 sm:p-5">
               <div className="shrink-0">
@@ -243,7 +243,7 @@ export default function MedecinPatientsPage() {
                 <div className={`medecin-health-card rounded-lg p-4 ${selectedPatient.groupeSanguin ? 'medecin-health-card-blue' : ''}`}>
                   <div className="flex items-center gap-2 mb-2">
                     <Droplets className="h-4 w-4 text-primary-500" />
-                    <span className="text-xs font-semibold text-[#6B7280]  ">{t('medecin.patients.bloodGroup')}</span>
+                    <span className="text-xs font-semibold text-[#6B7280]">{t('medecin.patients.bloodGroup')}</span>
                   </div>
                   {selectedPatient.groupeSanguin ? (
                     <p className="text-2xl font-bold text-[#0F2C52]">{selectedPatient.groupeSanguin}</p>
@@ -256,7 +256,7 @@ export default function MedecinPatientsPage() {
                 <div className={`medecin-health-card rounded-lg p-4 ${selectedPatient.allergies?.length ? 'medecin-health-card-red' : ''}`}>
                   <div className="flex items-center gap-2 mb-2">
                     <AlertTriangle className={`h-4 w-4 ${selectedPatient.allergies?.length ? 'text-[#EF4444]' : 'text-[#9CA3AF]'}`} />
-                    <span className="text-xs font-semibold text-[#6B7280]  ">{t('medecin.patients.allergies')}</span>
+                    <span className="text-xs font-semibold text-[#6B7280]">{t('medecin.patients.allergies')}</span>
                   </div>
                   {selectedPatient.allergies?.length > 0 ? (
                     <div className="flex flex-wrap gap-1.5">
@@ -273,7 +273,7 @@ export default function MedecinPatientsPage() {
                 <div className={`medecin-health-card rounded-lg p-4 ${selectedPatient.contactsUrgence?.length ? 'medecin-health-card-amber' : ''}`}>
                   <div className="flex items-center gap-2 mb-2">
                     <Shield className={`h-4 w-4 ${selectedPatient.contactsUrgence?.length ? 'text-[#F59E0B]' : 'text-[#9CA3AF]'}`} />
-                    <span className="text-xs font-semibold text-[#6B7280]  ">{t('medecin.patients.emergencyContact')}</span>
+                    <span className="text-xs font-semibold text-[#6B7280]">{t('medecin.patients.emergencyContact')}</span>
                   </div>
                   {selectedPatient.contactsUrgence?.length > 0 ? (
                     <div className="space-y-1.5">

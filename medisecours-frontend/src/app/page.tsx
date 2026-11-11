@@ -102,7 +102,7 @@ function LogoEtablissement({ centre }: { centre: CarteCentre }) {
         name={centre.nom}
         size="md"
         shape="rounded"
-        className="transition duration-300 group-hover:-translate-y-0.5 group-hover:shadow-[0_16px_30px_-20px_rgba(15,44,82,0.6)]"
+        className="transition duration-300 group-hover:-translate-y-0.5 group-hover:"
       />
       <span className="line-clamp-1 max-w-[120px] text-center text-[10px] font-medium text-[#6B7280] dark:text-white/55">
         {centre.nom}
@@ -176,7 +176,7 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
 
   return (
     <div
-      className="relative overflow-hidden rounded-[2rem] text-white shadow-[0_50px_140px_-50px_rgba(12,26,44,0.9)]"
+      className="relative overflow-hidden rounded-[2rem] text-white"
       style={{ backgroundImage: SLIDE_BACKGROUNDS[index % SLIDE_BACKGROUNDS.length] }}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -266,7 +266,7 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
               initial={reducedMotion ? {} : { rotateY: -8, rotateX: 3, y: 12 }}
               animate={{ rotateY: 0, rotateX: 0, y: 0 }}
               transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-              className="relative overflow-hidden rounded-3xl border border-white/25 bg-white/10 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.7)] backdrop-blur-xl"
+              className="relative overflow-hidden rounded-3xl border border-white/25 bg-white/10 backdrop-blur-xl"
             >
               <div className="flex items-center gap-2 border-b border-white/15 px-5 py-3">
                 <span className="h-2.5 w-2.5 rounded-full bg-white/40" aria-hidden="true" />
@@ -316,7 +316,7 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
             {/* Pastilles flottantes : profondeur 3D légère. */}
             <motion.span
               aria-hidden="true"
-              className="absolute -left-4 top-8 hidden items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-[11px] font-bold text-white shadow-lg backdrop-blur-xl sm:inline-flex"
+              className="absolute -left-4 top-8 hidden items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-xl sm:inline-flex"
               animate={reducedMotion ? {} : { y: [0, -7, 0] }}
               transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
             >
@@ -325,7 +325,7 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
             </motion.span>
             <motion.span
               aria-hidden="true"
-              className="absolute -right-3 bottom-8 hidden items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-[11px] font-bold text-white shadow-lg backdrop-blur-xl sm:inline-flex"
+              className="absolute -right-3 bottom-8 hidden items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-xl sm:inline-flex"
               animate={reducedMotion ? {} : { y: [0, 7, 0] }}
               transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
             >
@@ -452,14 +452,14 @@ export default function LandingPage() {
 
       {/* Hero : carrousel produit (style lecteur vidéo) */}
       <section className="ms-mesh relative overflow-hidden">
-        <div className="mx-auto w-full max-w-6xl px-4 pb-14 pt-8 sm:px-6 sm:pt-12">
+        <div className="w-full pb-14 pt-8 sm:pt-12">
           <HeroCarousel slides={slides} />
         </div>
       </section>
 
       {/* Urgence */}
       <section className="bg-[var(--color-urgence-500)] text-white">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <div className="flex w-full flex-wrap items-center justify-between gap-4 py-4">
           <p className="flex items-center gap-2.5 text-sm font-bold">
             <Siren className="h-5 w-5" aria-hidden="true" />
             {t('visitor.landing.emergency.title')}
@@ -475,7 +475,7 @@ export default function LandingPage() {
 
       {/* Le réseau en direct (compteurs live API) */}
       <section className="bg-[var(--color-sable)] py-16" id="reseau">
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <div className="w-full">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
               <p className="text-sm font-bold text-[var(--color-ms-500)]">{t('visitor.landing.liveStats.eyebrow')}</p>
@@ -509,7 +509,7 @@ export default function LandingPage() {
       </section>
 
       {/* Les 4 postes */}
-      <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6" id="postes">
+      <section className="w-full py-20" id="postes">
         <p className="text-sm font-bold text-[var(--color-ms-500)]">{t('visitor.landing.roles.eyebrow')}</p>
         <h2 className="ms-display mt-3 max-w-2xl text-3xl sm:text-4xl">{t('visitor.landing.roles.title')}</h2>
         <p className="ms-lede mt-4 max-w-2xl">{t('visitor.landing.roles.subtitle')}</p>
@@ -536,7 +536,7 @@ export default function LandingPage() {
       </section>
 
       {/* Les 9 postes */}
-      <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6" id="postes-pro">
+      <section className="w-full py-20" id="postes-pro">
         <p className="text-sm font-bold text-[var(--color-ms-500)]">{t('visitor.landing.postes.eyebrow')}</p>
         <h2 className="ms-display mt-3 max-w-2xl text-3xl sm:text-4xl">{t('visitor.landing.postes.titre')}</h2>
         <p className="ms-lede mt-4 max-w-2xl">{t('visitor.landing.postes.sousTitre')}</p>
@@ -563,7 +563,7 @@ export default function LandingPage() {
 
       {/* Une chaîne, pas des silos */}
       <section className="bg-[var(--color-sable)] py-20" id="parcours">
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <div className="w-full">
           <h2 className="ms-display max-w-2xl text-3xl sm:text-4xl">{t('visitor.landing.journey.title')}</h2>
           <p className="ms-lede mt-4 max-w-2xl">{t('visitor.landing.journey.subtitle')}</p>
 
@@ -586,7 +586,7 @@ export default function LandingPage() {
       </section>
 
       {/* Établissements qui nous font confiance */}
-      <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6" id="confiance">
+      <section className="w-full py-20" id="confiance">
         <h2 className="ms-display max-w-2xl text-3xl sm:text-4xl">{t('visitor.landing.partners.title')}</h2>
         <p className="ms-lede mt-4 max-w-2xl">{t('visitor.landing.partners.subtitle')}</p>
 
@@ -619,7 +619,7 @@ export default function LandingPage() {
 
       {/* La solution en détail */}
       <section className="bg-[var(--color-ms-900)] py-20 text-white">
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <div className="w-full">
           <h2 className="ms-display max-w-2xl text-3xl sm:text-4xl !text-white">
             {t('visitor.landing.solution.title')}
           </h2>
@@ -642,7 +642,7 @@ export default function LandingPage() {
       </section>
 
       {/* Confiance / preuves */}
-      <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
+      <section className="w-full py-20">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div>
             <h2 className="ms-display text-3xl sm:text-4xl">{t('visitor.landing.trust.title')}</h2>
@@ -678,7 +678,7 @@ export default function LandingPage() {
 
       {/* Clôture */}
       <section className="ms-mesh ms-mesh--dark bg-[var(--color-ms-900)] py-20 text-white">
-        <div className="mx-auto w-full max-w-3xl px-4 text-center sm:px-6">
+        <div className="w-full text-center">
           <h2 className="ms-display text-3xl sm:text-4xl !text-white">{t('visitor.landing.closing.title')}</h2>
           <p className="ms-lede mx-auto mt-4 max-w-2xl !text-white/65">
             {t('visitor.landing.closing.subtitle')}

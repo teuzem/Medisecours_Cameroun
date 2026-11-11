@@ -441,7 +441,7 @@ function PersonnelPortalInner() {
 
   return (
     <div className="min-h-dvh bg-[#F4F0E8] text-[#142B44]">
-      <div className="mx-auto flex min-h-dvh w-full max-w-[1680px] flex-col lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      <div className="flex min-h-dvh w-full flex-col lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <aside className="relative hidden overflow-hidden bg-[#0B1A33] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
           <div
             aria-hidden="true"
@@ -465,7 +465,7 @@ function PersonnelPortalInner() {
             <Link
               href="/"
               aria-label={t('personnel.portail.retourSite')}
-              className="inline-flex w-fit items-center rounded-xl bg-white px-3.5 py-2  transition hover:bg-white/95"
+              className="inline-flex w-fit items-center rounded-xl bg-white px-3.5 py-2 transition hover:bg-white/95"
             >
               <BrandLogo size="md" priority />
             </Link>
@@ -555,7 +555,7 @@ function PersonnelPortalInner() {
 
           <div className="flex flex-1 items-center justify-center px-4 py-7 sm:px-8 sm:py-10">
             <div className="w-full max-w-[560px]">
-              <div className="rounded-[1.6rem] border border-[#E1DCD0] bg-[#FBFAF6] p-5  sm:p-7">
+              <div className="rounded-[1.6rem] border border-[#E1DCD0] bg-[#FBFAF6] p-5 sm:p-7">
                 <div
                   className="relative grid grid-cols-2 gap-1 rounded-xl border border-[#E4DED2] bg-[#F1ECE2] p-1"
                   role="tablist"
@@ -580,7 +580,7 @@ function PersonnelPortalInner() {
                         {active ? (
                           <motion.span
                             layoutId="portail-tab"
-                            className="absolute inset-0 -z-10 rounded-lg bg-white "
+                            className="absolute inset-0 -z-10 rounded-lg bg-white"
                             transition={{ type: 'spring', stiffness: 380, damping: 34 }}
                           />
                         ) : null}
@@ -673,7 +673,7 @@ function PersonnelPortalInner() {
                         <button
                           type="submit"
                           disabled={loginLoading}
-                          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#1E3A5F] px-4 text-[13px] font-semibold text-white  transition hover:bg-[#142B44] disabled:cursor-wait disabled:opacity-70"
+                          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#1E3A5F] px-4 text-[13px] font-semibold text-white transition hover:bg-[#142B44] disabled:cursor-wait disabled:opacity-70"
                         >
                           {loginLoading ? (
                             <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -1000,7 +1000,7 @@ function PersonnelPortalInner() {
                                         aria-pressed={selected}
                                         className={`flex min-h-[78px] flex-col items-start gap-2 rounded-xl border p-2.5 text-left transition ${
                                           selected
-                                            ? 'border-[#1E3A5F] bg-[#EDF2F8] shadow-[inset_0_0_0_1px_#1E3A5F]'
+                                            ? 'border-[#1E3A5F] bg-[#EDF2F8]'
                                             : 'border-[#E1DCD0] bg-white hover:border-[#B9C7D8] hover:bg-[#F8FAFC]'
                                         }`}
                                       >
@@ -1056,7 +1056,7 @@ function PersonnelPortalInner() {
                               {centre ? (
                                 <div className="rounded-xl border border-[#CFE3D9] bg-[#F4FAF7] p-4">
                                   <div className="flex items-start gap-3">
-                                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white text-emerald-700 ">
+                                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white text-emerald-700">
                                       <Building2 className="h-5 w-5" aria-hidden="true" />
                                     </span>
                                     <div className="min-w-0 flex-1">

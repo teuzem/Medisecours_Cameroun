@@ -348,7 +348,7 @@ export default function ModernChat() {
 
   return (
     <div className="min-h-screen bg-mint-50 flex items-center justify-center p-6">
-      <div className="w-full max-w-5xl bg-white rounded-lg shadow-xl overflow-hidden" style={{ boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)' }}>
+      <div className="w-full max-w-5xl bg-white rounded-lg overflow-hidden">
         <TrafficLights />
         <TopNav />
         <div className="flex h-[600px]">

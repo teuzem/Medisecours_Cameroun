@@ -241,7 +241,7 @@ export default function AdminOverview() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-full border border-slate-200 bg-white p-1 shadow-[0_8px_20px_rgba(30,58,95,0.05)]">
+          <div className="flex rounded-full border border-slate-200 bg-white p-1">
             {['7d', '30d', '90d'].map((option: string) => (
               <button
                 key={option}
@@ -311,7 +311,6 @@ export default function AdminOverview() {
                       contentStyle={{
                         borderRadius: 16,
                         border: '1px solid #E2E8F0',
-                        boxShadow: '0 10px 30px rgba(30,58,95,0.08)',
                       }}
                     />
                   </PieChart>
@@ -436,7 +435,7 @@ function DoctorsActivityPanel() {
         </div>
         <Link
           href="/admin/medecins"
-          className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-mint-600 shadow-[0_8px_20px_rgba(30,58,95,0.05)] transition hover:bg-slate-100"
+          className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-mint-600 transition hover:bg-slate-100"
         >
           <Stethoscope className="h-4 w-4" />
           {t('admin.dashboard.viewAll')}
@@ -509,7 +508,7 @@ function DoctorsActivityPanel() {
                   <Link
                     key={med.id}
                     href="/admin/medecins"
-                    className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 transition hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-[0_10px_24px_rgba(30,58,95,0.08)]"
+                    className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 transition hover:-translate-y-0.5 hover:border-gray-300 hover:"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold text-slate-900">
@@ -543,7 +542,7 @@ function DoctorsActivityPanel() {
 
 function SoftPanel({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`rounded-lg border border-slate-200 bg-white shadow-[0_18px_45px_rgba(30,58,95,0.05)] ${className}`}>
+    <div className={`rounded-lg border border-slate-200 bg-white ${className}`}>
       {children}
     </div>
   )
@@ -555,15 +554,15 @@ function ToolbarButton({ children, onClick, disabled = false }: { children: Reac
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#334155] shadow-[0_8px_20px_rgba(30,58,95,0.05)] transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-70"
+      className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#334155] transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-70"
     >
       {children}
     </button>
   )
 }
 
-  function HeroCard({ heroValue, heroTrend, secondary = [] }: { heroValue?: number; heroTrend?: number; secondary?: { label: string; value: number }[] }) {
-    const { t } = useTranslation()
+function HeroCard({ heroValue, heroTrend, secondary = [] }: { heroValue?: number; heroTrend?: number; secondary?: { label: string; value: number }[] }) {
+  const { t } = useTranslation()
   return (
     <SoftPanel className="overflow-hidden bg-[linear-gradient(135deg,#101F33_0%,#1E3A5F_60%,#24486F_100%)] p-5 text-white sm:p-6">
       <div className="flex h-full flex-col justify-between gap-6">
@@ -580,10 +579,10 @@ function ToolbarButton({ children, onClick, disabled = false }: { children: Reac
           <span className="rounded-full border border-white/10 bg-white/8 px-3 py-1 text-xs font-semibold text-mint-400">
             {t('admin.dashboard.heroTrend', { delta: formatDelta(heroTrend, t) })}
           </span>
-                </div>
+        </div>
 
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {secondary?.map((item) => (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {secondary?.map((item) => (
             <div key={item.label} className="rounded-lg border border-white/10 bg-white/6 p-4 backdrop-blur-sm">
               <p className="text-xs uppercase tracking-[0.04em] text-white/55">{item.label}</p>
               <p className="mt-2 text-2xl font-bold text-white">{formatNumber(item.value)}</p>
@@ -642,7 +641,7 @@ function InsightCard({ alert }: { alert?: any }) {
   const count = alert?.count ?? 0
 
   return (
-    <div className="rounded-lg bg-primary-900 p-5 text-white shadow-[0_18px_45px_rgba(30,58,95,0.16)] sm:p-6">
+    <div className="rounded-lg bg-primary-900 p-5 text-white sm:p-6">
       <div className="flex items-center gap-2 text-sm font-semibold text-white/70">
         <Sparkles className="h-4 w-4 text-mint-400" />
         {t('admin.dashboard.insightLabel')}
@@ -670,7 +669,7 @@ function QuickActionCard({ href, label, description, icon: Icon }: { href: strin
       href={href}
       className="rounded-lg border border-slate-200 bg-slate-50 p-4 transition hover:-translate-y-0.5 hover:border-gray-300 hover:bg-white"
     >
-      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-mint-600 shadow-[0_8px_18px_rgba(30,58,95,0.06)]">
+      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-mint-600">
         <Icon className="h-5 w-5" />
       </div>
       <p className="mt-4 text-sm font-bold text-slate-900">{label}</p>
@@ -710,7 +709,7 @@ function ActivityRow({ item }: { item: any }) {
 
   return (
     <div className="flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-mint-600 shadow-[0_8px_18px_rgba(30,58,95,0.05)]">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-mint-600">
         <Icon className="h-4.5 w-4.5" />
       </div>
       <div className="min-w-0 flex-1">

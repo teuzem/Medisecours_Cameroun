@@ -233,7 +233,7 @@ export default function FirstAidPage() {
   return (
     <main
       id="first-aid-catalogue"
-      className="scroll-mt-24 mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10"
+      className="scroll-mt-24 w-full py-8 sm:py-10"
     >
       <header className="border-b border-slate-200 pb-6 dark:border-white/10">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -406,7 +406,7 @@ export default function FirstAidPage() {
                 <Link
                   key={protocol.slug}
                   href={`/premiers-soins/${protocol.slug}`}
-                  className="group grid min-h-[176px] grid-cols-[48px_minmax(0,1fr)] gap-4 border border-slate-200 bg-white p-4 transition hover:border-emerald-400 hover:shadow-sm dark:border-white/10 dark:bg-slate-900 dark:hover:border-emerald-500/50"
+                  className="group grid min-h-[176px] grid-cols-[48px_minmax(0,1fr)] gap-4 border border-slate-200 bg-white p-4 transition hover:border-emerald-400 hover: dark:border-white/10 dark:bg-slate-900 dark:hover:border-emerald-500/50"
                 >
                   <span className="flex h-12 w-12 items-center justify-center bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
                     <Icon className="h-6 w-6" aria-hidden="true" />

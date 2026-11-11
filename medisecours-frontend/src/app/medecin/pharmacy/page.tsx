@@ -120,7 +120,7 @@ export default function PharmacyPage() {
   )
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
+    <div className="w-full py-6 lg:py-8">
       <div className="medecin-consultations-header mb-8">
         <h1 className="font-display text-2xl font-bold">{t('medecin.pharmacy.title')}</h1>
         <p className="mt-1 max-w-3xl">{t('medecin.pharmacy.description')}</p>
@@ -353,7 +353,7 @@ export default function PharmacyPage() {
             {pharmacies.map((pharmacy) => (
               <article
                 key={pharmacy.id}
-                className="flex min-w-0 flex-col rounded-2xl border border-primary-100 bg-white p-5  transition hover:border-mint-300  dark:border-white/10 dark:bg-primary-900"
+                className="flex min-w-0 flex-col rounded-2xl border border-primary-100 bg-white p-5 transition hover:border-mint-300 dark:border-white/10 dark:bg-primary-900"
               >
                 <div className="flex items-start gap-3">
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300">
@@ -401,7 +401,7 @@ export default function PharmacyPage() {
                     {t('medecin.pharmacy.viewOnMap')}
                   </Link>
                   <Link
-                    href={`/patient/etablissements/${pharmacy.id}`}
+                    href={`/etablissements/${pharmacy.id}`}
                     className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-primary-100 px-3 text-xs font-bold text-primary-700 transition hover:bg-primary-50 dark:border-white/10 dark:text-mint-300 dark:hover:bg-white/5"
                   >
                     <Building2 className="h-3.5 w-3.5" />

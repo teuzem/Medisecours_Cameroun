@@ -52,7 +52,7 @@ export default function PatientFavorisPage() {
   const loading = loadingFavoris || isLoading
 
   return (
-    <div className="mx-auto w-full max-w-5xl min-w-0 px-3 py-6 sm:px-6">
+    <div className="w-full min-w-0 py-6">
       <SectionHeader
         title={t('patient.favoris.title')}
         description={t('patient.favoris.subtitle')}

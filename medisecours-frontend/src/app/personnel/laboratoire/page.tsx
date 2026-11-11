@@ -905,7 +905,7 @@ export default function LaboratoirePage() {
   const hasExistingLines = lines.some((line) => line.libelle.trim() !== '' || line.valeur.trim() !== '')
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+    <div className="py-5">
       <section className="relative overflow-hidden rounded-xl border border-[#E3DED2] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33] sm:p-6">
         <div className="relative">
           <div className="flex flex-wrap items-start justify-between gap-4">

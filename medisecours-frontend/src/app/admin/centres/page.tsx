@@ -220,9 +220,9 @@ export default function AdminCentresPage() {
   if (loading) return <LoadingSpinner label={t('admin.centres.loading')} />
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
+    <div className="space-y-6">
       {/* Header */}
-      <section className="bg-primary-500 p-6 text-white shadow-[0_18px_45px_rgba(15,36,24,0.16)]">
+      <section className="bg-primary-500 p-6 text-white">
         <h1 className="font-display text-3xl font-extrabold tracking-tight">{t('admin.centres.title')}</h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-white/72">
           {t('admin.centres.description')}
@@ -262,7 +262,7 @@ export default function AdminCentresPage() {
         </div>
         <Link
           href="/admin/centres/import"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-700 text-white text-sm font-semibold shadow-sm transition"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-700 text-white text-sm font-semibold transition"
         >
           <Upload className="w-4 h-4" /> {t('admin.centres.importer')}
         </Link>
@@ -288,7 +288,7 @@ export default function AdminCentresPage() {
             const isOpen = expandedTypes.has(type)
             const color = getTypeColor(type)
             return (
-              <div key={type} className="rounded-2xl bg-white dark:bg-primary-800 border border-primary-100 dark:border-white/5 overflow-hidden shadow-sm">
+              <div key={type} className="rounded-2xl bg-white dark:bg-primary-800 border border-primary-100 dark:border-white/5 overflow-hidden">
                 <button
                   onClick={() => toggleType(type)}
                   className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left transition hover:bg-primary-50 dark:hover:bg-primary-900/20"
@@ -410,7 +410,7 @@ export default function AdminCentresPage() {
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ type: 'spring', damping: 28, stiffness: 260 }}
-                className="bg-white dark:bg-primary-800 rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+                className="bg-white dark:bg-primary-800 rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
               >
                 {/* Carousel images en haut */}
                 {(function() {
@@ -629,7 +629,7 @@ export default function AdminCentresPage() {
                   exit={{ opacity: 0, scale: 0.9 }}
                   src={imgUrl(allImgs[previewIndex])}
                   alt=""
-                  className="max-w-full max-h-[90vh] rounded-2xl shadow-2xl object-contain"
+                  className="max-w-full max-h-[90vh] rounded-2xl object-contain"
                 />
               )}
             </div>
@@ -648,7 +648,7 @@ export default function AdminCentresPage() {
               <motion.form onSubmit={handleEditSave}
                 initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ type: 'spring', damping: 28, stiffness: 260 }}
-                className="bg-white dark:bg-primary-800 rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
+                className="bg-white dark:bg-primary-800 rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
               >
                 <div className="flex items-center justify-between px-6 py-4 border-b border-primary-100 dark:border-white/5">
                   <h3 className="font-display font-bold text-lg text-primary-900 dark:text-sable">{t('admin.centres.editTitle')}</h3>
@@ -742,7 +742,7 @@ export default function AdminCentresPage() {
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
-                className="bg-white dark:bg-primary-800 rounded-xl shadow-2xl w-full max-w-sm p-6 text-center"
+                className="bg-white dark:bg-primary-800 rounded-xl w-full max-w-sm p-6 text-center"
               >
                 <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-urgence-100 dark:bg-urgence-900/30 flex items-center justify-center">
                   <Trash2 className="w-6 h-6 text-urgence-500" />
@@ -782,7 +782,7 @@ function Field({ label, value, onChange, required }: { label: string; value: str
 
 function StatCard({ label, value, color, icon: Icon }: { label: string; value: any; color: string; icon: any }) {
   return (
-    <div className="relative rounded-2xl bg-white dark:bg-primary-800 border border-primary-100 dark:border-white/5 p-5 shadow-sm">
+    <div className="relative rounded-2xl bg-white dark:bg-primary-800 border border-primary-100 dark:border-white/5 p-5">
       <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-3" style={{ backgroundColor: `${color}1A` }}>
         <Icon className="w-5 h-5" style={{ color }} />
       </div>

@@ -125,7 +125,7 @@ export default function PatientEtablissementsPage() {
   ]
 
   return (
-    <div className="mx-auto w-full max-w-5xl min-w-0 px-3 py-6 sm:px-6">
+    <div className="w-full min-w-0 py-6">
       <SectionHeader title={t('patient.etablissements.title')} description={t('patient.etablissements.subtitle')} />
 
       {/* Search + zones */}

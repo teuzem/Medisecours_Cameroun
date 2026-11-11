@@ -161,7 +161,7 @@ export default function PersonnelPharmaciePage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl p-4 sm:p-6">
+    <div className="py-4 sm:py-6">
       <div>
         <h2 className="font-display text-lg font-bold text-[#0F2C52] dark:text-white">{t('personnel.pharmacie.titre')}</h2>
         <p className="mt-1 text-sm text-[#6B7280] dark:text-[#9CA3AF]">{t('personnel.pharmacie.intro')}</p>

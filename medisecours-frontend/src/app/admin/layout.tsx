@@ -206,7 +206,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     onClick={() => setMobileOpen(false)}
                     className={`flex items-center justify-between gap-3 rounded-2xl px-3.5 py-3 text-sm transition ${
                       active
-                        ? 'bg-[#0f2418] text-white shadow-[0_12px_24px_rgba(30,58,95,0.2)]'
+                        ? 'bg-[#0f2418] text-white'
                         : 'text-[#5d675b] hover:bg-[#edf1ea] hover:text-[#162117]'
                     }`}
                   >
@@ -315,7 +315,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                           href={href}
                           className={`flex items-center justify-between gap-3 rounded-2xl px-3.5 py-3 text-sm transition ${
                             active
-                              ? 'bg-[#0f2418] text-white shadow-[0_12px_24px_rgba(30,58,95,0.2)]'
+                              ? 'bg-[#0f2418] text-white'
                               : 'text-[#5d675b] hover:bg-[#edf1ea] hover:text-[#162117]'
                           }`}
                         >
@@ -464,7 +464,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </div>
             </header>
 
-            <main className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6">
+            <main className="min-h-0 flex-1 overflow-y-auto py-5 sm:py-6">
               {children}
             </main>
           </SidebarBlock>

@@ -42,7 +42,7 @@ export function SosJournal({ sosId, onClose }: { sosId: number; onClose: () => v
       aria-label={t('sos.journal')}
     >
       <div
-        className="max-h-[80vh] w-full max-w-lg overflow-hidden rounded-t-2xl bg-white shadow-2xl dark:bg-slate-900 sm:rounded-2xl"
+        className="max-h-[80vh] w-full max-w-lg overflow-hidden rounded-t-2xl bg-white dark:bg-slate-900 sm:rounded-2xl"
         onClick={(event) => event.stopPropagation()}
       >
         <header className="flex items-center gap-2 border-b border-slate-100 px-4 py-3 dark:border-white/10">

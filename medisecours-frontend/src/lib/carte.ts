@@ -20,6 +20,19 @@ export type EtablissementType =
   | 'laboratoire'
   | 'centre_specialise'
 
+export interface JourHoraire {
+  open?: string | null
+  close?: string | null
+  closed?: boolean
+}
+
+/** Horaires propres à un service, distincts de l'ouverture des portes. */
+export interface ServiceHoraire {
+  nom: string
+  weekly?: Record<string, JourHoraire>
+  note?: string | null
+}
+
 export interface CarteCentre {
   id: number
   nom: string
@@ -36,9 +49,10 @@ export interface CarteCentre {
   telephone?: string
   horaires?: string
   horairesDetails?: {
-    weekly?: Record<string, { open?: string | null; close?: string | null; closed?: boolean }>
+    weekly?: Record<string, JourHoraire>
     holidays?: string[]
     exceptions?: string[]
+    services?: ServiceHoraire[]
   } | null
   email?: string
   siteWeb?: string

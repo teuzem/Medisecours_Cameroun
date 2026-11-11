@@ -239,7 +239,7 @@ export default function PersonnelDossiersPage() {
   const inputCls = 'w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm dark:border-white/10 dark:bg-[#0B1A33] dark:text-white'
 
   return (
-    <div className="mx-auto max-w-4xl p-4 sm:p-6">
+    <div className="py-4 sm:py-6">
       <h2 className="font-display text-lg font-bold text-[#0F2C52] dark:text-white">
         {t('personnel.dossiers.titre')}
       </h2>

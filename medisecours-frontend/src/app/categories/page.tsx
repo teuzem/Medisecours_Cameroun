@@ -75,7 +75,7 @@ export default function CategoriesPage() {
   }, [])
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-16">
+    <div className="py-16">
       <div className="flex items-center gap-3 mb-3">
         <LayoutGrid className="w-8 h-8 text-mint-500" />
         <h1 className="font-display font-bold text-4xl text-primary-900 dark:text-sable">{t('visitor.categories.title')}</h1>
@@ -122,7 +122,7 @@ export default function CategoriesPage() {
               exit={{ opacity: 0, scale: 0.92, y: 30 }}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#162032] border border-slate-100 dark:border-white/[0.06] shadow-2xl p-8"
+              className="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#162032] border border-slate-100 dark:border-white/[0.06] p-8"
             >
               {/* Close button */}
               <button

@@ -94,7 +94,7 @@ export default function PrescriptionsModal({ onClose, onSelect }: {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
           onClick={(e) => e.stopPropagation()}
-          className="bg-white dark:bg-primary-800 rounded-2xl shadow-xl w-full max-w-3xl max-h-[85vh] overflow-hidden flex flex-col"
+          className="bg-white dark:bg-primary-800 rounded-2xl w-full max-w-3xl max-h-[85vh] overflow-hidden flex flex-col"
         >
           {/* Header */}
           <div className="flex items-center justify-between p-5 border-b border-primary-100 dark:border-white/10 shrink-0">
@@ -128,7 +128,7 @@ export default function PrescriptionsModal({ onClose, onSelect }: {
                   onClick={() => setTab(tabItem.key)}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition ${
                     tab === tabItem.key
-                      ? 'bg-primary-500 text-white shadow-md shadow-primary-500/25'
+                      ? 'bg-primary-500 text-white shadow-primary-500/25'
                       : 'bg-primary-50 dark:bg-primary-900 text-primary-300 dark:text-sable/70 border border-primary-100 dark:border-white/10 hover:bg-primary-100 dark:hover:bg-primary-700'
                   }`}
                 >

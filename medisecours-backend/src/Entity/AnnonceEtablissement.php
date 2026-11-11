@@ -34,6 +34,11 @@ class AnnonceEtablissement
     public const CATEGORIE_RECRUTEMENT = 'recrutement';
     public const CATEGORIE_SERVICE = 'service';
     public const CATEGORIE_PREVENTION = 'prevention';
+    public const CATEGORIE_OFFRE_EMPLOI = 'offre_emploi';
+    public const CATEGORIE_OPPORTUNITE = 'opportunite';
+    public const CATEGORIE_CAMPAGNE = 'campagne';
+    public const CATEGORIE_COMMUNIQUE = 'communique';
+    public const CATEGORIE_TRAVAUX = 'travaux';
 
     public const CATEGORIES = [
         self::CATEGORIE_INFORMATION,
@@ -42,6 +47,11 @@ class AnnonceEtablissement
         self::CATEGORIE_RECRUTEMENT,
         self::CATEGORIE_SERVICE,
         self::CATEGORIE_PREVENTION,
+        self::CATEGORIE_OFFRE_EMPLOI,
+        self::CATEGORIE_OPPORTUNITE,
+        self::CATEGORIE_CAMPAGNE,
+        self::CATEGORIE_COMMUNIQUE,
+        self::CATEGORIE_TRAVAUX,
     ];
 
     #[ORM\Id]

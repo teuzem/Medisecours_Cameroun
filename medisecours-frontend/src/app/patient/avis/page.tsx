@@ -192,7 +192,7 @@ export default function PatientAvisPage() {
   )
 
   return (
-    <div className="mx-auto w-full max-w-3xl min-w-0 px-3 py-6 sm:px-6">
+    <div className="w-full min-w-0 py-6">
       <SectionHeader
         title={t('patient.avisPage.title')}
         description={t('patient.avisPage.subtitle')}
@@ -267,7 +267,7 @@ export default function PatientAvisPage() {
                   </p>
                   {a.etablissement?.id ? (
                     <Link
-                      href={`/patient/etablissements/${a.etablissement.id}#avis`}
+                      href={`/etablissements/${a.etablissement.id}#avis`}
                       className="inline-flex items-center gap-1 text-[11px] font-bold text-primary-700 transition hover:text-primary-900 dark:text-mint-300 dark:hover:text-mint-200"
                     >
                       <Pencil className="h-3 w-3" aria-hidden="true" />

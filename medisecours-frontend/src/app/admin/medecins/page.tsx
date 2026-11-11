@@ -132,7 +132,7 @@ export default function MedecinsPage() {
   if (loading) return <LoadingSpinner label={t('admin.medecins.loading')} />
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
+    <div className="space-y-6">
 
       {/* Header stats */}
       <div className="grid grid-cols-3 gap-4">
@@ -145,7 +145,7 @@ export default function MedecinsPage() {
       <div className="flex justify-end">
         <Link
           href="/admin/medecins/import"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-700 text-white text-sm font-semibold shadow-sm transition"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-700 text-white text-sm font-semibold transition"
         >
           <Upload className="w-4 h-4" /> {t('admin.medecins.importCsv')}
         </Link>
@@ -159,7 +159,7 @@ export default function MedecinsPage() {
             onClick={() => setTab(key)}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition ${
               tab === key
-                ? 'bg-primary-500 text-white shadow-lg'
+                ? 'bg-primary-500 text-white'
                 : 'bg-white dark:bg-primary-800 text-primary-700 dark:text-sable border border-primary-100 dark:border-white/10 hover:border-mint-500'
             }`}
           >
@@ -182,7 +182,7 @@ export default function MedecinsPage() {
           description={t('admin.medecins.emptyDesc')}
         />
       ) : (
-        <div className="rounded-2xl bg-white dark:bg-primary-800 border border-primary-100 dark:border-white/5 overflow-hidden shadow-sm">
+        <div className="rounded-2xl bg-white dark:bg-primary-800 border border-primary-100 dark:border-white/5 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-primary-50 dark:bg-primary-900/40 text-primary-700 dark:text-sable">
@@ -319,7 +319,7 @@ export default function MedecinsPage() {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.97, y: 16 }}
                 transition={{ duration: 0.2 }}
-                className="pointer-events-auto flex h-full w-full max-w-7xl flex-col overflow-hidden bg-white shadow-2xl dark:bg-primary-900 sm:h-[92vh] sm:rounded-2xl sm:border sm:border-white/10"
+                className="pointer-events-auto flex h-full w-full max-w-7xl flex-col overflow-hidden bg-white dark:bg-primary-900 sm:h-[92vh] sm:rounded-2xl sm:border sm:border-white/10"
               >
                 <header className="flex shrink-0 items-center justify-between gap-4 border-b border-primary-100 px-4 py-3 dark:border-white/10 sm:px-6">
                   <div className="flex min-w-0 items-center gap-3">
@@ -681,7 +681,7 @@ function ProtectedIdentityMedia({ label, media, portrait = false }) {
 
 function StatCard({ label, value, color, icon: Icon, badge }) {
   return (
-    <div className="relative rounded-2xl bg-white dark:bg-primary-800 border border-primary-100 dark:border-white/5 p-5 shadow-sm">
+    <div className="relative rounded-2xl bg-white dark:bg-primary-800 border border-primary-100 dark:border-white/5 p-5">
       {badge && value > 0 && (
         <span className="absolute top-3 right-3 flex h-2.5 w-2.5">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ backgroundColor: color }} />

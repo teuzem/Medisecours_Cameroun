@@ -15,7 +15,7 @@ export default function PersonnelParametresPage() {
   const { t } = useTranslation()
 
   return (
-    <div className="mx-auto w-full max-w-3xl min-w-0 px-3 py-6 sm:px-6">
+    <div className="w-full min-w-0 py-6">
       <SectionHeader
         title={t('personnel.parametres.titre')}
         description={t('personnel.parametres.description')}

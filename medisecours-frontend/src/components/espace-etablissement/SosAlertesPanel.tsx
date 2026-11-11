@@ -506,7 +506,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
                           role="radio"
                           aria-checked={gravite === code}
                           onClick={() => setGravite(code)}
- className={`rounded-md py-2 text-xs font-semibold transition ${
+                          className={`rounded-md py-2 text-xs font-semibold transition ${
                             gravite === code
                               ? 'bg-white text-slate-900  dark:bg-slate-800 dark:text-white'
                               : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
@@ -621,7 +621,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
           {t('sos.titre')}
         </h3>
         <span
- className={`inline-flex items-center gap-2 rounded-md px-2.5 py-1 text-sm font-semibold tabular-nums ${
+          className={`inline-flex items-center gap-2 rounded-md px-2.5 py-1 text-sm font-semibold tabular-nums ${
             ouvertes.length > 0
               ? 'bg-red-600 text-white'
               : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'

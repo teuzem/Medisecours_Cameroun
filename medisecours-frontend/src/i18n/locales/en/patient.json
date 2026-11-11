@@ -134,7 +134,12 @@
       "shared": "Link copied.",
       "mapPreview": "Location on map",
       "viewOnMap": "View on map",
-      "teamSeeAll": "See the whole team"
+      "teamSeeAll": "See the whole team",
+      "loading": "Loading facility",
+      "notFoundAide": "This facility does not exist or is no longer published.",
+      "city": "City",
+      "rendezVous": "Appointment booking",
+      "ambulance": "Ambulance"
     },
     "favoris": {
       "title": "My favorite facilities",

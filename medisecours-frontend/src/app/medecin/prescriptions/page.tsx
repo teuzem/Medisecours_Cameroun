@@ -179,7 +179,7 @@ export default function MedecinPrescriptionsPage() {
   }, [deleteTarget, mutate, toast, t])
 
   return (
-    <div className="medecin-consultations-page max-w-7xl mx-auto px-4 sm:px-6 py-6 lg:py-8">
+    <div className="medecin-consultations-page py-6 lg:py-8">
       {/* En-tête */}
       <div className="medecin-consultations-header mb-8">
         <h1 className="font-display text-2xl font-bold">{t('prescriptions.title')}</h1>
@@ -269,7 +269,7 @@ export default function MedecinPrescriptionsPage() {
           description={query ? t('prescriptions.noResultDesc') : t('prescriptions.noPrescriptionDesc')}
           action={!query ? (
             <button onClick={() => setNewPrescription(true)} className="medecin-consultation-btn-accent">
-              <PenLine className="w-4 h-4" /> {t('prescriptions.create')}
+            <PenLine className="w-4 h-4" /> {t('prescriptions.create')}
             </button>
           ) : undefined}
         />

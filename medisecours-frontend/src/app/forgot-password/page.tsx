@@ -97,7 +97,7 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl bg-mint-500 hover:bg-mint-700 text-white font-semibold shadow-lg transition disabled:opacity-60"
+              className="w-full py-3 rounded-xl bg-mint-500 hover:bg-mint-700 text-white font-semibold transition disabled:opacity-60"
             >
               {loading ? t('visitor.forgotPassword.sending') : t('visitor.forgotPassword.sendLink')}
             </button>

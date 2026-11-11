@@ -69,7 +69,7 @@ export default function DashboardCatalogueSearch() {
         </div>
 
         {open && results.length > 0 && (
-          <div className="absolute left-0 right-0 top-full mt-1 z-20 rounded-xl border border-[#E5E7EB] bg-white  overflow-hidden">
+          <div className="absolute left-0 right-0 top-full mt-1 z-20 rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
             {results.map((m) => (
               <button
                 key={m.id}
@@ -94,7 +94,7 @@ export default function DashboardCatalogueSearch() {
         )}
 
         {open && !isLoading && debouncedQuery.trim().length >= 2 && results.length === 0 && (
-          <div className="absolute left-0 right-0 top-full mt-1 z-20 rounded-xl border border-[#E5E7EB] bg-white ">
+          <div className="absolute left-0 right-0 top-full mt-1 z-20 rounded-xl border border-[#E5E7EB] bg-white">
             <div className="px-4 py-6 text-center text-sm text-[#9CA3AF]">{t('medecin.dashboard.catalogue.noResult')}</div>
           </div>
         )}

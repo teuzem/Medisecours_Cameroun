@@ -381,7 +381,7 @@ export default function PatientConsultationsPage() {
   if (!user) return <LoadingSpinner label={t('common.loading')} />
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+    <main className="w-full py-8 sm:py-10">
       <header className="border-b border-slate-200 pb-6 dark:border-white/10">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
@@ -472,7 +472,7 @@ export default function PatientConsultationsPage() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             onSubmit={createConsultation}
-            className="mt-6 border border-slate-200 bg-white p-5  dark:border-white/10 dark:bg-slate-900 sm:p-6"
+            className="mt-6 border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-slate-900 sm:p-6"
           >
             <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-5 dark:border-white/10">
               <div className="flex gap-3">
@@ -619,7 +619,7 @@ export default function PatientConsultationsPage() {
       <section className="mt-8 border-t border-slate-200 pt-8 dark:border-white/10">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-          <h2 className="mt-1 font-display text-2xl font-bold text-slate-950 dark:text-white">
+            <h2 className="mt-1 font-display text-2xl font-bold text-slate-950 dark:text-white">
               {showHistory
                 ? t('patient.consultations.historyTitle')
                 : t('patient.consultations.recentTitle')}
@@ -759,7 +759,7 @@ export default function PatientConsultationsPage() {
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
-                    className="flex min-h-56 flex-col border border-slate-200 bg-white transition hover:border-slate-300  dark:border-white/10 dark:bg-slate-900 dark:hover:border-white/20"
+                    className="flex min-h-56 flex-col border border-slate-200 bg-white transition hover:border-slate-300 dark:border-white/10 dark:bg-slate-900 dark:hover:border-white/20"
                   >
                     <div className="flex flex-1 gap-4 p-4 sm:p-5">
                       <span className={`flex h-12 w-12 shrink-0 items-center justify-center ${style.icon}`}>
@@ -772,7 +772,7 @@ export default function PatientConsultationsPage() {
                               {t(style.labelKey)}
                             </span>
                             <span
- className={`inline-flex items-center gap-1 border px-2 py-1 text-[10px] font-semibold ${
+                              className={`inline-flex items-center gap-1 border px-2 py-1 text-[10px] font-semibold ${
                                 (consultation.mode ?? 'PRESENTIEL') === 'TELECONSULTATION'
                                   ? 'border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-sky-200'
                                   : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300'

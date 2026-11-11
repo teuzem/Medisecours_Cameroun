@@ -117,7 +117,7 @@ export default function PremierSoinEditModal({
       className="dashboard-theme fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
-      <div className="flex max-h-[85vh] w-full max-w-lg flex-col bg-white rounded-3xl shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="flex max-h-[85vh] w-full max-w-lg flex-col bg-white rounded-3xl" onClick={(e) => e.stopPropagation()}>
         <div className="shrink-0 bg-primary-500 px-6 pb-5 pt-7">
           <button onClick={onClose} className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-white/60 transition hover:bg-white/20 hover:text-white">
             <X className="h-4 w-4" />
@@ -167,7 +167,7 @@ export default function PremierSoinEditModal({
                       <ChevronsUpDown className="h-4 w-4 text-[#7a8578]" />
                     </Combobox.Button>
                   </div>
-                  <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-2xl border border-[#dfe5db] bg-white shadow-lg">
+                  <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-2xl border border-[#dfe5db] bg-white">
                     {filteredMaladies.length === 0 ? (
                       <div className="px-4 py-8 text-center text-sm text-[#aab3a8]">
                         {t('admin.premierSoinModal.aucuneMaladie')}

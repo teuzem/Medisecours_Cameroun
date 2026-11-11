@@ -120,7 +120,7 @@ export default function PersonnelAccueilPage() {
   )
 
   return (
-    <div className="mx-auto max-w-3xl p-4 sm:p-6">
+    <div className="py-4 sm:py-6">
       <h2 className="font-display text-lg font-bold text-[#0F2C52] dark:text-white">
         {t('personnel.accueil.titre')}
       </h2>

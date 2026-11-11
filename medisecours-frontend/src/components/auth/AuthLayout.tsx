@@ -36,7 +36,7 @@ export default function AuthLayout({ title, description, children, variant = 'lo
   ]
   return (
     <div className="flex min-h-dvh items-center justify-center bg-sable px-3 py-3 text-primary-600 sm:px-6 sm:py-6 dark:bg-primary-900 dark:text-primary-100">
-      <section className="grid w-full max-w-[1180px] overflow-hidden border border-primary-500/20 bg-white shadow-[0_28px_90px_rgba(30,58,95,0.18)] lg:min-h-[720px] lg:grid-cols-[0.86fr_1.14fr] dark:border-white/10 dark:bg-primary-800 dark:shadow-[0_28px_90px_rgba(0,0,0,0.48)]">
+      <section className="grid w-full max-w-[1180px] overflow-hidden border border-primary-500/20 bg-white lg:min-h-[720px] lg:grid-cols-[0.86fr_1.14fr] dark:border-white/10 dark:bg-primary-800 dark:">
         <aside className="relative isolate flex min-h-[240px] flex-col overflow-hidden bg-primary-500 text-white sm:min-h-[280px] lg:min-h-full lg:justify-between dark:bg-primary-700">
           <Image
             src={visual.src}
@@ -63,7 +63,7 @@ export default function AuthLayout({ title, description, children, variant = 'lo
           </div>
 
           <div className="relative mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center px-5 py-5 text-center sm:px-8 lg:py-10">
-            <div className="mb-4 flex h-[76px] w-[218px] items-center justify-center overflow-hidden bg-white p-2 shadow-[0_12px_35px_rgba(0,0,0,0.35)] sm:h-[84px] sm:w-[238px]">
+            <div className="mb-4 flex h-[76px] w-[218px] items-center justify-center overflow-hidden bg-white p-2 sm:h-[84px] sm:w-[238px]">
               <Image
                 src="/brand/medisecours-logo.png"
                 alt="MediSecours"
@@ -73,7 +73,7 @@ export default function AuthLayout({ title, description, children, variant = 'lo
                 className="h-auto w-[210px] object-contain sm:w-[230px]"
               />
             </div>
-            <h2 className="mt-2 font-display text-2xl font-extrabold leading-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] sm:text-3xl lg:text-4xl">
+            <h2 className="mt-2 font-display text-2xl font-extrabold leading-tight text-white drop- sm:text-3xl lg:text-4xl">
               {t('visitor.authLayout.headline')}
             </h2>
             <p className="mt-4 hidden text-sm leading-6 text-white/85 sm:block">

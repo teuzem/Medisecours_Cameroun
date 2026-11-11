@@ -221,9 +221,9 @@ export default function AdminSosPage() {
   ]
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
+    <div className="w-full py-6">
       <header className="mb-5 flex flex-wrap items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-red-600 text-white shadow-sm">
+        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-red-600 text-white">
           <Siren className="h-6 w-6" />
         </span>
         <div className="min-w-0 flex-1">

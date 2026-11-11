@@ -86,7 +86,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
           exit={{ opacity: 0, scale: 0.92, y: 40 }}
           transition={{ type: 'spring', damping: 28, stiffness: 320 }}
           onClick={(e) => e.stopPropagation()}
-          className="relative bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-hidden shadow-2xl flex flex-col"
+          className="relative bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col"
         >
           {/* Bouton fermer (✕) */}
           <button
@@ -113,7 +113,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
 
             {/* Badge de gravité en position absolue */}
             <div className="absolute bottom-4 left-5">
-              <span className={`inline-flex items-center gap-1.5 ${severity.color} text-white text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full shadow-lg`}>
+              <span className={`inline-flex items-center gap-1.5 ${severity.color} text-white text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full`}>
                 <Activity className="w-3.5 h-3.5" />
                 {severityLabel}
               </span>
@@ -122,7 +122,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
             {/* Badge urgence */}
             {isUrgent && (
               <div className="absolute bottom-4 right-5">
-                <span className="inline-flex items-center gap-1 bg-red-500 text-white text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full shadow-lg animate-pulse">
+                <span className="inline-flex items-center gap-1 bg-red-500 text-white text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full animate-pulse">
                   <Siren className="w-3.5 h-3.5" />
                   {t('visitor.components.maladieDetail.urgentCare')}
                 </span>

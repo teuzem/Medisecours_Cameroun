@@ -192,7 +192,7 @@ export default function MedecinHeader() {
           className="w-[320px] xl:w-[420px] rounded-full bg-[#F3F4F6] py-2 pl-10 pr-4 text-sm text-[#374151] placeholder-[#9CA3AF] outline-none transition focus:bg-white focus:ring-2 focus:ring-primary-500/20"
         />
         {showResults && debouncedQuery.trim().length >= 2 && (
-          <div className="absolute right-0 top-full mt-2 w-full min-w-[360px] rounded-xl border border-[#E5E7EB] bg-white  max-h-[70vh] overflow-y-auto">
+          <div className="absolute right-0 top-full mt-2 w-full min-w-[360px] rounded-xl border border-[#E5E7EB] bg-white max-h-[70vh] overflow-y-auto">
             {loading && (
               <div className="flex items-center justify-center gap-2 px-4 py-6 text-sm text-[#9CA3AF]">
                 <Loader2 className="h-4 w-4 animate-spin" /> {t('medecin.header.searching')}
@@ -205,7 +205,7 @@ export default function MedecinHeader() {
                   <div key={key}>
                     <div className="sticky top-0 bg-white z-10 px-4 py-1.5 border-b border-[#E5E7EB] flex items-center gap-2">
                       <config.icon className="h-3.5 w-3.5" style={{ color: config.color }} />
-                      <span className="text-[10px] font-semibold  " style={{ color: config.color }}>{t(config.labelKey)}</span>
+                      <span className="text-[10px] font-semibold" style={{ color: config.color }}>{t(config.labelKey)}</span>
                       <span className="ml-auto text-[10px] text-[#9CA3AF]">{results![key]!.length}</span>
                     </div>
                     {results![key]!.map((item) => (
@@ -264,7 +264,7 @@ export default function MedecinHeader() {
           </div>
         )}
         {showResults && debouncedQuery.trim().length > 0 && debouncedQuery.trim().length < 2 && (
-          <div className="absolute right-0 top-full mt-2 w-full min-w-[320px] rounded-xl border border-[#E5E7EB] bg-white ">
+          <div className="absolute right-0 top-full mt-2 w-full min-w-[320px] rounded-xl border border-[#E5E7EB] bg-white">
             <div className="px-4 py-6 text-center text-sm text-[#9CA3AF]">{t('medecin.header.minChars')}</div>
           </div>
         )}
@@ -289,7 +289,7 @@ export default function MedecinHeader() {
           )}
         </button>
         {notifOpen && (
-          <div className="absolute right-0 top-full mt-2 w-[380px] origin-top-right rounded-xl border border-[#E5E7EB] bg-white ">
+          <div className="absolute right-0 top-full mt-2 w-[380px] origin-top-right rounded-xl border border-[#E5E7EB] bg-white">
             <div className="flex items-center justify-between border-b border-[#E5E7EB] px-4 py-3">
               <h3 className="text-sm font-bold text-[#0F2C52]">{t('medecin.header.notifications')}</h3>
               <div className="flex items-center gap-3">
@@ -373,7 +373,7 @@ export default function MedecinHeader() {
           <ChevronDown className="hidden h-4 w-4 text-[#6B7280] sm:block" />
         </button>
         {profileOpen && (
-          <div className="absolute right-0 top-full mt-2 w-52 rounded-xl border border-[#E5E7EB] bg-white  overflow-hidden">
+          <div className="absolute right-0 top-full mt-2 w-52 rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
             <div className="border-b border-[#E5E7EB] px-4 py-3 sm:hidden">
               <div className="flex items-center gap-1.5">
                 <p className="text-sm font-semibold text-[#0F2C52]">Dr. {user?.prenom} {user?.nom}</p>

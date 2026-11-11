@@ -69,7 +69,7 @@ export default function ConsultationDetailModal({ consultationId, onClose }) {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-2xl bg-white dark:bg-primary-900 shadow-2xl"
+          className="w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-2xl bg-white dark:bg-primary-900"
         >
           {/* Header */}
           <div className="sticky top-0 z-10 flex items-center justify-between p-5 border-b border-gray-100 dark:border-white/10 bg-white dark:bg-primary-900">
@@ -81,7 +81,7 @@ export default function ConsultationDetailModal({ consultationId, onClose }) {
 
           {loading ? (
             <div className="flex items-center justify-center py-16">
-                  <div className="w-8 h-8 border-2 border-primary-500 dark:border-mint-400 border-t-transparent rounded-full animate-spin" />
+              <div className="w-8 h-8 border-2 border-primary-500 dark:border-mint-400 border-t-transparent rounded-full animate-spin" />
             </div>
           ) : !c ? (
             <div className="text-center py-16 text-gray-500 dark:text-primary-300 text-sm">{t('consultations.detail.loadError')}</div>
@@ -116,7 +116,7 @@ export default function ConsultationDetailModal({ consultationId, onClose }) {
               <div>
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-primary-400 mb-2">{t('consultations.detail.patient')}</h3>
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-primary-500 dark:bg-mint-500 flex items-center justify-center text-white dark:text-primary-900 text-sm font-bold shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-primary-500 dark:bg-mint-500 flex items-center justify-center text-white dark:text-primary-900 text-sm font-bold shrink-0">
                     {c.patient?.prenom?.[0]}{c.patient?.nom?.[0]}
                   </div>
                   <div>

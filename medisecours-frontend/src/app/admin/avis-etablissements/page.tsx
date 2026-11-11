@@ -127,7 +127,7 @@ export default function AdminAvisEtablissementsPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
+    <div className="w-full py-6">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Metric label={t('admin.avisEtablissements.statTotal')} value={stats.total} />
         <Metric label={t('admin.avisEtablissements.statSignales')} value={stats.signales} tone={stats.signales > 0 ? 'red' : 'default'} />

@@ -288,7 +288,7 @@ function StackedActivityChart({
             <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#9CA3AF' }} dy={8} minTickGap={24} />
             <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#9CA3AF' }} allowDecimals={false} />
             <RechartsTooltip
-              contentStyle={{ borderRadius: 8, border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)', fontSize: 11 }}
+              contentStyle={{ borderRadius: 8, border: 'none', fontSize: 11 }}
               formatter={(value: number, name: string) => [value, t(`etablissement.analytics.types.${name}`, name)]}
             />
             {keys.map((key) => (
@@ -338,7 +338,7 @@ function HourlyChart({ serieHoraire, accent }: { serieHoraire: number[]; accent:
           <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#9CA3AF' }} allowDecimals={false} />
           <RechartsTooltip
             cursor={{ fill: 'rgba(0,0,0,0.04)' }}
-            contentStyle={{ borderRadius: 8, border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)', fontSize: 11 }}
+            contentStyle={{ borderRadius: 8, border: 'none', fontSize: 11 }}
             formatter={(value: number) => [value, t('etablissement.analytics.interactionCount', { count: value })]}
           />
           <Bar dataKey="value" fill={accent} radius={[3, 3, 0, 0]} maxBarSize={18} animationDuration={800} />
@@ -372,7 +372,7 @@ function TypeDonut({ totaux, accent }: { totaux: Record<string, number>; accent:
             ))}
           </Pie>
           <RechartsTooltip
-            contentStyle={{ borderRadius: 8, border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)', fontSize: 11 }}
+            contentStyle={{ borderRadius: 8, border: 'none', fontSize: 11 }}
             formatter={(value: number, name: string) => [value, name]}
           />
         </PieChart>
@@ -794,7 +794,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
                   <select
                     value={metric}
                     onChange={(event) => setMetric(event.target.value as (typeof METRIC_OPTIONS)[number])}
- className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold normal-case tracking-normal text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold normal-case tracking-normal text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                   >
                     {METRIC_OPTIONS.map((key) => (
                       <option key={key} value={key}>
@@ -946,7 +946,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
                     return (
                       <div key={svc.service} title={`${svc.service}: ${svc.nb}`} className="flex items-center gap-3">
                         <span
- className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-semibold text-white ${
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-semibold text-white ${
                             i === 0 ? 'bg-amber-500' : i === 1 ? 'bg-slate-400' : i === 2 ? 'bg-orange-600' : 'bg-slate-200 dark:bg-slate-800'
                           }`}
                         >
@@ -1005,7 +1005,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
                     return (
                       <div key={m.medecinId} className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900/60">
                         <span
- className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg font-display text-sm font-semibold text-white"
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg font-display text-sm font-semibold text-white"
                           style={{ background: accent }}
                         >
                           {initials || '?'}

@@ -69,7 +69,7 @@ export default function LanguageSwitcher({ className = '' }: { className?: strin
               role="listbox"
               aria-label="Langue / Language"
               style={{ top: pos.top, left: pos.left, right: pos.right }}
-              className="fixed z-[999] w-44 rounded-none border border-primary-500/20 bg-white py-1 shadow-lg dark:border-white/15 dark:bg-primary-800"
+              className="fixed z-[999] w-44 rounded-none border border-primary-500/20 bg-white py-1 dark:border-white/15 dark:bg-primary-800"
             >
               {LOCALES.map((locale) => (
                 <button

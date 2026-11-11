@@ -50,7 +50,6 @@ export function CategoryIcon({ iconName, categoryName = '', size = 'md', classNa
       className={`inline-flex flex-shrink-0 items-center justify-center rounded-xl text-white ${sizes[size] || sizes.md} ${bg} ${className}`}
       whileHover={{
         scale: 1.15,
-        boxShadow: '0 8px 24px rgba(0,0,0,0.25)',
         transition: { type: 'spring', stiffness: 350, damping: 12 },
       }}
       whileTap={{ scale: 0.92 }}

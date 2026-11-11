@@ -139,7 +139,7 @@ function ProfileSkeleton() {
   return (
     <div className="min-h-dvh bg-[#F3F0E8]">
       <div className="h-16 border-b border-[#E4DFD3] bg-[#FBFAF6]" />
-      <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+      <div className="py-6">
         <div className="h-72 animate-pulse rounded-2xl bg-white/70" />
         <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
           <div className="h-96 animate-pulse rounded-2xl bg-white/70" />
@@ -318,7 +318,7 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
   if (error || !data) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F3F0E8] px-4 text-center">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-[#1E3A5F] ">
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-[#1E3A5F]">
           <UserRound className="h-7 w-7" aria-hidden="true" />
         </span>
         <p className="mt-5 font-display text-2xl font-bold text-[#0F2C52]">{t('personnel.profil.introuvable')}</p>
@@ -376,7 +376,7 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
   return (
     <div className={styles.page}>
       <header className={styles.topbar}>
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
           <Link href="/" aria-label={t('personnel.profil.retourAccueil')} className="shrink-0">
             <BrandLogo size="sm" priority />
           </Link>
@@ -418,7 +418,7 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1440px] px-4 pb-12 pt-4 sm:px-6 lg:px-8">
+      <main className="w-full pb-12 pt-4">
         <nav className="flex items-center gap-1.5 text-[11px] font-medium text-[#7A8798]" aria-label={t('personnel.profil.filAriane')}>
           <Link href="/personnels" className="hover:text-[#1E3A5F]">
             {t('personnel.profil.navAnnuaire')}
@@ -904,7 +904,7 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
 
             <section className="rounded-2xl border border-[#DDE8E2] bg-[#F4FAF7] p-5">
               <div className="flex items-center gap-2.5">
-                <span className="grid h-9 w-9 place-items-center rounded-lg bg-white text-emerald-700 ">
+                <span className="grid h-9 w-9 place-items-center rounded-lg bg-white text-emerald-700">
                   <ShieldCheck className="h-[18px] w-[18px]" aria-hidden="true" />
                 </span>
                 <div>

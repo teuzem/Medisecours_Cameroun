@@ -25,7 +25,7 @@ const UserAvatar = memo(function UserAvatar({ user: u, size = 40, className = ''
       <img
         src={src}
         alt={name}
-        className={`${className} rounded-full object-cover ring-2 ring-white shadow-sm shrink-0`}
+        className={`${className} rounded-full object-cover ring-2 ring-white shrink-0`}
         style={{ width: size, height: size }}
         onError={() => setImgErr(true)}
       />

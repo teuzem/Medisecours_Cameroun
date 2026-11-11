@@ -93,7 +93,7 @@ export default function PrescriptionModal({ consultation, onClose, onSaved }) {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
             onClick={(e) => e.stopPropagation()}
-            className={`bg-white dark:bg-primary-800 rounded-2xl shadow-xl ${
+            className={`bg-white dark:bg-primary-800 rounded-2xl ${
               previewMode ? 'w-full max-w-4xl max-h-[90vh] overflow-hidden' : 'w-full max-w-2xl max-h-[90vh] overflow-y-auto'
             }`}
           >

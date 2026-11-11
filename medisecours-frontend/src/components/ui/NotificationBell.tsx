@@ -24,8 +24,8 @@ export default function NotificationBell({ count = 0, href, className = '', badg
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             transition={spring}
-            className="absolute -right-0.5 -top-0.5 flex min-w-[18px] items-center justify-center rounded-full px-1 text-center text-[10px] font-bold leading-[18px] text-white shadow-lg"
-            style={{ backgroundColor: badgeColor, boxShadow: `0 2px 8px ${badgeColor}40` }}
+            className="absolute -right-0.5 -top-0.5 flex min-w-[18px] items-center justify-center rounded-full px-1 text-center text-[10px] font-bold leading-[18px] text-white"
+            style={{ backgroundColor: badgeColor }}
           >
             {count > 99 ? '99+' : count}
           </motion.span>

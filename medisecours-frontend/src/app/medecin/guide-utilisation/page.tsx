@@ -121,7 +121,7 @@ export default function MedecinGuidePage() {
     <main className="bg-white dark:bg-slate-950">
       {/* Hero */}
       <section className="border-b border-primary-400 bg-primary-500 py-16 text-white dark:border-white/10 dark:bg-primary-700 sm:py-20">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+        <div>
           <h1 className="mt-3 font-display text-4xl font-bold leading-tight sm:text-5xl">
             {t('medecin.guide.title')}
           </h1>
@@ -145,7 +145,7 @@ export default function MedecinGuidePage() {
 
       {/* Urgence */}
       <section className="border-b border-red-200 bg-red-50 py-5 dark:border-red-500/20 dark:bg-red-500/10">
-        <div className="mx-auto flex max-w-4xl items-start gap-3 px-4 sm:px-6">
+        <div className="flex items-start gap-3">
           <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-300" />
           <div>
             <p className="text-sm font-bold text-red-950 dark:text-red-100">
@@ -160,7 +160,7 @@ export default function MedecinGuidePage() {
 
       {/* Steps */}
       <section id="dashboard" className="scroll-mt-24 py-12 sm:py-16">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+        <div>
           <h2 className="mt-2 font-display text-3xl font-bold text-slate-950 dark:text-white">
             {t('medecin.guide.sectionTitle')}
           </h2>
@@ -220,7 +220,7 @@ export default function MedecinGuidePage() {
 
       {/* FAQ */}
       <section id="faq" className="scroll-mt-24 border-t border-slate-200 bg-slate-50 py-12 dark:border-white/10 dark:bg-slate-900 sm:py-16">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+        <div>
           <h2 className="mt-2 font-display text-3xl font-bold text-slate-950 dark:text-white">
             {t('medecin.guide.faqTitle')}
           </h2>

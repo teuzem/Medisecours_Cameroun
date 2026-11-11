@@ -108,7 +108,7 @@ export default function MedecinAlertesPage() {
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span
- className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
                   HABILITATION_COULEUR[hab] ?? HABILITATION_COULEUR.ouverte
                 }`}
               >
@@ -178,7 +178,7 @@ export default function MedecinAlertesPage() {
                   onClick={() => void prendre(sos)}
                   disabled={busyId === sos.id || refuse}
                   title={refuse ? t(`medecin.alertes.habilitation.${hab}`) : undefined}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white  transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {busyId === sos.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Stethoscope className="h-3.5 w-3.5" />}
                   {t('medecin.alertes.prendre')}
@@ -205,7 +205,7 @@ export default function MedecinAlertesPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
+    <div className="w-full py-6">
       {/* Bandeau de statut des actions */}
       {actionError && (
         <div role="alert" className="mb-4 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400">
@@ -221,7 +221,7 @@ export default function MedecinAlertesPage() {
       )}
 
       <div className="mb-5 flex flex-wrap items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-600 text-white ">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-600 text-white">
           <Siren className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">

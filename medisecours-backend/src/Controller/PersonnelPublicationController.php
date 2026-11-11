@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Admin;
+use App\Entity\CentreDeSante;
 use App\Entity\EtablissementManager;
 use App\Entity\MediaObject;
 use App\Entity\Medecin;
@@ -18,6 +19,7 @@ use App\Entity\PersonnelPublicationSondageVote;
 use App\Entity\PersonnelSante;
 use App\Entity\PersonnelSuivi;
 use App\Entity\User;
+use App\Repository\EtablissementEquipeRepository;
 use App\Repository\PersonnelPublicationCommentaireJaimeRepository;
 use App\Repository\PersonnelPublicationCommentaireRepository;
 use App\Repository\PersonnelPublicationEnregistrementRepository;
@@ -52,8 +54,20 @@ final class PersonnelPublicationController extends AbstractController
 {
     private const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
     private const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
+    private const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
     private const ALLOWED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
     private const ALLOWED_VIDEO_MIME_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
+    private const ALLOWED_DOCUMENT_MIME_TYPES = [
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.ms-powerpoint',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    ];
+    private const FORMATS_EVENEMENT = ['presentiel', 'en_ligne', 'hybride'];
+
+    /** @var array<string, bool> */
+    private array $gestionCache = [];
 
     public function __construct(
         private readonly EntityManagerInterface $em,
@@ -65,6 +79,7 @@ final class PersonnelPublicationController extends AbstractController
         private readonly PersonnelPublicationEnregistrementRepository $enregistrements,
         private readonly PersonnelPublicationSondageVoteRepository $votesSondage,
         private readonly PersonnelSuiviRepository $suivis,
+        private readonly EtablissementEquipeRepository $equipe,
         private readonly NotificationService $notifications,
         private readonly WebSocketNotifier $webSocket,
     ) {
@@ -157,6 +172,68 @@ final class PersonnelPublicationController extends AbstractController
     }
 
     #[Route(
+        '/api/etablissements/{id}/publications',
+        name: 'api_etablissement_publications_liste',
+        methods: ['GET'],
+        requirements: ['id' => '\d+']
+    )]
+    public function listeEtablissement(int $id, Request $request): JsonResponse
+    {
+        $centre = $this->findCentre($id);
+        $page = max(1, (int) $request->query->get('page', '1'));
+        $limit = min(20, max(1, (int) $request->query->get('limit', '10')));
+        $viewer = $this->getUser();
+        $viewer = $viewer instanceof User ? $viewer : null;
+
+        $items = $this->publications->findPageForEtablissement($centre, $page, $limit);
+
+        $response = new JsonResponse([
+            'items' => $this->serializePage($items, $viewer),
+            'total' => $this->publications->countForEtablissement($centre),
+            'page' => $page,
+            'limit' => $limit,
+            'etablissement' => $this->serializeCentre($centre),
+            'peutPublier' => $this->peutPublierDansEtablissement($centre, $viewer),
+            'peutPublierAuNom' => $this->peutGererCentre($centre, $viewer),
+        ]);
+        $response->headers->set('Cache-Control', 'no-store, must-revalidate');
+
+        return $response;
+    }
+
+    #[Route(
+        '/api/etablissements/{id}/publications/{publicationId}',
+        name: 'api_etablissement_publication_detail',
+        methods: ['GET'],
+        requirements: ['id' => '\d+', 'publicationId' => '\d+']
+    )]
+    public function detailEtablissement(int $id, int $publicationId): JsonResponse
+    {
+        $this->findCentre($id);
+        $publication = $this->findPublication($publicationId);
+        if ((int) $publication->getEtablissement()?->getId() !== $id) {
+            throw new NotFoundHttpException('Publication introuvable.');
+        }
+        $viewer = $this->getUser();
+        $viewer = $viewer instanceof User ? $viewer : null;
+        $publicationValueId = (int) $publication->getId();
+        $response = new JsonResponse($this->serializePublication(
+            $publication,
+            $viewer,
+            $this->jaimes->reactionCountsForPublications([$publicationValueId])[$publicationValueId] ?? [],
+            $viewer !== null ? ($this->jaimes->reactionsForUser([$publicationValueId], $viewer)[$publicationValueId] ?? null) : null,
+            $this->partages->countForPublication($publication),
+            $viewer !== null && $this->partages->findOneByPublicationAndUser($publication, $viewer) !== null,
+            $viewer !== null && $this->enregistrements->findOneByPublicationAndUser($publication, $viewer) !== null,
+            $this->votesSondage->countsForPublications([$publicationValueId])[$publicationValueId] ?? [],
+            $viewer !== null ? ($this->votesSondage->votesForUser([$publicationValueId], $viewer)[$publicationValueId] ?? null) : null,
+        ));
+        $response->headers->set('Cache-Control', 'private, no-store');
+
+        return $response;
+    }
+
+    #[Route(
         '/api/personnels-publics/{id}/publications',
         name: 'api_personnel_publications_create',
         methods: ['POST'],
@@ -177,12 +254,17 @@ final class PersonnelPublicationController extends AbstractController
         if ($type === PersonnelPublication::TYPE_SONDAGE) {
             throw new BadRequestHttpException('Un sondage doit proposer au moins deux réponses.');
         }
+        if ($type === PersonnelPublication::TYPE_DOCUMENT) {
+            throw new BadRequestHttpException('Sélectionnez un document à publier.');
+        }
+        $metadata = $this->readMetadata($type, $data['metadata'] ?? null);
 
         $publication = (new PersonnelPublication())
             ->setPersonnel($personnel)
             ->setAuteur($auteur)
             ->setContenu($contenu)
-            ->setType($type);
+            ->setType($type)
+            ->setMetadata($metadata);
 
         $this->em->persist($publication);
         $this->em->flush();
@@ -241,11 +323,13 @@ final class PersonnelPublicationController extends AbstractController
             ->setPurpose(MediaObject::PURPOSE_GENERAL)
             ->setUploadedBy($auteur);
 
+        $type = $this->readTypePourMedia($request);
         $publication = (new PersonnelPublication())
             ->setPersonnel($personnel)
             ->setAuteur($auteur)
             ->setContenu($contenu)
-            ->setType($this->readTypePourMedia($request))
+            ->setType($type)
+            ->setMetadata($this->readMetadataFromMultipart($request, $type))
             ->setImageMedia($media);
 
         $connection = $this->em->getConnection();
@@ -349,6 +433,56 @@ final class PersonnelPublicationController extends AbstractController
     }
 
     #[Route(
+        '/api/personnels-publics/{id}/publications/document',
+        name: 'api_personnel_publications_create_document',
+        methods: ['POST'],
+        requirements: ['id' => '[0-9a-fA-F-]{36}']
+    )]
+    public function createWithDocument(string $id, Request $request): JsonResponse
+    {
+        $personnel = $this->findPersonnel($id);
+        $auteur = $this->assertPeutPublier($personnel);
+
+        $contenu = trim((string) $request->request->get('contenu', ''));
+        $this->assertContenu($contenu, true);
+        $document = $request->files->get('document');
+        if (!$document instanceof UploadedFile) {
+            throw new BadRequestHttpException('Sélectionnez un document à publier.');
+        }
+        $media = $this->buildDocumentMedia($document, $auteur);
+
+        $publication = (new PersonnelPublication())
+            ->setPersonnel($personnel)
+            ->setAuteur($auteur)
+            ->setContenu($contenu)
+            ->setType(PersonnelPublication::TYPE_DOCUMENT)
+            ->setMetadata($this->readDocumentMetadata($request, $document))
+            ->setDocumentMedia($media);
+
+        $connection = $this->em->getConnection();
+        $connection->beginTransaction();
+        try {
+            $this->em->persist($media);
+            $this->em->persist($publication);
+            $this->em->flush();
+            $connection->commit();
+        } catch (\Throwable) {
+            if ($connection->isTransactionActive()) {
+                $connection->rollBack();
+            }
+
+            throw new BadRequestHttpException('Impossible de publier ce document pour le moment.');
+        }
+
+        $this->broadcastActivity($publication, 'created');
+
+        return new JsonResponse(
+            $this->serializePublication($publication, $auteur),
+            Response::HTTP_CREATED
+        );
+    }
+
+    #[Route(
         '/api/personnels-publics/{id}/publications/sondage',
         name: 'api_personnel_publications_create_sondage',
         methods: ['POST'],
@@ -370,6 +504,236 @@ final class PersonnelPublicationController extends AbstractController
             ->setContenu($contenu)
             ->setType(PersonnelPublication::TYPE_SONDAGE)
             ->setSondageOptions($options);
+
+        $this->em->persist($publication);
+        $this->em->flush();
+        $this->broadcastActivity($publication, 'created');
+
+        return new JsonResponse(
+            $this->serializePublication($publication, $auteur),
+            Response::HTTP_CREATED
+        );
+    }
+
+    #[Route(
+        '/api/etablissements/{id}/publications',
+        name: 'api_etablissement_publications_create',
+        methods: ['POST'],
+        requirements: ['id' => '\d+']
+    )]
+    public function createEtablissement(int $id, Request $request): JsonResponse
+    {
+        $centre = $this->findCentre($id);
+        $data = $this->decodeJson($request);
+        [$auteur, $auNom] = $this->resolvePublicationEtablissement(
+            $centre,
+            $this->readAuNomEtablissement($data['auNomEtablissement'] ?? null)
+        );
+
+        $contenu = $this->readContenu($data);
+        $this->assertContenu($contenu);
+        $type = $this->readType($data);
+        if (in_array($type, [PersonnelPublication::TYPE_VIDEO, PersonnelPublication::TYPE_SONDAGE, PersonnelPublication::TYPE_DOCUMENT], true)) {
+            throw new BadRequestHttpException('Ce format nécessite sa propre zone de publication.');
+        }
+
+        $publication = $this->newEtablissementPublication($centre, $auteur, $auNom, $contenu, $type)
+            ->setMetadata($this->readMetadata($type, $data['metadata'] ?? null));
+
+        $this->em->persist($publication);
+        $this->em->flush();
+        $this->broadcastActivity($publication, 'created');
+
+        return new JsonResponse(
+            $this->serializePublication($publication, $auteur),
+            Response::HTTP_CREATED
+        );
+    }
+
+    #[Route(
+        '/api/etablissements/{id}/publications/image',
+        name: 'api_etablissement_publications_create_image',
+        methods: ['POST'],
+        requirements: ['id' => '\d+']
+    )]
+    public function createEtablissementImage(int $id, Request $request): JsonResponse
+    {
+        $centre = $this->findCentre($id);
+        [$auteur, $auNom] = $this->resolvePublicationEtablissement(
+            $centre,
+            $this->readAuNomEtablissement($request->request->get('auNomEtablissement'))
+        );
+
+        $contenu = trim((string) $request->request->get('contenu', ''));
+        $image = $request->files->get('image');
+        if (!$image instanceof UploadedFile) {
+            throw new BadRequestHttpException('Sélectionnez une image à publier.');
+        }
+        $this->assertContenu($contenu, true);
+        $media = $this->buildImageMedia($image, $auteur);
+        $type = $this->readTypePourMedia($request);
+
+        $publication = $this->newEtablissementPublication($centre, $auteur, $auNom, $contenu, $type)
+            ->setMetadata($this->readMetadataFromMultipart($request, $type))
+            ->setImageMedia($media);
+
+        $connection = $this->em->getConnection();
+        $connection->beginTransaction();
+        try {
+            $this->em->persist($media);
+            $this->em->persist($publication);
+            $this->em->flush();
+            $connection->commit();
+        } catch (\Throwable) {
+            if ($connection->isTransactionActive()) {
+                $connection->rollBack();
+            }
+
+            throw new BadRequestHttpException('Impossible de publier cette photo pour le moment.');
+        }
+
+        $this->broadcastActivity($publication, 'created');
+
+        return new JsonResponse(
+            $this->serializePublication($publication, $auteur),
+            Response::HTTP_CREATED
+        );
+    }
+
+    #[Route(
+        '/api/etablissements/{id}/publications/video',
+        name: 'api_etablissement_publications_create_video',
+        methods: ['POST'],
+        requirements: ['id' => '\d+']
+    )]
+    public function createEtablissementVideo(int $id, Request $request): JsonResponse
+    {
+        $centre = $this->findCentre($id);
+        [$auteur, $auNom] = $this->resolvePublicationEtablissement(
+            $centre,
+            $this->readAuNomEtablissement($request->request->get('auNomEtablissement'))
+        );
+
+        $contenu = trim((string) $request->request->get('contenu', ''));
+        $video = $request->files->get('video');
+        if (!$video instanceof UploadedFile) {
+            throw new BadRequestHttpException('Sélectionnez une vidéo à publier.');
+        }
+        $this->assertContenu($contenu, true);
+        $media = $this->buildVideoMedia($video, $auteur);
+
+        $publication = $this->newEtablissementPublication(
+            $centre,
+            $auteur,
+            $auNom,
+            $contenu,
+            PersonnelPublication::TYPE_VIDEO
+        )->setVideoMedia($media);
+
+        $connection = $this->em->getConnection();
+        $connection->beginTransaction();
+        try {
+            $this->em->persist($media);
+            $this->em->persist($publication);
+            $this->em->flush();
+            $connection->commit();
+        } catch (\Throwable) {
+            if ($connection->isTransactionActive()) {
+                $connection->rollBack();
+            }
+
+            throw new BadRequestHttpException('Impossible de publier cette vidéo pour le moment.');
+        }
+
+        $this->broadcastActivity($publication, 'created');
+
+        return new JsonResponse(
+            $this->serializePublication($publication, $auteur),
+            Response::HTTP_CREATED
+        );
+    }
+
+    #[Route(
+        '/api/etablissements/{id}/publications/document',
+        name: 'api_etablissement_publications_create_document',
+        methods: ['POST'],
+        requirements: ['id' => '\d+']
+    )]
+    public function createEtablissementDocument(int $id, Request $request): JsonResponse
+    {
+        $centre = $this->findCentre($id);
+        [$auteur, $auNom] = $this->resolvePublicationEtablissement(
+            $centre,
+            $this->readAuNomEtablissement($request->request->get('auNomEtablissement'))
+        );
+
+        $contenu = trim((string) $request->request->get('contenu', ''));
+        $this->assertContenu($contenu, true);
+        $document = $request->files->get('document');
+        if (!$document instanceof UploadedFile) {
+            throw new BadRequestHttpException('Sélectionnez un document à publier.');
+        }
+        $media = $this->buildDocumentMedia($document, $auteur);
+
+        $publication = $this->newEtablissementPublication(
+            $centre,
+            $auteur,
+            $auNom,
+            $contenu,
+            PersonnelPublication::TYPE_DOCUMENT
+        )
+            ->setMetadata($this->readDocumentMetadata($request, $document))
+            ->setDocumentMedia($media);
+
+        $connection = $this->em->getConnection();
+        $connection->beginTransaction();
+        try {
+            $this->em->persist($media);
+            $this->em->persist($publication);
+            $this->em->flush();
+            $connection->commit();
+        } catch (\Throwable) {
+            if ($connection->isTransactionActive()) {
+                $connection->rollBack();
+            }
+
+            throw new BadRequestHttpException('Impossible de publier ce document pour le moment.');
+        }
+
+        $this->broadcastActivity($publication, 'created');
+
+        return new JsonResponse(
+            $this->serializePublication($publication, $auteur),
+            Response::HTTP_CREATED
+        );
+    }
+
+    #[Route(
+        '/api/etablissements/{id}/publications/sondage',
+        name: 'api_etablissement_publications_create_sondage',
+        methods: ['POST'],
+        requirements: ['id' => '\d+']
+    )]
+    public function createEtablissementSondage(int $id, Request $request): JsonResponse
+    {
+        $centre = $this->findCentre($id);
+        $data = $this->decodeJson($request);
+        [$auteur, $auNom] = $this->resolvePublicationEtablissement(
+            $centre,
+            $this->readAuNomEtablissement($data['auNomEtablissement'] ?? null)
+        );
+
+        $contenu = $this->readContenu($data);
+        $this->assertContenu($contenu);
+        $options = $this->readSondageOptions($data);
+
+        $publication = $this->newEtablissementPublication(
+            $centre,
+            $auteur,
+            $auNom,
+            $contenu,
+            PersonnelPublication::TYPE_SONDAGE
+        )->setSondageOptions($options);
 
         $this->em->persist($publication);
         $this->em->flush();
@@ -442,9 +806,13 @@ final class PersonnelPublicationController extends AbstractController
         $contenu = $this->readContenu($data);
         $this->assertContenu(
             $contenu,
-            $publication->getImageMedia() !== null || $publication->getVideoMedia() !== null || $publication->hasSondage()
+            $publication->getImageMedia() !== null
+                || $publication->getVideoMedia() !== null
+                || $publication->getDocumentMedia() !== null
+                || $publication->hasSondage()
         );
 
+        $typePrecedent = $publication->getType();
         $publication->setContenu($contenu);
         if (array_key_exists('type', $data)) {
             $prochainType = $this->readType($data);
@@ -454,7 +822,17 @@ final class PersonnelPublicationController extends AbstractController
             if ($prochainType === PersonnelPublication::TYPE_SONDAGE && !$publication->hasSondage()) {
                 throw new BadRequestHttpException('Un sondage doit proposer au moins deux réponses.');
             }
+            if ($prochainType === PersonnelPublication::TYPE_DOCUMENT && $publication->getDocumentMedia() === null) {
+                throw new BadRequestHttpException('Choisissez un document pour ce type de publication.');
+            }
             $publication->setType($prochainType);
+        }
+        if ($publication->getType() !== $typePrecedent) {
+            $publication->setMetadata($publication->getType() === PersonnelPublication::TYPE_DOCUMENT
+                ? null
+                : $this->readMetadata($publication->getType(), $data['metadata'] ?? null));
+        } elseif (array_key_exists('metadata', $data) && $publication->getType() !== PersonnelPublication::TYPE_DOCUMENT) {
+            $publication->setMetadata($this->readMetadata($publication->getType(), $data['metadata']));
         }
         $publication->touch();
         $this->em->flush();
@@ -482,12 +860,13 @@ final class PersonnelPublicationController extends AbstractController
         $viewer = $this->requireUser();
         $this->assertAuteurOuAdmin($publication, $viewer);
 
-        $personnelId = (string) $publication->getPersonnel()?->getId();
         $this->em->wrapInTransaction(function () use ($publication): void {
             $image = $publication->getImageMedia();
             $video = $publication->getVideoMedia();
+            $document = $publication->getDocumentMedia();
             $publication->setImageMedia(null);
             $publication->setVideoMedia(null);
+            $publication->setDocumentMedia(null);
             $this->em->remove($publication);
             if ($image !== null) {
                 $this->em->remove($image);
@@ -495,8 +874,11 @@ final class PersonnelPublicationController extends AbstractController
             if ($video !== null) {
                 $this->em->remove($video);
             }
+            if ($document !== null) {
+                $this->em->remove($document);
+            }
         });
-        $this->broadcastToProfile($personnelId, $id, 'deleted');
+        $this->broadcastActivity($publication, 'deleted');
 
         return new JsonResponse(['supprime' => true]);
     }
@@ -745,7 +1127,7 @@ final class PersonnelPublicationController extends AbstractController
                 $parent !== null ? 'publication_reponse' : 'publication_commentaire',
                 $parent !== null ? 'Nouvelle réponse à votre commentaire' : 'Nouveau commentaire sur votre publication',
                 $this->nomComplet($viewer).($parent !== null ? ' a répondu à votre commentaire.' : ' a commenté votre publication.'),
-                '/personnel/'.(string) $publication->getPersonnel()?->getId().'#publication-'.$publication->getId(),
+                $this->publicationHref($publication),
             );
         }
         $this->em->flush();
@@ -899,11 +1281,33 @@ final class PersonnelPublicationController extends AbstractController
         return $personnel;
     }
 
+    private function findCentre(int $id): CentreDeSante
+    {
+        $centre = $this->em->getRepository(CentreDeSante::class)->find($id);
+        if (!$centre instanceof CentreDeSante) {
+            throw new NotFoundHttpException('Établissement introuvable.');
+        }
+
+        return $centre;
+    }
+
     private function findPublication(int $id): PersonnelPublication
     {
         $publication = $this->publications->find($id);
-        $personnel = $publication?->getPersonnel();
-        if (!$publication || !$personnel || $personnel->isBanni() || !$personnel->isActif() || !$personnel->estValide()) {
+        if (!$publication instanceof PersonnelPublication) {
+            throw new NotFoundHttpException('Publication introuvable.');
+        }
+
+        $personnel = $publication->getPersonnel();
+        if ($personnel !== null) {
+            if ($personnel->isBanni() || !$personnel->isActif() || !$personnel->estValide()) {
+                throw new NotFoundHttpException('Publication introuvable.');
+            }
+
+            return $publication;
+        }
+
+        if ($publication->getEtablissement() === null) {
             throw new NotFoundHttpException('Publication introuvable.');
         }
 
@@ -930,9 +1334,98 @@ final class PersonnelPublicationController extends AbstractController
         throw new AccessDeniedHttpException('Seul le propriétaire de ce profil peut publier une actualité.');
     }
 
+    /**
+     * Détermine l'auteur et l'identité de signature d'un post d'établissement.
+     *
+     * Un responsable peut publier au nom de la structure ; un membre actif de
+     * l'équipe ou un soignant rattaché publie en son propre nom sur le fil.
+     *
+     * @return array{0: User, 1: bool}
+     */
+    private function resolvePublicationEtablissement(CentreDeSante $centre, ?bool $auNomDemande): array
+    {
+        $auteur = $this->requireUser();
+        $gestionnaire = $this->peutGererCentre($centre, $auteur);
+        $auNom = $auNomDemande ?? $gestionnaire;
+
+        if ($auNom && !$gestionnaire) {
+            throw new AccessDeniedHttpException("Seuls les responsables de l'établissement peuvent publier en son nom.");
+        }
+        if (!$auNom && !$this->peutPublierDansEtablissement($centre, $auteur)) {
+            throw new AccessDeniedHttpException("Seuls les membres actifs de l'établissement peuvent publier sur son fil.");
+        }
+
+        return [$auteur, $auNom];
+    }
+
+    private function newEtablissementPublication(
+        CentreDeSante $centre,
+        User $auteur,
+        bool $auNomEtablissement,
+        string $contenu,
+        string $type,
+    ): PersonnelPublication {
+        return (new PersonnelPublication())
+            ->setEtablissement($centre)
+            ->setPersonnel($auteur instanceof PersonnelSante ? $auteur : null)
+            ->setAuNomEtablissement($auNomEtablissement)
+            ->setAuteur($auteur)
+            ->setContenu($contenu)
+            ->setType($type);
+    }
+
+    private function peutGererCentre(CentreDeSante $centre, ?User $user): bool
+    {
+        if (!$user instanceof User) {
+            return false;
+        }
+        $key = (string) $centre->getId().'|'.(string) $user->getId();
+        if (array_key_exists($key, $this->gestionCache)) {
+            return $this->gestionCache[$key];
+        }
+
+        return $this->gestionCache[$key] = in_array('ROLE_ADMIN', $user->getRoles(), true)
+            || $this->equipe->canManage($user, $centre);
+    }
+
+    private function peutPublierDansEtablissement(CentreDeSante $centre, ?User $user): bool
+    {
+        if (!$user instanceof User || $user->isBanni() || !$user->isActif()) {
+            return false;
+        }
+        if (in_array('ROLE_ADMIN', $user->getRoles(), true)) {
+            return true;
+        }
+        if ($user instanceof PersonnelSante && (int) $user->getEtablissement()?->getId() === (int) $centre->getId()) {
+            return true;
+        }
+
+        return $this->equipe->findActiveMember($user, $centre) !== null;
+    }
+
+    private function readAuNomEtablissement(mixed $value): ?bool
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        return filter_var($value, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    private function estAuteurOuGestionnaire(PersonnelPublication $publication, User $viewer): bool
+    {
+        if ((string) $publication->getAuteur()?->getId() === (string) $viewer->getId()) {
+            return true;
+        }
+
+        $centre = $publication->getEtablissement();
+
+        return $centre !== null && $this->peutGererCentre($centre, $viewer);
+    }
+
     private function assertAuteur(PersonnelPublication $publication, User $viewer): void
     {
-        if ((string) $publication->getAuteur()?->getId() !== (string) $viewer->getId()) {
+        if (!$this->estAuteurOuGestionnaire($publication, $viewer)) {
             throw new AccessDeniedHttpException('Vous ne pouvez pas modifier cette publication.');
         }
     }
@@ -940,7 +1433,7 @@ final class PersonnelPublicationController extends AbstractController
     private function assertAuteurOuAdmin(PersonnelPublication $publication, User $viewer): void
     {
         $admin = in_array('ROLE_ADMIN', $viewer->getRoles(), true);
-        if (!$admin && (string) $publication->getAuteur()?->getId() !== (string) $viewer->getId()) {
+        if (!$admin && !$this->estAuteurOuGestionnaire($publication, $viewer)) {
             throw new AccessDeniedHttpException('Vous ne pouvez pas supprimer cette publication.');
         }
     }
@@ -995,7 +1488,7 @@ final class PersonnelPublicationController extends AbstractController
     private function readTypePourMedia(Request $request): string
     {
         $type = $this->readTypeFromValue((string) $request->request->get('type', PersonnelPublication::TYPE_ACTUALITE));
-        if ($type === PersonnelPublication::TYPE_VIDEO || $type === PersonnelPublication::TYPE_SONDAGE) {
+        if (in_array($type, [PersonnelPublication::TYPE_VIDEO, PersonnelPublication::TYPE_SONDAGE, PersonnelPublication::TYPE_DOCUMENT], true)) {
             throw new BadRequestHttpException('Ce format nécessite sa propre zone de publication.');
         }
 
@@ -1037,6 +1530,342 @@ final class PersonnelPublicationController extends AbstractController
         return $options;
     }
 
+    private function buildImageMedia(UploadedFile $image, User $auteur): MediaObject
+    {
+        if (!$image->isValid()) {
+            throw new BadRequestHttpException("L'image téléversée est invalide.");
+        }
+        $mimeType = strtolower((string) ($image->getMimeType() ?: $image->getClientMimeType()));
+        if (!in_array($mimeType, self::ALLOWED_IMAGE_MIME_TYPES, true)) {
+            throw new BadRequestHttpException('Format refusé. Utilisez une image JPEG, PNG ou WebP.');
+        }
+        if (($image->getSize() ?? 0) > self::MAX_IMAGE_BYTES) {
+            throw new BadRequestHttpException('La photo ne doit pas dépasser 3 Mo.');
+        }
+        $binary = file_get_contents($image->getPathname());
+        if ($binary === false || $binary === '') {
+            throw new BadRequestHttpException("L'image est vide ou illisible.");
+        }
+        $extension = match ($mimeType) {
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+            default => 'jpg',
+        };
+
+        return (new MediaObject())
+            ->setFilePath(bin2hex(random_bytes(20)).'.'.$extension)
+            ->setOriginalName($image->getClientOriginalName())
+            ->setMimeType($mimeType)
+            ->setSize(strlen($binary))
+            ->setData($binary)
+            ->setIsPublic(true)
+            ->setPurpose(MediaObject::PURPOSE_GENERAL)
+            ->setUploadedBy($auteur);
+    }
+
+    private function buildVideoMedia(UploadedFile $video, User $auteur): MediaObject
+    {
+        if (!$video->isValid()) {
+            throw new BadRequestHttpException('La vidéo téléversée est invalide.');
+        }
+        $mimeType = strtolower((string) ($video->getMimeType() ?: $video->getClientMimeType()));
+        if (!in_array($mimeType, self::ALLOWED_VIDEO_MIME_TYPES, true)) {
+            throw new BadRequestHttpException('Format refusé. Utilisez une vidéo MP4, WebM ou MOV.');
+        }
+        if (($video->getSize() ?? 0) > self::MAX_VIDEO_BYTES) {
+            throw new BadRequestHttpException('La vidéo ne doit pas dépasser 25 Mo.');
+        }
+        $binary = file_get_contents($video->getPathname());
+        if ($binary === false || $binary === '') {
+            throw new BadRequestHttpException('La vidéo est vide ou illisible.');
+        }
+        $extension = match ($mimeType) {
+            'video/webm' => 'webm',
+            'video/quicktime' => 'mov',
+            default => 'mp4',
+        };
+
+        return (new MediaObject())
+            ->setFilePath(bin2hex(random_bytes(20)).'.'.$extension)
+            ->setOriginalName($video->getClientOriginalName())
+            ->setMimeType($mimeType)
+            ->setSize(strlen($binary))
+            ->setData($binary)
+            ->setIsPublic(true)
+            ->setPurpose(MediaObject::PURPOSE_GENERAL)
+            ->setUploadedBy($auteur);
+    }
+
+    private function buildDocumentMedia(UploadedFile $document, User $auteur): MediaObject
+    {
+        if (!$document->isValid()) {
+            throw new BadRequestHttpException('Le document téléversé est invalide.');
+        }
+        $mimeType = strtolower((string) ($document->getMimeType() ?: $document->getClientMimeType()));
+        if (!in_array($mimeType, self::ALLOWED_DOCUMENT_MIME_TYPES, true)) {
+            throw new BadRequestHttpException('Format refusé. Utilisez un PDF, un document Word ou PowerPoint.');
+        }
+        if (($document->getSize() ?? 0) > self::MAX_DOCUMENT_BYTES) {
+            throw new BadRequestHttpException('Le document ne doit pas dépasser 15 Mo.');
+        }
+        $binary = file_get_contents($document->getPathname());
+        if ($binary === false || $binary === '') {
+            throw new BadRequestHttpException('Le document est vide ou illisible.');
+        }
+        $extension = match ($mimeType) {
+            'application/pdf' => 'pdf',
+            'application/msword' => 'doc',
+            'application/vnd.ms-powerpoint' => 'ppt',
+            'application/vnd.openxmlformats-officedocument.presentationml.presentation' => 'pptx',
+            default => 'docx',
+        };
+
+        return (new MediaObject())
+            ->setFilePath(bin2hex(random_bytes(20)).'.'.$extension)
+            ->setOriginalName($document->getClientOriginalName())
+            ->setMimeType($mimeType)
+            ->setSize(strlen($binary))
+            ->setData($binary)
+            ->setIsPublic(true)
+            ->setPurpose(MediaObject::PURPOSE_GENERAL)
+            ->setUploadedBy($auteur);
+    }
+
+    private function readDocumentMetadata(Request $request, UploadedFile $document): array
+    {
+        $titre = trim((string) $request->request->get('titre', ''));
+        if ($titre === '') {
+            $titre = $document->getClientOriginalName();
+        }
+        if (mb_strlen($titre) > 160) {
+            throw new BadRequestHttpException('Le titre du document est limité à 160 caractères.');
+        }
+
+        return ['titre' => $titre];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function readMetadataFromMultipart(Request $request, string $type): ?array
+    {
+        $raw = $request->request->get('metadata');
+        if ($raw === null || $raw === '') {
+            return $this->readMetadata($type, null);
+        }
+        if (!is_string($raw)) {
+            throw new BadRequestHttpException('Les informations de la publication sont invalides.');
+        }
+        $decoded = json_decode($raw, true);
+        if (!is_array($decoded)) {
+            throw new BadRequestHttpException('Les informations de la publication sont invalides.');
+        }
+
+        return $this->readMetadata($type, $decoded);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function readMetadata(string $type, mixed $raw): ?array
+    {
+        if (!in_array($type, [
+            PersonnelPublication::TYPE_EVENEMENT,
+            PersonnelPublication::TYPE_OFFRE_EMPLOI,
+            PersonnelPublication::TYPE_ARTICLE,
+            PersonnelPublication::TYPE_CELEBRATION,
+        ], true)) {
+            return null;
+        }
+        if ($raw === null) {
+            if ($type === PersonnelPublication::TYPE_ARTICLE) {
+                return null;
+            }
+
+            throw new BadRequestHttpException('Complétez les informations de ce format de publication.');
+        }
+        if (!is_array($raw)) {
+            throw new BadRequestHttpException('Les informations de la publication sont invalides.');
+        }
+
+        return match ($type) {
+            PersonnelPublication::TYPE_EVENEMENT => $this->readEvenementMetadata($raw),
+            PersonnelPublication::TYPE_OFFRE_EMPLOI => $this->readOffreEmploiMetadata($raw),
+            PersonnelPublication::TYPE_ARTICLE => $this->readArticleMetadata($raw),
+            PersonnelPublication::TYPE_CELEBRATION => $this->readCelebrationMetadata($raw),
+            default => null,
+        };
+    }
+
+    /**
+     * @param array<string, mixed> $raw
+     *
+     * @return array<string, mixed>
+     */
+    private function readEvenementMetadata(array $raw): array
+    {
+        $date = $this->readMetaDate($raw['dateEvenement'] ?? null, "La date de l'événement", true);
+        if ($date === null) {
+            throw new BadRequestHttpException("La date de l'événement est obligatoire.");
+        }
+        $format = strtolower(trim((string) ($raw['format'] ?? 'presentiel')));
+        if (!in_array($format, self::FORMATS_EVENEMENT, true)) {
+            $format = 'presentiel';
+        }
+
+        return [
+            'dateEvenement' => $date->format('c'),
+            'format' => $format,
+            'lieu' => $this->readMetaTexte($raw['lieu'] ?? null, 160, "Le lieu de l'événement"),
+            'lien' => $this->readMetaLien($raw['lien'] ?? null),
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $raw
+     *
+     * @return array<string, mixed>
+     */
+    private function readOffreEmploiMetadata(array $raw): array
+    {
+        return [
+            'poste' => $this->requireMetaTexte($raw['poste'] ?? null, 120, 'L’intitulé du poste'),
+            'contrat' => $this->readMetaTexte($raw['contrat'] ?? null, 40, 'Le type de contrat'),
+            'lieu' => $this->readMetaTexte($raw['lieu'] ?? null, 160, 'Le lieu du poste'),
+            'salaire' => $this->readMetaTexte($raw['salaire'] ?? null, 80, 'La rémunération'),
+            'dateLimite' => $this->readMetaDate($raw['dateLimite'] ?? null, 'La date limite de candidature', true)?->format('c'),
+            'lienCandidature' => $this->readMetaLien($raw['lienCandidature'] ?? null),
+            'email' => $this->readMetaEmail($raw['email'] ?? null),
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $raw
+     *
+     * @return array<string, mixed>
+     */
+    private function readArticleMetadata(array $raw): array
+    {
+        return [
+            'titre' => $this->readMetaTexte($raw['titre'] ?? null, 160, "Le titre de l'article"),
+            'sousTitre' => $this->readMetaTexte($raw['sousTitre'] ?? null, 220, "Le sous-titre de l'article"),
+            'tempsLecture' => $this->readMetaEntier($raw['tempsLecture'] ?? null, 1, 60, 'Le temps de lecture'),
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $raw
+     *
+     * @return array<string, mixed>
+     */
+    private function readCelebrationMetadata(array $raw): array
+    {
+        return [
+            'occasion' => $this->requireMetaTexte($raw['occasion'] ?? null, 120, 'L’occasion'),
+            'dateEvenement' => $this->readMetaDate($raw['dateEvenement'] ?? null, 'La date', false)?->format('c'),
+        ];
+    }
+
+    private function readMetaTexte(mixed $value, int $max, string $label): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+        if (!is_string($value)) {
+            throw new BadRequestHttpException($label.' est invalide.');
+        }
+        $value = trim($value);
+        if ($value === '') {
+            return null;
+        }
+        if (mb_strlen($value) > $max) {
+            throw new BadRequestHttpException($label.' est limité à '.$max.' caractères.');
+        }
+
+        return $value;
+    }
+
+    private function requireMetaTexte(mixed $value, int $max, string $label): string
+    {
+        $texte = $this->readMetaTexte($value, $max, $label);
+        if ($texte === null) {
+            throw new BadRequestHttpException($label.' est obligatoire.');
+        }
+
+        return $texte;
+    }
+
+    private function readMetaDate(mixed $value, string $label, bool $futur): ?\DateTimeImmutable
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (!is_string($value)) {
+            throw new BadRequestHttpException($label.' est invalide.');
+        }
+        try {
+            $date = new \DateTimeImmutable($value);
+        } catch (\Exception) {
+            throw new BadRequestHttpException($label.' est invalide.');
+        }
+        if ($futur && $date <= new \DateTimeImmutable()) {
+            throw new BadRequestHttpException($label.' doit être dans le futur.');
+        }
+
+        return $date;
+    }
+
+    private function readMetaLien(mixed $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (!is_string($value)) {
+            throw new BadRequestHttpException('Le lien est invalide.');
+        }
+        $value = trim($value);
+        if ($value === '') {
+            return null;
+        }
+        if (mb_strlen($value) > 500) {
+            throw new BadRequestHttpException('Le lien est limité à 500 caractères.');
+        }
+        $parts = parse_url($value);
+        if (!is_array($parts)
+            || !in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true)
+            || ($parts['host'] ?? '') === ''
+        ) {
+            throw new BadRequestHttpException('Le lien doit commencer par http:// ou https://.');
+        }
+
+        return $value;
+    }
+
+    private function readMetaEmail(mixed $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (!is_string($value) || filter_var(trim($value), FILTER_VALIDATE_EMAIL) === false) {
+            throw new BadRequestHttpException('L’adresse e-mail est invalide.');
+        }
+
+        return trim($value);
+    }
+
+    private function readMetaEntier(mixed $value, int $min, int $max, string $label): ?int
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        $entier = filter_var($value, FILTER_VALIDATE_INT);
+        if ($entier === false || $entier < $min || $entier > $max) {
+            throw new BadRequestHttpException($label.' doit être compris entre '.$min.' et '.$max.'.');
+        }
+
+        return $entier;
+    }
+
     private function readTypeFromValue(mixed $type): string
     {
         if ($type === null || $type === '') {
@@ -1063,11 +1892,32 @@ final class PersonnelPublicationController extends AbstractController
 
     private function broadcastActivity(PersonnelPublication $publication, string $action): void
     {
-        $this->broadcastToProfile(
-            (string) $publication->getPersonnel()?->getId(),
-            (int) $publication->getId(),
-            $action
-        );
+        $centre = $publication->getEtablissement();
+        if ($centre !== null) {
+            $this->webSocket->broadcast([
+                'event' => 'etablissement_publication',
+                'payload' => [
+                    'centreId' => (int) $centre->getId(),
+                    'publicationId' => (int) $publication->getId(),
+                    'action' => $action,
+                ],
+            ]);
+        }
+
+        $personnelId = (string) $publication->getPersonnel()?->getId();
+        if ($personnelId !== '') {
+            $this->broadcastToProfile($personnelId, (int) $publication->getId(), $action);
+        }
+    }
+
+    private function publicationHref(PersonnelPublication $publication): string
+    {
+        $centre = $publication->getEtablissement();
+        if ($centre !== null) {
+            return '/etablissements/'.(string) $centre->getId().'#publication-'.$publication->getId();
+        }
+
+        return '/personnel/'.(string) $publication->getPersonnel()?->getId().'#publication-'.$publication->getId();
     }
 
     private function broadcastToProfile(string $personnelId, int $publicationId, string $action): void
@@ -1099,8 +1949,82 @@ final class PersonnelPublicationController extends AbstractController
             $type,
             $titre,
             $this->nomComplet($viewer).' '.$suffixe,
-            '/personnel/'.(string) $publication->getPersonnel()?->getId().'#publication-'.$publication->getId(),
+            $this->publicationHref($publication),
         );
+    }
+
+    /**
+     * @param PersonnelPublication[] $items
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function serializePage(array $items, ?User $viewer): array
+    {
+        $ids = array_values(array_filter(array_map(
+            static fn (PersonnelPublication $publication): ?int => $publication->getId(),
+            $items
+        )));
+
+        $reactions = $this->jaimes->reactionCountsForPublications($ids);
+        $myReactions = $viewer !== null ? $this->jaimes->reactionsForUser($ids, $viewer) : [];
+        $shareCounts = $this->partages->countsForPublications($ids);
+        $shared = $viewer !== null ? $this->partages->sharedPublicationIdsForUser($ids, $viewer) : [];
+        $saved = $viewer !== null ? $this->enregistrements->savedPublicationIdsForUser($ids, $viewer) : [];
+        $sondageCounts = $this->votesSondage->countsForPublications($ids);
+        $mesVotes = $viewer !== null ? $this->votesSondage->votesForUser($ids, $viewer) : [];
+
+        return array_map(
+            fn (PersonnelPublication $publication): array => $this->serializePublication(
+                $publication,
+                $viewer,
+                $reactions[$publication->getId()] ?? [],
+                $myReactions[$publication->getId()] ?? null,
+                $shareCounts[$publication->getId()] ?? 0,
+                isset($shared[$publication->getId()]),
+                isset($saved[$publication->getId()]),
+                $sondageCounts[$publication->getId()] ?? [],
+                $mesVotes[$publication->getId()] ?? null,
+            ),
+            $items
+        );
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function serializeCentre(?CentreDeSante $centre): ?array
+    {
+        if ($centre === null) {
+            return null;
+        }
+
+        return [
+            'id' => (int) $centre->getId(),
+            'nom' => $centre->getNom(),
+            'ville' => $centre->getVille(),
+            'region' => $centre->getRegion(),
+            'type' => $centre->getType(),
+            'logoUrl' => $centre->getLogoUrl(),
+        ];
+    }
+
+    /**
+     * Identité affichée pour un post publié au nom de la structure.
+     *
+     * @return array<string, mixed>
+     */
+    private function serializeCentreAuteur(CentreDeSante $centre): array
+    {
+        return [
+            'id' => (string) $centre->getId(),
+            'nom' => $centre->getNom(),
+            'prenom' => '',
+            'photoProfil' => $centre->getLogoUrl(),
+            'type' => 'centre',
+            'typePersonnel' => null,
+            'fonction' => null,
+            'etablissement' => $centre->getVille(),
+        ];
     }
 
     /**
@@ -1120,8 +2044,10 @@ final class PersonnelPublicationController extends AbstractController
         ?int $monVote = null,
     ): array {
         $auteur = $publication->getAuteur();
+        $centre = $publication->getEtablissement();
         $admin = $viewer !== null && in_array('ROLE_ADMIN', $viewer->getRoles(), true);
         $estAuteur = $viewer !== null && (string) $auteur?->getId() === (string) $viewer->getId();
+        $gestionnaire = $viewer !== null && $centre !== null && $this->peutGererCentre($centre, $viewer);
         $commentaires = $this->commentaires->findLatestForPublication($publication, 3);
         $commentaireIds = array_values(array_filter(array_map(
             static fn (PersonnelPublicationCommentaire $commentaire): ?int => $commentaire->getId(),
@@ -1138,12 +2064,21 @@ final class PersonnelPublicationController extends AbstractController
             'type' => $publication->getType(),
             'imageUrl' => $publication->getImageMedia()?->getContentUrl(),
             'videoUrl' => $publication->getVideoMedia()?->getContentUrl(),
+            'documentUrl' => $publication->getDocumentMedia()?->getContentUrl(),
+            'documentNom' => $publication->getDocumentMedia()?->getOriginalName(),
+            'documentTaille' => $publication->getDocumentMedia()?->getSize(),
+            'metadata' => $publication->getMetadata(),
             'sondage' => $publication->hasSondage()
                 ? $this->serializeSondage($publication, $sondageCounts, $monVote)
                 : null,
             'createdAt' => $publication->getCreatedAt()->format('c'),
             'updatedAt' => $publication->getUpdatedAt()->format('c'),
-            'auteur' => $this->serializeAuteur($auteur),
+            'auteur' => $publication->isAuNomEtablissement() && $centre !== null
+                ? $this->serializeCentreAuteur($centre)
+                : $this->serializeAuteur($auteur),
+            'etablissement' => $this->serializeCentre($centre),
+            'etablissementId' => $centre?->getId(),
+            'auNomEtablissement' => $publication->isAuNomEtablissement(),
             'nbJaime' => array_sum($reactions),
             'aime' => $maReaction !== null,
             'reaction' => $maReaction,
@@ -1162,8 +2097,8 @@ final class PersonnelPublicationController extends AbstractController
                 ),
                 $commentaires
             ),
-            'peutModifier' => $estAuteur,
-            'peutSupprimer' => $estAuteur || $admin,
+            'peutModifier' => $estAuteur || $gestionnaire,
+            'peutSupprimer' => $estAuteur || $gestionnaire || $admin,
         ];
     }
 

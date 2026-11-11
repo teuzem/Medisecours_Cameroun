@@ -1273,7 +1273,7 @@ function IdentityFileField({
           className="sr-only"
           onChange={(event) => onChange(event.target.files?.[0])}
         />
-        <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-white text-primary-500 shadow-sm dark:bg-slate-800 dark:text-mint-400">
+        <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-white text-primary-500 dark:bg-slate-800 dark:text-mint-400">
           {file ? <Check className="h-5 w-5 text-emerald-600" /> : <Icon className="h-5 w-5" />}
         </div>
         <span className="max-w-full break-all text-xs font-bold text-slate-800 dark:text-slate-100">

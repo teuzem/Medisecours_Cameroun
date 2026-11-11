@@ -113,7 +113,7 @@ export default function DiseaseDetailModal({ maladie, onClose, onMutate }) {
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
           transition={{ type: 'spring', damping: 28, stiffness: 260 }}
-          className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden"
+          className="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden"
         >
           {/* Image carousel */}
           <div className="relative shrink-0 w-full h-72 sm:h-80 bg-[#e8eee4] overflow-hidden">
@@ -388,7 +388,7 @@ export default function DiseaseDetailModal({ maladie, onClose, onMutate }) {
                 exit={{ opacity: 0, scale: 0.9 }}
                 src={imgUrl(images[previewIndex])}
                 alt=""
-                className="max-w-full max-h-[90vh] rounded-2xl shadow-2xl object-contain"
+                className="max-w-full max-h-[90vh] rounded-2xl object-contain"
               />
             </div>
           </>

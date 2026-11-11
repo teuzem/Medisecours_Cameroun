@@ -118,7 +118,7 @@ function formFromUser(user: any) {
 
 function Card({ accent = '', className = '', children }: { accent?: string; className?: string; children: ReactNode }) {
   return (
-    <div className={`bg-white dark:bg-primary-700/40 border border-slate-100 dark:border-white/10 rounded-2xl p-5 shadow-xs transition-all  ${accent} ${className}`}>
+    <div className={`bg-white dark:bg-primary-700/40 border border-slate-100 dark:border-white/10 rounded-2xl p-5 shadow-xs transition-all ${accent} ${className}`}>
       {children}
     </div>
   )
@@ -779,7 +779,7 @@ export default function ProfilPage() {
         </div>
       </Modal>
 
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10">
+      <div className="w-full py-6 sm:py-8 lg:py-10">
         <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h1 className="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-slate-950 dark:text-white">{isMedecin ? t('visitor.profil.titleDoctor') : t('visitor.profil.titlePatient')}</h1>
@@ -792,7 +792,7 @@ export default function ProfilPage() {
             {editing && (
               <button
                 onClick={() => setEditing(false)}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600  transition-colors hover:border-red-200 hover:text-red-600 dark:border-white/10 dark:bg-primary-800 dark:text-slate-200"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition-colors hover:border-red-200 hover:text-red-600 dark:border-white/10 dark:bg-primary-800 dark:text-slate-200"
               >
                 <X className="h-4 w-4" /> {t('visitor.profil.cancel')}
               </button>
@@ -800,7 +800,7 @@ export default function ProfilPage() {
             <button
               onClick={() => editing ? handleSave() : setEditing(true)}
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-bold text-white  shadow-primary-500/20 transition-colors hover:bg-primary-600 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-bold text-white shadow-primary-500/20 transition-colors hover:bg-primary-600 disabled:opacity-60"
             >
               {editing ? <><Save className="h-4 w-4" /> {saving ? t('visitor.profil.saving') : t('visitor.profil.save')}</> : <><Edit3 className="h-4 w-4" /> {t('visitor.profil.editProfile')}</>}
             </button>
@@ -808,10 +808,10 @@ export default function ProfilPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.75fr)]">
-          <section className="rounded-lg border border-slate-200/80 bg-white p-5  dark:border-white/10 dark:bg-primary-800/80 sm:p-6">
+          <section className="rounded-lg border border-slate-200/80 bg-white p-5 dark:border-white/10 dark:bg-primary-800/80 sm:p-6">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
               <div className="relative shrink-0">
-                <div className="h-28 w-28 overflow-hidden rounded-3xl bg-primary-500 text-3xl font-extrabold text-white  shadow-primary-500/20 ring-4 ring-mint-50 dark:ring-white/10 flex items-center justify-center">
+                <div className="h-28 w-28 overflow-hidden rounded-3xl bg-primary-500 text-3xl font-extrabold text-white shadow-primary-500/20 ring-4 ring-mint-50 dark:ring-white/10 flex items-center justify-center">
                   {user.photoProfil ? (
                     <img src={resolveImgPath(user.photoProfil)} alt="" className="h-full w-full object-cover" onError={(e) => { const img = e.target as HTMLImageElement; img.style.display = 'none'; const fb = img.nextSibling as HTMLElement | null; if (fb) fb.style.display = 'flex' }} />
                   ) : null}
@@ -820,7 +820,7 @@ export default function ProfilPage() {
                 <button
                   onClick={() => fileRef.current?.click()}
                   disabled={uploading}
-                  className="absolute -bottom-2 -right-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-950 text-white  ring-4 ring-white transition-colors hover:bg-primary-600 disabled:opacity-60 dark:ring-primary-800"
+                  className="absolute -bottom-2 -right-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-950 text-white ring-4 ring-white transition-colors hover:bg-primary-600 disabled:opacity-60 dark:ring-primary-800"
                   title={t('visitor.profil.changePhoto')}
                 >
                   <Camera className="h-4 w-4" />
@@ -853,7 +853,7 @@ export default function ProfilPage() {
             </div>
           </section>
 
-          <aside className="rounded-lg border border-slate-200/80 bg-white p-5  dark:border-white/10 dark:bg-primary-800/80 sm:p-6">
+          <aside className="rounded-lg border border-slate-200/80 bg-white p-5 dark:border-white/10 dark:bg-primary-800/80 sm:p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.04em] text-slate-400">{t('visitor.profil.medicalRecord')}</p>
@@ -943,7 +943,7 @@ export default function ProfilPage() {
                     ) : form.groupeSanguin ? (
                       <div className="flex items-center justify-between gap-3 rounded-2xl border border-red-100 bg-red-50 px-4 py-4 dark:border-red-500/20 dark:bg-red-500/10">
                         <span className="text-sm font-semibold text-slate-500 dark:text-slate-300">{t('visitor.profil.groupProvided')}</span>
-                        <span className="inline-flex items-center gap-2 rounded-full bg-red-600 px-4 py-2 text-sm font-extrabold text-white  shadow-red-600/20">
+                        <span className="inline-flex items-center gap-2 rounded-full bg-red-600 px-4 py-2 text-sm font-extrabold text-white shadow-red-600/20">
                           <Droplet className="h-4 w-4" /> {form.groupeSanguin}
                         </span>
                       </div>
@@ -1098,7 +1098,7 @@ export default function ProfilPage() {
                   }`}
                 >
                   <span
-                    className={`absolute left-0.5 top-0.5 flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white text-slate-500  transition-transform ${
+                    className={`absolute left-0.5 top-0.5 flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white text-slate-500 transition-transform ${
                       dark ? 'translate-x-[22px]' : 'translate-x-0.5'
                     }`}
                   >

@@ -246,7 +246,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
   const initials = `${medecin.prenom?.[0] ?? ''}${medecin.nom?.[0] ?? ''}`.toUpperCase() || 'DR'
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+    <main className="w-full py-8 sm:py-10">
       <Modal
         isOpen={reportOpen}
         onClose={() => {
@@ -376,7 +376,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
             }`}>
               <span className={`h-2.5 w-2.5 rounded-full ${
                 medecin.isDisponibleMaintenant ? 'bg-emerald-500' : 'bg-slate-400'
-              }`} aria-hidden="true" />
+                }`} aria-hidden="true" />
               {medecin.isDisponibleMaintenant ? t('visitor.medecinDetail.availableNow') : t('visitor.medecinDetail.unavailableNow')}
             </p>
             <p className="mt-3 text-xs leading-5 text-slate-500 dark:text-slate-400">

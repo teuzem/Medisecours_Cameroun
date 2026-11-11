@@ -23,7 +23,6 @@ import { imgUrl } from '@/lib/config'
 import {
   activityError,
   applyReaction,
-  PUBLICATION_TYPES,
   reactionTotal,
   REACTIONS,
   validPublicationContent,
@@ -35,8 +34,13 @@ import {
 import ActivityComments from './ActivityComments'
 import ActivityPoll from './ActivityPoll'
 import {
+  ActivityArticleDetails,
   ActivityAuthor,
+  ActivityCelebration,
+  ActivityDocument,
+  ActivityEventDetails,
   ActivityImage,
+  ActivityJobDetails,
   ActivityText,
   ActivityTypeBadge,
   ActivityVideo,
@@ -48,6 +52,7 @@ import styles from './PersonnelActivityFeed.module.css'
 type Props = {
   publication: PersonnelPublication
   personnelId: string
+  basePath: string
   name: string
   role: string
   photo: string | null
@@ -64,8 +69,11 @@ type LikeResponse = { aime: boolean; reaction: ReactionType | null; nbJaime: num
 type ShareResponse = { partage: boolean; nbPartages: number }
 type SaveResponse = { enregistre: boolean }
 
+/** Structured and media formats keep their own attachment, so editing only retags text formats. */
+const EDIT_TYPES: readonly PublicationType[] = ['actualite', 'conseil', 'disponibilite', 'formation']
+
 export default function ActivityPost({
-  publication, personnelId, name, role, photo, identity, authenticated, revision, onChanged, onPatch, onDeleted, onCount,
+  publication, personnelId, basePath, name, role, photo, identity, authenticated, revision, onChanged, onPatch, onDeleted, onCount,
 }: Props) {
   const { t } = useTranslation()
   const toast = useToast()
@@ -86,8 +94,8 @@ export default function ActivityPost({
   const [shareText, setShareText] = useState('')
   const [sharing, setSharing] = useState(false)
   const [error, setError] = useState('')
-  const loginHref = `/login?from=${encodeURIComponent(`/personnel/${personnelId}#publication-${publication.id}`)}`
-  const shareUrl = typeof window === 'undefined' ? '' : `${window.location.origin}/personnel/${personnelId}#publication-${publication.id}`
+  const loginHref = `/login?from=${encodeURIComponent(`${basePath}#publication-${publication.id}`)}`
+  const shareUrl = typeof window === 'undefined' ? '' : `${window.location.origin}${basePath}#publication-${publication.id}`
 
   const reactions = publication.reactions ?? {}
   const myReaction = publication.reaction ?? null
@@ -314,7 +322,7 @@ export default function ActivityPost({
           <label htmlFor={editLabel} className={styles.fieldLabel}>{t('personnel.profil.activite.modifier')}</label>
           <textarea id={editLabel} className={styles.textarea} value={content} onChange={(event) => setContent(event.target.value)} maxLength={3000} rows={4} disabled={saving} aria-invalid={Boolean(error)} aria-describedby={error ? `${editLabel}-error` : undefined} />
           <div className={styles.composerTypes} role="group" aria-label={t('personnel.profil.activite.typeLabel')}>
-            {PUBLICATION_TYPES.map((value) => {
+            {EDIT_TYPES.map((value) => {
               const { Icon } = TYPE_META[value]
               return (
                 <button key={value} type="button" disabled={saving} aria-pressed={editType === value}
@@ -334,10 +342,24 @@ export default function ActivityPost({
         </form>
       ) : publication.contenu ? <ActivityText content={publication.contenu} /> : null}
 
+      {publication.type === 'evenement' ? <ActivityEventDetails metadata={publication.metadata} /> : null}
+      {publication.type === 'offre_emploi' ? <ActivityJobDetails metadata={publication.metadata} /> : null}
+      {publication.type === 'article' ? <ActivityArticleDetails metadata={publication.metadata} /> : null}
+      {publication.type === 'celebration' ? <ActivityCelebration metadata={publication.metadata} /> : null}
+
       {publication.videoUrl ? <ActivityVideo key={publication.videoUrl} src={imgUrl(publication.videoUrl) ?? publication.videoUrl} /> : null}
 
       {publication.sondage ? (
         <ActivityPoll publication={publication} authenticated={authenticated} onPatch={onPatch} />
+      ) : null}
+
+      {publication.documentUrl ? (
+        <ActivityDocument
+          key={publication.documentUrl}
+          src={imgUrl(publication.documentUrl) ?? publication.documentUrl}
+          nom={publication.documentNom}
+          taille={publication.documentTaille}
+        />
       ) : null}
 
       {publication.imageUrl ? <ActivityImage key={publication.imageUrl} src={imgUrl(publication.imageUrl) ?? publication.imageUrl} alt={t('personnel.profil.activite.photoPublication')} /> : null}

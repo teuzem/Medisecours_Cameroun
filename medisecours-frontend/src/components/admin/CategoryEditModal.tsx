@@ -43,7 +43,7 @@ export default function CategoryEditModal({
       onKeyDown={handleKeyDown}
       tabIndex={0}
     >
-      <div className="flex max-h-[85vh] w-full max-w-lg flex-col bg-white rounded-3xl shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="flex max-h-[85vh] w-full max-w-lg flex-col bg-white rounded-3xl" onClick={(e) => e.stopPropagation()}>
         <div className="shrink-0 bg-primary-500 px-6 pb-5 pt-7">
           <button onClick={onClose} className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-white/60 transition hover:bg-white/20 hover:text-white">
             <X className="h-4 w-4" />
@@ -71,7 +71,7 @@ export default function CategoryEditModal({
                       onClick={() => onFieldChange('icone', name)}
                       className={`rounded-xl border-2 p-1 transition hover:scale-110 ${
                         editing.icone === name
-                          ? 'border-[#2f6b45] bg-[#edf2ea] shadow-sm'
+                          ? 'border-[#2f6b45] bg-[#edf2ea]'
                           : 'border-transparent hover:border-[#bfd0bd]'
                       }`}
                     >

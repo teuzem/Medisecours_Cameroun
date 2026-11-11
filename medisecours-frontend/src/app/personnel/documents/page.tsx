@@ -47,7 +47,7 @@ export default function PersonnelDocumentsPage() {
   const documents = (data?.documents ?? []) as Acte[]
 
   return (
-    <div className="mx-auto max-w-4xl p-4 sm:p-6">
+    <div className="py-4 sm:py-6">
       <SectionHeader title={t('personnel.documents.titre')} description={t('personnel.documents.sousTitre')} />
 
       <GlassCard className="mt-5 p-4 sm:p-5">

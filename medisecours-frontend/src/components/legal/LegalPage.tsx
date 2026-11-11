@@ -53,7 +53,7 @@ export default function LegalPage({
 
   return (
     <div className="ms-page">
-      <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+      <div className="w-full py-12 sm:py-16">
         <Link
           href="/"
           className="inline-flex min-h-10 items-center gap-2 text-sm font-bold text-[var(--color-ms-600)] hover:text-[var(--color-ms-800)]"

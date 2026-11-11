@@ -119,7 +119,7 @@ export default function NotificationsPage() {
   )
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-12 pt-6 sm:px-6 sm:pt-8">
+    <div className="pb-12 pt-6 sm:pt-8">
       <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', damping: 20, stiffness: 300 }} className="mb-8">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-4">
@@ -168,7 +168,7 @@ export default function NotificationsPage() {
           <button
             type="button"
             onClick={() => mutate()}
-            className="mt-3 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-red-700 shadow-sm dark:bg-slate-900 dark:text-red-300"
+            className="mt-3 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-red-700 dark:bg-slate-900 dark:text-red-300"
           >
             {t('visitor.notifications.retry')}
           </button>
@@ -210,7 +210,7 @@ export default function NotificationsPage() {
                     router.push(n.link)
                   }}
                   className={`group relative flex w-full items-start gap-4 rounded-2xl p-4 text-left transition-all active:scale-[0.98] ${
-                    n.unread ? 'bg-[#F0F4FF] shadow-sm shadow-primary-500/5' : 'bg-white hover:bg-[#F9FAFB]'
+                    n.unread ? 'bg-[#F0F4FF] shadow-primary-500/5' : 'bg-white hover:bg-[#F9FAFB]'
                   }`}
                   style={{ transition: 'transform 0.1s ease-out, background 0.2s ease-out' }}
                 >

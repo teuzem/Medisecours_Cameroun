@@ -22,7 +22,6 @@ import {
   LogIn,
   LogOut,
   MapPin,
-  Megaphone,
   MessageSquare,
   Palette,
   Image as ImageIcon,
@@ -50,7 +49,6 @@ import AnalyticsPanel from '../../components/espace-etablissement/AnalyticsPanel
 import SosAlertesPanel from '../../components/espace-etablissement/SosAlertesPanel'
 import SosStatsPanel from '../../components/espace-etablissement/SosStatsPanel'
 import AffiliationsPanel from '../../components/espace-etablissement/AffiliationsPanel'
-import AnnoncesPanel from '../../components/espace-etablissement/AnnoncesPanel'
 import LaboratoirePanel from '../../components/espace-etablissement/LaboratoirePanel'
 import PersonnelValidationPanel from '../../components/espace-etablissement/PersonnelValidationPanel'
 import { useAuth } from '../../hooks/useAuth'
@@ -276,7 +274,6 @@ type DashboardSectionId =
   | 'dashboard-affiliations'
   | 'dashboard-personnel'
   | 'dashboard-media'
-  | 'dashboard-annonces'
   | 'dashboard-reviews'
   | 'dashboard-analytics'
   | 'dashboard-settings'
@@ -288,7 +285,6 @@ const DASHBOARD_SECTION_IDS: DashboardSectionId[] = [
   'dashboard-affiliations',
   'dashboard-personnel',
   'dashboard-media',
-  'dashboard-annonces',
   'dashboard-reviews',
   'dashboard-analytics',
   'dashboard-settings',
@@ -327,7 +323,6 @@ const DASHBOARD_SECTION_META: Array<{
   { id: 'dashboard-affiliations', labelKey: 'etablissement.navAffiliations', icon: UserCheck },
   { id: 'dashboard-personnel', labelKey: 'etablissement.navPersonnel', icon: ShieldCheck },
   { id: 'dashboard-media', labelKey: 'etablissement.navMedia', icon: FileImage },
-  { id: 'dashboard-annonces', labelKey: 'etablissement.navAnnonces', icon: Megaphone },
   { id: 'dashboard-reviews', labelKey: 'etablissement.navReviews', icon: MessageSquare },
   { id: 'dashboard-analytics', labelKey: 'etablissement.navAnalytics', icon: Activity },
   { id: 'dashboard-settings', labelKey: 'etablissement.navSettings', icon: Palette },
@@ -1056,7 +1051,7 @@ export default function EtablissementEspacePage() {
       data-anim={prefs.animations ? 'on' : 'off'}
     >
       <div className="relative min-h-[calc(100dvh-76px)] w-full overflow-x-clip bg-slate-50 dark:bg-slate-950 xl:min-h-[calc(100dvh-96px)]">
-        <div className="relative mx-auto flex w-full max-w-[1440px] items-start gap-6 px-3 py-4 sm:px-6 sm:py-6 xl:px-8 xl:py-8">
+        <div className="relative flex w-full items-start gap-6 py-4 sm:py-6 xl:py-8">
           <EtablissementSidebar
             sections={mon?.centre ? sectionsAutorisees : []}
             activeSection={mon?.centre ? sectionAutorisee : 'dashboard-overview'}
@@ -1344,14 +1339,6 @@ function DashboardWorkspace({
           </div>
         </div>
       )
-    case 'dashboard-annonces':
-      return (
-        <div className={panelClass}>
-          <div id="dashboard-annonces" {...panelProps}>
-            <AnnoncesPanel key={mon.centre.id} centreId={mon.centre.id} />
-          </div>
-        </div>
-      )
     case 'dashboard-reviews':
       return (
         <div className={panelClass}>
@@ -1463,7 +1450,7 @@ function EtablissementSidebar({
       <div className="border-b border-white/10 px-4 py-5">
         <Link
           href="/espace-etablissement"
-          className="inline-flex items-center rounded-xl bg-white px-3 py-2  transition hover:bg-white/95"
+          className="inline-flex items-center rounded-xl bg-white px-3 py-2 transition hover:bg-white/95"
           aria-label={t('etablissement.title')}
         >
           <BrandLogo size="sm" priority />
@@ -1495,7 +1482,7 @@ function EtablissementSidebar({
                     aria-current={active ? 'page' : undefined}
                     className={`group relative flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-[13px] font-medium transition ${
                       active
-                        ? 'bg-white/10 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]'
+                        ? 'bg-white/10 text-white'
                         : 'text-white/60 hover:bg-white/[0.06] hover:text-white'
                     }`}
                   >
@@ -1729,7 +1716,7 @@ function HeaderChip({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-xs font-bold  transition disabled:cursor-not-allowed disabled:opacity-50 ${
+      className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${
         isAccent
           ? 'border-transparent text-white hover:brightness-105'
           : 'border-white/80 bg-white/80 text-slate-700 hover:bg-white dark:border-white/10 dark:bg-slate-950/70 dark:text-slate-200 dark:hover:bg-slate-900'
@@ -2012,7 +1999,7 @@ function StatsSosWidget({ dashboard, prefs }: { dashboard: DashboardData | null;
         action={
           dashboard ? (
             <span className="wdg-chip wdg-chip--red">
-              <span className="wdg-live-dot wdg-live-dot--red" />
+            <span className="wdg-live-dot wdg-live-dot--red" />
               {t('etablissement.widgetLive')}
             </span>
           ) : (
@@ -2085,7 +2072,7 @@ function StatsAvisWidget({ dashboard, reviews }: { dashboard: DashboardData | nu
         title={t('etablissement.avisWidgetTitle')}
         action={
           <span className="wdg-chip wdg-chip--amber">
-            <Star className="h-3 w-3 fill-current" />
+          <Star className="h-3 w-3 fill-current" />
             {note != null ? Number(note).toFixed(1) : '-'}
           </span>
         }
@@ -2167,7 +2154,7 @@ function StatsEquipeWidget({ dashboard, equipe }: { dashboard: DashboardData | n
         title={t('etablissement.equipeWidgetTitle')}
         action={
           <span className="wdg-chip wdg-chip--violet">
-            <Users className="h-3 w-3" />
+          <Users className="h-3 w-3" />
             {total}
           </span>
         }
@@ -2390,12 +2377,12 @@ function TeamPanel({
         description={t('etablissement.equipeDesc')}
         action={
           <div className="flex flex-wrap items-center gap-2">
-            <span className="wdg-chip wdg-chip--mint">
-              <Users className="h-3 w-3" />
+          <span className="wdg-chip wdg-chip--mint">
+          <Users className="h-3 w-3" />
               {active} {t('etablissement.teamActiveLabel')}
             </span>
             <span className="wdg-chip wdg-chip--blue">
-              <UserCheck className="h-3 w-3" />
+            <UserCheck className="h-3 w-3" />
               {doctors} {t('etablissement.doctorCountLabel')}
             </span>
           </div>
@@ -2622,13 +2609,13 @@ function MediaPanel({
         title={t('etablissement.galleryTitle')}
         action={
           <>
-            <span className="wdg-chip wdg-chip--slate">
-              <FileImage className="h-3 w-3" />
+          <span className="wdg-chip wdg-chip--slate">
+          <FileImage className="h-3 w-3" />
               {items.length}
             </span>
             {canManageMedia && (
               <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-[var(--accent,#10b981)] px-4 text-xs font-bold text-white transition hover:brightness-105">
-                {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+              {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                 {uploading ? t('etablissement.mediaUploading') : t('etablissement.mediaAdd')}
                 <input
                   type="file"
@@ -2880,16 +2867,16 @@ function ReviewsPanel({
         title={t('etablissement.moderationTitle')}
         action={
           <span className="flex flex-wrap items-center gap-1.5">
-            <span className="wdg-chip wdg-chip--amber">
-              <Clock className="h-3 w-3" />
+          <span className="wdg-chip wdg-chip--amber">
+          <Clock className="h-3 w-3" />
               {pending} {t('etablissement.reviewPendingLabel')}
             </span>
             <span className="wdg-chip wdg-chip--red">
-              <Flag className="h-3 w-3" />
+            <Flag className="h-3 w-3" />
               {reported} {t('etablissement.reviewReportedLabel')}
             </span>
             <span className="wdg-chip wdg-chip--slate">
-              <FileImage className="h-3 w-3" />
+            <FileImage className="h-3 w-3" />
               {withMedia} {t('etablissement.reviewWithMediaLabel')}
             </span>
           </span>
@@ -3342,7 +3329,7 @@ function PersonalizationPanel({
         description={t('etablissement.personalizationDesc')}
         action={
           <span className="wdg__tile flex h-9 w-9 items-center justify-center rounded-xl text-white" style={{ ['--accent' as never]: accent }}>
-            <Palette className="h-4 w-4" />
+          <Palette className="h-4 w-4" />
           </span>
         }
       />

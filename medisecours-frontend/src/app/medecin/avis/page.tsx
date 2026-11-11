@@ -70,7 +70,7 @@ export default function MedecinAvisPage() {
 
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div className="py-8 space-y-6">
       {/* Header card */}
       <div className="rounded-2xl bg-white dark:bg-primary-800 border border-primary-100 dark:border-white/5 p-8">
         <div className="flex flex-col sm:flex-row items-center gap-8">

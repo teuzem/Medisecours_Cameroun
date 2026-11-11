@@ -230,7 +230,7 @@ export default function QuartierAutocomplete({
         <ul
           role="listbox"
           aria-label={t('visitor.register.quartierLabel')}
-          className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900"
+          className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-lg border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"
         >
           {suggestions.map((item) => (
             <li key={item.id} role="option" aria-selected="false">

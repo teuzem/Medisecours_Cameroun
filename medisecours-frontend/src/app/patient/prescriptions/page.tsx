@@ -98,7 +98,7 @@ export default function PatientPrescriptionsPage() {
 
   return (
     <div className="min-h-screen bg-sable dark:bg-primary-900">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div className="py-8 sm:py-12">
         {/* En-tête de page */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
@@ -116,7 +116,7 @@ export default function PatientPrescriptionsPage() {
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-2xl bg-white dark:bg-primary-800 border border-primary-100 dark:border-white/5 p-4 sm:p-5 flex items-center gap-4 "
+            className="rounded-2xl bg-white dark:bg-primary-800 border border-primary-100 dark:border-white/5 p-4 sm:p-5 flex items-center gap-4"
           >
             <div className="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center shrink-0">
               <CheckCircle className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
@@ -130,7 +130,7 @@ export default function PatientPrescriptionsPage() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="rounded-2xl bg-white dark:bg-primary-800 border border-primary-100 dark:border-white/5 p-4 sm:p-5 flex items-center gap-4 "
+            className="rounded-2xl bg-white dark:bg-primary-800 border border-primary-100 dark:border-white/5 p-4 sm:p-5 flex items-center gap-4"
           >
             <div className="w-12 h-12 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center shrink-0">
               <History className="w-6 h-6 text-gray-600 dark:text-gray-400" />
@@ -203,7 +203,7 @@ export default function PatientPrescriptionsPage() {
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, x: -20 }}
-                    className="rounded-2xl bg-white dark:bg-primary-800 border border-primary-100 dark:border-white/5 p-5 flex flex-col sm:flex-row items-start sm:items-center gap-5   hover:border-primary-200 dark:hover:border-white/20 transition-all"
+                    className="rounded-2xl bg-white dark:bg-primary-800 border border-primary-100 dark:border-white/5 p-5 flex flex-col sm:flex-row items-start sm:items-center gap-5 hover:border-primary-200 dark:hover:border-white/20 transition-all"
                   >
                     <div className="flex items-start gap-4 flex-1 min-w-0 w-full sm:w-auto">
                       <Avatar
@@ -244,7 +244,7 @@ export default function PatientPrescriptionsPage() {
                     <div className="flex items-center justify-end w-full sm:w-auto shrink-0 border-t sm:border-t-0 border-primary-100 dark:border-white/10 pt-4 sm:pt-0">
                       <button
                         onClick={() => setDetailFor(p)}
-                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-primary-800 border-2 border-primary-100 dark:border-white/10 text-primary-700 dark:text-sable hover:border-mint-500 hover:text-mint-600 dark:hover:border-mint-500/50 dark:hover:text-mint-400 transition-all active:scale-[0.98] w-full sm:w-auto "
+                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-primary-800 border-2 border-primary-100 dark:border-white/10 text-primary-700 dark:text-sable hover:border-mint-500 hover:text-mint-600 dark:hover:border-mint-500/50 dark:hover:text-mint-400 transition-all active:scale-[0.98] w-full sm:w-auto"
                       >
                         <Eye className="w-4 h-4" />
                         {t('patient.prescriptions.viewPrescription')}
@@ -330,7 +330,7 @@ function OrdonnancesPharmacieSection({ locale }: { locale: string }) {
             return (
               <div
                 key={o.id}
-                className="rounded-2xl border border-primary-100 bg-white p-5  dark:border-white/5 dark:bg-primary-800"
+                className="rounded-2xl border border-primary-100 bg-white p-5 dark:border-white/5 dark:bg-primary-800"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">

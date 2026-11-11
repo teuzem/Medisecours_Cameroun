@@ -4,13 +4,22 @@ import { useId, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import {
   BarChart3,
+  Briefcase,
   CalendarClock,
+  CalendarDays,
+  Clock,
+  Download,
+  ExternalLink,
+  FileText,
   GraduationCap,
   Handshake,
   Heart,
   ImageOff,
   Lightbulb,
+  MapPin,
   Megaphone,
+  Newspaper,
+  PartyPopper,
   RefreshCw,
   Sparkles,
   ThumbsUp,
@@ -21,7 +30,9 @@ import { useTranslation } from 'react-i18next'
 import { usePhotoSrc } from '@/hooks/usePhotoSrc'
 import {
   publicAuthorHref,
+  safeUrl,
   type PublicationAuteur,
+  type PublicationMetadata,
   type PublicationType,
   type ReactionType,
 } from '@/lib/personnelActivity'
@@ -40,7 +51,12 @@ export const TYPE_META: Record<PublicationType, { Icon: LucideIcon; color: strin
   conseil: { Icon: Lightbulb, color: '#14735a' },
   disponibilite: { Icon: CalendarClock, color: '#8a5a00' },
   formation: { Icon: GraduationCap, color: '#5140a8' },
+  evenement: { Icon: CalendarDays, color: '#9a3412' },
+  offre_emploi: { Icon: Briefcase, color: '#0e7490' },
+  article: { Icon: Newspaper, color: '#4338ca' },
+  celebration: { Icon: PartyPopper, color: '#a21caf' },
   video: { Icon: Video, color: '#b02a37' },
+  document: { Icon: FileText, color: '#0f4c81' },
   sondage: { Icon: BarChart3, color: '#0f6b8a' },
 }
 
@@ -215,5 +231,138 @@ export function ActivityLoadError({ retry }: { retry: () => void }) {
       <RefreshCw aria-hidden="true" />{t('personnel.profil.activite.reessayer')}
     </button>
   </div>
+}
+
+function formatFileSize(bytes: number | null | undefined): string {
+  if (!bytes || !Number.isFinite(bytes) || bytes <= 0) return ''
+  if (bytes < 1024) return `${bytes} o`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(bytes < 10240 ? 1 : 0)} Ko`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`
+}
+
+function longDate(value: string | null | undefined, language: string): string {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'fr-FR', { dateStyle: 'long' }).format(date)
+}
+
+export function ActivityDocument({ src, nom, taille }: { src: string; nom?: string | null; taille?: number | null }) {
+  const { t } = useTranslation()
+  const size = formatFileSize(taille)
+  return (
+    <a
+      className={styles.document}
+      href={src}
+      target="_blank"
+      rel="noopener noreferrer"
+      download
+    >
+      <span className={styles.documentIcon}><FileText aria-hidden="true" /></span>
+      <span className={styles.documentBody}>
+        <span className={styles.documentName}>{nom || t('personnel.profil.activite.document', { defaultValue: 'Document' })}</span>
+        <span className={styles.documentMeta}>
+          {size || t('personnel.profil.activite.documentOuvrir', { defaultValue: 'Ouvrir le document' })}
+        </span>
+      </span>
+      <Download aria-hidden="true" className={styles.documentAction} />
+    </a>
+  )
+}
+
+export function ActivityEventDetails({ metadata }: { metadata: PublicationMetadata | null }) {
+  const { t, i18n } = useTranslation()
+  if (!metadata) return null
+  const date = longDate(metadata.dateEvenement, i18n.language)
+  const link = safeUrl(metadata.lien)
+  const format = metadata.format
+    ? t(`personnel.profil.activite.evenementFormats.${metadata.format}`, { defaultValue: metadata.format })
+    : ''
+  return (
+    <div className={styles.detailCard}>
+      <div className={styles.detailHead}>
+        <span className={styles.detailIcon}><CalendarDays aria-hidden="true" /></span>
+        <p className={styles.detailTitle}>
+          {date || t('personnel.profil.activite.evenementDateAConfirmer', { defaultValue: 'Date à confirmer' })}
+        </p>
+      </div>
+      <div className={styles.detailFacts}>
+        {format ? <span className={styles.detailFact}><Video aria-hidden="true" />{format}</span> : null}
+        {metadata.lieu ? <span className={styles.detailFact}><MapPin aria-hidden="true" />{metadata.lieu}</span> : null}
+      </div>
+      {link ? (
+        <a className={styles.detailLink} href={link} target="_blank" rel="noopener noreferrer nofollow">
+          <ExternalLink aria-hidden="true" />
+          {t('personnel.profil.activite.evenementInscription', { defaultValue: "S'inscrire ou en savoir plus" })}
+        </a>
+      ) : null}
+    </div>
+  )
+}
+
+export function ActivityJobDetails({ metadata }: { metadata: PublicationMetadata | null }) {
+  const { t, i18n } = useTranslation()
+  if (!metadata) return null
+  const deadline = longDate(metadata.dateLimite, i18n.language)
+  const apply = safeUrl(metadata.lienCandidature)
+  const email = safeUrl(metadata.email, { mailto: true })
+  return (
+    <div className={styles.detailCard}>
+      <div className={styles.detailHead}>
+        <span className={styles.detailIcon}><Briefcase aria-hidden="true" /></span>
+        <p className={styles.detailTitle}>{metadata.poste || t('personnel.profil.activite.offrePoste', { defaultValue: 'Poste à pourvoir' })}</p>
+      </div>
+      <dl className={styles.detailGrid}>
+        {metadata.contrat ? (<><dt>{t('personnel.profil.activite.offreContrat', { defaultValue: 'Contrat' })}</dt><dd>{metadata.contrat}</dd></>) : null}
+        {metadata.salaire ? (<><dt>{t('personnel.profil.activite.offreSalaire', { defaultValue: 'Rémunération' })}</dt><dd>{metadata.salaire}</dd></>) : null}
+        {deadline ? (<><dt>{t('personnel.profil.activite.offreDateLimite', { defaultValue: 'Clôture' })}</dt><dd>{deadline}</dd></>) : null}
+      </dl>
+      <div className={styles.detailActions}>
+        {apply ? (
+          <a className={styles.detailPrimary} href={apply} target="_blank" rel="noopener noreferrer nofollow">
+            {t('personnel.profil.activite.offrePostuler', { defaultValue: 'Postuler' })}
+          </a>
+        ) : null}
+        {email ? (
+          <a className={styles.detailSecondary} href={email}>
+            {t('personnel.profil.activite.offreEcrire', { defaultValue: 'Écrire à l’équipe' })}
+          </a>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+export function ActivityArticleDetails({ metadata }: { metadata: PublicationMetadata | null }) {
+  const { t } = useTranslation()
+  if (!metadata) return null
+  const link = safeUrl(metadata.lien)
+  return (
+    <div className={`${styles.detailCard} ${styles.article}`}>
+      {metadata.titre ? <p className={styles.articleTitle}>{metadata.titre}</p> : null}
+      {metadata.sousTitre ? <p className={styles.articleSubtitle}>{metadata.sousTitre}</p> : null}
+      <div className={styles.articleFoot}>
+        {metadata.tempsLecture ? (
+          <span className={styles.detailFact}><Clock aria-hidden="true" />{t('personnel.profil.activite.articleTemps', { count: metadata.tempsLecture, defaultValue: '{{count}} min de lecture' })}</span>
+        ) : null}
+        {link ? (
+          <a className={styles.detailLink} href={link} target="_blank" rel="noopener noreferrer nofollow">
+            <ExternalLink aria-hidden="true" />
+            {t('personnel.profil.activite.articleLire', { defaultValue: "Lire l'article" })}
+          </a>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+export function ActivityCelebration({ metadata }: { metadata: PublicationMetadata | null }) {
+  if (!metadata?.occasion) return null
+  return (
+    <div className={styles.celebration}>
+      <PartyPopper aria-hidden="true" />
+      <span>{metadata.occasion}</span>
+    </div>
+  )
 }
 

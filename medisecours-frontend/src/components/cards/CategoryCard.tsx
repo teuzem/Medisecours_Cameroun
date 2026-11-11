@@ -10,11 +10,11 @@ export default function CategoryCard({ category, onExplore }: { category: any; o
   const color = category.couleur || '#10B981'
 
   return (
-    <div className="group flex flex-col justify-between h-full rounded-3xl bg-white dark:bg-[#162032] border border-slate-100 dark:border-white/[0.06] p-7 hover:border-slate-200 dark:hover:border-white/[0.12] transition-all duration-300 hover:shadow-[0_12px_40px_rgba(0,0,0,0.06)] dark:hover:shadow-[0_12px_40px_rgba(0,0,0,0.2)] hover:-translate-y-1">
+    <div className="group flex flex-col justify-between h-full rounded-3xl bg-white dark:bg-[#162032] border border-slate-100 dark:border-white/[0.06] p-7 hover:border-slate-200 dark:hover:border-white/[0.12] transition-all duration-300 hover: dark:hover: hover:-translate-y-1">
       <div>
         <div className="flex items-start justify-between mb-5">
           <div
-            className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm transition-transform group-hover:scale-105"
+            className="w-12 h-12 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-105"
             style={{ backgroundColor: `${color}1A`, color: color }}
           >
             <CategoryIcon iconName={category.icone} categoryName={category.nom} size="md" />

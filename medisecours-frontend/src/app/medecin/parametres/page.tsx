@@ -103,7 +103,7 @@ export default function ParametresPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl min-w-0 px-3 py-6 sm:px-6">
+    <div className="w-full min-w-0 py-6">
       <SectionHeader
         title={t('medecin.settings.title')}
         description={t('medecin.settings.description')}

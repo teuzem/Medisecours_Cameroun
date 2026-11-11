@@ -84,7 +84,7 @@ export default function PrescriptionPreview({ prescription, consultation, medeci
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-4xl max-h-[90vh] overflow-hidden rounded-2xl bg-white shadow-2xl flex flex-col"
+          className="w-full max-w-4xl max-h-[90vh] overflow-hidden rounded-2xl bg-white flex flex-col"
         >
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-gray-100 shrink-0">

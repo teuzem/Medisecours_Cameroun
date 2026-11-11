@@ -36,7 +36,7 @@ export default function MaladieCard({ maladie }: MaladieCardProps) {
   return (
     <Link
       href={`/maladies/${maladie.id}`}
-      className="group flex flex-col bg-white dark:bg-[#162032] rounded-3xl overflow-hidden shadow-sm border border-gray-100 dark:border-white/[0.06] hover:shadow-[0_20px_50px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_20px_50px_rgba(0,0,0,0.3)] hover:-translate-y-1 transition-all duration-300 cursor-pointer"
+      className="group flex flex-col bg-white dark:bg-[#162032] rounded-3xl overflow-hidden border border-gray-100 dark:border-white/[0.06] hover: dark:hover: hover:-translate-y-1 transition-all duration-300 cursor-pointer"
     >
       {/* Zone image */}
       <div className="relative h-56 w-full overflow-hidden bg-gray-100 dark:bg-slate-800">
@@ -51,7 +51,7 @@ export default function MaladieCard({ maladie }: MaladieCardProps) {
 
         {/* Badge « Guide disponible » */}
         <div className="absolute top-3 left-3">
-          <span className="inline-flex items-center gap-1.5 bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm text-gray-700 dark:text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm">
+          <span className="inline-flex items-center gap-1.5 bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm text-gray-700 dark:text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-full">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
             {t('visitor.components.maladieCard.guideAvailable')}
           </span>
@@ -60,7 +60,7 @@ export default function MaladieCard({ maladie }: MaladieCardProps) {
         {/* Badge urgence (optionnel) */}
         {isUrgent && (
           <div className="absolute top-3 right-3">
-            <span className="inline-flex items-center gap-1 bg-red-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
+            <span className="inline-flex items-center gap-1 bg-red-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">
               <AlertTriangle className="w-3 h-3" />
               {t('visitor.components.maladieCard.urgent')}
             </span>
