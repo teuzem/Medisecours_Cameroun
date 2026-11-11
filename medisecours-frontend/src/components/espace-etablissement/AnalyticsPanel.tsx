@@ -145,6 +145,61 @@ function hourLabel(hour: number, locale: string) {
   return `${String(hour).padStart(2, '0')}h`
 }
 
+function asNumber(value: unknown): number {
+  const n = Number(value)
+  return Number.isFinite(n) ? n : 0
+}
+
+function asCounts(value: unknown): Record<string, number> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
+  return Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, asNumber(v)]))
+}
+
+function asArray<T>(value: unknown): T[] {
+  return Array.isArray(value) ? (value as T[]) : []
+}
+
+// PHP encodes empty maps as [] and a misrouted proxy can answer 200 with HTML.
+function normalizeAnalytics(raw: unknown): AnalyticsData | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const d = raw as Record<string, any>
+  const now = new Date().toISOString()
+  const serie = asArray<Record<string, unknown>>(d.serie)
+    .filter((p) => p && typeof p.jour === 'string')
+    .map((p) => {
+      const point: SeriePoint = { jour: p.jour as string } as SeriePoint
+      for (const [k, v] of Object.entries(p)) if (k !== 'jour') (point as Record<string, number>)[k] = asNumber(v)
+      return point
+    })
+  const horaire = asArray<unknown>(d.serieHoraire).map(asNumber)
+  return {
+    scope: d.scope === 'global' ? 'global' : 'etablissement',
+    period: asNumber(d.period) || 30,
+    since: typeof d.since === 'string' ? d.since : now,
+    generatedAt: typeof d.generatedAt === 'string' ? d.generatedAt : now,
+    totaux: asCounts(d.totaux),
+    total: asNumber(d.total),
+    serie,
+    serieHoraire: horaire.length === 24 ? horaire : undefined,
+    comparaison: d.comparaison && typeof d.comparaison === 'object'
+      ? {
+          totalPeriodePrecedente: asNumber(d.comparaison.totalPeriodePrecedente),
+          totauxPeriodePrecedente: asCounts(d.comparaison.totauxPeriodePrecedente),
+          croissancePourcent: asNumber(d.comparaison.croissancePourcent),
+        }
+      : undefined,
+    topServices: asArray<{ service?: unknown; nb?: unknown }>(d.topServices)
+      .filter((s) => s && typeof s.service === 'string')
+      .map((s) => ({ service: s.service as string, nb: asNumber(s.nb) })),
+    medecinsActivite: asArray<MedecinActivite>(d.medecinsActivite)
+      .filter((m) => m && typeof m === 'object')
+      .map((m) => ({ ...m, consultations: asNumber(m.consultations), prescriptions: asNumber(m.prescriptions) })),
+    equipe: d.equipe && typeof d.equipe === 'object' && !Array.isArray(d.equipe)
+      ? { actifs: asCounts(d.equipe.actifs), total: asNumber(d.equipe.total), medecinsAffilies: asNumber(d.equipe.medecinsAffilies) }
+      : undefined,
+  }
+}
+
 /*
  * Storytelling - récits calculés depuis les données
  */
@@ -555,9 +610,10 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
         .get<AnalyticsData>('/api/carte/evenements', { params: { centre: centreId, period } })
         .then(({ data: d }) => {
           if (cancelled) return
-          setData(d)
-          setError(false)
-          setLastRefresh(new Date())
+          const normalized = normalizeAnalytics(d)
+          setData(normalized)
+          setError(normalized === null)
+          if (normalized) setLastRefresh(new Date())
         })
         .catch(() => {
           if (!cancelled) setError(true)

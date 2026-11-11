@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext, useCallback, useEffect, useState, type ReactNode } from 'react'
-import api, { refreshSession, setAccessToken } from '../api/axios'
+import api, { lastRefreshFailedTransiently, refreshSession, setAccessToken } from '../api/axios'
 
 const AuthContext = createContext<any>(null)
 
@@ -19,25 +19,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true
     let timer: number | undefined
-    // Une seule relance en cas d'échec (micro-coupure réseau au chargement) :
-    // sans cookie valable, le second appel échoue aussi et l'état reste déconnecté.
-    refreshSession()
-      .then((session) => {
+    // Retry once on a network/server failure and keep `mounted` false until it
+    // settles, otherwise guards redirect a logged-in user to /login.
+    refreshSession().then((session) => {
+      if (!active) return
+      if (session) {
+        persist(session.token, session.user)
+        setMounted(true)
+        return
+      }
+      if (!lastRefreshFailedTransiently()) {
+        setMounted(true)
+        return
+      }
+      timer = window.setTimeout(() => {
         if (!active) return
-        if (session) {
-          persist(session.token, session.user)
-          return
-        }
-        timer = window.setTimeout(() => {
+        refreshSession().then((retried) => {
           if (!active) return
-          refreshSession().then((retried) => {
-            if (active && retried) persist(retried.token, retried.user)
-          })
-        }, 1500)
-      })
-      .finally(() => {
-        if (active) setMounted(true)
-      })
+          if (retried) persist(retried.token, retried.user)
+          setMounted(true)
+        })
+      }, 1500)
+    })
     return () => {
       active = false
       if (timer !== undefined) window.clearTimeout(timer)

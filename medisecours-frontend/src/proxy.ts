@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { destinationForUser } from './lib/auth-routing'
 
 const PROTECTED_PREFIXES = ['/messages', '/profil', '/admin', '/medecin', '/patient', '/personnel']
 const ADMIN_PREFIXES = ['/admin']
@@ -33,28 +34,15 @@ export function proxy(request: any) {
     return NextResponse.redirect(loginUrl)
   }
 
-  const isAdminRoute = ADMIN_PREFIXES.some((p) => pathname.startsWith(p))
-  if (isAdminRoute) {
-    const roles = decodeRoles(token)
-    if (!roles.includes('ROLE_ADMIN')) {
-      return NextResponse.redirect(new URL('/', request.url))
-    }
-  }
+  const roles: string[] = decodeRoles(token)
+  const required =
+    ADMIN_PREFIXES.some((p) => pathname.startsWith(p)) ? 'ROLE_ADMIN'
+    : MEDECIN_PREFIXES.some((p) => pathname.startsWith(p)) ? 'ROLE_MEDECIN'
+    : PERSONNEL_PREFIXES.some((p) => pathname.startsWith(p)) ? 'ROLE_PERSONNEL'
+    : null
 
-  const isMedecinRoute = MEDECIN_PREFIXES.some((p) => pathname.startsWith(p))
-  if (isMedecinRoute) {
-    const roles = decodeRoles(token)
-    if (!roles.includes('ROLE_MEDECIN')) {
-      return NextResponse.redirect(new URL('/', request.url))
-    }
-  }
-
-  const isPersonnelRoute = PERSONNEL_PREFIXES.some((p) => pathname.startsWith(p))
-  if (isPersonnelRoute) {
-    const roles = decodeRoles(token)
-    if (!roles.includes('ROLE_PERSONNEL')) {
-      return NextResponse.redirect(new URL('/', request.url))
-    }
+  if (required && !roles.includes(required)) {
+    return NextResponse.redirect(new URL(destinationForUser({ roles }), request.url))
   }
 
   return NextResponse.next()

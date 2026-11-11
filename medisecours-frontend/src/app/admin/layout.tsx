@@ -34,6 +34,7 @@ import NotificationBell from '../../components/ui/NotificationBell'
 import DashboardThemeToggle from '../../components/ui/DashboardThemeToggle'
 import FloatingHelpButton from '../../components/layout/FloatingHelpButton'
 import LanguageSwitcher from '../../components/ui/LanguageSwitcher'
+import { destinationForUser } from '../../lib/auth-routing'
 
 function SidebarBlock({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
@@ -45,7 +46,7 @@ function SidebarBlock({ children, className = '' }: { children: React.ReactNode;
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { t, i18n } = useTranslation()
-  const { user, isAdmin, mounted, logout } = useAuth()
+  const { user, isAuthenticated, isAdmin, mounted, logout } = useAuth()
   const pathname = usePathname()
   const router = useRouter()
 
@@ -128,8 +129,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [reportCount, setReportCount] = useState(0)
 
   useEffect(() => {
-    if (mounted && !isAdmin) router.replace('/login')
-  }, [mounted, isAdmin, router])
+    if (!mounted || isAdmin) return
+    router.replace(isAuthenticated ? destinationForUser(user ?? {}) : '/login')
+  }, [mounted, isAdmin, isAuthenticated, user, router])
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 60000)

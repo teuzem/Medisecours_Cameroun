@@ -85,6 +85,45 @@ function jourCourt(iso: string): string {
   return `${jour}/${mois}`
 }
 
+function nombreOuNull(valeur: unknown): number | null {
+  return typeof valeur === 'number' && Number.isFinite(valeur) ? valeur : null
+}
+
+function compteurs(valeur: unknown): Record<string, number> {
+  if (!valeur || typeof valeur !== 'object' || Array.isArray(valeur)) return {}
+  const sortie: Record<string, number> = {}
+  for (const [cle, nombre] of Object.entries(valeur as Record<string, unknown>)) {
+    const n = Number(nombre)
+    if (Number.isFinite(n)) sortie[cle] = n
+  }
+  return sortie
+}
+
+// PHP encode un tableau associatif vide en `[]` et une réponse partielle ne
+// doit jamais faire tomber le tableau de bord : on normalise avant le rendu.
+function normaliserStats(brut: unknown): SosStats | null {
+  if (!brut || typeof brut !== 'object') return null
+  const d = brut as Record<string, unknown>
+  const preuves = compteurs(d.preuves)
+  return {
+    total: nombreOuNull(d.total) ?? 0,
+    ouvertes: nombreOuNull(d.ouvertes) ?? 0,
+    parStatut: compteurs(d.parStatut),
+    sirenesActives: nombreOuNull(d.sirenesActives) ?? 0,
+    tauxPreuvePhoto: nombreOuNull(d.tauxPreuvePhoto),
+    tauxFrauduleuses: nombreOuNull(d.tauxFrauduleuses),
+    delaiMoyenVerificationSec: nombreOuNull(d.delaiMoyenVerificationSec),
+    delaiMoyenPriseEnChargeSec: nombreOuNull(d.delaiMoyenPriseEnChargeSec),
+    delaiMoyenResolutionSec: nombreOuNull(d.delaiMoyenResolutionSec),
+    delaiMoyenArriveeSec: nombreOuNull(d.delaiMoyenArriveeSec),
+    serieJour: Array.isArray(d.serieJour) ? (d.serieJour as SosStats['serieJour']) : [],
+    parGravite: compteurs(d.parGravite),
+    parHeure: Array.isArray(d.parHeure) ? (d.parHeure as SosStats['parHeure']) : [],
+    parIntervenant: compteurs(d.parIntervenant),
+    preuves: { PHOTO: preuves.PHOTO ?? 0, VIDEO: preuves.VIDEO ?? 0, AUCUNE: preuves.AUCUNE ?? 0 },
+  }
+}
+
 const AXE = { stroke: '#94a3b8', fontSize: 11 }
 const GRILLE = '#e2e8f0'
 
@@ -107,8 +146,9 @@ export default function SosStatsPanel({ centreId }: { centreId: number }) {
   const charger = useCallback(async (silencieux = false) => {
     try {
       const { data } = await api.get('/api/sos/stats', { params: { centre: centreId } })
-      setStats(data)
-      setErreur(false)
+      const normalisees = normaliserStats(data)
+      setStats(normalisees)
+      setErreur(normalisees === null)
     } catch {
       if (!silencieux) setErreur(true)
     } finally {

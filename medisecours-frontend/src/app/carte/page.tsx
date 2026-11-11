@@ -53,6 +53,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useWebSocket } from '../../hooks/useWebSocket'
 import { usePhotoSrc } from '../../hooks/usePhotoSrc'
 import { diagnostiquerBackend } from '../../lib/backendDiagnostic'
+import { destinationForUser } from '../../lib/auth-routing'
 import { mutate } from 'swr'
 import { useGeolocation } from '../../hooks/useGeolocation'
 import { useGoogleDirections } from '../../hooks/useGoogleDirections'
@@ -274,7 +275,10 @@ function BasemapThumb({ mode }: { mode: BasemapMode | 'traffic' | 'transit' | 'c
 export default function CartePage() {
   const { t } = useTranslation()
   const toast = useToast()
-  const { user, token, isAuthenticated, isMedecin, isEtablissement, updateUser } = useAuth()
+  const { user, token, isAuthenticated, updateUser } = useAuth()
+  const staffHome = user ? destinationForUser(user) : '/'
+  const isStaff = staffHome !== '/' && staffHome !== '/patient'
+  const accountHref = !isAuthenticated ? '/login' : isStaff ? staffHome : '/profil'
   const { position, accuracy, isManual, setManualPosition, clearManualPosition, error: geoError, loading: locating, locate, watch, stopWatch, isWatching } = useGeolocation()
   const { provider, state: providerState } = useMapProvider()
 
@@ -1062,7 +1066,7 @@ export default function CartePage() {
             <button type="button" onClick={() => { setDrawerOpen(true); setMenuOpen(false); toast.info(t('visitor.carte.contributionsHint')) }} className="maps-menu-link"><MessageCircle className="h-5 w-5" />{t('visitor.carte.menuContributions')}</button>
             <button type="button" onClick={() => { void sharePosition(); setMenuOpen(false) }} className="maps-menu-link"><LocateFixed className="h-5 w-5" />{t('visitor.carte.menuSharePosition')}</button>
             <button type="button" onClick={() => { setDrawerOpen(true); setPanelView('recent'); setMenuOpen(false) }} className="maps-menu-link"><Route className="h-5 w-5" />{t('visitor.carte.menuRoutes')}</button>
-            <a href={isAuthenticated ? '/profil' : '/login'} onClick={() => setMenuOpen(false)} className="maps-menu-link"><Database className="h-5 w-5" />{t('visitor.carte.menuYourData')}</a>
+            <a href={accountHref} onClick={() => setMenuOpen(false)} className="maps-menu-link"><Database className="h-5 w-5" />{t('visitor.carte.menuYourData')}</a>
             <button type="button" onClick={() => { void shareMap(); setMenuOpen(false) }} className="maps-menu-link"><Share2 className="h-5 w-5" />{t('visitor.carte.menuShareMap')}</button>
             <button type="button" onClick={() => { window.print(); setMenuOpen(false) }} className="maps-menu-link"><Printer className="h-5 w-5" />{t('visitor.carte.menuPrint')}</button>
             <button type="button" onClick={() => { setLocationRequested(true); void locate(); setMenuOpen(false) }} className="maps-menu-link"><LocateFixed className="h-5 w-5" />{t('visitor.carte.menuLocate')}</button>
@@ -1071,7 +1075,7 @@ export default function CartePage() {
             <button type="button" onClick={() => { setDrawerOpen(true); setPanelView('recent'); setMenuOpen(false) }} className="maps-menu-link"><Clock className="h-5 w-5" />{t('visitor.carte.menuHistory')}</button>
             <nav className="flex flex-col">
               {([
-                [UserCircle, t('visitor.carte.navProfile'), isAuthenticated ? '/profil' : '/login'],
+                [UserCircle, isStaff ? t('visitor.nav.myDashboard') : t('visitor.carte.navProfile'), accountHref],
                 [Stethoscope, t('visitor.carte.navFindDoctor'), '/medecins'],
                 [MessageCircle, t('visitor.carte.navMessages'), '/messages'],
                 [Bell, t('visitor.carte.navNotifications'), '/notifications'],
@@ -1079,7 +1083,7 @@ export default function CartePage() {
                 [ClipboardList, t('visitor.carte.navPrescriptions'), '/patient/prescriptions'],
                 [Activity, t('visitor.carte.navFirstAid'), '/premiers-soins'],
                 [Building2, t('visitor.carte.navCategories'), '/categories'],
-              ] as const).filter(([, , href]) => href === '/profil' || href === '/login' || (!isMedecin && !isEtablissement)).map(([Icon, label, href]) => <a key={href} href={href} className="maps-menu-link"><Icon className="h-5 w-5" />{label}</a>)}
+              ] as const).filter(([, , href], index) => index === 0 || !isStaff || href === '/medecins' || href === '/messages' || href === '/notifications' || href === '/premiers-soins' || href === '/categories').map(([Icon, label, href]) => <a key={href} href={href} className="maps-menu-link"><Icon className="h-5 w-5" />{label}</a>)}
             </nav>
           </aside>
         </div>
@@ -1087,7 +1091,7 @@ export default function CartePage() {
 
       <div className="absolute right-4 top-4 z-[1400]">
         <a
-          href={isAuthenticated ? '/profil' : '/login'}
+          href={accountHref}
           className="maps-profile-btn flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-transparent text-slate-700 transition hover:bg-white/10 dark:border-white/10 dark:bg-transparent dark:text-slate-200 dark:hover:bg-white/5"
           aria-label={isAuthenticated ? t('visitor.carte.openProfileAria') : t('visitor.carte.loginAria')}
           title={user?.email || (isAuthenticated ? t('visitor.carte.openProfileAria') : t('visitor.carte.loginAria'))}

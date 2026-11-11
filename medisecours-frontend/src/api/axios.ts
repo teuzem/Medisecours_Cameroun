@@ -4,9 +4,15 @@ import i18n from '../i18n'
 let accessToken: string | null = null
 type RefreshedSession = { token: string; user: any }
 let refreshPromise: Promise<RefreshedSession | null> | null = null
+let lastRefreshTransient = false
 
 export function setAccessToken(token: string | null) {
   accessToken = token
+}
+
+/** True when the last refresh failed for a network/server reason rather than a missing session. */
+export function lastRefreshFailedTransiently() {
+  return lastRefreshTransient
 }
 
 const api = axios.create({
@@ -38,8 +44,9 @@ api.interceptors.request.use((config) => {
 })
 
 export function refreshSession(): Promise<RefreshedSession | null> {
-  refreshPromise ??= api.post('/api/auth/refresh')
+  refreshPromise ??= api.post('/api/auth/refresh', undefined, { timeout: 15_000 })
     .then(({ data }) => {
+      lastRefreshTransient = false
       if (!data?.token || !data?.user) {
         setAccessToken(null)
         return null
@@ -49,7 +56,9 @@ export function refreshSession(): Promise<RefreshedSession | null> {
       setAccessToken(session.token)
       return session
     })
-    .catch(() => {
+    .catch((error: any) => {
+      const status = error?.response?.status
+      lastRefreshTransient = status == null || status >= 500
       setAccessToken(null)
       return null
     })

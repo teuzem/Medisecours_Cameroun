@@ -66,7 +66,7 @@
     },
     "attente": {
       "titre": "Compte en attente de validation",
-      "intro": "Votre demande a bien été transmise à {etablissement}. Vous pourrez accéder à vos outils dès qu'un manager aura validé vos pièces.",
+      "intro": "Votre demande a bien été transmise à {{etablissement}}. Vous pourrez accéder à vos outils dès qu'un manager aura validé vos pièces.",
       "motif": "Motif du rejet",
       "rejeteTitre": "Demande rejetée",
       "rejeteIntro": "Votre demande de rattachement a été rejetée. Vous pouvez déposer de nouvelles pièces.",
@@ -494,7 +494,7 @@
       "confirmerValider": "Valider ce membre du personnel ? Il pourra accéder à ses outils.",
       "decisionOk": "Décision enregistrée.",
       "erreur": "La décision a échoué.",
-      "piecesTitre": "Pièces de {nom}",
+      "piecesTitre": "Pièces de {{nom}}",
       "fermer": "Fermer",
       "aucunePiece": "Aucune pièce déposée."
     },

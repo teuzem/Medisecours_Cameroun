@@ -189,7 +189,7 @@ function PersonnelPortalInner() {
   const { locale, setLocale } = useLocale()
   const router = useRouter()
   const toast = useToast()
-  const { user, isAuthenticated, isPersonnel, mounted, login, logout } = useAuth()
+  const { user, isAuthenticated, isPersonnel, mounted, login } = useAuth()
   const reducedMotion = useReducedMotion()
 
   const [mode, setMode] = useState<'connexion' | 'inscription'>('connexion')
@@ -243,12 +243,7 @@ function PersonnelPortalInner() {
     setLoginLoading(true)
     try {
       const connected = await login(email.trim(), password)
-      if (!connected?.roles?.includes('ROLE_PERSONNEL')) {
-        await logout()
-        setLoginError(t('personnel.portail.connexion.erreurRole'))
-        return
-      }
-      router.replace('/personnel/tableau-de-bord')
+      router.replace(destinationForUser(connected ?? {}))
     } catch (error: any) {
       const detail =
         error?.response?.data?.error ??

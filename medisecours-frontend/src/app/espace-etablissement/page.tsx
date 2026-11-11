@@ -51,7 +51,9 @@ import SosStatsPanel from '../../components/espace-etablissement/SosStatsPanel'
 import AffiliationsPanel from '../../components/espace-etablissement/AffiliationsPanel'
 import LaboratoirePanel from '../../components/espace-etablissement/LaboratoirePanel'
 import PersonnelValidationPanel from '../../components/espace-etablissement/PersonnelValidationPanel'
+import PanelErrorBoundary from '../../components/ui/PanelErrorBoundary'
 import { useAuth } from '../../hooks/useAuth'
+import { destinationForUser } from '../../lib/auth-routing'
 import { useToast } from '../../components/ui/Toast'
 import { imgUrl } from '../../lib/config'
 import { removeImageBackground } from '../../lib/imageBackground'
@@ -531,8 +533,11 @@ export default function EtablissementEspacePage() {
   /* Chargement principal */
   const loadMonEtablissement = useCallback(() => {
     api
-      .get<MonEtablissement>('/api/carte/mon-etablissement')
+      .get<MonEtablissement>('/api/carte/mon-etablissement', { timeout: 20_000 })
       .then(({ data }) => {
+        if (!data || typeof data !== 'object' || !('centre' in data)) {
+          throw new Error('Invalid mon-etablissement payload')
+        }
         setLoadError(false)
         setMon(data)
         if (data.centre?.id != null) {
@@ -549,7 +554,7 @@ export default function EtablissementEspacePage() {
             void api
               .get<{ members: EquipeMembre[] }>('/api/carte/equipes', { params: { centre: centreId } })
               .then(({ data: team }) => {
-                setEquipe(team.members)
+                setEquipe(Array.isArray(team?.members) ? team.members : [])
                 setTeamError(false)
               })
               .catch(() => setTeamError(true))
@@ -563,10 +568,11 @@ export default function EtablissementEspacePage() {
             void api
               .get<{ items: ManagedMedia[] }>('/api/carte/medias', { params: { centre: centreId } })
               .then(({ data: gallery }) => {
-                setMedia(gallery.items ?? [])
+                const items = Array.isArray(gallery?.items) ? gallery.items : []
+                setMedia(items)
                 setMon((current) =>
                   current?.centre
-                    ? { ...current, centre: { ...current.centre, images: gallery.items ?? [] } }
+                    ? { ...current, centre: { ...current.centre, images: items } }
                     : current,
                 )
                 setMediaError(false)
@@ -582,7 +588,7 @@ export default function EtablissementEspacePage() {
             void api
               .get<{ items: ManagedReview[] }>('/api/carte/avis', { params: { centre: centreId } })
               .then(({ data: reviewData }) => {
-                setReviews(reviewData.items ?? [])
+                setReviews(Array.isArray(reviewData?.items) ? reviewData.items : [])
                 setReviewsError(false)
               })
               .catch(() => setReviewsError(true))
@@ -615,10 +621,13 @@ export default function EtablissementEspacePage() {
       router.replace('/login')
       return
     }
-    if (!canAccess) return
+    if (!canAccess) {
+      router.replace(destinationForUser(user ?? {}))
+      return
+    }
     void loadMonEtablissement()
     void loadStats()
-  }, [mounted, isAuthenticated, canAccess, loadMonEtablissement, loadStats, router])
+  }, [mounted, isAuthenticated, canAccess, loadMonEtablissement, loadStats, router, user])
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -994,11 +1003,13 @@ export default function EtablissementEspacePage() {
   }, [loadMonEtablissement, t, toast])
 
   const reloadData = useCallback(() => {
-    if (mon?.centre?.id == null) return
+    if (!mon?.centre) {
+      setLoadError(false)
+      setLoadingMon(true)
+    }
     void loadMonEtablissement()
     void loadStats()
-    router.refresh()
-  }, [loadMonEtablissement, loadStats, mon?.centre?.id, router])
+  }, [loadMonEtablissement, loadStats, mon?.centre])
 
   const handleFicheSaved = useCallback((centre: FicheCentre) => {
     setMon((current) => (current ? { ...current, centre } : current))
@@ -1080,10 +1091,18 @@ export default function EtablissementEspacePage() {
           />
 
           {/* Chargement / erreur */}
-          {loadError && (
-            <div className="mt-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{t('etablissement.loadError')}</span>
+          {loadError && mon?.centre && (
+            <div role="alert" className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span className="min-w-0 flex-1">{t('etablissement.loadError')}</span>
+              <button
+                type="button"
+                onClick={reloadData}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-100 dark:border-red-800 dark:bg-transparent dark:text-red-200 dark:hover:bg-red-950/50"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                {t('common.boundaryRetry')}
+              </button>
             </div>
           )}
 
@@ -1091,6 +1110,24 @@ export default function EtablissementEspacePage() {
             <div className="mt-6 flex items-center justify-center gap-2 rounded-2xl border border-white/60 bg-white/70 py-16 text-sm font-semibold text-slate-400 dark:border-white/10 dark:bg-slate-900/70">
               <Loader2 className="h-5 w-5 animate-spin" />
               {t('etablissement.loading')}
+            </div>
+          ) : loadError && !mon?.centre ? (
+            <div role="alert" className="mt-6 flex flex-col items-center gap-4 rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center dark:border-white/10 dark:bg-slate-900">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-300">
+                <AlertCircle className="h-6 w-6" />
+              </span>
+              <div className="max-w-md">
+                <p className="text-base font-semibold text-[#0F2C52] dark:text-white">{t('common.boundaryPageTitle')}</p>
+                <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">{t('etablissement.loadError')}</p>
+              </div>
+              <button
+                type="button"
+                onClick={reloadData}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#0F2C52] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1E3A5F]"
+              >
+                <RefreshCw className="h-4 w-4" />
+                {t('common.boundaryRetry')}
+              </button>
             </div>
           ) : !mon?.centre ? (
             <ClaimWizard
@@ -1114,6 +1151,7 @@ export default function EtablissementEspacePage() {
                   sections={sectionsAutorisees}
                 />
               </div>
+              <PanelErrorBoundary key={sectionAutorisee}>
               <DashboardWorkspace
                 activeSection={sectionAutorisee}
                 compact={prefs.compact}
@@ -1160,6 +1198,7 @@ export default function EtablissementEspacePage() {
                 patchCentre={patchCentre}
                 handleFicheSaved={handleFicheSaved}
               />
+              </PanelErrorBoundary>
             </>
           )}
           </div>
@@ -1391,21 +1430,35 @@ function DashboardWorkspace({
       return (
         <div className={`${panelClass} space-y-4`}>
           <div id="dashboard-overview" {...panelProps}>
-            <KpiBand dashboard={dashboard} prefs={prefs} centre={mon.centre} />
+            <PanelErrorBoundary>
+              <KpiBand dashboard={dashboard} prefs={prefs} centre={mon.centre} />
+            </PanelErrorBoundary>
           </div>
           <div className="dashboard-section grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <StatsSosWidget dashboard={dashboard} prefs={prefs} />
-            <StatsAvisWidget dashboard={dashboard} reviews={reviews} />
-            <StatsEquipeWidget dashboard={dashboard} equipe={equipe} />
+            <PanelErrorBoundary>
+              <StatsSosWidget dashboard={dashboard} prefs={prefs} />
+            </PanelErrorBoundary>
+            <PanelErrorBoundary>
+              <StatsAvisWidget dashboard={dashboard} reviews={reviews} />
+            </PanelErrorBoundary>
+            <PanelErrorBoundary>
+              <StatsEquipeWidget dashboard={dashboard} equipe={equipe} />
+            </PanelErrorBoundary>
           </div>
           <div className="dashboard-section">
-            <LaboratoirePanel centreId={mon.centre.id} />
+            <PanelErrorBoundary>
+              <LaboratoirePanel centreId={mon.centre.id} />
+            </PanelErrorBoundary>
           </div>
           <div className="dashboard-section">
-            <SosStatsPanel centreId={mon.centre.id} />
+            <PanelErrorBoundary>
+              <SosStatsPanel centreId={mon.centre.id} />
+            </PanelErrorBoundary>
           </div>
           <div className="dashboard-section">
-            <SosAlertesPanel centreId={mon.centre.id} />
+            <PanelErrorBoundary>
+              <SosAlertesPanel centreId={mon.centre.id} />
+            </PanelErrorBoundary>
           </div>
         </div>
       )

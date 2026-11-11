@@ -7,6 +7,7 @@ import { motion } from 'framer-motion'
 import { CheckCircle, XCircle, Loader2, HeartPulse } from 'lucide-react'
 import api from '../../api/axios'
 import { useAuth } from '../../hooks/useAuth'
+import { destinationForUser } from '../../lib/auth-routing'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -26,11 +27,18 @@ function VerifyEmailContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const { t } = useTranslation()
-  const { updateUser, user } = useAuth()
+  const { updateUser, user, isAuthenticated } = useAuth()
   const token = searchParams.get('token')
+  const target = isAuthenticated && user ? destinationForUser(user) : '/login'
 
   const [status, setStatus] = useState('loading') // 'loading' | 'success' | 'error'
   const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    if (status !== 'success') return
+    const timer = window.setTimeout(() => router.replace(target), 3000)
+    return () => window.clearTimeout(timer)
+  }, [status, target, router])
 
   useEffect(() => {
     if (!token) return // status reste 'loading' - on gère via render
@@ -42,7 +50,6 @@ function VerifyEmailContent() {
         }
         setStatus('success')
         setMessage(t('visitor.verifyEmail.successMessage'))
-        setTimeout(() => router.push('/'), 3000)
       })
       .catch((err: any) => {
         if (err.response?.status === 404) {
@@ -87,8 +94,8 @@ function VerifyEmailContent() {
             <h1 className="font-display font-bold text-2xl text-primary-900 dark:text-sable mb-2">{t('visitor.verifyEmail.successTitle')}</h1>
             <p className="text-primary-400 mb-6">{message}</p>
             <p className="text-sm text-primary-300 mb-4">{t('visitor.verifyEmail.redirecting')}</p>
-            <Link href="/" className="inline-block px-6 py-2.5 rounded-xl bg-mint-500 hover:bg-mint-700 text-white font-semibold text-sm transition">
-              {t('visitor.verifyEmail.goHome')}
+            <Link href={target} className="inline-block px-6 py-2.5 rounded-xl bg-mint-500 hover:bg-mint-700 text-white font-semibold text-sm transition">
+              {isAuthenticated ? t('visitor.verifyEmail.goHome') : t('visitor.verifyEmail.login')}
             </Link>
           </>
         )}

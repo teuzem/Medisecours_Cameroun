@@ -13,6 +13,7 @@ import MedecinHeader from '../../components/medecin/MedecinHeader'
 import { NotificationProvider } from '../../contexts/NotificationContext'
 import FloatingHelpButton from '../../components/layout/FloatingHelpButton'
 import { swrConfig } from '../../lib/fetcher'
+import { destinationForUser } from '../../lib/auth-routing'
 
 const PAGE_TITLE_KEYS: Record<string, string> = {
   '/medecin': 'layout.overview',
@@ -67,17 +68,16 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
 }
 
 export default function MedecinLayout({ children }: { children: React.ReactNode }) {
-  const { user, isMedecin, mounted } = useAuth()
+  const { user, isAuthenticated, isMedecin, mounted } = useAuth()
   const { t } = useTranslation()
   const pathname = usePathname()
   const router = useRouter()
   const [mobileOpen, setMobileOpen] = useState(false)
 
   useEffect(() => {
-    if (mounted && !isMedecin) {
-      router.replace('/login')
-    }
-  }, [mounted, isMedecin, router])
+    if (!mounted || isMedecin) return
+    router.replace(isAuthenticated ? destinationForUser(user ?? {}) : '/login')
+  }, [mounted, isMedecin, isAuthenticated, user, router])
 
   const prevPathname = useRef(pathname)
   useEffect(() => {

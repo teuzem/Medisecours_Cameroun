@@ -16,6 +16,7 @@ import { useUnreadCount } from '../../hooks/useUnreadCount'
 import { useTheme } from '../../hooks/useTheme'
 import { useTranslation } from 'react-i18next'
 import { resolveImgPath } from '../../lib/config'
+import { destinationForUser } from '../../lib/auth-routing'
 import LanguageSwitcher from '../ui/LanguageSwitcher'
 import BrandLogo from './BrandLogo'
 
@@ -37,6 +38,10 @@ export default function Navbar() {
 
   const initials = user ? `${user.prenom?.[0] || ''}${user.nom?.[0] || ''}`.toUpperCase() : ''
   const isActive = (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to))
+  const staffHome = user ? destinationForUser(user) : '/'
+  const isStaff = staffHome !== '/' && staffHome !== '/patient'
+  const accountHref = isStaff ? staffHome : '/profil'
+  const accountLabel = isStaff ? t('visitor.nav.myDashboard') : t('visitor.nav.myProfile')
 
   /* Desktop links */
   type NavLink = { to: string; label: string; icon: any; badge?: number }
@@ -187,7 +192,7 @@ export default function Navbar() {
             {isAuthenticated ? (
               <div className="flex items-center gap-2">
                 <Link
-                  href="/profil"
+                  href={accountHref}
                   className="group relative flex items-center gap-2 pl-1 pr-3 py-1 border border-primary-500/30 text-primary-600 transition-colors hover:bg-primary-500/10 dark:border-white/20 dark:text-primary-100"
                 >
                   <div className="w-7 h-7 rounded-full overflow-hidden bg-white/20 flex items-center justify-center text-[10px] font-bold">
@@ -198,7 +203,7 @@ export default function Navbar() {
                       {initials || <UserCircle className="w-4 h-4" />}
                     </span>
                   </div>
-                  <span className="hidden 2xl:inline text-[13px] font-semibold">{t('visitor.nav.myProfile')}</span>
+                  <span className="hidden 2xl:inline text-[13px] font-semibold">{accountLabel}</span>
                   <ArrowRight className="hidden 2xl:block w-3.5 h-3.5 opacity-70 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
                 
@@ -277,9 +282,9 @@ export default function Navbar() {
                   </Link>
                 )}
                 <Link
-                  href="/profil"
+                  href={accountHref}
                   className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-primary-500/30 text-primary-600 transition-colors hover:bg-primary-500/10 dark:border-white/20 dark:text-primary-200 dark:hover:bg-white/10 sm:h-9 sm:w-9"
-                  aria-label={t('visitor.nav.profile')}
+                  aria-label={accountLabel}
                 >
                   {user?.photoProfil ? (
                     <img src={resolveImgPath(user.photoProfil)} alt="" className="w-full h-full object-cover" />
