@@ -42,7 +42,7 @@ export default function MaladieDetailPage({ params }: { params: Promise<{ id: st
   if (loading) return <LoadingSpinner label={t('visitor.maladieDetail.loading')} />
   if (notFound || !maladie) {
     return (
-      <main className="min-h-[60vh] py-12">
+      <main className="mx-auto min-h-[60vh] w-full max-w-[1240px] px-4 py-12 sm:px-6 lg:px-8">
         <EmptyState
           title={t('visitor.maladieDetail.notFoundTitle')}
           description={t('visitor.maladieDetail.notFoundDesc')}
@@ -56,20 +56,20 @@ export default function MaladieDetailPage({ params }: { params: Promise<{ id: st
   const precautions = splitContent(maladie.precautions)
 
   return (
-    <main className="w-full py-8 sm:py-10">
+    <main className="mx-auto w-full max-w-[1240px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <button type="button" onClick={() => router.back()} className="inline-flex h-10 items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white">
         <ArrowLeft className="h-4 w-4" /> {t('visitor.maladieDetail.back')}
       </button>
 
       <header className="mt-4 border-b border-slate-200 pb-6 dark:border-white/10">
-        <h1 className="mt-2 font-display text-3xl font-semibold text-slate-950 dark:text-white sm:text-4xl">{maladie.nom}</h1>
-        <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-4xl">{maladie.nom}</h1>
+        <p className="mt-3 text-base leading-7 text-slate-600 dark:text-slate-300">
           {t('visitor.maladieDetail.intro')}
         </p>
       </header>
 
       {maladie.urgence && (
-        <section className="mt-6 flex gap-3 border border-red-200 bg-red-50 p-4 text-red-900 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-100">
+        <section className="mt-6 flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-900 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-100">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
           <div>
             <h2 className="font-semibold">{t('visitor.maladieDetail.urgentTitle')}</h2>

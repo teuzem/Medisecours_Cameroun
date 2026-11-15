@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import useSWR from 'swr'
 import {
   Activity,
   AlertCircle,
@@ -61,7 +62,6 @@ import { useMySignature } from '../../lib/documentSeals'
 import BrandLogo from '../../components/layout/BrandLogo'
 import GlassCard from '../../components/ui/GlassCard'
 import SignaturePad from '../../components/ui/SignaturePad'
-import StatCard from '../../components/ui/StatCard'
 import Toggle from '../../components/ui/Toggle'
 import SectionHeader from '../../components/ui/SectionHeader'
 import Avatar from '../../components/ui/Avatar'
@@ -98,6 +98,23 @@ type DashboardData = {
   medecins: { acceptes?: number; enAttente?: number }
   equipe: Record<string, number> & { total: number }
   generatedAt?: string
+}
+
+async function dashboardFetcher([url, centreId]: [string, number]): Promise<DashboardData> {
+  const { data } = await api.get<DashboardData>(url, { params: { centre: centreId }, timeout: 20_000 })
+  const metrics = [
+    data?.sos?.total,
+    data?.sos?.enCours,
+    data?.avis?.totalEnBase,
+    data?.avis?.noteMoyenne,
+    data?.medecins?.acceptes,
+    data?.medecins?.enAttente,
+    data?.equipe?.total,
+  ]
+  if (data?.centre?.id !== centreId || metrics.some((value) => typeof value !== 'number' || !Number.isFinite(value))) {
+    throw new Error('Invalid establishment dashboard payload')
+  }
+  return data
 }
 
 type EquipeMembre = {
@@ -408,7 +425,20 @@ export default function EtablissementEspacePage() {
   const { isAuthenticated, isEtablissement, isAdmin, mounted, user, logout } = useAuth()
 
   const [mon, setMon] = useState<MonEtablissement | null>(null)
-  const [dashboard, setDashboard] = useState<DashboardData | null>(null)
+  const dashboardKey: [string, number] | null = mon?.centre?.id != null
+    ? ['/api/carte/dashboard', mon.centre.id]
+    : null
+  const {
+    data: dashboard,
+    error: dashboardError,
+    isLoading: dashboardLoading,
+    isValidating: dashboardValidating,
+    mutate: mutateDashboard,
+  } = useSWR<DashboardData, Error>(dashboardKey, dashboardFetcher, {
+    revalidateOnFocus: false,
+    keepPreviousData: true,
+    shouldRetryOnError: false,
+  })
   const [equipe, setEquipe] = useState<EquipeMembre[]>([])
   const [loadingMon, setLoadingMon] = useState(true)
   const [loadError, setLoadError] = useState(false)
@@ -542,10 +572,6 @@ export default function EtablissementEspacePage() {
         setMon(data)
         if (data.centre?.id != null) {
           const centreId = data.centre.id
-          void api
-            .get<DashboardData>('/api/carte/dashboard', { params: { centre: centreId } })
-            .then(({ data: dash }) => setDashboard(dash))
-            .catch(() => undefined)
           setTeamLoading(true)
           setTeamError(false)
           // Équipe et avis relèvent de la gestion : inutile d'interroger des
@@ -1009,15 +1035,13 @@ export default function EtablissementEspacePage() {
     }
     void loadMonEtablissement()
     void loadStats()
-  }, [loadMonEtablissement, loadStats, mon?.centre])
+    void mutateDashboard()
+  }, [loadMonEtablissement, loadStats, mutateDashboard, mon?.centre])
 
   const handleFicheSaved = useCallback((centre: FicheCentre) => {
     setMon((current) => (current ? { ...current, centre } : current))
-    void api
-      .get<DashboardData>('/api/carte/dashboard', { params: { centre: centre.id } })
-      .then(({ data: dash }) => setDashboard(dash))
-      .catch(() => undefined)
-  }, [])
+    void mutateDashboard()
+  }, [mutateDashboard])
 
   /* Rendu de garde */
   if (!mounted) {
@@ -1156,6 +1180,10 @@ export default function EtablissementEspacePage() {
                 activeSection={sectionAutorisee}
                 compact={prefs.compact}
                 dashboard={dashboard}
+                dashboardError={Boolean(dashboardError)}
+                dashboardLoading={dashboardLoading}
+                dashboardValidating={dashboardValidating}
+                onRetryDashboard={() => { void mutateDashboard() }}
                 prefs={prefs}
                 mon={mon}
                 accent={accent}
@@ -1212,6 +1240,10 @@ function DashboardWorkspace({
   activeSection,
   compact,
   dashboard,
+  dashboardError,
+  dashboardLoading,
+  dashboardValidating,
+  onRetryDashboard,
   prefs,
   mon,
   accent,
@@ -1257,6 +1289,10 @@ function DashboardWorkspace({
   activeSection: DashboardSectionId
   compact: boolean
   dashboard: DashboardData | null
+  dashboardError: boolean
+  dashboardLoading: boolean
+  dashboardValidating: boolean
+  onRetryDashboard: () => void
   prefs: Prefs
   mon: MonEtablissement & { centre: FicheCentre }
   accent: string
@@ -1301,6 +1337,7 @@ function DashboardWorkspace({
   patchCentre: (payload: Record<string, unknown>) => Promise<FicheCentre | null>
   handleFicheSaved: (centre: FicheCentre) => void
 }) {
+  const { t } = useTranslation()
   const panelClass = compact ? 'dashboard-workspace mt-4' : 'dashboard-workspace mt-4'
   const panelProps = {
     role: 'tabpanel' as const,
@@ -1431,18 +1468,41 @@ function DashboardWorkspace({
         <div className={`${panelClass} space-y-4`}>
           <div id="dashboard-overview" {...panelProps}>
             <PanelErrorBoundary>
-              <KpiBand dashboard={dashboard} prefs={prefs} centre={mon.centre} />
+              {dashboardError && !dashboard ? (
+                <div className="dashboard-panel rounded-xl border p-4">
+                  <PanelState kind="error" onRetry={onRetryDashboard} />
+                </div>
+              ) : (
+                <>
+                  {dashboardError ? (
+                    <div role="alert" className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
+                      <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span className="min-w-0 flex-1">{t('etablissement.dashboardStale')}</span>
+                      <button
+                        type="button"
+                        onClick={onRetryDashboard}
+                        disabled={dashboardValidating}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-amber-500/40 dark:hover:bg-amber-500/15"
+                      >
+                        <RefreshCw className={`h-3.5 w-3.5 ${dashboardValidating ? 'animate-spin' : ''}`} aria-hidden="true" />
+                        {t('etablissement.retry')}
+                      </button>
+                    </div>
+                  ) : null}
+                  <KpiBand dashboard={dashboard} centre={mon.centre} loading={dashboardLoading && !dashboard} />
+                </>
+              )}
             </PanelErrorBoundary>
           </div>
-          <div className="dashboard-section grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className="dashboard-section grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
             <PanelErrorBoundary>
-              <StatsSosWidget dashboard={dashboard} prefs={prefs} />
+              <StatsSosWidget dashboard={dashboard} prefs={prefs} loading={dashboardLoading} onRetry={onRetryDashboard} />
             </PanelErrorBoundary>
             <PanelErrorBoundary>
-              <StatsAvisWidget dashboard={dashboard} reviews={reviews} />
+              <StatsAvisWidget dashboard={dashboard} reviews={reviews} loading={dashboardLoading} onRetry={onRetryDashboard} />
             </PanelErrorBoundary>
             <PanelErrorBoundary>
-              <StatsEquipeWidget dashboard={dashboard} equipe={equipe} />
+              <StatsEquipeWidget dashboard={dashboard} equipe={equipe} loading={dashboardLoading} onRetry={onRetryDashboard} />
             </PanelErrorBoundary>
           </div>
           <div className="dashboard-section">
@@ -1503,10 +1563,10 @@ function EtablissementSidebar({
       <div className="border-b border-white/10 px-4 py-5">
         <Link
           href="/espace-etablissement"
-          className="inline-flex items-center rounded-xl bg-white px-3 py-2 transition hover:bg-white/95"
+          className="inline-flex items-center transition hover:opacity-85"
           aria-label={t('etablissement.title')}
         >
-          <BrandLogo size="sm" priority />
+          <BrandLogo size="sm" priority variant="on-dark" />
         </Link>
         <p className="mt-4 text-[11px] font-medium text-white/45">{t('etablissement.title')}</p>
         <p className="mt-0.5 truncate text-[13px] font-semibold text-white/90" title={centreName}>
@@ -1938,10 +1998,6 @@ function DashboardHeader({
                 {t('etablissement.syncNever')}
               </span>
             )}
-            <span className="ml-auto flex items-center gap-1.5 text-[13px] font-semibold text-slate-500 dark:text-slate-500">
-              <span className="wdg-live-dot" />
-              {t('etablissement.widgetLive')}
-            </span>
           </div>
         )}
       </div>
@@ -1951,14 +2007,31 @@ function DashboardHeader({
 
 /* Bandeau KPI */
 
+function KpiTile({ label, value, caption, loading }: {
+  label: string
+  value: string | number
+  caption?: string
+  loading?: boolean
+}) {
+  return (
+    <div className="dashboard-panel flex min-h-28 flex-col justify-between rounded-xl border p-5">
+      <p className="text-sm text-[var(--dashboard-text-muted)]">{label}</p>
+      <p className="mt-3 font-mono text-3xl font-medium leading-none tabular-nums text-[var(--dashboard-text)]">
+        {loading ? '—' : value}
+      </p>
+      {caption ? <p className="mt-2 text-xs leading-snug text-[var(--dashboard-text-muted)]">{caption}</p> : null}
+    </div>
+  )
+}
+
 function KpiBand({
   dashboard,
-  prefs,
   centre,
+  loading,
 }: {
   dashboard: DashboardData | null
-  prefs: Prefs
   centre: FicheCentre | null
+  loading: boolean
 }) {
   const { t } = useTranslation()
   const sos = dashboard?.sos
@@ -1966,59 +2039,46 @@ function KpiBand({
   const medecins = dashboard?.medecins
   const equipe = dashboard?.equipe
   const note = avis?.noteMoyenne
-  const count = avis?.totalEnBase ?? 0
+  const count = avis?.totalEnBase
   const completion = ficheCompletionPercent(centre)
 
   return (
-    <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3`}>
-      <StatCard
-        icon={Siren}
-        tile={prefs.showSos ? 'red' : 'accent'}
-        highlight={prefs.showSos}
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <KpiTile
         label={t('etablissement.sosLabel')}
-        value={sos?.total ?? 0}
+        value={sos?.total ?? '—'}
         caption={sos?.enCours ? `${sos.enCours} ${t('etablissement.sosEnCours')}` : undefined}
-        delay={0}
+        loading={loading}
       />
-      <StatCard
-        icon={MessageSquare}
-        tile="accent"
+      <KpiTile
         label={t('etablissement.avisTitle')}
-        value={count}
+        value={count ?? '—'}
         caption={note != null ? t('etablissement.avisScoreCaption', { note: Number(note).toFixed(1) }) : undefined}
-        delay={60}
+        loading={loading}
       />
-      <StatCard
-        icon={Star}
-        tile="amber"
+      <KpiTile
         label={t('etablissement.noteLabel')}
-        value={note != null ? `${Number(note).toFixed(1)}/5` : '-'}
+        value={note != null ? `${Number(note).toFixed(1)}/5` : '—'}
         caption={t('etablissement.noteCaption')}
-        delay={120}
+        loading={loading}
       />
-      <StatCard
-        icon={Stethoscope}
-        tile="sky"
+      <KpiTile
         label={t('etablissement.medecinsTitle')}
-        value={medecins?.acceptes ?? 0}
+        value={medecins?.acceptes ?? '—'}
         caption={medecins?.enAttente ? `${medecins.enAttente} ${t('etablissement.enAttenteLabel').toLowerCase()}` : undefined}
-        delay={180}
+        loading={loading}
       />
-      <StatCard
-        icon={Users}
-        tile="violet"
+      <KpiTile
         label={t('etablissement.equipeTitle')}
-        value={equipe?.total ?? 0}
+        value={equipe?.total ?? '—'}
         caption={t('etablissement.teamCaption')}
-        delay={240}
+        loading={loading}
       />
-      <StatCard
-        icon={ShieldCheck}
-        tile="mint"
+      <KpiTile
         label={t('etablissement.ficheCompleteness')}
-        value={completion != null ? `${completion}%` : '-'}
+        value={completion != null ? `${completion}%` : '—'}
         caption={t('etablissement.ficheCompletenessHint')}
-        delay={300}
+        loading={loading}
       />
     </div>
   )
@@ -2026,7 +2086,12 @@ function KpiBand({
 
 /* Widgets statistiques */
 
-function StatsSosWidget({ dashboard, prefs }: { dashboard: DashboardData | null; prefs: Prefs }) {
+function StatsSosWidget({ dashboard, prefs, loading, onRetry }: {
+  dashboard: DashboardData | null
+  prefs: Prefs
+  loading: boolean
+  onRetry: () => void
+}) {
   const { t } = useTranslation()
   const sos = dashboard?.sos
   const total = sos?.total ?? 0
@@ -2044,21 +2109,23 @@ function StatsSosWidget({ dashboard, prefs }: { dashboard: DashboardData | null;
     { key: t('etablissement.sosCloturees'), value: cloturees, color: '#0ea5e9' },
   ]
 
+  if (!dashboard) {
+    return (
+      <GlassCard className="p-5">
+        <SectionHeader
+          eyebrow={t('etablissement.sosWidgetDesc')}
+          title={t('etablissement.sosWidgetTitle')}
+        />
+        <PanelState kind={loading ? 'loading' : 'error'} onRetry={loading ? undefined : onRetry} />
+      </GlassCard>
+    )
+  }
+
   return (
     <GlassCard hover className="wdg-anim p-5" delay={60}>
       <SectionHeader
         eyebrow={t('etablissement.sosWidgetDesc')}
         title={t('etablissement.sosWidgetTitle')}
-        action={
-          dashboard ? (
-            <span className="wdg-chip wdg-chip--red">
-            <span className="wdg-live-dot wdg-live-dot--red" />
-              {t('etablissement.widgetLive')}
-            </span>
-          ) : (
-            <Loader2 className="h-4 w-4 animate-spin text-slate-400" />
-          )
-        }
       />
       <div className="mt-5 flex items-center justify-center gap-6">
         <div
@@ -2102,9 +2169,25 @@ function StatsSosWidget({ dashboard, prefs }: { dashboard: DashboardData | null;
   )
 }
 
-function StatsAvisWidget({ dashboard, reviews }: { dashboard: DashboardData | null; reviews: ManagedReview[] }) {
+function StatsAvisWidget({ dashboard, reviews, loading, onRetry }: {
+  dashboard: DashboardData | null
+  reviews: ManagedReview[]
+  loading: boolean
+  onRetry: () => void
+}) {
   const { t } = useTranslation()
-  const avis = dashboard?.avis
+  if (!dashboard) {
+    return (
+      <GlassCard className="p-5">
+        <SectionHeader
+          eyebrow={t('etablissement.avisWidgetDesc')}
+          title={t('etablissement.avisWidgetTitle')}
+        />
+        <PanelState kind={loading ? 'loading' : 'error'} onRetry={loading ? undefined : onRetry} />
+      </GlassCard>
+    )
+  }
+  const avis = dashboard.avis
   const note = avis?.noteMoyenne
   const distribution = [5, 4, 3, 2, 1].map((n) => ({
     note: n,
@@ -2192,9 +2275,25 @@ function StatsAvisWidget({ dashboard, reviews }: { dashboard: DashboardData | nu
   )
 }
 
-function StatsEquipeWidget({ dashboard, equipe }: { dashboard: DashboardData | null; equipe: EquipeMembre[] }) {
+function StatsEquipeWidget({ dashboard, equipe, loading, onRetry }: {
+  dashboard: DashboardData | null
+  equipe: EquipeMembre[]
+  loading: boolean
+  onRetry: () => void
+}) {
   const { t } = useTranslation()
-  const roles = dashboard?.equipe
+  if (!dashboard) {
+    return (
+      <GlassCard className="p-5">
+        <SectionHeader
+          eyebrow={t('etablissement.equipeWidgetDesc')}
+          title={t('etablissement.equipeWidgetTitle')}
+        />
+        <PanelState kind={loading ? 'loading' : 'error'} onRetry={loading ? undefined : onRetry} />
+      </GlassCard>
+    )
+  }
+  const roles = dashboard.equipe
   const total = roles?.total ?? 0
   const max = Math.max(1, ...TEAM_ROLES.map((role) => roles?.[role] ?? 0))
   const displayed = equipe.slice(0, 4)
@@ -2801,7 +2900,7 @@ function MediaPanel({
                 {item.kind === 'video' ? (
                   <>
                     {item.thumbnailUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- vignette distante du fournisseur
+                       
                       <img src={item.thumbnailUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
                     ) : (
                       <video src={source} muted preload="metadata" className="h-full w-full object-cover" />
@@ -3037,7 +3136,7 @@ function ReviewsPanel({
                       title={image.originalName || t('etablissement.mediaVideo')}
                     >
                       {image.thumbnailUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- vignette distante du fournisseur
+                         
                         <img src={image.thumbnailUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
                       ) : (
                         <video src={source} muted preload="metadata" className="h-full w-full object-cover" aria-hidden="true" />

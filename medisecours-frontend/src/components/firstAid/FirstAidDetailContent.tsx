@@ -56,7 +56,7 @@ export default function FirstAidDetailContent({ protocol }: { protocol: FirstAid
   const url = sourceUrl(protocol.sourceClinique)
 
   return (
-    <main className="w-full min-w-0 overflow-x-clip py-5 pb-28 sm:py-8 lg:py-10 lg:pb-10">
+    <main className="mx-auto w-full min-w-0 max-w-[1240px] overflow-x-clip px-4 py-5 pb-28 sm:px-6 sm:py-8 lg:px-8 lg:py-10 lg:pb-10">
       <Link href="/premiers-soins" className="inline-flex min-h-10 max-w-full items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         {t('visitor.firstAidDetail.back')}

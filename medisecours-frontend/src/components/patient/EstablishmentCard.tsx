@@ -29,7 +29,6 @@ export default function EstablishmentCard({
     <article className="wdg wdg--hover group relative flex flex-col overflow-hidden">
       <div className="relative h-32 w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
         {photo ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img src={photo} alt={centre.nom} className="h-full w-full object-cover" />
         ) : (
           <div

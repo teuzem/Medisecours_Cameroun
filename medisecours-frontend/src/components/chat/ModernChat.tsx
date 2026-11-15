@@ -347,7 +347,7 @@ export default function ModernChat() {
   }
 
   return (
-    <div className="min-h-screen bg-mint-50 flex items-center justify-center p-6">
+    <div className="min-h-screen bg-sable dark:bg-primary-900 flex items-center justify-center p-6">
       <div className="w-full max-w-5xl bg-white rounded-lg overflow-hidden">
         <TrafficLights />
         <TopNav />

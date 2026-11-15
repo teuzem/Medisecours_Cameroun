@@ -912,7 +912,6 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                     </>
                   ) : (
                   <div className="relative overflow-hidden rounded-xl border border-emerald-300 dark:border-emerald-500/40">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- aperçu base64 de la capture caméra */}
                     <img src={preuve} alt={t('visitor.carte.sos.cameraCaptured')} className="max-h-48 w-full object-cover" />
                     <span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-1 text-[11px] font-semibold text-white">
                       <CheckCircle2 className="h-3 w-3" />

@@ -6,17 +6,19 @@ import { useTranslation } from 'react-i18next'
 import { useAuthContext } from '../../contexts/AuthContext'
 import { emergencyCallHref, EMERGENCY_NUMBER } from '../../config/firstAid'
 import BrandLogo from './BrandLogo'
+import { destinationForUser } from '@/lib/auth-routing'
 
 export default function Footer({ compact = false }: { compact?: boolean }) {
-  const { isAuthenticated } = useAuthContext()
+  const { isAuthenticated, user } = useAuthContext()
   const { t } = useTranslation()
+  const accountHref = user ? destinationForUser(user) : '/login'
 
   if (compact) {
     return (
-      <footer className="w-full border-t border-primary-500/20 bg-white pb-24 dark:border-white/10 dark:bg-primary-900 lg:pb-0">
-        <div className="flex flex-col gap-5 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between">
+      <footer className="w-full border-t border-[#deddda] bg-[#f4f2ee] dark:border-[#344252] dark:bg-[#0e1823]">
+        <div className="mx-auto flex max-w-[1180px] flex-col gap-5 px-5 py-8 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="font-display text-base font-semibold text-primary-500 dark:text-white">MediSecours</p>
+            <Link href="/" aria-label={t('visitor.nav.homeAria')}><BrandLogo size="sm" /></Link>
             <p className="mt-1 max-w-xl text-xs leading-5 text-primary-400 dark:text-primary-200">
               {t('visitor.footer.tagline')}
             </p>
@@ -27,7 +29,8 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
             <Link href="/medecins" className="hover:text-mint-600 dark:hover:text-mint-400">{t('visitor.nav.doctors')}</Link>
             <Link href="/guide-utilisation" className="hover:text-mint-600 dark:hover:text-mint-400">{t('visitor.footer.guide')}</Link>
             <Link href="/sos" className="hover:text-mint-600 dark:hover:text-mint-400">{t('visitor.footer.sosItem')}</Link>
-            <Link href="/login" className="hover:text-mint-600 dark:hover:text-mint-400">{t('visitor.nav.login')}</Link>
+            <Link href="/confidentialite" className="hover:text-mint-600 dark:hover:text-mint-400">{t('visitor.legal.privacy.title')}</Link>
+            <Link href="/mentions-legales" className="hover:text-mint-600 dark:hover:text-mint-400">{t('visitor.legal.mentions.title')}</Link>
           </nav>
         </div>
       </footer>
@@ -36,7 +39,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
 
   return (
     <footer className="mt-10 w-full min-w-0 overflow-x-clip border-t border-primary-500/20 bg-white dark:border-white/10 dark:bg-primary-900">
-      <div className="w-full min-w-0 px-4 py-10 sm:px-6 sm:py-16 lg:py-20">
+      <div className="mx-auto w-full max-w-[1180px] min-w-0 px-5 py-10 sm:py-16 lg:py-20">
         
         {/* --- TOP SECTION: Main CTA --- */}
         <div className="mb-12 min-w-0 border-b border-primary-500/20 pb-12 text-center dark:border-white/10 sm:mb-16 sm:pb-16">
@@ -54,10 +57,10 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
 
           <div className="flex min-w-0 flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4">
             <Link
-              href={isAuthenticated ? '/patient/consultations' : '/register'}
+              href={isAuthenticated ? accountHref : '/register'}
               className="group inline-flex min-h-12 min-w-0 items-center justify-center gap-2.5 bg-primary-500 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-600 sm:px-8 sm:py-4 dark:bg-mint-500 dark:text-primary-900 dark:hover:bg-mint-400"
             >
-              <span className="min-w-0 break-words">{isAuthenticated ? t('visitor.footer.openConsultation') : t('visitor.footer.createFreeAccount')}</span>
+              <span className="min-w-0 break-words">{isAuthenticated ? t('visitor.nav.myDashboard') : t('visitor.footer.createFreeAccount')}</span>
               <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
             </Link>
 
@@ -78,33 +81,14 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
              {/* Logo */}
              <Link
                href="/"
-               className="mb-8 inline-flex h-[88px] w-[232px] items-center justify-center overflow-hidden rounded-xl dark:bg-white/90"
+               className="mb-8 inline-flex h-[88px] w-[232px] items-center"
                aria-label={t('visitor.nav.homeAria')}
              >
                   <BrandLogo size="lg" />
              </Link>
              
-             <p className="text-sm font-semibold text-primary-500 dark:text-white mb-4">
-               {t('visitor.footer.newsletterTitle')}
-             </p>
-             
-             {/* Newsletter Input */}
-             <form className="mb-5 grid min-w-0 gap-2 sm:relative sm:block">
-               <input 
-                 type="email" 
-                 placeholder={t('visitor.footer.newsletterPlaceholder')} 
-                 className="min-h-12 w-full min-w-0 border border-primary-500/30 bg-white py-3.5 pl-4 pr-4 text-sm text-primary-500 transition focus:outline-none focus:ring-2 focus:ring-mint-500/60 sm:pr-[112px] dark:border-white/20 dark:bg-primary-800 dark:text-white"
-               />
-               <button 
-                 type="button" 
-                 className="min-h-11 w-full bg-primary-500 px-6 text-sm font-semibold text-white transition-colors hover:bg-primary-600 sm:absolute sm:bottom-1.5 sm:right-1.5 sm:top-1.5 sm:min-h-0 sm:w-auto dark:bg-mint-500 dark:text-primary-900 dark:hover:bg-mint-400"
-               >
-                 {t('visitor.footer.newsletterSubmit')}
-               </button>
-             </form>
-
-             <p className="text-xs text-primary-400 dark:text-primary-200 leading-relaxed pr-4">
-               {t('visitor.footer.newsletterConsent')}
+             <p className="text-sm leading-relaxed text-primary-400 dark:text-primary-200">
+               {t('visitor.footer.tagline')}
              </p>
            </div>
 
@@ -137,7 +121,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
                <div>
                  <h4 className="text-sm font-medium text-primary-500 dark:text-white mb-6">{t('visitor.footer.learnTitle')}</h4>
                   <ul className="space-y-4 text-sm text-primary-400 dark:text-primary-200">
-                    <li><Link href="/categories" className="hover:text-mint-600 dark:hover:text-mint-400 transition-colors">{t('visitor.footer.medicalCategories')}</Link></li>
+                    <li><Link href="/maladies" className="hover:text-mint-600 dark:hover:text-mint-400 transition-colors">{t('visitor.footer.medicalCategories')}</Link></li>
                     <li><Link href="/guide-utilisation" className="hover:text-mint-600 dark:hover:text-mint-400 transition-colors">{t('visitor.footer.guide')}</Link></li>
                     <li><Link href="/mentions-legales" className="hover:text-mint-600 dark:hover:text-mint-400 transition-colors">{t('visitor.legal.mentions.title')}</Link></li>
                     <li><Link href="/confidentialite" className="hover:text-mint-600 dark:hover:text-mint-400 transition-colors">{t('visitor.legal.privacy.title')}</Link></li>

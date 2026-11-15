@@ -135,11 +135,11 @@ function PersonnelBrand({ compact = false }: { compact?: boolean }) {
     <Link
       href="/"
       aria-label={t('personnel.profil.retourAccueil')}
-      className={`inline-flex items-center rounded-xl bg-white transition hover:bg-white/95 ${
-        compact ? 'px-2.5 py-1.5' : 'px-3 py-2'
+      className={`inline-flex items-center transition hover:opacity-85 ${
+        compact ? 'px-1 py-1' : 'px-1.5 py-1.5'
       }`}
     >
-      <BrandLogo size={compact ? 'sm' : 'md'} priority />
+      <BrandLogo size={compact ? 'sm' : 'md'} priority variant="on-dark" />
     </Link>
   )
 }
@@ -232,7 +232,7 @@ function AccountPanel({
         <div className="flex items-center gap-2.5">
           <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-white/25 bg-emerald-500/20 text-sm font-semibold text-emerald-100">
             {photo ? (
-              // eslint-disable-next-line @next/next/no-img-element -- photo de profil téléversée
+               
               <img src={photo} alt={fullName} className="h-full w-full object-cover" />
             ) : (
               <span className="grid h-full w-full place-items-center">{initials}</span>
@@ -514,7 +514,7 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
             >
               <span className="relative h-8 w-8 overflow-hidden rounded-full bg-[#E7F7F0] text-xs font-semibold text-[#14735A]">
                 {photo ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- photo de profil téléversée
+                   
                   <img src={photo} alt={fullName} className="h-full w-full object-cover" />
                 ) : (
                   <span className="grid h-full w-full place-items-center">{initials}</span>
@@ -527,7 +527,7 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1">{children}</main>
+        <main className="flex-1 px-4 pb-6 sm:px-6 lg:px-8">{children}</main>
         <DashboardFooter />
       </div>
     </div>

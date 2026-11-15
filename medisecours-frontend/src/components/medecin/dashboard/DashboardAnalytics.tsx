@@ -141,6 +141,19 @@ export default function DashboardAnalytics({
   const comparaison = data?.comparaison
   const croissance = comparaison?.croissancePourcent ?? null
 
+  const hasAnalyticsData = useMemo(
+    () =>
+      timelineData.some((d) => d.consultations > 0) ||
+      statusData.length > 0 ||
+      hourlyData.some((d) => d.count > 0) ||
+      weekdayData.some((d) => d.count > 0) ||
+      prescriptionData.length > 0 ||
+      etablissementData.some((d) => d.count > 0) ||
+      bloodData.some((d) => d.patients > 0) ||
+      ratingsData.some((d) => d.avis > 0),
+    [timelineData, statusData, hourlyData, weekdayData, prescriptionData, etablissementData, bloodData, ratingsData],
+  )
+
   const insights = useMemo(() => {
     const items: string[] = []
     const peakHour = hourlyData.reduce<{ heure: string; count: number } | null>(
@@ -272,6 +285,17 @@ export default function DashboardAnalytics({
         </div>
       )}
 
+      {!hasAnalyticsData && (
+        <div className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
+          <p className="text-sm font-semibold text-primary-900 dark:text-white">{t('medecin.dashboard.analytics.emptyPeriodTitle')}</p>
+          <p className="mt-1 max-w-xl text-sm leading-6 text-slate-500 dark:text-slate-400">
+            {t('medecin.dashboard.analytics.emptyPeriodBody', { count: period })}
+          </p>
+        </div>
+      )}
+
+      {hasAnalyticsData && (
+        <>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[60%_40%]">
         <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
           <h3 className="text-sm font-semibold text-primary-900 dark:text-white mb-1">{t('medecin.dashboard.analytics.evolution')}</h3>
@@ -493,6 +517,8 @@ export default function DashboardAnalytics({
           </div>
         </div>
       </div>
+        </>
+      )}
     </div>
   )
 }

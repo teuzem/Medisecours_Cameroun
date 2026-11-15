@@ -57,7 +57,6 @@ export function SosPreuve({ preuve, type }: { preuve: string | null; type?: stri
         {video ? (
           <video src={source} controls playsInline preload="metadata" className="max-h-[60vh] w-full bg-black" />
         ) : (
-          // eslint-disable-next-line @next/next/no-img-element -- preuve base64 renvoyée par l'API
           <img src={source} alt={t('sos.preuveAlt')} className="max-h-[60vh] w-full object-contain" />
         )}
       </div>

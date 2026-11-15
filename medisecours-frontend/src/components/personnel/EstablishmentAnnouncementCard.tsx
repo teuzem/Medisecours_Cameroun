@@ -39,7 +39,6 @@ export default function EstablishmentAnnouncementCard({ annonce, actions }: { an
       <div className={styles.announcementHead}>
         <span className={styles.announcementLogo}>
           {logo ? (
-            // eslint-disable-next-line @next/next/no-img-element -- logo d'établissement téléversé, repli sur l'icône
             <img src={logo} alt="" loading="lazy" onError={onError} />
           ) : <Megaphone aria-hidden="true" />}
         </span>

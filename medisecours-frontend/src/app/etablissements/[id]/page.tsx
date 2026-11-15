@@ -37,13 +37,15 @@ import {
 import { useTranslation } from 'react-i18next'
 
 import api from '@/api/axios'
-import BrandLogo from '@/components/layout/BrandLogo'
-import DashboardFooter from '@/components/layout/DashboardFooter'
+import Navbar from '@/components/layout/Navbar'
+import BreadcrumbBar from '@/components/layout/BreadcrumbBar'
+import profileLayout from '@/components/layout/ProfessionalProfile.module.css'
+import Footer from '@/components/layout/Footer'
+import EstablishmentRecommendations, { EstablishmentFollowButton } from '@/components/personnel/EstablishmentRecommendations'
 import { ReviewAvatar } from '@/components/carte/ReviewMedia'
 import EstablishmentAnnouncements from '@/components/personnel/EstablishmentAnnouncements'
 import PersonnelActivityFeed from '@/components/personnel/PersonnelActivityFeed'
 import { useAuth } from '@/hooks/useAuth'
-import { useLocale } from '@/hooks/useLocale'
 import { usePhotoSrc } from '@/hooks/usePhotoSrc'
 import { useToast } from '@/components/ui/Toast'
 import { extractAvisList } from '@/lib/api'
@@ -107,7 +109,7 @@ function TeamRow({ href, name, role, photo, initials, icon }: {
     <>
       <span className={styles.teamAvatar}>
         {src ? (
-          // eslint-disable-next-line @next/next/no-img-element -- uploaded avatar with initials fallback
+           
           <img src={src} alt="" loading="lazy" onError={onError} />
         ) : icon === 'doctor' ? (
           <Stethoscope className="h-4 w-4" aria-hidden="true" />
@@ -132,7 +134,6 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
   const centreId = Number(id)
   const router = useRouter()
   const { t, i18n } = useTranslation()
-  const { locale, setLocale } = useLocale()
   const reducedMotion = useReducedMotion()
   const toast = useToast()
   const { user, isAuthenticated, mounted } = useAuth()
@@ -293,7 +294,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
 
   if (isLoading) {
     return (
-      <div className={styles.page}>
+      <div className={`${styles.page} ${profileLayout.page}`}>
         <div className="flex min-h-dvh items-center justify-center">
           <p className="inline-flex items-center gap-2 text-sm font-semibold text-[#4c5f75]">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -306,13 +307,13 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
 
   if (error || !centre) {
     return (
-      <div className={styles.page}>
+      <div className={`${styles.page} ${profileLayout.page}`}>
         <div className="flex min-h-dvh flex-col items-center justify-center text-center">
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-[#1E3A5F]">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--pro-paper)] text-[var(--pro-ink)]">
             <Building2 className="h-7 w-7" aria-hidden="true" />
           </span>
-          <p className="mt-5 font-display text-2xl font-semibold text-[#0F2C52]">{t('patient.fiche.notFound')}</p>
-          <p className="mt-2 max-w-md text-sm leading-6 text-[#6B7C93]">
+          <p className="mt-5 font-display text-2xl font-semibold text-[var(--pro-ink)]">{t('patient.fiche.notFound')}</p>
+          <p className="mt-2 max-w-md text-sm leading-6 text-[var(--pro-muted)]">
             {t('patient.fiche.notFoundAide', { defaultValue: "Cet établissement n'existe pas ou n'est plus publié." })}
           </p>
           <Link href="/centres" className="mt-6 inline-flex min-h-10 items-center gap-2 rounded-full bg-[#1E3A5F] px-5 text-sm font-semibold text-white transition hover:bg-[#142B44]">
@@ -334,57 +335,14 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
       }
 
   const address = [centre.adresse, centre.quartier, centre.ville, centre.region].filter(Boolean).join(', ')
-  const canPublishAsEstablishment = mounted && isAuthenticated
 
   return (
-    <div className={styles.page}>
-      <header className={styles.topbar}>
-        <div className="flex h-16 w-full items-center gap-3">
-          <Link href="/" aria-label={t('personnel.profil.retourAccueil')} className="shrink-0 pl-4">
-            <BrandLogo size="sm" priority />
-          </Link>
-          <span className="hidden h-5 w-px bg-[#DAD4C7] sm:block" aria-hidden="true" />
-          <nav className="hidden items-center gap-1 sm:flex" aria-label={t('personnel.profil.navigation')}>
-            <Link href="/centres" className="rounded-lg px-3 py-2 text-[13px] font-semibold text-[#1E3A5F] hover:bg-[#ECE7DC]">
-              {t('personnel.profil.navEtablissements', { defaultValue: 'Établissements' })}
-            </Link>
-            <Link href="/personnels" className="rounded-lg px-3 py-2 text-[13px] font-medium text-[#5D6C80] hover:bg-[#ECE7DC] hover:text-[#1E3A5F]">
-              {t('personnel.profil.navAnnuaire')}
-            </Link>
-            <Link href="/carte" className="rounded-lg px-3 py-2 text-[13px] font-medium text-[#5D6C80] hover:bg-[#ECE7DC] hover:text-[#1E3A5F]">
-              {t('personnel.profil.navCarte')}
-            </Link>
-          </nav>
-          <div className="ml-auto flex items-center gap-1.5 pr-4">
-            <button
-              type="button"
-              onClick={() => setLocale(locale === 'fr' ? 'en' : 'fr')}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold text-[#51617A] transition hover:bg-[#ECE7DC]"
-              aria-label={t('personnel.profil.changerLangue')}
-            >
-              <Languages className="h-4 w-4" aria-hidden="true" />
-              {locale}
-            </button>
-            <Link href="/espace-etablissement" className="hidden min-h-9 items-center rounded-full border border-[#D9D3C6] bg-white px-3.5 text-xs font-semibold text-[#1E3A5F] transition hover:border-[#BFC8D4] md:inline-flex">
-              {t('personnel.profil.navEspace', { defaultValue: 'Mon espace' })}
-            </Link>
-            <button type="button" onClick={() => void share()} className={styles.primaryButton} aria-label={t('personnel.profil.partager')}>
-              <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">{t('personnel.profil.partager')}</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="w-full pb-12 pt-4">
-        <nav className="flex items-center gap-1.5 px-1 text-[11px] font-medium text-[#7A8798]" aria-label={t('personnel.profil.filAriane')}>
-          <Link href="/centres" className="hover:text-[#1E3A5F]">
-            {t('personnel.profil.navEtablissements', { defaultValue: 'Établissements' })}
-          </Link>
-          <ChevronRight className="h-3 w-3" aria-hidden="true" />
-          <span className="truncate text-[#3F5168]">{centre.nom}</span>
-        </nav>
-
+    <div className={`${styles.page} ${profileLayout.page}`}>
+      <Navbar breadcrumb={false} />
+      <main className={profileLayout.container}>
+        <BreadcrumbBar items={[{ href: '/carte', label: t('personnel.profil.navEtablissements', { defaultValue: 'Établissements' }) }, { href: `/etablissements/${centre.id}`, label: centre.nom }]} />
+        <div className={profileLayout.columns}>
+          <div className={profileLayout.primary}>
         <motion.section
           initial={reducedMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -419,13 +377,13 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <h1 className={styles.name}>{centre.nom}</h1>
                     {centre.verificationStatut === 'verifie' || centre.verificationStatut === 'VERIFIE' ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#E7F7F0] px-2 py-1 text-[11px] font-semibold text-[#14735A]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--pro-green-soft)] px-2 py-1 text-[11px] font-semibold text-[var(--pro-green)]">
                         <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
                         {t('personnel.profil.compteCertifie')}
                       </span>
                     ) : null}
                   </div>
-                  <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[#54647A]">
+                  <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[var(--pro-muted)]">
                     {address ? (
                       <span className="inline-flex items-center gap-1.5">
                         <MapPin className="h-4 w-4 shrink-0 text-[#7C8A9C]" aria-hidden="true" />
@@ -433,11 +391,11 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
                       </span>
                     ) : null}
                   </p>
-                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-medium text-[#7B889A]">
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-medium text-[var(--pro-muted)]">
                     {centre.noteMoyenne != null ? (
                       <span className="inline-flex items-center gap-1.5">
                         <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
-                        <span className="tabular-nums text-[#3F5168]">{centre.noteMoyenne.toFixed(1)}</span>
+                        <span className="tabular-nums text-[var(--pro-ink)]">{centre.noteMoyenne.toFixed(1)}</span>
                         {t('patient.etablissements.reviewsCount', { count: centre.totalAvis ?? avisList.length })}
                       </span>
                     ) : null}
@@ -446,7 +404,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
                       {t('etablissement.public.equipeCount', { count: medecins.length + personnels.length, defaultValue: '{{count}} professionnel(s) affilié(s)' })}
                     </span>
                     {centre.teleconsultation ? (
-                      <span className="inline-flex items-center gap-1.5 text-[#14735A]">
+                      <span className="inline-flex items-center gap-1.5 text-[var(--pro-green)]">
                         <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
                         {t('patient.etablissements.teleconsultation')}
                       </span>
@@ -456,6 +414,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
               </div>
 
               <div className={styles.actions}>
+                <EstablishmentFollowButton id={centreId} />
                 <button type="button" onClick={() => void toggleFavorite()} className={styles.primaryButton} aria-pressed={isFavorite}>
                   <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} aria-hidden="true" />
                   {isFavorite ? t('patient.etablissements.favoriteRemove') : t('patient.etablissements.favoriteAdd')}
@@ -473,34 +432,34 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
               </div>
             </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-[#EEF1F4] pt-5 sm:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-[var(--pro-line)] pt-5 sm:grid-cols-4">
               <div>
-                <p className="font-display text-2xl font-semibold tabular-nums text-[#0F2C52]">
+                <p className="font-display text-2xl font-semibold tabular-nums text-[var(--pro-ink)]">
                   {centre.noteMoyenne != null && (centre.totalAvis ?? 0) > 0 ? centre.noteMoyenne.toFixed(1) : '-'}
                 </p>
                 <div className="mt-1"><Stars note={centre.noteMoyenne ?? 0} size="h-3.5 w-3.5" /></div>
-                <p className="mt-1 text-[11px] font-medium text-[#7B889A]">{t('personnel.profil.heroNote')}</p>
+                <p className="mt-1 text-[11px] font-medium text-[var(--pro-muted)]">{t('personnel.profil.heroNote')}</p>
               </div>
               <div>
-                <p className="font-display text-2xl font-semibold tabular-nums text-[#0F2C52]">{centre.totalAvis ?? avisList.length}</p>
-                <p className="mt-1 text-[11px] font-medium text-[#7B889A]">{t('personnel.profil.heroAvis')}</p>
+                <p className="font-display text-2xl font-semibold tabular-nums text-[var(--pro-ink)]">{centre.totalAvis ?? avisList.length}</p>
+                <p className="mt-1 text-[11px] font-medium text-[var(--pro-muted)]">{t('personnel.profil.heroAvis')}</p>
               </div>
               <div className="min-w-0">
-                <p className="truncate font-display text-lg font-semibold text-[#0F2C52]">{centre.ville ?? t('personnel.profil.nonRenseigne')}</p>
-                <p className="mt-1 text-[11px] font-medium text-[#7B889A]">{t('patient.fiche.city', { defaultValue: 'Ville' })}</p>
+                <p className="truncate font-display text-lg font-semibold text-[var(--pro-ink)]">{centre.ville ?? t('personnel.profil.nonRenseigne')}</p>
+                <p className="mt-1 text-[11px] font-medium text-[var(--pro-muted)]">{t('patient.fiche.city', { defaultValue: 'Ville' })}</p>
               </div>
               <div className="min-w-0">
-                <p className="truncate font-display text-lg font-semibold text-[#0F2C52]">
+                <p className="truncate font-display text-lg font-semibold text-[var(--pro-ink)]">
                   {doorHours ? (Object.values(doorHours).some((entry) => entry && !entry.closed) ? t('etablissement.public.porteOuverte', { defaultValue: 'Portes avec horaires' }) : t('etablissement.public.porteFermee', { defaultValue: 'Sur rendez-vous' })) : t('personnel.profil.nonRenseigne')}
                 </p>
-                <p className="mt-1 text-[11px] font-medium text-[#7B889A]">{t('etablissement.public.accesPortes', { defaultValue: 'Accueil et portes' })}</p>
+                <p className="mt-1 text-[11px] font-medium text-[var(--pro-muted)]">{t('etablissement.public.accesPortes', { defaultValue: 'Accueil et portes' })}</p>
               </div>
             </div>
           </div>
         </motion.section>
 
         <nav
-          className="sticky top-16 z-30 mt-4 flex gap-1 overflow-x-auto border-b border-[#DED8CB] bg-[#F3F0E8]/92 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className={profileLayout.tabs}
           aria-label={t('personnel.profil.sections')}
         >
           {[
@@ -511,17 +470,17 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
             { href: '#equipe', label: t('patient.fiche.team', { defaultValue: 'Équipe' }) },
             { href: '#avis', label: t('personnel.profil.avisNav') },
           ].map((item) => (
-            <a key={item.href} href={item.href} className="shrink-0 rounded-lg px-3.5 py-2 text-[13px] font-semibold text-[#5D6C80] transition hover:bg-[#E9E4D9] hover:text-[#1E3A5F]">
+            <a key={item.href} href={item.href} className="shrink-0 rounded-lg px-3.5 py-2 text-[13px] font-semibold text-[var(--pro-muted)] transition hover:bg-[var(--pro-field)] hover:text-[var(--pro-ink)]">
               {item.label}
             </a>
           ))}
         </nav>
 
-        {isAuthenticated ? (
+        {mounted && isAuthenticated && user?.roles?.includes('ROLE_PATIENT') ? (
           <div className={`${styles.card} mt-4 flex flex-wrap items-center justify-between gap-3`}>
             <div className="min-w-0">
-              <p className="text-[13px] font-semibold text-[#142B44]">{t('patient.fiche.requestConsultation')}</p>
-              <p className="mt-0.5 text-[12px] text-[#7B889A]">{t('patient.fiche.requestConsultationDesc')}</p>
+              <p className="text-[13px] font-semibold text-[var(--pro-ink)]">{t('patient.fiche.requestConsultation')}</p>
+              <p className="mt-0.5 text-[12px] text-[var(--pro-muted)]">{t('patient.fiche.requestConsultationDesc')}</p>
             </div>
             <button
               type="button"
@@ -537,11 +496,9 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
           </div>
         ) : null}
 
-        <div className="mt-5 grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
-          <div className="min-w-0 space-y-5">
             <motion.section id="a-propos" {...reveal} className={styles.card}>
               <div className="flex items-start gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#EAF0F7] text-[#1E3A5F]">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--pro-field)] text-[var(--pro-ink)]">
                   <Building2 className="h-[20px] w-[20px]" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
@@ -551,7 +508,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
               </div>
 
               {centre.description ? (
-                <p className="mt-4 whitespace-pre-wrap text-[14px] leading-7 text-[#42556C]">{centre.description}</p>
+                <p className="mt-4 whitespace-pre-wrap text-[14px] leading-7 text-[var(--pro-muted)]">{centre.description}</p>
               ) : null}
 
               <dl className={styles.definitionGrid}>
@@ -574,8 +531,8 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
               </dl>
 
               {specialites.length > 0 ? (
-                <div className="mt-5 border-t border-[#EEF1F4] pt-4">
-                  <h3 className="text-[13px] font-semibold text-[#243950]">{t('patient.fiche.specialites')}</h3>
+                <div className="mt-5 border-t border-[var(--pro-line)] pt-4">
+                  <h3 className="text-[13px] font-semibold text-[var(--pro-ink)]">{t('patient.fiche.specialites')}</h3>
                   <div className={styles.chips}>
                     {specialites.map((specialite) => <span key={specialite} className={styles.chip}>{specialite}</span>)}
                   </div>
@@ -583,8 +540,8 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
               ) : null}
 
               {services.length > 0 ? (
-                <div className="mt-5 border-t border-[#EEF1F4] pt-4">
-                  <h3 className="text-[13px] font-semibold text-[#243950]">{t('patient.fiche.services')}</h3>
+                <div className="mt-5 border-t border-[var(--pro-line)] pt-4">
+                  <h3 className="text-[13px] font-semibold text-[var(--pro-ink)]">{t('patient.fiche.services')}</h3>
                   <div className={styles.chips}>
                     {services.map((service) => <span key={service} className={styles.chip}>{service}</span>)}
                   </div>
@@ -592,11 +549,11 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
               ) : null}
 
               {equipements.length > 0 ? (
-                <div className="mt-5 border-t border-[#EEF1F4] pt-4">
-                  <h3 className="text-[13px] font-semibold text-[#243950]">{t('etablissement.public.equipements', { defaultValue: 'Équipements et plateaux techniques' })}</h3>
+                <div className="mt-5 border-t border-[var(--pro-line)] pt-4">
+                  <h3 className="text-[13px] font-semibold text-[var(--pro-ink)]">{t('etablissement.public.equipements', { defaultValue: 'Équipements et plateaux techniques' })}</h3>
                   <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                     {equipements.map((equipement) => (
-                      <li key={equipement} className="flex items-start gap-2 text-[13px] leading-6 text-[#42556C]">
+                      <li key={equipement} className="flex items-start gap-2 text-[13px] leading-6 text-[var(--pro-muted)]">
                         <CheckCircle2 className="mt-1 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
                         {equipement}
                       </li>
@@ -605,9 +562,9 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
                 </div>
               ) : null}
 
-              <div className="mt-5 flex flex-wrap gap-2 border-t border-[#EEF1F4] pt-4">
+              <div className="mt-5 flex flex-wrap gap-2 border-t border-[var(--pro-line)] pt-4">
                 {centre.urgences24h ? <span className={`${styles.chip} text-[#9f1c1c]`}>{t('patient.etablissements.urgencies24h')}</span> : null}
-                {centre.teleconsultation ? <span className={`${styles.chip} text-[#14735A]`}>{t('patient.etablissements.teleconsultation')}</span> : null}
+                {centre.teleconsultation ? <span className={`${styles.chip} text-[var(--pro-green)]`}>{t('patient.etablissements.teleconsultation')}</span> : null}
                 {centre.priseRendezVous ? <span className={styles.chip}>{t('patient.fiche.rendezVous', { defaultValue: 'Prise de rendez-vous' })}</span> : null}
                 {centre.ambulancesDisponibles ? <span className={styles.chip}>{t('patient.fiche.ambulance', { defaultValue: 'Ambulance' })}</span> : null}
               </div>
@@ -620,7 +577,6 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
               personnelRole={typeLabel}
               personnelPhoto={centre.logoUrl ?? null}
               canPublish={false}
-              canPublishAsEstablishment={canPublishAsEstablishment}
               mode="etablissement"
             />
 
@@ -628,7 +584,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
 
             <motion.section id="services" {...reveal} className={styles.card}>
               <div className="flex items-start gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#EAF0F7] text-[#1E3A5F]">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--pro-field)] text-[var(--pro-ink)]">
                   <Clock className="h-[20px] w-[20px]" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
@@ -643,7 +599,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
 
               <div className="mt-5 grid gap-5 lg:grid-cols-2">
                 <div>
-                  <h3 className="flex items-center gap-2 text-[13px] font-semibold text-[#243950]">
+                  <h3 className="flex items-center gap-2 text-[13px] font-semibold text-[var(--pro-ink)]">
                     <Building2 className="h-4 w-4 text-[#7C8A9C]" aria-hidden="true" />
                     {t('etablissement.public.portes', { defaultValue: 'Ouverture et fermeture des portes' })}
                   </h3>
@@ -662,21 +618,21 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
                     <p className={`${styles.notice} mt-2`}>{centre.horaires || t('etablissement.public.horairesNonRenseignes', { defaultValue: 'Horaires non communiqués.' })}</p>
                   )}
                   {centre.horairesDetails?.holidays?.length ? (
-                    <p className="mt-2 text-[12px] leading-5 text-[#6B7C93]">
-                      <span className="font-semibold text-[#42556C]">{t('etablissement.ficheHolidays', { defaultValue: 'Jours fériés' })} : </span>
+                    <p className="mt-2 text-[12px] leading-5 text-[var(--pro-muted)]">
+                      <span className="font-semibold text-[var(--pro-muted)]">{t('etablissement.ficheHolidays', { defaultValue: 'Jours fériés' })} : </span>
                       {centre.horairesDetails.holidays.join(', ')}
                     </p>
                   ) : null}
                   {centre.horairesDetails?.exceptions?.length ? (
-                    <p className="mt-1 text-[12px] leading-5 text-[#6B7C93]">
-                      <span className="font-semibold text-[#42556C]">{t('etablissement.ficheExceptions', { defaultValue: 'Exceptions' })} : </span>
+                    <p className="mt-1 text-[12px] leading-5 text-[var(--pro-muted)]">
+                      <span className="font-semibold text-[var(--pro-muted)]">{t('etablissement.ficheExceptions', { defaultValue: 'Exceptions' })} : </span>
                       {centre.horairesDetails.exceptions.join(', ')}
                     </p>
                   ) : null}
                 </div>
 
                 <div>
-                  <h3 className="flex items-center gap-2 text-[13px] font-semibold text-[#243950]">
+                  <h3 className="flex items-center gap-2 text-[13px] font-semibold text-[var(--pro-ink)]">
                     <Stethoscope className="h-4 w-4 text-[#7C8A9C]" aria-hidden="true" />
                     {t('etablissement.public.parService', { defaultValue: 'Disponibilité par service' })}
                   </h3>
@@ -714,7 +670,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
                       {services.map((service) => (
                         <div key={service} className={styles.dayRow}>
                           <span className={styles.dayLabel}>{service}</span>
-                          <span className="text-[11px] text-[#8793A3]">{t('etablissement.public.serviceSansHoraires', { defaultValue: 'Plages non détaillées pour ce service.' })}</span>
+                          <span className="text-[11px] text-[var(--pro-muted)]">{t('etablissement.public.serviceSansHoraires', { defaultValue: 'Plages non détaillées pour ce service.' })}</span>
                         </div>
                       ))}
                     </div>
@@ -728,7 +684,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
             <motion.section id="equipe" {...reveal} className={styles.card}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#EAF0F7] text-[#1E3A5F]">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--pro-field)] text-[var(--pro-ink)]">
                     <Users className="h-[20px] w-[20px]" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
@@ -736,7 +692,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
                     <p className={styles.cardIntro}>{t('etablissement.public.equipeIntro', { defaultValue: 'Médecins affiliés et professionnels publiés, avec accès direct à leur profil.' })}</p>
                   </div>
                 </div>
-                <Link href={`/personnels?centre=${centre.id}`} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#D9E0E8] px-3 text-[12px] font-semibold text-[#1E3A5F] transition hover:bg-[#F7F9FB]">
+                <Link href={`/personnels?centre=${centre.id}`} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#D9E0E8] px-3 text-[12px] font-semibold text-[var(--pro-ink)] transition hover:bg-[var(--pro-field)]">
                   {t('patient.fiche.teamSeeAll')}
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
@@ -797,7 +753,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
 
                   {showReviewForm ? (
                     <div className={`${styles.card} mt-3`}>
-                      <p className="text-[12px] font-semibold text-[#243950]">{t('patient.fiche.reviewNote')}</p>
+                      <p className="text-[12px] font-semibold text-[var(--pro-ink)]">{t('patient.fiche.reviewNote')}</p>
                       <div className="mt-1.5 flex items-center gap-1" role="radiogroup" aria-label={t('patient.fiche.reviewNote')}>
                         {[1, 2, 3, 4, 5].map((note) => (
                           <button key={note} type="button" role="radio" aria-checked={reviewNote === note} onClick={() => setReviewNote(note)} className="p-0.5">
@@ -813,7 +769,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
                         placeholder={t('patient.fiche.reviewCommentPlaceholder')}
                         rows={3}
                         maxLength={2000}
-                        className="mt-2 w-full rounded-lg border border-[#D8DEE6] bg-white p-2.5 text-[13px] text-[#0F2C52] outline-none"
+                        className="mt-2 w-full rounded-lg border border-[#D8DEE6] bg-[var(--pro-paper)] p-2.5 text-[13px] text-[var(--pro-ink)] outline-none"
                       />
                       <button type="button" onClick={() => void submitReview()} disabled={submittingReview} className={`${styles.primaryButton} mt-2`}>
                         {submittingReview ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Send className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -833,29 +789,29 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
                 </div>
               )}
 
-              <div className="mt-5 border-t border-[#EEF1F4] pt-4">
+              <div className="mt-5 border-t border-[var(--pro-line)] pt-4">
                 {avisList.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-[#DDE2E8] px-5 py-10 text-center">
                     <MessageSquareText className="mx-auto h-6 w-6 text-[#B3BCC8]" aria-hidden="true" />
-                    <p className="mt-3 text-[13px] font-semibold text-[#4B5B71]">{t('patient.fiche.reviewsEmpty')}</p>
+                    <p className="mt-3 text-[13px] font-semibold text-[var(--pro-muted)]">{t('patient.fiche.reviewsEmpty')}</p>
                   </div>
                 ) : (
                   avisList.slice(0, 20).map((avis, index) => (
-                    <article key={avis.id} className={`flex min-w-0 items-start gap-3 py-4 ${index > 0 ? 'border-t border-[#EEF1F4]' : 'pt-0'}`}>
+                    <article key={avis.id} className={`flex min-w-0 items-start gap-3 py-4 ${index > 0 ? 'border-t border-[var(--pro-line)]' : 'pt-0'}`}>
                       <ReviewAvatar nom={avis.auteurNom ?? 'P'} photo={avis.auteurPhoto} />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                          <p className="min-w-0 break-words text-[13px] font-semibold text-[#142B44]">{avis.auteurNom ?? t('personnel.profil.patientAnonyme')}</p>
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#7B889A]">
+                          <p className="min-w-0 break-words text-[13px] font-semibold text-[var(--pro-ink)]">{avis.auteurNom ?? t('personnel.profil.patientAnonyme')}</p>
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--pro-muted)]">
                             <BadgeCheck className="h-3 w-3 text-emerald-600" aria-hidden="true" />
                             {t('personnel.profil.avisVerifie')}
                           </span>
-                          <time dateTime={avis.createdAt} className="ml-auto shrink-0 text-[11px] text-[#98A3B1]">
+                          <time dateTime={avis.createdAt} className="ml-auto shrink-0 text-[11px] text-[var(--pro-muted)]">
                             {new Date(avis.createdAt).toLocaleDateString(dateLocale, { day: 'numeric', month: 'long', year: 'numeric' })}
                           </time>
                         </div>
                         <div className="mt-1"><Stars note={avis.note} size="h-3.5 w-3.5" /></div>
-                        {avis.commentaire ? <p className="mt-2 whitespace-pre-wrap break-words text-[13px] leading-6 text-[#42556C]">{avis.commentaire}</p> : null}
+                        {avis.commentaire ? <p className="mt-2 whitespace-pre-wrap break-words text-[13px] leading-6 text-[var(--pro-muted)]">{avis.commentaire}</p> : null}
                       </div>
                     </article>
                   ))
@@ -864,13 +820,14 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
             </motion.section>
           </div>
 
-          <aside className="min-w-0 space-y-5">
+          <aside className={profileLayout.rail}>
+            <EstablishmentRecommendations exclude={centreId} />
             <section className={styles.card}>
               <h2 className={styles.cardTitle}>{t('etablissement.public.contact', { defaultValue: 'Contact et accès' })}</h2>
               <ul className="mt-3 space-y-1">
                 {centre.telephone ? (
                   <li>
-                    <a href={`tel:${centre.telephone}`} onClick={() => trackInteraction(centreId, 'telephone')} className="flex min-h-10 items-center gap-2.5 rounded-lg px-2 text-[12px] font-medium text-[#42556C] transition hover:bg-[#F4F6F8]">
+                    <a href={`tel:${centre.telephone}`} onClick={() => trackInteraction(centreId, 'telephone')} className="flex min-h-10 items-center gap-2.5 rounded-lg px-2 text-[12px] font-medium text-[var(--pro-muted)] transition hover:bg-[var(--pro-field)]">
                       <Phone className="h-4 w-4 shrink-0 text-[#7C8A9C]" aria-hidden="true" />
                       {centre.telephone}
                     </a>
@@ -878,7 +835,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
                 ) : null}
                 {centre.email ? (
                   <li>
-                    <a href={`mailto:${centre.email}`} onClick={() => trackInteraction(centreId, 'email')} className="flex min-h-10 items-center gap-2.5 rounded-lg px-2 text-[12px] font-medium text-[#42556C] transition hover:bg-[#F4F6F8]">
+                    <a href={`mailto:${centre.email}`} onClick={() => trackInteraction(centreId, 'email')} className="flex min-h-10 items-center gap-2.5 rounded-lg px-2 text-[12px] font-medium text-[var(--pro-muted)] transition hover:bg-[var(--pro-field)]">
                       <Mail className="h-4 w-4 shrink-0 text-[#7C8A9C]" aria-hidden="true" />
                       <span className="truncate">{centre.email}</span>
                     </a>
@@ -886,7 +843,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
                 ) : null}
                 {centre.siteWeb ? (
                   <li>
-                    <a href={centre.siteWeb} target="_blank" rel="noopener noreferrer" onClick={() => trackInteraction(centreId, 'site_web')} className="flex min-h-10 items-center gap-2.5 rounded-lg px-2 text-[12px] font-medium text-[#42556C] transition hover:bg-[#F4F6F8]">
+                    <a href={centre.siteWeb} target="_blank" rel="noopener noreferrer" onClick={() => trackInteraction(centreId, 'site_web')} className="flex min-h-10 items-center gap-2.5 rounded-lg px-2 text-[12px] font-medium text-[var(--pro-muted)] transition hover:bg-[var(--pro-field)]">
                       <Globe className="h-4 w-4 shrink-0 text-[#7C8A9C]" aria-hidden="true" />
                       <span className="truncate">{t('patient.etablissements.website')}</span>
                       <ArrowUpRight className="ml-auto h-3.5 w-3.5 text-[#A9B3C0]" aria-hidden="true" />
@@ -908,12 +865,12 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
 
             <section className={styles.card}>
               <div className="flex items-center gap-2.5">
-                <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#EAF0F7] text-[#1E3A5F]">
+                <span className="grid h-9 w-9 place-items-center rounded-lg bg-[var(--pro-field)] text-[var(--pro-ink)]">
                   <Clock className="h-[20px] w-[20px]" aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 className="text-[13px] font-semibold text-[#165C48]">{t('etablissement.public.portes', { defaultValue: 'Ouverture et fermeture des portes' })}</h2>
-                  <p className="text-[11px] text-[#7B889A]">{t('etablissement.public.portesAide', { defaultValue: 'Accueil de la structure, hors horaires des services.' })}</p>
+                  <h2 className="text-[13px] font-semibold text-[var(--pro-green)]">{t('etablissement.public.portes', { defaultValue: 'Ouverture et fermeture des portes' })}</h2>
+                  <p className="text-[11px] text-[var(--pro-muted)]">{t('etablissement.public.portesAide', { defaultValue: 'Accueil de la structure, hors horaires des services.' })}</p>
                 </div>
               </div>
               {doorHours ? (
@@ -928,18 +885,18 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
                   ))}
                 </div>
               ) : (
-                <p className="mt-3 text-[12px] leading-5 text-[#7B889A]">{centre.horaires || t('etablissement.public.horairesNonRenseignes', { defaultValue: 'Horaires non communiqués.' })}</p>
+                <p className="mt-3 text-[12px] leading-5 text-[var(--pro-muted)]">{centre.horaires || t('etablissement.public.horairesNonRenseignes', { defaultValue: 'Horaires non communiqués.' })}</p>
               )}
             </section>
 
-            <section className="rounded-2xl border border-[#DDE8E2] bg-[#F4FAF7] p-5">
+            <section className="rounded-2xl border border-[#DDE8E2] bg-[var(--pro-green-soft)] p-5">
               <div className="flex items-center gap-2.5">
-                <span className="grid h-9 w-9 place-items-center rounded-lg bg-white text-emerald-700">
+                <span className="grid h-9 w-9 place-items-center rounded-lg bg-[var(--pro-paper)] text-emerald-700">
                   <ShieldCheck className="h-[20px] w-[20px]" aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 className="text-[13px] font-semibold text-[#165C48]">{t('personnel.profil.confianceTitre')}</h2>
-                  <p className="text-[11px] text-[#5E8A7C]">{t('personnel.profil.confianceSousTitre')}</p>
+                  <h2 className="text-[13px] font-semibold text-[var(--pro-green)]">{t('personnel.profil.confianceTitre')}</h2>
+                  <p className="text-[11px] text-[var(--pro-green)]">{t('personnel.profil.confianceSousTitre')}</p>
                 </div>
               </div>
               <ul className="mt-4 space-y-2.5">
@@ -948,7 +905,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
                   t('etablissement.public.confiance2', { defaultValue: 'Avis rattachés à une prise en charge réelle' }),
                   t('etablissement.public.confiance3', { defaultValue: 'Équipe et médecins vérifiés lors de l’affiliation' }),
                 ].map((point) => (
-                  <li key={point} className="flex items-start gap-2 text-[12px] leading-5 text-[#3C6B5D]">
+                  <li key={point} className="flex items-start gap-2 text-[12px] leading-5 text-[var(--pro-ink)]">
                     <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
                     {point}
                   </li>
@@ -958,8 +915,8 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
 
             <section className={styles.card}>
               <h2 className={styles.cardTitle}>{t('personnel.profil.partagerProfil')}</h2>
-              <p className="mt-2 text-[11px] leading-5 text-[#7B889A]">{t('personnel.profil.partagerTexte')}</p>
-              <button type="button" onClick={() => void copyLink()} className="mt-3 inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-lg bg-[#F1F4F7] text-[12px] font-semibold text-[#1E3A5F] transition hover:bg-[#E7ECF1]">
+              <p className="mt-2 text-[11px] leading-5 text-[var(--pro-muted)]">{t('personnel.profil.partagerTexte')}</p>
+              <button type="button" onClick={() => void copyLink()} className="mt-3 inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-lg bg-[var(--pro-field)] text-[12px] font-semibold text-[var(--pro-ink)] transition hover:bg-[var(--pro-field)]">
                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('personnel.profil.copierLien')}
               </button>
@@ -968,7 +925,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
         </div>
       </main>
 
-      <DashboardFooter />
+      <Footer compact />
     </div>
   )
 }

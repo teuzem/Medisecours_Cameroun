@@ -1,387 +1,132 @@
 'use client'
-import { Suspense, type ReactNode } from 'react'
-import Link from 'next/link'
 
+import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { 
-  Sun, Moon,
-  MessageCircle, UserCircle, LogOut, 
-  Home, Grid, Activity, MapPin, 
-  ArrowRight, FileText,
-  Cross, Stethoscope, FolderOpen, Pill,
-  Building2, Users
-} from 'lucide-react'
-import { useAuth } from '../../hooks/useAuth'
-import { useUnreadCount } from '../../hooks/useUnreadCount'
-import { useTheme } from '../../hooks/useTheme'
+import { Sun, Moon, MessageCircle, UserCircle, LogOut, Home, MapPin, Cross, Users, ChevronDown, LayoutDashboard, Search, Bell, Stethoscope, Activity } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { resolveImgPath } from '../../lib/config'
-import { destinationForUser } from '../../lib/auth-routing'
+import { useAuth } from '@/hooks/useAuth'
+import { useUnreadCount } from '@/hooks/useUnreadCount'
+import { useNotification } from '@/contexts/NotificationContext'
+import { useTheme } from '@/hooks/useTheme'
+import { resolveImgPath } from '@/lib/config'
+import { destinationForUser } from '@/lib/auth-routing'
 import LanguageSwitcher from '../ui/LanguageSwitcher'
 import BrandLogo from './BrandLogo'
+import BreadcrumbBar from './BreadcrumbBar'
+import styles from './Navbar.module.css'
 
 function ConversationAware({ children }: { children: (inConversation: boolean) => ReactNode }) {
   const searchParams = useSearchParams()
   return children(Boolean(searchParams.get('conversation')))
 }
 
-export default function Navbar() {
-  const { dark, toggleTheme: toggleDark } = useTheme()
-  const { isAuthenticated, user, isAdmin, isEtablissement, logout } = useAuth()
+export default function Navbar({ breadcrumb = true }: { breadcrumb?: boolean }) {
+  const { dark, toggleTheme } = useTheme()
+  const { mounted, isAuthenticated, user, isAdmin, isMedecin, logout } = useAuth()
   const { t } = useTranslation()
   const pathname = usePathname()
   const router = useRouter()
   const { unreadCount } = useUnreadCount()
-
-  const estDansLaMessagerie = pathname.includes('/messages') || pathname.includes('/conversations') || pathname.includes('/medecin/messages')
-  const isMapRoute = pathname === '/centres' || pathname === '/carte'
-
-  const initials = user ? `${user.prenom?.[0] || ''}${user.nom?.[0] || ''}`.toUpperCase() : ''
-  const isActive = (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to))
+  const { notificationCount } = useNotification()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const signedIn = mounted && isAuthenticated
   const staffHome = user ? destinationForUser(user) : '/'
   const isStaff = staffHome !== '/' && staffHome !== '/patient'
   const accountHref = isStaff ? staffHome : '/profil'
   const accountLabel = isStaff ? t('visitor.nav.myDashboard') : t('visitor.nav.myProfile')
+  const messagesHref = isMedecin ? '/medecin/messages' : '/messages'
+  const notificationsHref = isMedecin ? '/medecin/notifications' : '/notifications'
+  const fullName = [user?.prenom, user?.nom].filter(Boolean).join(' ')
+  const active = (href: string) => href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
 
-  /* Desktop links */
-  type NavLink = { to: string; label: string; icon: any; badge?: number }
-  const publicLinks: NavLink[] = [
-    { to: '/', label: t('visitor.nav.home'), icon: Home },
-    { to: '/premiers-soins', label: t('visitor.nav.firstAid'), icon: Cross },
-    { to: '/maladies', label: t('visitor.nav.orientation'), icon: Activity },
-{ to: '/medecins', label: t('visitor.nav.doctors'), icon: Stethoscope },
-    { to: '/carte', label: t('visitor.nav.carte'), icon: MapPin },
-    { to: '/login', label: t('visitor.nav.login'), icon: UserCircle },
+  useEffect(() => {
+    if (!menuOpen) return
+    const closeOutside = (event: PointerEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false)
+    }
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false)
+        menuButtonRef.current?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [menuOpen])
+
+  const links = [
+    { href: '/', label: t('visitor.nav.home'), icon: Home, count: 0 },
+    { href: '/personnels', label: t('visitor.nav.professionnels'), icon: Users, count: 0 },
+    { href: '/carte', label: t('visitor.nav.centres'), icon: MapPin, count: 0 },
+    ...(signedIn && !isAdmin ? [
+      { href: messagesHref, label: t('visitor.nav.messaging'), icon: MessageCircle, count: unreadCount },
+      { href: notificationsHref, label: t('visitor.nav.notifications', { defaultValue: 'Notifications' }), icon: Bell, count: notificationCount },
+    ] : [
+      { href: '/medecins', label: t('visitor.nav.doctors'), icon: Stethoscope, count: 0 },
+      { href: '/premiers-soins', label: t('visitor.nav.firstAid'), icon: Cross, count: 0 },
+    ]),
   ]
 
-  const patientLinks: NavLink[] = [
-    { to: '/', label: t('visitor.nav.home'), icon: Home },
-    { to: '/patient/etablissements', label: t('visitor.nav.carte'), icon: Building2 },
-    { to: '/premiers-soins', label: t('visitor.nav.firstAid'), icon: Cross },
-    { to: '/maladies', label: t('visitor.nav.orientation'), icon: Activity },
-    { to: '/medecins', label: t('visitor.nav.doctors'), icon: Stethoscope },
-    // Annuaire des professionnels de santé : c'est là que le patient
-    // retrouve son soignant et le note.
-    { to: '/personnels', label: t('visitor.nav.professionnels'), icon: Users },
-    { to: '/patient/consultations', label: t('visitor.nav.consultations'), icon: FileText },
-    { to: '/carte', label: t('visitor.nav.carte'), icon: MapPin },
-    { to: '/messages', label: t('visitor.nav.messaging'), icon: MessageCircle, badge: unreadCount },
-  ]
-
-  const etablissementLinks: NavLink[] = [
-    { to: '/', label: t('visitor.nav.home'), icon: Home },
-    { to: '/premiers-soins', label: t('visitor.nav.firstAid'), icon: Cross },
-    { to: '/maladies', label: t('visitor.nav.orientation'), icon: Activity },
-    { to: '/medecins', label: t('visitor.nav.doctors'), icon: Stethoscope },
-    { to: '/carte', label: t('visitor.nav.carte'), icon: MapPin },
-    { to: '/espace-etablissement', label: t('visitor.nav.establishment'), icon: Building2 },
-  ]
-
-  const activeLinks: NavLink[] = !isAuthenticated
-    ? publicLinks
-    : isAdmin
-      ? publicLinks
-      : isEtablissement
-        ? etablissementLinks
-        : patientLinks
-
-  /* Mobile bottom tab bar items */
-  const publicMobileNav: NavLink[] = [
-    { to: '/', label: t('visitor.nav.home'), icon: Home },
-    { to: '/premiers-soins', label: t('visitor.nav.firstAid'), icon: Cross },
-    { to: '/maladies', label: t('visitor.nav.orientation'), icon: Activity },
-    { to: '/centres', label: t('visitor.nav.centres'), icon: MapPin },
-    { to: '/login', label: t('visitor.nav.login'), icon: UserCircle },
-  ]
-
-  const patientMobileNav: NavLink[] = [
-    { to: '/', label: t('visitor.nav.home'), icon: Home },
-    { to: '/premiers-soins', label: t('visitor.nav.firstAid'), icon: Cross },
-    { to: '/maladies', label: t('visitor.nav.orientation'), icon: Activity },
-    { to: '/medecins', label: t('visitor.nav.doctors'), icon: Stethoscope },
-    { to: '/patient/consultations', label: t('visitor.nav.appointments'), icon: FileText },
-    { to: '/carte', label: t('visitor.nav.carte'), icon: MapPin },
-  ]
-
-  const etablissementMobileNav: NavLink[] = [
-    { to: '/', label: t('visitor.nav.home'), icon: Home },
-    { to: '/premiers-soins', label: t('visitor.nav.firstAid'), icon: Cross },
-    { to: '/carte', label: t('visitor.nav.carte'), icon: MapPin },
-    { to: '/espace-etablissement', label: t('visitor.nav.establishmentShort'), icon: Building2 },
-  ]
-
-  const mobileNavItems: NavLink[] = !isAuthenticated
-    ? publicMobileNav
-    : isAdmin
-      ? publicMobileNav
-      : isEtablissement
-        ? etablissementMobileNav
-        : patientMobileNav
+  const navigation = (mobile = false) => (
+    <nav className={mobile ? styles.mobileNav : styles.links} aria-label={t('visitor.nav.navigation', { defaultValue: 'Navigation principale' })}>
+      {links.map(({ href, label, icon: Icon, count }) => (
+        <Link key={href} href={href} className={styles.navLink} aria-current={active(href) ? 'page' : undefined}>
+          <span className={styles.navIcon}>
+            <Icon size={22} strokeWidth={active(href) ? 2.2 : 1.7} aria-hidden="true" />
+            {count > 0 && <span className={styles.badge}>{count > 99 ? '99+' : count}</span>}
+          </span>
+          <span>{label}</span>
+        </Link>
+      ))}
+    </nav>
+  )
 
   return (
     <>
-      {/*
-       *  DESKTOP Floating Navbar (hidden on mobile/tablet)
-       */}
-      <div className="hidden xl:block fixed top-0 inset-x-0 z-50 border-b-2 border-primary-500 bg-white dark:border-primary-300 dark:bg-primary-900">
-        <header className="flex h-16 w-full items-center gap-2 px-4">
-          
-          {/* Logotype officiel */}
-          <Link
-            href="/"
-            className="flex h-12 shrink-0 items-center justify-center px-1"
-            aria-label={t('visitor.nav.homeAria')}
-          >
-            <BrandLogo size="md" priority />
-          </Link>
-
-          {/* Center: Navigation Links */}
-          <nav className="flex min-w-0 flex-1 items-center justify-center gap-0.5 2xl:gap-1">
-            {activeLinks.map((l) => {
-              const active = isActive(l.to)
-              const Icon = l.icon
-              return (
-                <Link
-                  key={l.to}
-                  href={l.to}
-                  className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-2 text-[12px] 2xl:text-[13px] font-semibold transition-colors ${
-                    active
-                      ? 'bg-primary-500 text-white dark:bg-mint-500 dark:text-primary-900'
-                      : 'text-primary-600 hover:bg-primary-500/10 dark:text-primary-200 dark:hover:bg-white/10'
-                  }`}
-                >
-                  <Icon className={`w-4 h-4 ${active ? 'text-white dark:text-primary-900' : 'text-primary-400 dark:text-primary-300'}`} />
-                  {l.label}
-                  
-                  {l.badge !== undefined && l.badge > 0 && !estDansLaMessagerie && (
-                    <span className="ml-1 flex items-center justify-center min-w-[20px] h-[20px] px-1 rounded-full bg-urgence-500 text-white text-[11px] font-semibold animate-pulse">
-                      {l.badge > 99 ? '99+' : l.badge}
-                    </span>
-                  )}
-                </Link>
-              )
-            })}
-            
-            {isAdmin && (
-              <Link
-                href="/admin"
-                className={`flex items-center gap-1.5 whitespace-nowrap px-3 py-2 text-[12px] 2xl:text-[13px] font-semibold transition-colors ${
-                  isActive('/admin')
-                    ? 'bg-primary-500 text-white dark:bg-mint-500 dark:text-primary-900'
-                    : 'text-primary-600 hover:bg-primary-500/10 dark:text-primary-200 dark:hover:bg-white/10'
-                }`}
-              >
-                <Grid className="w-4 h-4" /> {t('visitor.nav.admin')}
-              </Link>
-            )}
-          </nav>
-
-          {/* Right: Actions */}
-          <div className="flex shrink-0 items-center gap-1.5 pr-1">
-            <LanguageSwitcher />
-            {!isAuthenticated && (
-              <button
-                onClick={toggleDark}
-                className="flex items-center justify-center w-9 h-9 border border-primary-500/30 text-primary-600 transition-colors hover:bg-primary-500/10 hover:text-primary-500 dark:border-white/20 dark:text-primary-200 dark:hover:bg-white/10"
-                aria-label={t('visitor.nav.toggleTheme')}
-              >
-                {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              </button>
-            )}
-
-            {isAuthenticated ? (
-              <div className="flex items-center gap-2">
-                <Link
-                  href={accountHref}
-                  className="group relative flex items-center gap-2 pl-1 pr-3 py-1 border border-primary-500/30 text-primary-600 transition-colors hover:bg-primary-500/10 dark:border-white/20 dark:text-primary-100"
-                >
-                  <div className="w-7 h-7 rounded-full overflow-hidden bg-white/20 flex items-center justify-center text-[11px] font-semibold">
-                    {user?.photoProfil ? (
-                      <img src={resolveImgPath(user.photoProfil)} alt="" className="w-full h-full object-cover" onError={(e) => { const img = e.target as HTMLImageElement; img.style.display = 'none'; const fb = img.nextSibling as HTMLElement | null; if (fb) fb.style.display = 'flex' }} />
-                    ) : null}
-                    <span style={user?.photoProfil ? { display: 'none' } : undefined} className="flex items-center justify-center w-full h-full">
-                      {initials || <UserCircle className="w-4 h-4" />}
-                    </span>
-                  </div>
-                  <span className="hidden 2xl:inline text-[13px] font-semibold">{accountLabel}</span>
-                  <ArrowRight className="hidden 2xl:block w-3.5 h-3.5 opacity-70 group-hover:translate-x-0.5 transition-transform" />
-                </Link>
-                
-                <button
-                  onClick={() => { logout(); router.push('/') }}
-                  className="flex items-center justify-center w-9 h-9 border border-primary-500/30 text-primary-600 transition-colors hover:bg-urgence-500/10 hover:text-urgence-600 dark:border-white/20 dark:text-primary-200 dark:hover:bg-urgence-500/10 dark:hover:text-urgence-400"
-                  aria-label={t('visitor.nav.logout')}
-                  title={t('visitor.nav.logoutTitle')}
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </div>
-            ) : (
-              <Link
-                href="/login"
-                className="group flex items-center gap-2 px-5 py-2.5 bg-primary-500 text-white transition-colors hover:bg-primary-600 dark:bg-mint-500 dark:text-primary-900 dark:hover:bg-mint-400"
-              >
-                <span className="text-[13px] font-semibold">{t('visitor.nav.login')}</span>
-                <ArrowRight className="w-4 h-4 opacity-70 group-hover:translate-x-0.5 transition-transform" />
-              </Link>
-            )}
+      <header id="app-topbar" className={styles.header}>
+        <div className={styles.inner}>
+          <Link href="/" className={styles.logo} aria-label={t('visitor.nav.homeAria')}><BrandLogo size="sm" priority /></Link>
+          <form action="/personnels" role="search" className={styles.search}>
+            <button type="submit" aria-label={t('visitor.nav.search', { defaultValue: 'Rechercher' })}><Search size={18} aria-hidden="true" /></button>
+            <input name="q" type="search" maxLength={150} aria-label={t('personnel.annuaire.recherchePlaceholder')} placeholder={t('visitor.nav.search', { defaultValue: 'Rechercher' })} />
+          </form>
+          {navigation()}
+          <div ref={menuRef} className={styles.account} onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false)
+          }}>
+            <button ref={menuButtonRef} type="button" className={styles.accountButton} aria-expanded={menuOpen} aria-controls="account-navigation" onClick={() => setMenuOpen(!menuOpen)}>
+              <span className={styles.avatar}>
+                {signedIn && user?.photoProfil ? <img src={resolveImgPath(user.photoProfil)} alt="" /> : <UserCircle size={25} aria-hidden="true" />}
+              </span>
+              <span className={styles.accountLabel}>{signedIn ? t('visitor.nav.you', { defaultValue: 'Vous' }) : t('visitor.nav.account', { defaultValue: 'Compte' })}<ChevronDown size={12} aria-hidden="true" /></span>
+            </button>
+            {menuOpen && <div id="account-navigation" className={styles.dropdown}>
+              {signedIn ? <>
+                <strong>{fullName || accountLabel}</strong>
+                <Link href={accountHref} onClick={() => setMenuOpen(false)}><LayoutDashboard size={17} aria-hidden="true" />{accountLabel}</Link>
+                {!isAdmin && <Link href={messagesHref} onClick={() => setMenuOpen(false)}><MessageCircle size={17} aria-hidden="true" />{t('visitor.nav.messaging')}</Link>}
+              </> : <Link href="/login" onClick={() => setMenuOpen(false)}><UserCircle size={17} aria-hidden="true" />{t('visitor.nav.login')}</Link>}
+              <Link href="/medecins" onClick={() => setMenuOpen(false)}><Stethoscope size={17} aria-hidden="true" />{t('visitor.nav.doctors')}</Link>
+              <Link href="/premiers-soins" onClick={() => setMenuOpen(false)}><Cross size={17} aria-hidden="true" />{t('visitor.nav.firstAid')}</Link>
+              <Link href="/maladies" onClick={() => setMenuOpen(false)}><Activity size={17} aria-hidden="true" />{t('visitor.nav.orientation')}</Link>
+              <button type="button" onClick={toggleTheme}>{dark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}{t('visitor.nav.toggleTheme')}</button>
+              <div className={styles.language}><LanguageSwitcher /></div>
+              {signedIn && <button type="button" onClick={() => { setMenuOpen(false); logout(); router.push('/') }}><LogOut size={17} aria-hidden="true" />{t('visitor.nav.logout')}</button>}
+            </div>}
           </div>
-        </header>
-      </div>
-
-      {/* Desktop spacer */}
-      {pathname !== '/' && <div className="hidden xl:block h-24" />}
-
-
-      {/*
-       * MOBILE / TABLET - Minimal Top Bar (logo + theme toggle only)
-       *  Wrapped in #app-topbar so it can be hidden on mobile when a
-       * conversation is open (body.chat-open) - the bottom tab bar stays.
-      */}
-      <div id="app-topbar">
-      <div className="xl:hidden fixed top-0 inset-x-0 z-50 border-b-2 border-primary-500 bg-white dark:border-primary-300 dark:bg-primary-900">
-        <div className="flex items-center justify-between gap-2 px-3 py-3 sm:px-4">
-          <Link
-            href="/"
-            className="flex h-11 shrink-0 items-center justify-center px-1"
-            aria-label={t('visitor.nav.homeAria')}
-          >
-            <BrandLogo size="sm" priority />
-          </Link>
-
-          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            <LanguageSwitcher />
-            {!isAuthenticated && (
-              <button
-                onClick={toggleDark}
-                className="flex h-8 w-8 items-center justify-center border border-primary-500/30 text-primary-600 transition-colors hover:bg-primary-500/10 dark:border-white/20 dark:text-primary-200 dark:hover:bg-white/10 sm:h-9 sm:w-9"
-                aria-label={t('visitor.nav.toggleTheme')}
-              >
-                {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              </button>
-            )}
-
-            {isAuthenticated && (
-              <>
-                {!isAdmin && (
-                  <Link
-                    href="/messages"
-                    className={`relative flex h-8 w-8 items-center justify-center rounded-none border transition-colors sm:h-9 sm:w-9 ${
-                      estDansLaMessagerie
-                        ? 'border-primary-500 bg-primary-500 text-white dark:border-mint-500 dark:bg-mint-500 dark:text-primary-900'
-                        : 'border-primary-500/30 text-primary-600 hover:bg-primary-500/10 dark:border-white/20 dark:text-primary-200 dark:hover:bg-white/10'
-                    }`}
-                    aria-label={unreadCount > 0 ? t('visitor.nav.unreadMessages', { count: unreadCount }) : t('visitor.nav.messagesAria')}
-                  >
-                    <MessageCircle className="h-4 w-4" />
-                    {unreadCount > 0 && !estDansLaMessagerie && (
-                      <span className="absolute -right-1 -top-1 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-urgence-500 px-1 text-[11px] font-semibold text-white ring-2 ring-white dark:ring-slate-900">
-                        {unreadCount > 99 ? '99+' : unreadCount}
-                      </span>
-                    )}
-                  </Link>
-                )}
-                <Link
-                  href={accountHref}
-                  className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-primary-500/30 text-primary-600 transition-colors hover:bg-primary-500/10 dark:border-white/20 dark:text-primary-200 dark:hover:bg-white/10 sm:h-9 sm:w-9"
-                  aria-label={accountLabel}
-                >
-                  {user?.photoProfil ? (
-                    <img src={resolveImgPath(user.photoProfil)} alt="" className="w-full h-full object-cover" />
-                  ) : (
-                    <UserCircle className="w-5 h-5" />
-                  )}
-                </Link>
-                <button
-                  onClick={() => { logout(); router.push('/') }}
-                  className="flex h-8 w-8 items-center justify-center border border-primary-500/30 text-primary-600 transition-colors hover:bg-urgence-500/10 hover:text-urgence-600 dark:border-white/20 dark:text-primary-200 dark:hover:bg-urgence-500/10 sm:h-9 sm:w-9"
-                  aria-label={t('visitor.nav.logout')}
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </>
-            )}
-          </div>
+          <Link className={styles.workspace} href={signedIn ? accountHref : '/login'}><LayoutDashboard size={19} aria-hidden="true" /><span>{signedIn ? accountLabel : t('visitor.nav.login')}</span></Link>
         </div>
-      </div>
-
-      {/* Mobile top spacer */}
-        <div className="xl:hidden h-[76px]" />
-      </div>
-
-
-      {/*
-       * MOBILE / TABLET - Bottom Tab Bar (iOS/Android native feel)
-       *  Hidden on mobile/tablet while a conversation is open (?conversation=)
-       */}
-      <Suspense fallback={null}>
-        <ConversationAware>
-          {(inConversation) => (
-      <>
-      <nav className={`xl:hidden fixed bottom-0 inset-x-0 z-50 ${inConversation ? 'hidden md:flex' : ''}`}>
-        {/* Flat protocol tab bar with safe area padding */}
-        <div className="relative w-full max-w-2xl mx-auto border-t-2 border-primary-500 bg-white dark:border-primary-300 dark:bg-primary-900">
-          <div className="flex items-stretch justify-around px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]">
-            {mobileNavItems.map((item) => {
-              const active = isActive(item.to)
-              const Icon = item.icon
-              return (
-                <Link
-                  key={item.to}
-                  href={item.to}
-                  className="group relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 py-1"
-                >
-                  {/* Active indicator background behind icon */}
-                  <div className={`relative flex h-8 w-10 items-center justify-center transition-colors duration-300 sm:w-12 ${
-                    active 
-                      ? 'bg-primary-500/10 dark:bg-mint-500/15'
-                      : ''
-                  }`}>
-                    <Icon 
-                      className={`h-5 w-5 transition-colors duration-200 sm:h-[24px] sm:w-[24px] ${
-                        active 
-                          ? 'text-primary-500 dark:text-mint-400' 
-                          : 'text-primary-400 dark:text-primary-300'
-                      }`}
-                      strokeWidth={active ? 2.5 : 1.8}
-                    />
-
-                    {/* Notification badge */}
-                    {item.badge !== undefined && item.badge > 0 && !estDansLaMessagerie && (
-                      <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[20px] h-[20px] px-1 rounded-full bg-urgence-500 text-white text-[11px] font-semibold ring-2 ring-white dark:ring-[#111827]">
-                        {item.badge > 99 ? '99+' : item.badge}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Label */}
-                  <span className={`max-w-full truncate text-[11px] font-semibold leading-tight transition-colors duration-200 sm:text-[11px] ${
-                    active 
-                      ? 'text-primary-500 dark:text-mint-400' 
-                      : 'text-primary-400 dark:text-primary-300'
-                  }`}>
-                    {item.label}
-                  </span>
-
-                  {/* Active bar indicator */}
-                  {active && (
-                    <span className="absolute -bottom-1 w-5 h-[4px] bg-mint-500" />
-                  )}
-                </Link>
-              )
-            })}
-          </div>
-        </div>
-      </nav>
-
-      {/* order-last moves it below the footer in the body flex column */}
-        <div className={`order-last xl:hidden h-[88px] ${
-        isMapRoute ? 'hidden' : (inConversation ? 'hidden md:block' : '')
-        }`} />
-      </>
-          )}
-        </ConversationAware>
-      </Suspense>
+      </header>
+      <div className={styles.spacer} />
+      {breadcrumb && <BreadcrumbBar />}
+      <Suspense fallback={null}><ConversationAware>{(inConversation) => !inConversation && <div className={styles.mobileBar}>{navigation(true)}</div>}</ConversationAware></Suspense>
     </>
   )
 }

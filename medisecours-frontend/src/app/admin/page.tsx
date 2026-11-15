@@ -275,7 +275,7 @@ export default function AdminOverview() {
         ))}
       </section>
 
-      <section className="grid grid-cols-1 gap-4 xl:grid-cols-[1.6fr_1fr]">
+      <section className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[1.6fr_1fr]">
         <SoftPanel className="p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div>

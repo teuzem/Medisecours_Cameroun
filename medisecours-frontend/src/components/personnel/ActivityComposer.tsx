@@ -12,10 +12,12 @@ import {
   sondageOptionsValides,
   validPublicationContent,
   withActivityLock,
+  type ArticleBloc,
   type PersonnelPublication,
   type PublicationMetadata,
   type PublicationType,
 } from '@/lib/personnelActivity'
+import ArticleBodyEditor from './ArticleBodyEditor'
 import { ActivityAvatar, ActivityImage, TYPE_META } from './ActivityPrimitives'
 import styles from './PersonnelActivityFeed.module.css'
 
@@ -36,15 +38,22 @@ type MetaDraft = {
   format: EventFormat
   lieu: string
   lien: string
+  jours: number[]
+  heureDebut: string
+  heureFin: string
+  disponibiliteMode: EventFormat
+  dateDebut: string
+  dateFin: string
   poste: string
   contrat: string
   salaire: string
+  organisme: string
   dateLimite: string
   lienCandidature: string
   email: string
   titre: string
   sousTitre: string
-  tempsLecture: string
+  blocs: ArticleBloc[]
   occasion: string
 }
 
@@ -53,16 +62,41 @@ const EMPTY_META: MetaDraft = {
   format: 'presentiel',
   lieu: '',
   lien: '',
+  jours: [1, 2, 3, 4, 5],
+  heureDebut: '08:00',
+  heureFin: '17:00',
+  disponibiliteMode: 'presentiel',
+  dateDebut: '',
+  dateFin: '',
   poste: '',
   contrat: '',
   salaire: '',
+  organisme: '',
   dateLimite: '',
   lienCandidature: '',
   email: '',
   titre: '',
   sousTitre: '',
-  tempsLecture: '',
+  blocs: [],
   occasion: '',
+}
+
+const JOURS_SEMAINE: { value: number }[] = [
+  { value: 1 }, { value: 2 }, { value: 3 }, { value: 4 }, { value: 5 }, { value: 6 }, { value: 0 },
+]
+
+const CONTENU_LABEL: Record<PublicationType, { key: string; defaultValue: string }> = {
+  actualite: { key: 'composerLabel', defaultValue: "Qu'avez-vous à partager ?" },
+  conseil: { key: 'composerLabelConseil', defaultValue: 'Partagez un conseil pratique' },
+  disponibilite: { key: 'composerLabelDisponibilite', defaultValue: 'Précisez vos disponibilités' },
+  formation: { key: 'composerLabelFormation', defaultValue: 'Présentez cette formation' },
+  evenement: { key: 'composerLabelEvenement', defaultValue: "À propos de l'événement" },
+  offre_emploi: { key: 'composerLabelOffre', defaultValue: 'Décrivez le poste' },
+  article: { key: 'composerLabelArticle', defaultValue: "Chapeau de l'article" },
+  celebration: { key: 'composerLabelCelebration', defaultValue: 'Votre message' },
+  video: { key: 'composerLabelVideo', defaultValue: 'Légende de la vidéo' },
+  document: { key: 'composerLabelDocument', defaultValue: 'Légende du document' },
+  sondage: { key: 'composerLabelSondage', defaultValue: 'Posez votre question' },
 }
 
 function toIso(value: string): string | null {
@@ -71,11 +105,49 @@ function toIso(value: string): string | null {
   return Number.isNaN(date.getTime()) ? null : date.toISOString()
 }
 
-export default function ActivityComposer({ endpoint, name, photo, etablissementNom, onPublished }: {
+function blocTexte(bloc: ArticleBloc): string {
+  switch (bloc.type) {
+    case 'paragraphe':
+    case 'titre':
+    case 'citation':
+      return bloc.texte
+    case 'liste':
+      return bloc.items.join(' ')
+    case 'code':
+      return bloc.langage ? `${bloc.langage} ${bloc.code}` : bloc.code
+    case 'tableau':
+      return [...bloc.entetes, ...bloc.lignes.flat()].join(' ')
+    case 'formule':
+      return bloc.legende ?? ''
+    case 'graphique':
+      return [bloc.titre ?? '', ...bloc.donnees.map((point) => point.label)].join(' ')
+    default:
+      return ''
+  }
+}
+
+function estimerLecture(contenu: string, titre: string, sousTitre: string, blocs: ArticleBloc[]): number {
+  const mots = [contenu, titre, sousTitre, ...blocs.map(blocTexte)]
+    .join(' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length
+  return Math.max(1, Math.min(90, Math.round(mots / 200)))
+}
+
+export default function ActivityComposer({
+  endpoint,
+  name,
+  photo,
+  etablissementNom,
+  types = PUBLICATION_TYPES,
+  onPublished,
+}: {
   endpoint: string
   name: string
   photo: string | null
   etablissementNom?: string
+  types?: readonly PublicationType[]
   onPublished: (publication: PersonnelPublication) => void
 }) {
   const { t } = useTranslation()
@@ -213,6 +285,19 @@ export default function ActivityComposer({ endpoint, name, photo, etablissementN
     setMeta((current) => ({ ...current, [field]: value }))
   }
 
+  function setBlocs(blocs: ArticleBloc[]) {
+    setMeta((current) => ({ ...current, blocs }))
+  }
+
+  function toggleJour(jour: number) {
+    setMeta((current) => ({
+      ...current,
+      jours: current.jours.includes(jour)
+        ? current.jours.filter((value) => value !== jour)
+        : [...current.jours, jour].sort((a, b) => a - b),
+    }))
+  }
+
   function clearAll() {
     setContent('')
     setType('actualite')
@@ -229,8 +314,86 @@ export default function ActivityComposer({ endpoint, name, photo, etablissementN
     if (documentInput.current) documentInput.current.value = ''
   }
 
+  function prepareBlocs(blocs: ArticleBloc[]): { blocs: ArticleBloc[]; error: string | null } {
+    const gardes: ArticleBloc[] = []
+    for (const bloc of blocs) {
+      switch (bloc.type) {
+        case 'paragraphe':
+          if (bloc.texte.trim()) gardes.push({ type: 'paragraphe', texte: bloc.texte.trim() })
+          break
+        case 'titre':
+          if (bloc.texte.trim()) gardes.push({ ...bloc, texte: bloc.texte.trim() })
+          break
+        case 'liste': {
+          const items = bloc.items.map((item) => item.trim()).filter(Boolean).slice(0, 20)
+          if (items.length) gardes.push({ type: 'liste', ordonnee: Boolean(bloc.ordonnee), items })
+          break
+        }
+        case 'citation':
+          if (bloc.texte.trim()) {
+            gardes.push({ type: 'citation', texte: bloc.texte.trim(), auteur: bloc.auteur?.trim() || null })
+          }
+          break
+        case 'code':
+          if (bloc.code.trim()) gardes.push({ type: 'code', langage: bloc.langage?.trim() || null, code: bloc.code })
+          break
+        case 'tableau': {
+          const entetes = bloc.entetes.map((entete) => entete.trim())
+          const lignes = bloc.lignes
+            .map((ligne) => ligne.map((cellule) => cellule.trim()))
+            .filter((ligne) => ligne.some(Boolean))
+          if (!entetes.some(Boolean) && !lignes.length) break
+          if (entetes.some((entete) => !entete)) {
+            return { blocs: [], error: t('personnel.profil.activite.blocs.tableauEntetesRequis', { defaultValue: 'Complétez chaque en-tête du tableau.' }) }
+          }
+          gardes.push({ type: 'tableau', entetes, lignes, legende: bloc.legende?.trim() || null })
+          break
+        }
+        case 'formule':
+          if (bloc.latex.trim()) gardes.push({ type: 'formule', latex: bloc.latex.trim(), legende: bloc.legende?.trim() || null })
+          break
+        case 'graphique': {
+          const donnees = bloc.donnees.filter((point) => point.label.trim())
+          if (!donnees.length) break
+          if (donnees.length < 2) {
+            return { blocs: [], error: t('personnel.profil.activite.blocs.graphiqueValeursRequises', { defaultValue: 'Un graphique doit comporter au moins deux valeurs nommées.' }) }
+          }
+          gardes.push({
+            type: 'graphique',
+            titre: bloc.titre?.trim() || null,
+            donnees: donnees.map((point) => ({ label: point.label.trim(), valeur: Number.isFinite(point.valeur) ? point.valeur : 0 })),
+          })
+          break
+        }
+      }
+    }
+    return { blocs: gardes, error: null }
+  }
+
   function buildMetadata(): { metadata: PublicationMetadata | null; error: string | null } {
     switch (type) {
+      case 'disponibilite':
+        if (meta.jours.length === 0) {
+          return { metadata: null, error: t('personnel.profil.activite.disponibiliteJoursRequis', { defaultValue: 'Choisissez au moins un jour de disponibilité.' }) }
+        }
+        if (!meta.heureDebut || !meta.heureFin || meta.heureFin <= meta.heureDebut) {
+          return { metadata: null, error: t('personnel.profil.activite.disponibiliteHorairesInvalides', { defaultValue: "L'heure de fin doit suivre l'heure de début." }) }
+        }
+        if (meta.dateDebut && meta.dateFin && meta.dateFin < meta.dateDebut) {
+          return { metadata: null, error: t('personnel.profil.activite.formationDatesInvalides') }
+        }
+        return {
+          metadata: {
+            jours: meta.jours,
+            heureDebut: meta.heureDebut,
+            heureFin: meta.heureFin,
+            mode: meta.disponibiliteMode,
+            lieu: meta.lieu.trim() || null,
+            dateDebut: toIso(meta.dateDebut),
+            dateFin: toIso(meta.dateFin),
+          },
+          error: null,
+        }
       case 'evenement':
         if (!meta.dateEvenement) {
           return { metadata: null, error: t('personnel.profil.activite.evenementDateRequise', { defaultValue: "Indiquez la date de l'événement." }) }
@@ -238,6 +401,24 @@ export default function ActivityComposer({ endpoint, name, photo, etablissementN
         return {
           metadata: {
             dateEvenement: toIso(meta.dateEvenement),
+            format: meta.format,
+            lieu: meta.lieu.trim() || null,
+            lien: meta.lien.trim() || null,
+          },
+          error: null,
+        }
+      case 'formation':
+        if (!meta.organisme.trim()) {
+          return { metadata: null, error: t('personnel.profil.activite.formationOrganismeRequis', { defaultValue: "Indiquez l'organisme de formation." }) }
+        }
+        if (meta.dateDebut && meta.dateFin && meta.dateFin < meta.dateDebut) {
+          return { metadata: null, error: t('personnel.profil.activite.formationDatesInvalides', { defaultValue: 'La date de fin doit suivre la date de début.' }) }
+        }
+        return {
+          metadata: {
+            organisme: meta.organisme.trim(),
+            dateDebut: toIso(meta.dateDebut),
+            dateFin: toIso(meta.dateFin),
             format: meta.format,
             lieu: meta.lieu.trim() || null,
             lien: meta.lien.trim() || null,
@@ -260,15 +441,22 @@ export default function ActivityComposer({ endpoint, name, photo, etablissementN
           },
           error: null,
         }
-      case 'article':
+      case 'article': {
+        if (!meta.titre.trim()) {
+          return { metadata: null, error: t('personnel.profil.activite.articleTitreRequis', { defaultValue: "Donnez un titre à votre article." }) }
+        }
+        const { blocs, error: blocsError } = prepareBlocs(meta.blocs)
+        if (blocsError) return { metadata: null, error: blocsError }
         return {
           metadata: {
-            titre: meta.titre.trim() || null,
+            titre: meta.titre.trim(),
             sousTitre: meta.sousTitre.trim() || null,
-            tempsLecture: meta.tempsLecture ? Number(meta.tempsLecture) : null,
+            tempsLecture: estimerLecture(content, meta.titre, meta.sousTitre, meta.blocs),
+            blocs,
           },
           error: null,
         }
+      }
       case 'celebration':
         if (!meta.occasion.trim()) {
           return { metadata: null, error: t('personnel.profil.activite.celebrationOccasionRequise', { defaultValue: "Indiquez l'occasion de cette célébration." }) }
@@ -289,6 +477,10 @@ export default function ActivityComposer({ endpoint, name, photo, etablissementN
     event.preventDefault()
     void withActivityLock(locks.current, 'publish', async () => {
       const texte = content.trim()
+      if (!allowedTypes.includes(type)) {
+        setError(t('personnel.profil.activite.offreReservee', { defaultValue: "Les offres d’emploi doivent être publiées au nom d’un établissement." }))
+        return
+      }
       if (type === 'video') {
         if (!video) {
           setError(t('personnel.profil.activite.videoRequise', { defaultValue: 'Sélectionnez une vidéo à publier.' }))
@@ -317,7 +509,7 @@ export default function ActivityComposer({ endpoint, name, photo, etablissementN
           return
         }
       } else {
-        const structured = ['evenement', 'offre_emploi', 'article', 'celebration'].includes(type)
+        const structured = ['evenement', 'disponibilite', 'offre_emploi', 'article', 'celebration'].includes(type)
         if (!validPublicationContent(texte, !structured && Boolean(image))) {
           setError(t(texte ? 'personnel.profil.activite.contenuCourt' : 'personnel.profil.activite.contenuVide'))
           return
@@ -382,9 +574,10 @@ export default function ActivityComposer({ endpoint, name, photo, etablissementN
     })
   }
 
-  const structured = type === 'evenement' || type === 'offre_emploi' || type === 'article' || type === 'celebration'
+  const structured = type === 'evenement' || type === 'formation' || type === 'disponibilite' || type === 'offre_emploi' || type === 'article' || type === 'celebration'
   const personalName = `${user?.prenom ?? ''} ${user?.nom ?? ''}`.trim() || name
   const postingAsEstablishment = Boolean(etablissementNom && asEstablishment)
+  const allowedTypes = types.filter((value) => value !== 'offre_emploi' || postingAsEstablishment)
   const displayName = postingAsEstablishment ? (etablissementNom as string) : personalName
   const displayPhoto = postingAsEstablishment ? photo : (user?.photoProfil ?? photo)
 
@@ -392,7 +585,9 @@ export default function ActivityComposer({ endpoint, name, photo, etablissementN
     <div className={styles.composerTop}>
       <ActivityAvatar nom={displayName} photo={displayPhoto} />
       <div className={styles.grow}>
-        <label htmlFor={id} className={styles.fieldLabel}>{t('personnel.profil.activite.composerLabel')}</label>
+        <label htmlFor={id} className={styles.fieldLabel}>
+          {t(CONTENU_LABEL[type].key, { defaultValue: CONTENU_LABEL[type].defaultValue })}
+        </label>
         <textarea id={id} className={styles.textarea} rows={3} maxLength={3000} value={content} disabled={sending}
           aria-describedby={error ? `${id}-error` : undefined} aria-invalid={Boolean(error)}
           onChange={(event) => setContent(event.target.value)} placeholder={t('personnel.profil.activite.composerPlaceholder')} />
@@ -405,7 +600,7 @@ export default function ActivityComposer({ endpoint, name, photo, etablissementN
           className={asEstablishment ? styles.identityActive : ''}>
           {t('personnel.profil.activite.identiteEtablissement', { nom: etablissementNom, defaultValue: '{{nom}}' })}
         </button>
-        <button type="button" disabled={sending} aria-pressed={!asEstablishment} onClick={() => setAsEstablishment(false)}
+        <button type="button" disabled={sending} aria-pressed={!asEstablishment} onClick={() => { setAsEstablishment(false); if (type === 'offre_emploi') setType('actualite') }}
           className={!asEstablishment ? styles.identityActive : ''}>
           {t('personnel.profil.activite.identitePersonnelle', { nom: personalName, defaultValue: '{{nom}} à titre personnel' })}
         </button>
@@ -413,7 +608,7 @@ export default function ActivityComposer({ endpoint, name, photo, etablissementN
     ) : null}
 
     <div className={styles.composerTypes} role="group" aria-label={t('personnel.profil.activite.typeLabel')}>
-      {PUBLICATION_TYPES.map((value) => {
+      {allowedTypes.map((value) => {
         const { Icon } = TYPE_META[value]
         return (
           <button key={value} type="button" disabled={sending} aria-pressed={type === value}
@@ -454,6 +649,48 @@ export default function ActivityComposer({ endpoint, name, photo, etablissementN
             </label>
             <label className={styles.metaField}>
               <span className={styles.fieldLabel}>{t('personnel.profil.activite.evenementLien', { defaultValue:"Lien d'inscription" })}</span>
+              <input className={styles.metaInput} value={meta.lien} maxLength={500} inputMode="url" disabled={sending}
+                placeholder="https://" onChange={(event) => setMetaField('lien', event.target.value)} />
+            </label>
+          </>
+        ) : null}
+
+        {type === 'formation' ? (
+          <>
+            <div className={styles.metaGrid}>
+              <label className={styles.metaField}>
+                <span className={styles.fieldLabel}>{t('personnel.profil.activite.formationOrganisme', { defaultValue: 'Organisme de formation' })}</span>
+                <input className={styles.metaInput} value={meta.organisme} maxLength={160} disabled={sending} required
+                  onChange={(event) => setMetaField('organisme', event.target.value)} />
+              </label>
+              <label className={styles.metaField}>
+                <span className={styles.fieldLabel}>{t('personnel.profil.activite.evenementFormat', { defaultValue: 'Format' })}</span>
+                <select className={styles.metaInput} value={meta.format} disabled={sending}
+                  onChange={(event) => setMetaField('format', event.target.value as EventFormat)}>
+                  <option value="presentiel">{t('personnel.profil.activite.evenementFormats.presentiel', { defaultValue: 'Sur place' })}</option>
+                  <option value="en_ligne">{t('personnel.profil.activite.evenementFormats.en_ligne', { defaultValue: 'En ligne' })}</option>
+                  <option value="hybride">{t('personnel.profil.activite.evenementFormats.hybride', { defaultValue: 'Hybride' })}</option>
+                </select>
+              </label>
+              <label className={styles.metaField}>
+                <span className={styles.fieldLabel}>{t('personnel.profil.activite.formationDebut', { defaultValue: 'Début (facultatif)' })}</span>
+                <input type="date" className={styles.metaInput} value={meta.dateDebut} disabled={sending}
+                  onChange={(event) => setMetaField('dateDebut', event.target.value)} />
+              </label>
+              <label className={styles.metaField}>
+                <span className={styles.fieldLabel}>{t('personnel.profil.activite.formationFin', { defaultValue: 'Fin (facultatif)' })}</span>
+                <input type="date" className={styles.metaInput} value={meta.dateFin} disabled={sending}
+                  onChange={(event) => setMetaField('dateFin', event.target.value)} />
+              </label>
+            </div>
+            <label className={styles.metaField}>
+              <span className={styles.fieldLabel}>{t('personnel.profil.activite.evenementLieu', { defaultValue: 'Lieu' })}</span>
+              <input className={styles.metaInput} value={meta.lieu} maxLength={160} disabled={sending}
+                placeholder={t('personnel.profil.activite.evenementLieuPlaceholder', { defaultValue: 'Salle, adresse ou plateforme' })}
+                onChange={(event) => setMetaField('lieu', event.target.value)} />
+            </label>
+            <label className={styles.metaField}>
+              <span className={styles.fieldLabel}>{t('personnel.profil.activite.evenementLien', { defaultValue: "Lien d'inscription" })}</span>
               <input className={styles.metaInput} value={meta.lien} maxLength={500} inputMode="url" disabled={sending}
                 placeholder="https://" onChange={(event) => setMetaField('lien', event.target.value)} />
             </label>
@@ -509,7 +746,7 @@ export default function ActivityComposer({ endpoint, name, photo, etablissementN
           <>
             <label className={styles.metaField}>
               <span className={styles.fieldLabel}>{t('personnel.profil.activite.articleTitre', { defaultValue:"Titre de l'article" })}</span>
-              <input className={styles.metaInput} value={meta.titre} maxLength={160} disabled={sending}
+              <input className={styles.metaInput} value={meta.titre} maxLength={160} disabled={sending} required
                 onChange={(event) => setMetaField('titre', event.target.value)} />
             </label>
             <label className={styles.metaField}>
@@ -517,11 +754,13 @@ export default function ActivityComposer({ endpoint, name, photo, etablissementN
               <input className={styles.metaInput} value={meta.sousTitre} maxLength={220} disabled={sending}
                 onChange={(event) => setMetaField('sousTitre', event.target.value)} />
             </label>
-            <label className={styles.metaField}>
-              <span className={styles.fieldLabel}>{t('personnel.profil.activite.articleTempsLabel', { defaultValue: 'Temps de lecture (minutes)' })}</span>
-              <input type="number" min={1} max={60} className={styles.metaInput} value={meta.tempsLecture} disabled={sending}
-                onChange={(event) => setMetaField('tempsLecture', event.target.value)} />
-            </label>
+            <p className={styles.metaHint}>
+              {t('personnel.profil.activite.articleTempsAuto', {
+                count: estimerLecture(content, meta.titre, meta.sousTitre, meta.blocs),
+                defaultValue: 'Environ {{count}} min de lecture, calculé automatiquement.',
+              })}
+            </p>
+            <ArticleBodyEditor blocs={meta.blocs} onChange={setBlocs} disabled={sending} />
           </>
         ) : null}
 
@@ -539,6 +778,65 @@ export default function ActivityComposer({ endpoint, name, photo, etablissementN
                 onChange={(event) => setMetaField('dateEvenement', event.target.value)} />
             </label>
           </div>
+        ) : null}
+
+        {type === 'disponibilite' ? (
+          <>
+            <fieldset className={styles.dayFieldset}>
+              <legend className={styles.fieldLabel}>{t('personnel.profil.activite.disponibiliteJours', { defaultValue: 'Jours de disponibilité' })}</legend>
+              <div className={styles.dayPicker} role="group" aria-label={t('personnel.profil.activite.disponibiliteJours', { defaultValue: 'Jours de disponibilité' })}>
+                {JOURS_SEMAINE.map((jour) => (
+                  <button key={jour.value} type="button" disabled={sending} aria-pressed={meta.jours.includes(jour.value)}
+                    className={`${styles.dayButton} ${meta.jours.includes(jour.value) ? styles.dayActive : ''}`}
+                    onClick={() => toggleJour(jour.value)}>
+                    {t(`personnel.profil.activite.disponibiliteJoursCourts.${jour.value}`)}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <div className={styles.metaGrid}>
+              <label className={styles.metaField}>
+                <span className={styles.fieldLabel}>{t('personnel.profil.activite.disponibiliteHeureDebut', { defaultValue: 'À partir de' })}</span>
+                <input type="time" className={styles.metaInput} value={meta.heureDebut} disabled={sending}
+                  onChange={(event) => setMetaField('heureDebut', event.target.value)} />
+              </label>
+              <label className={styles.metaField}>
+                <span className={styles.fieldLabel}>{t('personnel.profil.activite.disponibiliteHeureFin', { defaultValue: "Jusqu'à" })}</span>
+                <input type="time" className={styles.metaInput} value={meta.heureFin} disabled={sending}
+                  onChange={(event) => setMetaField('heureFin', event.target.value)} />
+              </label>
+              <label className={styles.metaField}>
+                <span className={styles.fieldLabel}>{t('personnel.profil.activite.disponibiliteMode', { defaultValue: 'Mode de consultation' })}</span>
+                <select className={styles.metaInput} value={meta.disponibiliteMode} disabled={sending}
+                  onChange={(event) => setMetaField('disponibiliteMode', event.target.value as EventFormat)}>
+                  <option value="presentiel">{t('personnel.profil.activite.evenementFormats.presentiel', { defaultValue: 'Sur place' })}</option>
+                  <option value="en_ligne">{t('personnel.profil.activite.evenementFormats.en_ligne', { defaultValue: 'En ligne' })}</option>
+                  <option value="hybride">{t('personnel.profil.activite.evenementFormats.hybride', { defaultValue: 'Hybride' })}</option>
+                </select>
+              </label>
+            </div>
+            <label className={styles.metaField}>
+              <span className={styles.fieldLabel}>{t('personnel.profil.activite.disponibiliteLieu', { defaultValue: 'Lieu de consultation (facultatif)' })}</span>
+              <input className={styles.metaInput} value={meta.lieu} maxLength={160} disabled={sending}
+                placeholder={t('personnel.profil.activite.evenementLieuPlaceholder', { defaultValue: 'Salle, adresse ou plateforme' })}
+                onChange={(event) => setMetaField('lieu', event.target.value)} />
+            </label>
+            <div className={styles.metaGrid}>
+              <label className={styles.metaField}>
+                <span className={styles.fieldLabel}>{t('personnel.profil.activite.disponibiliteDateDebut', { defaultValue: 'Valable à partir du (facultatif)' })}</span>
+                <input type="date" className={styles.metaInput} value={meta.dateDebut} disabled={sending}
+                  onChange={(event) => setMetaField('dateDebut', event.target.value)} />
+              </label>
+              <label className={styles.metaField}>
+                <span className={styles.fieldLabel}>{t('personnel.profil.activite.disponibiliteDateFin', { defaultValue: "Valable jusqu'au (facultatif)" })}</span>
+                <input type="date" className={styles.metaInput} value={meta.dateFin} disabled={sending}
+                  onChange={(event) => setMetaField('dateFin', event.target.value)} />
+              </label>
+            </div>
+            <p className={styles.metaHint}>
+              {t('personnel.profil.activite.disponibiliteAide', { defaultValue: 'Ces horaires sont affichés sur votre profil public dans le fuseau horaire local.' })}
+            </p>
+          </>
         ) : null}
       </div>
     ) : null}

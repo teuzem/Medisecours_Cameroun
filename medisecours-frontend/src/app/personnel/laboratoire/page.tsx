@@ -2032,7 +2032,7 @@ export default function LaboratoirePage() {
             className="rounded-xl border border-dashed border-[#C9D2DE] bg-[#FBFAF6] px-4 py-6 text-center dark:border-white/15 dark:bg-white/[0.03]"
           >
             {scanPreview ? (
-              // eslint-disable-next-line @next/next/no-img-element -- aperçu local du bulletin scanné
+               
               <img src={scanPreview} alt="" className="mx-auto max-h-40 w-auto rounded-lg object-contain" />
             ) : (
               <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#EAF7F1] text-[#14735A] dark:bg-emerald-500/10 dark:text-emerald-300">

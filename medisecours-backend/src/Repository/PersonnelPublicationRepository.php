@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\CentreDeSante;
 use App\Entity\PersonnelPublication;
 use App\Entity\PersonnelSante;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -25,10 +26,10 @@ class PersonnelPublicationRepository extends ServiceEntityRepository
      *
      * @return PersonnelPublication[]
      */
-    public function findPageForPersonnel(PersonnelSante $personnel, int $page, int $limit): array
+    public function findPageForPersonnel(User $personnel, int $page, int $limit): array
     {
         return $this->createQueryBuilder('p')
-            ->andWhere('p.personnel = :personnel')
+            ->andWhere($personnel instanceof PersonnelSante ? 'p.personnel = :personnel' : 'p.auteur = :personnel AND p.auNomEtablissement = false')
             ->setParameter('personnel', $personnel)
             ->orderBy('p.createdAt', 'DESC')
             ->addOrderBy('p.id', 'DESC')
@@ -38,11 +39,11 @@ class PersonnelPublicationRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    public function countForPersonnel(PersonnelSante $personnel): int
+    public function countForPersonnel(User $personnel): int
     {
         return (int) $this->createQueryBuilder('p')
             ->select('COUNT(p.id)')
-            ->andWhere('p.personnel = :personnel')
+            ->andWhere($personnel instanceof PersonnelSante ? 'p.personnel = :personnel' : 'p.auteur = :personnel AND p.auNomEtablissement = false')
             ->setParameter('personnel', $personnel)
             ->getQuery()
             ->getSingleScalarResult();

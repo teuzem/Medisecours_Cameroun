@@ -1,6 +1,11 @@
 {
   "visitor": {
     "nav": {
+      "notifications": "Notifications",
+      "navigation": "Main navigation",
+      "search": "Search",
+      "you": "You",
+      "account": "Account",
       "home": "Home",
       "firstAid": "First aid",
       "orientation": "Guidance",
@@ -25,7 +30,31 @@
       "admin": "Admin",
       "establishment": "My establishment",
       "establishmentShort": "Establishment",
-      "professionnels": "Professionals"
+      "professionnels": "Professionals",
+      "tabFirstAid": "First aid",
+      "tabOrientation": "Conditions",
+      "tabAppointments": "Agenda"
+    },
+    "breadcrumb": {
+      "aria": "Breadcrumb",
+      "home": "Home",
+      "premiers-soins": "First aid",
+      "maladies": "Conditions",
+      "categories": "Categories",
+      "medecins": "Doctors",
+      "personnels": "Health professionals",
+      "etablissements": "Establishments",
+      "carte": "Centre map",
+      "centres": "Health centres",
+      "profil": "My profile",
+      "messages": "Messaging",
+      "consultations": "Consultations",
+      "login": "Log in",
+      "register": "Sign up",
+      "contact": "Contact",
+      "a-propos": "About",
+      "faq": "FAQ",
+      "blog": "Blog"
     },
     "fields": {
       "phoneValid": "Valid number.",
@@ -2347,6 +2376,7 @@
       "reviewMedia": "Image attached to review",
       "panelLoadError": "This section could not be loaded.",
       "retry": "Try again",
+      "dashboardStale": "Indicators could not be refreshed. The last known values remain displayed.",
       "teamAdded": "Member added.",
       "teamAddFailed": "Unable to add this member.",
       "teamUpdateFailed": "Update failed.",

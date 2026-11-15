@@ -468,6 +468,8 @@
         "evolutionSub": "Volume over the last 14 days",
         "consultations": "Consultations",
         "noRecentData": "No recent data",
+        "emptyPeriodTitle": "No activity in this period",
+        "emptyPeriodBody": "Consultation, prescription and satisfaction metrics will appear after the first recorded case within the last {{count}} days.",
         "byStatus": "Breakdown by status",
         "allConsultations": "All consultations",
         "noData": "No data",

@@ -48,20 +48,56 @@ export const PUBLICATION_TYPES: readonly PublicationType[] = [
   'sondage',
 ]
 
+/** Le recrutement est réservé aux établissements de santé. */
+export const PERSONNEL_PUBLICATION_TYPES: readonly PublicationType[] = PUBLICATION_TYPES.filter(
+  (type) => type !== 'offre_emploi',
+)
+
+export type ArticleBloc =
+  | { type: 'paragraphe'; texte: string }
+  | { type: 'titre'; niveau: 2 | 3; texte: string }
+  | { type: 'liste'; ordonnee?: boolean; items: string[] }
+  | { type: 'citation'; texte: string; auteur?: string | null }
+  | { type: 'code'; langage?: string | null; code: string }
+  | { type: 'tableau'; entetes: string[]; lignes: string[][]; legende?: string | null }
+  | { type: 'formule'; latex: string; legende?: string | null }
+  | { type: 'graphique'; titre?: string | null; donnees: { label: string; valeur: number }[] }
+
+export type ArticleBlocType = ArticleBloc['type']
+
+export const ARTICLE_BLOC_TYPES: readonly ArticleBlocType[] = [
+  'paragraphe',
+  'titre',
+  'liste',
+  'citation',
+  'code',
+  'tableau',
+  'formule',
+  'graphique',
+]
+
 export type PublicationMetadata = {
   dateEvenement?: string | null
   format?: 'presentiel' | 'en_ligne' | 'hybride' | null
+  jours?: number[] | null
+  heureDebut?: string | null
+  heureFin?: string | null
+  mode?: 'presentiel' | 'en_ligne' | 'hybride' | null
+  dateDebut?: string | null
+  dateFin?: string | null
   lieu?: string | null
   lien?: string | null
   poste?: string | null
   contrat?: string | null
   salaire?: string | null
+  organisme?: string | null
   dateLimite?: string | null
   lienCandidature?: string | null
   email?: string | null
   titre?: string | null
   sousTitre?: string | null
   tempsLecture?: number | null
+  blocs?: ArticleBloc[] | null
   occasion?: string | null
 }
 
@@ -241,10 +277,11 @@ export function activityPageKey(
   pageIndex: number,
   previous: { items: unknown[]; page: number; limit: number; total: number } | null,
   publicationId?: number,
+  profileType: 'personnel' | 'medecin' = 'personnel',
 ): ActivityKey | null {
   if (previous && (previous.items.length === 0 || previous.page * previous.limit >= previous.total)) return null
   const url = publicationId === undefined
-    ? `/api/personnels-publics/${encodeURIComponent(personnelId)}/publications`
+    ? `/api/${profileType === 'medecin' ? 'medecins-publics' : 'personnels-publics'}/${encodeURIComponent(personnelId)}/publications`
     : `/api/publications/${publicationId}/commentaires`
   return [publicationId === undefined ? 'personnel-feed' : 'personnel-comments', personnelId, identity,
     `${url}?page=${pageIndex + 1}&limit=${publicationId === undefined ? 8 : 50}`]

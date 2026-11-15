@@ -549,8 +549,45 @@
 .maps-menu-link svg { color: var(--maps-blue); flex-shrink: 0; }
 .maps-menu-link:hover, .maps-menu-link:focus-visible { background: #f1f3f4; color: var(--maps-blue); }
 .maps-menu-link:focus-visible { outline: 2px solid #6f94b8; outline-offset: -2px; }
-.maps-map-status { position: absolute; bottom: 64px; left: 84px; z-index: 650; background: #fff; border: 1px solid #dadce0; padding: 12px; max-width: 300px; font-size: 13px; }
-.maps-map-status button { display: inline-flex; align-items: center; gap: 8px; color: var(--maps-blue); margin-left: 10px; }
+.maps-map-status {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 660;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: min(340px, calc(100% - 32px));
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e3e6ea;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+  font-size: 13px;
+  color: #5f6368;
+}
+.maps-map-status strong { color: #202124; font-size: 15px; font-weight: 600; }
+.maps-map-status p { margin: 0; line-height: 1.45; }
+.maps-map-status button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #1e3a5f;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.12s var(--ease-out);
+}
+.maps-map-status button:hover { background: #16293f; }
+.maps-map-status button:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
 .medisecours-map .leaflet-control-zoom { margin-bottom: 116px !important; box-shadow: none; border: 1px solid #dadce0; }
 .medisecours-map--picking, .medisecours-map--picking .leaflet-container { cursor: crosshair !important; }
 .maps-layers { position: absolute; bottom: 28px; left: 84px; z-index: 750; display: flex; flex-direction: row; align-items: flex-end; gap: 8px; }
@@ -673,7 +710,9 @@
   .maps-cover { height: 200px; }
   .maps-cover-gallery-trigger { right: 12px; bottom: 12px; }
   .maps-brand { font-size: 16px; bottom: 76px; }
-  .maps-map-status { left: 12px; bottom: 110px; }
+  .maps-map-status { top: 46%; width: min(320px, calc(100% - 24px)); }
+  /* L'attribution Leaflet passe au-dessus de la barre d'outils basse. */
+  .medisecours-map .leaflet-control-attribution { margin-bottom: 58px; }
   .maps-layers { bottom: 76px; left: 12px; max-width: calc(100% - 24px); overflow-x: auto; }
   /* Établissements facilement identifiables sur mobile : épingles et
      libellés agrandis (forte audience tactile). */

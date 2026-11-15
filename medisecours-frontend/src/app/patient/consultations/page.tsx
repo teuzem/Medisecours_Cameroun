@@ -381,7 +381,7 @@ export default function PatientConsultationsPage() {
   if (!user) return <LoadingSpinner label={t('common.loading')} />
 
   return (
-    <main className="w-full py-8 sm:py-10">
+    <main className="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <header className="border-b border-slate-200 pb-6 dark:border-white/10">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>

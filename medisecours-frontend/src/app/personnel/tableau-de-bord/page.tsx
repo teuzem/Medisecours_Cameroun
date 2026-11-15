@@ -484,7 +484,7 @@ export default function PersonnelDashboardPage() {
   const roleLabel = type ? t(`personnel.layout.poste.${type}`) : ''
 
   return (
-    <div className="w-full space-y-5 px-4 py-5 sm:px-6 lg:px-8">
+    <div className="w-full space-y-5 px-0 py-5">
       <section className="relative isolate overflow-hidden rounded-2xl border border-[#E1DCD0] bg-[#0B1A33] text-white dark:border-white/10">
         {cover ? (
           <Image src={cover} alt="" fill unoptimized sizes="100vw" className="object-cover opacity-25" />
@@ -557,7 +557,7 @@ export default function PersonnelDashboardPage() {
         {(type === 'TECHNICIEN_LABO' || type === 'MANIPULATEUR_RADIO') && <SpecialisedStats stats={stats} />}
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <section className="dashboard-panel rounded-2xl border p-4 sm:p-5">
           <header className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 font-display text-sm font-semibold text-[#0F2C52] dark:text-white">

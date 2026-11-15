@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import {
   Bike,
   Accessibility,
@@ -592,6 +593,7 @@ export default function EtablissementDrawer({
   routeActive,
   onClearRoute,
 }: EtablissementDrawerProps) {
+  const router = useRouter()
   const { t, i18n } = useTranslation()
   const toast = useToast()
   const { user, isMedecin, isAuthenticated, isAdmin } = useAuth()
@@ -660,7 +662,7 @@ export default function EtablissementDrawer({
 
   const toggleAvisLike = async (avis: Avis) => {
     if (!isAuthenticated) {
-      window.location.assign('/login')
+      router.push('/login')
       return
     }
     const current = avisLikeState(avis, jaimeOverrides[avis.id])

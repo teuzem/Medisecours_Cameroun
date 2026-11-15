@@ -35,7 +35,10 @@ async function dashboardFetcher(url: string): Promise<DashboardData> {
     const status = err?.response?.status
     if (status === 401) {
       if (typeof window !== 'undefined') {
-        window.location.href = '/login'
+        // Hard redirect outside the React tree: this fetcher also runs for
+        // SWR requests where no router instance is available.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign('/login')
       }
     }
     throw err
@@ -326,8 +329,8 @@ export default function MedecinDashboard() {
               </table>
             </div>
           ) : (
-            <div className="flex h-[180px] flex-col items-center justify-center">
-              <ClipboardList className="mb-2 h-8 w-8 text-[#D1D5DB]" />
+            <div className="flex h-[120px] flex-col items-center justify-center">
+              <ClipboardList className="mb-2 h-7 w-7 text-[#D1D5DB]" />
               <p className="text-sm text-[#9CA3AF]">{t('medecin.overview.noActiveConsultations')}</p>
             </div>
           )}

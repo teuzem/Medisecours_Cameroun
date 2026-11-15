@@ -27,7 +27,6 @@ export function ReviewAvatar({ nom, photo }: { nom?: string | null; photo?: stri
 
   if (src) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- avatar distant (Google) ou téléversé
       <img className={`maps-avatar maps-avatar-photo ${styles.avatar}`} width={36} height={36} src={src} alt="" loading="lazy" onError={onError} />
     )
   }
@@ -98,7 +97,6 @@ export function ReviewImages({ photos }: { photos: EtablissementMedia[] }) {
             onClick={() => setOpenIndex(index)}
             aria-label={t('visitor.carte.reviewPhotoAlt')}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- photo téléversée, proportions réelles */}
             <img
               src={mediaSrc(photo)}
               alt={t('visitor.carte.reviewPhotoAlt')}
@@ -127,7 +125,6 @@ export function ReviewImages({ photos }: { photos: EtablissementMedia[] }) {
               </button>
             </>
           )}
-          {/* eslint-disable-next-line @next/next/no-img-element -- image téléversée, dimensions réelles */}
           <img src={mediaSrc(photos[openIndex])} alt={t('visitor.carte.reviewPhotoAlt')} className="maps-review-lightbox-image" />
           {photos.length > 1 && (
             <p className="maps-review-lightbox-count">{openIndex + 1} / {photos.length}</p>
@@ -178,7 +175,6 @@ export function ReviewVideo({ media }: { media: EtablissementMedia }) {
           onClick={() => (embed ? setStarted(true) : window.open(media.externalUrl ?? src, '_blank', 'noopener,noreferrer'))}
         >
           {thumb ? (
-            // eslint-disable-next-line @next/next/no-img-element -- vignette distante du fournisseur
             <img src={thumb} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none' }} />
           ) : (
             <span className="maps-review-video-fallback" aria-hidden="true">

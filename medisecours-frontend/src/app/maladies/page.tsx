@@ -143,12 +143,12 @@ function OrientationContent() {
   }
 
   return (
-    <main className="w-full py-8 sm:py-10">
-      <header className="border-b border-slate-200 pb-6 dark:border-white/10">
-        <h1 className="mt-2 font-display text-3xl font-semibold text-slate-950 dark:text-white">
+    <main className="mx-auto w-full max-w-[1240px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <header className="border-b border-[var(--color-line)] pb-6">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-[var(--color-ms-900)] sm:text-4xl">
           {t('visitor.orientation.title')}
         </h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">
+        <p className="ms-lede mt-3 max-w-3xl">
           {t('visitor.orientation.intro')}
         </p>
       </header>
@@ -159,7 +159,7 @@ function OrientationContent() {
         <ActionLink href="/centres" icon={Building2} label={t('visitor.orientation.findCentre')} tone="blue" />
         <a
           href={emergencyCallHref()}
-          className="flex min-h-20 items-center gap-3 border border-red-200 bg-red-50 p-4 text-red-900 transition hover:bg-red-100 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-100"
+          className="flex min-h-20 items-center gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-900 transition hover:bg-red-100"
         >
           <PhoneCall className="h-6 w-6 shrink-0" />
           <span>
@@ -169,16 +169,16 @@ function OrientationContent() {
         </a>
       </section>
 
-      <form onSubmit={submit} className="mt-6 border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-slate-900 sm:p-6">
-        <div className="flex flex-col gap-3 border-b border-slate-100 pb-5 dark:border-white/10 sm:flex-row sm:items-start sm:justify-between">
+      <form onSubmit={submit} className="mt-6 rounded-2xl border border-[var(--color-line)] bg-white p-5 sm:p-6">
+        <div className="flex flex-col gap-3 border-b border-[var(--color-line)] pb-5 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="font-display text-xl font-semibold text-slate-950 dark:text-white">{t('visitor.orientation.observedSigns')}</h2>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-300">
+            <h2 className="font-display text-xl font-semibold text-[var(--color-ms-900)]">{t('visitor.orientation.observedSigns')}</h2>
+            <p className="mt-1 text-sm text-[var(--color-ms-500)]">
               {t('visitor.orientation.observedSignsDesc')}
             </p>
           </div>
           {(triage || selectedIds.length > 0 || freeText) && (
-            <button type="button" onClick={reset} className="inline-flex h-10 items-center justify-center gap-2 border border-slate-200 px-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/5">
+            <button type="button" onClick={reset} className="inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-ms-md)] border border-[var(--color-line)] px-3 text-sm font-semibold text-[var(--color-ms-600)] hover:bg-[var(--color-ms-50)]">
               <X className="h-4 w-4" /> {t('visitor.orientation.reset')}
             </button>
           )}
@@ -186,19 +186,19 @@ function OrientationContent() {
 
         <div className="mt-5 grid gap-6 lg:grid-cols-[1.35fr_0.85fr]">
           <div>
-            <label className="text-xs font-semibold text-slate-500">{t('visitor.orientation.searchSign')}</label>
-            <div className="mt-2 flex h-11 items-center gap-2 border border-slate-200 bg-slate-50 px-3 dark:border-white/10 dark:bg-slate-950">
-              <Search className="h-4 w-4 text-slate-400" />
+            <label className="text-xs font-semibold text-[var(--color-ms-500)]">{t('visitor.orientation.searchSign')}</label>
+            <div className="mt-2 flex h-11 items-center gap-2 rounded-[var(--radius-ms-md)] border border-[var(--color-line)] bg-[var(--color-ms-50)] px-3">
+              <Search className="h-4 w-4 text-[var(--color-ms-400)]" />
               <input
                 value={symptomFilter}
                 onChange={(event) => setSymptomFilter(event.target.value)}
                 placeholder={t('visitor.orientation.searchPlaceholder')}
-                className="min-w-0 flex-1 bg-transparent text-sm outline-none dark:text-white"
+                className="min-w-0 flex-1 bg-transparent text-sm text-[var(--color-ms-900)] outline-none"
               />
             </div>
             <div className="mt-3 flex max-h-44 flex-wrap gap-2 overflow-y-auto">
               {proposedSymptoms.map((symptom) => (
-                <button key={symptom.id} type="button" onClick={() => toggleSymptom(Number(symptom.id))} className="border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-emerald-300 hover:bg-emerald-50 dark:border-white/10 dark:bg-slate-900 dark:text-slate-200">
+                <button key={symptom.id} type="button" onClick={() => toggleSymptom(Number(symptom.id))} className="rounded-full border border-[var(--color-line)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-ms-600)] hover:border-emerald-300 hover:bg-emerald-50">
                   {symptom.nom}
                 </button>
               ))}
@@ -207,33 +207,33 @@ function OrientationContent() {
             {selectedSymptoms.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2">
                 {selectedSymptoms.map((symptom) => (
-                  <button key={symptom.id} type="button" onClick={() => toggleSymptom(Number(symptom.id))} className="inline-flex items-center gap-2 bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white">
+                  <button key={symptom.id} type="button" onClick={() => toggleSymptom(Number(symptom.id))} className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white">
                     <CheckCircle2 className="h-3.5 w-3.5" /> {symptom.nom}
                   </button>
                 ))}
               </div>
             )}
 
-            <label className="mt-5 block text-xs font-semibold text-slate-500">{t('visitor.orientation.freeDescription')}</label>
+            <label className="mt-5 block text-xs font-semibold text-[var(--color-ms-500)]">{t('visitor.orientation.freeDescription')}</label>
             <textarea
               value={freeText}
               onChange={(event) => { setFreeText(event.target.value); setTriage(null) }}
               rows={4}
               maxLength={500}
               placeholder={t('visitor.orientation.freeDescriptionPlaceholder')}
-              className="mt-2 w-full resize-none border border-slate-200 bg-white px-4 py-3 text-sm leading-6 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 dark:border-white/10 dark:bg-slate-950 dark:text-white"
+              className="mt-2 w-full resize-none rounded-[var(--radius-ms-md)] border border-[var(--color-line)] bg-white px-4 py-3 text-sm leading-6 text-[var(--color-ms-900)] outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
             />
           </div>
 
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
-              <label className="text-xs font-semibold text-slate-500">
+              <label className="text-xs font-semibold text-[var(--color-ms-500)]">
                 {t('visitor.orientation.durationDays')}
-                <input type="number" min="0" max="3650" value={durationDays} onChange={(event) => { setDurationDays(event.target.value); setTriage(null) }} className="mt-2 h-11 w-full border border-slate-200 bg-white px-3 text-sm font-normal outline-none dark:border-white/10 dark:bg-slate-950 dark:text-white" />
+                <input type="number" min="0" max="3650" value={durationDays} onChange={(event) => { setDurationDays(event.target.value); setTriage(null) }} className="mt-2 h-11 w-full rounded-[var(--radius-ms-md)] border border-[var(--color-line)] bg-white px-3 text-sm font-normal text-[var(--color-ms-900)] outline-none" />
               </label>
-              <label className="text-xs font-semibold text-slate-500">
+              <label className="text-xs font-semibold text-[var(--color-ms-500)]">
                 {t('visitor.orientation.intensity')}
-                <select value={intensity} onChange={(event) => { setIntensity(event.target.value); setTriage(null) }} className="mt-2 h-11 w-full border border-slate-200 bg-white px-3 text-sm font-normal outline-none dark:border-white/10 dark:bg-slate-950 dark:text-white">
+                <select value={intensity} onChange={(event) => { setIntensity(event.target.value); setTriage(null) }} className="mt-2 h-11 w-full rounded-[var(--radius-ms-md)] border border-[var(--color-line)] bg-white px-3 text-sm font-normal text-[var(--color-ms-900)] outline-none">
                   <option value="LEGERE">{t('visitor.orientation.intensityLight')}</option>
                   <option value="MODEREE">{t('visitor.orientation.intensityModerate')}</option>
                   <option value="FORTE">{t('visitor.orientation.intensityHigh')}</option>
@@ -241,16 +241,16 @@ function OrientationContent() {
               </label>
             </div>
             <div>
-              <p className="text-xs font-semibold text-slate-500">{t('visitor.orientation.context')}</p>
+              <p className="text-xs font-semibold text-[var(--color-ms-500)]">{t('visitor.orientation.context')}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {CONTEXT_OPTIONS.map((option) => (
-                  <button key={option.value} type="button" onClick={() => toggleContext(option.value)} className={`border px-3 py-1.5 text-xs font-semibold ${contexts.includes(option.value) ? 'border-primary-600 bg-primary-600 text-white' : 'border-slate-200 bg-white text-slate-600 dark:border-white/10 dark:bg-slate-950 dark:text-slate-200'}`}>
+                  <button key={option.value} type="button" onClick={() => toggleContext(option.value)} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${contexts.includes(option.value) ? 'border-[var(--color-primary-600)] bg-[var(--color-primary-600)] text-white' : 'border-[var(--color-line)] bg-white text-[var(--color-ms-600)]'}`}>
                     {t(option.labelKey)}
                   </button>
                 ))}
               </div>
             </div>
-            <button type="submit" disabled={submitting} className="inline-flex h-12 w-full items-center justify-center gap-2 bg-slate-950 px-5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60 dark:bg-emerald-600 dark:hover:bg-emerald-500">
+            <button type="submit" disabled={submitting} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[var(--radius-ms-md)] bg-[var(--color-ms-900)] px-5 text-sm font-semibold text-white hover:bg-[var(--color-ms-800)] disabled:opacity-60">
               <Stethoscope className="h-4 w-4" />
               {submitting ? t('visitor.orientation.orienting') : t('visitor.orientation.getOrientation')}
             </button>
@@ -260,15 +260,15 @@ function OrientationContent() {
 
       {triage && <OrientationResult data={triage} />}
 
-      <section className="mt-10 border-t border-slate-200 pt-8 dark:border-white/10">
+      <section className="mt-10 border-t border-[var(--color-line)] pt-8">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="mt-1 font-display text-2xl font-semibold text-slate-950 dark:text-white">{t('visitor.orientation.catalogTitle')}</h2>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">
+            <h2 className="mt-1 font-display text-2xl font-semibold text-[var(--color-ms-900)]">{t('visitor.orientation.catalogTitle')}</h2>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--color-ms-500)]">
               {t('visitor.orientation.catalogDesc')}
             </p>
           </div>
-          <span className="text-sm font-semibold text-slate-500">{t('visitor.orientation.sheetsAvailable', { count: total })}</span>
+          <span className="text-sm font-semibold text-[var(--color-ms-500)]">{t('visitor.orientation.sheetsAvailable', { count: total })}</span>
         </div>
 
         {catalogLoading && catalog.length === 0 ? (
@@ -278,15 +278,15 @@ function OrientationContent() {
         ) : (
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {catalog.map((item) => (
-              <Link key={item.id} href={`/maladies/${item.id}`} className="group border border-slate-200 bg-white p-4 transition hover:border-emerald-400 dark:border-white/10 dark:bg-slate-900">
+              <Link key={item.id} href={`/maladies/${item.id}`} className="group rounded-2xl border border-[var(--color-line)] bg-white p-5 transition hover:border-emerald-400 hover:shadow-[0_10px_28px_rgba(15,23,42,0.06)]">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold text-slate-400">{item.categorie?.nom ?? t('visitor.orientation.generalHealth')}</p>
-                    <h3 className="mt-1 font-semibold text-slate-950 group-hover:text-emerald-700 dark:text-white dark:group-hover:text-emerald-300">{item.nom}</h3>
+                    <p className="text-xs font-semibold text-[var(--color-ms-400)]">{item.categorie?.nom ?? t('visitor.orientation.generalHealth')}</p>
+                    <h3 className="mt-1 font-semibold text-[var(--color-ms-900)] group-hover:text-emerald-700">{item.nom}</h3>
                   </div>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-1" />
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--color-ms-400)] transition group-hover:translate-x-1" />
                 </div>
-                <p className="mt-2 line-clamp-2 text-xs leading-5 text-slate-500 dark:text-slate-300">
+                <p className="mt-2 line-clamp-2 text-xs leading-5 text-[var(--color-ms-500)]">
                   {t('visitor.orientation.cardDesc')}
                 </p>
               </Link>
@@ -295,12 +295,12 @@ function OrientationContent() {
         )}
 
         {totalPages > 1 && (
-          <div className="mt-6 flex items-center justify-between border-t border-slate-200 pt-5 dark:border-white/10">
-            <button type="button" disabled={catalogPage <= 1} onClick={() => setCatalogPage((page) => page - 1)} className="inline-flex h-10 items-center gap-1 px-3 text-sm font-semibold text-slate-600 disabled:opacity-30 dark:text-slate-300">
+          <div className="mt-6 flex items-center justify-between border-t border-[var(--color-line)] pt-5">
+            <button type="button" disabled={catalogPage <= 1} onClick={() => setCatalogPage((page) => page - 1)} className="inline-flex h-10 items-center gap-1 px-3 text-sm font-semibold text-[var(--color-ms-600)] disabled:opacity-30">
               <ChevronLeft className="h-4 w-4" /> {t('visitor.orientation.previous')}
             </button>
-            <span className="text-sm text-slate-500">{t('visitor.orientation.pageOf', { page: catalogPage, total: totalPages })}</span>
-            <button type="button" disabled={catalogPage >= totalPages} onClick={() => setCatalogPage((page) => page + 1)} className="inline-flex h-10 items-center gap-1 px-3 text-sm font-semibold text-slate-600 disabled:opacity-30 dark:text-slate-300">
+            <span className="text-sm text-[var(--color-ms-500)]">{t('visitor.orientation.pageOf', { page: catalogPage, total: totalPages })}</span>
+            <button type="button" disabled={catalogPage >= totalPages} onClick={() => setCatalogPage((page) => page + 1)} className="inline-flex h-10 items-center gap-1 px-3 text-sm font-semibold text-[var(--color-ms-600)] disabled:opacity-30">
               {t('visitor.orientation.next')} <ChevronRight className="h-4 w-4" />
             </button>
           </div>
@@ -329,7 +329,7 @@ function OrientationResult({ data }: { data: any }) {
   }
 
   return (
-    <section className={`mt-6 border p-5 sm:p-6 ${color}`} aria-live="polite">
+    <section className={`mt-6 rounded-2xl border p-5 sm:p-6 ${color}`} aria-live="polite">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex gap-3">
           <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0" />
@@ -422,12 +422,12 @@ function ResultList({ title, items, icon: Icon, ordered = false }: { title: stri
 
 function ActionLink({ href, icon: Icon, label, tone }: { href: string; icon: any; label: string; tone: 'red' | 'emerald' | 'blue' }) {
   const tones = {
-    red: 'border-red-200 bg-red-50 text-red-900 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-100',
-    emerald: 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-100',
-    blue: 'border-mint-200 bg-mint-50 text-primary-800 dark:border-primary-500/25 dark:bg-primary-500/10 dark:text-mint-100',
+    red: 'border-red-200 bg-red-50 text-red-900',
+    emerald: 'border-emerald-200 bg-emerald-50 text-emerald-900',
+    blue: 'border-mint-200 bg-mint-50 text-primary-800',
   }
   return (
-    <Link href={href} className={`flex min-h-20 items-center justify-between gap-3 border p-4 transition hover:brightness-95 dark:hover:brightness-110 ${tones[tone]}`}>
+    <Link href={href} className={`flex min-h-20 items-center justify-between gap-3 rounded-2xl border p-4 transition hover:brightness-[0.97] ${tones[tone]}`}>
       <span className="flex items-center gap-3">
         <Icon className="h-6 w-6 shrink-0" />
         <strong className="text-sm">{label}</strong>

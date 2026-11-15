@@ -1,6 +1,6 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element */
+ 
 
 import { useMemo, useState, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'

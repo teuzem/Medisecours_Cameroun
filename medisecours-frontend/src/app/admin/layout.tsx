@@ -32,7 +32,6 @@ import { fetcher } from '../../lib/fetcher'
 import LoadingSpinner from '../../components/ui/LoadingSpinner'
 import NotificationBell from '../../components/ui/NotificationBell'
 import DashboardThemeToggle from '../../components/ui/DashboardThemeToggle'
-import FloatingHelpButton from '../../components/layout/FloatingHelpButton'
 import LanguageSwitcher from '../../components/ui/LanguageSwitcher'
 import { destinationForUser } from '../../lib/auth-routing'
 
@@ -472,7 +471,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </SidebarBlock>
         </div>
       </div>
-      <FloatingHelpButton />
     </div>
   )
 }

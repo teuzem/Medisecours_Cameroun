@@ -53,32 +53,34 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ id: s
   if (loading) return <LoadingSpinner label={t('visitor.categories.loading')} />
   if (notFound || !category) {
     return (
-      <EmptyState
-        title={t('visitor.categories.emptyTitle')}
-        description={t('visitor.categories.emptyDesc')}
-        action={<Link href="/categories" className="text-mint-500 font-semibold text-sm"><ArrowLeft className="w-4 h-4 mr-1 inline" />{t('visitor.categories.previous')}</Link>}
-      />
+      <div className="mx-auto w-full max-w-[1240px] px-4 py-12 sm:px-6 lg:px-8">
+        <EmptyState
+          title={t('visitor.categories.emptyTitle')}
+          description={t('visitor.categories.emptyDesc')}
+          action={<Link href="/maladies" className="text-mint-600 font-semibold text-sm"><ArrowLeft className="w-4 h-4 mr-1 inline" />{t('visitor.categories.previous')}</Link>}
+        />
+      </div>
     )
   }
 
   return (
-    <div>
-      <div className="py-12 px-6" style={{ backgroundColor: `${category.couleur}14` }}>
+    <div className="mx-auto w-full max-w-[1240px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <div className="rounded-2xl px-6 py-10 sm:px-8" style={{ backgroundColor: `${category.couleur}14` }}>
         <div>
-          <Link href="/categories" className="inline-flex items-center gap-1 text-sm text-primary-300 hover:text-mint-500 mb-4">
+          <Link href="/maladies" className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--color-ms-500)] hover:text-emerald-700 mb-4">
             <ArrowLeft className="w-4 h-4" /> {t('visitor.categories.title')}
           </Link>
           <div className="flex items-center gap-3 mb-2">
             <CategoryIcon iconName={category.icone} categoryName={category.nom} size="md" />
-            <h1 className="font-display font-semibold text-3xl text-primary-900 dark:text-sable">{category.nom}</h1>
+            <h1 className="font-display font-semibold text-3xl tracking-tight text-[var(--color-ms-900)]">{category.nom}</h1>
           </div>
-          <p className="text-primary-300 max-w-2xl">{category.description}</p>
+          <p className="text-[var(--color-ms-500)] max-w-2xl">{category.description}</p>
         </div>
       </div>
 
-      <div className="py-10">
+      <div className="py-8">
         <div className="flex items-center gap-2 mb-6 flex-wrap">
-          <Filter className="w-4 h-4 text-primary-300" />
+          <Filter className="w-4 h-4 text-[var(--color-ms-400)]" />
           <button
             onClick={() => setGravite('')}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold ${!gravite ? 'bg-primary-500 text-white' : 'bg-primary-100 dark:bg-primary-700 text-primary-700 dark:text-sable'}`}

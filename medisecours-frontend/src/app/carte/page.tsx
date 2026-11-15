@@ -193,7 +193,7 @@ function BasemapThumb({ mode }: { mode: BasemapMode | 'traffic' | 'transit' | 'c
   const { z, x, y } = THUMB_TILE_PARAMS
   if (mode === 'satellite') {
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- tuile carte externe dynamique (hors remotePatterns)
+       
       <img
         src={`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`}
         alt=""
@@ -207,7 +207,7 @@ function BasemapThumb({ mode }: { mode: BasemapMode | 'traffic' | 'transit' | 'c
   }
   if (mode === 'plan') {
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- tuile carte externe dynamique (hors remotePatterns)
+       
       <img
         src={`https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`}
         alt=""
@@ -221,7 +221,7 @@ function BasemapThumb({ mode }: { mode: BasemapMode | 'traffic' | 'transit' | 'c
   }
   if (mode === 'relief') {
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- tuile carte externe dynamique (hors remotePatterns)
+       
       <img
         src={`https://a.tile.opentopomap.org/${z}/${x}/${y}.png`}
         alt=""
@@ -1174,15 +1174,12 @@ export default function CartePage() {
       {/* État vide : aucune donnée sur la carte */}
       {!loading && centres.length === 0 && (
         <div className="maps-map-status" role="status">
-            <span>{t('visitor.carte.emptyTitle')}</span>
-            <button
-              type="button"
-              onClick={() => loadCentres()}
-              className="mt-4 inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white transition hover:bg-primary-700"
-            >
-              <RefreshCw className="h-4 w-4" />
-              {t('visitor.carte.refresh')}
-            </button>
+          <strong>{t('visitor.carte.emptyTitle')}</strong>
+          <p>{t('visitor.carte.emptyDesc')}</p>
+          <button type="button" onClick={() => loadCentres()}>
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            {t('visitor.carte.refresh')}
+          </button>
         </div>
       )}
 

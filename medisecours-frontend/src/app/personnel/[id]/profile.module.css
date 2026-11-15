@@ -1,232 +1,31 @@
-/* Public health-professional profile: warm editorial surface shared with the activity feed. */
-.page {
-  --profile-sand: #f3f0e8;
-  --profile-sand-deep: #ece7db;
-  --profile-paper: #fffdf8;
-  --profile-ink: #0f2c52;
-  --profile-muted: #6b7789;
-  --profile-line: #e3ddd0;
-  --profile-green: #14735a;
-  --profile-green-soft: #e7f7f0;
-  --profile-gold: #b07b12;
-  min-height: 100dvh;
-  background: var(--profile-sand);
-  color: var(--profile-ink);
-  overflow-wrap: anywhere;
-}
-
-.page :where(button, a, input, textarea, select):focus-visible {
-  outline: 2px solid var(--profile-green);
-  outline-offset: 3px;
-}
-
+.page { --profile-sand: var(--pro-bg, #f4f2ee); --profile-paper: var(--pro-paper, #fff); --profile-ink: var(--pro-ink, #172e49); --profile-muted: var(--pro-muted, #596775); --profile-line: var(--pro-line, #deddda); --profile-green: var(--pro-green, #14735a); --profile-green-soft: var(--pro-green-soft, #e7f7f0); min-height: 100dvh; background: var(--profile-sand); color: var(--profile-ink); overflow-wrap: anywhere; }
 .page :where(section, article, aside, nav) { min-width: 0; }
 .page :where(p, dd, li) { overflow-wrap: anywhere; }
-
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  border-bottom: 1px solid color-mix(in srgb, var(--profile-line) 76%, transparent);
-  background: var(--profile-sand);
-}
-
-.hero {
-  position: relative;
-  margin-top: 1.25rem;
-  overflow: hidden;
-  border: 1px solid var(--profile-line);
-  border-radius: 1.5rem;
-  background: var(--profile-paper);
-}
-
-.cover {
-  position: relative;
-  height: clamp(9.5rem, 21vw, 17rem);
-  overflow: hidden;
-  background: var(--color-ms-500);
-}
-
-.cover::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(9, 27, 48, 0) 45%, rgba(9, 27, 48, .28) 100%);
-  pointer-events: none;
-}
-
+.hero { position: relative; overflow: hidden; border: 1px solid var(--profile-line); border-radius: 10px; background: var(--profile-paper); }
+.cover { position: relative; height: 180px; overflow: hidden; background: var(--color-ms-500); }
 .cover > img { object-fit: cover; }
-
-.onlineBadge,
-.roleBadge {
-  position: absolute;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: .45rem;
-  max-width: calc(100% - 2rem);
-  border-radius: 999px;
-  padding: .45rem .8rem;
-  font-size: .75rem;
-  font-weight: 700;
-  letter-spacing: .01em;
-  color: #fff;
-  background: rgba(9, 27, 48, .55);
-  border: 1px solid rgba(255, 255, 255, .22);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
-.onlineBadge { top: 1rem; left: 1rem; }
-.roleBadge { right: 1rem; bottom: 1rem; }
-
-.heroBody { padding: 0 clamp(1rem, 3vw, 2rem) 1.75rem; }
-
-.identityLayout {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 1.5rem;
-}
-
-.identity {
-  display: flex;
-  flex: 1 1 30rem;
-  min-width: 0;
-  align-items: flex-start;
-  gap: 1.5rem;
-}
-
-.identity > :last-child {
-  flex: 1;
-  min-width: 0;
-  padding-top: 1.5rem;
-}
-
-.portrait {
-  position: relative;
-  width: 8.25rem;
-  height: 8.25rem;
-  flex: 0 0 8.25rem;
-  margin-top: -2.25rem;
-  overflow: hidden;
-  border: 5px solid var(--profile-paper);
-  border-radius: 50%;
-  background: var(--profile-green-soft);
-  color: var(--profile-green);
-  font-size: 2rem;
-  font-weight: 700;
-}
-
-.name {
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  line-height: 1.12;
-  font-weight: 750;
-  letter-spacing: -.025em;
-  color: var(--profile-ink);
-  text-wrap: balance;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .5rem;
-  padding-top: 1rem;
-}
-
-.primaryButton,
-.secondaryButton {
-  display: inline-flex;
-  min-height: 44px;
-  max-width: 100%;
-  align-items: center;
-  justify-content: center;
-  gap: .5rem;
-  border-radius: .75rem;
-  padding: .625rem 1rem;
-  font-size: .875rem;
-  font-weight: 650;
-  line-height: 1.4;
-  transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
-}
-
-.primaryButton {
-  border: 1px solid var(--profile-ink);
-  background: var(--profile-ink);
-  color: #fff;
-}
-
-.primaryButton:hover { background: #163e69; border-color: #163e69; }
-.primaryButton:active { transform: translateY(1px); }
-.primaryButton[aria-pressed="true"] { background: var(--profile-green); border-color: var(--profile-green); }
-
-.secondaryButton {
-  border: 1px solid var(--profile-line);
-  background: var(--profile-paper);
-  color: var(--profile-ink);
-}
-
-.secondaryButton:hover { background: var(--profile-sand); border-color: #d5cdbd; }
-.secondaryButton:active { transform: translateY(1px); }
-.secondaryButton[aria-pressed="true"] {
-  background: var(--profile-green-soft);
-  border-color: #cfe8dd;
-  color: var(--profile-green);
-}
-
-.reviews {
-  scroll-margin-top: 9rem;
-  border: 1px solid var(--profile-line);
-  border-radius: 1.25rem;
-  background: var(--profile-paper);
-  padding: clamp(1rem, 3vw, 1.5rem);
-}
-
+.onlineBadge, .roleBadge { position: absolute; z-index: 1; display: inline-flex; align-items: center; gap: 6px; max-width: calc(100% - 32px); border-radius: 20px; padding: 6px 12px; font-size: 12px; font-weight: 600; color: #fff; background: #1e3a5f; }
+.onlineBadge { top: 16px; left: 16px; }
+.roleBadge { right: 16px; bottom: 16px; }
+.heroBody { padding: 0 24px 24px; }
+.identityLayout { display: flex; flex-direction: column; align-items: stretch; }
+.identity { display: flex; flex-direction: column; min-width: 0; align-items: flex-start; }
+.identity > :last-child { min-width: 0; width: 100%; padding-top: 16px; }
+.portrait { position: relative; width: 128px; height: 128px; flex: 0 0 128px; margin-top: -48px; overflow: hidden; border: 4px solid var(--profile-paper); border-radius: 50%; background: var(--profile-green-soft); color: var(--profile-green); font-size: 32px; font-weight: 600; }
+.name { font-family: var(--font-display); font-size: clamp(24px, 2.5vw, 30px); line-height: 1.25; font-weight: 650; letter-spacing: -.025em; color: var(--profile-ink); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 16px; }
+.primaryButton, .secondaryButton { display: inline-flex; min-height: 40px; max-width: 100%; align-items: center; justify-content: center; gap: 8px; border-radius: 24px; padding: 7px 18px; font-size: 14px; font-weight: 600; line-height: 1.4; cursor: pointer; transition: background .16s ease, color .16s ease; }
+.primaryButton { border: 1px solid #1e3a5f; background: #1e3a5f; color: #fff; }
+.primaryButton:hover { background: #102237; }
+.primaryButton[aria-pressed="true"] { background: #14735a; border-color: #14735a; }
+.primaryButton:disabled { opacity: .6; cursor: not-allowed; }
+.secondaryButton { border: 1px solid var(--profile-muted); background: transparent; color: var(--profile-ink); }
+.secondaryButton:hover { background: var(--profile-sand); }
+.secondaryButton[aria-pressed="true"] { background: var(--profile-green-soft); color: var(--profile-green); }
+.reviews { scroll-margin-top: 130px; border: 1px solid var(--profile-line); border-radius: 10px; background: var(--profile-paper); padding: 24px; }
 .reviews article { max-width: 100%; }
-.reviews article p { font-size: .9375rem; line-height: 1.65; }
-.reviews article time {
-  margin-left: 0;
-  font-size: .75rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--profile-muted);
-}
-
-.notice {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .75rem;
-  margin-top: 1.25rem;
-  border: 1px solid var(--profile-line);
-  border-left: 3px solid var(--profile-gold);
-  border-radius: .875rem;
-  background: color-mix(in srgb, var(--profile-sand) 58%, #fff);
-  padding: 1rem;
-  color: var(--profile-muted);
-  font-size: .9375rem;
-  line-height: 1.6;
-}
-
-@media (max-width: 640px) {
-  .hero { border-radius: 1.25rem; }
-  .identity { flex-direction: column; gap: 0; }
-  .identity > :last-child { width: 100%; padding-top: .75rem; }
-  .identityLayout { gap: 0; }
-  .portrait { width: 6rem; height: 6rem; flex-basis: 6rem; margin-top: -1.75rem; border-width: 4px; }
-  .actions { width: 100%; }
-  .actions > * { flex: 1 1 auto; }
-  .onlineBadge { top: .75rem; left: .75rem; }
-  .roleBadge { right: .75rem; bottom: .75rem; font-size: .7rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .page *,
-  .page *::before,
-  .page *::after {
-    scroll-behavior: auto;
-    animation-duration: .01ms;
-    transition-duration: .01ms;
-  }
-}
+.reviews article p { font-size: 15px; line-height: 1.65; }
+.reviews article time { margin-left: 0; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--profile-muted); }
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; border: 1px solid var(--profile-line); border-radius: 8px; background: var(--profile-sand); padding: 16px; color: var(--profile-muted); font-size: 14px; line-height: 1.6; }
+@media (max-width: 760px) { .cover { height: 140px; } .heroBody, .reviews { padding-inline: 18px; } .portrait { width: 104px; height: 104px; flex-basis: 104px; margin-top: -36px; } .actions > * { flex: 1 1 auto; } .roleBadge { max-width: calc(100% - 145px); font-size: 11px; right: 12px; } }
+@media (prefers-reduced-motion: reduce) { .page *, .page *::before, .page *::after { scroll-behavior: auto; animation-duration: .01ms; transition-duration: .01ms; } }

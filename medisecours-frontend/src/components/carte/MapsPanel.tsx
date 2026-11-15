@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type
 ReactNode } from 'react'
 import { Bookmark, CalendarDays, ChevronLeft, ChevronRight, Clapperboard, Clock, ExternalLink, Flag, FolderPlus, Globe, History, Image as ImageIcon, Images, Info, Link2, Loader2, MapPin, MoreVertical, Navigation, PenLine, Phone, Play, Plus, Printer, Search, Send, Share2, ShieldCheck, SlidersHorizontal, Star, ThumbsUp, Video, X } from 'lucide-react'
 import useSWR, { mutate } from 'swr'
+import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import api from '../../api/axios'
 import { useAuth } from '../../hooks/useAuth'
@@ -121,7 +122,6 @@ function MediaUploaderAvatar({ media, name, className }: { media: FacilityMediaI
 
   if (src) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- avatar distant (Google) ou téléversé
       <img className={className} src={src} alt="" loading="lazy" onError={onError} />
     )
   }
@@ -330,12 +330,10 @@ function FacilityMediaViewer({
               >
                 {thumb ? (
                   itemIsVideo && itemIsExternal ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- vignette distante du fournisseur
                     <img src={thumb} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none' }} />
                   ) : itemIsVideo ? (
                     <video src={mediaFileSrc(item)} muted preload="metadata" playsInline aria-hidden="true" />
                   ) : (
-                    // eslint-disable-next-line @next/next/no-img-element -- vignette établissement
                     <img src={thumb} alt="" loading="lazy" />
                   )
                 ) : (
@@ -450,7 +448,6 @@ function FacilityMediaViewer({
           ) : currentIsVideo ? (
             <video key={mediaFileSrc(current)} src={mediaFileSrc(current)} controls autoPlay playsInline className="maps-media-player" />
           ) : (
-            // eslint-disable-next-line @next/next/no-img-element -- média établissement plein écran
             <img key={mediaFileSrc(current)} src={mediaFileSrc(current)} alt={`${facility.nom} - ${current.originalName || t('visitor.carte.galleryPhoto')}`} className="maps-media-player" />
           )}
         </div>
@@ -515,7 +512,6 @@ function SimilaireCard({ centre, onSelect }: {
   const total = centre.totalAvis ?? 0
   return (
     <button type="button" className="maps-similar-card" onClick={onSelect} aria-label={centre.nom}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- vignette établissement externe */}
       <img
         src={imgUrl(photo) ?? '/images/home-doctor-visit.jpg'}
         alt=""
@@ -559,7 +555,6 @@ function SourceWebCarte({ centreId, siteWeb, nom }: { centreId: number; siteWeb:
     <a href={data.url} target="_blank" rel="noopener noreferrer" className="maps-web-card">
       <span className="maps-web-url">
         {hote !== '' && (
-          // eslint-disable-next-line @next/next/no-img-element -- favicon distant
           <img
             src={`https://www.google.com/s2/favicons?domain=${hote}&sz=64`}
             alt=""
@@ -571,7 +566,6 @@ function SourceWebCarte({ centreId, siteWeb, nom }: { centreId: number; siteWeb:
       </span>
       <strong>{data.titre ?? nom}</strong>
       {data.image ? (
-        // eslint-disable-next-line @next/next/no-img-element -- image OpenGraph distante
         <img src={data.image} alt="" loading="lazy" className="maps-web-image" onError={(event) => { event.currentTarget.style.display = 'none' }} />
       ) : null}
       {data.description != null && data.description !== '' && <p>{data.description}</p>}
@@ -583,6 +577,7 @@ function SourceWebCarte({ centreId, siteWeb, nom }: { centreId: number; siteWeb:
 }
 
 export default function MapsPanel(props: EtablissementDrawerProps & { initialView: View; onViewChange: (view: View) => void; railOpen?: boolean }) {
+  const router = useRouter()
   const { t, i18n } = useTranslation()
     const { user, isAuthenticated, isMedecin, isEtablissement, isPersonnel, isAdmin } = useAuth() as {
       user: { id?: string | number; prenom?: string; nom?: string; email?: string; photoProfil?: string | null } | null
@@ -925,7 +920,7 @@ const peutDeposerMedia = facility != null && isAuthenticated && (
   }
   const signalerReview = async (id: number) => {
     if (!isAuthenticated) {
-      window.location.assign('/login')
+      router.push('/login')
       return
     }
     try {
@@ -937,7 +932,7 @@ const peutDeposerMedia = facility != null && isAuthenticated && (
   }
   const toggleReviewLike = async (review: Avis) => {
     if (!isAuthenticated) {
-      window.location.assign('/login')
+      router.push('/login')
       return
     }
     const current = avisLikeState(review, jaimeOverrides[review.id])
@@ -975,7 +970,7 @@ const peutDeposerMedia = facility != null && isAuthenticated && (
   const reportMedia = async (media: NonNullable<FicheCentre['images']>[number]) => {
     if (!facility) return
     if (!isAuthenticated) {
-      window.location.assign('/login')
+      router.push('/login')
       return
     }
     try {
@@ -1257,7 +1252,6 @@ const peutDeposerMedia = facility != null && isAuthenticated && (
                       estVideo ? (
                         <span className="maps-media-tile-visual">
                           {estExterne && thumb ? (
-                            // eslint-disable-next-line @next/next/no-img-element -- vignette distante du fournisseur
                             <img src={thumb} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none' }} />
                           ) : estExterne ? (
                             <span className="maps-media-tile-provider" aria-hidden="true">
@@ -1273,7 +1267,6 @@ const peutDeposerMedia = facility != null && isAuthenticated && (
                         </span>
                       ) : (
                         <span className="maps-media-tile-visual">
-                          {/* eslint-disable-next-line @next/next/no-img-element -- vignette tuile média externe */}
                           <img src={(thumb ?? srcFichier) || ''} alt="" loading="lazy" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = '/images/home-doctor-visit.jpg' }} />
                           <span className="maps-media-tile-shade" aria-hidden="true" />
                         </span>
@@ -1403,7 +1396,6 @@ const peutDeposerMedia = facility != null && isAuthenticated && (
                             <li key={`${fichier.name}-${fichier.size}-${index}`} className="maps-upload-card">
                               <span className="maps-upload-thumb">
                                 {!estVideo && previewUrl ? (
-                                  // eslint-disable-next-line @next/next/no-img-element -- aperçu local
                                   <img src={previewUrl} alt="" aria-hidden="true" />
                                 ) : (
                                   <span className="maps-upload-video"><Video size={20} aria-hidden="true" /></span>
@@ -1548,7 +1540,7 @@ const peutDeposerMedia = facility != null && isAuthenticated && (
                 {noticeOpen && <p id="maps-review-notice-text" role="tooltip">{t('visitor.carte.reviewsNotice')}</p>}
               </div>
             </div>
-            <button type="button" className="maps-write-review-btn" onClick={() => isAuthenticated ? setComposer(true) : window.location.assign('/login')}>
+            <button type="button" className="maps-write-review-btn" onClick={() => isAuthenticated ? setComposer(true) : router.push('/login')}>
               <PenLine size={16} aria-hidden="true" /> {t('visitor.carte.writeReview')}
             </button>
             {/* Recherche + tri façon Google */}

@@ -468,6 +468,8 @@
         "evolutionSub": "Volume sur les 14 derniers jours",
         "consultations": "Consultations",
         "noRecentData": "Aucune donnée récente",
+        "emptyPeriodTitle": "Aucune activité sur cette période",
+        "emptyPeriodBody": "Les indicateurs de consultations, prescriptions et satisfaction apparaîtront dès la première prise en charge enregistrée sur les {{count}} derniers jours.",
         "byStatus": "Répartition par statut",
         "allConsultations": "Toutes les consultations",
         "noData": "Aucune donnée",

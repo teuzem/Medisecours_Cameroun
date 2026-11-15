@@ -163,6 +163,7 @@ export default function PatientEtablissementsPage() {
         </div>
       </DirectoryHero>
 
+      <div className="px-4 sm:px-6 lg:px-8">
       {/* Zones + filtres */}
       <GlassCard className="mt-4 p-4">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -271,6 +272,7 @@ export default function PatientEtablissementsPage() {
           ))}
         </div>
       )}
+      </div>
     </div>
   )
 }

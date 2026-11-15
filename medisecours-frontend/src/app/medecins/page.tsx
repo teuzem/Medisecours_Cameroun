@@ -225,20 +225,20 @@ export default function MedecinsPage() {
   return (
     <main
       id="doctor-directory"
-      className="scroll-mt-24 w-full py-8 sm:py-10"
+      className="mx-auto w-full max-w-[1240px] scroll-mt-24 px-4 py-8 sm:px-6 sm:py-10 lg:px-8"
     >
       <header className="border-b border-slate-200 pb-7 dark:border-white/10">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end">
           <div>
-            <h1 className="mt-2 font-display text-3xl font-semibold text-slate-950 dark:text-white sm:text-4xl">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-4xl">
               {t('visitor.doctors.title')}
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
+            <p className="mt-3 max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-300">
               {t('visitor.doctors.intro')}
             </p>
           </div>
 
-          <div className="border border-red-200 bg-red-50 p-4 text-red-950 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-100">
+          <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-950 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-100">
             <div className="flex gap-3">
               <CircleAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
               <div>
@@ -248,7 +248,7 @@ export default function MedecinsPage() {
                 </p>
                 <a
                   href={emergencyCallHref()}
-                  className="mt-3 inline-flex min-h-10 items-center gap-2 bg-red-600 px-3 text-xs font-semibold text-white hover:bg-red-500"
+                  className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-ms-md)] bg-red-600 px-3 text-xs font-semibold text-white hover:bg-red-500"
                 >
                   <PhoneCall className="h-4 w-4" aria-hidden="true" />
                   {t('visitor.doctors.callEmergency', { label: EMERGENCY_NUMBER_LABEL, number: EMERGENCY_NUMBER })}
@@ -259,9 +259,9 @@ export default function MedecinsPage() {
         </div>
       </header>
 
-      <section className="mt-6 border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-slate-900/60">
+      <section className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-slate-900/60">
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_260px_auto]">
-          <label className="flex min-h-12 items-center gap-3 border border-slate-300 bg-white px-4 dark:border-white/10 dark:bg-slate-900">
+          <label className="flex min-h-12 items-center gap-3 rounded-[var(--radius-ms-md)] border border-slate-300 bg-white px-4 dark:border-white/10 dark:bg-slate-900">
             <Search className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
             <span className="sr-only">{t('visitor.doctors.searchSrOnly')}</span>
             <input
@@ -283,7 +283,7 @@ export default function MedecinsPage() {
                 setSpecialite(event.target.value)
                 setPage(1)
               }}
-              className="min-h-12 w-full border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+              className="min-h-12 w-full rounded-[var(--radius-ms-md)] border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500 dark:border-white/10 dark:bg-slate-900 dark:text-white"
             >
               <option value="">{t('visitor.doctors.allSpecialities')}</option>
               {specialites.map((item) => (
@@ -292,7 +292,7 @@ export default function MedecinsPage() {
             </select>
           </label>
 
-          <label className="flex min-h-12 cursor-pointer items-center gap-3 border border-slate-300 bg-white px-4 dark:border-white/10 dark:bg-slate-900">
+          <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-ms-md)] border border-slate-300 bg-white px-4 dark:border-white/10 dark:bg-slate-900">
             <input
               type="checkbox"
               checked={availableOnly}
@@ -346,7 +346,7 @@ export default function MedecinsPage() {
           </button>
         </div>
       ) : medecins.length === 0 ? (
-        <div className="mt-6 border border-slate-200 bg-white px-5 py-12 text-center dark:border-white/10 dark:bg-slate-900">
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white px-5 py-12 text-center dark:border-white/10 dark:bg-slate-900">
           <UserRoundSearch className="mx-auto h-10 w-10 text-slate-400" aria-hidden="true" />
           <h2 className="mt-4 font-display text-xl font-semibold text-slate-950 dark:text-white">
             {t('visitor.doctors.emptyTitle')}
@@ -358,7 +358,7 @@ export default function MedecinsPage() {
             <button
               type="button"
               onClick={resetFilters}
-              className="mt-5 inline-flex min-h-11 items-center gap-2 bg-slate-950 px-4 text-sm font-semibold text-white dark:bg-white dark:text-slate-950"
+              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-ms-md)] bg-slate-950 px-4 text-sm font-semibold text-white dark:bg-white dark:text-slate-950"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               {t('visitor.doctors.showAll')}
@@ -399,7 +399,7 @@ export default function MedecinsPage() {
                 type="button"
                 onClick={() => changePage(Math.max(1, page - 1))}
                 disabled={page <= 1}
-                className="inline-flex min-h-11 items-center gap-2 border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-ms-md)] border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-slate-900 dark:text-white"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 {t('visitor.doctors.previous')}
@@ -411,7 +411,7 @@ export default function MedecinsPage() {
                 type="button"
                 onClick={() => changePage(Math.min(totalPages, page + 1))}
                 disabled={page >= totalPages}
-                className="inline-flex min-h-11 items-center gap-2 border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-ms-md)] border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-slate-900 dark:text-white"
               >
                 {t('visitor.doctors.next')}
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />

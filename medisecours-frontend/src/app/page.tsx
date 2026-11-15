@@ -369,14 +369,14 @@ export default function LandingPage() {
 
       {/* Hero : carrousel produit (style lecteur vidéo) */}
       <section className="ms-mesh relative overflow-hidden">
-        <div className="w-full pb-14 pt-8 sm:pt-12">
+        <div className="ms-container pb-14 pt-8 sm:pt-12">
           <HeroCarousel slides={slides} />
         </div>
       </section>
 
       {/* Urgence */}
       <section className="bg-[var(--color-urgence-500)] text-white">
-        <div className="flex w-full flex-wrap items-center justify-between gap-4 py-4">
+        <div className="ms-container flex flex-wrap items-center justify-between gap-4 py-4">
           <p className="flex items-center gap-2.5 text-sm font-semibold">
             <Siren className="h-5 w-5" aria-hidden="true" />
             {t('visitor.landing.emergency.title')}
@@ -392,7 +392,7 @@ export default function LandingPage() {
 
       {/* Le réseau en direct (compteurs live API) */}
       <section className="bg-[var(--color-sable)] py-16" id="reseau">
-        <div className="w-full">
+        <div className="ms-container">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
               <h2 className="ms-display text-3xl sm:text-4xl">{t('visitor.landing.liveStats.titre')}</h2>
@@ -425,7 +425,7 @@ export default function LandingPage() {
       </section>
 
       {/* Les 4 postes */}
-      <section className="w-full py-20" id="postes">
+      <section className="ms-container py-20" id="postes">
         <h2 className="ms-display max-w-2xl text-3xl sm:text-4xl">{t('visitor.landing.roles.title')}</h2>
         <p className="ms-lede mt-4 max-w-2xl">{t('visitor.landing.roles.subtitle')}</p>
 
@@ -451,7 +451,7 @@ export default function LandingPage() {
       </section>
 
       {/* Les 9 postes */}
-      <section className="w-full py-20" id="postes-pro">
+      <section className="ms-container py-20" id="postes-pro">
         <h2 className="ms-display max-w-2xl text-3xl sm:text-4xl">{t('visitor.landing.postes.titre')}</h2>
         <p className="ms-lede mt-4 max-w-2xl">{t('visitor.landing.postes.sousTitre')}</p>
 
@@ -477,7 +477,7 @@ export default function LandingPage() {
 
       {/* Une chaîne, pas des silos */}
       <section className="bg-[var(--color-sable)] py-20" id="parcours">
-        <div className="w-full">
+        <div className="ms-container">
           <h2 className="ms-display max-w-2xl text-3xl sm:text-4xl">{t('visitor.landing.journey.title')}</h2>
           <p className="ms-lede mt-4 max-w-2xl">{t('visitor.landing.journey.subtitle')}</p>
 
@@ -500,7 +500,7 @@ export default function LandingPage() {
       </section>
 
       {/* Établissements qui nous font confiance */}
-      <section className="w-full py-20" id="confiance">
+      <section className="ms-container py-20" id="confiance">
         <h2 className="ms-display max-w-2xl text-3xl sm:text-4xl">{t('visitor.landing.partners.title')}</h2>
         <p className="ms-lede mt-4 max-w-2xl">{t('visitor.landing.partners.subtitle')}</p>
 
@@ -533,7 +533,7 @@ export default function LandingPage() {
 
       {/* La solution en détail */}
       <section className="bg-[var(--color-ms-900)] py-20 text-white">
-        <div className="w-full">
+        <div className="ms-container">
           <h2 className="ms-display max-w-2xl text-3xl sm:text-4xl !text-white">
             {t('visitor.landing.solution.title')}
           </h2>
@@ -556,7 +556,7 @@ export default function LandingPage() {
       </section>
 
       {/* Confiance / preuves */}
-      <section className="w-full py-20">
+      <section className="ms-container py-20">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div>
             <h2 className="ms-display text-3xl sm:text-4xl">{t('visitor.landing.trust.title')}</h2>
@@ -586,28 +586,6 @@ export default function LandingPage() {
               height={800}
               className="h-full w-full object-cover"
             />
-          </div>
-        </div>
-      </section>
-
-      {/* Clôture */}
-      <section className="ms-mesh ms-mesh--dark bg-[var(--color-ms-900)] py-20 text-white">
-        <div className="w-full text-center">
-          <h2 className="ms-display text-3xl sm:text-4xl !text-white">{t('visitor.landing.closing.title')}</h2>
-          <p className="ms-lede mx-auto mt-4 max-w-2xl !text-white/65">
-            {t('visitor.landing.closing.subtitle')}
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/register" className="ms-btn ms-btn--primary">
-              {t('visitor.landing.closing.primaryCta')}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/espace-etablissement"
-              className="ms-btn border border-white/20 bg-white/5 text-white hover:bg-white/10"
-            >
-              {t('visitor.landing.closing.secondaryCta')}
-            </Link>
           </div>
         </div>
       </section>

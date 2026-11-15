@@ -56,7 +56,7 @@ export default function PersonnelsPublicsPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#F6F3EC] dark:bg-[#071225]">
+        <div className="flex min-h-screen items-center justify-center bg-sable dark:bg-primary-900">
           <LoaderCircle className="h-8 w-8 animate-spin text-[#1E3A5F] dark:text-emerald-400" aria-hidden="true" />
         </div>
       }
@@ -168,7 +168,7 @@ function PersonnelsDirectory({
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F0E8] dark:bg-[#071225]">
+    <div className="min-h-screen bg-sable dark:bg-primary-900">
       <DirectoryHero
         image="/images/landing/hero-equipes.jpg"
         credit={t('personnel.annuaire.heroCredit')}

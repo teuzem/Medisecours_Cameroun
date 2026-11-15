@@ -16,6 +16,7 @@ import {
   etablissementActivityPageKey,
   insertPublication,
   patchPublicationPages,
+  PERSONNEL_PUBLICATION_TYPES,
   PUBLICATION_TYPES,
   uniqueActivityItems,
   type ActivityKey,
@@ -57,6 +58,8 @@ async function fetchPublications(key: ActivityKey): Promise<PublicationsPage> {
     total: Number(response.data?.total ?? items.length),
     page: Number(response.data?.page ?? 1),
     limit: Number(response.data?.limit ?? 8),
+    peutPublier: response.data?.peutPublier === true,
+    peutPublierAuNom: response.data?.peutPublierAuNom === true,
   }
 }
 
@@ -68,7 +71,6 @@ export default function PersonnelActivityFeed({
   canPublish,
   etablissementId,
   mode = 'personnel',
-  canPublishAsEstablishment = false,
 }: {
   personnelId: string
   personnelName: string
@@ -76,8 +78,7 @@ export default function PersonnelActivityFeed({
   personnelPhoto: string | null
   canPublish: boolean
   etablissementId?: number | null
-  mode?: 'personnel' | 'etablissement'
-  canPublishAsEstablishment?: boolean
+  mode?: 'personnel' | 'medecin' | 'etablissement'
 }) {
   const { t } = useTranslation()
   const { user, token, isAuthenticated, mounted } = useAuth()
@@ -89,16 +90,16 @@ export default function PersonnelActivityFeed({
 
   const identity = activityIdentity(user?.id ?? null, token)
   const establishmentMode = mode === 'etablissement'
+  const availableTypes = establishmentMode ? PUBLICATION_TYPES : PERSONNEL_PUBLICATION_TYPES
 
   const { data, error, isLoading, isValidating, size, setSize, mutate } = useSWRInfinite<PublicationsPage>(
     (index, previous) => establishmentMode
       ? etablissementActivityPageKey(Number(personnelId), identity, index, previous)
-      : activityPageKey(personnelId, identity, index, previous),
+      : activityPageKey(personnelId, identity, index, previous, undefined, mode === 'medecin' ? 'medecin' : 'personnel'),
     fetchPublications,
     {
       revalidateFirstPage: true,
       revalidateOnFocus: true,
-      keepPreviousData: true,
       refreshInterval: 45000,
     },
   )
@@ -183,13 +184,13 @@ export default function PersonnelActivityFeed({
 
   const counts = useMemo(() => {
     const base = { tous: items.length } as Record<FeedFilter, number>
-    for (const type of PUBLICATION_TYPES) base[type] = 0
+    for (const type of availableTypes) base[type] = 0
     for (const item of items) {
       const type = item.type ?? 'actualite'
       base[type] = (base[type] ?? 0) + 1
     }
     return base
-  }, [items])
+  }, [items, availableTypes])
 
   const displayed = useMemo(() => {
     const filtered = filtre === 'tous' ? items : items.filter((item) => (item.type ?? 'actualite') === filtre)
@@ -220,16 +221,15 @@ export default function PersonnelActivityFeed({
 
   const showError = Boolean(error) && items.length === 0
   const showToolbar = items.length > 0 || filtre !== 'tous'
-  const canCompose = establishmentMode ? Boolean(pages[0]?.peutPublier ?? canPublish) : canPublish
-  const composeAsEstablishment = establishmentMode && Boolean(pages[0]?.peutPublierAuNom ?? canPublishAsEstablishment)
-  const basePath = establishmentMode ? `/etablissements/${personnelId}` : `/personnel/${personnelId}`
+  const canCompose = mounted && isAuthenticated && !error && pages[0]?.peutPublier === true && (establishmentMode || canPublish)
+  const composeAsEstablishment = establishmentMode && pages[0]?.peutPublierAuNom === true
+  const basePath = establishmentMode ? `/etablissements/${personnelId}` : `/${mode === 'medecin' ? 'medecins' : 'personnel'}/${personnelId}`
 
   return (
     <section id="activite" className={styles.feed}>
       <header className={styles.header}>
         <div>
           <h2 className={styles.headerTitle}>
-            <span className={styles.headerIcon}><Radio aria-hidden="true" /></span>
             {t('personnel.profil.activite.filTitre', { defaultValue: "Fil d'activité" })}
           </h2>
           <p className={styles.headerIntro}>
@@ -252,12 +252,14 @@ export default function PersonnelActivityFeed({
 
       {canCompose && mounted ? (
         <ActivityComposer
+          key={`${personnelId}:${identity}:${composeAsEstablishment}`}
           endpoint={establishmentMode
             ? `/api/etablissements/${personnelId}/publications`
-            : `/api/personnels-publics/${personnelId}/publications`}
+            : `/api/${mode === 'medecin' ? 'medecins-publics' : 'personnels-publics'}/${personnelId}/publications`}
           name={personnelName || t('personnel.profil.activite.utilisateur')}
           photo={personnelPhoto}
           etablissementNom={composeAsEstablishment ? personnelName : undefined}
+          types={composeAsEstablishment ? PUBLICATION_TYPES : PERSONNEL_PUBLICATION_TYPES}
           onPublished={handlePublished}
         />
       ) : null}
@@ -274,7 +276,7 @@ export default function PersonnelActivityFeed({
               {t('personnel.profil.activite.filtres.tous', { defaultValue: 'Tout' })}
               <span className={styles.chipCount}>{counts.tous}</span>
             </button>
-            {PUBLICATION_TYPES.map((type) => (
+            {availableTypes.map((type) => (
               <button
                 key={type}
                 type="button"

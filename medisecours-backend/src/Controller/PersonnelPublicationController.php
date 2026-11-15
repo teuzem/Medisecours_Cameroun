@@ -86,14 +86,14 @@ final class PersonnelPublicationController extends AbstractController
     }
 
     #[Route(
-        '/api/personnels-publics/{id}/publications',
+        '/api/{profileType<personnels-publics|medecins-publics>}/{id}/publications',
         name: 'api_personnel_publications_liste',
         methods: ['GET'],
         requirements: ['id' => '[0-9a-fA-F-]{36}']
     )]
     public function liste(string $id, Request $request): JsonResponse
     {
-        $personnel = $this->findPersonnel($id);
+        $personnel = $this->findProfessionnel($id);
         $page = max(1, (int) $request->query->get('page', '1'));
         $limit = min(20, max(1, (int) $request->query->get('limit', '10')));
         $viewer = $this->getUser();
@@ -133,6 +133,8 @@ final class PersonnelPublicationController extends AbstractController
             'total' => $this->publications->countForPersonnel($personnel),
             'page' => $page,
             'limit' => $limit,
+            'peutPublier' => $viewer !== null && $viewer->isActif() && !$viewer->isBanni() && (string) $viewer->getId() === (string) $personnel->getId(),
+            'peutPublierAuNom' => false,
         ]);
         $response->headers->set('Cache-Control', 'no-store, must-revalidate');
 
@@ -140,16 +142,16 @@ final class PersonnelPublicationController extends AbstractController
     }
 
     #[Route(
-        '/api/personnels-publics/{id}/publications/{publicationId}',
+        '/api/{profileType<personnels-publics|medecins-publics>}/{id}/publications/{publicationId}',
         name: 'api_personnel_publication_detail',
         methods: ['GET'],
         requirements: ['id' => '[0-9a-fA-F-]{36}', 'publicationId' => '\d+']
     )]
     public function detail(string $id, int $publicationId): JsonResponse
     {
-        $this->findPersonnel($id);
+        $this->findProfessionnel($id);
         $publication = $this->findPublication($publicationId);
-        if ((string) $publication->getPersonnel()?->getId() !== $id) {
+        if ((string) ($publication->getPersonnel() ?? $publication->getAuteur())?->getId() !== $id || ($publication->getPersonnel() === null && $publication->isAuNomEtablissement())) {
             throw new NotFoundHttpException('Publication introuvable.');
         }
         $viewer = $this->getUser();
@@ -234,20 +236,21 @@ final class PersonnelPublicationController extends AbstractController
     }
 
     #[Route(
-        '/api/personnels-publics/{id}/publications',
+        '/api/{profileType<personnels-publics|medecins-publics>}/{id}/publications',
         name: 'api_personnel_publications_create',
         methods: ['POST'],
         requirements: ['id' => '[0-9a-fA-F-]{36}']
     )]
     public function create(string $id, Request $request): JsonResponse
     {
-        $personnel = $this->findPersonnel($id);
+        $personnel = $this->findProfessionnel($id);
         $auteur = $this->assertPeutPublier($personnel);
 
         $data = $this->decodeJson($request);
         $contenu = $this->readContenu($data);
         $this->assertContenu($contenu);
         $type = $this->readType($data);
+        $this->assertTypeAutorisePourPersonnel($type);
         if ($type === PersonnelPublication::TYPE_VIDEO) {
             throw new BadRequestHttpException('Sélectionnez une vidéo à publier.');
         }
@@ -260,7 +263,7 @@ final class PersonnelPublicationController extends AbstractController
         $metadata = $this->readMetadata($type, $data['metadata'] ?? null);
 
         $publication = (new PersonnelPublication())
-            ->setPersonnel($personnel)
+            ->setPersonnel($personnel instanceof PersonnelSante ? $personnel : null)
             ->setAuteur($auteur)
             ->setContenu($contenu)
             ->setType($type)
@@ -277,14 +280,14 @@ final class PersonnelPublicationController extends AbstractController
     }
 
     #[Route(
-        '/api/personnels-publics/{id}/publications/image',
+        '/api/{profileType<personnels-publics|medecins-publics>}/{id}/publications/image',
         name: 'api_personnel_publications_create_image',
         methods: ['POST'],
         requirements: ['id' => '[0-9a-fA-F-]{36}']
     )]
     public function createWithImage(string $id, Request $request): JsonResponse
     {
-        $personnel = $this->findPersonnel($id);
+        $personnel = $this->findProfessionnel($id);
         $auteur = $this->assertPeutPublier($personnel);
 
         $contenu = trim((string) $request->request->get('contenu', ''));
@@ -324,8 +327,9 @@ final class PersonnelPublicationController extends AbstractController
             ->setUploadedBy($auteur);
 
         $type = $this->readTypePourMedia($request);
+        $this->assertTypeAutorisePourPersonnel($type);
         $publication = (new PersonnelPublication())
-            ->setPersonnel($personnel)
+            ->setPersonnel($personnel instanceof PersonnelSante ? $personnel : null)
             ->setAuteur($auteur)
             ->setContenu($contenu)
             ->setType($type)
@@ -356,14 +360,14 @@ final class PersonnelPublicationController extends AbstractController
     }
 
     #[Route(
-        '/api/personnels-publics/{id}/publications/video',
+        '/api/{profileType<personnels-publics|medecins-publics>}/{id}/publications/video',
         name: 'api_personnel_publications_create_video',
         methods: ['POST'],
         requirements: ['id' => '[0-9a-fA-F-]{36}']
     )]
     public function createWithVideo(string $id, Request $request): JsonResponse
     {
-        $personnel = $this->findPersonnel($id);
+        $personnel = $this->findProfessionnel($id);
         $auteur = $this->assertPeutPublier($personnel);
 
         $contenu = trim((string) $request->request->get('contenu', ''));
@@ -403,7 +407,7 @@ final class PersonnelPublicationController extends AbstractController
             ->setUploadedBy($auteur);
 
         $publication = (new PersonnelPublication())
-            ->setPersonnel($personnel)
+            ->setPersonnel($personnel instanceof PersonnelSante ? $personnel : null)
             ->setAuteur($auteur)
             ->setContenu($contenu)
             ->setType(PersonnelPublication::TYPE_VIDEO)
@@ -433,14 +437,14 @@ final class PersonnelPublicationController extends AbstractController
     }
 
     #[Route(
-        '/api/personnels-publics/{id}/publications/document',
+        '/api/{profileType<personnels-publics|medecins-publics>}/{id}/publications/document',
         name: 'api_personnel_publications_create_document',
         methods: ['POST'],
         requirements: ['id' => '[0-9a-fA-F-]{36}']
     )]
     public function createWithDocument(string $id, Request $request): JsonResponse
     {
-        $personnel = $this->findPersonnel($id);
+        $personnel = $this->findProfessionnel($id);
         $auteur = $this->assertPeutPublier($personnel);
 
         $contenu = trim((string) $request->request->get('contenu', ''));
@@ -452,7 +456,7 @@ final class PersonnelPublicationController extends AbstractController
         $media = $this->buildDocumentMedia($document, $auteur);
 
         $publication = (new PersonnelPublication())
-            ->setPersonnel($personnel)
+            ->setPersonnel($personnel instanceof PersonnelSante ? $personnel : null)
             ->setAuteur($auteur)
             ->setContenu($contenu)
             ->setType(PersonnelPublication::TYPE_DOCUMENT)
@@ -483,14 +487,14 @@ final class PersonnelPublicationController extends AbstractController
     }
 
     #[Route(
-        '/api/personnels-publics/{id}/publications/sondage',
+        '/api/{profileType<personnels-publics|medecins-publics>}/{id}/publications/sondage',
         name: 'api_personnel_publications_create_sondage',
         methods: ['POST'],
         requirements: ['id' => '[0-9a-fA-F-]{36}']
     )]
     public function createSondage(string $id, Request $request): JsonResponse
     {
-        $personnel = $this->findPersonnel($id);
+        $personnel = $this->findProfessionnel($id);
         $auteur = $this->assertPeutPublier($personnel);
 
         $data = $this->decodeJson($request);
@@ -499,7 +503,7 @@ final class PersonnelPublicationController extends AbstractController
         $options = $this->readSondageOptions($data);
 
         $publication = (new PersonnelPublication())
-            ->setPersonnel($personnel)
+            ->setPersonnel($personnel instanceof PersonnelSante ? $personnel : null)
             ->setAuteur($auteur)
             ->setContenu($contenu)
             ->setType(PersonnelPublication::TYPE_SONDAGE)
@@ -824,6 +828,9 @@ final class PersonnelPublicationController extends AbstractController
             }
             if ($prochainType === PersonnelPublication::TYPE_DOCUMENT && $publication->getDocumentMedia() === null) {
                 throw new BadRequestHttpException('Choisissez un document pour ce type de publication.');
+            }
+            if (!$publication->isAuNomEtablissement()) {
+                $this->assertTypeAutorisePourPersonnel($prochainType);
             }
             $publication->setType($prochainType);
         }
@@ -1220,13 +1227,16 @@ final class PersonnelPublicationController extends AbstractController
 
     #[Route(
         '/api/personnels-publics/{id}/suivi',
-        name: 'api_personnel_suivi',
+        name: 'api_personnel_public_suivi',
         methods: ['GET', 'POST', 'DELETE'],
         requirements: ['id' => '[0-9a-fA-F-]{36}']
     )]
     public function suivi(string $id, Request $request): JsonResponse
     {
-        $personnel = $this->findPersonnel($id);
+        $personnel = $this->findProfessionnel($id);
+        if (!$personnel instanceof PersonnelSante) {
+            throw new NotFoundHttpException('Personnel introuvable.');
+        }
         $viewer = $this->getUser();
         $viewer = $viewer instanceof User ? $viewer : null;
 
@@ -1271,11 +1281,13 @@ final class PersonnelPublicationController extends AbstractController
         return $response;
     }
 
-    private function findPersonnel(string $id): PersonnelSante
+    private function findProfessionnel(string $id): PersonnelSante|Medecin
     {
-        $personnel = $this->em->getRepository(PersonnelSante::class)->find($id);
-        if (!$personnel || $personnel->isBanni() || !$personnel->estValide() || !$personnel->isActif()) {
-            throw new NotFoundHttpException('Personnel introuvable.');
+        $personnel = $this->em->getRepository(User::class)->find($id);
+        $valide = $personnel instanceof PersonnelSante ? $personnel->estValide()
+            : ($personnel instanceof Medecin && $personnel->isEstValide());
+        if (!$valide || $personnel->isBanni() || !$personnel->isActif()) {
+            throw new NotFoundHttpException('Professionnel introuvable.');
         }
 
         return $personnel;
@@ -1308,7 +1320,10 @@ final class PersonnelPublicationController extends AbstractController
         }
 
         if ($publication->getEtablissement() === null) {
-            throw new NotFoundHttpException('Publication introuvable.');
+            $auteur = $publication->getAuteur();
+            if (!$auteur instanceof Medecin || !$auteur->isEstValide() || !$auteur->isActif() || $auteur->isBanni()) {
+                throw new NotFoundHttpException('Publication introuvable.');
+            }
         }
 
         return $publication;
@@ -1324,10 +1339,10 @@ final class PersonnelPublicationController extends AbstractController
         return $user;
     }
 
-    private function assertPeutPublier(PersonnelSante $personnel): User
+    private function assertPeutPublier(PersonnelSante|Medecin $personnel): User
     {
         $user = $this->requireUser();
-        if ($user instanceof PersonnelSante && (string) $user->getId() === (string) $personnel->getId()) {
+        if ((string) $user->getId() === (string) $personnel->getId()) {
             return $user;
         }
 
@@ -1365,6 +1380,10 @@ final class PersonnelPublicationController extends AbstractController
         string $contenu,
         string $type,
     ): PersonnelPublication {
+        if (!$auNomEtablissement) {
+            $this->assertTypeAutorisePourPersonnel($type);
+        }
+
         return (new PersonnelPublication())
             ->setEtablissement($centre)
             ->setPersonnel($auteur instanceof PersonnelSante ? $auteur : null)
@@ -1376,7 +1395,7 @@ final class PersonnelPublicationController extends AbstractController
 
     private function peutGererCentre(CentreDeSante $centre, ?User $user): bool
     {
-        if (!$user instanceof User) {
+        if (!$user instanceof User || $user->isBanni() || !$user->isActif()) {
             return false;
         }
         $key = (string) $centre->getId().'|'.(string) $user->getId();
@@ -1671,6 +1690,8 @@ final class PersonnelPublicationController extends AbstractController
     {
         if (!in_array($type, [
             PersonnelPublication::TYPE_EVENEMENT,
+            PersonnelPublication::TYPE_DISPONIBILITE,
+            PersonnelPublication::TYPE_FORMATION,
             PersonnelPublication::TYPE_OFFRE_EMPLOI,
             PersonnelPublication::TYPE_ARTICLE,
             PersonnelPublication::TYPE_CELEBRATION,
@@ -1690,11 +1711,41 @@ final class PersonnelPublicationController extends AbstractController
 
         return match ($type) {
             PersonnelPublication::TYPE_EVENEMENT => $this->readEvenementMetadata($raw),
+            PersonnelPublication::TYPE_DISPONIBILITE => $this->readDisponibiliteMetadata($raw),
+            PersonnelPublication::TYPE_FORMATION => $this->readFormationMetadata($raw),
             PersonnelPublication::TYPE_OFFRE_EMPLOI => $this->readOffreEmploiMetadata($raw),
             PersonnelPublication::TYPE_ARTICLE => $this->readArticleMetadata($raw),
             PersonnelPublication::TYPE_CELEBRATION => $this->readCelebrationMetadata($raw),
             default => null,
         };
+    }
+
+    /**
+     * @param array<string, mixed> $raw
+     *
+     * @return array<string, mixed>
+     */
+    private function readFormationMetadata(array $raw): array
+    {
+        $organisme = $this->requireMetaTexte($raw['organisme'] ?? null, 160, "L'organisme de formation");
+        $debut = $this->readMetaDate($raw['dateDebut'] ?? null, 'La date de début', false);
+        $fin = $this->readMetaDate($raw['dateFin'] ?? null, 'La date de fin', false);
+        if ($debut !== null && $fin !== null && $fin < $debut) {
+            throw new BadRequestHttpException('La date de fin doit suivre la date de début.');
+        }
+        $format = strtolower(trim((string) ($raw['format'] ?? 'presentiel')));
+        if (!in_array($format, self::FORMATS_EVENEMENT, true)) {
+            $format = 'presentiel';
+        }
+
+        return [
+            'organisme' => $organisme,
+            'dateDebut' => $debut?->format('c'),
+            'dateFin' => $fin?->format('c'),
+            'format' => $format,
+            'lieu' => $this->readMetaTexte($raw['lieu'] ?? null, 160, 'Le lieu'),
+            'lien' => $this->readMetaLien($raw['lien'] ?? null),
+        ];
     }
 
     /**
@@ -1719,6 +1770,71 @@ final class PersonnelPublicationController extends AbstractController
             'lieu' => $this->readMetaTexte($raw['lieu'] ?? null, 160, "Le lieu de l'événement"),
             'lien' => $this->readMetaLien($raw['lien'] ?? null),
         ];
+    }
+
+    /**
+     * Créneaux hebdomadaires de disponibilité.
+     *
+     * @param array<string, mixed> $raw
+     *
+     * @return array<string, mixed>
+     */
+    private function readDisponibiliteMetadata(array $raw): array
+    {
+        $jours = $raw['jours'] ?? null;
+        if (!is_array($jours) || $jours === []) {
+            throw new BadRequestHttpException('Choisissez au moins un jour de disponibilité.');
+        }
+
+        $propres = [];
+        foreach ($jours as $jour) {
+            if (is_string($jour) && ctype_digit($jour)) {
+                $jour = (int) $jour;
+            }
+            if (!is_int($jour) || $jour < 0 || $jour > 6) {
+                throw new BadRequestHttpException('Les jours de disponibilité sont invalides.');
+            }
+            if (!in_array($jour, $propres, true)) {
+                $propres[] = $jour;
+            }
+        }
+        sort($propres);
+
+        $heureDebut = $this->readHeure($raw['heureDebut'] ?? null, "L'heure de début");
+        $heureFin = $this->readHeure($raw['heureFin'] ?? null, "L'heure de fin");
+        if (strcmp($heureDebut, $heureFin) >= 0) {
+            throw new BadRequestHttpException("L'heure de fin doit suivre l'heure de début.");
+        }
+
+        $mode = strtolower(trim((string) ($raw['mode'] ?? 'presentiel')));
+        if (!in_array($mode, self::FORMATS_EVENEMENT, true)) {
+            $mode = 'presentiel';
+        }
+
+        $dateDebut = $this->readMetaDate($raw['dateDebut'] ?? null, 'La date de début', false);
+        $dateFin = $this->readMetaDate($raw['dateFin'] ?? null, 'La date de fin', false);
+        if ($dateDebut !== null && $dateFin !== null && $dateFin < $dateDebut) {
+            throw new BadRequestHttpException('La date de fin doit suivre la date de début.');
+        }
+
+        return [
+            'jours' => $propres,
+            'heureDebut' => $heureDebut,
+            'heureFin' => $heureFin,
+            'mode' => $mode,
+            'lieu' => $this->readMetaTexte($raw['lieu'] ?? null, 160, 'Le lieu de la disponibilité'),
+            'dateDebut' => $dateDebut?->format('c'),
+            'dateFin' => $dateFin?->format('c'),
+        ];
+    }
+
+    private function readHeure(mixed $value, string $label): string
+    {
+        if (!is_string($value) || !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', trim($value))) {
+            throw new BadRequestHttpException($label.' est invalide.');
+        }
+
+        return trim($value);
     }
 
     /**
@@ -1749,7 +1865,208 @@ final class PersonnelPublicationController extends AbstractController
         return [
             'titre' => $this->readMetaTexte($raw['titre'] ?? null, 160, "Le titre de l'article"),
             'sousTitre' => $this->readMetaTexte($raw['sousTitre'] ?? null, 220, "Le sous-titre de l'article"),
-            'tempsLecture' => $this->readMetaEntier($raw['tempsLecture'] ?? null, 1, 60, 'Le temps de lecture'),
+            'tempsLecture' => $this->readMetaEntier($raw['tempsLecture'] ?? null, 1, 90, 'Le temps de lecture'),
+            'blocs' => $this->readArticleBlocs($raw['blocs'] ?? null),
+        ];
+    }
+
+    /**
+     * Corps structuré d'un article : aucun HTML n'est accepté, chaque bloc est
+     * validé puis réémis avec ses seules clés connues.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function readArticleBlocs(mixed $value): array
+    {
+        if ($value === null) {
+            return [];
+        }
+        if (!is_array($value) || !array_is_list($value)) {
+            throw new BadRequestHttpException("Le corps de l'article est invalide.");
+        }
+        if (count($value) > 60) {
+            throw new BadRequestHttpException("Le corps de l'article est limité à 60 blocs.");
+        }
+
+        $blocs = [];
+        $caracteres = 0;
+        foreach ($value as $bloc) {
+            if (!is_array($bloc) || !is_string($bloc['type'] ?? null)) {
+                throw new BadRequestHttpException("Un bloc de l'article est invalide.");
+            }
+            switch ($bloc['type']) {
+                case 'paragraphe':
+                    $texte = $this->requireMetaTexte($bloc['texte'] ?? null, 5000, 'Un paragraphe');
+                    $blocs[] = ['type' => 'paragraphe', 'texte' => $texte];
+                    $caracteres += mb_strlen($texte);
+                    break;
+                case 'titre':
+                    $niveau = (int) ($bloc['niveau'] ?? 2);
+                    if (!in_array($niveau, [2, 3], true)) {
+                        throw new BadRequestHttpException("Le niveau d'un sous-titre est invalide.");
+                    }
+                    $texte = $this->requireMetaTexte($bloc['texte'] ?? null, 200, 'Un sous-titre');
+                    $blocs[] = ['type' => 'titre', 'niveau' => $niveau, 'texte' => $texte];
+                    $caracteres += mb_strlen($texte);
+                    break;
+                case 'liste':
+                    $items = $this->readArticleListe($bloc['items'] ?? null);
+                    $blocs[] = [
+                        'type' => 'liste',
+                        'ordonnee' => (bool) ($bloc['ordonnee'] ?? false),
+                        'items' => $items,
+                    ];
+                    $caracteres += array_sum(array_map('mb_strlen', $items));
+                    break;
+                case 'citation':
+                    $texte = $this->requireMetaTexte($bloc['texte'] ?? null, 1000, 'Une citation');
+                    $blocs[] = [
+                        'type' => 'citation',
+                        'texte' => $texte,
+                        'auteur' => $this->readMetaTexte($bloc['auteur'] ?? null, 120, "L'auteur de la citation"),
+                    ];
+                    $caracteres += mb_strlen($texte);
+                    break;
+                case 'code':
+                    $code = $this->readArticleCode($bloc['code'] ?? null);
+                    $langage = strtolower((string) ($bloc['langage'] ?? ''));
+                    if ($langage !== '' && !preg_match('/^[a-z0-9+#.-]{1,30}$/', $langage)) {
+                        $langage = '';
+                    }
+                    $blocs[] = [
+                        'type' => 'code',
+                        'langage' => $langage !== '' ? $langage : null,
+                        'code' => $code,
+                    ];
+                    $caracteres += mb_strlen($code);
+                    break;
+                case 'tableau':
+                    $tableau = $this->readArticleTableau($bloc);
+                    $blocs[] = $tableau;
+                    $caracteres += array_sum(array_map('mb_strlen', $tableau['entetes']))
+                        + array_sum(array_map(static fn (array $ligne): int => array_sum(array_map('mb_strlen', $ligne)), $tableau['lignes']));
+                    break;
+                case 'formule':
+                    $latex = $this->requireMetaTexte($bloc['latex'] ?? null, 1000, 'La formule');
+                    $blocs[] = [
+                        'type' => 'formule',
+                        'latex' => $latex,
+                        'legende' => $this->readMetaTexte($bloc['legende'] ?? null, 160, 'La légende de la formule'),
+                    ];
+                    $caracteres += mb_strlen($latex);
+                    break;
+                case 'graphique':
+                    $blocs[] = $this->readArticleGraphique($bloc);
+                    break;
+                default:
+                    throw new BadRequestHttpException("Ce type de bloc n'est pas pris en charge.");
+            }
+        }
+        if ($caracteres > 60000) {
+            throw new BadRequestHttpException("Le corps de l'article est trop long.");
+        }
+
+        return $blocs;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function readArticleListe(mixed $value): array
+    {
+        if (!is_array($value) || !array_is_list($value) || count($value) < 1 || count($value) > 20) {
+            throw new BadRequestHttpException('Une liste doit contenir entre 1 et 20 éléments.');
+        }
+        $items = [];
+        foreach ($value as $item) {
+            $items[] = $this->requireMetaTexte($item, 500, "Un élément de liste");
+        }
+
+        return $items;
+    }
+
+    private function readArticleCode(mixed $value): string
+    {
+        if (!is_string($value) || trim($value) === '') {
+            throw new BadRequestHttpException("L'extrait de code est obligatoire.");
+        }
+        if (mb_strlen($value) > 8000) {
+            throw new BadRequestHttpException("L'extrait de code est limité à 8000 caractères.");
+        }
+
+        return str_replace(["\r\n", "\r"], "\n", $value);
+    }
+
+    /**
+     * @param array<string, mixed> $bloc
+     *
+     * @return array<string, mixed>
+     */
+    private function readArticleTableau(array $bloc): array
+    {
+        $entetes = $bloc['entetes'] ?? null;
+        if (!is_array($entetes) || !array_is_list($entetes) || count($entetes) < 1 || count($entetes) > 8) {
+            throw new BadRequestHttpException('Un tableau doit contenir entre 1 et 8 colonnes.');
+        }
+        $columns = [];
+        foreach ($entetes as $entete) {
+            $columns[] = $this->requireMetaTexte($entete, 120, "Un en-tête de tableau");
+        }
+        $lignes = $bloc['lignes'] ?? null;
+        if (!is_array($lignes) || !array_is_list($lignes) || count($lignes) > 40) {
+            throw new BadRequestHttpException('Un tableau est limité à 40 lignes.');
+        }
+        $rows = [];
+        foreach ($lignes as $ligne) {
+            if (!is_array($ligne) || !array_is_list($ligne) || count($ligne) !== count($columns)) {
+                throw new BadRequestHttpException('Chaque ligne du tableau doit avoir le même nombre de cellules.');
+            }
+            $cells = [];
+            foreach ($ligne as $cellule) {
+                $cells[] = $this->readMetaTexte($cellule, 300, 'Une cellule de tableau') ?? '';
+            }
+            $rows[] = $cells;
+        }
+
+        return [
+            'type' => 'tableau',
+            'entetes' => $columns,
+            'lignes' => $rows,
+            'legende' => $this->readMetaTexte($bloc['legende'] ?? null, 160, 'La légende du tableau'),
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $bloc
+     *
+     * @return array<string, mixed>
+     */
+    private function readArticleGraphique(array $bloc): array
+    {
+        $donnees = $bloc['donnees'] ?? null;
+        if (!is_array($donnees) || !array_is_list($donnees) || count($donnees) < 2 || count($donnees) > 12) {
+            throw new BadRequestHttpException('Un graphique doit contenir entre 2 et 12 valeurs.');
+        }
+        $series = [];
+        foreach ($donnees as $point) {
+            if (!is_array($point)) {
+                throw new BadRequestHttpException('Une valeur du graphique est invalide.');
+            }
+            $label = $this->requireMetaTexte($point['label'] ?? null, 60, "Un libellé du graphique");
+            $valeur = $point['valeur'] ?? null;
+            if (!is_int($valeur) && !is_float($valeur)) {
+                throw new BadRequestHttpException('Une valeur du graphique est invalide.');
+            }
+            if (!is_finite((float) $valeur) || abs((float) $valeur) > 1000000000) {
+                throw new BadRequestHttpException('Une valeur du graphique est hors limites.');
+            }
+            $series[] = ['label' => $label, 'valeur' => $valeur + 0];
+        }
+
+        return [
+            'type' => 'graphique',
+            'titre' => $this->readMetaTexte($bloc['titre'] ?? null, 160, 'Le titre du graphique'),
+            'donnees' => $series,
         ];
     }
 
@@ -1878,6 +2195,19 @@ final class PersonnelPublicationController extends AbstractController
         return $type;
     }
 
+    /**
+     * Le recrutement appartient à l'établissement, jamais au professionnel seul.
+     * Sans ce garde-fou, un appel direct à l'API contournerait l'interface.
+     */
+    private function assertTypeAutorisePourPersonnel(string $type): void
+    {
+        if ($type === PersonnelPublication::TYPE_OFFRE_EMPLOI) {
+            throw new BadRequestHttpException(
+                "Les offres d'emploi sont réservées aux établissements de santé."
+            );
+        }
+    }
+
     private function normalizeReaction(mixed $reaction): string
     {
         if ($reaction === null) {
@@ -1904,7 +2234,11 @@ final class PersonnelPublicationController extends AbstractController
             ]);
         }
 
-        $personnelId = (string) $publication->getPersonnel()?->getId();
+        $professionnel = $publication->getPersonnel();
+        if ($professionnel === null && !$publication->isAuNomEtablissement() && $publication->getAuteur() instanceof Medecin) {
+            $professionnel = $publication->getAuteur();
+        }
+        $personnelId = (string) $professionnel?->getId();
         if ($personnelId !== '') {
             $this->broadcastToProfile($personnelId, (int) $publication->getId(), $action);
         }
@@ -1917,7 +2251,8 @@ final class PersonnelPublicationController extends AbstractController
             return '/etablissements/'.(string) $centre->getId().'#publication-'.$publication->getId();
         }
 
-        return '/personnel/'.(string) $publication->getPersonnel()?->getId().'#publication-'.$publication->getId();
+        $auteur = $publication->getPersonnel() ?? $publication->getAuteur();
+        return ($auteur instanceof Medecin ? '/medecins/' : '/personnel/').(string) $auteur?->getId().'#publication-'.$publication->getId();
     }
 
     private function broadcastToProfile(string $personnelId, int $publicationId, string $action): void

@@ -442,9 +442,9 @@ function PersonnelPortalInner() {
             <Link
               href="/"
               aria-label={t('personnel.portail.retourSite')}
-              className="inline-flex w-fit items-center rounded-xl bg-white px-3.5 py-2 transition hover:bg-white/95"
+              className="inline-flex w-fit items-center transition hover:opacity-85"
             >
-              <BrandLogo size="md" priority />
+              <BrandLogo size="md" priority variant="on-dark" />
             </Link>
 
             <div className="mt-14 max-w-[540px] xl:mt-20">
@@ -502,7 +502,7 @@ function PersonnelPortalInner() {
         <main className="flex min-h-dvh min-w-0 flex-col">
           <header className="flex h-16 items-center gap-3 border-b border-[#E2DDD1] bg-[#FBFAF6]/90 px-4 sm:px-8 lg:border-b-0 lg:bg-transparent">
             <Link href="/" aria-label={t('personnel.portail.retourSite')} className="lg:hidden">
-              <BrandLogo size="sm" priority />
+              <BrandLogo size="sm" priority variant="on-light" />
             </Link>
             <div className="ml-auto flex items-center gap-1.5">
               <Link
@@ -1255,7 +1255,7 @@ function PersonnelPortalInner() {
 
                                     <div className="mt-3 flex items-center gap-3">
                                       {doc.fichierData ? (
-                                        // eslint-disable-next-line @next/next/no-img-element -- aperçu local d'une pièce téléversée
+                                         
                                         <img
                                           src={doc.fichierData}
                                           alt=""

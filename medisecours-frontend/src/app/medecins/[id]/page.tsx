@@ -24,6 +24,10 @@ import { useAuth } from '@/hooks/useAuth'
 import { resolveImgPath } from '@/lib/config'
 import CertifiedBadge from '@/components/ui/CertifiedBadge'
 import Modal from '@/components/ui/Modal'
+import BreadcrumbBar from '@/components/layout/BreadcrumbBar'
+import PersonnelActivityFeed from '@/components/personnel/PersonnelActivityFeed'
+import profileLayout from '@/components/layout/ProfessionalProfile.module.css'
+import EstablishmentRecommendations from '@/components/personnel/EstablishmentRecommendations'
 import {
   idFromRelation,
   type Consultation,
@@ -246,7 +250,8 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
   const initials = `${medecin.prenom?.[0] ?? ''}${medecin.nom?.[0] ?? ''}`.toUpperCase() || 'DR'
 
   return (
-    <main className="w-full py-8 sm:py-10">
+    <div className={profileLayout.page}>
+    <main className={profileLayout.container}>
       <Modal
         isOpen={reportOpen}
         onClose={() => {
@@ -315,18 +320,14 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
         </form>
       </Modal>
 
-      <Link
-        href="/medecins"
-        className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-950 dark:text-slate-300"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        {t('visitor.medecinDetail.allDoctors')}
-      </Link>
-
-      <section className="mt-4 border border-slate-200 bg-white dark:border-white/10 dark:bg-slate-900">
-        <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="flex min-w-0 flex-col gap-5 sm:flex-row">
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden bg-emerald-100 text-xl font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200">
+      <BreadcrumbBar items={[{ href: '/medecins', label: t('visitor.nav.doctors') }, { href: `/medecins/${id}`, label: fullName(medecin) }]} />
+      <div className={profileLayout.columns}>
+        <div className={profileLayout.primary}>
+      <section id="a-propos" className={profileLayout.hero}>
+        <div className={profileLayout.cover} />
+        <div className={profileLayout.heroBody}>
+          <div className="flex min-w-0 flex-col">
+            <div className={profileLayout.portrait}>
               {photo ? (
                 <Image
                   src={photo}
@@ -341,14 +342,14 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="break-words font-display text-2xl font-semibold text-slate-950 dark:text-white sm:text-3xl">
+                <h1 className={profileLayout.title}>
                   {fullName(medecin)}
                 </h1>
                 {medecin.estValide && <CertifiedBadge className="h-6 w-6" />}
-                <span className="inline-flex items-center gap-1.5 bg-mint-100 px-2 py-1 text-[11px] font-semibold text-primary-700 dark:bg-[#1DA1F2]/15 dark:text-[#60A5FA]">
+                {medecin.estValide && <span className="inline-flex items-center gap-1.5 rounded-full bg-mint-100 px-2 py-1 text-xs font-semibold text-primary-700 dark:bg-mint-900 dark:text-mint-100">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   {t('visitor.medecinDetail.certifiedAccount')}
-                </span>
+                </span>}
               </div>
               <p className="mt-2 font-semibold text-emerald-700 dark:text-emerald-300">
                 {medecin.specialite || t('visitor.medecinDetail.generalMedicine')}
@@ -368,7 +369,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
             </div>
           </div>
 
-          <aside className="border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-slate-950">
+          <div className="mt-5 border-t border-[var(--pro-line)] pt-5">
             <p className={`inline-flex items-center gap-2 text-sm font-semibold ${
               medecin.isDisponibleMaintenant
                 ? 'text-emerald-700 dark:text-emerald-300'
@@ -384,7 +385,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
             </p>
             <Link
               href={contactHref}
-              className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-emerald-700 px-4 text-center text-sm font-semibold text-white hover:bg-emerald-600"
+              className="mt-5 inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-primary-500 px-5 text-center text-sm font-semibold text-white hover:bg-primary-600"
             >
               <MessageSquareText className="h-4 w-4" aria-hidden="true" />
               {contactLabel}
@@ -410,7 +411,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
                 )}
               </>
             )}
-          </aside>
+          </div>
         </div>
 
         <div className="grid gap-4 border-t border-slate-200 p-5 dark:border-white/10 sm:grid-cols-2 sm:p-7">
@@ -430,13 +431,19 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
         </div>
       </section>
 
-      <section className="mt-8" aria-labelledby="reviews-title">
+      <nav className={profileLayout.tabs} aria-label={t('personnel.profil.sections')}>
+        <a href="#a-propos">{t('personnel.profil.aPropos')}</a>
+        <a href="#activite">{t('personnel.profil.activiteTitre')}</a>
+        <a href="#avis">{t('personnel.profil.avisNav')}</a>
+      </nav>
+      <PersonnelActivityFeed key={id} personnelId={id} personnelName={fullName(medecin)} personnelRole={medecin.specialite || t('visitor.nav.doctors')} personnelPhoto={medecin.photoProfil ?? null} canPublish={mounted && isAuthenticated && isMedecin && String(user?.id) === id} mode="medecin" />
+      <section id="avis" className={profileLayout.card} aria-labelledby="reviews-title">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="reviews-title" className="font-display text-xl font-semibold text-slate-950 dark:text-white">
               {t('visitor.medecinDetail.reviewsTitle')}
             </h2>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-[var(--pro-muted)]">
               {t('visitor.medecinDetail.reviewsNote')}
             </p>
           </div>
@@ -475,6 +482,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
               onChange={(event) => setCommentaire(event.target.value)}
               rows={4}
               maxLength={2000}
+              aria-label={t('visitor.medecinDetail.commentPlaceholder')}
               placeholder={t('visitor.medecinDetail.commentPlaceholder')}
               className="mt-4 w-full resize-y border border-slate-300 bg-white px-3 py-3 text-sm outline-none focus:border-emerald-500 dark:border-white/10 dark:bg-slate-950 dark:text-white"
             />
@@ -495,7 +503,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
         )}
 
         {medecin.avis.length === 0 ? (
-          <div className="mt-5 border border-slate-200 bg-white p-7 text-center text-sm text-slate-500 dark:border-white/10 dark:bg-slate-900">
+          <div className="mt-5 rounded-lg border border-dashed border-[var(--pro-line)] bg-[var(--pro-paper)] p-7 text-center text-sm text-[var(--pro-muted)]">
             {t('visitor.medecinDetail.noReviewsYet')}
           </div>
         ) : (
@@ -504,6 +512,18 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
           </div>
         )}
       </section>
+        </div>
+        <aside className={profileLayout.rail}>
+          <EstablishmentRecommendations />
+          <section className={profileLayout.card}>
+            <h2>{medecin.isDisponibleMaintenant ? t('visitor.medecinDetail.availableNow') : t('visitor.medecinDetail.unavailableNow')}</h2>
+            <p className="mt-3 text-sm leading-6 text-[var(--pro-muted)]">{medecin.disponibilitesLabel || t('visitor.medecinDetail.hoursUnknown')}</p>
+            <p className="mt-3 text-xs leading-5 text-[var(--pro-muted)]">{t('visitor.medecinDetail.availabilityHint')}</p>
+            <Link href="/medecins" className={profileLayout.explore}>{t('visitor.medecinDetail.allDoctors')}</Link>
+          </section>
+        </aside>
+      </div>
     </main>
+    </div>
   )
 }

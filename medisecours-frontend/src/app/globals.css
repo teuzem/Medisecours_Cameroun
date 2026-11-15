@@ -133,7 +133,8 @@
   --color-urgence-900: #7F1D1D;
   --color-urgence: #EF4444;
 
-  --color-sable: #F6F3EC;
+  /* LinkedIn-sober canvas: the platform's single background color. */
+  --color-sable: #F4F2EE;
 
   --color-canvas: #fafafa;
   --color-surface: #ffffff;
@@ -142,7 +143,11 @@
   --color-ink: #18181b;
   --color-secondary: #52525b;
   --color-muted: #71717a;
-  --color-ms-50: #F6F3EC;
+
+  /* Depth scale — one soft elevation system for every card on the platform. */
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, .05), 0 8px 24px -12px rgba(16, 24, 40, .10);
+  --shadow-lift: 0 2px 4px rgba(16, 24, 40, .06), 0 16px 40px -16px rgba(16, 24, 40, .18);
+  --color-ms-50: #F4F2EE;
   --color-ms-100: #EAF0F7;
   --color-ms-200: #CBDBEA;
   --color-ms-300: #9DBBD3;
@@ -1573,6 +1578,22 @@ table th {
   background: var(--color-ms-50);
   color: var(--color-ms-800);
   font-feature-settings: 'ss01' on, 'cv11' on;
+}
+
+/* Conteneur commun des sections vitrine : marges latérales humaines. */
+.ms-container {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+@media (min-width: 640px) {
+  .ms-container { padding-inline: 32px; }
+}
+
+@media (min-width: 1024px) {
+  .ms-container { padding-inline: 48px; }
 }
 
 .ms-mesh {

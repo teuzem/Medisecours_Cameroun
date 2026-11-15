@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowLeft, BadgeCheck, HeartHandshake, MapPin, ShieldCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import BrandLogo from '../layout/BrandLogo'
 
 type AuthLayoutProps = {
   title: string
@@ -63,15 +64,8 @@ export default function AuthLayout({ title, description, children, variant = 'lo
           </div>
 
           <div className="relative mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center px-5 py-5 text-center sm:px-8 lg:py-10">
-            <div className="mb-4 flex h-[76px] w-[220px] items-center justify-center overflow-hidden bg-white p-2 sm:h-[84px] sm:w-[240px]">
-              <Image
-                src="/brand/medisecours-logo.png"
-                alt="MediSecours"
-                width={853}
-                height={299}
-                priority
-                className="h-auto w-[212px] object-contain sm:w-[232px]"
-              />
+            <div className="mb-4 flex h-[76px] w-[220px] items-center justify-center sm:h-[84px] sm:w-[240px]">
+              <BrandLogo size="lg" priority variant="on-dark" />
             </div>
             <h2 className="mt-2 font-display text-2xl font-semibold leading-tight text-white drop- sm:text-3xl lg:text-4xl">
               {t('visitor.authLayout.headline')}

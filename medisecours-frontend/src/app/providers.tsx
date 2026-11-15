@@ -10,7 +10,6 @@ import { NotificationProvider } from '../contexts/NotificationContext'
 import { ToastProvider } from '../components/ui/Toast'
 import Navbar from '../components/layout/Navbar'
 import Footer from '../components/layout/Footer'
-import FloatingHelpButton from '../components/layout/FloatingHelpButton'
 import i18n, { getStoredLocale, changeLanguage } from '../i18n'
 import { useLocale } from '../hooks/useLocale'
 
@@ -51,8 +50,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     <>
       <Navbar />
       <main className="flex-1 flex flex-col min-h-0">{children}</main>
-      {!isMessagingRoute && !isCentresRoute && <Footer />}
-      {!isCentresRoute && <FloatingHelpButton />}
+      {!isMessagingRoute && !isCentresRoute && <Footer compact={pathname.startsWith('/medecins/')} />}
     </>
   )
 

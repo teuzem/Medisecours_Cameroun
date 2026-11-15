@@ -23,8 +23,9 @@ export async function fetcherIds(url: string): Promise<number[]> {
 export async function paginatedFetcher(url: string) {
   const res = await api.get(url)
   const data = res.data
+  const raw = data?.member ?? data?.['hydra:member'] ?? data
   return {
-    items: data?.member ?? data?.['hydra:member'] ?? data,
+    items: Array.isArray(raw) ? raw : [],
     totalItems: data?.totalItems ?? data?.['hydra:totalItems'] ?? 0,
   }
 }

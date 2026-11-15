@@ -11,6 +11,15 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
   ]),
+  {
+    rules: {
+      // Avatars and uploaded media are served by the runtime-configured API
+      // host (and blob previews), which next/image cannot whitelist at build
+      // time. Those tags already carry explicit dimensions, lazy loading and
+      // object-fit; only the Next optimisation pipeline is bypassed.
+      "@next/next/no-img-element": "off",
+    },
+  },
 ]);
 
 export default eslintConfig;

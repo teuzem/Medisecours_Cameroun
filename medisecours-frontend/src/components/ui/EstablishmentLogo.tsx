@@ -131,7 +131,6 @@ function EstablishmentLogoContent({
       aria-hidden={false}
     >
       {source ? (
-        // eslint-disable-next-line @next/next/no-img-element -- logo externe ou média API
         <img
           src={source}
           alt={`Logo de ${name}`}

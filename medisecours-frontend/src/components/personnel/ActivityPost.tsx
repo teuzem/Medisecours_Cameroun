@@ -33,12 +33,15 @@ import {
 } from '@/lib/personnelActivity'
 import ActivityComments from './ActivityComments'
 import ActivityPoll from './ActivityPoll'
+import { ArticleBlocksView } from './ArticleBlocks'
 import {
   ActivityArticleDetails,
   ActivityAuthor,
+  ActivityAvailability,
   ActivityCelebration,
   ActivityDocument,
   ActivityEventDetails,
+  ActivityFormationDetails,
   ActivityImage,
   ActivityJobDetails,
   ActivityText,
@@ -81,6 +84,7 @@ export default function ActivityPost({
   const locks = useRef(new Set<string>())
   const menuRef = useRef<HTMLDivElement>(null)
   const shareRef = useRef<HTMLTextAreaElement>(null)
+  const shareDialogRef = useRef<HTMLDivElement>(null)
   const pickerTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [menu, setMenu] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -116,10 +120,28 @@ export default function ActivityPost({
 
   useEffect(() => {
     if (!shareOpen) return
-    shareRef.current?.focus()
-    const key = (event: KeyboardEvent) => { if (event.key === 'Escape') setShareOpen(false) }
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const dialog = shareDialogRef.current
+    ;(shareRef.current ?? dialog?.querySelector('button'))?.focus()
+    const key = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShareOpen(false)
+      if (event.key !== 'Tab') return
+      const controls = dialog?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], textarea:not([disabled])')
+      const first = controls?.[0]
+      const last = controls?.[controls.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last?.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first?.focus()
+      }
+    }
     document.addEventListener('keydown', key)
-    return () => document.removeEventListener('keydown', key)
+    return () => {
+      document.removeEventListener('keydown', key)
+      previousFocus?.focus()
+    }
   }, [shareOpen])
 
   useEffect(() => () => {
@@ -137,6 +159,7 @@ export default function ActivityPost({
   }
 
   function react(reaction: ReactionType) {
+    if (locks.current.has('reaction')) return
     setPickerOpen(false)
     if (!authenticated) {
       toast.info(t('personnel.profil.activite.connectezPourInteragir'))
@@ -175,6 +198,7 @@ export default function ActivityPost({
   }
 
   function toggleSave() {
+    if (locks.current.has('save')) return
     if (!authenticated) {
       toast.info(t('personnel.profil.activite.connectezPourInteragir'))
       return
@@ -343,8 +367,11 @@ export default function ActivityPost({
       ) : publication.contenu ? <ActivityText content={publication.contenu} /> : null}
 
       {publication.type === 'evenement' ? <ActivityEventDetails metadata={publication.metadata} /> : null}
+      {publication.type === 'formation' ? <ActivityFormationDetails metadata={publication.metadata} /> : null}
       {publication.type === 'offre_emploi' ? <ActivityJobDetails metadata={publication.metadata} /> : null}
       {publication.type === 'article' ? <ActivityArticleDetails metadata={publication.metadata} /> : null}
+      {publication.type === 'article' ? <ArticleBlocksView blocs={publication.metadata?.blocs} /> : null}
+      {publication.type === 'disponibilite' ? <ActivityAvailability metadata={publication.metadata} /> : null}
       {publication.type === 'celebration' ? <ActivityCelebration metadata={publication.metadata} /> : null}
 
       {publication.videoUrl ? <ActivityVideo key={publication.videoUrl} src={imgUrl(publication.videoUrl) ?? publication.videoUrl} /> : null}
@@ -419,19 +446,20 @@ export default function ActivityPost({
       </div>
 
       <button type="button" className={styles.action} onClick={() => { if (!authenticated) { toast.info(t('personnel.profil.activite.connectezPourInteragir')); }
-        setComments(!comments) }} aria-expanded={comments} aria-controls={`commentaires-${publication.id}`}>
+        setComments(!comments) }} aria-label={t('personnel.profil.activite.commenter')} aria-expanded={comments} aria-controls={`commentaires-${publication.id}`}>
         <MessageCircle aria-hidden="true" />
         <span className="hidden sm:inline">{t('personnel.profil.activite.commenter')}</span>
         {publication.nbCommentaires > 0 ? <span className="tabular-nums text-[11px] opacity-70">{publication.nbCommentaires}</span> : null}
       </button>
 
-      <button type="button" className={styles.action} onClick={() => setShareOpen(true)}>
+      <button type="button" className={styles.action} aria-label={t('personnel.profil.activite.partager')} onClick={() => setShareOpen(true)}>
         <Share2 aria-hidden="true" />
         <span className="hidden sm:inline">{t('personnel.profil.activite.partager')}</span>
         {publication.nbPartages > 0 ? <span className="tabular-nums text-[11px] opacity-70">{publication.nbPartages}</span> : null}
       </button>
 
       <button type="button" className={`${styles.action} ${publication.enregistre ? styles.actionSaved : ''}`}
+        aria-label={t(publication.enregistre ? 'personnel.profil.activite.enregistre' : 'personnel.profil.activite.enregistrerPublication')}
         aria-pressed={Boolean(publication.enregistre)} onClick={toggleSave}>
         {publication.enregistre ? <BookmarkCheck aria-hidden="true" /> : <Bookmark aria-hidden="true" />}
         <span className="hidden sm:inline">{t(publication.enregistre
@@ -444,7 +472,7 @@ export default function ActivityPost({
 
     {shareOpen ? (
       <div className={styles.shareOverlay} role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setShareOpen(false) }}>
-        <div className={styles.shareDialog} role="dialog" aria-modal="true" aria-labelledby={`share-${publication.id}`}>
+        <div ref={shareDialogRef} className={styles.shareDialog} role="dialog" aria-modal="true" aria-labelledby={`share-${publication.id}`}>
           <div className="flex items-start justify-between gap-3">
             <h3 id={`share-${publication.id}`} className={styles.shareTitle}>{t('personnel.profil.activite.partagerTitre')}</h3>
             <button type="button" className={styles.iconButton} aria-label={t('personnel.profil.activite.fermer')} onClick={() => setShareOpen(false)}>

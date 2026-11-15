@@ -46,27 +46,27 @@ export const REACTION_META: Record<ReactionType, { Icon: LucideIcon; tone: strin
   insightful: { Icon: Lightbulb, tone: styles.reactionInsightful, labelKey: 'reactions.insightful', color: '#7c3aed' },
 }
 
-export const TYPE_META: Record<PublicationType, { Icon: LucideIcon; color: string }> = {
-  actualite: { Icon: Megaphone, color: '#1e3a5f' },
-  conseil: { Icon: Lightbulb, color: '#14735a' },
-  disponibilite: { Icon: CalendarClock, color: '#8a5a00' },
-  formation: { Icon: GraduationCap, color: '#5140a8' },
-  evenement: { Icon: CalendarDays, color: '#9a3412' },
-  offre_emploi: { Icon: Briefcase, color: '#0e7490' },
-  article: { Icon: Newspaper, color: '#4338ca' },
-  celebration: { Icon: PartyPopper, color: '#a21caf' },
-  video: { Icon: Video, color: '#b02a37' },
-  document: { Icon: FileText, color: '#0f4c81' },
-  sondage: { Icon: BarChart3, color: '#0f6b8a' },
+export const TYPE_META: Record<PublicationType, { Icon: LucideIcon }> = {
+  actualite: { Icon: Megaphone },
+  conseil: { Icon: Lightbulb },
+  disponibilite: { Icon: CalendarClock },
+  formation: { Icon: GraduationCap },
+  evenement: { Icon: CalendarDays },
+  offre_emploi: { Icon: Briefcase },
+  article: { Icon: Newspaper },
+  celebration: { Icon: PartyPopper },
+  video: { Icon: Video },
+  document: { Icon: FileText },
+  sondage: { Icon: BarChart3 },
 }
 
 export function ActivityTypeBadge({ type }: { type?: PublicationType }) {
   const { t } = useTranslation()
   const resolved = type && TYPE_META[type] ? type : 'actualite'
-  const { Icon, color } = TYPE_META[resolved]
+  const { Icon } = TYPE_META[resolved]
 
   return (
-    <span className={styles.typeBadge} style={{ backgroundColor: `${color}16`, color }}>
+    <span className={styles.typeBadge}>
       <Icon aria-hidden="true" />
       {t(`personnel.profil.activite.types.${resolved}`)}
     </span>
@@ -98,7 +98,6 @@ export function ActivityAvatar({ nom, photo }: { nom: string; photo?: string | n
   return (
     <span className={styles.avatar}>
       {src ? (
-        // eslint-disable-next-line @next/next/no-img-element -- public uploaded avatar, with initials on error
         <img src={src} alt="" loading="lazy" onError={onError} />
       ) : <span aria-hidden="true">{nom.trim().charAt(0).toUpperCase() || 'U'}</span>}
     </span>
@@ -191,7 +190,6 @@ export function ActivityImage({ src, alt }: { src: string; alt: string }) {
         <RefreshCw aria-hidden="true" />{t('personnel.profil.activite.reessayer')}
       </button>
     </div> : (
-      // eslint-disable-next-line @next/next/no-img-element -- uploaded API image or local preview, bounded without cropping
       <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} />
     )}
   </div>
@@ -287,13 +285,51 @@ export function ActivityEventDetails({ metadata }: { metadata: PublicationMetada
         </p>
       </div>
       <div className={styles.detailFacts}>
-        {format ? <span className={styles.detailFact}><Video aria-hidden="true" />{format}</span> : null}
+        {format ? (
+          <span className={styles.detailFact}>
+            {metadata.format === 'presentiel' ? <MapPin aria-hidden="true" /> : <Video aria-hidden="true" />}
+            {format}
+          </span>
+        ) : null}
         {metadata.lieu ? <span className={styles.detailFact}><MapPin aria-hidden="true" />{metadata.lieu}</span> : null}
       </div>
       {link ? (
         <a className={styles.detailLink} href={link} target="_blank" rel="noopener noreferrer nofollow">
           <ExternalLink aria-hidden="true" />
           {t('personnel.profil.activite.evenementInscription', { defaultValue: "S'inscrire ou en savoir plus" })}
+        </a>
+      ) : null}
+    </div>
+  )
+}
+
+export function ActivityFormationDetails({ metadata }: { metadata: PublicationMetadata | null }) {
+  const { t, i18n } = useTranslation()
+  if (!metadata) return null
+  const debut = longDate(metadata.dateDebut, i18n.language)
+  const fin = longDate(metadata.dateFin, i18n.language)
+  const link = safeUrl(metadata.lien)
+  const format = metadata.format
+    ? t(`personnel.profil.activite.evenementFormats.${metadata.format}`, { defaultValue: metadata.format })
+    : ''
+  const periode = debut
+    ? (fin ? t('personnel.profil.activite.formationPeriode', { debut, fin, defaultValue: 'Du {{debut}} au {{fin}}' }) : debut)
+    : fin
+  return (
+    <div className={styles.detailCard}>
+      <div className={styles.detailHead}>
+        <span className={styles.detailIcon}><GraduationCap aria-hidden="true" /></span>
+        <p className={styles.detailTitle}>{metadata.organisme || t('personnel.profil.activite.formationOrganisme', { defaultValue: 'Organisme de formation' })}</p>
+      </div>
+      <div className={styles.detailFacts}>
+        {periode ? <span className={styles.detailFact}><CalendarDays aria-hidden="true" />{periode}</span> : null}
+        {format ? <span className={styles.detailFact}><Video aria-hidden="true" />{format}</span> : null}
+        {metadata.lieu ? <span className={styles.detailFact}><MapPin aria-hidden="true" />{metadata.lieu}</span> : null}
+      </div>
+      {link ? (
+        <a className={styles.detailLink} href={link} target="_blank" rel="noopener noreferrer nofollow">
+          <ExternalLink aria-hidden="true" />
+          {t('personnel.profil.activite.formationInscription', { defaultValue: "S'informer ou s'inscrire" })}
         </a>
       ) : null}
     </div>
@@ -351,6 +387,77 @@ export function ActivityArticleDetails({ metadata }: { metadata: PublicationMeta
             {t('personnel.profil.activite.articleLire', { defaultValue: "Lire l'article" })}
           </a>
         ) : null}
+      </div>
+    </div>
+  )
+}
+
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]
+
+function weekdayLabel(value: number, language: string): string {
+  const mondayBased = (value + 6) % 7
+  const date = new Date(Date.UTC(2024, 0, 1 + mondayBased))
+  return new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'fr-FR', {
+    weekday: 'short',
+    timeZone: 'UTC',
+  }).format(date).replace('.', '')
+}
+
+function weekdayGroups(jours: number[]): number[][] {
+  const sorted = WEEK_ORDER.filter((day) => jours.includes(day))
+  const groups: number[][] = []
+  for (const day of sorted) {
+    const current = groups[groups.length - 1]
+    if (current && WEEK_ORDER.indexOf(day) === WEEK_ORDER.indexOf(current[current.length - 1]) + 1) {
+      current.push(day)
+    } else {
+      groups.push([day])
+    }
+  }
+  return groups
+}
+
+export function ActivityAvailability({ metadata }: { metadata: PublicationMetadata | null }) {
+  const { t, i18n } = useTranslation()
+  const jours = Array.isArray(metadata?.jours)
+    ? metadata.jours.filter((day) => Number.isInteger(day) && day >= 0 && day <= 6)
+    : []
+  if (!jours.length) return null
+
+  const labels = weekdayGroups(jours).map((group) => group.length > 2
+    ? `${weekdayLabel(group[0], i18n.language)} – ${weekdayLabel(group[group.length - 1], i18n.language)}`
+    : group.map((day) => weekdayLabel(day, i18n.language)).join(', '))
+  const horaires = metadata?.heureDebut && metadata?.heureFin
+    ? t('personnel.profil.activite.disponibiliteHoraire', {
+      debut: metadata.heureDebut,
+      fin: metadata.heureFin,
+      defaultValue: '{{debut}} à {{fin}}',
+    })
+    : ''
+  const mode = metadata?.mode
+    ? t(`personnel.profil.activite.evenementFormats.${metadata.mode}`, { defaultValue: metadata.mode })
+    : ''
+  const debut = longDate(metadata?.dateDebut, i18n.language)
+  const fin = longDate(metadata?.dateFin, i18n.language)
+  const validite = debut || fin
+    ? t('personnel.profil.activite.disponibiliteValidite', {
+      debut: debut || t('personnel.profil.activite.disponibiliteDesMaintenant', { defaultValue: 'dès maintenant' }),
+      fin: fin || t('personnel.profil.activite.disponibiliteSansEcheance', { defaultValue: 'sans échéance' }),
+      defaultValue: 'Du {{debut}} au {{fin}}',
+    })
+    : ''
+
+  return (
+    <div className={styles.detailCard}>
+      <div className={styles.detailHead}>
+        <span className={styles.detailIcon}><CalendarClock aria-hidden="true" /></span>
+        <p className={styles.detailTitle}>{labels.join(' · ')}</p>
+      </div>
+      <div className={styles.detailFacts}>
+        {horaires ? <span className={styles.detailFact}><Clock aria-hidden="true" />{horaires}</span> : null}
+        {mode ? <span className={styles.detailFact}><CalendarDays aria-hidden="true" />{mode}</span> : null}
+        {metadata?.lieu ? <span className={styles.detailFact}><MapPin aria-hidden="true" />{metadata.lieu}</span> : null}
+        {validite ? <span className={styles.detailFact}><CalendarClock aria-hidden="true" />{validite}</span> : null}
       </div>
     </div>
   )

@@ -165,7 +165,7 @@ export default function ActivityComments({ personnelId, publicationId, identity,
         <div className={styles.grow}>
           <div className={styles.commentBubble}>
             <div className="flex flex-wrap items-baseline gap-x-2">
-              <strong className="text-[13px] font-semibold text-[#142B44]">{nom}</strong>
+              <strong className="text-[13px] font-semibold text-[var(--act-ink)]">{nom}</strong>
               {comment.auteur?.fonction ? <span className={styles.meta}>{comment.auteur.fonction}</span> : null}
               <time dateTime={comment.createdAt} className={`${styles.meta} ml-auto`}>{time}</time>
             </div>

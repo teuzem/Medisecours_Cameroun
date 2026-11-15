@@ -605,7 +605,7 @@ function PatientMessagesContent() {
     }
   }
 
-  const findOrCreateConv = async (targetId) => {
+  const findOrCreateConv = useCallback(async (targetId) => {
     const existing = conversations.find((c) =>
       c.participants?.some((p) => {
         const pId = typeof p === 'object' ? p.id : idFromIri(p)
@@ -628,7 +628,7 @@ function PatientMessagesContent() {
       return [conv, ...arr]
     }, { revalidate: true })
     return String(conv.id)
-  }
+  }, [conversations, allUsers, user, mutateConvs])
 
   const preselectStarted = useRef(false)
   useEffect(() => {

@@ -9,9 +9,9 @@ import { motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowUpRight,
   AtSign,
+  Award,
   BadgeCheck,
   Briefcase,
-  Building2,
   CalendarDays,
   Camera,
   CheckCircle2,
@@ -19,13 +19,13 @@ import {
   ClipboardCheck,
   Copy,
   Globe,
-  Languages,
+  HeartPulse,
+  Hospital,
   LoaderCircle,
   MapPin,
   MessageSquareText,
   Music2,
-  Share2,
-  ShieldCheck,
+  Siren,
   Star,
   Stethoscope,
   UserCheck,
@@ -37,14 +37,16 @@ import {
 import { useTranslation } from 'react-i18next'
 
 import api from '@/api/axios'
-import BrandLogo from '@/components/layout/BrandLogo'
-import DashboardFooter from '@/components/layout/DashboardFooter'
+import Navbar from '@/components/layout/Navbar'
+import BreadcrumbBar from '@/components/layout/BreadcrumbBar'
+import profileLayout from '@/components/layout/ProfessionalProfile.module.css'
+import Footer from '@/components/layout/Footer'
+import EstablishmentRecommendations from '@/components/personnel/EstablishmentRecommendations'
 import { ReviewAvatar } from '@/components/carte/ReviewMedia'
 import PersonnelActivityFeed from '@/components/personnel/PersonnelActivityFeed'
 import PersonnelReviewForm, { type AvisExistant } from '@/components/personnel/PersonnelReviewForm'
 import styles from './profile.module.css'
 import { useAuth } from '@/hooks/useAuth'
-import { useLocale } from '@/hooks/useLocale'
 import { usePhotoSrc } from '@/hooks/usePhotoSrc'
 import type { PersonnelPublic } from '@/lib/personnel'
 import { personnelFullName, personnelInitials } from '@/lib/personnel'
@@ -110,9 +112,9 @@ function ColleagueRow({ personnel }: { personnel: PersonnelPublic }) {
   return (
     <Link
       href={`/personnel/${personnel.id}`}
-      className="group flex items-center gap-3 rounded-xl p-2 transition hover:bg-[#F6F8FA]"
+      className="group flex items-center gap-3 rounded-xl p-2 transition hover:bg-[var(--pro-field)]"
     >
-      <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full bg-[#E7F7F0] text-sm font-semibold text-[#14735A]">
+      <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full bg-[var(--pro-green-soft)] text-sm font-semibold text-[var(--pro-green)]">
         {photo ? (
           <Image src={photo} alt={name} fill unoptimized sizes="44px" className="object-cover" onError={onError} />
         ) : (
@@ -121,29 +123,29 @@ function ColleagueRow({ personnel }: { personnel: PersonnelPublic }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1">
-          <span className="truncate text-[13px] font-semibold text-[#142B44]">{name}</span>
+          <span className="truncate text-[13px] font-semibold text-[var(--pro-ink)]">{name}</span>
           {personnel.estValide ? (
             <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
           ) : null}
         </span>
-        <span className="mt-0.5 block truncate text-[11px] text-[#69778A]">
+        <span className="mt-0.5 block truncate text-[11px] text-[var(--pro-muted)]">
           {personnel.fonction || t(`personnel.annuaire.types.${personnel.typePersonnel}`)}
         </span>
       </span>
-      <ChevronRight className="h-4 w-4 shrink-0 text-[#B2BCC9] transition group-hover:translate-x-0.5 group-hover:text-[#1E3A5F]" aria-hidden="true" />
+      <ChevronRight className="h-4 w-4 shrink-0 text-[#B2BCC9] transition group-hover:translate-x-0.5 group-hover:text-[var(--pro-ink)]" aria-hidden="true" />
     </Link>
   )
 }
 
 function ProfileSkeleton() {
   return (
-    <div className="min-h-dvh bg-[#F3F0E8]">
-      <div className="h-16 border-b border-[#E4DFD3] bg-[#FBFAF6]" />
-      <div className="py-6">
-        <div className="h-72 animate-pulse rounded-2xl bg-white/70" />
-        <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-          <div className="h-96 animate-pulse rounded-2xl bg-white/70" />
-          <div className="h-72 animate-pulse rounded-2xl bg-white/70" />
+    <div className={profileLayout.page}>
+      <Navbar breadcrumb={false} />
+      <div className={`${profileLayout.container} py-6`} aria-busy="true">
+        <div className="h-72 animate-pulse rounded-2xl bg-[var(--pro-paper)]/70" />
+        <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="h-96 animate-pulse rounded-2xl bg-[var(--pro-paper)]/70" />
+          <div className="h-72 animate-pulse rounded-2xl bg-[var(--pro-paper)]/70" />
         </div>
       </div>
     </div>
@@ -154,7 +156,6 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
   const { id } = use(params)
   const { t, i18n } = useTranslation()
   const router = useRouter()
-  const { locale, setLocale } = useLocale()
   const reducedMotion = useReducedMotion()
   const toast = useToast()
   const { user, isAuthenticated, mounted } = useAuth()
@@ -174,9 +175,15 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
     { revalidateOnFocus: false },
   )
 
+  const { data: similairesData } = useSWR<PersonnelsResponse>(
+    data?.typePersonnel ? `/api/personnels-publics?type=${data.typePersonnel}&limit=5` : null,
+    fetchCollegues,
+    { revalidateOnFocus: false },
+  )
+
   const { src: photo, onError: onPhotoError } = usePhotoSrc(data?.photoProfil)
   const { src: cover } = usePhotoSrc(data?.photoCouverture)
-  const { src: logo } = usePhotoSrc(data?.etablissement?.logoUrl)
+  const { src: logo } = usePhotoSrc(data?.etablissement?.logoUrl ?? data?.etablissement?.imageUrl)
 
   const isPatient = Boolean(
     (user as any)?.type === 'patient' ||
@@ -242,6 +249,13 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
     () => (colleguesData?.items ?? []).filter((personnel) => personnel.id !== id).slice(0, 4),
     [colleguesData, id],
   )
+
+  const similaires = useMemo(() => {
+    const idsCollegues = new Set(collegues.map((personnel) => personnel.id))
+    return (similairesData?.items ?? [])
+      .filter((personnel) => personnel.id !== id && !idsCollegues.has(personnel.id))
+      .slice(0, 3)
+  }, [similairesData, id, collegues])
 
   const competences = useMemo(() => {
     const raw = t('personnel.profil.competences', { returnObjects: true }) as unknown
@@ -317,12 +331,12 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
 
   if (error || !data) {
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F3F0E8] px-4 text-center">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-[#1E3A5F]">
+      <div className={`${profileLayout.page} flex min-h-dvh flex-col items-center justify-center px-4 text-center`}>
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--pro-paper)] text-[var(--pro-ink)]">
           <UserRound className="h-7 w-7" aria-hidden="true" />
         </span>
-        <p className="mt-5 font-display text-2xl font-semibold text-[#0F2C52]">{t('personnel.profil.introuvable')}</p>
-        <p className="mt-2 max-w-md text-sm leading-6 text-[#6B7C93]">
+        <p className="mt-5 font-display text-2xl font-semibold text-[var(--pro-ink)]">{t('personnel.profil.introuvable')}</p>
+        <p className="mt-2 max-w-md text-sm leading-6 text-[var(--pro-muted)]">
           {t('personnel.profil.introuvableAide')}
         </p>
         <Link
@@ -374,59 +388,12 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
       }
 
   return (
-    <div className={styles.page}>
-      <header className={styles.topbar}>
-        <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
-          <Link href="/" aria-label={t('personnel.profil.retourAccueil')} className="shrink-0">
-            <BrandLogo size="sm" priority />
-          </Link>
-          <span className="hidden h-5 w-px bg-[#DAD4C7] sm:block" aria-hidden="true" />
-          <nav className="hidden items-center gap-1 sm:flex" aria-label={t('personnel.profil.navigation')}>
-            <Link href="/personnels" className="rounded-lg px-3 py-2 text-[13px] font-semibold text-[#1E3A5F] hover:bg-[#ECE7DC]">
-              {t('personnel.profil.navAnnuaire')}
-            </Link>
-            <Link href="/carte" className="rounded-lg px-3 py-2 text-[13px] font-medium text-[#5D6C80] hover:bg-[#ECE7DC] hover:text-[#1E3A5F]">
-              {t('personnel.profil.navCarte')}
-            </Link>
-          </nav>
-          <div className="ml-auto flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setLocale(locale === 'fr' ? 'en' : 'fr')}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold text-[#51617A] transition hover:bg-[#ECE7DC]"
-              aria-label={t('personnel.profil.changerLangue')}
-            >
-              <Languages className="h-4 w-4" aria-hidden="true" />
-              {locale}
-            </button>
-            <Link
-              href="/personnel"
-              className="hidden min-h-9 items-center rounded-full border border-[#D9D3C6] bg-white px-3.5 text-xs font-semibold text-[#1E3A5F] transition hover:border-[#BFC8D4] md:inline-flex"
-            >
-              {t('personnel.profil.navEspace')}
-            </Link>
-            <button
-              type="button"
-              onClick={() => void partager()}
-              className={styles.primaryButton}
-              aria-label={t('personnel.profil.partager')}
-            >
-              <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">{t('personnel.profil.partager')}</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="w-full pb-12 pt-4">
-        <nav className="flex items-center gap-1.5 text-[11px] font-medium text-[#7A8798]" aria-label={t('personnel.profil.filAriane')}>
-          <Link href="/personnels" className="hover:text-[#1E3A5F]">
-            {t('personnel.profil.navAnnuaire')}
-          </Link>
-          <ChevronRight className="h-3 w-3" aria-hidden="true" />
-          <span className="truncate text-[#3F5168]">{fullName}</span>
-        </nav>
-
+    <div className={`${styles.page} ${profileLayout.page}`}>
+      <Navbar breadcrumb={false} />
+      <main className={profileLayout.container}>
+        <BreadcrumbBar items={[{ href: '/personnels', label: t('personnel.profil.navAnnuaire') }, { href: `/personnel/${data.id}`, label: fullName }]} />
+        <div className={profileLayout.columns}>
+          <div className={profileLayout.primary}>
         <motion.section
           initial={reducedMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -467,7 +434,7 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                     </h1>
                     {data.estValide ? (
                       <span
-                        className="inline-flex items-center gap-1 rounded-full bg-[#E7F7F0] px-2 py-1 text-[11px] font-semibold text-[#14735A]"
+                        className="inline-flex items-center gap-1 rounded-full bg-[var(--pro-green-soft)] px-2 py-1 text-[11px] font-semibold text-[var(--pro-green)]"
                         title={t('personnel.profil.compteCertifie')}
                       >
                         <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -475,11 +442,11 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                       </span>
                     ) : null}
                   </div>
-                  <p className="mt-1.5 text-[13px] font-semibold text-[#14735A]">{role}</p>
+                  <p className="mt-1.5 text-[13px] font-semibold text-[var(--pro-green)]">{role}</p>
                   {data.etablissement ? (
-                    <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[#54647A]">
+                    <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[var(--pro-muted)]">
                       <span className="inline-flex items-center gap-1.5">
-                        <Building2 className="h-4 w-4 shrink-0 text-[#7C8A9C]" aria-hidden="true" />
+                        <Hospital className="h-4 w-4 shrink-0 text-[#7C8A9C]" aria-hidden="true" />
                         {data.etablissement.nom}
                       </span>
                       {data.etablissement.ville ? (
@@ -490,7 +457,7 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                       ) : null}
                     </p>
                   ) : null}
-                  <p className="mt-2 inline-flex items-center gap-1.5 text-[12px] font-medium text-[#7B889A]">
+                  <p className="mt-2 inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--pro-muted)]">
                     <Users className="h-3.5 w-3.5" aria-hidden="true" />
                     {t('personnel.profil.abonnes', { count: data.abonnes ?? 0 })}
                   </p>
@@ -534,36 +501,36 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
               </div>
             </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-[#EEF1F4] pt-5 sm:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-[var(--pro-line)] pt-5 sm:grid-cols-4">
               <div>
-                <p className="font-display text-2xl font-semibold tabular-nums text-[#0F2C52]">
+                <p className="font-display text-2xl font-semibold tabular-nums text-[var(--pro-ink)]">
                   {data.totalAvis > 0 ? data.noteMoyenne.toFixed(1) : '-'}
                 </p>
                 <div className="mt-1 flex items-center gap-2">
                   <Stars note={data.noteMoyenne} size="h-3.5 w-3.5" />
                 </div>
-                <p className="mt-1 text-[11px] font-medium text-[#7B889A]">{t('personnel.profil.heroNote')}</p>
+                <p className="mt-1 text-[11px] font-medium text-[var(--pro-muted)]">{t('personnel.profil.heroNote')}</p>
               </div>
               <div>
-                <p className="font-display text-2xl font-semibold tabular-nums text-[#0F2C52]">{data.totalAvis}</p>
-                <p className="mt-1 text-[11px] font-medium text-[#7B889A]">{t('personnel.profil.heroAvis')}</p>
+                <p className="font-display text-2xl font-semibold tabular-nums text-[var(--pro-ink)]">{data.totalAvis}</p>
+                <p className="mt-1 text-[11px] font-medium text-[var(--pro-muted)]">{t('personnel.profil.heroAvis')}</p>
               </div>
               <div className="min-w-0">
-                <p className="truncate font-display text-lg font-semibold text-[#0F2C52]">{data.numeroOrdre || t('personnel.profil.nonRenseigne')}</p>
-                <p className="mt-1 text-[11px] font-medium text-[#7B889A]">{t('personnel.profil.heroOrdre')}</p>
+                <p className="truncate font-display text-lg font-semibold text-[var(--pro-ink)]">{data.numeroOrdre || t('personnel.profil.nonRenseigne')}</p>
+                <p className="mt-1 text-[11px] font-medium text-[var(--pro-muted)]">{t('personnel.profil.heroOrdre')}</p>
               </div>
               <div className="min-w-0">
-                <p className="truncate font-display text-lg font-semibold text-[#0F2C52]">
+                <p className="truncate font-display text-lg font-semibold text-[var(--pro-ink)]">
                   {data.etablissement?.nom ?? t('personnel.profil.etablissementIndependant')}
                 </p>
-                <p className="mt-1 text-[11px] font-medium text-[#7B889A]">{t('personnel.profil.heroLieu')}</p>
+                <p className="mt-1 text-[11px] font-medium text-[var(--pro-muted)]">{t('personnel.profil.heroLieu')}</p>
               </div>
             </div>
           </div>
         </motion.section>
 
         <nav
-          className="sticky top-16 z-30 mt-4 flex gap-1 overflow-x-auto border-b border-[#DED8CB] bg-[#F3F0E8]/92 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className={profileLayout.tabs}
           aria-label={t('personnel.profil.sections')}
         >
           {[
@@ -574,31 +541,24 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
             <a
               key={item.href}
               href={item.href}
-              className="shrink-0 rounded-lg px-3.5 py-2 text-[13px] font-semibold text-[#5D6C80] transition hover:bg-[#E9E4D9] hover:text-[#1E3A5F]"
+              className="shrink-0 rounded-lg px-3.5 py-2 text-[13px] font-semibold text-[var(--pro-muted)] transition hover:bg-[var(--pro-field)] hover:text-[var(--pro-ink)]"
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        <div className="mt-5 grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-          <div className="min-w-0 space-y-5">
             <motion.section
               id="a-propos"
               {...reveal}
-              className="scroll-mt-36 rounded-2xl border border-[#E1DCD0] bg-white p-5 sm:p-6"
+              className="scroll-mt-36 rounded-2xl border border-[var(--pro-line)] bg-[var(--pro-paper)] p-5 sm:p-6"
             >
-              <div className="flex items-start gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#EAF0F7] text-[#1E3A5F]">
-                  <UserRound className="h-[20px] w-[20px]" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <h2 className="font-display text-lg font-semibold text-[#0F2C52]">{t('personnel.profil.aPropos')}</h2>
-                  <p className="mt-1 text-[11px] text-[#8793A3]">{t('personnel.profil.aProposSousTitre')}</p>
-                </div>
+              <div>
+                <h2 className="font-display text-lg font-semibold text-[var(--pro-ink)]">{t('personnel.profil.aPropos')}</h2>
+                <p className="mt-1 text-[11px] text-[var(--pro-muted)]">{t('personnel.profil.aProposSousTitre')}</p>
               </div>
 
-              <p className="mt-4 text-[14px] leading-7 text-[#42556C]">
+              <p className="mt-4 text-[14px] leading-7 text-[var(--pro-muted)]">
                 {t('personnel.profil.aProposTexte', {
                   prenom: data.prenom,
                   etablissement: data.etablissement?.nom ?? t('personnel.profil.etablissementIndependant'),
@@ -614,7 +574,7 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                     value: t(`personnel.annuaire.types.${data.typePersonnel}`),
                   },
                   {
-                    icon: Building2,
+                    icon: Hospital,
                     label: t('personnel.profil.parcoursEtablissement'),
                     value: data.etablissement?.nom ?? t('personnel.profil.etablissementIndependant'),
                   },
@@ -624,7 +584,7 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                     value: data.estValide ? t('personnel.profil.validationValue') : t('personnel.profil.nonRenseigne'),
                   },
                   {
-                    icon: ShieldCheck,
+                    icon: Award,
                     label: t('personnel.profil.parcoursOrdre'),
                     value: data.numeroOrdre || t('personnel.profil.nonRenseigne'),
                   },
@@ -634,8 +594,8 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                     <div key={item.label} className="flex items-start gap-2.5">
                       <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[#7C8A9C]" aria-hidden="true" />
                       <div className="min-w-0">
-                        <dt className="text-[11px] font-medium text-[#8793A3]">{item.label}</dt>
-                        <dd className="mt-0.5 text-[13px] font-semibold text-[#243950]">{item.value}</dd>
+                        <dt className="text-[11px] font-medium text-[var(--pro-muted)]">{item.label}</dt>
+                        <dd className="mt-0.5 text-[13px] font-semibold text-[var(--pro-ink)]">{item.value}</dd>
                       </div>
                     </div>
                   )
@@ -643,12 +603,12 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
               </dl>
 
               {competences.length > 0 ? (
-                <div className="mt-6 border-t border-[#EEF1F4] pt-5">
-                  <h3 className="text-[13px] font-semibold text-[#243950]">{t('personnel.profil.competencesTitre')}</h3>
-                  <p className="mt-1 text-[11px] text-[#8793A3]">{t('personnel.profil.competencesIntro')}</p>
+                <div className="mt-6 border-t border-[var(--pro-line)] pt-5">
+                  <h3 className="text-[13px] font-semibold text-[var(--pro-ink)]">{t('personnel.profil.competencesTitre')}</h3>
+                  <p className="mt-1 text-[11px] text-[var(--pro-muted)]">{t('personnel.profil.competencesIntro')}</p>
                   <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                     {competences.map((competence) => (
-                      <li key={competence} className="flex items-start gap-2 text-[13px] leading-6 text-[#42556C]">
+                      <li key={competence} className="flex items-start gap-2 text-[13px] leading-6 text-[var(--pro-muted)]">
                         <CheckCircle2 className="mt-1 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
                         {competence}
                       </li>
@@ -676,8 +636,8 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h2 id="avis-titre" className="font-display text-lg font-semibold text-[#0F2C52]">{t('personnel.profil.avisNav')}</h2>
-                  <p className="mt-1 text-[11px] text-[#8793A3]">{t('personnel.profil.avisSousTitre')}</p>
+                  <h2 id="avis-titre" className="font-display text-lg font-semibold text-[var(--pro-ink)]">{t('personnel.profil.avisNav')}</h2>
+                  <p className="mt-1 text-[11px] text-[var(--pro-muted)]">{t('personnel.profil.avisSousTitre')}</p>
                 </div>
                 {data.totalAvis > 0 ? (
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF7E5] px-3 py-1.5 text-[11px] font-semibold text-[#8A5A00]">
@@ -689,13 +649,13 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
 
               <div className="mt-5 grid gap-6 sm:grid-cols-[170px_minmax(0,1fr)]">
                 <div>
-                  <p className="font-display text-5xl font-semibold leading-none tabular-nums text-[#0F2C52]">
+                  <p className="font-display text-5xl font-semibold leading-none tabular-nums text-[var(--pro-ink)]">
                     {data.totalAvis > 0 ? data.noteMoyenne.toFixed(1) : '-'}
                   </p>
                   <div className="mt-2">
                     <Stars note={data.noteMoyenne} />
                   </div>
-                  <p className="mt-1.5 text-[11px] font-medium text-[#8793A3]">
+                  <p className="mt-1.5 text-[11px] font-medium text-[var(--pro-muted)]">
                     {data.totalAvis > 0 ? t('personnel.profil.avisCount', { count: data.totalAvis }) : t('personnel.profil.pasEncoreNote')}
                   </p>
                 </div>
@@ -703,11 +663,11 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                 <ul className="space-y-2" aria-label={t('personnel.profil.repartition')}>
                   {distribution.map((ligne) => (
                     <li key={ligne.note} className="flex items-center gap-2.5 text-[11px]">
-                      <span className="w-8 shrink-0 text-right font-semibold text-[#607086]">{ligne.note}★</span>
+                      <span className="w-8 shrink-0 text-right font-semibold text-[var(--pro-muted)]">{ligne.note}★</span>
                       <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#EDF1F5]">
                         <span className="block h-full rounded-full bg-[#F0B429]" style={{ width: `${ligne.pourcentage}%` }} />
                       </span>
-                      <span className="w-6 shrink-0 text-right tabular-nums text-[#8793A3]">{ligne.total}</span>
+                      <span className="w-6 shrink-0 text-right tabular-nums text-[var(--pro-muted)]">{ligne.total}</span>
                     </li>
                   ))}
                 </ul>
@@ -759,11 +719,11 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                 </div>
               ) : null}
 
-              <div className="mt-6 border-t border-[#EEF1F4] pt-5">
+              <div className="mt-6 border-t border-[var(--pro-line)] pt-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h3 className="text-[13px] font-semibold text-[#243950]">{t('personnel.profil.avisListeTitre')}</h3>
-                    <p className="mt-0.5 text-[11px] text-[#8793A3]">{t('personnel.profil.avisSousTitre')}</p>
+                    <h3 className="text-[13px] font-semibold text-[var(--pro-ink)]">{t('personnel.profil.avisListeTitre')}</h3>
+                    <p className="mt-0.5 text-[11px] text-[var(--pro-muted)]">{t('personnel.profil.avisSousTitre')}</p>
                   </div>
                   {avis.length > 0 ? (
                     <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('personnel.profil.avisFiltreLabel', { defaultValue: 'Filtrer les avis par note' })}>
@@ -776,11 +736,11 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                           className={`inline-flex min-h-8 items-center rounded-full px-2.5 text-[11px] font-semibold transition ${
                             filtre === filtreOption.key
                               ? 'bg-[#1E3A5F] text-white'
-                              : 'bg-[#F1F4F7] text-[#5D6C80] hover:bg-[#E7ECF1]'
+                              : 'bg-[var(--pro-field)] text-[var(--pro-muted)] hover:bg-[var(--pro-field)]'
                           }`}
                         >
                           {filtreOption.label}
-                          <span className={`ml-1.5 tabular-nums ${filtre === filtreOption.key ? 'text-white/60' : 'text-[#98A3B1]'}`}>
+                          <span className={`ml-1.5 tabular-nums ${filtre === filtreOption.key ? 'text-white/60' : 'text-[var(--pro-muted)]'}`}>
                             {filtreOption.count}
                           </span>
                         </button>
@@ -793,12 +753,12 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                   {avisFiltres.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-[#DDE2E8] px-5 py-10 text-center">
                       <MessageSquareText className="mx-auto h-6 w-6 text-[#B3BCC8]" aria-hidden="true" />
-                      <p className="mt-3 text-[13px] font-semibold text-[#4B5B71]">
+                      <p className="mt-3 text-[13px] font-semibold text-[var(--pro-muted)]">
                         {avis.length === 0
                           ? t('personnel.profil.aucunAvis')
                           : t('personnel.profil.avisFiltreVide', { defaultValue: 'Aucun avis ne correspond à ce filtre.' })}
                       </p>
-                      <p className="mx-auto mt-1 max-w-sm text-[11px] leading-5 text-[#8793A3]">
+                      <p className="mx-auto mt-1 max-w-sm text-[11px] leading-5 text-[var(--pro-muted)]">
                         {avis.length === 0
                           ? t('personnel.profil.avisVide', { defaultValue: 'Les avis apparaîtront ici après une prise en charge.' })
                           : t('personnel.profil.avisFiltreVideTexte', { defaultValue: 'Essayez une autre note pour consulter les autres avis.' })}
@@ -809,19 +769,19 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                       {avisFiltres.map((item, index) => (
                         <article
                           key={item.id}
-                          className={`flex min-w-0 items-start gap-3 py-4 ${index > 0 ? 'border-t border-[#EEF1F4]' : 'pt-0'}`}
+                          className={`flex min-w-0 items-start gap-3 py-4 ${index > 0 ? 'border-t border-[var(--pro-line)]' : 'pt-0'}`}
                         >
                           <ReviewAvatar nom={item.auteurNom ?? 'P'} photo={item.auteurPhoto} />
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                              <p className="min-w-0 break-words text-[13px] font-semibold text-[#142B44]">
+                              <p className="min-w-0 break-words text-[13px] font-semibold text-[var(--pro-ink)]">
                                 {item.auteurNom ?? t('personnel.profil.patientAnonyme')}
                               </p>
-                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#7B889A]">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--pro-muted)]">
                                 <BadgeCheck className="h-3 w-3 text-emerald-600" aria-hidden="true" />
                                 {t('personnel.profil.avisVerifie')}
                               </span>
-                              <time dateTime={item.createdAt} className="ml-auto shrink-0 text-[11px] text-[#98A3B1]">
+                              <time dateTime={item.createdAt} className="ml-auto shrink-0 text-[11px] text-[var(--pro-muted)]">
                                 {new Date(item.createdAt).toLocaleDateString(dateLocale, {
                                   day: 'numeric',
                                   month: 'long',
@@ -833,7 +793,7 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                               <Stars note={item.note} size="h-3.5 w-3.5" />
                             </div>
                             {item.commentaire ? (
-                              <p className="mt-2 whitespace-pre-wrap break-words text-[13px] leading-6 text-[#42556C]">
+                              <p className="mt-2 whitespace-pre-wrap break-words text-[13px] leading-6 text-[var(--pro-muted)]">
                                 {item.commentaire}
                               </p>
                             ) : null}
@@ -848,28 +808,28 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
 
           </div>
 
-          <aside className="min-w-0 space-y-5">
+          <aside className={profileLayout.rail}>
             {data.etablissement ? (
-              <section className="rounded-2xl border border-[#E1DCD0] bg-white p-5">
-                <h2 className="font-display text-[15px] font-semibold text-[#0F2C52]">{t('personnel.profil.etablissement')}</h2>
+              <section className="rounded-2xl border border-[var(--pro-line)] bg-[var(--pro-paper)] p-5">
+                <h2 className="font-display text-[15px] font-semibold text-[var(--pro-ink)]">{t('personnel.profil.etablissement')}</h2>
                 <div className="mt-4 flex items-start gap-3">
-                  <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#E8ECF1] bg-[#F7F9FB] text-[#1E3A5F]">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#E8ECF1] bg-[var(--pro-field)] text-[var(--pro-ink)]">
                     {logo ? (
                       <Image src={logo} alt="" width={48} height={48} unoptimized className="h-full w-full object-contain p-1.5" />
                     ) : (
-                      <Building2 className="h-5 w-5" aria-hidden="true" />
+                      <Hospital className="h-5 w-5" aria-hidden="true" />
                     )}
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[13px] font-semibold leading-5 text-[#142B44]">{data.etablissement.nom}</p>
-                    <p className="mt-0.5 text-[11px] text-[#7B889A]">
+                    <p className="text-[13px] font-semibold leading-5 text-[var(--pro-ink)]">{data.etablissement.nom}</p>
+                    <p className="mt-0.5 text-[11px] text-[var(--pro-muted)]">
                       {[etablissementType, data.etablissement.ville].filter(Boolean).join(' · ')}
                     </p>
                   </div>
                 </div>
                 <Link
                   href={`/carte?centre=${data.etablissement.id}`}
-                  className="mt-4 inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-lg border border-[#D9E0E8] text-[12px] font-semibold text-[#1E3A5F] transition hover:bg-[#F7F9FB]"
+                  className="mt-4 inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-lg border border-[#D9E0E8] text-[12px] font-semibold text-[var(--pro-ink)] transition hover:bg-[var(--pro-field)]"
                 >
                   {t('personnel.profil.voirSurLaCarte')}
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -877,9 +837,27 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
               </section>
             ) : null}
 
+            {similaires.length > 0 ? (
+              <section className="rounded-2xl border border-[var(--pro-line)] bg-[var(--pro-paper)] p-4">
+                <div className="flex items-center justify-between gap-2 px-1">
+                  <h2 className="font-display text-[15px] font-semibold text-[var(--pro-ink)]">
+                    {t('personnel.profil.profilsSimilaires')}
+                  </h2>
+                  <Link href={`/personnels?type=${data.typePersonnel}`} className="text-[11px] font-semibold text-[var(--pro-ink)] hover:underline">
+                    {t('personnel.profil.voirTous')}
+                  </Link>
+                </div>
+                <div className="mt-2 space-y-0.5">
+                  {similaires.map((personnel) => (
+                    <ColleagueRow key={personnel.id} personnel={personnel} />
+                  ))}
+                </div>
+              </section>
+            ) : null}
+            <EstablishmentRecommendations />
             {socialLinks.length > 0 ? (
-              <section className="rounded-2xl border border-[#E1DCD0] bg-white p-5">
-                <h2 className="font-display text-[15px] font-semibold text-[#0F2C52]">{t('personnel.profil.reseauxTitre')}</h2>
+              <section className="rounded-2xl border border-[var(--pro-line)] bg-[var(--pro-paper)] p-5">
+                <h2 className="font-display text-[15px] font-semibold text-[var(--pro-ink)]">{t('personnel.profil.reseauxTitre')}</h2>
                 <ul className="mt-3 space-y-1">
                   {socialLinks.map((link) => {
                     const Icon = link.icon
@@ -889,7 +867,7 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                           href={link.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex min-h-10 items-center gap-2.5 rounded-lg px-2 text-[12px] font-medium text-[#42556C] transition hover:bg-[#F4F6F8] hover:text-[#0F2C52]"
+                          className="flex min-h-10 items-center gap-2.5 rounded-lg px-2 text-[12px] font-medium text-[var(--pro-muted)] transition hover:bg-[var(--pro-field)] hover:text-[var(--pro-ink)]"
                         >
                           <Icon className="h-4 w-4 shrink-0 text-[#7C8A9C]" aria-hidden="true" />
                           {link.label}
@@ -902,43 +880,36 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
               </section>
             ) : null}
 
-            <section className="rounded-2xl border border-[#DDE8E2] bg-[#F4FAF7] p-5">
-              <div className="flex items-center gap-2.5">
-                <span className="grid h-9 w-9 place-items-center rounded-lg bg-white text-emerald-700">
-                  <ShieldCheck className="h-[20px] w-[20px]" aria-hidden="true" />
-                </span>
-                <div>
-                  <h2 className="text-[13px] font-semibold text-[#165C48]">{t('personnel.profil.confianceTitre')}</h2>
-                  <p className="text-[11px] text-[#5E8A7C]">{t('personnel.profil.confianceSousTitre')}</p>
-                </div>
-              </div>
+            <section className="rounded-2xl border border-[#DDE8E2] bg-[var(--pro-green-soft)] p-5">
+              <h2 className="text-[13px] font-semibold text-[var(--pro-green)]">{t('personnel.profil.confianceTitre')}</h2>
+              <p className="mt-0.5 text-[11px] text-[var(--pro-green)]">{t('personnel.profil.confianceSousTitre')}</p>
               <ul className="mt-4 space-y-2.5">
                 {[
                   t('personnel.profil.confiancePoint1'),
                   t('personnel.profil.confiancePoint2'),
                   t('personnel.profil.confiancePoint3'),
                 ].map((point) => (
-                  <li key={point} className="flex items-start gap-2 text-[12px] leading-5 text-[#3C6B5D]">
+                  <li key={point} className="flex items-start gap-2 text-[12px] leading-5 text-[var(--pro-ink)]">
                     <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
                     {point}
                   </li>
                 ))}
               </ul>
               {data.numeroOrdre ? (
-                <p className="mt-4 rounded-lg border border-[#D7E8E0] bg-white px-3 py-2 text-[11px] text-[#4B6B60]">
-                  <span className="font-semibold text-[#165C48]">{t('personnel.profil.parcoursOrdre')} :</span>{' '}
+                <p className="mt-4 rounded-lg border border-[#D7E8E0] bg-[var(--pro-paper)] px-3 py-2 text-[11px] text-[var(--pro-muted)]">
+                  <span className="font-semibold text-[var(--pro-green)]">{t('personnel.profil.parcoursOrdre')} :</span>{' '}
                   {data.numeroOrdre}
                 </p>
               ) : null}
             </section>
 
-            <section className="rounded-2xl border border-[#E1DCD0] bg-white p-5">
-              <h2 className="font-display text-[15px] font-semibold text-[#0F2C52]">{t('personnel.profil.partagerProfil')}</h2>
-              <p className="mt-2 text-[11px] leading-5 text-[#7B889A]">{t('personnel.profil.partagerTexte')}</p>
+            <section className="rounded-2xl border border-[var(--pro-line)] bg-[var(--pro-paper)] p-5">
+              <h2 className="font-display text-[15px] font-semibold text-[var(--pro-ink)]">{t('personnel.profil.partagerProfil')}</h2>
+              <p className="mt-2 text-[11px] leading-5 text-[var(--pro-muted)]">{t('personnel.profil.partagerTexte')}</p>
               <button
                 type="button"
                 onClick={() => void partager()}
-                className="mt-3 inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-lg bg-[#F1F4F7] text-[12px] font-semibold text-[#1E3A5F] transition hover:bg-[#E7ECF1]"
+                className="mt-3 inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-lg bg-[var(--pro-field)] text-[12px] font-semibold text-[var(--pro-ink)] transition hover:bg-[var(--pro-field)]"
               >
                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('personnel.profil.copierLien')}
@@ -946,14 +917,13 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
             </section>
 
             {collegues.length > 0 ? (
-              <section className="rounded-2xl border border-[#E1DCD0] bg-white p-4">
+              <section className="rounded-2xl border border-[var(--pro-line)] bg-[var(--pro-paper)] p-4">
                 <div className="flex items-center justify-between gap-2 px-1">
-                  <h2 className="inline-flex items-center gap-2 font-display text-[15px] font-semibold text-[#0F2C52]">
-                    <Users className="h-4 w-4 text-[#1E3A5F]" aria-hidden="true" />
+                  <h2 className="font-display text-[15px] font-semibold text-[var(--pro-ink)]">
                     {t('personnel.profil.collegues')}
                   </h2>
                   {data.etablissement ? (
-                    <Link href={`/personnels?centre=${data.etablissement.id}`} className="text-[11px] font-semibold text-[#1E3A5F] hover:underline">
+                    <Link href={`/personnels?centre=${data.etablissement.id}`} className="text-[11px] font-semibold text-[var(--pro-ink)] hover:underline">
                       {t('personnel.profil.voirTous')}
                     </Link>
                   ) : null}
@@ -966,18 +936,62 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
               </section>
             ) : null}
 
-            <section className="rounded-2xl border border-[#E1DCD0] bg-white p-5">
-              <div className="flex items-center gap-2 text-[11px] font-medium text-[#7B889A]">
+            {!peutPublier ? (
+              <section className="overflow-hidden rounded-2xl border border-[var(--pro-line)] bg-[var(--pro-paper)]">
+                <div className="bg-[var(--pro-brand)] p-5">
+                  <h2 className="font-display text-[15px] font-semibold text-white">{t('personnel.profil.rejoindreTitre')}</h2>
+                  <p className="mt-1.5 text-[12px] leading-5 text-white/75">{t('personnel.profil.rejoindreTexte')}</p>
+                </div>
+                <div className="p-5 pt-4">
+                  <Link
+                    href={`/register?from=${encodeURIComponent('/personnel')}`}
+                    className="inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-full border border-[var(--pro-muted)] text-[12px] font-semibold text-[var(--pro-ink)] transition hover:bg-[var(--pro-field)]"
+                  >
+                    {t('personnel.profil.rejoindreAction')}
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </section>
+            ) : null}
+
+            <section className="rounded-2xl border border-[var(--pro-line)] bg-[var(--pro-paper)] p-5">
+              <h2 className="font-display text-[15px] font-semibold text-[var(--pro-ink)]">{t('personnel.profil.decouvrirTitre')}</h2>
+              <ul className="mt-3">
+                {[
+                  { href: '/personnels', label: t('personnel.profil.navAnnuaire'), icon: Users },
+                  { href: '/carte', label: t('personnel.profil.navCarte'), icon: MapPin },
+                  { href: '/premiers-soins', label: t('visitor.nav.firstAid'), icon: HeartPulse },
+                  { href: '/sos', label: t('visitor.footer.sosItem'), icon: Siren },
+                ].map((item) => {
+                  const Icon = item.icon
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        className="group flex min-h-10 items-center gap-2.5 rounded-lg px-2 text-[12px] font-medium text-[var(--pro-muted)] transition hover:bg-[var(--pro-field)] hover:text-[var(--pro-ink)]"
+                      >
+                        <Icon className="h-4 w-4 shrink-0 text-[#7C8A9C]" aria-hidden="true" />
+                        {item.label}
+                        <ChevronRight className="ml-auto h-3.5 w-3.5 text-[#A9B3C0] transition group-hover:translate-x-0.5 group-hover:text-[var(--pro-ink)]" aria-hidden="true" />
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+
+            <section className="rounded-2xl border border-[var(--pro-line)] bg-[var(--pro-paper)] p-5">
+              <div className="flex items-center gap-2 text-[11px] font-medium text-[var(--pro-muted)]">
                 <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('personnel.profil.profilPublicDepuis')}
               </div>
-              <p className="mt-2 text-[11px] leading-5 text-[#98A3B1]">{t('personnel.profil.profilPublicNote')}</p>
+              <p className="mt-2 text-[11px] leading-5 text-[var(--pro-muted)]">{t('personnel.profil.profilPublicNote')}</p>
             </section>
           </aside>
         </div>
       </main>
 
-      <DashboardFooter />
+      <Footer compact />
     </div>
   )
 }

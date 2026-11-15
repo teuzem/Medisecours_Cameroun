@@ -97,8 +97,8 @@ export default function PatientPrescriptionsPage() {
   if (!user) return <LoadingSpinner label={t('common.loading')} />
 
   return (
-    <div className="min-h-screen bg-sable dark:bg-primary-900">
-      <div className="py-8 sm:py-12">
+    <div className="w-full">
+      <div className="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         {/* En-tête de page */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>

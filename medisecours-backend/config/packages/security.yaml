@@ -52,6 +52,7 @@ security:
         - { path: ^/api/etablissements/[0-9]+/annonces$, methods: [GET], roles: PUBLIC_ACCESS }
         # Fil social public d'un établissement (liste et détail des publications).
         - { path: ^/api/etablissements/[0-9]+/publications, methods: [GET], roles: PUBLIC_ACCESS }
+        - { path: ^/api/etablissements/([0-9]+/suivi|recommandations)$, methods: [GET], roles: PUBLIC_ACCESS }
         - { path: ^/api/protocole_premiers_gestes, methods: [GET], roles: PUBLIC_ACCESS }
         - { path: ^/api/public/conditions, methods: [GET], roles: PUBLIC_ACCESS }
         # API publique dédiée aux premiers gestes (liste, détail, catégories, recherche)

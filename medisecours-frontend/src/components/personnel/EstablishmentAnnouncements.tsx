@@ -7,11 +7,11 @@ import useSWR from 'swr'
 import api from '@/api/axios'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/components/ui/Toast'
-import { annonceActive, ANNONCE_CATEGORIES, type AnnonceCategorie, type AnnonceEtablissement, type AnnoncesResponse } from '@/lib/personnelActivity'
+import { activityIdentity, annonceActive, ANNONCE_CATEGORIES, type AnnonceCategorie, type AnnonceEtablissement, type AnnoncesResponse } from '@/lib/personnelActivity'
 import EstablishmentAnnouncementCard from './EstablishmentAnnouncementCard'
 import styles from './PersonnelActivityFeed.module.css'
 
-async function fetchAnnonces(url: string): Promise<AnnoncesResponse> {
+async function fetchAnnonces([url]: readonly [string, string]): Promise<AnnoncesResponse> {
   const response = await api.get<AnnoncesResponse>(url)
   return {
     items: Array.isArray(response.data?.items) ? response.data.items : [],
@@ -46,7 +46,7 @@ const EMPTY_DRAFT: Draft = { titre: '', contenu: '', categorie: 'information', l
 export default function EstablishmentAnnouncements({ centreId, centreNom }: { centreId: number; centreNom: string }) {
   const { t } = useTranslation()
   const toast = useToast()
-  const { isAuthenticated, mounted } = useAuth()
+  const { isAuthenticated, mounted, user, token } = useAuth()
   const formId = useId()
   const imageInput = useRef<HTMLInputElement>(null)
   const locks = useRef(new Set<string>())
@@ -59,13 +59,13 @@ export default function EstablishmentAnnouncements({ centreId, centreNom }: { ce
   const [deleting, setDeleting] = useState<number | null>(null)
 
   const { data, error: loadError, isLoading, mutate } = useSWR<AnnoncesResponse>(
-    `/api/etablissements/${centreId}/annonces?limit=30&inclureExpirees=1`,
+    [`/api/etablissements/${centreId}/annonces?limit=30&inclureExpirees=1`, activityIdentity(user?.id ?? null, token)] as const,
     fetchAnnonces,
     { revalidateOnFocus: true, refreshInterval: 60000 },
   )
 
   const items = data?.items ?? []
-  const peutGerer = mounted && isAuthenticated && Boolean(data?.peutGerer)
+  const peutGerer = mounted && isAuthenticated && !loadError && data?.peutGerer === true
   const activeItems = items.filter((item) => (peutGerer ? true : annonceActive(item)))
 
   function openNew() {
@@ -186,7 +186,6 @@ export default function EstablishmentAnnouncements({ centreId, centreNom }: { ce
       <header className={styles.annoncesHeader}>
         <div>
           <h2 className={styles.headerTitle}>
-            <span className={styles.headerIcon}><Megaphone aria-hidden="true" /></span>
             {t('personnel.profil.annonces.titre', { defaultValue: 'Annonces de l’établissement' })}
           </h2>
           <p className={styles.headerIntro}>
@@ -254,7 +253,6 @@ export default function EstablishmentAnnouncements({ centreId, centreNom }: { ce
 
           {image ? (
             <div className={styles.preview}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- local preview of the selected file */}
               <img src={image.url} alt="" className="w-full rounded-xl" />
               <button type="button" className={`${styles.button} ${styles.removeImage}`} disabled={saving}
                 aria-label={t('personnel.profil.activite.retirerPhoto')}
