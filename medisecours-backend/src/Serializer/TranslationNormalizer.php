@@ -94,12 +94,18 @@ final class TranslationNormalizer implements NormalizerInterface, NormalizerAwar
         return $data;
     }
 
+    /**
+     * Doit rester non-cachable (`false`) : `supportsNormalization` dépend du
+     * contexte `ALREADY_CALLED` pour empêcher la réentrance, donc mettre le
+     * résultat en cache casserait la garde anti-boucle et ferait exploser le
+     * sérialiseur sur les objets auto-référents (Categorie→maladies…).
+     */
     public function getSupportedTypes(?string $format): array
     {
         return [
-            \App\Entity\Maladie::class => true,
-            \App\Entity\Categorie::class => true,
-            \App\Entity\PremierSoin::class => true,
+            \App\Entity\Maladie::class => false,
+            \App\Entity\Categorie::class => false,
+            \App\Entity\PremierSoin::class => false,
         ];
     }
 }

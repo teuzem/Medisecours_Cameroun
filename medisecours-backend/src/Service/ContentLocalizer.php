@@ -23,6 +23,12 @@ final class ContentLocalizer
         return $french;
     }
 
+    /** True when the client requests English (Accept-Language / _locale=en). */
+    public function isEnglish(): bool
+    {
+        return $this->localeResolver->isEnglish();
+    }
+
     public function pickNullable(?string $french, ?string $english): ?string
     {
         if ($this->localeResolver->isEnglish() && $english !== null && trim($english) !== '') {
