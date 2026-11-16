@@ -53,7 +53,7 @@ function sanitize(value: string): string | null {
   // Ne jamais afficher les enveloppes de framework ni le HTML brut.
   if (/^<!doctype|^<html/i.test(trimmed)) return null
   // Enveloppes génériques renvoyées par Symfony en production : sans valeur.
-  if (/^(internal server error|an error occurred|server error|erreur interne)$/i.test(trimmed)) return null
+  if (/^(internal server error|an error occurred|server error|erreur interne|not found)$/i.test(trimmed)) return null
   return trimmed.length > 300 ? `${trimmed.slice(0, 297)}…` : trimmed
 }
 
