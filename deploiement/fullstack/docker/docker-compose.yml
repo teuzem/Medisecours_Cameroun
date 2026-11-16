@@ -1,4 +1,4 @@
-# docker-compose.yml — orchestration complète de l'application
+# docker-compose.yml - orchestration complète de l'application
 # Moteur : Docker Engine 27+ avec le plugin compose v2 → commande `docker compose`
 #          (et JAMAIS `docker-compose` : l'ancien binaire v1 est abandonné,
 #           il n'est plus installé et ses versions sont incompatibles.)
@@ -14,7 +14,7 @@
 # Depuis la racine du projet : ajoute -f docker/docker-compose.yml
 
 # Nom du projet compose. Sert de préfixe aux conteneurs, aux réseaux et aux volumes
-# (ex : monapp_db_data). Doit être en minuscules, sans accent ni majuscule — sinon
+# (ex : monapp_db_data). Doit être en minuscules, sans accent ni majuscule - sinon
 # Docker refuse de démarrer. → remplace {{NOM_PROJET}} par le nom de ton application.
 # (guillemets OBLIGATOIRES : une valeur commençant par `{` serait autrement
 #  interprétée par YAML comme un dictionnaire en « flux » et compose refuserait
@@ -22,7 +22,7 @@
 name: "{{NOM_PROJET}}"
 
 services:
-  # BASE DE DONNÉES — un seul service `db` actif à la fois (choix via COMPOSE_PROFILES)
+  # BASE DE DONNÉES - un seul service `db` actif à la fois (choix via COMPOSE_PROFILES)
   db:
     # Image par défaut : PostgreSQL 16 en Alpine (~90 Mo au lieu de ~430 Mo pour la
     # variante "bookworm" complète). Pin de version : postgres:16 → jamais :latest,
@@ -76,7 +76,7 @@ services:
   # ⚠ Ne jamais l'activer EN MÊME TEMPS que `db` : les deux publieraient ${PORT_DB}
   # sur l'hôte → compose échouerait avec "port is already allocated".
   db-mysql:
-    image: mysql:8.4          # LTS MySQL — pin explicite, jamais :latest
+    image: mysql:8.4          # LTS MySQL - pin explicite, jamais :latest
     profiles: ["mysql"]
     restart: unless-stopped
     ports:
@@ -129,7 +129,7 @@ services:
     networks:
       - reseau-interne
 
-  # BACKEND — API REST (Python, PHP, Java ou Node : voir DOCKERFILE_BACKEND)
+  # BACKEND - API REST (Python, PHP, Java ou Node : voir DOCKERFILE_BACKEND)
   backend:
     build:
       # LAYOUT ATTENDU DU PROJET (à lire une seule fois, il explique les "..") :
@@ -142,7 +142,7 @@ services:
       context: ..
       # Choix du Dockerfile selon ton langage, défini dans .env (voir langages/README.md).
       # ⚠ Le chemin est relatif au `context` (la racine du projet), donc il
-      #   COMMENCE PAR "docker/" — c'est là que sont les Dockerfiles.
+      #   COMMENCE PAR "docker/" - c'est là que sont les Dockerfiles.
       dockerfile: ${DOCKERFILE_BACKEND:-docker/Dockerfile.backend-python}
       args:
         # Transmises au Dockerfile (ARG) pendant le build, jamais aux processus en prod.
@@ -199,13 +199,13 @@ services:
     networks:
       - reseau-interne
 
-  # FRONTEND — SPA ou SSR (Next.js, Vite, ou serveur statique nginx)
+  # FRONTEND - SPA ou SSR (Next.js, Vite, ou serveur statique nginx)
   frontend:
     build:
       # Chemin relatif au dossier docker/ : ../frontend = le dossier frontend de
       # la racine du projet. Adapte si ton frontend vit ailleurs (ex : ../web).
       context: ../frontend
-      # Relatif au `context` (donc ../frontend/docker/Dockerfile.frontend) — d'où
+      # Relatif au `context` (donc ../frontend/docker/Dockerfile.frontend) - d'où
       # le pointeur explicite vers le template :
       dockerfile: ../docker/Dockerfile.frontend
     image: ${NOM_PROJET:-monapp}-frontend
@@ -225,7 +225,7 @@ services:
     networks:
       - reseau-interne
 
-  # WEBSOCKETS — OPTIONNEL (profil "ws"). Sert uniquement si tu as du temps réel.
+  # WEBSOCKETS - OPTIONNEL (profil "ws"). Sert uniquement si tu as du temps réel.
   ws:
     build:
       # Racine du projet comme contexte (même règle que le backend).
@@ -257,7 +257,7 @@ services:
     networks:
       - reseau-interne
 
-  # REDIS — OPTIONNEL (profil "redis") : pub/sub pour scaler les WebSockets
+  # REDIS - OPTIONNEL (profil "redis") : pub/sub pour scaler les WebSockets
   redis:
     # Alpine = image minimale. Le pin `7` évite une surprise en 8.x au prochain build.
     image: redis:7-alpine
@@ -281,13 +281,13 @@ services:
     networks:
       - reseau-interne
 
-# VOLUMES — données persistantes (survivent à `docker compose down`)
+# VOLUMES - données persistantes (survivent à `docker compose down`)
 volumes:
   db_data:      # Postgres / MySQL / Oracle (selon le profil actif)
   uploads:      # fichiers envoyés par les utilisateurs (images, PDF…)
   redis_data:   # files d'attente et cache Redis
 
-# RÉSEAU — conteneurs interconnectés entre eux uniquement
+# RÉSEAU - conteneurs interconnectés entre eux uniquement
 networks:
   reseau-interne:
     # driver bridge = réseau local isolé créé par Docker.

@@ -1,4 +1,4 @@
-# langages/ — quel Dockerfile pour quel backend
+# langages/ - quel Dockerfile pour quel backend
 
 ## Objectif
 
@@ -12,7 +12,7 @@ quels fichiers je prends, et quelles commandes je lance ? ».
 Rappel important : **ce sont les templates qui s'adaptent à ton application, jamais
 l'inverse.** Si ton projet s'appelle `mon-api` au lieu de `api`, si ton entrée est
 `src/main.ts` au lieu de `dist/server.js`, c'est le commentaire du Dockerfile que tu
-changes — pas ton code.
+changes - pas ton code.
 
 ## Prérequis
 
@@ -27,14 +27,14 @@ changes — pas ton code.
 
 | Langage / framework | Dockerfile à copier dans `docker/` | Fichier de dépendances attendu | Commande de build | Commande de lancement | Port |
 |---|---|---|---|---|---|
-| **Python** — FastAPI, Django, Flask | `Dockerfile.backend-python` | `requirements.txt` (ou `pyproject.toml` + Poetry) | `pip install -r requirements.txt` (dans le Dockerfile) | `gunicorn --bind 0.0.0.0:8000 ...` | 8000 |
-| **PHP** — Symfony, Laravel | `Dockerfile.backend-php` | `composer.json` + `composer.lock` | `composer install --no-dev --optimize-autoloader` | `supervisord` → php-fpm + nginx (HTTP sur 8000) | 8000 |
-| **Java** — Spring Boot | `Dockerfile.backend-java` | `pom.xml` (Maven) ou `build.gradle` | `mvn -B package -DskipTests` | `java -XX:+UseContainerSupport -jar app.jar` | 8000 |
-| **Node.js** — Express, NestJS, Fastify | `Dockerfile.backend-node` | `package.json` + `package-lock.json` | `npm ci --omit=dev` (+ `npm run build` si TypeScript) | `node dist/server.js` | 8000 |
+| **Python** - FastAPI, Django, Flask | `Dockerfile.backend-python` | `requirements.txt` (ou `pyproject.toml` + Poetry) | `pip install -r requirements.txt` (dans le Dockerfile) | `gunicorn --bind 0.0.0.0:8000 ...` | 8000 |
+| **PHP** - Symfony, Laravel | `Dockerfile.backend-php` | `composer.json` + `composer.lock` | `composer install --no-dev --optimize-autoloader` | `supervisord` → php-fpm + nginx (HTTP sur 8000) | 8000 |
+| **Java** - Spring Boot | `Dockerfile.backend-java` | `pom.xml` (Maven) ou `build.gradle` | `mvn -B package -DskipTests` | `java -XX:+UseContainerSupport -jar app.jar` | 8000 |
+| **Node.js** - Express, NestJS, Fastify | `Dockerfile.backend-node` | `package.json` + `package-lock.json` | `npm ci --omit=dev` (+ `npm run build` si TypeScript) | `node dist/server.js` | 8000 |
 
 **Le port est 8000 pour tous** : c'est volontaire. `nginx/site.conf`,
 `docker-compose.yml` et `docker/.env` ne changent PAS quand tu changes de langage. Seul
-`DOCKERFILE_BACKEND` change — c'est tout l'intérêt d'avoir un reverse proxy devant.
+`DOCKERFILE_BACKEND` change - c'est tout l'intérêt d'avoir un reverse proxy devant.
 
 ### Comment choisir concrètement
 
@@ -77,7 +77,7 @@ casse la prod un vendredi soir.
        context: ../backend      # ← dossier réel de ton API, vu depuis docker/
        dockerfile: ${DOCKERFILE_BACKEND:-docker/Dockerfile.backend-python}
    ```
-4. **Migrer la base** — soit automatiquement au démarrage (`RUN_MIGRATIONS=1`),
+4. **Migrer la base** - soit automatiquement au démarrage (`RUN_MIGRATIONS=1`),
    soit manuellement :
    ```bash
    docker compose exec backend <commande-de-migration>
@@ -108,7 +108,7 @@ Valeurs à remplacer dans `docker/.env` (et dans le Dockerfile choisi) :
 |---|---|---|
 | `{{DOMAINE}}` | `monapp.fr` | domaine principal (nginx + `APP_URL`) |
 | `{{DOMAINE_API}}` | `api.monapp.fr` | URL publique de l'API : `docker/.env` → `API_PUBLIC` (`https://{{DOMAINE_API}}`) |
-| `{{PORT_BACKEND}}` | `8000` | port hôte de l'API — doit matcher `site.conf` |
+| `{{PORT_BACKEND}}` | `8000` | port hôte de l'API - doit matcher `site.conf` |
 | `{{PORT_DB}}` | `5432` | port hôte de la base (5432/3306/1521 selon le moteur) |
 | `{{MOT_DE_PASSE_DB}}` | `CHANGE_ME` | généré : `openssl rand -hex 32` |
 | `DOCKERFILE_BACKEND` | `docker/Dockerfile.backend-java` | le choix du tableau ci-dessus |
@@ -126,7 +126,7 @@ sudo ss -ltn | grep 8000                       # 127.0.0.1:8000 (jamais 0.0.0.0:
 
 ## Dépannage (3 pannes probables)
 
-### Panne 1 — `502 Bad Gateway` sur `/api/`
+### Panne 1 - `502 Bad Gateway` sur `/api/`
 
 **Cause la plus fréquente** : la `CMD` du Dockerfile ne lance pas le bon fichier
 (`dist/server.js` inexistant, mauvais module gunicorn, jar absent). Le conteneur
@@ -138,7 +138,7 @@ docker compose exec backend ls -la       # le fichier de la CMD existe-t-il ?
 docker compose up -d backend             # redémarrage après correction
 ```
 
-### Panne 2 — conteneur `unhealthy` en boucle
+### Panne 2 - conteneur `unhealthy` en boucle
 
 **Cause** : le healthcheck teste `/api/health`, route qui n'existe pas dans ton
 app (ou qui plante).
@@ -152,7 +152,7 @@ Correction : soit tu crées la route (10 lignes : `{"statut":"ok"}` sans accès 
 soit tu changes `healthcheck.test` dans `docker-compose.yml` pour une route qui
 existe déjà. Les deux valeurs (Dockerfile et compose) doivent tester la même URL.
 
-### Panne 3 — `port is already allocated`
+### Panne 3 - `port is already allocated`
 
 **Cause** : deux services veulent le même port hôte (base installée sur l'hôte +
 conteneur, ou deux profils de base actifs en même temps).
@@ -163,5 +163,5 @@ sudo systemctl stop postgresql     # base native sur l'hôte → on l'arrête
 docker ps -a                       # ou vieux conteneur à supprimer
 ```
 
-Sinon : change le port de l'HÔTE dans `docker/.env` (`PORT_DB=5433`) — le port interne du
+Sinon : change le port de l'HÔTE dans `docker/.env` (`PORT_DB=5433`) - le port interne du
 conteneur reste 5432, seule la ligne `ports:` de compose bouge.

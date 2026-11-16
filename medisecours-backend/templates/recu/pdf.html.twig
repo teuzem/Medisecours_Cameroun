@@ -1,0 +1,104 @@
+{% extends '_document/letterhead.html.twig' %}
+
+{#
+  Reçu de paiement — Pharmacie de l'établissement.
+  Mise en page inspirée des reçus de caisse d'officines camerounaises :
+  fiche patient/référence, détail des articles, montant arrêté, mention du
+  règlement en caisse, cachet + pharmacien.
+
+  Données : Voir PdfGeneratorService::generateRecuPdf().
+#}
+
+{% set accent = '#146B54' %}
+{% set accentDeep = '#0B5345' %}
+{% set accentSoft = '#C8E6DC' %}
+{% set softPanel = '#F1FAF6' %}
+{% set monogram = etablissementMonogram|default('PH') %}
+{% set docKindLabel = 'Reçu de paiement' %}
+{% set titre = titre|default('REÇU DE PAIEMENT') %}
+
+{% block content %}
+
+{# ---------- FICHE ---------- #}
+<table class="kv-table kv-vital">
+  <tr>
+    <td><span class="kv-label">Patient</span><br><span class="kv-value">{{ patientPrenom }} {{ patientNom }}</span></td>
+    <td style="width: 140px;"><span class="kv-label">Date d’émission</span><br><span class="kv-value">{{ date }}</span></td>
+    <td style="width: 150px;"><span class="kv-label">Référence</span><br><span class="kv-value">{{ reference|default('—') }}</span></td>
+  </tr>
+</table>
+
+{# ---------- DÉTAIL ---------- #}
+<div class="section-title">Détail de la délivrance</div>
+<table style="width:100%; border-collapse:collapse; margin-bottom:6px;">
+  <thead>
+    <tr>
+      {% for h in ['Article', 'Posologie / forme', 'Qté'] %}
+      <th style="text-align:{{ loop.last ? 'center' : 'left' }}; font-size:8px; letter-spacing:1.4px; text-transform:uppercase; color:#146B54; padding:6px 8px; border-bottom:2px solid #146B54;">{{ h }}</th>
+      {% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for m in medicaments %}
+    <tr>
+      <td style="padding:8px; border-bottom:1px solid #E7F0EC; font-size:11px; font-weight:bold; color:#111827;">{{ m.nom }}</td>
+      <td style="padding:8px; border-bottom:1px solid #E7F0EC; font-size:10px; color:#374151;">{{ m.posologie }}{% if m.forme %} · {{ m.forme }}{% endif %}</td>
+      <td style="padding:8px; border-bottom:1px solid #E7F0EC; font-size:11px; text-align:center; font-weight:600; color:#111827;">{{ m.quantite ?? '—' }}</td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="3" style="padding:12px; font-size:10px; color:#6B7280; font-style:italic;">Aucun article enregistré sur cette ordonnance.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{# ---------- TOTAL ---------- #}
+<table style="width:100%; border-collapse:collapse; margin: 10px 0 14px 0;">
+  <tr>
+    <td style="width: 55%;"></td>
+    <td style="width: 45%; border:2px solid #146B54; border-radius:10px; padding: 10px 14px; background:#F1FAF6;">
+      <div style="font-size:8px; font-weight:bold; letter-spacing:1.6px; text-transform:uppercase; color:#146B54;">Montant total</div>
+      <div style="font-size:22px; font-weight:bold; color:#0B5345; margin-top:2px; letter-spacing:0.2px;">{{ montantTotal|number_format(0, ',', ' ') }} FCFA</div>
+      <div style="font-size:8.5px; color:#4B5563; margin-top:3px;">Montant exprimé en francs CFA (XAF).</div>
+    </td>
+  </tr>
+</table>
+
+{# ---------- RÈGLEMENT ---------- #}
+<div class="section-title">Règlement</div>
+<div style="border:1px solid #C8E6DC; border-left:3px solid #146B54; border-radius:10px; padding:14px 16px; margin-bottom:8px; background:#ffffff;">
+  {% if payeLe %}
+  <p class="prose" style="font-size:11.5px;"><strong>Paiement reçu en caisse</strong> le {{ payeLe }}. Merci de votre confiance.</p>
+  {% else %}
+  <p class="prose" style="font-size:11.5px;"><strong>Facture émise en l’attente d’un règlement.</strong> Le paiement s’effectue exclusivement à la caisse de la pharmacie{% if centreNom %} — {{ centreNom }}{% endif %}. Le présent document est une facture pro forma tant que la case « Payée » n’est pas validée.</p>
+  {% endif %}
+  <p class="prose" style="font-size:9.5px; color:#4B5563; margin-top:6px;">Ce reçu atteste de la transaction commerciale entre la pharmacie et le patient. Il ne tient pas lieu de facture normalisée au sens de la réglementation fiscale. Conserver ce document pour toute réclamation.</p>
+</div>
+
+{# ---------- CACHET + SIGNATURE ---------- #}
+<table class="seals-table">
+  <tr>
+    <td class="seal-left">
+      {% if cachetDataUri %}
+      <img src="{{ cachetDataUri }}" alt="Cachet de la pharmacie" class="seal-img">
+      {% else %}
+      <div class="stamp">Cachet de la pharmacie<span>{{ etablissementNom|default('Pharmacie') }}</span>{% if etablissementVille %}<span>{{ etablissementVille }}</span>{% endif %}</div>
+      {% endif %}
+      {% if etablissementNom %}
+      <div style="font-size: 11px; font-weight: bold; color: {{ accentDeep }}; margin-top: 6px;">{{ etablissementNom }}</div>
+      {% if etablissementVille %}<div style="font-size: 8px; color: #6B7280;">{{ etablissementVille }}</div>{% endif %}
+      {% endif %}
+    </td>
+    <td class="seal-right">
+      <div class="signature-block">
+        {% if signatureDataUri %}<img src="{{ signatureDataUri }}" alt="Signature du pharmacien" class="signature-img">{% endif %}
+        <div class="signature-line"></div>
+        <div class="signature-label">Le Pharmacien</div>
+        <div class="signature-name">{{ facturePar|default('—') }}</div>
+        {% if payeLe %}<div class="signature-role">Règlement confirmé en caisse le {{ payeLe }}</div>{% endif %}
+      </div>
+    </td>
+  </tr>
+</table>
+{% endblock %}

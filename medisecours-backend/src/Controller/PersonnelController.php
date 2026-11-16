@@ -336,11 +336,14 @@ class PersonnelController extends AbstractController
         $today = new \DateTimeImmutable('today');
         $stats = match ($personnel->getTypePersonnel()) {
             PersonnelSante::TYPE_RECEPTIONNISTE => $this->receptionDashboard($centre, $today),
-            PersonnelSante::TYPE_INFIRMIER, PersonnelSante::TYPE_AIDE_SOIGNANT, PersonnelSante::TYPE_SAGE_FEMME => $this->careDashboard($centre, $today),
+            PersonnelSante::TYPE_INFIRMIER => $this->careDashboard($centre, $today),
+            PersonnelSante::TYPE_AIDE_SOIGNANT => $this->nursingDashboard($centre, $today),
+            PersonnelSante::TYPE_SAGE_FEMME => $this->materniteDashboard($centre, $today),
             PersonnelSante::TYPE_PHARMACIEN => $this->pharmacyDashboard($centre, $today),
             PersonnelSante::TYPE_AMBULANCIER => $this->ambulanceDashboard($centre, $today),
-            PersonnelSante::TYPE_TECHNICIEN_LABO, PersonnelSante::TYPE_MANIPULATEUR_RADIO => $this->specialisedDashboard($centre, $today),
-            PersonnelSante::TYPE_ARCHIVISTE => $this->receptionDashboard($centre, $today),
+            PersonnelSante::TYPE_TECHNICIEN_LABO => $this->specialisedDashboard($centre, $today),
+            PersonnelSante::TYPE_MANIPULATEUR_RADIO => $this->imagerieDashboard($centre, $today),
+            PersonnelSante::TYPE_ARCHIVISTE => $this->archivesDashboard($centre, $today),
             default => [],
         };
 
@@ -503,12 +506,7 @@ class PersonnelController extends AbstractController
     public function searchPatients(Request $request): JsonResponse
     {
         $personnel = $this->requireActivePersonnel();
-        $this->requirePersonnelTypes($personnel, [
-            PersonnelSante::TYPE_RECEPTIONNISTE,
-            PersonnelSante::TYPE_INFIRMIER,
-            PersonnelSante::TYPE_AIDE_SOIGNANT,
-            PersonnelSante::TYPE_SAGE_FEMME,
-        ], 'Recherche patient réservée à l\'accueil et aux soignants.');
+        $this->requirePersonnelTypes($personnel, self::GROUP_ACCUEIL, 'Recherche patient réservée à l\'accueil et aux soignants.');
 
         $centre = $personnel->getEtablissement();
         $this->schemaSelfHeal->ensureWriteSchema('recherche_patients');
@@ -630,6 +628,7 @@ class PersonnelController extends AbstractController
     public function listDossiers(Request $request): JsonResponse
     {
         $personnel = $this->requireActivePersonnel();
+        $this->requirePersonnelTypes($personnel, self::GROUP_DOSSIER_LECTURE, 'Liste des dossiers réservée aux rôles du circuit patient.');
         $centre = $personnel->getEtablissement();
         $this->schemaSelfHeal->ensureWriteSchema('dossiers_list');
         $query = trim((string) $request->query->get('q', ''));
@@ -663,12 +662,7 @@ class PersonnelController extends AbstractController
     public function admitPatient(Request $request): JsonResponse
     {
         $personnel = $this->requireActivePersonnel();
-        $this->requirePersonnelTypes($personnel, [
-            PersonnelSante::TYPE_RECEPTIONNISTE,
-            PersonnelSante::TYPE_INFIRMIER,
-            PersonnelSante::TYPE_AIDE_SOIGNANT,
-            PersonnelSante::TYPE_SAGE_FEMME,
-        ], 'Admission réservée à l\'accueil et aux soignants.');
+        $this->requirePersonnelTypes($personnel, self::GROUP_ACCUEIL, 'Admission réservée à l\'accueil et aux soignants.');
 
         $centre = $personnel->getEtablissement();
         // Le chemin d'écriture (dossier + événements + constantes) doit
@@ -780,6 +774,7 @@ class PersonnelController extends AbstractController
     public function showDossier(int $id): JsonResponse
     {
         $personnel = $this->requireActivePersonnel();
+        $this->requirePersonnelTypes($personnel, self::GROUP_DOSSIER_LECTURE, 'Lecture des dossiers réservée aux rôles du circuit patient.');
         $centre = $personnel->getEtablissement();
         $this->schemaSelfHeal->ensureWriteSchema('dossier_show');
 
@@ -828,6 +823,7 @@ class PersonnelController extends AbstractController
     public function closeDossier(int $id, Request $request): JsonResponse
     {
         $personnel = $this->requireActivePersonnel();
+        $this->requirePersonnelTypes($personnel, self::GROUP_CERTIFIES, 'La clôture de dossier est réservée aux infirmiers et aux sages-femmes.');
         $centre = $personnel->getEtablissement();
         $this->schemaSelfHeal->ensureWriteSchema('dossier_cloture');
 
@@ -905,6 +901,7 @@ class PersonnelController extends AbstractController
     public function suivi(): JsonResponse
     {
         $personnel = $this->requireActivePersonnel();
+        $this->requirePersonnelTypes($personnel, self::GROUP_ACCUEIL, 'Le suivi temps réel est réservé à l\'accueil et aux soignants.');
         $centre = $personnel->getEtablissement();
         $today = (new \DateTimeImmutable())->setTime(0, 0, 0);
 
@@ -967,6 +964,8 @@ class PersonnelController extends AbstractController
     #[Route('/api/personnel/dossiers/{id}/signes-vitaux', name: 'api_personnel_dossier_vitaux_list', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function listSignesVitaux(int $id): JsonResponse
     {
+        $personnel = $this->requireActivePersonnel();
+        $this->requirePersonnelTypes($personnel, self::GROUP_DOSSIER_LECTURE, 'Historique des constantes réservé aux rôles du circuit patient.');
         $dossier = $this->resolveOwnDossier($id);
 
         $rows = $this->em->getRepository(SigneVitaux::class)->createQueryBuilder('s')
@@ -996,12 +995,7 @@ class PersonnelController extends AbstractController
     public function addSignesVitaux(int $id, Request $request): JsonResponse
     {
         $personnel = $this->requireActivePersonnel();
-        $this->requirePersonnelTypes($personnel, [
-            PersonnelSante::TYPE_RECEPTIONNISTE,
-            PersonnelSante::TYPE_INFIRMIER,
-            PersonnelSante::TYPE_AIDE_SOIGNANT,
-            PersonnelSante::TYPE_SAGE_FEMME,
-        ], 'Recueil de signes vitaux réservé à l\'accueil et aux soignants.');
+        $this->requirePersonnelTypes($personnel, self::GROUP_ACCUEIL, 'Recueil de signes vitaux réservé à l\'accueil et aux soignants.');
 
         $this->schemaSelfHeal->ensureWriteSchema('dossier_vitaux_add');
 
@@ -1062,6 +1056,14 @@ class PersonnelController extends AbstractController
         if (!in_array($type, [DossierEvenement::TYPE_NOTE, DossierEvenement::TYPE_LABO, DossierEvenement::TYPE_RADIO], true)) {
             throw new BadRequestHttpException('Type de note invalide (NOTE, LABO ou RADIO).');
         }
+        if ($type === DossierEvenement::TYPE_NOTE
+            && !in_array($personnel->getTypePersonnel(), [
+                PersonnelSante::TYPE_INFIRMIER,
+                PersonnelSante::TYPE_AIDE_SOIGNANT,
+                PersonnelSante::TYPE_SAGE_FEMME,
+            ], true)) {
+            throw new AccessDeniedHttpException('Les notes cliniques sont réservées aux infirmiers, aides-soignants et sages-femmes.');
+        }
         if ($type === DossierEvenement::TYPE_LABO && $personnel->getTypePersonnel() !== PersonnelSante::TYPE_TECHNICIEN_LABO) {
             throw new AccessDeniedHttpException('Les résultats de laboratoire sont réservés au technicien de laboratoire.');
         }
@@ -1116,6 +1118,7 @@ class PersonnelController extends AbstractController
         $this->schemaSelfHeal->ensureWriteSchema('dossier_document_create');
 
         $personnel = $this->requireActivePersonnel();
+        $this->requirePersonnelTypes($personnel, self::GROUP_CERTIFIES, 'L\'émission de documents officiels est réservée aux infirmiers et aux sages-femmes.');
         $dossier = $this->resolveOwnDossier($id);
         $data = $request->toArray();
 
@@ -1185,6 +1188,8 @@ class PersonnelController extends AbstractController
     #[Route('/api/personnel/dossiers/{id}/documents', name: 'api_personnel_dossier_documents', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function listDocumentActes(int $id): JsonResponse
     {
+        $personnel = $this->requireActivePersonnel();
+        $this->requirePersonnelTypes($personnel, self::GROUP_DOSSIER_LECTURE, 'Documents du dossier réservés aux rôles du circuit patient.');
         $dossier = $this->resolveOwnDossier($id);
 
         $rows = $this->em->getRepository(DossierEvenement::class)->createQueryBuilder('e')
@@ -1209,6 +1214,7 @@ class PersonnelController extends AbstractController
     public function listAllDocuments(): JsonResponse
     {
         $personnel = $this->requireActivePersonnel();
+        $this->requirePersonnelTypes($personnel, self::GROUP_DOSSIER_LECTURE, 'Le fil des documents est réservé aux rôles du circuit patient.');
         $centre = $personnel->getEtablissement();
 
         $rows = $this->em->getRepository(DossierEvenement::class)->createQueryBuilder('e')
@@ -1241,6 +1247,7 @@ class PersonnelController extends AbstractController
     public function documentPdf(int $id, int $eventId): StreamedResponse
     {
         $personnel = $this->requireActivePersonnel();
+        $this->requirePersonnelTypes($personnel, self::GROUP_DOSSIER_LECTURE, 'Le téléchargement est réservé aux rôles du circuit patient.');
         $dossier = $this->resolveOwnDossier($id);
 
         $evenement = $this->em->getRepository(DossierEvenement::class)->find($eventId);
@@ -1270,9 +1277,23 @@ class PersonnelController extends AbstractController
             'signataireFonction' => $auteur instanceof PersonnelSante ? ($auteur->getFonction() ?? $auteur->getTypePersonnel()) : '',
             'signatureHash' => $evenement->getSignatureHash(),
             'etablissementNom' => $centre?->getNom() ?? '',
+            'etablissementId' => $centre?->getId(),
+            'etablissementType' => $centre?->getType(),
             'etablissementVille' => $centre?->getVille() ?? '',
+            'etablissementRegion' => $centre?->getRegion(),
+            'etablissementAdresse' => $centre?->getAdresse(),
+            'etablissementQuartier' => $centre?->getQuartier(),
             'etablissementTelephone' => $centre?->getTelephone() ?? '',
+            'etablissementEmail' => $centre?->getEmail(),
+            'etablissementSiteWeb' => $centre?->getSiteWeb(),
+            'etablissementRccm' => $centre?->getRccm(),
+            'etablissementNiu' => $centre?->getNiu(),
+            'etablissementAgrement' => $centre?->getAgrement(),
+            'etablissementStatut' => $centre?->getStatut() === 'prive' ? 'Établissement privé' : 'Établissement public',
+            'dirigeantNom' => $centre?->getDirigeantNom(),
+            'dirigeantGrade' => $centre?->getDirigeantGrade(),
             'cachetDataUri' => $evenement->getCachetUrl() ?? $centre?->getCachetUrl(),
+            'logoDataUri' => $centre?->getLogoUrl(),
         ]);
 
         return new StreamedResponse(function () use ($pdf): void {
@@ -1319,6 +1340,242 @@ class PersonnelController extends AbstractController
         }
 
         return ['soins' => $statuts, 'realisesJour' => $todayCount];
+    }
+
+    private function nursingDashboard(CentreDeSante $centre, \DateTimeImmutable $today): array
+    {
+        $repo = $this->em->getRepository(\App\Entity\ActeNursing::class);
+        $tomorrow = $today->modify('+1 day');
+        $weekStart = $today->modify('-6 days');
+
+        $actesJour = (int) $repo->createQueryBuilder('a')
+            ->select('COUNT(a.id)')
+            ->andWhere('a.centre = :centre AND a.createdAt >= :today AND a.createdAt < :tomorrow')
+            ->setParameter('centre', $centre)
+            ->setParameter('today', $today)
+            ->setParameter('tomorrow', $tomorrow)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $patientsVusJour = (int) $repo->createQueryBuilder('a')
+            ->select('COUNT(DISTINCT a.dossier)')
+            ->andWhere('a.centre = :centre AND a.createdAt >= :today AND a.createdAt < :tomorrow')
+            ->setParameter('centre', $centre)
+            ->setParameter('today', $today)
+            ->setParameter('tomorrow', $tomorrow)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $transmissionsJour = (int) $repo->createQueryBuilder('a')
+            ->select('COUNT(a.id)')
+            ->andWhere('a.centre = :centre AND a.type = :type AND a.createdAt >= :today AND a.createdAt < :tomorrow')
+            ->setParameter('centre', $centre)
+            ->setParameter('type', \App\Entity\ActeNursing::TYPE_TRANSMISSION)
+            ->setParameter('today', $today)
+            ->setParameter('tomorrow', $tomorrow)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $actesSemaine = (int) $repo->createQueryBuilder('a')
+            ->select('COUNT(a.id)')
+            ->andWhere('a.centre = :centre AND a.createdAt >= :weekStart')
+            ->setParameter('centre', $centre)
+            ->setParameter('weekStart', $weekStart)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return [
+            'actesJour' => $actesJour,
+            'patientsVusJour' => $patientsVusJour,
+            'transmissionsJour' => $transmissionsJour,
+            'actesSemaine' => $actesSemaine,
+        ];
+    }
+
+    private function materniteDashboard(CentreDeSante $centre, \DateTimeImmutable $today): array
+    {
+        $repo = $this->em->getRepository(\App\Entity\Grossesse::class);
+
+        $suivies = (int) $repo->createQueryBuilder('g')
+            ->select('COUNT(g.id)')
+            ->andWhere('g.centre = :centre AND g.statut = :statut')
+            ->setParameter('centre', $centre)
+            ->setParameter('statut', \App\Entity\Grossesse::STATUT_SUIVI)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $imminentes = (int) $repo->createQueryBuilder('g')
+            ->select('COUNT(g.id)')
+            ->andWhere('g.centre = :centre AND g.statut = :statut AND g.dpa <= :limit')
+            ->setParameter('centre', $centre)
+            ->setParameter('statut', \App\Entity\Grossesse::STATUT_SUIVI)
+            ->setParameter('limit', $today->modify('+14 days'))
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $risqueEleve = (int) $repo->createQueryBuilder('g')
+            ->select('COUNT(g.id)')
+            ->andWhere('g.centre = :centre AND g.statut = :statut AND g.risque = :risque')
+            ->setParameter('centre', $centre)
+            ->setParameter('statut', \App\Entity\Grossesse::STATUT_SUIVI)
+            ->setParameter('risque', \App\Entity\Grossesse::RISQUE_ELEVE)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $cpnJour = (int) $this->em->getRepository(\App\Entity\ConsultationPrenatale::class)->createQueryBuilder('c')
+            ->select('COUNT(c.id)')
+            ->andWhere('c.centre = :centre AND c.date >= :today AND c.date < :tomorrow')
+            ->setParameter('centre', $centre)
+            ->setParameter('today', $today)
+            ->setParameter('tomorrow', $today->modify('+1 day'))
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $mois = new \DateTimeImmutable('first day of this month');
+        $postnatalesMois = (int) $this->em->getRepository(\App\Entity\VisitePostnatale::class)->createQueryBuilder('v')
+            ->select('COUNT(v.id)')
+            ->andWhere('v.centre = :centre AND v.date >= :mois')
+            ->setParameter('centre', $centre)
+            ->setParameter('mois', $mois)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $apgarBas = (int) $repo->createQueryBuilder('g')
+            ->select('COUNT(g.id)')
+            ->andWhere('g.centre = :centre AND g.statut = :statut AND g.dateAccouchement >= :mois AND g.apgarCinq IS NOT NULL AND g.apgarCinq < 7')
+            ->setParameter('centre', $centre)
+            ->setParameter('statut', \App\Entity\Grossesse::STATUT_ACCOUCHEE)
+            ->setParameter('mois', $mois)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return [
+            'suivies' => $suivies,
+            'imminentes' => $imminentes,
+            'risqueEleve' => $risqueEleve,
+            'cpnJour' => $cpnJour,
+            'postnatalesMois' => $postnatalesMois,
+            'apgarBas' => $apgarBas,
+        ];
+    }
+
+    private function imagerieDashboard(CentreDeSante $centre, \DateTimeImmutable $today): array
+    {
+        $repo = $this->em->getRepository(\App\Entity\ExamenImagerie::class);
+
+        $rows = $repo->createQueryBuilder('e')
+            ->select('e.statut', 'COUNT(e.id) AS total')
+            ->andWhere('e.centre = :centre')
+            ->setParameter('centre', $centre)
+            ->groupBy('e.statut')
+            ->getQuery()
+            ->getArrayResult();
+
+        $examens = array_fill_keys(\App\Entity\ExamenImagerie::STATUTS, 0);
+        foreach ($rows as $row) {
+            $examens[(string) $row['statut']] = (int) $row['total'];
+        }
+
+        $tomorrow = $today->modify('+1 day');
+        $programmesJour = (int) $repo->createQueryBuilder('e')
+            ->select('COUNT(e.id)')
+            ->andWhere('e.centre = :centre AND e.scheduledAt >= :today AND e.scheduledAt < :tomorrow')
+            ->setParameter('centre', $centre)
+            ->setParameter('today', $today)
+            ->setParameter('tomorrow', $tomorrow)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $publiesJour = (int) $repo->createQueryBuilder('e')
+            ->select('COUNT(e.id)')
+            ->andWhere('e.centre = :centre AND e.publieAt >= :today')
+            ->setParameter('centre', $centre)
+            ->setParameter('today', $today)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $urgents = (int) $repo->createQueryBuilder('e')
+            ->select('COUNT(e.id)')
+            ->andWhere('e.centre = :centre')
+            ->andWhere('e.statut NOT IN (:fermes)')
+            ->andWhere('e.priorite IN (:priorites)')
+            ->setParameter('centre', $centre)
+            ->setParameter('fermes', [\App\Entity\ExamenImagerie::STATUT_PUBLIE, \App\Entity\ExamenImagerie::STATUT_ANNULE])
+            ->setParameter('priorites', [\App\Entity\ExamenImagerie::PRIORITE_URGENTE, \App\Entity\ExamenImagerie::PRIORITE_STAT])
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return [
+            'examens' => $examens,
+            'programmesJour' => $programmesJour,
+            'publiesJour' => $publiesJour,
+            'urgents' => $urgents,
+            'aValider' => $examens[\App\Entity\ExamenImagerie::STATUT_A_VALIDER],
+        ];
+    }
+
+    private function archivesDashboard(CentreDeSante $centre, \DateTimeImmutable $today): array
+    {
+        $repo = $this->em->getRepository(\App\Entity\ArchiveDossier::class);
+
+        $enAttente = (int) $this->em->getRepository(DossierMedical::class)->createQueryBuilder('d')
+            ->select('COUNT(d.id)')
+            ->leftJoin(\App\Entity\ArchiveDossier::class, 'a', 'WITH', 'a.dossier = d')
+            ->andWhere('d.centre = :centre AND d.statut = :statut AND a.id IS NULL')
+            ->setParameter('centre', $centre)
+            ->setParameter('statut', DossierMedical::STATUT_CLOS)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $enCours = (int) $repo->createQueryBuilder('a')
+            ->select('COUNT(a.id)')
+            ->andWhere('a.centre = :centre AND a.statut = :statut')
+            ->setParameter('centre', $centre)
+            ->setParameter('statut', \App\Entity\ArchiveDossier::STATUT_EN_COURS)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $sortis = (int) $repo->createQueryBuilder('a')
+            ->select('COUNT(a.id)')
+            ->andWhere('a.centre = :centre AND a.statut = :statut')
+            ->setParameter('centre', $centre)
+            ->setParameter('statut', \App\Entity\ArchiveDossier::STATUT_SORTI)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $mois = new \DateTimeImmutable('first day of this month');
+        $consultationsMois = (int) $this->em->getRepository(\App\Entity\ArchiveConsultation::class)->createQueryBuilder('c')
+            ->select('COUNT(c.id)')
+            ->andWhere('c.centre = :centre AND c.sortieAt >= :mois')
+            ->setParameter('centre', $centre)
+            ->setParameter('mois', $mois)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $retards = (int) $this->em->getRepository(\App\Entity\ArchiveConsultation::class)->createQueryBuilder('c')
+            ->select('COUNT(c.id)')
+            ->andWhere('c.centre = :centre AND c.retourAt IS NULL AND c.sortieAt < :limite')
+            ->setParameter('centre', $centre)
+            ->setParameter('limite', (new \DateTimeImmutable())->modify('-15 days'))
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $archivesCeMois = (int) $repo->createQueryBuilder('a')
+            ->select('COUNT(a.id)')
+            ->andWhere('a.centre = :centre AND a.archivedAt >= :mois')
+            ->setParameter('centre', $centre)
+            ->setParameter('mois', $mois)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return [
+            'enAttente' => $enAttente,
+            'enCours' => $enCours,
+            'sortis' => $sortis,
+            'consultationsMois' => $consultationsMois,
+            'archivesCeMois' => $archivesCeMois,
+            'retards' => $retards,
+        ];
     }
 
     private function pharmacyDashboard(CentreDeSante $centre, \DateTimeImmutable $today): array

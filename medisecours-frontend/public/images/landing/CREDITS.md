@@ -1,4 +1,4 @@
-# Crédits photo — landing MediSecours
+# Crédits photo - landing MediSecours
 
 Photographies authentiques de structures et de soins au Cameroun.
 Téléchargées depuis Wikimedia Commons, licences libres commerciales.

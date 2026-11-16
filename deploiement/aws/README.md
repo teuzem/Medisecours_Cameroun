@@ -1,4 +1,4 @@
-# AWS — Déploiement pour débutant complet
+# AWS - Déploiement pour débutant complet
 
 > Destiné à quelqu'un qui n'a **jamais** ouvert AWS, ni même manipulé de
 > machine virtuelle. Tout est expliqué ici : les mots bizarres, les clics à
@@ -12,14 +12,14 @@ Te permettre de déployer l'application de référence (frontend Next.js, API
 Symfony, base PostgreSQL, service WebSockets) sur AWS, en suivant **une seule
 des deux voies** :
 
-- **Voie A — « EC2 = un VPS comme les autres »** : tu loues une machine
+- **Voie A - « EC2 = un VPS comme les autres »** : tu loues une machine
   virtuelle Ubuntu 24.04 et tu répètes *exactement* la même procédure
   docker-compose + nginx que sur un VPS classique. C'est la voie à prendre
   quand tu débutes : une seule machine à comprendre, un seul pare-feu, une
   seule facture à surveiller. La suite du déploiement (Docker, nginx, domaine,
-  certificat) est décrite dans **`../fullstack/vps/`** — cette section AWS
+  certificat) est décrite dans **`../fullstack/vps/`** - cette section AWS
   s'arrête au moment où la machine est en ligne et tu peux te connecter.
-- **Voie B — services managés** : tu supprimes la notion de « serveur ».
+- **Voie B - services managés** : tu supprimes la notion de « serveur ».
   Le frontend part sur S3 + CloudFront, la base sur RDS, l'API sur ECS
   Fargate. Chaque brique est gérée par AWS (mises à jour, sauvegardes,
   redémarrages). Plus de serveur à administrer, mais plus de fichiers à
@@ -40,11 +40,11 @@ réutilise-les partout.
 |---|---|---|
 | `{{NOM_PROJET}}` | Nom court du projet, **en minuscules, sans accent ni espace** (il sert de nom à des ressources AWS entières) | `medisecours` |
 | `{{DOMAINE}}` | Ton nom de domaine | `example.org` |
-| `{{IP_SERVEUR}}` | L'adresse publique (IPv4) de l'instance EC2 — tu la récupères à l'étape 5 de `ec2.md` | `52.14.10.20` |
+| `{{IP_SERVEUR}}` | L'adresse publique (IPv4) de l'instance EC2 - tu la récupères à l'étape 5 de `ec2.md` | `52.14.10.20` |
 | `{{REGION}}` | La région AWS où tu travailles. On utilise **`eu-west-1`** (Irlande, Europe de l'Ouest) partout dans ce guide | `eu-west-1` |
 | `{{EMAIL_ADMIN}}` | Ton adresse email : réception des alertes de facture, validation de certificat | `toi@exemple.org` |
 | `{{ACCESS_KEY_ID}}` | L'identifiant de la clé d'accès de ton **utilisateur IAM** (jamais du compte root) | `AKIAIOSFODNN7EXAMPLE` |
-| `{{SECRET_ACCESS_KEY}}` | Le secret correspondant à cette clé — affiché **une seule fois** à la création | *(gardé secret)* |
+| `{{SECRET_ACCESS_KEY}}` | Le secret correspondant à cette clé - affiché **une seule fois** à la création | *(gardé secret)* |
 | `{{COMPTE_AWS}}` | Ton numéro de compte AWS : 12 chiffres, visible en haut à droite de la console | `123456789012` |
 | `{{ZONE_ID}}` | L'identifiant de ta zone DNS Route53 (commence par `Z…`) | `Z123456789ABCDEFGHI` |
 
@@ -56,7 +56,7 @@ réutilise-les partout.
    si tu restes dans le Free Tier) : https://aws.amazon.com/console/
 2. **Un utilisateur IAM** créé dans ce compte (pas le compte root) avec les
    politiques nécessaires, et ses clés `{{ACCESS_KEY_ID}}` /
-   `{{SECRET_ACCESS_KEY}}` — c'est ce que tu installes sur ta machine.
+   `{{SECRET_ACCESS_KEY}}` - c'est ce que tu installes sur ta machine.
 3. **AWS CLI v2** installé et configuré sur ta machine : voir `cli.md`.
 4. **Un domaine** enregistré quelque part (pas forcément chez AWS).
 5. **Un terminal** : PowerShell ou un terminal WSL/Git Bash sous Windows,
@@ -67,7 +67,7 @@ Vérifie que tout est en place avant de continuer :
 
 ```bash
 # Affiche ton identité d'accès : compte, utilisateur IAM utilisé.
-# Si tu vois "Arn": "...:root", TU ES SUR LE COMPTE ROOT — arrête-toi et
+# Si tu vois "Arn": "...:root", TU ES SUR LE COMPTE ROOT - arrête-toi et
 # reviens à cli.md pour créer un utilisateur IAM.
 aws sts get-caller-identity
 ```
@@ -89,77 +89,77 @@ Sortie attendue (les chiffres changent) :
 Le jargon AWS, sans détour. Chaque terme indique **à quoi il sert
 concrètement** dans notre déploiement.
 
-- **Compte AWS** — ton coffre-fort chez Amazon. Un compte = une identité de
+- **Compte AWS** - ton coffre-fort chez Amazon. Un compte = une identité de
   facturation unique. Tu en crées un seul, avec ta carte bancaire.
-- **Compte root (super-admin)** — le compte « propriétaire » créé à
+- **Compte root (super-admin)** - le compte « propriétaire » créé à
   l'inscription : email + mot de passe principaux. Il a tous les droits sur
   tout. **Il ne sert qu'à créer les utilisateurs IAM, une fois.** Au
   quotidien, ne l'utilise jamais : si ses clés fuient, l'attaquant peut
   supprimer tout ton compte et extorquer de l'argent.
-- **IAM (Identity and Access Management)** — le service de gestion des
+- **IAM (Identity and Access Management)** - le service de gestion des
   identités. Un **utilisateur IAM** = un sous-compte avec son propre login et
   ses propres clés. Une **politique (policy)** = un document JSON qui dit ce
   que l'utilisateur a le droit de faire (`AmazonEC2FullAccess`, ou un périmètre
   restreint). On donne à notre utilisateur les droits de gérer EC2, S3, RDS,
   ECS… sans lui donner les droits de facturation.
-- **Région** — un grand centre de données géographique : `eu-west-1`
+- **Région** - un grand centre de données géographique : `eu-west-1`
   (Irlande), `us-east-1` (Virginie). **Tout ce que tu crées vit dans une
   région** ; une ressource d'Irlande n'est pas visible depuis Frankfurt.
-- **Zone de disponibilité (AZ)** — sous-division d'une région : un bâtiment
+- **Zone de disponibilité (AZ)** - sous-division d'une région : un bâtiment
   séparé, alimenté indépendamment. Il y en a au moins 3 par région. Deux
   machines dans 2 AZ survivent à la panne d'un bâtiment.
-- **VPC par défaut (Virtual Private Cloud)** — ton réseau privé *dans* le
+- **VPC par défaut (Virtual Private Cloud)** - ton réseau privé *dans* le
   cloud : un bloc d'adresses IP (ici `10.0.0.0/16`) découpé en sous-réseaux.
   AWS en a déjà créé un automatiquement à l'ouverture du compte : le « VPC
   par défaut ». On le réutilise tel quel pour la voie A et pour RDS.
-- **Security Group (SG)** — **le pare-feu**. Liste blanche de ports ouverts :
+- **Security Group (SG)** - **le pare-feu**. Liste blanche de ports ouverts :
   « le port 22 uniquement depuis mon IP », « le port 443 depuis partout ».
   Il s'applique à l'instance, il est *stateful* (la réponse sort toujours).
   *Ne pas confondre avec les Network ACL : couches bas niveau, on n'en a pas
   besoin ici.*
-- **Key Pair (paire de clés)** — le couple « clé publique / clé privée » qui
+- **Key Pair (paire de clés)** - le couple « clé publique / clé privée » qui
   ouvre le SSH. AWS garde la clé publique, tu télécharges la clé privée en
   fichier `.pem` **une seule fois** (jamais re-téléchargeable). Sans ce
   fichier : aucune connexion possible, même avec le bon mot de passe (il n'y
   a pas de mot de passe).
-- **AMI (Amazon Machine Image)** — le « disque de démarrage » d'une machine :
+- **AMI (Amazon Machine Image)** - le « disque de démarrage » d'une machine :
   système d'exploitation + logiciels préinstallés. On choisit l'AMI
   officielle **Ubuntu 24.04 LTS** maintenue par Canonical.
-- **Instance** — **la machine virtuelle elle-même** : un serveur complet qui
+- **Instance** - **la machine virtuelle elle-même** : un serveur complet qui
   tourne dans le datacenter AWS. C'est l'équivalent exact de ton VPS. Tu lui
   parles en SSH, tu y installes Docker, il tourne 24 h/24.
-- **EBS (Elastic Block Store)** — **le disque dur de l'instance**. Le disque
+- **EBS (Elastic Block Store)** - **le disque dur de l'instance**. Le disque
   de démarrage est un volume EBS ; il survit à un redémarrage, il est facturé
   au Go. `gp3` = la génération actuelle, économique.
-- **Snapshot** — copie instantanée d'un volume EBS dans S3. Sert de
+- **Snapshot** - copie instantanée d'un volume EBS dans S3. Sert de
   sauvegarde : on en fait un avant une mise à jour risquée, on en restaure
-  pour revenir en arrière. Facturé au Go stocké — d'où le piège n° 5 plus bas.
-- **S3 (Simple Storage Service)** — le « Dropbox d'AWS » : un stockage
+  pour revenir en arrière. Facturé au Go stocké - d'où le piège n° 5 plus bas.
+- **S3 (Simple Storage Service)** - le « Dropbox d'AWS » : un stockage
   d'objets (fichiers) infini, disponible partout, facturé au Go. Idéal pour le
   frontend statique exporté de Next.js, et pour les sauvegardes.
-- **CloudFront** — le **CDN** : des serveurs répartis dans le monde qui
+- **CloudFront** - le **CDN** : des serveurs répartis dans le monde qui
   gardent une copie de tes fichiers près des visiteurs. Résultat : site plus
   rapide, HTTPS géré, et peu de trafic qui remonte jusqu'à S3.
-- **RDS (Relational Database Service)** — PostgreSQL/MySQL **managé** : AWS
+- **RDS (Relational Database Service)** - PostgreSQL/MySQL **managé** : AWS
   installe la base, fait les sauvegardes automatiques, applique les patches,
   redémarre si besoin. Toi, tu ne fais que `CREATE DATABASE`. Alternative à
   PostgreSQL lancé dans un conteneur sur la machine.
-- **ECS / Fargate** — ECS = le service d'orchestration de conteneurs
+- **ECS / Fargate** - ECS = le service d'orchestration de conteneurs
   d'AWS (l'équivalent maison de Kubernetes). **Fargate** = le mode « sans
   serveur » : tu décris la tâche (image, vCPU, RAM), AWS allume les machines
   à ta place. Tu ne gères plus de serveur, mais tu payes au temps passé.
-- **ALB (Application Load Balancer)** — l'**entrée publique** de l'API : une
+- **ALB (Application Load Balancer)** - l'**entrée publique** de l'API : une
   adresse DNS unique qui répartit les requêtes vers les tâches ECS et fait
   l'HTTPS. Attention : il est facturé *en continu*, même à zéro requête.
-- **ECR (Elastic Container Registry)** — le « Docker Hub » privé d'AWS : tu y
+- **ECR (Elastic Container Registry)** - le « Docker Hub » privé d'AWS : tu y
   pousses tes images Docker, ECS les en tire. Stockage facturé au Go.
-- **Secrets Manager** — un coffre-fort pour mots de passe et clés : au lieu
+- **Secrets Manager** - un coffre-fort pour mots de passe et clés : au lieu
   d'écrire `DATABASE_URL` en clair dans un fichier, la tâche ECS va le lire
   au démarrage. Alternative gratuite : SSM Parameter Store (type
   `SecureString`).
-- **Bill (facture)** — l'onglet **Billing** de la console : ce que tu dois ce
+- **Bill (facture)** - l'onglet **Billing** de la console : ce que tu dois ce
   mois-ci. Il a ~24 h de retard sur la réalité en cours de mois.
-- **Free Tier / crédits** — le **Free Tier** = certaines ressources gratuites
+- **Free Tier / crédits** - le **Free Tier** = certaines ressources gratuites
   pendant 12 mois (ex. `t2.micro`). Les **crédits** = un bon d'achat en
   dollars offert à l'inscription (programme variable). Les deux ont des
   limites : lis https://aws.amazon.com/free/
@@ -195,42 +195,42 @@ concrètement** dans notre déploiement.
 3. **Jamais de clé AWS dans un dépôt Git.** Ni `{{ACCESS_KEY_ID}}`, ni
    `{{SECRET_ACCESS_KEY}}`, ni `DATABASE_URL` contenant un mot de passe. Si
    tu as poussé une clé par erreur : supprime-la du dépôt **et** révoque-la
-   dans IAM (`Access keys` → `Deactivate` puis `Delete`) — supprimer du Git
+   dans IAM (`Access keys` → `Deactivate` puis `Delete`) - supprimer du Git
    ne suffit pas, l'historique garde la trace.
    Vérifie aussi que `.gitignore` couvre bien `.env` et `*.pem`.
 
 ---
 
-## Étapes numérotées — parcours recommandé (voie A)
+## Étapes numérotées - parcours recommandé (voie A)
 
 Étapes dans l'ordre. Chaque lien est un fichier autonome avec ses
 propres commandes et sorties attendues.
 
-1. **Créer le compte AWS** et enregistrer la carte bancaire —
+1. **Créer le compte AWS** et enregistrer la carte bancaire -
    https://aws.amazon.com/console/
-2. **Créer l'utilisateur IAM + ses clés** (règle 1 ci-dessus) — `cli.md`
+2. **Créer l'utilisateur IAM + ses clés** (règle 1 ci-dessus) - `cli.md`
    étapes 1 à 3.
-3. **Installer et configurer AWS CLI v2** (`aws configure`) — `cli.md`.
-4. **Créer la paire de clés SSH** et la sauvegarder en local — `ec2.md` étape 2.
+3. **Installer et configurer AWS CLI v2** (`aws configure`) - `cli.md`.
+4. **Créer la paire de clés SSH** et la sauvegarder en local - `ec2.md` étape 2.
 5. **Lancer l'instance EC2 Ubuntu 24.04** avec son pare-feu (Security Group)
-   — `ec2.md` étapes 1 à 6.
-6. **Attacher une IP Élastique** pour que l'adresse ne change plus jamais —
+   - `ec2.md` étapes 1 à 6.
+6. **Attacher une IP Élastique** pour que l'adresse ne change plus jamais -
    `ec2.md` étape 5.
-7. **Se connecter en SSH** (`ssh -i cle.pem ubuntu@{{IP_SERVEUR}}`) —
+7. **Se connecter en SSH** (`ssh -i cle.pem ubuntu@{{IP_SERVEUR}}`) -
    `ec2.md` étape 6.
 8. **Installer Docker et déployer l'app** : procédure identique à celle d'un
    VPS, décrite dans **`../fullstack/vps/`** (nginx, conteneurs, démarrage).
 9. **Pointer le domaine** vers `{{IP_SERVEUR}}` (enregistrement A chez
-   Route53 ou chez ton hébergeur DNS) — commandes dans `cli.md` section
+   Route53 ou chez ton hébergeur DNS) - commandes dans `cli.md` section
    Route53.
 10. **Obtenir le certificat HTTPS** (Let's Encrypt via nginx, ou ACM pour le
-    volet managé) — selon la voie choisie.
+    volet managé) - selon la voie choisie.
 11. **Mettre en place les alertes de facture** AVANT de laisser tourner
-    quoi que ce soit — `budget.md`.
+    quoi que ce soit - `budget.md`.
 
 **Voie B** (services managés) : étapes 1 à 3 ci-dessus, puis
 `s3-cloudfront.md` (frontend), `rds.md` (base), `ecs-fargate.md` (API), et
-`budget.md` en dernier — mais en vrai, `budget.md` se fait **avant** toute
+`budget.md` en dernier - mais en vrai, `budget.md` se fait **avant** toute
 création de ressource.
 
 ---
@@ -269,7 +269,7 @@ aws budgets describe-budgets --account-id {{COMPTE_AWS}} \
 |---|---|---|
 | `An error occurred (UnauthorizedOperation)` ou `AccessDenied` sur *toutes* les commandes | Tu utilises des clés d'un utilisateur IAM sans les politiques, ou (pire) un compte root mal configuré | Regarde `Arn` via `aws sts get-caller-identity`. Ouvre IAM → Utilisateurs → ta politique. Dans `cli.md`, section « Dépannage », la marche à suivre complète |
 | `Could not connect to the endpoint URL` | Mauvaise région : tu crées/consultes des ressources d'une autre région que celle de tes clés | `aws configure get region` doit renvoyer `{{REGION}}` ; sinon `aws configure set default.region {{REGION}}`, ou ajoute `--region {{REGION}}` à la commande |
-| Tu trouves *rien* alors que la ressource existe | Ressource créée dans une autre région | `aws ec2 describe-instances --region {{REGION}} …` — AWS ne montre jamais les ressources des autres régions par magie |
+| Tu trouves *rien* alors que la ressource existe | Ressource créée dans une autre région | `aws ec2 describe-instances --region {{REGION}} …` - AWS ne montre jamais les ressources des autres régions par magie |
 
 Pour les pannes *pendant* le déploiement (SSH, base, CDN, tâches), chacun des
 fichiers `ec2.md`, `rds.md`, `s3-cloudfront.md`, `ecs-fargate.md` possède sa
@@ -322,22 +322,22 @@ officielle https://aws.amazon.com/pricing/**, les tarifs varient par région) :
 
 | Élément | Ordre de grandeur / mois |
 |---|---|
-| Instance `t2.micro` (Free Tier, 12 premiers mois) | 0 $ pendant le Free Tier, puis ~5–10 $ |
-| Instance `t3.small` (voie A de test) | ~10–20 $ |
-| Instance `t4g.medium` (voie A confortable) | ~20–30 $ |
+| Instance `t2.micro` (Free Tier, 12 premiers mois) | 0 $ pendant le Free Tier, puis ~5-10 $ |
+| Instance `t3.small` (voie A de test) | ~10-20 $ |
+| Instance `t4g.medium` (voie A confortable) | ~20-30 $ |
 | Disque EBS gp3 30 Go | quelques dollars |
 | IP Élastique attachée à une instance en marche | comprise ; détachée : ~quelques dollars |
-| RDS `db.t4g.micro` PostgreSQL 16 + 20 Go | ~10–25 $ (mais **24 h/24**) |
+| RDS `db.t4g.micro` PostgreSQL 16 + 20 Go | ~10-25 $ (mais **24 h/24**) |
 | S3 (stockage frontend statique) | < 1 $ pour quelques Go |
 | CloudFront | premiers Go gratuits (Free Tier 12 mois), puis quelques centimes par Go transféré |
-| ECS Fargate 0,5 vCPU / 1 Go en continu | ~15–25 $ par tâche |
+| ECS Fargate 0,5 vCPU / 1 Go en continu | ~15-25 $ par tâche |
 | ALB (voie B) | ~20 $ **fixe**, même à zéro requête |
 | Budgets, alarmes CloudWatch « billing », IAM, ECR (quelques Go) | 0 $ |
 
 **Budget réaliste pour la voie A** (une machine + disque + IP fixe) :
 une vingtaine de dollars par mois hors Free Tier.
 **Budget réaliste pour la voie B complète** (S3 + CloudFront + RDS + ALB +
-1 tâche Fargate) : de l'ordre de 60 à 100 $ par mois — c'est le prix de ne
+1 tâche Fargate) : de l'ordre de 60 à 100 $ par mois - c'est le prix de ne
 plus gérer aucun serveur.
 
 Grille tarifaire officielle : https://aws.amazon.com/pricing/

@@ -65,6 +65,9 @@ export type FicheCentre = {
   telephone?: string | null
   email?: string | null
   siteWeb?: string | null
+  rccm?: string | null
+  niu?: string | null
+  agrement?: string | null
   imageUrl?: string | null
   logoUrl?: string | null
   cachetUrl?: string | null
@@ -288,6 +291,9 @@ type Draft = {
   telephone: string
   email: string
   siteWeb: string
+  rccm: string
+  niu: string
+  agrement: string
   horaires: string
   horairesDetails: {
     weekly: Record<string, { open: string; close: string; closed: boolean }>
@@ -326,6 +332,9 @@ const emptyDraft = (centre: FicheCentre): Draft => ({
   telephone: centre.telephone ?? '',
   email: centre.email ?? '',
   siteWeb: centre.siteWeb ?? '',
+  rccm: centre.rccm ?? '',
+  niu: centre.niu ?? '',
+  agrement: centre.agrement ?? '',
   horaires: centre.horaires ?? '',
   horairesDetails: {
     weekly: Object.fromEntries(
@@ -979,6 +988,9 @@ export default function FichePanel({
         telephone: draft.telephone.trim() || null,
         email: draft.email.trim() || null,
         siteWeb: draft.siteWeb.trim() || null,
+        rccm: draft.rccm.trim() || null,
+        niu: draft.niu.trim() || null,
+        agrement: draft.agrement.trim() || null,
         horaires: draft.horaires.trim() || null,
         horairesDetails: {
           ...draft.horairesDetails,
@@ -1209,6 +1221,44 @@ export default function FichePanel({
             inputClass={inputCls}
             placeholder={t('etablissement.ficheWebsitePlaceholder')}
           />
+
+          {/* Identifiants administratifs (papier à en-tête des documents) */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-700 dark:bg-slate-950/40">
+            <p className="mb-2 text-[11px] font-semibold text-slate-400">{t('etablissement.ficheIdentifiantsTitle')}</p>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <FieldLabel>{t('etablissement.ficheRccmLabel')}</FieldLabel>
+                <input
+                  value={draft.rccm}
+                  onChange={(event) => update('rccm', event.target.value)}
+                  className={inputCls}
+                  placeholder={t('etablissement.ficheRccmPlaceholder')}
+                  maxLength={64}
+                />
+              </div>
+              <div>
+                <FieldLabel>{t('etablissement.ficheNiuLabel')}</FieldLabel>
+                <input
+                  value={draft.niu}
+                  onChange={(event) => update('niu', event.target.value)}
+                  className={inputCls}
+                  placeholder={t('etablissement.ficheNiuPlaceholder')}
+                  maxLength={64}
+                />
+              </div>
+              <div>
+                <FieldLabel>{t('etablissement.ficheAgrementLabel')}</FieldLabel>
+                <input
+                  value={draft.agrement}
+                  onChange={(event) => update('agrement', event.target.value)}
+                  className={inputCls}
+                  placeholder={t('etablissement.ficheAgrementPlaceholder')}
+                  maxLength={190}
+                />
+              </div>
+            </div>
+            <p className="mt-2 text-[11px] text-slate-400">{t('etablissement.ficheIdentifiantsHint')}</p>
+          </div>
 
           <FieldLabel>{t('etablissement.ficheHoursLabel')}</FieldLabel>
           <input

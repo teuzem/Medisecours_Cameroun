@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Sun, Moon, MessageCircle, UserCircle, LogOut, Home, MapPin, Cross, Users, ChevronDown, LayoutDashboard, Search, Bell, Stethoscope, Activity } from 'lucide-react'
+import { Sun, Moon, MessageCircle, UserCircle, LogOut, Home, MapPin, Cross, Users, ChevronDown, LayoutDashboard, Bell, Stethoscope, Activity } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/hooks/useAuth'
 import { useUnreadCount } from '@/hooks/useUnreadCount'
@@ -14,6 +14,7 @@ import { destinationForUser } from '@/lib/auth-routing'
 import LanguageSwitcher from '../ui/LanguageSwitcher'
 import BrandLogo from './BrandLogo'
 import BreadcrumbBar from './BreadcrumbBar'
+import GlobalSearch from '../search/GlobalSearch'
 import styles from './Navbar.module.css'
 
 function ConversationAware({ children }: { children: (inConversation: boolean) => ReactNode }) {
@@ -93,10 +94,7 @@ export default function Navbar({ breadcrumb = true }: { breadcrumb?: boolean }) 
       <header id="app-topbar" className={styles.header}>
         <div className={styles.inner}>
           <Link href="/" className={styles.logo} aria-label={t('visitor.nav.homeAria')}><BrandLogo size="sm" priority /></Link>
-          <form action="/personnels" role="search" className={styles.search}>
-            <button type="submit" aria-label={t('visitor.nav.search', { defaultValue: 'Rechercher' })}><Search size={18} aria-hidden="true" /></button>
-            <input name="q" type="search" maxLength={150} aria-label={t('personnel.annuaire.recherchePlaceholder')} placeholder={t('visitor.nav.search', { defaultValue: 'Rechercher' })} />
-          </form>
+          <GlobalSearch />
           {navigation()}
           <div ref={menuRef} className={styles.account} onBlur={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false)

@@ -1,5 +1,5 @@
 # ============================================================================
-# MediSecours+ frontend — production Dockerfile (Next.js 16 standalone)
+# MediSecours+ frontend - production Dockerfile (Next.js 16 standalone)
 # ============================================================================
 # Multi-stage build produces a small self-contained image (~120 MB).
 # L'API est relayée à l'EXÉCUTION par src/app/api/[...path]/route.ts qui lit
@@ -17,7 +17,7 @@ WORKDIR /app
 
 # Install all dependencies (including devDeps needed for build: @tailwindcss/postcss, typescript, etc.)
 # --include=dev ensures devDependencies install even when Coolify sets NODE_ENV=production.
-# Do NOT set NODE_ENV=development here — Next.js requires NODE_ENV=production at build time.
+# Do NOT set NODE_ENV=development here - Next.js requires NODE_ENV=production at build time.
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --include=dev \
     && npm rebuild sharp --ignore-scripts=false
@@ -90,7 +90,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 # Healthcheck explicite sur loopback IPv4 (jamais ::1) et PORT effectif :
 # un `wget http://localhost:3000/` peut échouer par résolution alors que
-# l'application répond — ce qui provoquait un rollback à chaque déploiement.
+# l'application répond - ce qui provoquait un rollback à chaque déploiement.
 HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=3 \
   CMD wget -q -O /dev/null http://127.0.0.1:${PORT:-3000}/ || exit 1
 

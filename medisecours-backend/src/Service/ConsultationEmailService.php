@@ -116,32 +116,47 @@ HTML;
             : null;
 
         $logo = (string) ($centre?->getLogoUrl() ?? '');
-        $logoIsDataUri = str_starts_with($logo, 'data:image/');
 
         $data = [
             'patientPrenom' => $patient?->getPrenom() ?? '',
             'patientNom' => $patient?->getNom() ?? '',
             'patientAge' => null,
-            'patientAdresse' => $patient?->getQuartier() ?? '-',
+            'patientAdresse' => $patient?->getQuartier() ?? '—',
             'medecinPrenom' => $medecin?->getPrenom() ?? '',
             'medecinNom' => $medecin?->getNom() ?? '',
             'medecinId' => $medecin?->getId() ?? 0,
-            'specialite' => $medecin?->getSpecialite() ?? 'Spécialiste en Médecine',
-            'telephone' => $medecin?->getTelephone() ?? '-',
-            'telephoneUrgences' => $medecin?->getTelephone() ?? '-',
-            'email' => $medecin?->getEmail() ?? 'doctor@medisecours.com',
-            'hopital' => $centre?->getNom() ?? 'MediSecours Clinic',
-            'quartier' => $centre?->getQuartier() ?? ($medecin?->getQuartier() ?? 'Cameroun'),
+            'specialite' => $medecin?->getSpecialite() ?? 'Médecine générale',
+            'telephone' => $medecin?->getTelephone() ?? '',
+            'telephoneUrgences' => $medecin?->getTelephone() ?? '',
+            'email' => $medecin?->getEmail() ?? '',
+            'hopital' => $centre?->getNom() ?? 'MediSecours',
+            'quartier' => $centre?->getQuartier() ?? ($medecin?->getQuartier() ?? ''),
             'diagnostic' => $prescription->getDiagnostic() ?? '',
             'medicaments' => $medicaments,
             'recommandations' => $prescription->getRecommandations() ?? '',
             'date' => (new \DateTimeImmutable())->format('d/m/Y'),
-            // Sceaux officiels (data URIs - Dompdf n'autorise pas le remote).
+            'reference' => $prescription->getReference(),
+            // Sceaux officiels (les images distantes sont embarquées en data-URI par le générateur).
             'etablissementNom' => $centre?->getNom() ?? '',
+            'etablissementId' => $centre?->getId(),
+            'etablissementType' => $centre?->getType(),
             'etablissementVille' => $centre?->getVille() ?? '',
-            'logoDataUri' => $logoIsDataUri ? $logo : null,
+            'etablissementRegion' => $centre?->getRegion(),
+            'etablissementAdresse' => $centre?->getAdresse(),
+            'etablissementQuartier' => $centre?->getQuartier(),
+            'etablissementTelephone' => $centre?->getTelephone(),
+            'etablissementEmail' => $centre?->getEmail(),
+            'etablissementSiteWeb' => $centre?->getSiteWeb(),
+            'etablissementRccm' => $centre?->getRccm(),
+            'etablissementNiu' => $centre?->getNiu(),
+            'etablissementAgrement' => $centre?->getAgrement(),
+            'etablissementStatut' => $centre?->getStatut() === 'prive' ? 'Établissement privé' : 'Établissement public',
+            'dirigeantNom' => $centre?->getDirigeantNom(),
+            'dirigeantGrade' => $centre?->getDirigeantGrade(),
+            'logoDataUri' => $logo !== '' ? $logo : null,
             'cachetDataUri' => $centre?->getCachetUrl(),
             'signatureMedecinDataUri' => $medecinSignature?->getImageData(),
+            'signatureDirigeantDataUri' => $dirigeantSignature?->getImageData(),
             'signatureHash' => $medecinSignature ? substr($medecinSignature->getHashSha256(), 0, 12) : null,
         ];
 

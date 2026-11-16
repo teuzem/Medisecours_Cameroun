@@ -4,7 +4,7 @@
 
 写动画之前读完这篇，能省一轮迭代。
 
-## 1. 叠层布局 —— `position: relative` 是默认义务
+## 1. 叠层布局 -- `position: relative` 是默认义务
 
 **踩的坑**：一个 sentence-wrap 元素包了 3 个 bracket-layer（`position: absolute`）。没给 sentence-wrap 设 `position: relative`，结果 absolute 的 bracket 以 `.canvas` 为坐标系，飘到屏幕底部 200px 外。
 
@@ -15,7 +15,7 @@
 
 **快速检查**：每出现一个 `position: absolute`，往上数 ancestor，确保最近的 positioned 祖先是你*想要的*坐标系。
 
-## 2. 字符陷阱 —— 不依赖稀有 Unicode
+## 2. 字符陷阱 -- 不依赖稀有 Unicode
 
 **踩的坑**：想用 `␣` (U+2423 OPEN BOX) 可视化「空格 token」。Noto Serif SC / Cormorant Garamond 都没这个字形，渲染为空白/豆腐，观众完全看不到。
 
@@ -56,7 +56,7 @@
 - 方案 B：用 `grid-auto-flow: column` 让浏览器自动扩展
 - **禁用「固定数字 +  JS 常量」的组合**，N 改了 CSS 不会同步更新
 
-## 4. 过渡断层 —— 场景切换要连续
+## 4. 过渡断层 -- 场景切换要连续
 
 **踩的坑**：zoom1 (13-19s) → zoom2 (19.2-23s) 之间，主句子已经 hidden，zoom1 fade out（0.6s）+ zoom2 fade in（0.6s）+ stagger delay（0.2s+）= 约 1 秒纯空白画面。观众以为动画卡住了。
 
@@ -74,7 +74,7 @@
 - 或者用一个「锚点元素」（如主句子）作为场景之间的视觉连接，zoom 切换期间它短暂回显
 - 配 CSS transition 的 duration 算清楚，避免 transition 还没结束就触发下一个
 
-## 5. Pure Render 原则 —— 动画状态应可 seek
+## 5. Pure Render 原则 -- 动画状态应可 seek
 
 **踩的坑**：用 `setTimeout` + `fireOnce(key, fn)` 链式触发动画状态。正常播放没问题，但做逐帧录制/seek到任意时间点时，之前的 setTimeout 已经执行过就无法「回到过去」。
 
@@ -109,7 +109,7 @@
 - 额外的 `requestAnimationFrame` 给浏览器一帧时间提交 layout
 - 如果用 Google Fonts CDN，`<link rel="preconnect">` 加速首次加载
 
-## 7. 录制准备 —— 为视频导出预留抓手
+## 7. 录制准备 -- 为视频导出预留抓手
 
 **踩的坑**：Playwright `recordVideo` 默认 25fps，从 context 创建就开始录。页面加载、字体加载的前 2 秒都被录进去。交付时视频前面 2 秒空白/闪白。
 
@@ -121,7 +121,7 @@
 
 参见 `video-export.md` 获取完整脚本调用方式。
 
-## 8. 批量导出 —— tmp 目录必须带 PID 防并发冲突
+## 8. 批量导出 -- tmp 目录必须带 PID 防并发冲突
 
 **踩的坑**：用 `render-video.js` 3 个进程并行录 3 个 HTML。因为 TMP_DIR 只用 `Date.now()` 命名，3 个进程同毫秒启动时共用同一个 tmp 目录。最先完成的进程清理 tmp，另外两个读目录时 `ENOENT`，全部崩溃。
 
@@ -133,7 +133,7 @@
 - 如果确实想多文件并行，用 shell 的 `&` + `wait` 而不是在一个 node 脚本里 fork
 - 批量录多个 HTML 时，保守做法：**串行**运行（2 个以内可并行，3 个以上老实排队）
 
-## 9. 录屏里有进度条/重播按钮 —— Chrome 元素污染视频
+## 9. 录屏里有进度条/重播按钮 -- Chrome 元素污染视频
 
 **踩的坑**：动画 HTML 加了 `.progress` 进度条、`.replay` 重播按钮、`.counter` 时间戳，方便人类调试播放。录成 MP4 交付时这些元素出现在视频底部，像把开发者工具截进去了一样。
 
@@ -147,7 +147,7 @@
 - 用 Playwright 的 `addInitScript` 注入（会在每次 navigate 前生效，reload 也稳）
 - 想看原样 HTML（带 chrome）时加 `--keep-chrome` flag
 
-## 10. 录屏开头几秒动画重复 —— Warmup 帧泄漏
+## 10. 录屏开头几秒动画重复 -- Warmup 帧泄漏
 
 **踩的坑**：`render-video.js` 的旧流程 `goto → wait fonts 1.5s → reload → wait duration`。录制从 context 创建就开始，warmup 阶段动画已经播了一段，reload 后从 0 重启。结果视频前几秒是「动画中段 + 切换 + 动画从 0 开始」，重复感强。
 
@@ -175,14 +175,14 @@
   await recordCtx.close();
   ```
 
-## 11. 画面内别画「伪 chrome」—— 装饰版 player UI 与真 chrome 撞车
+## 11. 画面内别画「伪 chrome」-- 装饰版 player UI 与真 chrome 撞车
 
-**踩的坑**：动画用 `Stage` 组件，已经自带 scrubber + 时间码 + 暂停按钮（属于 `.no-record` chrome，导出时自动隐藏）。我又在画面底部画了一条「`00:60 ──── CLAUDE-DESIGN / ANATOMY`」的"杂志页码感装饰进度条"，自我感觉良好。**结果**：用户看到两条进度条——一条是 Stage 控制器，一条是我画的装饰。视觉上完全撞车，认定为 bug。「视频内还有个进度条是怎么回事？」
+**踩的坑**：动画用 `Stage` 组件，已经自带 scrubber + 时间码 + 暂停按钮（属于 `.no-record` chrome，导出时自动隐藏）。我又在画面底部画了一条「`00:60 ──── CLAUDE-DESIGN / ANATOMY`」的"杂志页码感装饰进度条"，自我感觉良好。**结果**：用户看到两条进度条--一条是 Stage 控制器，一条是我画的装饰。视觉上完全撞车，认定为 bug。「视频内还有个进度条是怎么回事？」
 
 **规则**：
 
-- Stage 已经提供：scrubber + 时间码 + 暂停/重播按钮。**画面内不要再画**进度指示、当前时间码、版权署名条、章节计数器——它们要么和 chrome 撞车，要么就是 filler slop（违反「earn its place」原则）。
-- 「页码感」「杂志感」「底部署名条」这些**装饰诉求**，是 AI 自动加上的高频 filler。每一个出现都要警觉——它真的传达了不可替代的信息吗？还是单纯填满空白？
+- Stage 已经提供：scrubber + 时间码 + 暂停/重播按钮。**画面内不要再画**进度指示、当前时间码、版权署名条、章节计数器--它们要么和 chrome 撞车，要么就是 filler slop（违反「earn its place」原则）。
+- 「页码感」「杂志感」「底部署名条」这些**装饰诉求**，是 AI 自动加上的高频 filler。每一个出现都要警觉--它真的传达了不可替代的信息吗？还是单纯填满空白？
 - 如果你坚信某个底部条带必须存在（例如：动画主题就是讲 player UI），那它必须**叙事必要**，且**视觉上和 Stage scrubber 显著区分**（不同位置、不同形式、不同色调）。
 
 **元素归属测试**（每个画进 canvas 的元素必须能回答）：
@@ -193,23 +193,23 @@
 | 全局 chrome（控制/调试用） | 加 `.no-record` class，导出时隐藏 |
 | **既不属于任何幕，又不是 chrome** | **删**。这就是无主之物，必然是 filler slop |
 
-**自检（交付前 3 秒）**：截一张静态图，问自己——
+**自检（交付前 3 秒）**：截一张静态图，问自己--
 
 - 画面里有没有「看起来像 video player UI 的东西」（横线进度条、时间码、控制按钮模样）？
 - 如果有，删掉它叙事是否有损？无损就删。
 - 同一类信息（进度/时间/署名）有没有出现两次？合并到 chrome 一处。
 
-**反例**：底部画 `00:42 ──── PROJECT NAME`、画面右下角画"CH 03 / 06"章节计数、画面边缘画版本号"v0.3.1"——都是伪 chrome filler。
+**反例**：底部画 `00:42 ──── PROJECT NAME`、画面右下角画"CH 03 / 06"章节计数、画面边缘画版本号"v0.3.1"--都是伪 chrome filler。
 
-## 12. 录屏前置空白 + 录屏起点偏移 —— `__ready` × tick × lastTick 三联陷阱
+## 12. 录屏前置空白 + 录屏起点偏移 -- `__ready` × tick × lastTick 三联陷阱
 
 **踩的坑（A · 前置空白）**：60 秒动画导出 MP4，前 2-3 秒是空白页面。`ffmpeg --trim=0.3` 剪不掉。
 
-**踩的坑（B · 起点偏移，2026-04-20 真实事故）**：导出 24 秒视频，用户观感「视频 19 秒才开始播第一帧」。实际上动画从 t=5 开始录，录到 t=24 后 loop 回 t=0，再录 5 秒到 end——所以视频最后 5 秒才是动画真正的开头。
+**踩的坑（B · 起点偏移，2026-04-20 真实事故）**：导出 24 秒视频，用户观感「视频 19 秒才开始播第一帧」。实际上动画从 t=5 开始录，录到 t=24 后 loop 回 t=0，再录 5 秒到 end--所以视频最后 5 秒才是动画真正的开头。
 
 **根因**（两个坑共享一个根因）：
 
-Playwright `recordVideo` 从 `newContext()` 那一刻就开始写 WebM，此时 Babel/React/字体加载共耗时 L 秒（2-6s）。录屏脚本等 `window.__ready = true` 作为「动画从这里开始」的锚点——它和动画 `time = 0` 必须严格 pair。有两种常见错法：
+Playwright `recordVideo` 从 `newContext()` 那一刻就开始写 WebM，此时 Babel/React/字体加载共耗时 L 秒（2-6s）。录屏脚本等 `window.__ready = true` 作为「动画从这里开始」的锚点--它和动画 `time = 0` 必须严格 pair。有两种常见错法：
 
 | 错法 | 症状 |
 |------|------|
@@ -222,7 +222,7 @@ Playwright `recordVideo` 从 `newContext()` 那一刻就开始写 WebM，此时 
 // ━━━━━━ state ━━━━━━
 let time = 0;
 let playing = false;   // ❗ 默认不播，等字体 ready 再启动
-let lastTick = null;   // ❗ sentinel——tick 首帧时 dt 强制为 0（别用 performance.now()）
+let lastTick = null;   // ❗ sentinel--tick 首帧时 dt 强制为 0（别用 performance.now()）
 const fired = new Set();
 
 // ━━━━━━ tick ━━━━━━
@@ -250,7 +250,7 @@ function tick(now) {
 }
 
 // ━━━━━━ boot ━━━━━━
-// 不要在顶层立即 rAF——等字体加载完才启动
+// 不要在顶层立即 rAF--等字体加载完才启动
 document.fonts.ready.then(() => {
   render(0);                 // 先把初始画面画出来（字体已就绪）
   playing = true;
@@ -269,12 +269,12 @@ window.__seek = (t) => { fired.clear(); time = t; lastTick = null; render(t); };
 | `playing = false` 默认 | 字体加载期间 `tick` 即使运行也不推进 time，避免渲染错位 |
 | `__ready` 在 tick 首帧设 | 录屏脚本此刻开始计时，对应的画面是动画真正的 t=0 |
 | `document.fonts.ready.then(...)` 里才启动 tick | 规避字体 fallback 宽度测量、避免首帧字体跳变 |
-| `window.__seek` 存在 | 让 `render-video.js` 可以主动矫正——第二道防线 |
+| `window.__seek` 存在 | 让 `render-video.js` 可以主动矫正--第二道防线 |
 
 **录屏脚本端的对应防御**：
 1. `addInitScript` 注入 `window.__recording = true`（先于 page goto）
 2. `waitForFunction(() => window.__ready === true)`，记录此刻偏移作为 ffmpeg trim
-3. **额外**：`__ready` 之后主动 `page.evaluate(() => window.__seek && window.__seek(0))`，把 HTML 可能的 time 偏差强制归零——这是第二道防线，对付不严格遵守 starter 模板的 HTML
+3. **额外**：`__ready` 之后主动 `page.evaluate(() => window.__seek && window.__seek(0))`，把 HTML 可能的 time 偏差强制归零--这是第二道防线，对付不严格遵守 starter 模板的 HTML
 
 **验证方法**：导出 MP4 后
 ```bash
@@ -283,11 +283,11 @@ ffmpeg -i video.mp4 -ss $DURATION-0.1 -vframes 1 frame-end.png
 ```
 首帧必须是动画 t=0 的初始状态（不是中段，不是黑），末帧必须是动画终态（不是第二轮 loop 的某个时刻）。
 
-**参考实现**：`assets/animations.jsx` 的 Stage 组件、`scripts/render-video.js` 都已按此协议实现。手写 HTML 必须套 starter tick 模板——每一行都是防过具体 bug。
+**参考实现**：`assets/animations.jsx` 的 Stage 组件、`scripts/render-video.js` 都已按此协议实现。手写 HTML 必须套 starter tick 模板--每一行都是防过具体 bug。
 
-## 13. 录制时禁止 loop —— `window.__recording` 信号
+## 13. 录制时禁止 loop -- `window.__recording` 信号
 
-**踩的坑**：动画 Stage 默认 `loop=true`（浏览器里方便看效果）。`render-video.js` 录完 duration 秒还多等 300ms 缓冲才停止，这 300ms 让 Stage 进入下一循环。ffmpeg `-t DURATION` 截取时，最后 0.5-1s 落入下一循环——视频结尾突然回到第一帧（Scene 1），观众以为视频出 bug。
+**踩的坑**：动画 Stage 默认 `loop=true`（浏览器里方便看效果）。`render-video.js` 录完 duration 秒还多等 300ms 缓冲才停止，这 300ms 让 Stage 进入下一循环。ffmpeg `-t DURATION` 截取时，最后 0.5-1s 落入下一循环--视频结尾突然回到第一帧（Scene 1），观众以为视频出 bug。
 
 **根因**：录制脚本和 HTML 之间没有"我在录制"的握手协议。HTML 不知道自己被录，依然按浏览器交互场景循环。
 
@@ -306,13 +306,13 @@ ffmpeg -i video.mp4 -ss $DURATION-0.1 -vframes 1 frame-end.png
    //                                                       ↑ 留 0.001 防止 Sprite end=duration 被关掉
    ```
 
-3. **结尾 Sprite 的 fadeOut**：录制场景下应设 `fadeOut={0}`，否则视频末尾会渐变到透明/暗色——用户期望停在清晰的最后一帧，不是淡出。手写 HTML 时建议结尾 Sprite 都用 `fadeOut={0}`。
+3. **结尾 Sprite 的 fadeOut**：录制场景下应设 `fadeOut={0}`，否则视频末尾会渐变到透明/暗色--用户期望停在清晰的最后一帧，不是淡出。手写 HTML 时建议结尾 Sprite 都用 `fadeOut={0}`。
 
-**参考实现**：`assets/animations.jsx` 的 Stage / `scripts/render-video.js` 都已内置握手。手写 Stage 必须实现 `__recording` 检测——否则录制必踩这个坑。
+**参考实现**：`assets/animations.jsx` 的 Stage / `scripts/render-video.js` 都已内置握手。手写 Stage 必须实现 `__recording` 检测--否则录制必踩这个坑。
 
 **验证**：导出 MP4 后 `ffmpeg -ss 19.8 -i video.mp4 -frames:v 1 end.png`，检查倒数 0.2 秒是否还是预期最后一帧，没有突然切换到另一个 scene。
 
-## 14. 60fps 视频默认用帧复制 —— minterpolate 兼容性差
+## 14. 60fps 视频默认用帧复制 -- minterpolate 兼容性差
 
 **踩的坑**：`convert-formats.sh` 用 `minterpolate=fps=60:mi_mode=mci...` 生成的 60fps MP4，在 macOS QuickTime / Safari 部分版本下无法打开（一片黑或直接拒打）。VLC / Chrome 能打开。
 
@@ -321,7 +321,7 @@ ffmpeg -i video.mp4 -ss $DURATION-0.1 -vframes 1 frame-end.png
 **规则**：
 
 - 默认 60fps 用简单 `fps=60` filter（帧复制），兼容性广（QuickTime/Safari/Chrome/VLC 都能开）
-- 高质量插帧用 `--minterpolate` flag 显式启用——但**必须本地测过**目标播放器再交付
+- 高质量插帧用 `--minterpolate` flag 显式启用--但**必须本地测过**目标播放器再交付
 - 60fps 标签价值是**上传平台的算法识别**（Bilibili / YouTube 上 60fps 标记会优先推流），实际感知流畅度对 CSS 动画来说提升微弱
 - 加 `-profile:v high -level 4.0` 提升 H.264 通用兼容性
 
@@ -330,24 +330,24 @@ ffmpeg -i video.mp4 -ss $DURATION-0.1 -vframes 1 frame-end.png
 bash convert-formats.sh input.mp4 --minterpolate
 ```
 
-## 15. `file://` + 外部 `.jsx` 的 CORS 陷阱 —— 单文件交付必须内联引擎
+## 15. `file://` + 外部 `.jsx` 的 CORS 陷阱 -- 单文件交付必须内联引擎
 
 **踩的坑**：动画 HTML 里用 `<script type="text/babel" src="animations.jsx"></script>` 外部加载引擎。本机双击打开（`file://` 协议）→ Babel Standalone 走 XHR 拉 `.jsx` → Chrome 报 `Cross origin requests are only supported for protocol schemes: http, https, chrome, chrome-extension...` → 整页黑屏，不报 `pageerror` 只报 console error，很容易当"动画没触发"误诊。
 
-启 HTTP server 也未必救得了——本机有全局代理时 `localhost` 也会走代理，返回 502 / 连接失败。
+启 HTTP server 也未必救得了--本机有全局代理时 `localhost` 也会走代理，返回 502 / 连接失败。
 
 **规则**：
 
 - **单文件交付（双击打开即用的 HTML）** → `animations.jsx` 必须**内联**到 `<script type="text/babel">...</script>` 标签内，不要用 `src="animations.jsx"`
 - **多文件项目（起 HTTP server 演示）** → 可以外部加载，但交付时明确写清 `python3 -m http.server 8000` 命令
 - 判断标准：交付给用户的是"HTML 文件"还是"带 server 的项目目录"？前者用内联
-- Stage 组件 / animations.jsx 经常 200+ 行——贴进 HTML `<script>` 块完全可接受，别怕体积
+- Stage 组件 / animations.jsx 经常 200+ 行--贴进 HTML `<script>` 块完全可接受，别怕体积
 
 **最小验证**：双击你生成的 HTML，**不要**通过任何 server 打开。如果 Stage 正常显示动画首帧，才算通过。
 
-## 16. 跨 scene 反色上下文 —— 画面内元素不要硬编码颜色
+## 16. 跨 scene 反色上下文 -- 画面内元素不要硬编码颜色
 
-**踩的坑**：做多场景动画时，`ChapterLabel` / `SceneNumber` / `Watermark` 等**跨 scene 都出现**的元素，在组件里写死 `color: '#1A1A1A'`（深色文字）。前 4 个 scene 浅底 OK，到第 5 个黑底 scene 时"05"和水印直接消失——不报错、不触发任何检查、关键信息隐形。
+**踩的坑**：做多场景动画时，`ChapterLabel` / `SceneNumber` / `Watermark` 等**跨 scene 都出现**的元素，在组件里写死 `color: '#1A1A1A'`（深色文字）。前 4 个 scene 浅底 OK，到第 5 个黑底 scene 时"05"和水印直接消失--不报错、不触发任何检查、关键信息隐形。
 
 **规则**：
 
@@ -358,9 +358,9 @@ bash convert-formats.sh input.mp4 --minterpolate
   3. **基于底色自动计算**：`color: contrast-color(var(--scene-bg))`（CSS 4 新 API，或 JS 判断）
 - 交付前用 Playwright 抽**每个 scene 的代表帧**，人眼过一遍"跨 scene 元素"是否都可见
 
-这条坑的隐蔽性在于——**没有 bug 报警**。只有人眼或 OCR 能发现。
+这条坑的隐蔽性在于--**没有 bug 报警**。只有人眼或 OCR 能发现。
 
-## 17. 离线/无 CDN 的真·自包含 —— React/Babel 全内联，且引擎也要 transpile
+## 17. 离线/无 CDN 的真·自包含 -- React/Babel 全内联，且引擎也要 transpile
 
 **踩的坑（2026-05 觅游宣传动画）**：动画 HTML 用 `<script src="https://unpkg.com/react...">` + `<script src=".../@babel/standalone">` 走 CDN。本机有全局代理，Playwright 录制时 chromium 连 unpkg / Google Fonts 全部 `net::ERR_CONNECTION_CLOSED`：
 
@@ -372,40 +372,40 @@ bash convert-formats.sh input.mp4 --minterpolate
 **规则**（要做「双击即开 / 离线 / 能被 Playwright 录」的真自包含单文件时）：
 
 - **React + ReactDOM 本地内联**：`curl` 下载 `react.production.min.js`（~10KB）+ `react-dom.production.min.js`（~131KB）到本地，inline 进 `<script>`，不走 CDN
-- **构建期 Babel 预编译，运行期不带 Babel**：用 `@babel/standalone`（下载一次，仅构建用）在 node 里 `Babel.transform(src,{presets:['react']}).code`，把 JSX → `React.createElement`。**app 和 `animations.jsx` 引擎两段都要过 transform**——引擎含 JSX，漏了它必报 `Unexpected token '<'`
+- **构建期 Babel 预编译，运行期不带 Babel**：用 `@babel/standalone`（下载一次，仅构建用）在 node 里 `Babel.transform(src,{presets:['react']}).code`，把 JSX → `React.createElement`。**app 和 `animations.jsx` 引擎两段都要过 transform**--引擎含 JSX，漏了它必报 `Unexpected token '<'`
 - **字体改系统字体**：Google Fonts CDN 同样会被代理掐断。中文动画用 `'PingFang SC'`（sans）/ `'Songti SC'`（serif）系统字体，不依赖网络。`document.fonts.ready` 对系统字体立即 resolve，录制不卡
 - **base64 内联图片素材**：`<img src="png/x.png">` 相对路径在 `file://` 能渲染，但要真便携（移动文件不丢图）就 base64 data URL 内联；背景大图先转 JPEG 压一下再 base64
 - **构建模板化**：HTML 模板留 `__REACT__/__REACTDOM__/__ASSETS__/__ENGINE__` token + 一段 `type="text/jsx-source"` 的 app 源码，node 构建脚本读 token 注入（vendor 原样、引擎+app 过 Babel）→ 写出最终单文件。改动画只改模板重跑构建
 
-**验证**：Playwright `page.evaluate(()=>({React:typeof window.React, Animations:typeof window.Animations}))`——两个都该是 `object`。任一 `undefined` → 对应 `<script>` 抛了错（多半是没 transpile 的 JSX）。
+**验证**：Playwright `page.evaluate(()=>({React:typeof window.React, Animations:typeof window.Animations}))`--两个都该是 `object`。任一 `undefined` → 对应 `<script>` 抛了错（多半是没 transpile 的 JSX）。
 
-**和坑 #15 的关系**：#15 讲「单文件别用 `src=` 外链 `.jsx`（file:// CORS）」；本坑更进一步——连 React/Babel/字体的**远程 CDN 在受限网络下也会断**，要做到真自包含必须全内联 + 构建期 transpile。
+**和坑 #15 的关系**：#15 讲「单文件别用 `src=` 外链 `.jsx`（file:// CORS）」；本坑更进一步--连 React/Babel/字体的**远程 CDN 在受限网络下也会断**，要做到真自包含必须全内联 + 构建期 transpile。
 
 ## 18. 【HyperFrames】CSS transition + class 切换在 seek 渲染下不确定
 
-CSS `transition` 走的是墙钟，不是时间轴。逐帧 seek 渲染时每帧都是独立截图，transition 的中间态取决于「seek 到这帧时过了多久墙钟时间」——完全不确定，可能永远停在起始值，也可能随机停在中间。c3 迁移实测（2026-07-17）：`.watermark-br` 用 `transition: opacity 0.6s` + class 切换，seek 渲染下透明度不听话。
+CSS `transition` 走的是墙钟，不是时间轴。逐帧 seek 渲染时每帧都是独立截图，transition 的中间态取决于「seek 到这帧时过了多久墙钟时间」--完全不确定，可能永远停在起始值，也可能随机停在中间。c3 迁移实测（2026-07-17）：`.watermark-br` 用 `transition: opacity 0.6s` + class 切换，seek 渲染下透明度不听话。
 
 **修法**：渲染路径上的一切状态变化都用 tween 或 t 的纯函数表达。迁移老 demo 时全文搜 `transition:`，逐个改成 `render(t)` 里的 lerp；新写合成从一开始就不写 transition。hover 等交互态的 transition 无所谓（渲染时不触发）。
 
-## 19. 【HyperFrames】代理 tween 首帧不触发 —— 手动补 `render(0)`
+## 19. 【HyperFrames】代理 tween 首帧不触发 -- 手动补 `render(0)`
 
-用代理 tween 把 `render(t)` 挂进 GSAP timeline 时（老 demo 适配器路线），timeline 停在 t=0 的状态下 `onUpdate` 不一定被调用——首帧可能是 HTML 的静态未初始化状态而非 `render(0)` 的画面。
+用代理 tween 把 `render(t)` 挂进 GSAP timeline 时（老 demo 适配器路线），timeline 停在 t=0 的状态下 `onUpdate` 不一定被调用--首帧可能是 HTML 的静态未初始化状态而非 `render(0)` 的画面。
 
 **修法**：注册 timeline 后手动同步调一次 `render(0)`。配方全文见 `references/hyperframes-backend.md`。
 
-## 20. 【HyperFrames】contrast 门与暗色电影风冲突 —— 用 `--no-contrast`，其余四门必须 0 error
+## 20. 【HyperFrames】contrast 门与暗色电影风冲突 -- 用 `--no-contrast`，其余四门必须 0 error
 
 `npm run check` 的 contrast 门按 WCAG AA 4.5:1 检查所有文字。暗色 cinematic 设计里 16-40% 透明度的水印、mono 标签、装饰性文字是**刻意的**低对比（电影感的一部分），会成片报错，且框架没有逐元素豁免机制。c3 实测 42 个 contrast error 全部是设计本意。
 
-**修法**：暗色电影风产出用 `npx hyperframes check --no-contrast`，lint/runtime/layout/motion 四门仍必须 0 error。**亮底信息型产出不要跳 contrast**——那种场景下的报错通常是真的可读性问题（可读性硬底线见 SKILL.md Fallback 节）。
+**修法**：暗色电影风产出用 `npx hyperframes check --no-contrast`，lint/runtime/layout/motion 四门仍必须 0 error。**亮底信息型产出不要跳 contrast**--那种场景下的报错通常是真的可读性问题（可读性硬底线见 SKILL.md Fallback 节）。
 
-## 21. 【HyperFrames/GSAP】fromTo 的 immediateRender 幻影 —— 元素提前数秒出现
+## 21. 【HyperFrames/GSAP】fromTo 的 immediateRender 幻影 -- 元素提前数秒出现
 
-GSAP 的 `fromTo()` 默认 `immediateRender: true`：build timeline 时就把 from 态渲染到元素上。如果 from 态本身可见（`autoAlpha > 0`），元素会在它的 tween 开始前就出现在画面里——火花、点击圈、涟漪、扬尘这类「短促特效」最容易中招（B00 实测一次踩了 4 处：特效在归位时刻前几秒就挂在画面上）。
+GSAP 的 `fromTo()` 默认 `immediateRender: true`：build timeline 时就把 from 态渲染到元素上。如果 from 态本身可见（`autoAlpha > 0`），元素会在它的 tween 开始前就出现在画面里--火花、点击圈、涟漪、扬尘这类「短促特效」最容易中招（B00 实测一次踩了 4 处：特效在归位时刻前几秒就挂在画面上）。
 
 **修法**：所有 from 态可见的 `fromTo()` 显式加 `immediateRender: false`；或改成「set 初始隐藏 + to」。自查方式：渲染后抽每幕开头帧，看有没有「不该在场的特效元素」。
 
-## 22. 【镜头】3D/放大模式下文字发糊 —— 放大走 CSS zoom 不走 transform scale
+## 22. 【镜头】3D/放大模式下文字发糊 -- 放大走 CSS zoom 不走 transform scale
 
 **症状**：用 `transform: scale()` 推近页面（尤其 3D perspective 模式下），文字发糊，倍率越高越糊，2x 以上不可交付。
 
@@ -413,7 +413,7 @@ GSAP 的 `fromTo()` 默认 `immediateRender: true`：build timeline 时就把 fr
 
 **解法**（shotcraft 判例，全库最贵知识）：相机层的放大走 **CSS `zoom` 属性**（布局级缩放，按放大后尺寸重新 layout 并栅格化，文字任意倍率锐利）。坐标换算和完整公式见 `camera-language.md` §3.4、`gsap-recipes.md` §9.2。注意：`zoom` 每帧触发 re-layout，是「禁 tween 布局属性」的唯一合法例外，只许用在 `#world` 相机层；离线逐帧渲染下渲染时长变慢属正常，产物质量优先。配套：全页截图 2x 起，特写另备 4x 切片在推进期 6f 交叉淡入。
 
-## 23. 【镜头】perspective 被中间层打断 —— 3D 瞬间变平
+## 23. 【镜头】perspective 被中间层打断 -- 3D 瞬间变平
 
 **症状**：设好了 `perspective` + `preserve-3d`，渲出来完全没有 3D 感，所有层平贴。
 
@@ -421,7 +421,7 @@ GSAP 的 `fromTo()` 默认 `immediateRender: true`：build timeline 时就把 fr
 
 **解法**：3D 模式下滤镜/透明度效果只加在**最内层元素**上；容器链上逐层检查上述四类属性。排查口诀：从 `#camera` 到出问题的元素，中间每一层都 `getComputedStyle` 查一遍这四项。
 
-## 24. 【镜头】pan 露边 —— 平移时露出画布外空白
+## 24. 【镜头】pan 露边 -- 平移时露出画布外空白
 
 **症状**：镜头平移/摇镜时画面边缘露出白边或黑边。
 

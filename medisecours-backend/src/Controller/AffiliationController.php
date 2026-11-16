@@ -138,6 +138,46 @@ class AffiliationController extends AbstractController
         return new JsonResponse(['affiliation' => self::serializeAffiliation($affiliation)]);
     }
 
+    // Retrait d'une demande (médecin)
+
+    /**
+     * DELETE /api/affiliation_medecins/{id}
+     *
+     * Le médecin retire sa propre demande d'affiliation (EN_ATTENTE, REFUSEE
+     * ou SUSPENDUE). Une affiliation ACCEPTEE ne peut pas être supprimée
+     * d'office par le médecin — elle doit être suspendue par l'établissement
+     * qui l'a acceptée. Les admins peuvent retirer toute affiliation.
+     */
+    #[Route('/api/affiliation_medecins/{id}', name: 'api_affiliation_delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]
+    public function delete(int $id): JsonResponse
+    {
+        $user = $this->requireUser();
+
+        $affiliation = $this->affiliationRepository->find($id);
+        if (!$affiliation instanceof AffiliationMedecin) {
+            throw new NotFoundHttpException('Affiliation introuvable.');
+        }
+
+        $isAdmin = $this->isAdmin($user);
+        $isOwner = $user instanceof Medecin
+            && $affiliation->getMedecin()?->getId() === $user->getId();
+
+        if (!$isAdmin && !$isOwner) {
+            throw new AccessDeniedHttpException('Vous ne pouvez retirer que vos propres affiliations.');
+        }
+
+        if (!$isAdmin && $affiliation->getStatut() === 'ACCEPTEE') {
+            throw new BadRequestHttpException(
+                'Une affiliation acceptée ne peut pas être retirée : demandez à l’établissement de la suspendre.'
+            );
+        }
+
+        $this->em->remove($affiliation);
+        $this->em->flush();
+
+        return new JsonResponse(['deleted' => true]);
+    }
+
     // Helpers
 
     private function requireUser(): User

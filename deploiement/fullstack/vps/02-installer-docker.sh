@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 02-installer-docker.sh — Docker Engine 27+ et le plugin docker compose v2
+# 02-installer-docker.sh - Docker Engine 27+ et le plugin docker compose v2
 #
 # À LANCER : en root, sur le VPS, après 01-securiser-le-vps.sh.
 #   chmod +x 02-installer-docker.sh && ./02-installer-docker.sh
@@ -22,7 +22,7 @@ echo " 1/4 Installation de Docker (script officiel) "
 # -fsSL : -f en cas d'erreur HTTP, -s progressif, -S message d'erreur, -L suivre
 # les redirections (le script est servi depuis download.docker.com).
 # Le pipe vers `sh` est le moyen recommandé par Docker ; c'est le SEUL moment du
-# déploiement où l'on exécute un script téléchargé — vérifie l'URL : elle est
+# déploiement où l'on exécute un script téléchargé - vérifie l'URL : elle est
 # bien https://docs.docker.com/ et get.docker.com (officiel Docker, Inc.).
 curl -fsSL https://get.docker.com | sh
 # Le script s'arrête tout seul si le système n'est pas pris en charge (il détecte

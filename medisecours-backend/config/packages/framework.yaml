@@ -11,7 +11,7 @@ framework:
     # Note that the session will be started ONLY if you read or write from it.
     session: true
 
-    # Rate limiter — protège les endpoints d'authentification contre le brute force
+    # Rate limiter - protège les endpoints d'authentification contre le brute force
     # et les endpoints publics contre le scraping pour 200k+ utilisateurs.
     rate_limiter:
         # Login : 10 tentatives par minute par IP
@@ -43,6 +43,16 @@ framework:
             policy: 'sliding_window'
             limit: 120
             interval: '1 minute'
+        # Inscription newsletter : 10 req/min par IP (double opt-in)
+        api_newsletter:
+            policy: 'sliding_window'
+            limit: 10
+            interval: '1 minute'
+        # Formulaire de contact : 5 req/min par IP (anti-spam)
+        api_contact:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '1 minute'
         # API publique premiers gestes : 50 req/min par IP (anti-scraping ciblé)
         api_first_aid:
             policy: 'sliding_window'
@@ -73,6 +83,10 @@ when@test:
             account_sensitive:
                 policy: 'no_limit'
             api_public:
+                policy: 'no_limit'
+            api_newsletter:
+                policy: 'no_limit'
+            api_contact:
                 policy: 'no_limit'
             api_first_aid:
                 policy: 'no_limit'

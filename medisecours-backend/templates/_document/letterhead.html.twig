@@ -1,0 +1,260 @@
+{#
+  Papier à en-tête officiel MediSecours — gabarit commun des documents.
+
+  Inspiré des papiers à en-tête d'établissements de santé (CHU, hôpitaux
+  publics et cliniques privées du Cameroun) : double filet de l'accent,
+  bloc « Réf. établissement », adresse complète, identité du dirigeant,
+  cachet + signature en pied de page.
+
+  Variables (toutes les valeurs "etablissement*" sont optionnelles sauf etablissementNom) :
+    accent / accentDeep / accentSoft / softPanel : palette du document
+    etablissementNom, etablissementTypeLabel, etablissementId
+    etablissementAdresse, etablissementQuartier, etablissementVille, etablissementRegion, etablissementPays
+    etablissementTelephone, etablissementEmail, etablissementSiteWeb
+    etablissementRccm, etablissementNiu, etablissementAgrement, etablissementStatut
+    dirigeantNom, dirigeantGrade
+    monogram (ex. "EL"), logoDataUri, cachetDataUri, signatureImageDataUri, dirigeantSignatureDataUri
+    titre, reference, date, lieu
+    patientNom, patientPrenom, patientAge, patientAdresse
+    signataireNom, signatairePrenom, signataireFonction, signatureHash
+    lang (fr|en)
+#}
+<!DOCTYPE html>
+<html lang="{{ lang|default('fr') }}">
+<head>
+<meta charset="UTF-8">
+<title>{{ titre|default('Document') }}{% if reference %} — {{ reference }}{% endif %}</title>
+<style>
+  @page { margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Helvetica', 'Arial', sans-serif;
+    color: #1F2A37;
+    background: #ffffff;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .table-wrapper { width: 100%; border-collapse: collapse; }
+  .table-wrapper td { vertical-align: top; }
+
+  .accent { color: {{ accent }}; }
+  .muted { color: #6B7280; }
+
+  /* ============ EN-TÊTE ============ */
+  .doc-header td { padding: 26px 40px 0 40px; }
+  .brand-row { border-collapse: collapse; }
+  .brand-row td { vertical-align: middle; }
+
+  .logo-cell { padding-right: 14px; }
+  .logo-img { max-height: 64px; max-width: 120px; }
+  .logo-monogram {
+    width: 64px; height: 64px; border-radius: 12px;
+    background: {{ accent }};
+    color: #ffffff; font-size: 26px; font-weight: bold;
+    text-align: center; line-height: 64px; letter-spacing: 1px;
+  }
+
+  .establishment-name {
+    font-size: 19px; font-weight: bold; color: {{ accentDeep }};
+    letter-spacing: -0.2px; line-height: 1.15;
+  }
+  .establishment-type {
+    margin-top: 3px; font-size: 8.5px; font-weight: bold; letter-spacing: 1.6px;
+    text-transform: uppercase; color: #6B7280;
+  }
+  .dirigeant { margin-top: 3px; font-size: 9px; color: #4B5563; }
+
+  .address-block {
+    text-align: right; font-size: 9.5px; line-height: 1.55; color: #374151;
+  }
+  .address-block .strong { font-weight: bold; color: {{ accentDeep }}; }
+
+  .ident-strip {
+    padding: 6px 40px 8px 40px !important;
+    font-size: 8px; letter-spacing: 0.4px; color: #475569;
+    border-bottom: none;
+    background: {{ softPanel }};
+    border-top: 1px solid {{ accentSoft }};
+  }
+  .ident-strip strong { color: {{ accentDeep }}; }
+
+  .rule-double { border: none; border-top: 3px solid {{ accent }}; margin: 0 40px; }
+  .rule-double-inner { border: none; border-top: 1px solid {{ accentSoft }}; margin: 2px 40px 0 40px; }
+
+  /* ============ CORPS ============ */
+  .doc-body td { padding: 22px 40px 90px 40px; }
+
+  .doc-kind-row td { vertical-align: bottom; padding-bottom: 14px; }
+  .doc-kind {
+    font-size: 8.5px; font-weight: bold; letter-spacing: 2.2px;
+    text-transform: uppercase; color: {{ accent }};
+  }
+  .doc-title {
+    margin-top: 2px; font-size: 21px; font-weight: bold; color: {{ accentDeep }};
+    letter-spacing: 0.2px; line-height: 1.2;
+  }
+  .ref-cell { text-align: right; white-space: nowrap; }
+  .ref-label { font-size: 7.5px; font-weight: bold; letter-spacing: 1.4px; text-transform: uppercase; color: #9CA3AF; }
+  .ref-value { font-size: 12px; font-weight: bold; color: {{ accentDeep }}; margin-top: 1px; }
+  .ref-date { font-size: 9px; color: #4B5563; margin-top: 4px; }
+
+  .title-rule { border: none; border-top: 1.5px solid {{ accent }}; opacity: 0.35; margin: 0 0 16px 0; }
+
+  /* ============ TABLE « FICHE » ============ */
+  .kv-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+  .kv-table td { padding: 4px 8px 4px 0; font-size: 11px; }
+  .kv-label { font-size: 8px; font-weight: bold; letter-spacing: 1.1px; text-transform: uppercase; color: #6B7280; white-space: nowrap; }
+  .kv-value { border-bottom: 1px solid #C9CDD3; font-size: 12px; font-weight: 500; padding-bottom: 3px; color: #111827; min-width: 120px; }
+  .kv-vital { border: 1px solid {{ accentSoft }}; border-radius: 8px; padding: 0 10px; }
+  .kv-vital td { padding: 6px 8px; }
+
+  /* ============ SECTIONS ============ */
+  .section-title {
+    font-size: 10px; font-weight: bold; letter-spacing: 1.8px; text-transform: uppercase;
+    color: {{ accent }}; border-bottom: 1.5px solid {{ accentSoft }}; padding-bottom: 3px; margin-bottom: 10px;
+  }
+  .prose { font-size: 12px; line-height: 1.75; color: #1F2A37; white-space: pre-wrap; }
+
+  /* ============ MÉDICAMENTS ============ */
+  .med-table { width: 100%; border-collapse: collapse; margin: 0 0 6px 0; }
+  .med-table td { vertical-align: top; padding: 6px 0; border-bottom: 1px solid #EEF1F4; }
+  .med-table:last-child td { border-bottom: none; }
+  .med-num-td { width: 30px; padding-top: 8px; }
+  .med-num {
+    width: 22px; height: 22px; border-radius: 11px; background: {{ accent }};
+    color: #ffffff; font-size: 10px; font-weight: bold; text-align: center; line-height: 22px;
+  }
+  .med-name { font-size: 12.5px; font-weight: bold; color: #111827; }
+  .med-line { font-size: 10.5px; color: #374151; margin-top: 2px; }
+  .med-tag { display: inline-block; font-size: 8px; font-weight: bold; letter-spacing: 0.6px; color: #6B7280; text-transform: uppercase; padding-right: 10px; }
+
+  /* ============ CACHET & SIGNATURE ============ */
+  .seals-table { width: 100%; border-collapse: collapse; margin-top: 34px; page-break-inside: avoid; }
+  .seals-table td { vertical-align: bottom; }
+  .seal-left { width: 55%; text-align: left; }
+  .seal-right { width: 45%; text-align: right; }
+
+  .stamp {
+    display: inline-block; border: 1.6px dashed {{ accent }}; border-radius: 12px;
+    padding: 10px 14px; color: {{ accentDeep }}; font-size: 8.5px; font-weight: bold;
+    letter-spacing: 0.8px; text-transform: uppercase; text-align: center;
+    transform: rotate(-2deg); opacity: 0.9;
+  }
+  .stamp span { display: block; font-size: 10.5px; letter-spacing: 0.2px; text-transform: none; margin-top: 2px; }
+  .seal-img { max-height: 96px; max-width: 150px; }
+
+  .signature-block { text-align: center; display: inline-block; }
+  .signature-img { max-height: 52px; max-width: 190px; }
+  .signature-line { width: 190px; border-top: 1px solid #1F2A37; margin: 4px auto 3px auto; }
+  .signature-label { font-size: 8px; font-weight: bold; letter-spacing: 1.4px; text-transform: uppercase; color: #6B7280; }
+  .signature-name { font-size: 12px; font-weight: bold; color: #111827; margin-top: 2px; }
+  .signature-role { font-size: 9px; color: #4B5563; margin-top: 1px; }
+  .signature-hash { font-size: 7.5px; color: #9CA3AF; margin-top: 4px; letter-spacing: 0.3px; }
+
+  /* ============ PIED DE PAGE ============ */
+  .doc-footer {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: {{ accentDeep }}; color: #ffffff;
+    padding: 12px 40px 10px 40px;
+  }
+  .doc-footer-table { width: 100%; border-collapse: collapse; }
+  .doc-footer-table td { vertical-align: middle; font-size: 8px; line-height: 1.5; color: #DDE6EF; }
+  .footer-label { font-size: 7px; font-weight: bold; letter-spacing: 1.4px; text-transform: uppercase; color: #8FB6CE; }
+  .footer-strong { color: #ffffff; font-weight: bold; }
+  .footer-legal { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.25); font-size: 7px; color: #B9CBD9; letter-spacing: 0.3px; }
+</style>
+</head>
+<body>
+
+{# ================= EN-TÊTE ÉTABLISSEMENT ================= #}
+<table class="table-wrapper doc-header">
+  <tr>
+    <td style="width: 58%;">
+      <table class="brand-row">
+        <tr>
+          <td class="logo-cell">
+            {% if logoDataUri %}<img src="{{ logoDataUri }}" alt="Logo {{ etablissementNom }}" class="logo-img">
+            {% else %}<div class="logo-monogram">{{ monogram|default('MS') }}</div>{% endif %}
+          </td>
+          <td>
+            <div class="establishment-name">{{ etablissementNom|default('MediSecours') }}</div>
+            <div class="establishment-type">{{ etablissementTypeLabel|default('Établissement de santé') }}</div>
+            {% if dirigeantNom %}<div class="dirigeant">Direction : {{ dirigeantNom }}{% if dirigeantGrade %} · {{ dirigeantGrade }}{% endif %}</div>{% endif %}
+          </td>
+        </tr>
+      </table>
+    </td>
+    <td class="address-block" style="width: 42%;">
+      <span class="strong">{{ etablissementNom|default('MediSecours') }}</span><br>
+      {% if etablissementAdresse %}{{ etablissementAdresse }}<br>{% endif %}
+      {% if etablissementQuartier %}{{ etablissementQuartier }}, {% endif %}{{ etablissementVille|default('') }}{% if etablissementRegion %} · {{ etablissementRegion }}{% endif %}{% if etablissementPays %} · {{ etablissementPays }}{% endif %}<br>
+      {% if etablissementTelephone %}Tél. : {{ etablissementTelephone }}<br>{% endif %}
+      {% if etablissementEmail %}{{ etablissementEmail }}<br>{% endif %}
+      {% if etablissementSiteWeb %}{{ etablissementSiteWeb }}{% endif %}
+    </td>
+  </tr>
+  <tr>
+    <td class="ident-strip" colspan="2">
+      <strong>Réf. étab.</strong> n° MS-{{ etablissementId|default('0000') }}
+      {% if etablissementRccm %} &nbsp;·&nbsp; <strong>RCCM</strong> {{ etablissementRccm }}{% endif %}
+      {% if etablissementNiu %} &nbsp;·&nbsp; <strong>NIU</strong> {{ etablissementNiu }}{% endif %}
+      {% if etablissementAgrement %} &nbsp;·&nbsp; <strong>Agrément</strong> {{ etablissementAgrement }}{% endif %}
+      {% if etablissementStatut %} &nbsp;·&nbsp; {{ etablissementStatut }}{% endif %}
+    </td>
+  </tr>
+</table>
+<hr class="rule-double">
+<hr class="rule-double-inner">
+
+{# ================= CORPS ================= #}
+<table class="table-wrapper doc-body">
+  <tr>
+    <td>
+      <table class="table-wrapper doc-kind-row">
+        <tr>
+          <td>
+            <div class="doc-kind">{{ docKindLabel|default('Document officiel') }}</div>
+            <h1 class="doc-title">{{ titre }}</h1>
+          </td>
+          <td class="ref-cell">
+            <div class="ref-label">Référence</div>
+            <div class="ref-value">{{ reference|default('—') }}</div>
+            <div class="ref-date">{{ lieu|default(etablissementVille|default('')) }}, le {{ date }}</div>
+          </td>
+        </tr>
+      </table>
+      <hr class="title-rule">
+
+      {% block content %}{% endblock %}
+    </td>
+  </tr>
+</table>
+
+{# ================= PIED DE PAGE ================= #}
+<footer class="doc-footer">
+  <table class="doc-footer-table">
+    <tr>
+      <td style="width: 36%;">
+        <div class="footer-label">Établissement</div>
+        <div class="footer-strong">{{ etablissementNom|default('MediSecours') }}</div>
+        <div>MS-{{ etablissementId|default('0000') }}{% if dirigeantNom %} · Dir. {{ dirigeantNom }}{% endif %}</div>
+      </td>
+      <td style="width: 32%; text-align: center;">
+        <div class="footer-label">Contact</div>
+        {% if etablissementTelephone %}<div class="footer-strong">{{ etablissementTelephone }}</div>{% endif %}
+        {% if etablissementEmail %}<div>{{ etablissementEmail }}</div>{% endif %}
+      </td>
+      <td style="width: 32%; text-align: right;">
+        <div class="footer-label">Localisation</div>
+        {% if etablissementVille %}<div class="footer-strong">{{ etablissementVille }}{% if etablissementRegion %} · {{ etablissementRegion }}{% endif %}</div>{% endif %}
+        {% if etablissementSiteWeb %}<div>{{ etablissementSiteWeb }}</div>{% endif %}
+      </td>
+    </tr>
+  </table>
+  <div class="footer-legal">
+    Document certifié numériquement par MediSecours{% if reference %} · Réf. {{ reference }}{% endif %}{% if signatureHash %} · Empreinte {{ signatureHash|slice(0, 16) }}…{% endif %}. Contestation possible sur présentation de cette empreinte au secrétariat de l’établissement.
+  </div>
+</footer>
+
+</body>
+</html>

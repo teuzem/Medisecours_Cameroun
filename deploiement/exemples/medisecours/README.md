@@ -1,4 +1,4 @@
-# Exemple concret — MediSecours+ (ce dépôt)
+# Exemple concret - MediSecours+ (ce dépôt)
 
 > **Ce dossier est une application réelle analysée**, pas un template générique.
 > Il montre comment les templates de `../frontend/` et `../fullstack/` se
@@ -37,7 +37,7 @@ cookies/JWT lisibles partout. Le reverse proxy (Traefik de Coolify, ou nginx
 si VPS nu) termine TLS sur chaque domaine et route vers le bon conteneur.
 
 > Variante 1 domaine : tout passer par `https://DOMAINE` + chemins
-> `/api`, `/ws`. Voir `../fullstack/nginx/site.conf` — mais alors le backend
+> `/api`, `/ws`. Voir `../fullstack/nginx/site.conf` - mais alors le backend
 > doit connaître ses sous-chemins (`SCRIPT_NAME`).
 
 ## 2. Ports et process réels
@@ -91,7 +91,7 @@ Jamais les deux en même temps → sinon double table/erreur de migration.
 
 ## 5. Sécurité déjà en place (à ne pas régresser)
 
-- `CORS_ALLOW_ORIGIN=^https://medisecours\.batirlepays\.com$` — regex ancrée,
+- `CORS_ALLOW_ORIGIN=^https://medisecours\.batirlepays\.com$` - regex ancrée,
   échappée ; ne jamais mettre `*`.
 - `WS_ALLOWED_ORIGINS` : liste des origines autorisées côté socket.
 - `WS_PUBLISH_SECRET` partagé backend ↔ ws (le POST `/publish` est rejeté sinon).

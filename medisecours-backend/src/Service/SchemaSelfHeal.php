@@ -41,6 +41,13 @@ final class SchemaSelfHeal
         'ordonnance_pharmacie',
         'avis_personnel',
         'examen_laboratoire',
+        'examen_imagerie',
+        'grossesse',
+        'consultation_prenatale',
+        'archive_dossier',
+        'archive_consultation',
+        'visite_postnatale',
+        'acte_nursing',
     ];
 
     /** Colonnes sélectionnées par le mapping Doctrine : un SELECT complet doit passer. */
@@ -49,6 +56,13 @@ final class SchemaSelfHeal
         'dossier_evenement' => 'cachet_url',
         'signe_vitaux' => 'recorded_at',
         'examen_laboratoire' => 'signature_hash, cachet_url, valide_at, publie_at, resultats, ocr_texte',
+        'examen_imagerie' => 'consentement, grossesse_ecartee, compte_rendu, signature_hash, cachet_url, valide_at, publie_at, scheduled_at, salle',
+        'grossesse' => 'antecedents, derniere_visite_at, risque, voie_accouchement, poids_nouveau_ne_grams, apgar_cinq, apgar_un, apgar_dix, sexe_nouveau_ne, taille_nouveau_ne_cm, perimetre_cranien_cm, allaitement_immediat, episiotomie, vaccin_bcg, vaccin_polio_zero, vaccin_hepatite_b',
+        'consultation_prenatale' => 'hauteur_uterine_cm, bcf_par_minute, mouvements_actifs, oedemes, albuminurie, prochain_rdv, vat_number, sp_dose, fer_folate',
+        'archive_dossier' => 'completude_verifiee, conservation_jusqu_a, nombre_pieces, rayon, etage, boite, elimination_motif',
+        'archive_consultation' => 'motif, sortie_at, retour_at',
+        'visite_postnatale' => 'type_echeance, allaitement, involution_uterine, temperature_c, pertes_sang, prochain_rdv',
+        'acte_nursing' => 'type, valeur, cible, actions',
     ];
 
     public function __construct(

@@ -34,7 +34,7 @@ npx playwright screenshot https://example.com screenshot.png --viewport-size=192
 用户可能有：Logo文件、品牌色规范、营销物料、slide模板。这些都是context。
 
 ### 5. 竞品参考
-用户说"像XX网站那样"——让他提供URL或截图。**不要**凭你训练数据里的模糊印象做。
+用户说"像XX网站那样"--让他提供URL或截图。**不要**凭你训练数据里的模糊印象做。
 
 ### 6. 已知的design system（fallback）
 如果以上都没有，用公认的设计系统作为base：
@@ -165,10 +165,10 @@ npx playwright screenshot https://example.com screenshot.png --viewport-size=192
 ```html
 <!--
 Design decisions:
-- Primary color: warm terracotta (oklch 0.65 0.18 25) — fits the "editorial" direction  
+- Primary color: warm terracotta (oklch 0.65 0.18 25) - fits the "editorial" direction  
 - Display: Instrument Serif for humanist, literary feel
 - Body: Geist Sans for cleanness contrast
-- No gradients — committed to minimal, no AI slop
+- No gradients - committed to minimal, no AI slop
 - Spacing: 8px base, golden ratio friendly (8/13/21/34)
 -->
 ```
@@ -196,7 +196,7 @@ Focus在：
 
 如果用户给了Figma链接：
 
-- **不要**期望你能直接"转Figma为HTML"——那需要额外工具
+- **不要**期望你能直接"转Figma为HTML"--那需要额外工具
 - Figma链接通常不公开可访问
 - 让用户：导出为**截图**发给你 + 告诉你具体的color/spacing values
 

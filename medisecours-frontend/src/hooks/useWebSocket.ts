@@ -81,6 +81,7 @@ export function useWebSocket(userId: string, token: string | null, handlers: {
   onDossierUpdated?: (data: any) => void
   onSoinUpdated?: (data: any) => void
   onPharmacieUpdated?: (data: any) => void
+  onRappelSante?: (data: any) => void
 }, role?: string) {
   const [connectedSession, setConnectedSession] = useState<string | null>(null)
   const session = JSON.stringify([userId, token])
@@ -198,6 +199,7 @@ export function useWebSocket(userId: string, token: string | null, handlers: {
           if (evt === 'dossier_mis_a_jour' && h.onDossierUpdated) h.onDossierUpdated(payload)
           if (evt === 'soin_mis_a_jour' && h.onSoinUpdated) h.onSoinUpdated(payload)
           if (evt === 'pharmacie_mise_a_jour' && h.onPharmacieUpdated) h.onPharmacieUpdated(payload)
+          if (evt === 'rappel_sante' && h.onRappelSante) h.onRappelSante(payload)
           if (evt === 'language_changed') {
             const locale = payload?.locale
             if (locale === 'fr' || locale === 'en') {

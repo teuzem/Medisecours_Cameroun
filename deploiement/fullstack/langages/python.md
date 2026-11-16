@@ -75,9 +75,9 @@ Nombre de workers : `2 × cœurs + 1`. Sur un VPS à 1 cœur → 2 workers,
 |---|---|---|
 | Django | `python manage.py migrate` | automatique si `RUN_MIGRATIONS=1` (voir ci-dessous) |
 | Alembic (SQLAlchemy) | `alembic upgrade head` | à lancer manuellement |
-| FastAPI sans ORM | aucune | — |
+| FastAPI sans ORM | aucune | - |
 
-**Option A — automatique** (défaut du template, `RUN_MIGRATIONS=1` dans `docker/.env`) :
+**Option A - automatique** (défaut du template, `RUN_MIGRATIONS=1` dans `docker/.env`) :
 ajoute un bloc en début d'entrée de l'application, ou mieux, une commande shell
 dans le Dockerfile :
 
@@ -91,7 +91,7 @@ CMD ["sh", "-c", "python manage.py migrate --noinput && exec gunicorn --bind 0.0
 qui reçoit alors directement le signal d'arrêt de Docker (sinon, le conteneur
 attend 10 s et se fait tuer brutalement).
 
-**Option B — manuelle** (`RUN_MIGRATIONS=0`, recommandé si tu veux contrôler le
+**Option B - manuelle** (`RUN_MIGRATIONS=0`, recommandé si tu veux contrôler le
 moment du changement de schéma) :
 
 ```bash
@@ -111,7 +111,7 @@ Deux choses distinctes, souvent confondues :
 | Où en prod | copiés **dans l'image** au build | dans un **volume Docker** (jamais dans l'image) |
 | Qui les sert | nginx (directement) | nginx (directement) |
 
-**Django — collectstatic** : à exécuter pendant le build, sinon le CSS de
+**Django - collectstatic** : à exécuter pendant le build, sinon le CSS de
 l'admin est vide en prod :
 
 ```dockerfile
@@ -126,7 +126,7 @@ l'as ajoutée) :
 location /static/ { alias /var/www/html/staticfiles/; expires 30d; access_log off; }
 ```
 
-**Médias — volume obligatoire** : un fichier copié dans le conteneur disparaît au
+**Médias - volume obligatoire** : un fichier copié dans le conteneur disparaît au
 prochain `up --build`. Ajoute dans `docker-compose.yml`, sous `backend` :
 
 ```yaml
@@ -168,7 +168,7 @@ SECRET = os.environ.get("SECRET_APP")   # ⚠ si absent : refuse de démarrer
 vérifie que `ALLOWED_HOSTS` contient `{{DOMAINE}}` sinon Django renvoie
 `DisallowedHost` (page d'erreur 400/500 incompréhensible).
 
-### Étape 6 — Construire et vérifier
+### Étape 6 - Construire et vérifier
 
 ```bash
 docker compose up -d --build
@@ -189,7 +189,7 @@ curl -s https://{{DOMAINE}}/api/health              # réponse JSON attendue
 | `{{PORT_DB}}` | `5432` | port hôte de la base |
 | `{{MOT_DE_PASSE_DB}}` | `CHANGE_ME` | `openssl rand -hex 32` dans `docker/.env` |
 | `{{NOM_PROJET}}` | `monapp` | chemin des médias (`/srv/{{NOM_PROJET}}/uploads`) |
-| `SECRET_APP` | `CHANGE_ME` | `openssl rand -base64 48` — Django SECRET_KEY / clé FastAPI |
+| `SECRET_APP` | `CHANGE_ME` | `openssl rand -base64 48` - Django SECRET_KEY / clé FastAPI |
 | `DOCKERFILE_BACKEND` | `docker/Dockerfile.backend-python` | doit être celui-ci (chemin depuis la racine du projet) |
 | `RUN_MIGRATIONS` | `1` | `1` = migrations au démarrage, `0` = à la main |
 

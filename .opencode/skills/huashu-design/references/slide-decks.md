@@ -1,6 +1,6 @@
 # Slide Decks：HTML幻灯片制作规范
 
-做幻灯片是设计工作的高频场景。这份文档说明怎么做好HTML幻灯片——从架构选型、单页设计，到 PDF/PPTX 导出的完整路径。
+做幻灯片是设计工作的高频场景。这份文档说明怎么做好HTML幻灯片--从架构选型、单页设计，到 PDF/PPTX 导出的完整路径。
 
 **本 skill 的能力覆盖**：
 - **HTML 演示版（基础产物，永远默认必做）** → 每页独立 HTML + `assets/deck_index.html` 聚合，浏览器里键盘翻页、全屏演讲
@@ -42,7 +42,7 @@
 
 ### 开工话术（抄走即用）
 
-> 不管最后交付是 HTML、PDF 还是 PPTX，我都会先做一个可在浏览器里切换和演讲的 HTML 聚合版（`index.html` 加键盘翻页）——这是永远的默认基础产物。在此之上再问你要不要额外出 PDF / PPTX 的快照。
+> 不管最后交付是 HTML、PDF 还是 PPTX，我都会先做一个可在浏览器里切换和演讲的 HTML 聚合版（`index.html` 加键盘翻页）--这是永远的默认基础产物。在此之上再问你要不要额外出 PDF / PPTX 的快照。
 >
 > 你需要哪个导出格式？
 > - **只要 HTML**（演讲/存档）→ 视觉完全自由
@@ -59,7 +59,7 @@ PPTX 可编辑的前提是 `html2pptx.js` 能把 DOM 逐元素翻译为 PowerPoi
 4. `<div>` 不能用 `background-image`（用 `<img>` 标签）
 5. 不用 CSS gradient、不用 web component、不用复杂 SVG 装饰
 
-**本 skill 默认的 HTML 视觉自由度高**——大量 span、嵌套 flex、复杂 SVG、web component（如 `<deck-stage>`）、CSS 渐变——**几乎没有一条能天然过 html2pptx 的约束**（实测视觉驱动的 HTML 直接上 html2pptx，pass 率 < 30%）。
+**本 skill 默认的 HTML 视觉自由度高**--大量 span、嵌套 flex、复杂 SVG、web component（如 `<deck-stage>`）、CSS 渐变--**几乎没有一条能天然过 html2pptx 的约束**（实测视觉驱动的 HTML 直接上 html2pptx，pass 率 < 30%）。
 
 ### 两条真实路径的代价对比（2026-04-20 真实踩坑）
 
@@ -70,19 +70,19 @@ PPTX 可编辑的前提是 `html2pptx.js` 能把 DOM 逐元素翻译为 PowerPoi
 
 ### 混合交付怎么办
 
-用户说「我要 HTML 演讲 **和** 可编辑 PPTX」——**这不是混合**，是 PPTX 需求覆盖 HTML 需求。按 Path A 写出来的 HTML 本身就能浏览器全屏演讲（加个 `deck_index.html` 拼接器就行）。**没有额外代价。**
+用户说「我要 HTML 演讲 **和** 可编辑 PPTX」--**这不是混合**，是 PPTX 需求覆盖 HTML 需求。按 Path A 写出来的 HTML 本身就能浏览器全屏演讲（加个 `deck_index.html` 拼接器就行）。**没有额外代价。**
 
-用户说「我要 PPTX **和** 动画 / web component」——**这是真矛盾**。告诉用户：要可编辑 PPTX 就得牺牲这些视觉能力。让他做取舍，不要偷偷做手写 pptxgenjs 方案（会变成永续维护债）。
+用户说「我要 PPTX **和** 动画 / web component」--**这是真矛盾**。告诉用户：要可编辑 PPTX 就得牺牲这些视觉能力。让他做取舍，不要偷偷做手写 pptxgenjs 方案（会变成永续维护债）。
 
 ### 事后才知道要 PPTX 怎么办（紧急补救）
 
 极个别情况：HTML 已经写好了才发现要 PPTX。推荐走 **fallback 流程**（完整说明见 `references/editable-pptx.md` 末尾「Fallback：已有视觉稿但用户坚持要 editable PPTX」）：
 
-1. **首选：改出 PDF**（视觉 100% 保留，跨平台，接收方能看能印）—— 如果接收方实际需求是「演讲/存档」，PDF 就是最佳交付物
-2. **次选：AI 以视觉稿为蓝本，重写一版 editable HTML** → 导出 editable PPTX —— 保留色彩/布局/文案的设计决策，牺牲渐变、web component、复杂 SVG 等视觉能力
-3. **不推荐：手写 pptxgenjs 重建**——位置、字体、对齐都要手调，维护成本高，且后续 HTML 改一个字都得再人肉同步一次
+1. **首选：改出 PDF**（视觉 100% 保留，跨平台，接收方能看能印）-- 如果接收方实际需求是「演讲/存档」，PDF 就是最佳交付物
+2. **次选：AI 以视觉稿为蓝本，重写一版 editable HTML** → 导出 editable PPTX -- 保留色彩/布局/文案的设计决策，牺牲渐变、web component、复杂 SVG 等视觉能力
+3. **不推荐：手写 pptxgenjs 重建**--位置、字体、对齐都要手调，维护成本高，且后续 HTML 改一个字都得再人肉同步一次
 
-永远把选择告诉用户，让他决定。**永远不要第一反应就开始手写 pptxgenjs**——那是最后的兜底手段。
+永远把选择告诉用户，让他决定。**永远不要第一反应就开始手写 pptxgenjs**--那是最后的兜底手段。
 
 ---
 
@@ -168,7 +168,7 @@ PPTX 可编辑的前提是 `html2pptx.js` 能把 DOM 逐元素翻译为 PowerPoi
 
 Chromium 默认不带彩色 emoji 字体，`page.pdf()` 或 `page.screenshot()` 时 emoji 显示为空方框。
 
-**对策**：用 Unicode 文字符号（`✦` `✓` `✕` `→` `·` `—`）替代，或直接改纯文字（「Email · 23」而不是「📧 23 emails」）。
+**对策**：用 Unicode 文字符号（`✦` `✓` `✕` `→` `·` `-`）替代，或直接改纯文字（「Email · 23」而不是「📧 23 emails」）。
 
 ### 2. `export_deck_pdf.mjs` 报错 `Cannot find package 'playwright'`
 
@@ -184,7 +184,7 @@ Playwright 截图/PDF 前至少 `wait-for-timeout=3500` 让 webfont 下载并 pa
 
 moxt philosophy 页第一版用 2×2 = 4 段 + 底部 3 信条 = 7 块内容，挤压且重复。改成 1×3 = 3 段后呼吸感立刻回来。
 
-**对策**：每页控制在「1 个核心信息 + 3-4 个辅助点 + 1 个视觉主角」，超过就拆到新页。**少即是多**——观众一页看 10 秒，给他 1 个记忆点比 4 个记忆点更容易记住。
+**对策**：每页控制在「1 个核心信息 + 3-4 个辅助点 + 1 个视觉主角」，超过就拆到新页。**少即是多**--观众一页看 10 秒，给他 1 个记忆点比 4 个记忆点更容易记住。
 
 ---
 
@@ -224,7 +224,7 @@ moxt philosophy 页第一版用 2×2 = 4 段 + 底部 3 信条 = 7 块内容，�
 3. **localStorage + hash 导航竞态**：刷新后不是跳到 hash 位置，而是停在 localStorage 记录的旧位置。
 4. **验证成本高**：必须 `page.evaluate(d => d.goTo(n))` 才能截某页，比直接 `goto(file://.../slides/05-X.html)` 慢一倍，还常报错。
 
-全部根因是**单一全局命名空间**——多文件架构从物理层面把这些问题消除了。
+全部根因是**单一全局命名空间**--多文件架构从物理层面把这些问题消除了。
 
 ---
 
@@ -278,7 +278,7 @@ moxt philosophy 页第一版用 2×2 = 4 段 + 底部 3 信条 = 7 块内容，�
 
 ### 拼接器：`deck_index.html`
 
-**直接从 `assets/deck_index.html` 复制**。你只需要改一处——`window.DECK_MANIFEST` 数组，按顺序列出所有 slide 文件名和人类可读标签：
+**直接从 `assets/deck_index.html` 复制**。你只需要改一处--`window.DECK_MANIFEST` 数组，按顺序列出所有 slide 文件名和人类可读标签：
 
 ```js
 window.DECK_MANIFEST = [
@@ -322,7 +322,7 @@ Playwright 截图也是直接 `goto(file://.../slides/05-personas.html)`，不�
 
 ### 并行开发
 
-把每张 slide 的任务拆给不同 agent，同时跑——HTML 文件彼此独立，merge 时没有冲突。长 deck 用这种并行方式能把制作时间压到 1/N。
+把每张 slide 的任务拆给不同 agent，同时跑--HTML 文件彼此独立，merge 时没有冲突。长 deck 用这种并行方式能把制作时间压到 1/N。
 
 ### `shared/tokens.css` 该放什么
 
@@ -332,7 +332,7 @@ Playwright 截图也是直接 `goto(file://.../slides/05-personas.html)`，不�
 - `body { width: 1920px; height: 1080px; }` 这样的 canvas 锁定
 - `.page-header` / `.page-footer` 这种每页都用一模一样的 chrome
 
-**不要**把单页的布局 class 塞进来——那会退化回单文件架构的全局污染问题。
+**不要**把单页的布局 class 塞进来--那会退化回单文件架构的全局污染问题。
 
 ---
 
@@ -366,7 +366,7 @@ Playwright 截图也是直接 `goto(file://.../slides/05-personas.html)`，不�
 
 ### 🛑 Script 位置硬约束（2026-04-20 真实踩坑）
 
-**不能把 `<script src="deck_stage.js">` 放在 `<head>` 里。** 即使它在 `<head>` 里能定义 `customElements`，parser 在解析到 `<deck-stage>` 开始标签时就会触发 `connectedCallback`——此时子 `<section>` 还没被 parse，`_collectSlides()` 拿到空数组，counter 显示 `1 / 0`，所有页同时叠加渲染。
+**不能把 `<script src="deck_stage.js">` 放在 `<head>` 里。** 即使它在 `<head>` 里能定义 `customElements`，parser 在解析到 `<deck-stage>` 开始标签时就会触发 `connectedCallback`--此时子 `<section>` 还没被 parse，`_collectSlides()` 拿到空数组，counter 显示 `1 / 0`，所有页同时叠加渲染。
 
 **三条合规写法**（任选其一）：
 
@@ -382,11 +382,11 @@ Playwright 截图也是直接 `goto(file://.../slides/05-personas.html)`，不�
 <head><script src="deck_stage.js" type="module"></script></head>
 ```
 
-`deck_stage.js` 本身已内置 `DOMContentLoaded` 延迟收集防御，即使 script 放 head 也不会彻底炸掉——但 `defer` 或放 body 底部仍然是更干净的做法，避免依赖防御分支。
+`deck_stage.js` 本身已内置 `DOMContentLoaded` 延迟收集防御，即使 script 放 head 也不会彻底炸掉--但 `defer` 或放 body 底部仍然是更干净的做法，避免依赖防御分支。
 
 ### ⚠️ 单文件架构的 CSS 陷阱（务必阅读）
 
-单文件架构最常见的坑——**`display` 属性被单页样式偷走**。
+单文件架构最常见的坑--**`display` 属性被单页样式偷走**。
 
 常见错误姿势 1（直接写 display: flex 到 section）：
 
@@ -406,7 +406,7 @@ deck-stage > section {
 .emotion-slide { display: grid; }   /* 特异性: 10，更糟 */
 ```
 
-两种都会让 **所有 slide 同时叠加渲染**——counter 可能显示 `1 / 10` 假装正常，但视觉上第一页盖着第二页盖着第三页。
+两种都会让 **所有 slide 同时叠加渲染**--counter 可能显示 `1 / 10` 假装正常，但视觉上第一页盖着第二页盖着第三页。
 
 ### ✅ Starter CSS（开工直接 copy，不踩坑）
 
@@ -422,7 +422,7 @@ deck-stage > section {
   /* ⚠️ 不要在这里写 display! */
 }
 
-/* 锁死「非激活即隐藏」——特异性+权重双保险 */
+/* 锁死「非激活即隐藏」--特异性+权重双保险 */
 deck-stage > section:not(.active) {
   display: none !important;
 }
@@ -478,7 +478,7 @@ Deck_stage 和 deck_index 都会给每页打标签（计数器显示）。给它
 
 **默认不加**，只在用户明确要求时才加。
 
-加了 speaker notes 你就可以把 slide 上的文字减少到最小，focus on impactful visuals——notes 承载完整 script。
+加了 speaker notes 你就可以把 slide 上的文字减少到最小，focus on impactful visuals--notes 承载完整 script。
 
 ### 格式
 
@@ -551,7 +551,7 @@ Deck 需要 **intentional variety**：
 - 密度节奏：几张 text-heavy 的 + 几张 image-heavy 的 + 几张 quote 留白
 - 字号节奏：正常标题 + 偶尔巨型 hero 文字
 
-**不要每张 slide 长一样**——那是 PPT 模板，不是设计。
+**不要每张 slide 长一样**--那是 PPT 模板，不是设计。
 
 ### 5. 空间呼吸（数据密集页必读）
 
@@ -559,7 +559,7 @@ Deck 需要 **intentional variety**：
 
 信息密度 ≠ 有效信息传达。学术/演讲类 deck 尤其要克制：
 
-- 列表/矩阵页：不要把 N 个元素都画成同一大小。用 **主次分层**——今天要聊的 5 个放大做主角，剩下 16 个缩小做背景 hint。
+- 列表/矩阵页：不要把 N 个元素都画成同一大小。用 **主次分层**--今天要聊的 5 个放大做主角，剩下 16 个缩小做背景 hint。
 - 大数字页：数字本身是视觉主角。周围的 caption 不要超过 3 行，否则观众眼球来回跳。
 - 引用页：引语和 attribution 之间要有留白隔开，不要贴在一起。
 
@@ -581,7 +581,7 @@ Deck 需要 **intentional variety**：
 
 HTML 优先是第一公民。但用户经常需要 PPTX/PDF 交付。提供两个通用脚本，**任何多文件 deck 都能用**，位于 `scripts/` 下：
 
-### `export_deck_pdf.mjs` — 导出矢量 PDF（多文件架构）
+### `export_deck_pdf.mjs` - 导出矢量 PDF（多文件架构）
 
 ```bash
 node scripts/export_deck_pdf.mjs --slides <slides-dir> --out deck.pdf
@@ -595,9 +595,9 @@ node scripts/export_deck_pdf.mjs --slides <slides-dir> --out deck.pdf
 
 **依赖**：`npm install playwright pdf-lib`
 
-**限制**：PDF 不能再编辑文字——要改回到 HTML 改。
+**限制**：PDF 不能再编辑文字--要改回到 HTML 改。
 
-### `export_deck_stage_pdf.mjs` — 单文件 deck-stage 架构专用 ⚠️
+### `export_deck_stage_pdf.mjs` - 单文件 deck-stage 架构专用 ⚠️
 
 **什么时候用**：deck 是单 HTML 文件 + `<deck-stage>` web component 包裹 N 个 `<section>`（即路径 B 架构）。此时 `export_deck_pdf.mjs` 那套「每个 HTML 一次 `page.pdf()`」走不通，需要走这个专用脚本。
 
@@ -607,11 +607,11 @@ node scripts/export_deck_stage_pdf.mjs --html deck.html --out deck.pdf
 
 **为什么不能复用 export_deck_pdf.mjs**（2026-04-20 真实踩坑记录）：
 
-1. **Shadow DOM 赢过 `!important`**：deck-stage 的 shadow CSS 里有 `::slotted(section) { display: none }`（只 active 的那张 `display: block`）。即使在 light DOM 用 `@media print { deck-stage > section { display: block !important } }` 也压不住——`page.pdf()` 触发 print 媒体后 Chromium 最终渲染只有 active 那一张，结果**整个 PDF 只有 1 页**（当前 active slide 的重复）。
+1. **Shadow DOM 赢过 `!important`**：deck-stage 的 shadow CSS 里有 `::slotted(section) { display: none }`（只 active 的那张 `display: block`）。即使在 light DOM 用 `@media print { deck-stage > section { display: block !important } }` 也压不住--`page.pdf()` 触发 print 媒体后 Chromium 最终渲染只有 active 那一张，结果**整个 PDF 只有 1 页**（当前 active slide 的重复）。
 
-2. **循环 goto 每页还是只出 1 页**：直觉解法「对每个 `#slide-N` navigate 一次再 `page.pdf({pageRanges:'1'})`」也失败——因为 print CSS 在 shadow DOM 之外也有 `deck-stage > section { display: block }` 规则被 override 后，最终渲染永远是 section 列表的第一个（不是你 navigate 到的那一页）。结果 17 次循环得到 17 张 P01 封面。
+2. **循环 goto 每页还是只出 1 页**：直觉解法「对每个 `#slide-N` navigate 一次再 `page.pdf({pageRanges:'1'})`」也失败--因为 print CSS 在 shadow DOM 之外也有 `deck-stage > section { display: block }` 规则被 override 后，最终渲染永远是 section 列表的第一个（不是你 navigate 到的那一页）。结果 17 次循环得到 17 张 P01 封面。
 
-3. **absolute 子元素跑到下一页**：即使成功让所有 section 渲染出来，section 本身若 `position: static`，其 absolute 定位的 `cover-footer`/`slide-footer` 会相对 initial containing block 定位——当 section 被 print 强制为 1080px 高度，absolute footer 可能被推到下一页（表现为 PDF 比 section 数量多 1 页，多出来的那页只含 footer 孤儿）。
+3. **absolute 子元素跑到下一页**：即使成功让所有 section 渲染出来，section 本身若 `position: static`，其 absolute 定位的 `cover-footer`/`slide-footer` 会相对 initial containing block 定位--当 section 被 print 强制为 1080px 高度，absolute footer 可能被推到下一页（表现为 PDF 比 section 数量多 1 页，多出来的那页只含 footer 孤儿）。
 
 **修复策略**（脚本已实现）：
 
@@ -643,7 +643,7 @@ await page.pdf({ width: '1920px', height: '1080px', printBackground: true, prefe
 ```
 
 **为什么这能 work**：
-- 把 section 从 shadow DOM slot 拔到 light DOM 的普通 div——彻底绕过 `::slotted(section) { display: none }` 规则
+- 把 section 从 shadow DOM slot 拔到 light DOM 的普通 div--彻底绕过 `::slotted(section) { display: none }` 规则
 - 内联 `position: relative` 让 absolute 子元素相对 section 定位，不会溢出
 - `page-break-after: always` 让浏览器 print 时每 section 独立一页
 - `:last-child` 不分页避免尾部空白页
@@ -652,7 +652,7 @@ await page.pdf({ width: '1920px', height: '1080px', printBackground: true, prefe
 
 ---
 
-### `export_deck_pptx.mjs` — 导出可编辑 PPTX
+### `export_deck_pptx.mjs` - 导出可编辑 PPTX
 
 ```bash
 # 唯一模式：文本框原生可编辑（字体会回落到系统字体）
@@ -669,14 +669,14 @@ node scripts/export_deck_pptx.mjs --slides <dir> --out deck.pptx
 - 不用 CSS gradient（不可渲染）
 - div 不用 `background-image`（用 `<img>`）
 
-脚本已内置**自动预处理器**——把 "叶子 div 里的裸文本" 自动包成 `<p>`（保留 class）。这解决了最常见的违规（裸文本）。但其他违规（p 上有 border、span 上有 margin 等）仍需 HTML 源头合规。
+脚本已内置**自动预处理器**--把 "叶子 div 里的裸文本" 自动包成 `<p>`（保留 class）。这解决了最常见的违规（裸文本）。但其他违规（p 上有 border、span 上有 margin 等）仍需 HTML 源头合规。
 
 **字体回落 caveat**：
 - Playwright 用 webfont 测量 text-box 尺寸；PowerPoint/Keynote 用本机字体渲染
-- 两者不同时会有**溢出或错位**——每页都要肉眼过
+- 两者不同时会有**溢出或错位**--每页都要肉眼过
 - 建议目标机器装好 HTML 里用的字体，或 fallback 到 `system-ui`
 
-**视觉优先场景不要走这条路径** → 改用 `export_deck_pdf.mjs` 出 PDF。PDF 视觉 100% 保真、矢量、跨平台、文字可搜——是视觉优先 deck 的真正归宿，不是什么「不可编辑的妥协」。
+**视觉优先场景不要走这条路径** → 改用 `export_deck_pdf.mjs` 出 PDF。PDF 视觉 100% 保真、矢量、跨平台、文字可搜--是视觉优先 deck 的真正归宿，不是什么「不可编辑的妥协」。
 
 ### 从一开始就让 HTML 对导出友好
 
@@ -709,7 +709,7 @@ node scripts/export_deck_pptx.mjs --slides <dir> --out deck.pptx
 
 ## 导出为可编辑 PPTX 的深度路径（仅长期项目）
 
-如果你的 deck 会长期维护、反复修改、团队协作——建议**一开始就按 html2pptx 约束写 HTML**，这样 `export_deck_pptx.mjs` 可以直接全部 pass。详见 `references/editable-pptx.md`（4 条硬约束 + HTML 模板 + 常见错误速查 + 已有视觉稿的 fallback 流程）。
+如果你的 deck 会长期维护、反复修改、团队协作--建议**一开始就按 html2pptx 约束写 HTML**，这样 `export_deck_pptx.mjs` 可以直接全部 pass。详见 `references/editable-pptx.md`（4 条硬约束 + HTML 模板 + 常见错误速查 + 已有视觉稿的 fallback 流程）。
 
 ---
 
@@ -719,7 +719,7 @@ node scripts/export_deck_pptx.mjs --slides <dir> --out deck.pptx
 → 检查 `MANIFEST` 的 `file` 路径是否相对 `index.html` 正确。用浏览器 DevTools 看 iframe 的 src 能否直接访问。
 
 **多文件：某页样式和别页冲突**
-→ 不可能（iframe 隔离）。如果感觉冲突，那是缓存——Cmd+Shift+R 强刷。
+→ 不可能（iframe 隔离）。如果感觉冲突，那是缓存--Cmd+Shift+R 强刷。
 
 **单文件：多 slide 同时渲染叠加**
 → CSS 特异性问题。看上面「单文件架构的 CSS 陷阱」一节。

@@ -9,13 +9,15 @@
     "lint": "eslint",
     "ws": "node --env-file=.env.local server/websocket-server.js",
     "doctor": "npx react-doctor@latest",
-    "check:php": "node tools/check-php-syntax.cjs ../medisecours-backend/src ../medisecours-backend/migrations"
+    "check:php": "node tools/check-php-syntax.cjs ../medisecours-backend/src ../medisecours-backend/migrations",
+    "check:i18n": "node scripts/check-i18n.mjs"
   },
   "dependencies": {
     "@googlemaps/markerclusterer": "^2.6.2",
     "@headlessui/react": "^2.2.10",
     "@react-oauth/google": "^0.13.5",
     "axios": "^1.18.1",
+    "docx-preview": "^0.4.1",
     "framer-motion": "^12.42.2",
     "healthicons-react": "^3.5.0",
     "html-to-image": "^1.11.13",
@@ -35,7 +37,8 @@
     "recharts": "^3.9.1",
     "swr": "^2.4.2",
     "tesseract.js": "^7.0.0",
-    "ws": "^8.21.0"
+    "ws": "^8.21.0",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

@@ -1,4 +1,4 @@
-# Déploiement sur Hostinger (hébergement mutualisé) — limites réelles et procédure
+# Déploiement sur Hostinger (hébergement mutualisé) - limites réelles et procédure
 
 **Sous-dossier :** `hostinger/`
 **Durée estimée :** 30 minutes.
@@ -32,11 +32,11 @@ L'hébergement mutualisé Hostinger tourne sur **Apache + LiteSpeed + PHP**. Con
 | Servir des **fichiers statiques** (HTML, JS, CSS, images) très vite (LiteSpeed + cache) | Faire tourner un **process Node.js longue durée** (`node server.js`, `next start`) |
 | Rediriger les URLs (`.htaccess`), forcer HTTPS, forcer la compression | Écouter en permanence sur un port 3000 ou 8081 |
 | Exécuter du **PHP** (si ton backend est PHP) avec PostgreSQL | Faire du **rendu serveur Next.js** à chaque requête |
-| Cron jobs, bases de données, SSL Let's Encrypt inclus | Héberger ton **service WebSockets** (port 8081) — il lui faut un process Node vivant |
+| Cron jobs, bases de données, SSL Let's Encrypt inclus | Héberger ton **service WebSockets** (port 8081) - il lui faut un process Node vivant |
 
 **D'où deux cas. Choisis le tien avant d'aller plus loin.**
 
-### Cas n°1 — App **statique** (pas de rendu serveur) → c'est possible, et c'est rapide
+### Cas n°1 - App **statique** (pas de rendu serveur) → c'est possible, et c'est rapide
 
 On exporte Next.js en fichiers statiques : `next build` génère un dossier `out/` contenant du
 HTML/CSS/JS pur. Apache le sert directement, **aucun Node ne tourne**.
@@ -49,17 +49,17 @@ HTML/CSS/JS pur. Apache le sert directement, **aucun Node ne tourne**.
   il faut soit le mettre sur un VPS, soit accepter de perdre le temps réel.
   *Dans ce cas, il faut que le frontend ait un repli gracieux : vérifie que le code tolère
   l'absence de WS (le fallback `ws://127.0.0.1:8081/ws` échouera silencieusement, ce qui est
-  exactement ce qu'on veut en mode statique — mais tu n'auras **aucun** temps réel).*
+  exactement ce qu'on veut en mode statique - mais tu n'auras **aucun** temps réel).*
 - ❌ Le **rewrite `/api/:path*`** (piège 4) **n'existe pas** sur du statique : c'est `next build`
   qui le crée, et il ne s'applique qu'à un serveur Next. → soit le frontend appelle
   `https://{{DOMAINE_API}}` directement (variable `NEXT_PUBLIC_API_BASE_URL` **remplie** ici,
   c'est l'un des rares cas où on la remplit), soit tu poses un proxy côté Apache (voir le
   `.htaccess` fourni, règle proxy commentée).
 
-**Activation de l'export statique** — dans `next.config.mjs` **de ton projet** :
+**Activation de l'export statique** - dans `next.config.mjs` **de ton projet** :
 
 ```javascript
-// next.config.mjs — le projet utilise output: 'standalone' pour Docker/Coolify.
+// next.config.mjs - le projet utilise output: 'standalone' pour Docker/Coolify.
 // Pour Hostinger (mutualisé), on passe en 'export' : Next génère un dossier
 // out/ de fichiers statiques, qu'on dépose tel quel dans public_html/.
 const nextConfig = {
@@ -79,7 +79,7 @@ export default nextConfig;
 > : si le build affiche `Page "/api/xxx" is missing "generateStaticParams()"`, c'est que ton app a
 > encore des parties serveur → **cas n°2**.
 
-### Cas n°2 — App avec **SSR / API / WebSockets** → le mutualisé ne suffit pas
+### Cas n°2 - App avec **SSR / API / WebSockets** → le mutualisé ne suffit pas
 
 Deux solutions réalistes, pas de troisième :
 
@@ -97,7 +97,7 @@ Deux solutions réalistes, pas de troisième :
 
 ---
 
-## Étapes — procédure hPanel pas-à-pas
+## Étapes - procédure hPanel pas-à-pas
 
 ### 1. Construire la version statique (sur ton ordinateur)
 
@@ -129,7 +129,7 @@ dossier `default`, supprime/vides-le d'abord (sinon ta page ne s'affichera jamai
 
 ### 3. Déposer le build dans `public_html/`
 
-**Méthode A — upload par l'interface :**
+**Méthode A - upload par l'interface :**
 1. Dans `public_html/` → bouton **Téléverser** (icône d'up-arrow) → **Dossier** → sélectionne
    le dossier **`out/`** de ton ordinateur.
 2. Une fois `public_html/out/` téléversé, **sélectionne tout son contenu**
@@ -147,9 +147,9 @@ public_html/
 └── ...tes autres fichiers statiques
 ```
 
-**Méthode B — déploiement par Git** (si tu as activé *Git* dans hPanel → rubrique *Git*) :
+**Méthode B - déploiement par Git** (si tu as activé *Git* dans hPanel → rubrique *Git*) :
 clones le dépôt dans `public_html`, puis dans hPanel → *Git → Open terminal* → `npm ci && npm run build`
-— **attention**, cette méthode n'existe **pas** sur tous les plans Hostinger : si le terminal
+- **attention**, cette méthode n'existe **pas** sur tous les plans Hostinger : si le terminal
 n'est pas là, utilise la méthode A.
 
 **Le `.htaccess` : où le placer exactement ?** Deux emplacements **valides**, et il faut en choisir un :
@@ -174,12 +174,12 @@ Ouvre [`./.htaccess`](./.htaccess), copie **tout son contenu**, et :
 > point (c'est le cas de certains navigateurs), utilise l'upload : renomme-le `htaccess.txt` chez
 > toi, téléverse-le, puis **Renommer** → `.htaccess` sur le serveur.
 
-### 5. Activer le SSL (HTTPS) — Let's Encrypt, gratuit
+### 5. Activer le SSL (HTTPS) - Let's Encrypt, gratuit
 
 1. hPanel → **Sites web** → ton domaine → **SSL** (ou **Sécurité → SSL**).
 2. Coche le domaine (et `www.` si tu l'utilises) → **Installer Let's Encrypt** → attends ~2 min.
 3. **Important :** coche aussi **Forcer la redirection HTTPS** (ou laisse le faire le `.htaccess`,
-   qui le gère déjà — les deux ne se gênent pas).
+   qui le gère déjà - les deux ne se gênent pas).
 
 **Ce que ça fait concrètement :** Hostinger demande à Let's Encrypt un certificat pour
 `{{DOMAINE}}`, prouve qu'il contrôle le domaine via le port 80, stocke le certificat, puis
@@ -234,7 +234,7 @@ Si `medisecours-backend` est un projet **Symfony/PHP** partageant le même hébe
    À cocher aussi si dispo : `curl`, `mbstring`, `intl`, `zip`, `opcache` (tous nécessaires à Symfony).
 4. **Valider**, puis **vider le cache LiteSpeed** (étape 7).
 
-### 9. Cron jobs (si besoin — générateur statique, relances, sauvegardes)
+### 9. Cron jobs (si besoin - générateur statique, relances, sauvegardes)
 
 hPanel → **Cron Jobs** (rubrique *Avancé*) :
 
@@ -259,10 +259,10 @@ personne ne le sent.
 |---|---|---|
 | `{{DOMAINE}}` | `exemple.fr` | hPanel → **Domains** → ton domaine. **À remplacer dans `.htaccess` à la main** (fichier lu par Apache, aucun moteur de template) |
 | `{{DOMAINE_API}}` | `api.exemple.fr` | Domaine du backend. À utiliser si tu actives la règle proxy `/api/*` commentée dans le `.htaccess` |
-| `{{DOMAINE_WS}}` | `ws.exemple.fr` | Domaine du service WebSocket — **non utilisable en mutualisé** (pas de process Node), sauf s'il tourne ailleurs |
+| `{{DOMAINE_WS}}` | `ws.exemple.fr` | Domaine du service WebSocket - **non utilisable en mutualisé** (pas de process Node), sauf s'il tourne ailleurs |
 | `{{IP_SERVEUR}}` | `203.0.113.100` | hPanel → **Sites web → Détails → Adresse IP du serveur**. Sert pour l'enregistrement A si tu gardes tes propres name servers |
 | `{{EMAIL_ADMIN}}` | `admin@exemple.fr` | Sert au contact Let's Encrypt (renseigné dans le compte Hostinger) |
-| `{{NOM_PROJET}}` / `{{PORT}}` | `medisecours` / `3000` | Nom du projet / port Node — **sans usage sur le mutualisé** (3000 n'est pas ouvrable ici) |
+| `{{NOM_PROJET}}` / `{{PORT}}` | `medisecours` / `3000` | Nom du projet / port Node - **sans usage sur le mutualisé** (3000 n'est pas ouvrable ici) |
 
 ---
 
@@ -294,7 +294,7 @@ Dans le navigateur :
 
 ## Dépannage
 
-### Erreur 1 — `Permission denied` (upload refusé / fichier non déplaçable)
+### Erreur 1 - `Permission denied` (upload refusé / fichier non déplaçable)
 
 **Cause :** les permissions des fichiers sur le mutualisé sont parfois en lecture seule pour ton
 compte, ou l'interface refuse de toucher à un dossier protégé.
@@ -311,9 +311,9 @@ compte, ou l'interface refuse de toucher à un dossier protégé.
 > Règle à ne jamais enfreindre : sur un mutualisé, **`.htaccess` en 644, dossiers en 755**.
 > Un `.htaccess` en 777 peut déclencher une **500** (Apache refuse les fichiers trop ouverts).
 
-### Erreur 2 — Port déjà utilisé / `Address already in use`
+### Erreur 2 - Port déjà utilisé / `Address already in use`
 
-**Cause :** **ce cas n'existe pas en mutualisé** — et c'est justement le problème : Hostinger
+**Cause :** **ce cas n'existe pas en mutualisé** - et c'est justement le problème : Hostinger
 **n'autorise aucun process à écouter** sur 3000 ou 8081. Si tu tentes `node server.js` via un
 cron ou un terminal, il échouera (souvent en `EACCES` ou il sera tué dans la foulée).
 
@@ -329,7 +329,7 @@ sudo ss -lntp | grep -E ':(3000|8081)'
 # → colonne PID, puis : sudo kill <PID>
 ```
 
-### Erreur 3 — DNS non propagé (`Site not found` / `This site can't be reached`)
+### Erreur 3 - DNS non propagé (`Site not found` / `This site can't be reached`)
 
 **Cause :** l'enregistrement A ou le changement de name servers vient d'être fait (5 min à 24 h).
 

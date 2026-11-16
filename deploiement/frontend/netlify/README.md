@@ -1,4 +1,4 @@
-# Déploiement sur Netlify — procédure de A à Z
+# Déploiement sur Netlify - procédure de A à Z
 
 **Sous-dossier :** `netlify/`
 **Durée estimée :** 15 minutes.
@@ -117,7 +117,7 @@ sans intervention manuelle. Les poser ailleurs (ex. `src/`) = ils sont **ignoré
 | `NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN` | *(token réel)* | Au build | Pas de repli de carte |
 | `NODE_VERSION` | `22` | Au build | Build sur une version de Node non supportée par Next.js 16 |
 
-**Build-time vs runtime — la distinction qui explique 90 % des mises en prod ratées :**
+**Build-time vs runtime - la distinction qui explique 90 % des mises en prod ratées :**
 
 - **Build-time (« au build »)** : la variable est **cuite dans le JavaScript** pendant
   `npm run build`. C'est le cas de **toutes** les `NEXT_PUBLIC_*` et de `API_BASE_URL`.
@@ -145,7 +145,7 @@ page du site) → page d'accueil + **padlock**.
 
 1. **Domain management → Add domain name** → entre `{{DOMAINE}}` → **Verify**.
 2. Chez ton **registrar**, ajoute :
-   - soit les **name servers** Netlify (recopiés dans l'écran *Domain details*) —
+   - soit les **name servers** Netlify (recopiés dans l'écran *Domain details*) -
      c'est la méthode la plus simple ;
    - soit, si tu gardes tes NS, un **CNAME** `www → <nom-de-site>.netlify.app` et un
      **A** `@ → 75.2.60.5` (l'IP statique de Netlify).
@@ -199,7 +199,7 @@ netlify deploy --prod
 ```
 **Sortie attendue :** `✔ Deploy is live` + l'URL du site.
 **Quand l'utiliser :** un correctif d'urgence **hors** de Git (à éviter : ça désynchronise
-l'historique), ou un test rapide. **`--prod` publie sur le domaine réel** — sans ce mot-clé,
+l'historique), ou un test rapide. **`--prod` publie sur le domaine réel** - sans ce mot-clé,
 le déploiement part en **aperçu** (URL jetable), ce qui est plus sûr pour tester.
 
 ---
@@ -245,7 +245,7 @@ Content`, Réseau → `/api/*` en 200.
 
 ## Dépannage
 
-### Erreur 1 — `Permission denied` / `EPERM` dans le build log
+### Erreur 1 - `Permission denied` / `EPERM` dans le build log
 
 **Cause 1 :** un script tente d'écrire dans un dossier en lecture seule pendant le build
 (typiquement un script qui crée un fichier à la racine).
@@ -253,7 +253,7 @@ Content`, Réseau → `/api/*` en 200.
 **Fix :** cherche la ligne exacte dans **Deploys → Build log** ; donne-lui un dossier autorisé
 (`os.tmpdir()` côté Node) ou désactive cette étape de post-build.
 
-**Cause 2 (plus fréquente) :** `EACCES: permission denied, open '/root/.npm/...'` — la config npm
+**Cause 2 (plus fréquente) :** `EACCES: permission denied, open '/root/.npm/...'` - la config npm
 pointe vers un chemin inutilisable.
 
 **Fix :** dans **Environment variables**, ajoute :
@@ -267,14 +267,14 @@ conséquence).
 **Cause 3 :** c'est **ton poste** qui pose problème (la CLI `netlify deploy` lit des fichiers
 locaux) : `npx netlify deploy` depuis le dossier du projet, et vérifie les permissions du dossier.
 
-### Erreur 2 — Port déjà utilisé / `EADDRINUSE` / build qui « plante » inutilement
+### Erreur 2 - Port déjà utilisé / `EADDRINUSE` / build qui « plante » inutilement
 
 **Cause :** chez Netlify, **ce n'est pas un vrai problème de port** : la plateforme alloue elle-
 même un port à chaque fonction et ne te laisse pas choisir. Si tu vois `EADDRINUSE` ou un
 message sur le port 3000/8081, c'est que **ton code tente de lancer un serveur lui-même**
 (`next start`, `node server.js`, un service WS) pendant le build.
 
-**Fix :** supprime cette étape du build — Netlify exécute Next.js **via son propre runtime**,
+**Fix :** supprime cette étape du build - Netlify exécute Next.js **via son propre runtime**,
 pas via ton `server.js`. Concrètement : vérifie le **Build command** (`npm run build` **seulement**,
 sans `&& node server.js` ni `next start`), et que le service WS **n'est pas** dans ce dépôt de front.
 
@@ -282,7 +282,7 @@ sans `&& node server.js` ni `next start`), et que le service WS **n'est pas** da
 > durée. Héberge-le sur un VPS ([`../coolify/README.md`](../coolify/README.md)) et donne son URL à
 > la variable `NEXT_PUBLIC_WS_URL`.
 
-### Erreur 3 — DNS non propagé : `Netlify could not provision certificate` / `DNS not found`
+### Erreur 3 - DNS non propagé : `Netlify could not provision certificate` / `DNS not found`
 
 **Cause :** l'enregistrement DNS n'est **pas encore visible** quand Netlify a tenté de créer le
 certificat Let's Encrypt.

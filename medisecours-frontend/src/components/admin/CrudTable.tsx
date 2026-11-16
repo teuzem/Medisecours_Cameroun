@@ -2,7 +2,7 @@
 
  
 
-import { useMemo, useState, useRef, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pencil, Plus, Save, Search, Trash2, AlertTriangle, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, Upload, X, Eye } from 'lucide-react'
 import useSWR from 'swr'
@@ -362,6 +362,7 @@ export default function CrudTable({
   const [confirmModal, setConfirmModal] = useState<{ isOpen: boolean; itemId: any }>({ isOpen: false, itemId: null })
   const [deleteLoading, setDeleteLoading] = useState(false)
   const [search, setSearch] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
   const [fieldErrors, setFieldErrors] = useState<any>({})
   const [page, setPage] = useState(1)
   const [sortKey, setSortKey] = useState<string | null>(null)
@@ -369,17 +370,22 @@ export default function CrudTable({
   const toast = useToast()
   const { t } = useTranslation()
 
+  useEffect(() => {
+    const handle = window.setTimeout(() => setDebouncedSearch(search.trim()), 300)
+    return () => window.clearTimeout(handle)
+  }, [search])
+
   const apiUrl = useMemo(() => {
     const params = new URLSearchParams()
     params.set('page', String(page))
     params.set('itemsPerPage', String(perPage))
     if (sortKey) params.set(`order[${sortKey}]`, sortOrder)
-    if (search.trim() && searchEndpoint) {
-      params.set('q', search.trim())
+    if (debouncedSearch && searchEndpoint) {
+      params.set('q', debouncedSearch)
       return `${searchEndpoint}?${params.toString()}`
     }
     return `${endpoint}?${params.toString()}`
-  }, [endpoint, page, sortKey, sortOrder, search, searchEndpoint, perPage])
+  }, [endpoint, page, sortKey, sortOrder, debouncedSearch, searchEndpoint, perPage])
 
   const { data, isLoading, mutate } = useSWR(apiUrl, paginatedFetcher, { revalidateOnFocus: false })
 

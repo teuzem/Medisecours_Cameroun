@@ -3,13 +3,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, Loader2, Download, FileText, Send, Ban, RefreshCw, AlertTriangle } from 'lucide-react'
+import { X, Loader2, Download, FileText, Send, Ban, RefreshCw, AlertTriangle, Eye } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import useSWR from 'swr'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../ui/Toast'
 import PrescriptionPDFTemplate from './PrescriptionPDFTemplate'
-import { downloadPrescriptionPDF } from '../../lib/prescriptionPdf'
+import { downloadPrescriptionPDF, buildPrescriptionPdf } from '../../lib/prescriptionPdf'
+import DocumentPreviewModal from '../documents/DocumentPreviewModal'
 import { fetcher } from '../../lib/fetcher'
 import { useMySignature, useDocumentSeals } from '../../lib/documentSeals'
 import { ME_SIGNATURE_KEY, DOCUMENT_SEAUX_KEY } from '../../lib/keys'
@@ -36,6 +37,8 @@ export default function PrescriptionDetailModal({ prescription, onClose, onActio
   const { t, i18n } = useTranslation()
   const [downloading, setDownloading] = useState(false)
   const [loading, setLoading] = useState<string | null>(null)
+  const [previewing, setPreviewing] = useState(false)
+  const [previewBlob, setPreviewBlob] = useState<Blob | null>(null)
 
   const patient = (prescription.patient as any) || {}
   const patientName = `${patient.prenom || ''} ${patient.nom || ''}`.trim() || t('admin.prescriptionDetail.fallback')
@@ -59,6 +62,23 @@ export default function PrescriptionDetailModal({ prescription, onClose, onActio
       toast.error(t('admin.prescriptionDetail.toastPdfError'))
     } finally {
       setDownloading(false)
+    }
+  }
+
+  // Aperçu temps réel du PDF : même rendu que le téléchargement, affiché dans
+  // la visionneuse du dossier. Disponible uniquement pour les documents signés
+  // (un brouillon n'a pas encore de contenu arrêté).
+  const handlePreview = async () => {
+    try {
+      setPreviewing(true)
+      const element = document.getElementById('prescription-pdf-content')
+      if (!element) return
+      const blob = await buildPrescriptionPdf(element)
+      setPreviewBlob(blob)
+    } catch {
+      toast.error(t('admin.prescriptionDetail.toastPdfError'))
+    } finally {
+      setPreviewing(false)
     }
   }
 
@@ -109,6 +129,15 @@ export default function PrescriptionDetailModal({ prescription, onClose, onActio
             </div>
             <div className="flex items-center gap-2">
               <button
+                onClick={handlePreview}
+                disabled={previewing || prescription.statut === 'BROUILLON'}
+                title={t('documents.preview.titre')}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 dark:border-white/10 dark:hover:bg-white/5 text-primary-700 dark:text-sable font-semibold text-sm transition-colors disabled:opacity-50"
+              >
+                {previewing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Eye className="w-4 h-4" />}
+                {t('documents.preview.titre')}
+              </button>
+              <button
                 onClick={handleDownload}
                 disabled={downloading || prescription.statut === 'BROUILLON'}
                 className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary-500 hover:bg-primary-700 text-white font-semibold text-sm transition-colors ease-[var(--ease-out)] disabled:opacity-50"
@@ -141,6 +170,7 @@ export default function PrescriptionDetailModal({ prescription, onClose, onActio
                 medecin={prescription.medecin || user}
                 seal={activeSeal}
                 signature={signature}
+                reference={prescription.reference ?? null}
               />
             </div>
           </div>
@@ -189,6 +219,16 @@ export default function PrescriptionDetailModal({ prescription, onClose, onActio
             </div>
           )}
         </motion.div>
+        <DocumentPreviewModal
+          key="prescription-preview"
+          open={previewBlob !== null}
+          onClose={() => setPreviewBlob(null)}
+          file={previewBlob}
+          fileName={`${(prescription.reference || 'prescription').replace(/[^A-Za-z0-9._-]+/g, '_')}.pdf`}
+          mimeType="application/pdf"
+          title={prescription.reference ? String(prescription.reference) : undefined}
+          signed={prescription.statut !== 'BROUILLON'}
+        />
       </motion.div>
     </AnimatePresence>,
     document.body

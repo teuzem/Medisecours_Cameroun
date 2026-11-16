@@ -1,6 +1,6 @@
 # Verification：输出验证流程
 
-一些 design-agent 原生环境（如 Claude.ai Artifacts）有内置的 `fork_verifier_agent` 起 subagent 用 iframe 截图检查。大部分 agent 环境（Claude Code / Codex / Cursor / Trae / 等）里没有这个内置能力——用 Playwright 手动做就能覆盖相同的验证场景。
+一些 design-agent 原生环境（如 Claude.ai Artifacts）有内置的 `fork_verifier_agent` 起 subagent 用 iframe 截图检查。大部分 agent 环境（Claude Code / Codex / Cursor / Trae / 等）里没有这个内置能力--用 Playwright 手动做就能覆盖相同的验证场景。
 
 ## 🔴 第 0 条：先验证你的验证工具
 
@@ -10,12 +10,12 @@
 两个实测翻车（2026-09，一次带甲方模板的 PPTX 交付）：
 
 - **macOS `qlmanage -t` 生成的缩略图放过了 4 个会导致文字重叠的 bug**。它走的是简化
-  渲染路径，对行距的处理比真 PowerPoint 宽容得多——20 页逐页看过去全对，用户在 WPS 里
+  渲染路径，对行距的处理比真 PowerPoint 宽容得多--20 页逐页看过去全对，用户在 WPS 里
   一打开就是文字压文字。**缩略图不是渲染，别拿它当验收依据。**
 - **LibreOffice 在 macOS 上渲染中文 PPTX 全是豆腐块**，一度让人以为是文件坏了。
 
 **怎么判断是工具的问题还是产物的问题：做对照实验。**
-把一个**已知正确的同类文件**丢给同一个渲染器——上面第二例里，把甲方的官方模板原件
+把一个**已知正确的同类文件**丢给同一个渲染器--上面第二例里，把甲方的官方模板原件
 拿去渲染，它的中文同样全部消失，当场就能判定这是环境问题、不是你的文件问题。
 这一步能省掉几小时在错误方向上的排查。
 
@@ -28,7 +28,7 @@
 | Keynote + AppleScript 导 PDF | ✅ 可自动化的首选，真排版引擎 |
 | 目标软件本体（PowerPoint / WPS）打开 | ✅ 最终确认，人工看 |
 
-⚠️ **不要用 System Events 注入按键**去驱动 GUI 翻页截图——按键会打到用户当前正在
+⚠️ **不要用 System Events 注入按键**去驱动 GUI 翻页截图--按键会打到用户当前正在
 输入的窗口里去。要么用 AppleScript 的文档级 API（如 Keynote 的 `export`），要么人工看。
 
 **再配一道不依赖任何渲染器的机械校验**：文字逐字比对（源数据 vs 产物，
@@ -76,7 +76,7 @@ python verify.py design.html --viewports 1920x1080,1440x900,768x1024,375x667
 
 ### 4. 交互检查
 
-Tweaks、动画、按钮切换——默认的静态截图看不到。**建议让用户自己开浏览器点一遍**，或者用Playwright录屏：
+Tweaks、动画、按钮切换--默认的静态截图看不到。**建议让用户自己开浏览器点一遍**，或者用Playwright录屏：
 
 ```python
 page.video.record('interaction.mp4')

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
+  Baby,
   Bell,
   Building2,
   CalendarClock,
@@ -21,6 +22,7 @@ import {
   Settings,
   Siren,
   Star,
+  Syringe,
   X,
   type LucideIcon,
 } from 'lucide-react'
@@ -35,7 +37,7 @@ import UserAvatar from '@/components/ui/UserAvatar'
 import { useAuth } from '@/hooks/useAuth'
 import { destinationForUser } from '@/lib/auth-routing'
 import { fetcher } from '@/lib/fetcher'
-import { UNREAD_MESSAGES_KEY } from '@/lib/keys'
+import { UNREAD_MESSAGES_KEY, UNREAD_NOTIFICATIONS_KEY } from '@/lib/keys'
 
 type NavItem = {
   href: string
@@ -58,6 +60,8 @@ const NAV_GROUPS: NavGroup[] = [
       { href: '/patient/consultations', key: 'consultations', icon: CalendarClock },
       { href: '/patient/dossier', key: 'dossier', icon: FolderHeart },
       { href: '/patient/prescriptions', key: 'prescriptions', icon: ClipboardList },
+      { href: '/patient/maternite', key: 'maternite', icon: Baby },
+      { href: '/patient/vaccination-enfant', key: 'vaccinationEnfant', icon: Syringe },
     ],
   },
   {
@@ -83,6 +87,8 @@ const PAGE_TITLES: Record<string, string> = {
   '/patient/consultations': 'consultations',
   '/patient/dossier': 'dossier',
   '/patient/prescriptions': 'prescriptions',
+  '/patient/maternite': 'maternite',
+  '/patient/vaccination-enfant': 'vaccinationEnfant',
   '/patient/etablissements': 'etablissements',
   '/patient/favoris': 'favoris',
   '/patient/avis': 'avis',
@@ -237,11 +243,14 @@ function PatientShell({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const [mobileOpen, setMobileOpen] = useState(false)
   const { data: unread } = useSWR(UNREAD_MESSAGES_KEY, fetcher, {
-    revalidateOnFocus: false,
-    refreshInterval: 30000,
+    revalidateOnFocus: true,
+  })
+  const { data: unreadNotifications } = useSWR(UNREAD_NOTIFICATIONS_KEY, fetcher, {
+    revalidateOnFocus: true,
   })
 
-  const unreadMessages = Number((unread as any)?.count ?? 0)
+  const unreadMessages = Number((unread as { unreadCount?: number })?.unreadCount ?? 0)
+  const unreadNotifCount = Number((unreadNotifications as { unreadCount?: number })?.unreadCount ?? 0)
   const fullName = `${user?.prenom ?? ''} ${user?.nom ?? ''}`.replace(/\s+/g, ' ').trim()
 
   const previousPath = useRef(pathname)
@@ -355,6 +364,18 @@ function PatientShell({ children }: { children: React.ReactNode }) {
               {unreadMessages > 0 ? (
                 <span className="absolute -right-1 -top-1 inline-flex min-w-[20px] items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-semibold leading-[18px] text-white">
                   {unreadMessages > 99 ? '99+' : unreadMessages}
+                </span>
+              ) : null}
+            </Link>
+            <Link
+              href="/patient/notifications"
+              className="relative grid h-9 w-9 place-items-center rounded-full border border-[#E3DED2] bg-white text-[#51617A] transition hover:border-[#C9D2DE] hover:text-[#1E3A5F]"
+              aria-label={t('patient.layout.notifications')}
+            >
+              <Bell className="h-4 w-4" aria-hidden="true" />
+              {unreadNotifCount > 0 ? (
+                <span className="absolute -right-1 -top-1 inline-flex min-w-[20px] items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-semibold leading-[18px] text-white">
+                  {unreadNotifCount > 99 ? '99+' : unreadNotifCount}
                 </span>
               ) : null}
             </Link>

@@ -21,6 +21,9 @@ parameters:
   app.pixabay_api_key: '%env(default:app.pixabay_api_key_default:PIXABAY_API_KEY)%'
   app.mail_enabled_flag: '%env(default::MAIL_ENABLED)%'
   app.mailer_dsn_for_check: '%env(default::MAILER_DSN)%'
+  app.support_email_default: 'support@medisecours.batirlepays.com'
+  app.support_email: '%env(default:app.support_email_default:SUPPORT_EMAIL)%'
+  app.vapid_subject_default: 'mailto:support@medisecours.batirlepays.com'
 services:
   _defaults:
     autowire: true
@@ -31,6 +34,7 @@ services:
       string $senderName: '%app.sender_name%'
       string $wsPublishUrl: '%env(default:app.ws_publish_url:WS_PUBLISH_URL)%'
       string $wsPublishSecret: '%env(WS_PUBLISH_SECRET)%'
+      string $supportEmail: '%app.support_email%'
       string $forgeApiUrl: '%app.forge_api_url%'
       string $forgeApiKey: '%app.forge_api_key%'
       string $googleMapsApiKey: '%app.google_maps_api_key%'
@@ -38,9 +42,12 @@ services:
       string $pixabayApiKey: '%app.pixabay_api_key%'
       string $mailEnabledFlag: '%env(default::MAIL_ENABLED)%'
       string $mailerDsn: '%env(default::MAILER_DSN)%'
+      string $vapidPublicKey: '%env(default::VAPID_PUBLIC_KEY)%'
+      string $vapidPrivateKey: '%env(default::VAPID_PRIVATE_KEY)%'
+      string $vapidSubject: '%env(default:app.vapid_subject_default:VAPID_SUBJECT)%'
   # PSR-3 fallback explicite : symfony/monolog-bundle n'est pas installé.
   # Le framework expose `logger` (NullLogger) aux injections, mais on garantit
-  # ici que Psr\Log\LoggerInterface est toujours résoluble — certains chemins
+  # ici que Psr\Log\LoggerInterface est toujours résoluble - certains chemins
   # (ex. App\Service\SchemaSelfHeal sur les écritures) ne doivent jamais
   # échouer pour un problème de conteneur.
   # À retirer le jour où monolog-bundle sera ajouté (`logger` reprend le relais).

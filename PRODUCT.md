@@ -1,4 +1,4 @@
-# PRODUCT.md — MediSecours
+# PRODUCT.md - MediSecours
 
 ## What this is
 
@@ -9,8 +9,8 @@ doctors, and facility teams (directors/managers of centres, clinics, hospitals).
 
 ## Audience & scene
 
-- **Primary:** a Cameroonian member of the public in a stressful, real situation —
-  a family member collapsed, a child has fever, someone needs the nearest CSI/CMU —
+- **Primary:** a Cameroonian member of the public in a stressful, real situation -
+  a family member collapsed, a child has fever, someone needs the nearest CSI/CMU -
   often on a mid-range Android phone, on mobile data, sometimes in daylight glare.
 - **Secondary:** patients following a consultation; doctors validating requests and
   answering SOS alerts; facility staff running the map listing, team, and analytics.
@@ -39,7 +39,7 @@ establishment sirens → habilitated doctor take-charge. One continuous thread f
 ## Brand commitments (pinned)
 
 - Palette is pinned: navy `#1E3A5F`, mint/emerald `#10B981`, emergency red
-  `#EF4444`, sand `#F6F3EC`. The rebrand changes form, type, grid, and rhythm —
+  `#EF4444`, sand `#F6F3EC`. The rebrand changes form, type, grid, and rhythm -
   not the color identity.
 - Emergency red is reserved for real urgency (SOS, critical states); it is never
   decoration.

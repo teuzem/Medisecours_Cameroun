@@ -1,4 +1,4 @@
-# EC2 — Lancer sa machine virtuelle Ubuntu 24.04 (voie A)
+# EC2 - Lancer sa machine virtuelle Ubuntu 24.04 (voie A)
 
 > **Voie A** : ici, on ne fait rien d'exotique. On loue une machine virtuelle
 > AWS et on en fait un VPS ordinaire. Toute la suite (Docker, conteneurs,
@@ -11,7 +11,7 @@
 Créer et sécuriser une instance **EC2** tournant **Ubuntu 24.04 LTS**, puis
 se y connecter en SSH. À la fin de ce fichier, tu as un serveur allumé, une
 IP qui ne change plus, un disque d'une taille correcte, une sauvegarde
-possible — et tu peux passer à `../fullstack/vps/`.
+possible - et tu peux passer à `../fullstack/vps/`.
 
 ---
 
@@ -22,7 +22,7 @@ possible — et tu peux passer à `../fullstack/vps/`.
 | `{{NOM_PROJET}}` | Nom du projet, minuscules sans espace ; sert de nom à la clé, au pare-feu et au tag de l'instance | `medisecours` |
 | `{{REGION}}` | Région de travail | `eu-west-1` |
 | `{{IP_SERVEUR}}` | IP publique de l'instance (obtenue à l'étape 5) | `52.14.10.20` |
-| `{{ACCESS_KEY_ID}}` / `{{SECRET_ACCESS_KEY}}` | Clés de l'utilisateur IAM utilisées par AWS CLI (étapes de `cli.md`) | — |
+| `{{ACCESS_KEY_ID}}` / `{{SECRET_ACCESS_KEY}}` | Clés de l'utilisateur IAM utilisées par AWS CLI (étapes de `cli.md`) | - |
 | `{{DOMAINE}}` | Ton domaine (sert plus tard au DNS/certificat, pas dans ce fichier) | `example.org` |
 
 ---
@@ -50,7 +50,7 @@ credentials → reviens à `cli.md`.
 
 ## Étapes numérotées
 
-### Étape 1 — Choisir la région
+### Étape 1 - Choisir la région
 
 ```bash
 # Toutes les commandes de ce fichier travaillent dans une région unique.
@@ -65,7 +65,7 @@ Sortie attendue : `eu-west-1`. Si c'est vide ou une autre région :
 aws configure set default.region {{REGION}}
 ```
 
-### Étape 2 — Créer la paire de clés (la clé SSH)
+### Étape 2 - Créer la paire de clés (la clé SSH)
 
 ```bash
 # --key-name        : nom logique de la paire dans AWS (pas encore un fichier).
@@ -100,7 +100,7 @@ chmod 400 {{NOM_PROJET}}-cle.pem
 icacls "{{NOM_PROJET}}-cle.pem" /inheritance:r /grant "$env:USERNAME:R"
 ```
 
-### Étape 3 — Créer le Security Group (le pare-feu)
+### Étape 3 - Créer le Security Group (le pare-feu)
 
 ```bash
 # Un Security Group = liste blanche de ports. On crée le conteneur vide ici,
@@ -163,10 +163,10 @@ aws ec2 describe-security-groups --group-ids sg-XXXX \
   --output table
 ```
 
-Sortie attendue : trois lignes — 22 (ton IP), 80 (`0.0.0.0/0`), 443
+Sortie attendue : trois lignes - 22 (ton IP), 80 (`0.0.0.0/0`), 443
 (`0.0.0.0/0`).
 
-### Étape 4 — Choisir l'AMI (l'image Ubuntu 24.04)
+### Étape 4 - Choisir l'AMI (l'image Ubuntu 24.04)
 
 ```bash
 # L'AMI = le disque de départ : "quelle distrib, quelle version".
@@ -186,7 +186,7 @@ Sortie attendue : un identifiant `ami-0xxxxxxxxxxxxx`.
 > doit être **arm64** : remplace `amd64` par `arm64` dans le filtre. Une AMI
 > amd64 sur une machine ARM ne démarre pas.
 
-### Étape 5 — Lancer l'instance + lui donner une IP fixe
+### Étape 5 - Lancer l'instance + lui donner une IP fixe
 
 **Quel type d'instance ?** Le type = vCPU (cœurs virtuels) + RAM.
 
@@ -198,14 +198,14 @@ Sortie attendue : un identifiant `ami-0xxxxxxxxxxxxx`.
 | `t3.medium` | 2 | 4 Go | Idem `t4g.medium`, mais processeur Intel (amd64) |
 
 **Pourquoi pas `t2.micro` pour un build Node/Next.js ?** Un `npm install` +
-`next build` de ce projet tire facilement à 1,5–2 Go de RAM. Avec 1 Go, le
+`next build` de ce projet tire facilement à 1,5-2 Go de RAM. Avec 1 Go, le
 noyau tue le processus (« OOM killed ») et le build échoue d'une façon qui
 ressemble à un bug alors que c'est un manque de mémoire. La règle : **la RAM
 du build est le vrai critère de choix**, pas le nombre de cœurs.
 
 ```bash
 # --image-id            : l'AMI Ubuntu 24.04 de l'étape 4.
-# --instance-type       : la taille (RAM/vCPU) — c'est ce qui détermine le prix horaire.
+# --instance-type       : la taille (RAM/vCPU) - c'est ce qui détermine le prix horaire.
 # --key-name            : la paire de l'étape 2 ; AWS y injecte la clé publique,
 #                          c'est pour ça qu'aucun mot de passe n'existera.
 # --security-group-ids  : le pare-feu de l'étape 3. Rien d'autre n'atteindra la machine.
@@ -237,7 +237,7 @@ Attends qu'elle démarre :
 aws ec2 wait instance-running --instance-ids i-XXXX
 ```
 
-**IP Élastique — indispensable si ton DNS doit rester valable :**
+**IP Élastique - indispensable si ton DNS doit rester valable :**
 
 ```bash
 # Pourquoi une IP Élastique ? Par défaut, à CHAQUE redémarrage, AWS retire
@@ -263,7 +263,7 @@ aws ec2 describe-instances --instance-ids i-XXXX \
 
 Sortie attendue : `52.14.10.20` → c'est ta `{{IP_SERVEUR}}`.
 
-### Étape 6 — Se connecter en SSH
+### Étape 6 - Se connecter en SSH
 
 ```bash
 # ubuntu = l'utilisateur créé par l'AMI Ubuntu (pas root : on passe par sudo
@@ -294,13 +294,13 @@ df -h /                            # → Size: 30G (notre disque)
 sudo systemctl is-active ssh       # → active
 ```
 
-### Étape 7 — Agrandir le disque si tu es à court d'espace
+### Étape 7 - Agrandir le disque si tu es à court d'espace
 
 Le disque ne peut que **grandir** (jamais rétrécir sans tout copier). Deux
 temps : agrandir le volume côté AWS, puis l'agrandir à l'intérieur du système.
 
 ```bash
-# (1) Côté AWS — je fixe la nouvelle taille en Go. L'instance peut rester
+# (1) Côté AWS - je fixe la nouvelle taille en Go. L'instance peut rester
 # allumée, l'extension est en ligne et ne redémarre rien.
 aws ec2 modify-volume --volume-id vol-XXXX --size 50
 # Attendre que le volume soit "completed" :
@@ -331,7 +331,7 @@ df -h /
 
 Sortie attendue : `Filesystem … Size: 50G … Use%` en hausse de la capacité.
 
-### Étape 8 — Sauvegardes : snapshot manuel + planification
+### Étape 8 - Sauvegardes : snapshot manuel + planification
 
 ```bash
 # Un snapshot = copie du disque entier stockée dans S3. On en fait un avant
@@ -354,11 +354,11 @@ Sortie attendue : `snap-0123456789abcdef0`.
 **Planification automatique** (console, 2 minutes) : console EC2 →
 *Snapshots* → *Lifecycle Manager* → créer une politique : fréquence
 quotidienne, rétention 7 jours, volume à sauvegarder = notre volume. Comme
-ça, tu n'y penses plus — c'est ce que fait RDS automatiquement (voir
+ça, tu n'y penses plus - c'est ce que fait RDS automatiquement (voir
 `rds.md`). Attention à la rétention : chaque snapshot vieillissant reste
 facturé (piège n° 5 de `README.md`).
 
-### Étape 9 — Déployer l'application (la suite du chemin)
+### Étape 9 - Déployer l'application (la suite du chemin)
 
 La machine est prête. **À partir d'ici, AWS n'a plus rien de particulier** :
 c'est un serveur Ubuntu classique. Suis `../fullstack/vps/` :
@@ -403,7 +403,7 @@ curl -I http://{{IP_SERVEUR}}
 *Cause* : l'entrée de cette IP est déjà dans ton fichier `known_hosts`, mais
 la machine a changé (tu as supprimé puis recréé l'instance, l'IP Élastique a
 été réattribuée…). SSH refuse de se connecter à une « nouvelle machine » qui
-donne une vieille empreinte — c'est une protection contre l'homme du milieu.
+donne une vieille empreinte - c'est une protection contre l'homme du milieu.
 
 ```bash
 # On efface la mémoire de cette IP, puis on relance la connexion.
@@ -474,10 +474,10 @@ qui tourne.
 
 | Ressource | Quand c'est facturé | Ordre de grandeur / mois |
 |---|---|---|
-| Instance `t2.micro` | Free Tier : **gratuit les 12 premiers mois**, puis à l'heure | ~5–10 $ après |
-| Instance `t3.small` | Facturée à l'heure tant qu'elle tourne. Stoppée : plus de calcul, mais le disque reste payant | ~10–20 $ |
-| Instance `t4g.medium` | Idem | ~20–30 $ |
-| Disque EBS gp3 30 Go | Toujours, tant qu'il existe (même instance stoppée) | ~3–4 $ |
+| Instance `t2.micro` | Free Tier : **gratuit les 12 premiers mois**, puis à l'heure | ~5-10 $ après |
+| Instance `t3.small` | Facturée à l'heure tant qu'elle tourne. Stoppée : plus de calcul, mais le disque reste payant | ~10-20 $ |
+| Instance `t4g.medium` | Idem | ~20-30 $ |
+| Disque EBS gp3 30 Go | Toujours, tant qu'il existe (même instance stoppée) | ~3-4 $ |
 | IP Élastique attachée à une instance en marche | Comprise dans le prix | 0 $ |
 | IP Élastique détachée | À l'heure tant qu'elle traîne | ~quelques dollars |
 | Snapshot (20 Go, rétention 7 j) | Au Go stocké | ~quelques dollars |

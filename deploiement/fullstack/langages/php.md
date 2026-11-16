@@ -7,7 +7,7 @@ Mettre en production une API PHP 8.3 (Symfony ou Laravel) avec :
 - `composer install --no-dev` (jamais les bundles de dev en prod),
 - `.env` en `APP_ENV=prod` + `APP_DEBUG=0` (sinon l'erreur affiche la BDD à l'écran),
 - les migrations de schéma,
-- les permissions de `var/` (Symfony) et `storage/` (Laravel) — la panne n°1,
+- les permissions de `var/` (Symfony) et `storage/` (Laravel) - la panne n°1,
 - php-fpm + nginx, avec opcache activé.
 
 Fichiers du template concernés : `../docker/Dockerfile.backend-php`
@@ -31,7 +31,7 @@ Fichiers du template concernés : `../docker/Dockerfile.backend-php`
 composer install --no-dev --optimize-autoloader --no-interaction
 ```
 
-- `--no-dev` : exclut phpunit, faker, les bundles de debug — ils consomment de la
+- `--no-dev` : exclut phpunit, faker, les bundles de debug - ils consomment de la
   RAM et exposent des routes de debug en production.
 - `--optimize-autoloader` : pré-compile le mappeur de classes (autoload 2x plus rapide).
 - **`composer.lock` doit être commité** : c'est lui qui garantit que la prod
@@ -42,7 +42,7 @@ passe avant de pousser.
 
 ### Étape 2: Variables d'environnement de production
 
-Dans le `.env` du projet applicatif (celui de l'application, lu par le framework —
+Dans le `.env` du projet applicatif (celui de l'application, lu par le framework -
 distinct de `docker/.env`, celui de docker compose) :
 
 ```dotenv
@@ -54,7 +54,7 @@ APP_SECRET=CHANGE_ME          # Symfony : php bin/console secrets:set
 
 - `APP_ENV=prod` : active les caches de production (routes, templates, DI).
 - `APP_DEBUG=0` : **critique**. Avec `1`, chaque exception affiche la stack trace
-  complète, les requêtes SQL et les valeurs de variables — c'est la fuite la plus
+  complète, les requêtes SQL et les valeurs de variables - c'est la fuite la plus
   grave qu'un site puisse avoir. Symfony refuse même de démarrer en prod avec
   `APP_DEBUG=1`.
 - Les valeurs de base de données viennent de docker-compose :
@@ -194,7 +194,7 @@ docker compose exec backend supervisorctl status   # doit afficher php-fpm:RUNNI
 Si `supervisorctl status` les montre FATAL : le log exact est dans
 `docker compose logs backend`. Corrige, puis `docker compose up -d --build backend`.
 
-### Panne 2 — `Permission denied` / page blanche sur `var/` ou `storage/`
+### Panne 2 - `Permission denied` / page blanche sur `var/` ou `storage/`
 
 **Cause** : le dossier n'est pas écrit par l'utilisateur `app` (uid 10001), ou
 n'existe pas.

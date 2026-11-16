@@ -8,16 +8,17 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Eye,
   FileText,
   Loader2,
   RefreshCw,
   Star,
-  UserRound,
   XCircle,
 } from 'lucide-react'
 import api from '../../api/axios'
 
 import { apiErrorMessage } from '../../lib/apiError'
+import DocumentPreviewModal from '../documents/DocumentPreviewModal'
 interface DocumentItem {
   id: number
   typeDocument: string
@@ -85,6 +86,7 @@ export default function PersonnelValidationPanel({ centreId }: { centreId: numbe
   const [docsCache, setDocsCache] = useState<Record<number, DocumentItem[]>>({})
   const [docsLoading, setDocsLoading] = useState<number | null>(null)
   const [decisionId, setDecisionId] = useState<number | null>(null)
+  const [previewDoc, setPreviewDoc] = useState<DocumentItem | null>(null)
   const [motifRejet, setMotifRejet] = useState('')
   const [busyId, setBusyId] = useState<number | null>(null)
   const [toast, setToast] = useState<{ kind: 'ok' | 'err'; message: string } | null>(null)
@@ -318,15 +320,14 @@ export default function PersonnelValidationPanel({ centreId }: { centreId: numbe
                             </p>
                           </div>
                           {doc.fichierData && (
-                            <a
-                              href={doc.fichierData}
-                              target="_blank"
-                              rel="noopener noreferrer"
+                            <button
+                              type="button"
+                              onClick={() => setPreviewDoc(doc)}
                               className="inline-flex items-center gap-1.5 rounded-lg border border-primary-100 bg-white px-3 py-1.5 text-xs font-semibold text-primary-700 hover:border-primary-200 dark:border-white/10 dark:bg-primary-800 dark:text-sable/80"
                             >
-                              <UserRound className="h-3.5 w-3.5" aria-hidden />
-                              {t('etablissement.personnelValidation.telecharger')}
-                            </a>
+                              <Eye className="h-3.5 w-3.5" aria-hidden />
+                              {t('documents.preview.titre')}
+                            </button>
                           )}
                         </li>
                       ))}
@@ -386,6 +387,16 @@ export default function PersonnelValidationPanel({ centreId }: { centreId: numbe
           ))}
         </ul>
       )}
+
+      {/* Aperçu temps réel de la pièce de validation (image/PDF) */}
+      <DocumentPreviewModal
+        open={previewDoc !== null}
+        onClose={() => setPreviewDoc(null)}
+        src={previewDoc?.fichierData ?? null}
+        fileName={previewDoc?.titre ?? 'piece-jointe'}
+        mimeType={previewDoc?.fichierData?.startsWith('data:application/pdf') ? 'application/pdf' : undefined}
+        title={previewDoc?.titre}
+      />
     </div>
   )
 }

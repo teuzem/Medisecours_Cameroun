@@ -47,6 +47,8 @@ class MediaObject
     public const PURPOSE_IDENTITY_PHOTO = 'identity_photo';
     public const PURPOSE_REVIEW_IMAGE = 'review_image';
     public const PURPOSE_LAB_DOCUMENT = 'lab_document';
+    public const PURPOSE_IMAGING_DOCUMENT = 'imaging_document';
+    public const PURPOSE_ARCHIVE_DOCUMENT = 'archive_document';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -327,6 +329,16 @@ class MediaObject
     public function isLaboratoryDocument(): bool
     {
         return $this->purpose === self::PURPOSE_LAB_DOCUMENT;
+    }
+
+    public function isImagingDocument(): bool
+    {
+        return $this->purpose === self::PURPOSE_IMAGING_DOCUMENT;
+    }
+
+    public function isArchiveDocument(): bool
+    {
+        return $this->purpose === self::PURPOSE_ARCHIVE_DOCUMENT;
     }
 
     public function setSize(?int $size): static

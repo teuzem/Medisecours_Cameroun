@@ -92,7 +92,7 @@ Ce que le serveur fait, dans l'ordre, quand quelqu'un tape `https://{{DOMAINE}}`
 3. nginx **reverse-proxie** (retransmet) la requête vers `127.0.0.1:<port>` du bon conteneur.
 4. Le conteneur répond, nginx renvoie la réponse au navigateur en ajoutant les en-têtes
    `X-Forwarded-For` (vraie IP du client) et `X-Forwarded-Proto` (que la requête
-   était en HTTPS) — sans eux, l'app croirait que tout arrive en HTTP depuis 127.0.0.1.
+   était en HTTPS) - sans eux, l'app croirait que tout arrive en HTTP depuis 127.0.0.1.
 5. Le backend parle à la base **par le réseau interne Docker**, jamais par Internet.
 
 ## Carte de la subtree
@@ -180,15 +180,15 @@ et `CHANGE_ME`. Tu génères les vrais avec les commandes indiquées dans
 
 1. **Copie** le dossier `fullstack/` à la racine de ton projet (là où se trouvent
    déjà ton backend et ton frontend). Tu obtiens :
-   - `docker/` — à fusionner avec ton dossier de build,
-   - `nginx/site.conf` — à installer sur le serveur,
-   - `vps/` — à garder tel quel, c'est ta documentation de prod,
-   - `langages/` — à garder tel quel, c'est tes notes par langage.
+   - `docker/` - à fusionner avec ton dossier de build,
+   - `nginx/site.conf` - à installer sur le serveur,
+   - `vps/` - à garder tel quel, c'est ta documentation de prod,
+   - `langages/` - à garder tel quel, c'est tes notes par langage.
 2. **Remplace** tous les `{{...}}` (voir les tables de chaque README).
 3. **Ne modifie jamais ton application** pour qu'elle colle au template : c'est le
    template qui s'adapte à ton app (ports, chemins de build, commandes de
    migration). Si une étape du template ne correspond pas à ton framework, suis
-   `langages/<langage>.md` et adapte le commentaire concerné dans le Dockerfile —
+   `langages/<langage>.md` et adapte le commentaire concerné dans le Dockerfile -
    pas ton code applicatif.
 4. Génère les secrets, remplis `docker/.env`, puis suis `vps/README.md` de bout en bout.
 
@@ -262,7 +262,7 @@ docker compose ps
 
 ## Dépannage (3 pannes probables)
 
-### Panne 1 — `502 Bad Gateway`
+### Panne 1 - `502 Bad Gateway`
 
 **Symptôme** : le navigateur affiche « 502 Bad Gateway » ou nginx le met dans
 `/var/log/nginx/error.log`.
@@ -283,7 +283,7 @@ docker compose up -d backend   # redémarrer le conteneur mort
 Vérifie aussi que le `proxy_pass` de `nginx/site.conf` utilise **bien le même port**
 que celui publié dans `docker-compose.yml`.
 
-### Panne 2 — « port déjà utilisé » (`address already in use` / `Bind for 127.0.0.1:5432 failed`)
+### Panne 2 - « port déjà utilisé » (`address already in use` / `Bind for 127.0.0.1:5432 failed`)
 
 **Symptôme** : `docker compose up` échoue avec `port is already allocated`, ou une
 ancienne installation de PostgreSQL/MySQL bloque le port.
@@ -300,10 +300,10 @@ docker ps -a                     # sinon, identifie le vieux conteneur
 docker rm -f <nom_du_conteneur>
 ```
 
-Sinon, change le port de l'hôte dans `docker/.env` (`PORT_DB=5433`) — le port interne du
+Sinon, change le port de l'hôte dans `docker/.env` (`PORT_DB=5433`) - le port interne du
 conteneur, lui, ne bouge pas.
 
-### Panne 3 — conteneur `healthy` → `unhealthy`
+### Panne 3 - conteneur `healthy` → `unhealthy`
 
 **Symptôme** : `docker compose ps` passe de `Up (healthy)` à `unhealthy`, ou le
 conteneur redémarre en boucle (`Restarting`).

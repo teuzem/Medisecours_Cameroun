@@ -499,6 +499,9 @@ export default function AdminCentresPage() {
                       { icon: Phone, label: t('admin.centres.detailTelephone'), value: viewCentre.telephone },
                       { icon: Mail, label: t('admin.centres.detailEmail'), value: viewCentre.email },
                       { icon: Globe, label: t('admin.centres.detailSiteWeb'), value: viewCentre.siteWeb },
+                      { icon: Building2, label: t('admin.centres.fieldRccm'), value: viewCentre.rccm },
+                      { icon: Building2, label: t('admin.centres.fieldNiu'), value: viewCentre.niu },
+                      { icon: Building2, label: t('admin.centres.fieldAgrement'), value: viewCentre.agrement },
                       { icon: Clock, label: t('admin.centres.detailHoraires'), value: viewCentre.horaires },
                       { icon: Star, label: t('admin.centres.detailStatut'), value: STATUT_LABELS[viewCentre.statut as keyof typeof STATUT_LABELS] || viewCentre.statut },
                       { icon: Building2, label: t('admin.centres.detailCoordonnees'), value: `${viewCentre.latitude}, ${viewCentre.longitude}` },
@@ -691,6 +694,11 @@ export default function AdminCentresPage() {
                   <div className="grid grid-cols-2 gap-4">
                     <Field label={t('admin.centres.fieldSiteWeb')} value={editCentre.siteWeb || ''} onChange={(v: string) => setEditCentre((p: any) => ({ ...p, siteWeb: v || null }))} />
                     <Field label={t('admin.centres.fieldQuartier')} value={editCentre.quartier || ''} onChange={(v: string) => setEditCentre((p: any) => ({ ...p, quartier: v || null }))} />
+                  </div>
+                  <div className="grid grid-cols-3 gap-4">
+                    <Field label={t('admin.centres.fieldRccm')} value={editCentre.rccm || ''} onChange={(v: string) => setEditCentre((p: any) => ({ ...p, rccm: v || null }))} />
+                    <Field label={t('admin.centres.fieldNiu')} value={editCentre.niu || ''} onChange={(v: string) => setEditCentre((p: any) => ({ ...p, niu: v || null }))} />
+                    <Field label={t('admin.centres.fieldAgrement')} value={editCentre.agrement || ''} onChange={(v: string) => setEditCentre((p: any) => ({ ...p, agrement: v || null }))} />
                   </div>
                   <Field label={t('admin.centres.fieldHoraires')} value={editCentre.horaires || ''} onChange={(v: string) => setEditCentre((p: any) => ({ ...p, horaires: v }))} />
                   <div>

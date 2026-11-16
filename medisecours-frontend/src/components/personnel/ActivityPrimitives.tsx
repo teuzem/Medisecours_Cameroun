@@ -424,7 +424,7 @@ export function ActivityAvailability({ metadata }: { metadata: PublicationMetada
   if (!jours.length) return null
 
   const labels = weekdayGroups(jours).map((group) => group.length > 2
-    ? `${weekdayLabel(group[0], i18n.language)} – ${weekdayLabel(group[group.length - 1], i18n.language)}`
+    ? `${weekdayLabel(group[0], i18n.language)} - ${weekdayLabel(group[group.length - 1], i18n.language)}`
     : group.map((day) => weekdayLabel(day, i18n.language)).join(', '))
   const horaires = metadata?.heureDebut && metadata?.heureFin
     ? t('personnel.profil.activite.disponibiliteHoraire', {

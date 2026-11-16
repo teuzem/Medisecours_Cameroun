@@ -7,6 +7,7 @@ namespace App\Controller\Api;
 use App\Entity\MediaObject;
 use App\Entity\Message;
 use App\Entity\ExamenLaboratoire;
+use App\Entity\ExamenImagerie;
 use App\Entity\Patient;
 use App\Entity\PersonnelSante;
 use App\Entity\User;
@@ -153,6 +154,12 @@ final class MediaDownloadController extends AbstractController
         if ($media->isLaboratoryDocument()) {
             return $this->canReadLaboratoryDocument($media, $entityManager, $user);
         }
+        if ($media->isImagingDocument()) {
+            return $this->canReadImagingDocument($media, $entityManager, $user);
+        }
+        if ($media->isArchiveDocument()) {
+            return $this->canReadArchiveDocument($media, $user);
+        }
 
         $message = $entityManager->getRepository(Message::class)->findOneBy(['media' => $media]);
 
@@ -164,6 +171,55 @@ final class MediaDownloadController extends AbstractController
      * l'établissement peut le consulter, et le patient seulement une fois le
      * résultat publié à son dossier.
      */
+    /**
+     * Le scan d'archive est un document interne : seuls les membres de
+     * l'établissement peuvent le consulter. Le patient n'y a jamais accès.
+     */
+    private function canReadArchiveDocument(MediaObject $media, User $user): bool
+    {
+        if (!$user instanceof PersonnelSante) {
+            return false;
+        }
+
+        $mediaCentreId = $media->getCentre()?->getId();
+        $userCentreId = $user->getEtablissement()?->getId();
+
+        return $mediaCentreId !== null && $mediaCentreId === $userCentreId;
+    }
+
+    /**
+     * Le compte rendu ou le cliché de référence suit la vie de son examen
+     * d'imagerie : l'équipe de l'établissement peut le consulter, et le
+     * patient seulement une fois publié à son dossier.
+     */
+    private function canReadImagingDocument(
+        MediaObject $media,
+        EntityManagerInterface $entityManager,
+        User $user
+    ): bool {
+        $documentUrl = '/api/media_objects/'.$media->getId().'/download';
+        $examen = $entityManager->getRepository(ExamenImagerie::class)
+            ->findOneBy(['documentUrl' => $documentUrl]);
+
+        if (!$examen instanceof ExamenImagerie) {
+            return false;
+        }
+
+        if ($user instanceof Patient) {
+            return $examen->getPatient() === $user
+                && $examen->getStatut() === ExamenImagerie::STATUT_PUBLIE;
+        }
+
+        if ($user instanceof PersonnelSante) {
+            $centreId = $examen->getCentre()?->getId();
+            $userCentreId = $user->getEtablissement()?->getId();
+
+            return $centreId !== null && $centreId === $userCentreId;
+        }
+
+        return false;
+    }
+
     private function canReadLaboratoryDocument(
         MediaObject $media,
         EntityManagerInterface $entityManager,

@@ -1,23 +1,23 @@
 -- ============================================================================
--- MediSecours+ — PostgreSQL schema (final state)
+-- MediSecours+ - PostgreSQL schema (final state)
 -- Reconstructed from all 55 Doctrine migrations in medisecours-backend/migrations
 -- Aim: a single fresh, standalone Postgres schema for any provider
 --       (Coolify self-hosted PostgreSQL 16, Neon, Supabase, local psql).
--- MySQL is NOT supported — this project is PostgreSQL only.
+-- MySQL is NOT supported - this project is PostgreSQL only.
 --
 -- Apply order (fresh database):
 --   psql "$DATABASE_URL" -f database/schema.sql
 --   psql "$DATABASE_URL" -f database/seed.sql
 --
 -- Then let the backend bootstrap symptom/protocol reference data on first
--- boot (BOOTSTRAP_REFERENCE_DATA=1) — see DEPLOYMENT.md.
+-- boot (BOOTSTRAP_REFERENCE_DATA=1) - see DEPLOYMENT.md.
 -- ============================================================================
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- ===========================================================================
--- PART 1 — TABLES (+ indexes), no foreign keys yet.
+-- PART 1 - TABLES (+ indexes), no foreign keys yet.
 -- Foreign keys are added in PART 2 so circular references work.
 -- ===========================================================================
 
@@ -502,7 +502,7 @@ CREATE INDEX log_user_lookup_idx ON ext_log_entries (username);
 CREATE INDEX log_version_lookup_idx ON ext_log_entries (object_id, object_class, version);
 
 -- ---------------------------------------------------------------------------
--- 19. MESSENGER MESSAGES   (async queue — created by the doctrine transport)
+-- 19. MESSENGER MESSAGES   (async queue - created by the doctrine transport)
 -- ---------------------------------------------------------------------------
 CREATE TABLE messenger_messages (
     id BIGSERIAL NOT NULL PRIMARY KEY,
@@ -518,7 +518,7 @@ CREATE INDEX IDX_1A8B4DA1E8F6E2C1 ON messenger_messages (queue_name, available_a
 CREATE INDEX IDX_1A8B4DA1E8F6E2C1_DELIVERED ON messenger_messages (queue_name, delivered_at);
 
 -- ===========================================================================
--- PART 2 — FOREIGN KEY CONSTRAINTS
+-- PART 2 - FOREIGN KEY CONSTRAINTS
 -- ===========================================================================
 
 -- media_object (owner + linked entities)
@@ -569,7 +569,7 @@ ALTER TABLE signalement_medecin ADD CONSTRAINT FK_SIGNALEMENT_PATIENT FOREIGN KE
 ALTER TABLE signalement_medecin ADD CONSTRAINT FK_SIGNALEMENT_MEDECIN FOREIGN KEY (medecin_id) REFERENCES "user" (id) ON DELETE CASCADE NOT DEFERRABLE INITIALLY IMMEDIATE;
 
 -- ===========================================================================
--- PART 3 — MODULE CARTE SANTÉ (avis établissement, suggestions, affiliations,
+-- PART 3 - MODULE CARTE SANTÉ (avis établissement, suggestions, affiliations,
 --          demandes SOS, équipes / niveaux d'accès par établissement)
 -- ===========================================================================
 

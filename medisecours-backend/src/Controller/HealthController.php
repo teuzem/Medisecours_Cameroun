@@ -69,6 +69,17 @@ class HealthController extends AbstractController
         // validation signée et publication au dossier.
         'examen_laboratoire' => 'SELECT 1 FROM examen_laboratoire LIMIT 0',
         'examen_laboratoire.validation' => 'SELECT signature_hash, cachet_url, valide_at, publie_at, resultats, ocr_texte FROM examen_laboratoire LIMIT 0',
+        // Circuits imagerie, maternité et archives (16 novembre 2026).
+        'examen_imagerie' => 'SELECT consentement, grossesse_ecartee, compte_rendu, signature_hash, cachet_url, valide_at, publie_at, scheduled_at FROM examen_imagerie LIMIT 0',
+        'grossesse' => 'SELECT antecedents, derniere_visite_at, risque, voie_accouchement FROM grossesse LIMIT 0',
+        'consultation_prenatale' => 'SELECT hauteur_uterine_cm, bcf_par_minute, mouvements_actifs, oedemes, albuminurie, prochain_rdv FROM consultation_prenatale LIMIT 0',
+        'archive_dossier' => 'SELECT completude_verifiee, conservation_jusqu_a, nombre_pieces FROM archive_dossier LIMIT 0',
+        'archive_consultation' => 'SELECT motif, sortie_at, retour_at FROM archive_consultation LIMIT 0',
+        // Vaccinations EPI de l'enfant et rappels multi-canal (23 novembre 2026).
+        'vaccination_enfant' => 'SELECT 1 FROM vaccination_enfant LIMIT 0',
+        'reminder_send_log' => 'SELECT 1 FROM reminder_send_log LIMIT 0',
+        'agenda_feed' => 'SELECT 1 FROM agenda_feed LIMIT 0',
+        'push_subscription' => 'SELECT 1 FROM push_subscription LIMIT 0',
     ];
 
     /** Tables héritées qui doivent être en GENERATED ... AS IDENTITY. */
@@ -82,6 +93,15 @@ class HealthController extends AbstractController
         'ordonnance_pharmacie',
         'avis_personnel',
         'examen_laboratoire',
+        'examen_imagerie',
+        'grossesse',
+        'consultation_prenatale',
+        'archive_dossier',
+        'archive_consultation',
+        'vaccination_enfant',
+        'reminder_send_log',
+        'agenda_feed',
+        'push_subscription',
     ];
 
     /** @var array{checkedAt: float, problems: list<string>}|null */

@@ -6,16 +6,21 @@ import Link from 'next/link'
 import {
   AlertTriangle,
   ArrowRight,
+  Baby,
+  BellRing,
   Building2,
+  CalendarDays,
+  CalendarPlus,
   ClipboardList,
   FolderOpen,
   Heart,
   MessageSquare,
-  MapPin,
+  Bell,
   Navigation,
   Settings,
   Siren,
   Star,
+  Syringe,
 } from 'lucide-react'
 import useSWR from 'swr'
 import { useAuth } from '../../hooks/useAuth'
@@ -26,6 +31,9 @@ import {
   ETABLISSEMENTS_KEY,
   FAVORIS_KEY,
   PATIENT_CONSULTATIONS_STATS_KEY,
+  PATIENT_MATERNITE_KEY,
+  PATIENT_RAPPELS_KEY,
+  PATIENT_VACCINATIONS_KEY,
   UNREAD_MESSAGES_KEY,
   UNREAD_NOTIFICATIONS_KEY,
 } from '../../lib/keys'
@@ -40,16 +48,60 @@ import { extractArray } from '../../lib/api'
 
 type ConsultationStats = { total: number; pending: number; inProgress: number; finished: number; cancelled: number }
 
+type Rappel = {
+  type: 'ANC' | 'DPA' | 'CPON' | 'VACCIN'
+  referenceId: number
+  grossesseId: number
+  code?: string | null
+  titre: string
+  date: string
+  dateDay: string
+  joursAvant: number
+  enRetard: boolean
+  linkPath: string
+  googleCalendarUrl: string
+}
+
+type Maternity = {
+  grossesses: Array<{
+    id: number
+    statut: 'SUIVI' | 'ACCOUCHEE' | 'CLOTUREE'
+    sa: number
+    progression: number
+    joursAvantDpa: number
+    dpa: string
+    prochainContact?: { numero: number; sa: number; dateAttendue: string } | null
+    vaccination?: { administrees: number; total: number; retards: number; complet: boolean } | null
+  }>
+}
+
+type Vaccinations = {
+  enfants: Array<{
+    grossesseId: number
+    dosesAdministrees: number
+    dosesTotal: number
+    progression: number
+    complet: boolean
+    prochaineDose?: { label: string; ageLabel: string; datePrevue: string; joursAvant: number; enRetard: boolean } | null
+  }>
+}
+
+const RAPPEL_ICON = { ANC: CalendarDays, DPA: Baby, CPON: Heart, VACCIN: Syringe } as const
+
 export default function PatientHomePage() {
   const { user } = useAuth()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const locale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
 
   const { data: stats } = useSWR<ConsultationStats>(PATIENT_CONSULTATIONS_STATS_KEY, fetcher)
   const { data: favoris } = useSWR<number[]>(FAVORIS_KEY, fetcherIds)
-  const { data: unreadMessages } = useSWR<{ count: number }>(UNREAD_MESSAGES_KEY, fetcher)
-  const { data: unreadNotifs } = useSWR<{ count: number }>(UNREAD_NOTIFICATIONS_KEY, fetcher)
+  const { data: unreadMessages } = useSWR<{ unreadCount?: number }>(UNREAD_MESSAGES_KEY, fetcher)
+  const { data: unreadNotifs } = useSWR<{ unreadCount?: number }>(UNREAD_NOTIFICATIONS_KEY, fetcher)
   const { data: recentConsultations } = useSWR(`${CONSULTATIONS_KEY}?itemsPerPage=3&order[createdAt]=desc`, fetcher)
   const { data: nearby } = useSWR(`${ETABLISSEMENTS_KEY}?estActif=true&itemsPerPage=20`, fetcher)
+  const { data: rappelsData, error: rappelsError, mutate: mutateRappels } = useSWR<{ rappels: Rappel[] }>(PATIENT_RAPPELS_KEY, fetcher)
+  const { data: materniteData, error: materniteError, mutate: mutateMaternite } = useSWR<Maternity>(PATIENT_MATERNITE_KEY, fetcher)
+  const { data: vaccinationsData, error: vaccinationsError, mutate: mutateVaccinations } = useSWR<Vaccinations>(PATIENT_VACCINATIONS_KEY, fetcher)
   const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null)
   const [locating, setLocating] = useState(false)
   const [locError, setLocError] = useState(false)
@@ -75,9 +127,36 @@ export default function PatientHomePage() {
       .sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity))
       .slice(0, 3)
   }, [nearby, position])
+
   const favoriteCount = Array.isArray(favoris) ? favoris.length : 0
   const reviewCount = Array.isArray(myReviews) ? myReviews.length : 0
   const firstName = (user as any)?.prenom || (user as any)?.nom || ''
+
+  /* Module santé (rappels / maternité / vaccinations) non encore déployé sur
+     cette instance (404 côté backend) : on l'affiche franchement au lieu
+     d'un espace vide inexpliqué. */
+  const healthModuleMissing = Boolean(rappelsError && materniteError && vaccinationsError)
+  const retryHealthModule = () => {
+    void mutateRappels()
+    void mutateMaternite()
+    void mutateVaccinations()
+  }
+
+  const rappels = useMemo(() => {
+    const list = rappelsData?.rappels ?? []
+    return [...list].sort((a, b) => a.dateDay.localeCompare(b.dateDay)).slice(0, 4)
+  }, [rappelsData])
+
+  const grossesseSuivie = useMemo(
+    () => (materniteData?.grossesses ?? []).find((g) => g.statut === 'SUIVI') ?? null,
+    [materniteData],
+  )
+  const grossesseAccouchee = useMemo(
+    () => (materniteData?.grossesses ?? []).find((g) => g.statut === 'ACCOUCHEE') ?? null,
+    [materniteData],
+  )
+  const enfant = useMemo(() => (vaccinationsData?.enfants ?? [])[0] ?? null, [vaccinationsData])
+  const hasMaternity = Boolean(grossesseSuivie || grossesseAccouchee || enfant)
 
   const locate = () => {
     if (locating) return
@@ -104,6 +183,7 @@ export default function PatientHomePage() {
     { href: '/patient/etablissements', icon: Building2, title: t('patient.home.actionFindEstablishment'), desc: t('patient.home.actionFindEstablishmentDesc') },
     { href: '/patient/consultations?new=1', icon: ClipboardList, title: t('patient.home.actionNewConsultation'), desc: t('patient.home.actionNewConsultationDesc') },
     { href: '/patient/dossier', icon: FolderOpen, title: t('patient.home.actionDossier'), desc: t('patient.home.actionDossierDesc') },
+    { href: '/patient/maternite', icon: Baby, title: t('patient.home.actionMaternite'), desc: t('patient.home.actionMaterniteDesc') },
     { href: '/carte#sos', icon: Siren, title: t('patient.home.actionSos'), desc: t('patient.home.actionSosDesc'), urgent: true },
     { href: '/patient/avis', icon: Star, title: t('patient.home.actionMyReviews'), desc: t('patient.home.actionMyReviewsDesc') },
     { href: '/patient/favoris', icon: Heart, title: t('patient.home.actionFavorites'), desc: t('patient.home.actionFavoritesDesc') },
@@ -111,8 +191,8 @@ export default function PatientHomePage() {
   ]
 
   const statConsultations = stats?.total ?? 0
-  const statUnreadMessages = unreadMessages?.count ?? 0
-  const statUnreadNotifs = unreadNotifs?.count ?? 0
+  const statUnreadMessages = unreadMessages?.unreadCount ?? 0
+  const statUnreadNotifs = unreadNotifs?.unreadCount ?? 0
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8">
@@ -123,7 +203,7 @@ export default function PatientHomePage() {
       />
 
       {/* SOS banner */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-500/25 dark:bg-red-500/10">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-500/25 dark:bg-red-500/10">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-600 text-white">
             <Siren className="h-5 w-5" aria-hidden="true" />
@@ -154,14 +234,161 @@ export default function PatientHomePage() {
           <StatCard icon={MessageSquare} label={t('patient.home.statUnreadMessages')} value={statUnreadMessages} tile="mint" delay={120} />
         </Link>
         <Link href="/patient/notifications" className="block min-w-0 rounded-xl">
-          <StatCard icon={MapPin} label={t('patient.home.statUnreadNotifications')} value={statUnreadNotifs} tile="amber" delay={180} />
+          <StatCard icon={Bell} label={t('patient.home.statUnreadNotifications')} value={statUnreadNotifs} tile="amber" delay={180} />
         </Link>
       </div>
 
+      {/* Module santé indisponible sur cette instance (backend non déployé) */}
+      {healthModuleMissing ? (
+        <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-500/25 dark:bg-amber-500/10">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <div>
+              <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">{t('patient.home.healthModuleUnavailable')}</p>
+              <p className="mt-0.5 text-[11px] text-amber-800/80 dark:text-amber-200/70">{t('patient.home.healthModuleUnavailableDesc')}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={retryHealthModule}
+            className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-amber-300 px-3 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 dark:border-amber-500/30 dark:text-amber-200 dark:hover:bg-amber-500/10"
+          >
+            {t('patient.home.retry')}
+          </button>
+        </div>
+      ) : null}
+
+      {/* Rappels de santé : la priorité du jour */}
+      <GlassCard className="mt-4 overflow-hidden p-0">
+        <div className="flex items-center justify-between gap-3 border-b border-[#EDE9DF] px-5 py-3.5 dark:border-white/10">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-[#0F2C52] dark:text-white">
+            <BellRing className="h-4 w-4 text-[#0E7A5F]" aria-hidden="true" />
+            {t('patient.home.rappels')}
+          </h2>
+          <Link href="/patient/maternite" className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 hover:text-primary-500 dark:text-mint-200">
+            {t('patient.home.rappelsViewAll')}
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+        {rappels.length === 0 ? (
+          <p className="px-5 py-4 text-xs text-[#8A97A8]">{t('patient.home.rappelsEmpty')}</p>
+        ) : (
+          <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+            {rappels.map((rappel, index) => {
+              const Icon = RAPPEL_ICON[rappel.type] ?? CalendarDays
+              const when = rappel.enRetard
+                ? t('patient.home.rappelsOverdue', { count: Math.abs(rappel.joursAvant) })
+                : rappel.joursAvant === 0
+                  ? t('patient.home.today')
+                  : t('patient.home.inDays', { count: rappel.joursAvant })
+              return (
+                <li key={`${rappel.type}-${rappel.referenceId}-${rappel.dateDay}`} className="flex items-center gap-3 px-5 py-3">
+                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${rappel.enRetard ? 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300' : 'bg-mint-50 text-primary-700 dark:bg-primary-500/10 dark:text-mint-200'}`}>
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <Link href={rappel.linkPath} className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">{rappel.titre}</p>
+                    <p className="mt-0.5 text-[11px] text-slate-400">
+                      {new Date(rappel.dateDay).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}
+                      {' · '}
+                      <span className={rappel.enRetard ? 'font-semibold text-amber-700 dark:text-amber-300' : ''}>{when}</span>
+                    </p>
+                  </Link>
+                  <a
+                    href={rappel.googleCalendarUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[#1E3A5F] transition hover:bg-[#EAF0F7] dark:text-mint-200 dark:hover:bg-white/5"
+                    title={t('patient.home.addToGoogleCalendar')}
+                    aria-label={t('patient.home.addToGoogleCalendar')}
+                  >
+                    <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </GlassCard>
+
+      {/* Maternité et enfant : suivi actif */}
+      {hasMaternity ? (
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          {grossesseSuivie || grossesseAccouchee ? (
+            <Link href="/patient/maternite" className="group block">
+              <GlassCard className="h-full p-5 transition group-hover:border-primary-200">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="flex items-center gap-2 text-sm font-semibold text-[#0F2C52] dark:text-white">
+                    <Baby className="h-4 w-4 text-mint-600" aria-hidden="true" />
+                    {t('patient.home.maternalTitle')}
+                  </h2>
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 dark:text-mint-200">
+                    {t('patient.home.maternalCta')}
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </div>
+                {grossesseSuivie ? (
+                  <>
+                    <p className="mt-3 font-display text-3xl font-bold text-[#0F2C52] dark:text-white">
+                      {t('patient.maternite.saShort', { weeks: grossesseSuivie.sa })}
+                    </p>
+                    <p className="mt-1 text-[11px] text-[#51617A] dark:text-slate-300">
+                      {grossesseSuivie.joursAvantDpa >= 0
+                        ? t('patient.maternite.daysBeforeDpa', { count: grossesseSuivie.joursAvantDpa })
+                        : t('patient.maternite.dpaPassed')}
+                    </p>
+                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#EDE9DF] dark:bg-white/10">
+                      <div className="h-full rounded-full bg-[#0E7A5F]" style={{ width: `${grossesseSuivie.progression}%` }} />
+                    </div>
+                    {grossesseSuivie.prochainContact ? (
+                      <p className="mt-3 text-[11px] text-slate-500 dark:text-slate-400">
+                        {t('patient.maternite.nextContactTitle')} : {new Date(grossesseSuivie.prochainContact.dateAttendue).toLocaleDateString(locale, { day: 'numeric', month: 'long' })}
+                      </p>
+                    ) : null}
+                  </>
+                ) : (
+                  <p className="mt-3 text-sm leading-6 text-[#4A5568] dark:text-slate-300">{t('patient.home.maternalAfterBirth')}</p>
+                )}
+              </GlassCard>
+            </Link>
+          ) : null}
+          {enfant ? (
+            <Link href="/patient/vaccination-enfant" className="group block">
+              <GlassCard className="h-full p-5 transition group-hover:border-primary-200">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="flex items-center gap-2 text-sm font-semibold text-[#0F2C52] dark:text-white">
+                    <Syringe className="h-4 w-4 text-[#0E7A5F]" aria-hidden="true" />
+                    {t('patient.home.childVaccineTitle')}
+                  </h2>
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 dark:text-mint-200">
+                    {t('patient.home.childVaccineCta')}
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </div>
+                <p className="mt-3 font-display text-3xl font-bold text-[#0F2C52] dark:text-white">
+                  {t('patient.home.childVaccineDoneOf', { done: enfant.dosesAdministrees, total: enfant.dosesTotal })}
+                </p>
+                <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#EDE9DF] dark:bg-white/10">
+                  <div className="h-full rounded-full bg-[#0E7A5F]" style={{ width: `${enfant.progression}%` }} />
+                </div>
+                {enfant.complet ? (
+                  <p className="mt-3 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">{t('patient.home.childVaccineComplete')}</p>
+                ) : enfant.prochaineDose ? (
+                  <p className="mt-3 text-[11px] text-slate-500 dark:text-slate-400">
+                    {t('patient.home.childVaccineNext')} : <span className="font-semibold text-slate-700 dark:text-slate-200">{enfant.prochaineDose.label}</span>
+                    {' · '}{new Date(enfant.prochaineDose.datePrevue).toLocaleDateString(locale, { day: 'numeric', month: 'long' })}
+                  </p>
+                ) : null}
+              </GlassCard>
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
+
       {/* Quick actions */}
-      <GlassCard className="mt-5 p-5">
+      <GlassCard className="mt-4 p-5">
         <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{t('patient.home.quickActions')}</h2>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {quickActions.map((action) => (
             <Link
               key={action.href}

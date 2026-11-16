@@ -114,7 +114,8 @@
       "receivedReviews": "Avis reçus",
       "pending": "En attente",
       "urgent": "Urgents",
-      "doctorFallback": "Médecin"
+      "doctorFallback": "Médecin",
+      "sosToggleErreur": "Échec de la mise à jour. Réessayez."
     },
     "header": {
       "catPatients": "Patients",
@@ -190,6 +191,7 @@
     },
     "messages": {
       "loadError": "Impossible de charger la messagerie.",
+      "previewImage": "Image",
       "noPatientFound": "Aucun patient trouvé.",
       "loadPatientsError": "Impossible de charger la liste des patients.",
       "loadConversationError": "Impossible de charger la conversation.",

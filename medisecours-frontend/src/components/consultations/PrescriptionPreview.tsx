@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client'
 
 import { useState } from 'react'
@@ -6,8 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { X, ZoomIn, ZoomOut, Download, Loader2 } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import PrescriptionPDFTemplate from '../admin/PrescriptionPDFTemplate'
-import jsPDF from 'jspdf'
-import html2canvas from 'html2canvas'
+import { downloadPrescriptionPDF } from '../../lib/prescriptionPdf'
 import { useToast } from '../ui/Toast'
 import { useTranslation } from 'react-i18next'
 import useSWR from 'swr'
@@ -15,7 +13,44 @@ import { fetcher } from '../../lib/fetcher'
 import { useMySignature, useDocumentSeals } from '../../lib/documentSeals'
 import { DOCUMENT_SEAUX_KEY } from '../../lib/keys'
 
-export default function PrescriptionPreview({ prescription, consultation, medecin, onClose }) {
+type PrescriptionLike = {
+  diagnostic?: string | null
+  medicaments?: Array<{ nom: string; posologie?: string; duree?: string }> | null
+  recommandations?: string | null
+  reference?: string | null
+}
+
+type ConsultationLike = {
+  etablissement?: { id?: number | null } | null
+  patient?: {
+    prenom?: string | null
+    nom?: string | null
+    age?: number | null
+    ageAns?: number | null
+    quartier?: string | null
+    adresse?: string | null
+    telephone?: string | null
+    email?: string | null
+  } | null
+} | null
+
+type MedecinLike = {
+  id?: number | string | null
+  prenom?: string | null
+  nom?: string | null
+  specialite?: string | null
+  telephone?: string | null
+  email?: string | null
+} | null
+
+type Props = {
+  prescription: PrescriptionLike
+  consultation?: ConsultationLike
+  medecin?: MedecinLike
+  onClose: () => void
+}
+
+export default function PrescriptionPreview({ prescription, consultation, medecin, onClose }: Props) {
   const [zoom, setZoom] = useState(0.8)
   const [downloading, setDownloading] = useState(false)
   const toast = useToast()
@@ -24,7 +59,7 @@ export default function PrescriptionPreview({ prescription, consultation, medeci
   const centreId = consultation?.etablissement?.id ?? null
   const { signature } = useMySignature()
   const { seal } = useDocumentSeals(centreId)
-  const { data: sealsData } = useSWR(centreId ? null : DOCUMENT_SEAUX_KEY, fetcher, { revalidateOnFocus: false })
+  const { data: sealsData } = useSWR<{ seaux?: any[] }>(centreId ? null : DOCUMENT_SEAUX_KEY, fetcher, { revalidateOnFocus: false })
   const fallbackSeal = !centreId && Array.isArray(sealsData?.seaux) && sealsData.seaux.length > 0 ? sealsData.seaux[0] : null
   const activeSeal = seal ?? fallbackSeal
 
@@ -33,35 +68,12 @@ export default function PrescriptionPreview({ prescription, consultation, medeci
       setDownloading(true)
       const element = document.getElementById('prescription-pdf-preview-content')
       if (!element) return
-      
-      // Clone element to body to avoid scroll and scale artifacts
-      const clone = element.cloneNode(true)
-      clone.style.position = 'fixed'
-      clone.style.top = '0'
-      clone.style.left = '0'
-      clone.style.zIndex = '-9999'
-      clone.style.transform = 'none'
-      document.body.appendChild(clone)
-      
-      const canvas = await html2canvas(clone, { 
-        scale: 2, 
-        useCORS: true,
-        logging: false,
-        backgroundColor: '#ffffff'
-      })
-      
-      document.body.removeChild(clone)
-      
-      const imgData = canvas.toDataURL('image/png')
-      
-      const pdf = new jsPDF('p', 'mm', 'a4')
-      const pdfWidth = pdf.internal.pageSize.getWidth()
-      const pdfHeight = (canvas.height * pdfWidth) / canvas.width
-      
-      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight)
-      
+
       const patientName = `${consultation?.patient?.prenom || ''}_${consultation?.patient?.nom || ''}`.trim()
-      pdf.save(`Ordonnance_${patientName || t('consultations.prescriptionPreview.patientFallback')}.pdf`)
+      await downloadPrescriptionPDF(
+        element,
+        `Ordonnance_${patientName || t('consultations.prescriptionPreview.patientFallback')}.pdf`,
+      )
     } catch (err) {
       console.error('Erreur PDF:', err)
       toast.error(t('consultations.prescriptionPreview.pdfError'))
@@ -99,7 +111,7 @@ export default function PrescriptionPreview({ prescription, consultation, medeci
                 {downloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
                 <span className="hidden sm:inline">{downloading ? t('consultations.prescriptionPreview.generating') : t('consultations.prescriptionPreview.download')}</span>
               </button>
-              
+
               <div className="w-px h-5 bg-gray-200 mx-1" />
 
               <button
@@ -117,10 +129,10 @@ export default function PrescriptionPreview({ prescription, consultation, medeci
               >
                 <ZoomIn className="w-4 h-4" />
               </button>
-              
+
               <div className="w-px h-5 bg-gray-200 mx-1" />
-              
-              <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-red-50 hover:text-red-500 text-gray-400 transition-colors ease-[var(--ease-out)]">
+
+              <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-red-50 hover:text-red-500 text-gray-400 transition-colors ease-[var(--ease-out)]" aria-label={t('common.close')}>
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -128,22 +140,23 @@ export default function PrescriptionPreview({ prescription, consultation, medeci
 
           {/* Preview Container */}
           <div className="flex-1 overflow-auto bg-[#F3F4F6] p-8 flex justify-center items-start">
-            <div 
-              style={{ 
-                transform: `scale(${zoom})`, 
+            <div
+              style={{
+                transform: `scale(${zoom})`,
                 transformOrigin: 'top center',
                 transition: 'transform 0.2s var(--ease-out)'
               }}
             >
               <div style={{ border: '1px solid rgba(0,0,0,0.05)' }} id="prescription-pdf-preview-content">
                 <PrescriptionPDFTemplate
-                  diagnostic={prescription.diagnostic || ''}
-                  medicaments={prescription.medicaments || []}
-                  recommandations={prescription.recommandations || ''}
-                  consultation={consultation}
-                  medecin={medecin}
+                  diagnostic={prescription.diagnostic ?? ''}
+                  medicaments={prescription.medicaments ?? []}
+                  recommandations={prescription.recommandations ?? ''}
+                  consultation={consultation ?? null}
+                  medecin={medecin ?? null}
                   seal={activeSeal}
                   signature={signature}
+                  reference={prescription.reference ?? null}
                 />
               </div>
             </div>

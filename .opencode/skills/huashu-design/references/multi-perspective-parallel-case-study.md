@@ -17,7 +17,7 @@
 
 ## 6 个视角的选择逻辑
 
-不要随便选 6 个 designer——他们必须**视觉差异度极高**，避免趋同。
+不要随便选 6 个 designer--他们必须**视觉差异度极高**，避免趋同。
 
 最终选择的 6 个视角（含选择理由）：
 
@@ -62,7 +62,7 @@
 8. 输出验证清单 + 完成报告格式
 ```
 
-**关键**：每个 brief 必须强调「**不要重复 v5 的美学**」——否则 subagent 会被 v5 director-notes 影响而趋同。
+**关键**：每个 brief 必须强调「**不要重复 v5 的美学**」--否则 subagent 会被 v5 director-notes 影响而趋同。
 
 ### Step 2 · 并行启动 6 个 subagent（同一 message 中 6 个 Agent tool calls）
 
@@ -149,7 +149,7 @@ use case 分配（按平台和受众）：
 
 ### 洞察 1 · 「先写万字 director's notes」方法论**完全 reproducible**
 
-6 个 subagent 都按 5 大部分结构产出了 4000-12000 字的完整 spec，且实施 HTML 时都达到了 marketing-ready 质量。这证明方法论本身不依赖单一执行者的天赋——**只要 brief 给得清楚，多个独立执行者能产出一致的高质量结果**。
+6 个 subagent 都按 5 大部分结构产出了 4000-12000 字的完整 spec，且实施 HTML 时都达到了 marketing-ready 质量。这证明方法论本身不依赖单一执行者的天赋--**只要 brief 给得清楚，多个独立执行者能产出一致的高质量结果**。
 
 ### 洞察 2 · 「视角」必须具体到「作品 + 年份」
 
@@ -189,7 +189,7 @@ use case 分配（按平台和受众）：
 
 ### 洞察 5 · subagent 的失败率 ~16% 是可接受的
 
-6 个里 1 个失败（Bass 首轮 socket error）。处理代价：重启 + 5 分钟简化版 brief，再等 12-15 分钟。**对比 vs. 等 1 个 agent 顺序跑 6 个版本（90+ 分钟）**——并行 + 重试明显更经济。
+6 个里 1 个失败（Bass 首轮 socket error）。处理代价：重启 + 5 分钟简化版 brief，再等 12-15 分钟。**对比 vs. 等 1 个 agent 顺序跑 6 个版本（90+ 分钟）**--并行 + 重试明显更经济。
 
 ### 洞察 6 · 主线程在等待期间必须做 substantive idle work
 
@@ -200,7 +200,7 @@ subagent 完成需要 12-15 分钟。这段时间主线程绝不该空闲：
 - **沉淀方法论到 skill**（如这份 case study）
 - **准备 final summary**（用户回来一目了然）
 
-这是 parallel multi-agent workflow 的「主线程职责」——不是 PM 等结果，是 orchestrator 同步推进。
+这是 parallel multi-agent workflow 的「主线程职责」--不是 PM 等结果，是 orchestrator 同步推进。
 
 ---
 

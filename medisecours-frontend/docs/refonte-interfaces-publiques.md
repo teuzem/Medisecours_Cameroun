@@ -1,4 +1,4 @@
-# Refonte des interfaces publiques — feuille de route exhaustive
+# Refonte des interfaces publiques - feuille de route exhaustive
 
 Charte : **palette plateforme conservée** (navy `primary`, mint `mint`, sable
 `--color-sable`) et **logo officiel image** (`public/brand/medisecours-logo.png`).
@@ -16,7 +16,7 @@ Contraintes transverses :
 
 ---
 
-## 0. Fondations design — FAIT
+## 0. Fondations design - FAIT
 
 - [x] Tokens de surfaces de marque (`--color-ms-*`, `--radius-ms-*`, `--shadow-ms-*`)
       dans `src/app/globals.css` (`@theme`).
@@ -28,15 +28,15 @@ Contraintes transverses :
       Navbar et Footer (dimensions, priorité de chargement, `alt`).
 - [ ] `docs/design-direction-contract.md` : aligner le contrat sur la nouvelle
       couche de marque (le contrat interdit aujourd'hui le verre et les
-      dégradés, que la refonte réintroduit — en couleur plateforme).
+      dégradés, que la refonte réintroduit - en couleur plateforme).
 
-## 1. Accueil (`src/app/page.tsx`) — À REFONDER
+## 1. Accueil (`src/app/page.tsx`) - À REFONDER
 
 - [ ] **Hero** : titre display, phrase d'accroche, deux CTA, maquette produit
       (`.ms-code`) et fond `.ms-mesh`. Plus de carrousel plein écran.
 - [ ] **Bandeau de réassurance** : 4 preuves chiffrées, tirées de l'API
-      (établissements référencés, médecins, communes couvertes) — live.
-- [ ] **Section « Les 4 postes »** : patient, médecin, personnel, établissement —
+      (établissements référencés, médecins, communes couvertes) - live.
+- [ ] **Section « Les 4 postes »** : patient, médecin, personnel, établissement -
       4 cartes, chacune avec son lien vers l'espace réel.
 - [ ] **Section « Une chaîne, pas des silos »** : le parcours
       admission → dossier → consultation → soins → pharmacie, en 5 étapes
@@ -56,7 +56,7 @@ Contraintes transverses :
       partenaire), sur fond navy.
 - [ ] `metadata` de la page (SEO titre + description), absente aujourd'hui.
 
-## 2. Pages légales — FAIT
+## 2. Pages légales - FAIT
 
 Routes nouvelles, contenu dynamique (données de l'entreprise issues de
 l'API quand elles existent) :
@@ -71,7 +71,7 @@ l'API quand elles existent) :
       ancré, sections, dernière révision.
 - [x] Liens dans le pied de page (sections Services / Contact).
 
-## 3. Pages statiques — À DYNAMISER
+## 3. Pages statiques - À DYNAMISER
 
 - [ ] `/guide-utilisation` : parcours par rôle, recherche dans le guide.
 - [ ] `/premiers-soins` (+ `[slug]`) : filtres par situation, recherche
@@ -84,7 +84,7 @@ l'API quand elles existent) :
 - [ ] `/medecins` (+ `[id]`) : annuaire, pagination, notes, avis en direct.
 - [ ] `/sos` : entrée de mise en relation, états live.
 
-## 3 bis. Annuaire et profils des personnels — FAIT
+## 3 bis. Annuaire et profils des personnels - FAIT
 
 - [x] `GET /api/personnels-publics` : liste paginée, recherche `q`, filtres
       `type` / `centre` / `ville`, uniquement les profils validés, actifs et
@@ -106,7 +106,7 @@ l'API quand elles existent) :
       profils de démonstration riches, hors déploiement automatique.
 - [x] **Quatre nouveaux postes** (sans migration : `type_personnel` est une
       chaîne libre) : `SAGE_FEMME`, `TECHNICIEN_LABO`, `MANIPULATEUR_RADIO`,
-      `ARCHIVISTE` — inscription, annuaire, cartes, tableau de bord et
+      `ARCHIVISTE` - inscription, annuaire, cartes, tableau de bord et
       navigation étendus.
 - [x] **Suivi temps réel** : `GET /api/personnel/suivi` (compteurs live +
       dernières actions) → page `/personnel/suivi` ; événements WebSocket
@@ -131,7 +131,7 @@ l'API quand elles existent) :
       professionnels, médecins, actualisés chaque minute) et grille des
       9 postes, en FR + EN.
 
-## 4. Tableaux de bord — À FINALISER
+## 4. Tableaux de bord - À FINALISER
 
 - [ ] **Patient** (`/patient`) : shell `.dashboard-theme`, KPI, actions
       rapides, analytics Recharts, établissements proches ; **s'abonner au
@@ -144,7 +144,7 @@ l'API quand elles existent) :
       `DashboardMotifsCloud`, `DashboardPresenceStatus`,
       `DashboardRatingsDistrib`, `DashboardCatalogueSearch`) ; supprimer ceux
       qui ne sont pas retenus.
-- [ ] **Personnel** : fait (courbe 14 jours, répartition, notation) —
+- [ ] **Personnel** : fait (courbe 14 jours, répartition, notation) -
       uniformiser la coque avec le médecin (composants `.dashboard-*`).
 - [ ] **Établissement** : idem, une coque de dashboard commune.
 - [ ] **Admin** : idem.

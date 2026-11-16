@@ -58,7 +58,7 @@ POINT ▶ 触发 (overlay 浮上来)：22 秒 cinematic
 | 4 · Output | 实际产物展示（文件 / diff / 数字）| 3-4s |
 | 5 · Hero Reveal | 收尾 hero moment（大字 + 价值主张）| 4-5s |
 
-**总时长 ≈ 22 秒**——这是经过测试的黄金长度：
+**总时长 ≈ 22 秒**--这是经过测试的黄金长度：
 - 短于 18 秒：PM 还没进入状态就结束了
 - 长于 25 秒：失去耐心
 - 22 秒刚好够「钩住 → 展开 → 收束 → 留下印象」
@@ -199,7 +199,7 @@ let t = frozenT !== null ? frozenT : (elapsed % T.DURATION);
 
 ### 坑 1 · 父窗口的 click zone 拦截 iframe 内按钮
 
-如果 deck index.html 加了「左右 22vw 透明 click zone 翻页」，会**覆盖到 iframe 内的 ▶ play 按钮**——用户点按钮被吞成「下一页」。
+如果 deck index.html 加了「左右 22vw 透明 click zone 翻页」，会**覆盖到 iframe 内的 ▶ play 按钮**--用户点按钮被吞成「下一页」。
 
 **修复**：click zone 加 `top: 12vh; bottom: 25vh`，给顶部和底部 25% 不拦截，让 iframe 内的中央 ▶ 和右下角 ▶ 都能点。
 

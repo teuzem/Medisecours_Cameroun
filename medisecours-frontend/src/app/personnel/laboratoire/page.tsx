@@ -11,6 +11,7 @@ import {
   ClipboardList,
   Clock3,
   Download,
+  Eye,
   FileText,
   FlaskConical,
   FolderOpen,
@@ -21,7 +22,6 @@ import {
   Plus,
   RefreshCw,
   ScanLine,
-  Search,
   Send,
   Siren,
   Syringe,
@@ -37,6 +37,8 @@ import Modal from '../../../components/ui/Modal'
 import SignaturePad from '../../../components/ui/SignaturePad'
 import { useToast } from '../../../components/ui/Toast'
 import { imgUrl } from '../../../lib/config'
+import AdvancedSearchInput from '../../../components/search/AdvancedSearchInput'
+import DocumentPreviewModal from '../../../components/documents/DocumentPreviewModal'
 import { useMySignature } from '../../../lib/documentSeals'
 import {
   extractLabDocument,
@@ -408,6 +410,7 @@ export default function LaboratoirePage() {
   const [ocrText, setOcrText] = useState('')
   const [ocrConfidence, setOcrConfidence] = useState<number | null>(null)
   const [documentUrl, setDocumentUrl] = useState('')
+  const [previewDoc, setPreviewDoc] = useState(false)
   const [savingResults, setSavingResults] = useState(false)
   const [signature, setSignature] = useState('')
   const [validating, setValidating] = useState(false)
@@ -497,6 +500,15 @@ export default function LaboratoirePage() {
       void load({ silent: true })
     }, 300)
     return () => window.clearTimeout(timer)
+  }, [load])
+
+  // Rafraîchissement automatique toutes les 20 s : la file d'examens suit
+  // l'activité réelle (demandes créées ou validées par les autres postes).
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      void load({ silent: true })
+    }, 20000)
+    return () => window.clearInterval(timer)
   }, [load])
 
   useEffect(() => {
@@ -1014,19 +1026,13 @@ export default function LaboratoirePage() {
       ) : (
         <GlassCard className="mt-5 overflow-hidden p-0">
           <div className="flex flex-col gap-3 border-b border-[#ECE8DE] p-4 dark:border-white/10 lg:flex-row lg:items-center">
-            <div className="relative min-w-0 flex-1">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]"
-                aria-hidden="true"
-              />
-              <input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={t('personnel.laboratoire.filtres.recherche')}
-                aria-label={t('personnel.laboratoire.filtres.recherche')}
-                className={`${FIELD_CLASS} min-h-10 pl-9`}
-              />
-            </div>
+            <AdvancedSearchInput
+              onSearch={setQuery}
+              placeholder={t('personnel.laboratoire.filtres.recherche')}
+              ariaLabel={t('personnel.laboratoire.filtres.recherche')}
+              inputClassName={`${FIELD_CLASS} min-h-10 pl-9`}
+              className="min-w-0 flex-1"
+            />
             <div className="flex flex-wrap items-center gap-2">
               <select
                 value={prioriteFilter}
@@ -1779,15 +1785,25 @@ export default function LaboratoirePage() {
                       </p>
                     </div>
                   </div>
-                  <a
-                    href={sourceDocument}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3DED2] px-2.5 py-1.5 text-[11px] font-semibold text-[#26384F] transition hover:bg-[#F7F5EF] dark:border-white/10 dark:text-white/70 dark:hover:bg-white/10"
-                  >
-                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                    {t('personnel.laboratoire.detail.telechargerDocument')}
-                  </a>
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewDoc(true)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3DED2] px-2.5 py-1.5 text-[11px] font-semibold text-[#26384F] transition hover:bg-[#F7F5EF] dark:border-white/10 dark:text-white/70 dark:hover:bg-white/10"
+                    >
+                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                      {t('documents.preview.titre')}
+                    </button>
+                    <a
+                      href={sourceDocument}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3DED2] px-2.5 py-1.5 text-[11px] font-semibold text-[#26384F] transition hover:bg-[#F7F5EF] dark:border-white/10 dark:text-white/70 dark:hover:bg-white/10"
+                    >
+                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                      {t('personnel.laboratoire.detail.telechargerDocument')}
+                    </a>
+                  </div>
                 </div>
               )}
             </section>
@@ -2247,6 +2263,15 @@ export default function LaboratoirePage() {
           </p>
         </div>
       </Modal>
+
+      {/* Aperçu temps réel du bulletin source (image ou PDF) */}
+      <DocumentPreviewModal
+        open={previewDoc}
+        onClose={() => setPreviewDoc(false)}
+        src={sourceDocument || null}
+        fileName={(sourceDocument ?? '').split('?')[0].split('/').filter(Boolean).pop() ?? 'bulletin'}
+        signed={selected?.statut === 'PUBLIE'}
+      />
     </div>
   )
 }

@@ -7,6 +7,7 @@ import {
   BadgeCheck,
   ClipboardList,
   Download,
+  Eye,
   FileText,
   Fingerprint,
   HeartPulse,
@@ -21,7 +22,11 @@ import GlassCard from '../../../components/ui/GlassCard'
 import LoadingSpinner from '../../../components/ui/LoadingSpinner'
 import SignaturePad from '../../../components/ui/SignaturePad'
 import { useToast } from '../../../components/ui/Toast'
-import { useMySignature } from '../../../lib/documentSeals'
+import { useMySignature, useDocumentSeals } from '../../../lib/documentSeals'
+import { usePersonnelMoi } from '../../../hooks/useTypePersonnel'
+import { canFor, noteTypesPour } from '../../../lib/personnelRoles'
+import DocumentPreviewModal from '../../../components/documents/DocumentPreviewModal'
+import ActePDFTemplate from '../../../components/documents/ActePDFTemplate'
 
 import { apiErrorMessage } from '../../../lib/apiError'
 type DossierLite = {
@@ -70,6 +75,14 @@ function PersonnelDossiersContent() {
   const targetDossierId = Number(searchParams.get('dossier')) || null
   const locale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
   const { signature: registeredSignature } = useMySignature()
+  const moi = usePersonnelMoi()
+  const { seaux } = useDocumentSeals()
+  const etablissementSeal = seaux[0] ?? null
+  const typePersonnel = moi?.typePersonnel ?? null
+  const canVitaux = canFor('accueil', typePersonnel)
+  const canDocumentOfficiel = canFor('documentOfficiel', typePersonnel)
+  const canCloture = canFor('clotureDossier', typePersonnel)
+  const noteTypes = noteTypesPour(typePersonnel)
 
   const [query, setQuery] = useState('')
   const [dossiers, setDossiers] = useState<DossierLite[]>([])
@@ -94,6 +107,7 @@ function PersonnelDossiersContent() {
   const [docContenu, setDocContenu] = useState('')
   const [docSignature, setDocSignature] = useState('')
   const [savingDoc, setSavingDoc] = useState(false)
+  const [previewDoc, setPreviewDoc] = useState<Evenement | null>(null)
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const load = useCallback((q: string) => {
@@ -214,8 +228,9 @@ function PersonnelDossiersContent() {
     if (!noteTitre.trim() && !noteContenu.trim()) return
     setSavingNote(true)
     try {
+      const effectiveType = noteTypes.includes(noteType) ? noteType : noteTypes[0]
       await api.post(`/api/personnel/dossiers/${selected.id}/notes`, {
-        type: noteType,
+        type: effectiveType,
         titre: noteTitre.trim() || undefined,
         contenu: noteContenu.trim(),
       })
@@ -404,38 +419,44 @@ function PersonnelDossiersContent() {
                   ))}
                 </ul>
               )}
-              <form onSubmit={saveVitaux} className="mt-3 space-y-2">
-                <div className="grid grid-cols-2 gap-2">
-                  <input value={vitalForm.temperatureC} onChange={(e) => setVitalForm((f) => ({ ...f, temperatureC: e.target.value }))} placeholder={`${t('personnel.accueil.temperature')} (°C)`} inputMode="decimal" className={inputCls} />
-                  <input value={vitalForm.tension} onChange={(e) => setVitalForm((f) => ({ ...f, tension: e.target.value }))} placeholder={`${t('personnel.accueil.taGauche')} (120/80)`} className={inputCls} />
-                  <input value={vitalForm.pouls} onChange={(e) => setVitalForm((f) => ({ ...f, pouls: e.target.value }))} placeholder={t('personnel.accueil.pouls')} inputMode="numeric" className={inputCls} />
-                  <input value={vitalForm.spo2} onChange={(e) => setVitalForm((f) => ({ ...f, spo2: e.target.value }))} placeholder={t('personnel.accueil.spo2')} inputMode="numeric" className={inputCls} />
-                  <input value={vitalForm.glycemie} onChange={(e) => setVitalForm((f) => ({ ...f, glycemie: e.target.value }))} placeholder={t('personnel.accueil.glycemie')} inputMode="decimal" className={inputCls} />
-                  <input value={vitalForm.poids} onChange={(e) => setVitalForm((f) => ({ ...f, poids: e.target.value }))} placeholder={t('personnel.accueil.poids')} inputMode="decimal" className={inputCls} />
-                </div>
-                <button type="submit" disabled={savingVitaux} className="w-full rounded-lg bg-[#0F2C52] px-4 py-2 text-xs font-semibold text-white hover:bg-[#16395F] disabled:opacity-60 dark:bg-mint-600">
-                  {savingVitaux ? <LoadingSpinner size="sm" /> : t('personnel.actes.vitauxAjouter')}
-                </button>
-              </form>
+              {canVitaux ? (
+                <form onSubmit={saveVitaux} className="mt-3 space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <input value={vitalForm.temperatureC} onChange={(e) => setVitalForm((f) => ({ ...f, temperatureC: e.target.value }))} placeholder={`${t('personnel.accueil.temperature')} (°C)`} inputMode="decimal" className={inputCls} />
+                    <input value={vitalForm.tension} onChange={(e) => setVitalForm((f) => ({ ...f, tension: e.target.value }))} placeholder={`${t('personnel.accueil.taGauche')} (120/80)`} className={inputCls} />
+                    <input value={vitalForm.pouls} onChange={(e) => setVitalForm((f) => ({ ...f, pouls: e.target.value }))} placeholder={t('personnel.accueil.pouls')} inputMode="numeric" className={inputCls} />
+                    <input value={vitalForm.spo2} onChange={(e) => setVitalForm((f) => ({ ...f, spo2: e.target.value }))} placeholder={t('personnel.accueil.spo2')} inputMode="numeric" className={inputCls} />
+                    <input value={vitalForm.glycemie} onChange={(e) => setVitalForm((f) => ({ ...f, glycemie: e.target.value }))} placeholder={t('personnel.accueil.glycemie')} inputMode="decimal" className={inputCls} />
+                    <input value={vitalForm.poids} onChange={(e) => setVitalForm((f) => ({ ...f, poids: e.target.value }))} placeholder={t('personnel.accueil.poids')} inputMode="decimal" className={inputCls} />
+                  </div>
+                  <button type="submit" disabled={savingVitaux} className="w-full rounded-lg bg-[#0F2C52] px-4 py-2 text-xs font-semibold text-white hover:bg-[#16395F] disabled:opacity-60 dark:bg-mint-600">
+                    {savingVitaux ? <LoadingSpinner size="sm" /> : t('personnel.actes.vitauxAjouter')}
+                  </button>
+                </form>
+              ) : null}
             </GlassCard>
 
             <GlassCard className="p-4">
-              <h4 className="flex items-center gap-2 text-sm font-semibold text-[#0F2C52] dark:text-white">
-                <NotebookPen className="h-4 w-4 text-[#1E3A5F] dark:text-emerald-300" aria-hidden="true" />
-                {t('personnel.actes.noteAjouter')}
-              </h4>
-              <form onSubmit={saveNote} className="mt-3 space-y-2">
-                <select value={noteType} onChange={(e) => setNoteType(e.target.value)} className={inputCls} aria-label={t('personnel.actes.noteType')}>
-                  <option value="NOTE">{t('personnel.dossiers.types.NOTE')}</option>
-                  <option value="LABO">{t('personnel.dossiers.types.LABO')}</option>
-                  <option value="RADIO">{t('personnel.dossiers.types.RADIO')}</option>
-                </select>
-                <input value={noteTitre} onChange={(e) => setNoteTitre(e.target.value)} placeholder={t('personnel.actes.noteTitre')} className={inputCls} />
-                <textarea value={noteContenu} onChange={(e) => setNoteContenu(e.target.value)} placeholder={t('personnel.actes.noteContenu')} rows={3} className={inputCls} />
-                <button type="submit" disabled={savingNote} className="w-full rounded-lg bg-[#0F2C52] px-4 py-2 text-xs font-semibold text-white hover:bg-[#16395F] disabled:opacity-60 dark:bg-mint-600">
-                  {savingNote ? <LoadingSpinner size="sm" /> : t('personnel.actes.noteAjouter')}
-                </button>
-              </form>
+              {noteTypes.length > 0 ? (
+                <h4 className="flex items-center gap-2 text-sm font-semibold text-[#0F2C52] dark:text-white">
+                  <NotebookPen className="h-4 w-4 text-[#1E3A5F] dark:text-emerald-300" aria-hidden="true" />
+                  {t('personnel.actes.noteAjouter')}
+                </h4>
+              ) : null}
+              {noteTypes.length > 0 ? (
+                <form onSubmit={saveNote} className="mt-3 space-y-2">
+                  <select value={noteTypes.includes(noteType) ? noteType : noteTypes[0]} onChange={(e) => setNoteType(e.target.value)} className={inputCls} aria-label={t('personnel.actes.noteType')}>
+                    {noteTypes.map((kind) => (
+                      <option key={kind} value={kind}>{t(`personnel.dossiers.types.${kind}`)}</option>
+                    ))}
+                  </select>
+                  <input value={noteTitre} onChange={(e) => setNoteTitre(e.target.value)} placeholder={t('personnel.actes.noteTitre')} className={inputCls} />
+                  <textarea value={noteContenu} onChange={(e) => setNoteContenu(e.target.value)} placeholder={t('personnel.actes.noteContenu')} rows={3} className={inputCls} />
+                  <button type="submit" disabled={savingNote} className="w-full rounded-lg bg-[#0F2C52] px-4 py-2 text-xs font-semibold text-white hover:bg-[#16395F] disabled:opacity-60 dark:bg-mint-600">
+                    {savingNote ? <LoadingSpinner size="sm" /> : t('personnel.actes.noteAjouter')}
+                  </button>
+                </form>
+              ) : null}
 
               <h4 className="mt-5 flex items-center gap-2 text-sm font-semibold text-[#0F2C52] dark:text-white">
                 <FileText className="h-4 w-4 text-[#14735A]" aria-hidden="true" />
@@ -454,10 +475,16 @@ function PersonnelDossiersContent() {
                           {typeof acte.details?.reference === 'string' ? ` · ${acte.details.reference}` : ''}
                         </p>
                       </div>
-                      <button type="button" onClick={() => downloadPdf(acte)} className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#0F2C52] px-2 py-1 text-[11px] font-semibold text-white dark:bg-mint-600">
-                        <Download className="h-3 w-3" aria-hidden="true" />
-                        PDF
-                      </button>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <button type="button" onClick={() => setPreviewDoc(acte)} className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] px-2 py-1 text-[11px] font-semibold text-[#374151] transition hover:bg-[#F3F4F6] dark:border-white/10 dark:text-white/80 dark:hover:bg-white/10" aria-label={t('documents.preview.titre')}>
+                          <Eye className="h-3 w-3" aria-hidden="true" />
+                          {t('documents.preview.titre')}
+                        </button>
+                        <button type="button" onClick={() => downloadPdf(acte)} className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#0F2C52] px-2 py-1 text-[11px] font-semibold text-white dark:bg-mint-600">
+                          <Download className="h-3 w-3" aria-hidden="true" />
+                          PDF
+                        </button>
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -466,37 +493,74 @@ function PersonnelDossiersContent() {
           </div>
 
           {/* Émission d'un document officiel signé + cacheté */}
+          {canDocumentOfficiel ? (
           <GlassCard className="mt-4 p-4 sm:p-5">
             <h4 className="flex items-center gap-2 text-sm font-semibold text-[#0F2C52] dark:text-white">
               <PenLine className="h-4 w-4 text-[#14735A]" aria-hidden="true" />
               {t('personnel.actes.documentAjouter')}
             </h4>
             <p className="mt-1 text-xs leading-5 text-[#6B7280] dark:text-[#9CA3AF]">{t('personnel.actes.signerIntro')}</p>
-            <form onSubmit={emitDocument} className="mt-3 space-y-3">
-              <div className="grid gap-2 sm:grid-cols-2">
-                <select value={docKind} onChange={(e) => setDocKind(e.target.value)} className={inputCls} aria-label={t('personnel.actes.documentKind')}>
-                  {DOCUMENT_KINDS.map((kind) => (
-                    <option key={kind} value={kind}>{kind.replaceAll('_', ' ')}</option>
-                  ))}
-                </select>
-                <input value={docTitre} onChange={(e) => setDocTitre(e.target.value)} placeholder={t('personnel.actes.noteTitre')} className={inputCls} />
+            <div className="mt-3 grid gap-4 xl:grid-cols-2">
+              <form onSubmit={emitDocument} className="space-y-3">
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <select value={docKind} onChange={(e) => setDocKind(e.target.value)} className={inputCls} aria-label={t('personnel.actes.documentKind')}>
+                    {DOCUMENT_KINDS.map((kind) => (
+                      <option key={kind} value={kind}>{kind.replaceAll('_', ' ')}</option>
+                    ))}
+                  </select>
+                  <input value={docTitre} onChange={(e) => setDocTitre(e.target.value)} placeholder={t('personnel.actes.noteTitre')} className={inputCls} />
+                </div>
+                <textarea value={docContenu} onChange={(e) => setDocContenu(e.target.value)} placeholder={t('personnel.actes.documentContenu')} rows={6} className={inputCls} />
+                <SignaturePad value={docSignature} onChange={setDocSignature} />
+                <button
+                  type="submit"
+                  disabled={savingDoc || !docSignature}
+                  className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent,#0F2C52)] px-4 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
+                >
+                  <PenLine className="h-4 w-4" aria-hidden="true" />
+                  {savingDoc ? t('personnel.profil.envoi') : t('personnel.actes.signer')}
+                </button>
+              </form>
+
+              {/* Aperçu fidèle du document scellé (miroir du gabarit PDF serveur). */}
+              <div aria-live="polite" className="min-w-0">
+                <div className="max-h-[600px] overflow-auto rounded-lg border border-[#E7E2D6] bg-[#EDEFF3] shadow-sm dark:border-white/10">
+                  <div style={{ zoom: 0.66 }}>
+                    <ActePDFTemplate
+                      kind={docKind}
+                      titre={docTitre}
+                      contenu={docContenu}
+                      date={new Date().toLocaleDateString(locale, { day: '2-digit', month: 'long', year: 'numeric' })}
+                      patientPrenom={selected?.patient?.prenom ?? ''}
+                      patientNom={selected?.patient?.nom ?? ''}
+                      dossierNumero={selected?.numero ?? null}
+                      signatairePrenom={registeredSignature?.prenom ?? null}
+                      signataireNom={registeredSignature?.nom ?? null}
+                      signataireFonction={registeredSignature?.grade ?? null}
+                      signatureImage={docSignature || null}
+                      seal={etablissementSeal
+                        ? { ...etablissementSeal, cachetUrl: cachet ?? etablissementSeal.cachetUrl }
+                        : cachet && moi?.etablissement
+                          ? { centreId: Number(moi.etablissement.id) || 0, nom: moi.etablissement.nom ?? 'MediSecours', ville: moi.etablissement.ville ?? null, cachetUrl: cachet }
+                          : null}
+                    />
+                  </div>
+                </div>
+                <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#14735A] dark:text-emerald-300">
+                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t('documents.preview.affiche')}
+                </p>
               </div>
-              <textarea value={docContenu} onChange={(e) => setDocContenu(e.target.value)} placeholder={t('personnel.actes.documentContenu')} rows={3} className={inputCls} />
-              <SignaturePad value={docSignature} onChange={setDocSignature} />
-              <button
-                type="submit"
-                disabled={savingDoc || !docSignature}
-                className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent,#0F2C52)] px-4 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
-              >
-                <PenLine className="h-4 w-4" aria-hidden="true" />
-                {savingDoc ? t('personnel.profil.envoi') : t('personnel.actes.signer')}
-              </button>
-            </form>
+            </div>
           </GlassCard>
+          ) : null}
 
           {/* Clôture signée : l'acte est non répudiable (empreinte SHA-256)
-              et porte le cachet de l'établissement. */}
+              et porte le cachet de l'établissement. La carte « clôturé » n'est
+              affichée que si le dossier l'est réellement : jamais pour un
+              dossier ouvert dont le rôle ne peut pas clôturer. */}
           {selected?.statut === 'OUVERT' ? (
+            canCloture ? (
             <GlassCard className="mt-4 p-4 sm:p-5">
               <h4 className="flex items-center gap-2 text-sm font-semibold text-[#0F2C52] dark:text-white">
                 <LockKeyhole className="h-4 w-4" aria-hidden="true" />
@@ -527,7 +591,8 @@ function PersonnelDossiersContent() {
                 {closing ? t('personnel.profil.envoi') : t('personnel.dossier.cloturer')}
               </button>
             </GlassCard>
-          ) : selected ? (
+            ) : null
+          ) : (
             <GlassCard className="mt-4 p-4 sm:p-5">
               <p className="flex items-center gap-2 text-sm font-semibold text-mint-700 dark:text-mint-400">
                 <BadgeCheck className="h-4 w-4" aria-hidden="true" />
@@ -537,9 +602,20 @@ function PersonnelDossiersContent() {
                 {t('personnel.dossier.nonRepudiable')}
               </p>
             </GlassCard>
-          ) : null}
+          )}
         </section>
       )}
+
+      {/* Aperçu signé (lecture seule) du document officiel */}
+      <DocumentPreviewModal
+        open={previewDoc !== null}
+        onClose={() => setPreviewDoc(null)}
+        src={previewDoc && selected ? `/api/personnel/dossiers/${selected.id}/document/${previewDoc.id}/pdf` : null}
+        fileName={previewDoc ? `document-${previewDoc.id}.pdf` : null}
+        mimeType="application/pdf"
+        title={previewDoc?.titre}
+        signed={Boolean(previewDoc?.signatureHash)}
+      />
     </div>
   )
 }

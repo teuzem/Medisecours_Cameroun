@@ -8,7 +8,7 @@
 #
 # Ce script contient UNE seule commande « magique » : celle officielle de Coolify.
 # Elle est commentee longuement ci-dessous pour que tu saches ce qu'elle installe
-# sur TON serveur — ne jamais lancer une commande qu'on ne comprend pas.
+# sur TON serveur - ne jamais lancer une commande qu'on ne comprend pas.
 # =============================================================================
 
 # Arrete le script a la premiere erreur (meme principe que dans 01).
@@ -66,7 +66,7 @@ echo ""
 echo "==> Installation terminee"
 
 # ---------------------------------------------------------------------------
-# DEBUT DE FIN — ce que tu dois FAIRE maintenant :
+# DEBUT DE FIN - ce que tu dois FAIRE maintenant :
 #
 #  1. Le script a affiche une URL du type  http://<IP>:8000
 #     et, selon la version, un mot de passe admin ou la commande

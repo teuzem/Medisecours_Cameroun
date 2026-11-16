@@ -2,7 +2,7 @@
 
 > 灵感来源：Claude Design 官网 hero 视频 + 苹果产品页「作品墙」式陈列
 > 实战出处：huashu-design 发布 hero v5
-> 适用场景：**产品发布 hero 动画、skill 能力演示、作品集展示**——任何需要把「多件高质量产出」同时展陈并引导观众注意力的场景
+> 适用场景：**产品发布 hero 动画、skill 能力演示、作品集展示**--任何需要把「多件高质量产出」同时展陈并引导观众注意力的场景
 
 ---
 
@@ -26,7 +26,7 @@
 ```css
 :root {
   /* 浅色画廊调板 */
-  --bg:         #F5F5F7;   /* 主画布底 — 苹果官网灰 */
+  --bg:         #F5F5F7;   /* 主画布底 - 苹果官网灰 */
   --bg-warm:    #FAF9F5;   /* 温暖米白变体 */
   --ink:        #1D1D1F;   /* 主字色 */
   --ink-80:     #3A3A3D;
@@ -34,7 +34,7 @@
   --muted:      #86868B;   /* 次级文字 */
   --dim:        #C7C7CC;
   --hairline:   #E5E5EA;   /* 卡片1px边框 */
-  --accent:     #D97757;   /* 赤陶橙 — Claude brand */
+  --accent:     #D97757;   /* 赤陶橙 - Claude brand */
   --accent-deep:#B85D3D;
 
   --serif-cn: "Noto Serif SC", "Songti SC", Georgia, serif;
@@ -74,7 +74,7 @@
 }
 ```
 
-**反面教材**：不要贴边瓷砖（无padding无border无shadow）——那是信息图密度表达，不是展览。
+**反面教材**：不要贴边瓷砖（无padding无border无shadow）--那是信息图密度表达，不是展览。
 
 ### 2. 3D倾斜作品墙
 

@@ -403,7 +403,10 @@
       "toastUpdateSuccess": "Center updated.",
       "toastUpdateError": "Error while updating.",
       "toastDeleteSuccess": "Center deleted.",
-      "toastDeleteError": "Error while deleting."
+      "toastDeleteError": "Error while deleting.",
+      "fieldRccm": "RCCM",
+      "fieldNiu": "NIU",
+      "fieldAgrement": "License"
     },
     "catalogue": {
       "eyebrow": "Medical database",
@@ -866,27 +869,30 @@
       "pdfName": "Prescription_{{name}}.pdf"
     },
     "pdfTemplate": {
-      "clinicName": "MediSecours Clinic",
-      "specialiteFallback": "Medicine Specialist",
-      "registrationNo": "Registration No: {{id}}",
-      "patientName": "Patient Name:",
+      "clinicName": "MediSecours",
+      "specialiteFallback": "General practice",
+      "registrationNo": "Licence no. {{id}}",
+      "patientName": "Patient:",
       "age": "Age:",
       "address": "Address:",
       "date": "Date:",
       "years": "{{count}} years",
       "diagnostic": "Diagnosis",
-      "medicationsPrescribed": "Prescribed Medications",
+      "medicationsPrescribed": "Prescribed medications",
       "posologie": "Dosage:",
       "duree": "Duration:",
       "recommandations": "Recommendations",
-      "signatureMedecin": "Doctor's Signature",
+      "signatureMedecin": "Physician’s signature",
       "website": "www.medisecours.com",
-      "hopitalFallback": "Health Care Clinic",
-      "quartierFallback": "By boose, Austria",
-      "phoneFallback": "123 456 789",
-      "emailFallback": "doctor@medisecours.com",
+      "hopitalFallback": "Healthcare facility",
+      "quartierFallback": "Cameroon",
+      "phoneFallback": "—",
+      "emailFallback": "—",
       "officialStamp": "Official stamp",
-      "electronicallySigned": "Electronically signed"
+      "electronicallySigned": "Electronically signed",
+      "reference": "Reference",
+      "establishmentRef": "MS-{{id}}",
+      "establishmentFallback": "Facility"
     },
     "sos": {
       "titre": "SOS control centre",

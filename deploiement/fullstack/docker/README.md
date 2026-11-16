@@ -1,4 +1,4 @@
-# docker/ — compose + variables d'environnement
+# docker/ - compose + variables d'environnement
 
 ## Objectif
 
@@ -31,7 +31,7 @@ Tu y apprends :
   avec des données dedans. Tu peux en lancer 10 depuis la même image.
 
 Conséquence pratique : si ton conteneur a un bug, tu peux le supprimer et en
-relancer un autre à partir de la même image — **sauf** si les données sont dans un
+relancer un autre à partir de la même image - **sauf** si les données sont dans un
 volume (voir point 3).
 
 ### 2. Ports : pourquoi `127.0.0.1` et pas `0.0.0.0`
@@ -70,7 +70,7 @@ perds mes données ».
 
 À la mise en jour, compose crée un réseau (ici `reseau-interne`). Les conteneurs s'y
 voient avec des noms : `db`, `backend`, `ws`. Donc dans ton backend, l'adresse de la
-base est `db:5432` — **pas** `127.0.0.1:5432` (qui, depuis l'intérieur du
+base est `db:5432` - **pas** `127.0.0.1:5432` (qui, depuis l'intérieur du
 conteneur, désignerait le conteneur lui-même) et **pas** l'IP publique.
 
 ### 5. Healthcheck et `depends_on: condition: service_healthy`
@@ -97,7 +97,7 @@ serait mangé par compose (qui croirait à une variable `${...}`).
 
 ## Étapes numérotées
 
-### Étape 0 — La convention des dossiers (à lire une fois)
+### Étape 0 - La convention des dossiers (à lire une fois)
 
 Tout ce dossier suppose **ce classement** dans ton projet :
 
@@ -129,7 +129,7 @@ Conséquences de ce classement, visibles dans `docker-compose.yml` :
 | `dockerfile: docker/Dockerfile...` | chemin relatif à la racine (le `dockerfile` se résout depuis le `context`) |
 | `env_file: - .env` | relatif à docker/ → c'est bien `docker/.env` |
 
-### Étape 1 — Choisir le Dockerfile de backend
+### Étape 1 - Choisir le Dockerfile de backend
 
 Ouvre `.env.example`, trouve `DOCKERFILE_BACKEND` et mets la valeur correspondant à
 ton langage (cf. tableau `../langages/README.md`) :
@@ -150,7 +150,7 @@ build:
   dockerfile: ${DOCKERFILE_BACKEND:-docker/Dockerfile.backend-python}
 ```
 
-### Étape 2 — Choisir le profil de base de données
+### Étape 2 - Choisir le profil de base de données
 
 Dans `.env`, la variable `COMPOSE_PROFILES` choisit la base :
 
@@ -163,7 +163,7 @@ Dans `.env`, la variable `COMPOSE_PROFILES` choisit la base :
 Seul **un** profil de base à la fois : les trois services publient le même port de
 l'hôte (`PORT_DB`), sinon compose échoue avec « port déjà utilisé ».
 
-### Étape 3 — Créer ton `.env`
+### Étape 3 - Créer ton `.env`
 
 ```bash
 cd docker
@@ -185,7 +185,7 @@ Sortie attendue : deux chaînes aléatoires affichées ; colle-les dans `.env`.
 > `.env` dans ton `.gitignore`), ne l'envoie à personne, ne le colle pas dans un
 > forum. `.env.example`, lui, est vide de secrets : il est sûr à partager.
 
-### Étape 4 — Composer / adapter `docker-compose.yml`
+### Étape 4 - Composer / adapter `docker-compose.yml`
 
 Le fichier fourni est **complet**. Les points que tu peux avoir à toucher (et
 uniquement ceux-ci) :
@@ -201,7 +201,7 @@ uniquement ceux-ci) :
 
 Tout le reste (volumes, réseaux, binds `127.0.0.1`, `depends_on`) ne se modifie pas.
 
-### Étape 5 — Lancer
+### Étape 5 - Lancer
 
 Toutes les commandes ci-dessous s'exécutent **depuis `docker/`** (étape 3) :
 
@@ -259,7 +259,7 @@ Valeurs à remplplacer dans `.env` (et, pour `{{NOM_PROJET}}`, dans `docker-comp
 | `{{PORT_BACKEND}}` | `8000` | port hôte de l'API |
 | `{{PORT_WS}}` | `8081` | port hôte des WebSockets |
 | `{{PORT_DB}}` | `5432` | port hôte de la base (5432 Postgres, 3306 MySQL, 1521 Oracle) |
-| `{{MOT_DE_PASSE_DB}}` | `CHANGE_ME` | `openssl rand -hex 32` — **jamais** un mot de passe réel dans les templates |
+| `{{MOT_DE_PASSE_DB}}` | `CHANGE_ME` | `openssl rand -hex 32` - **jamais** un mot de passe réel dans les templates |
 | `DOCKERFILE_BACKEND` | `docker/Dockerfile.backend-python` | cf. étape 1 (chemin depuis la racine) |
 | `COMPOSE_PROFILES` | `postgres` | cf. étape 2 |
 
@@ -289,7 +289,7 @@ docker inspect --format='{{.State.Health.Status}}' $(docker compose ps -q db)
 
 ## Dépannage (3 pannes probables)
 
-### Panne 1 — `permission denied while trying to connect to the Docker daemon socket`
+### Panne 1 - `permission denied while trying to connect to the Docker daemon socket`
 
 **Symptôme** :
 
@@ -311,11 +311,11 @@ docker ps                       # doit répondre sans sudo
 
 Si ça persiste : `sudo systemctl status docker` (le daemon est-il démarré ?).
 
-### Panne 2 — conteneur `unhealthy` (ou `healthy` qui devient `unhealthy`)
+### Panne 2 - conteneur `unhealthy` (ou `healthy` qui devient `unhealthy`)
 
 **Symptôme** : `docker compose ps` affiche `unhealthy`, ou `Restarting` en boucle.
 
-**Cause** : la commande du `healthcheck` échoue — route inexistante, `curl` absent de
+**Cause** : la commande du `healthcheck` échoue - route inexistante, `curl` absent de
 l'image, démarrage plus lent que `start_period`.
 
 **Réparation** :
@@ -330,7 +330,7 @@ Corrige ensuite **le template, pas l'app** : soit la route testée dans
 `docker-compose.yml` (`healthcheck.test`), soit le `start_period`, soit l'installation
 de `curl` dans le Dockerfile concerné.
 
-### Panne 3 — `port is already allocated` / `Bind for 127.0.0.1:5432 failed`
+### Panne 3 - `port is already allocated` / `Bind for 127.0.0.1:5432 failed`
 
 **Symptôme** : `docker compose up` s'arrête avec « port is already in use ».
 

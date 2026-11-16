@@ -63,7 +63,6 @@ class SoinsController extends AbstractController
         $this->requirePersonnelTypes($personnel, [
             \App\Entity\PersonnelSante::TYPE_INFIRMIER,
             \App\Entity\PersonnelSante::TYPE_AIDE_SOIGNANT,
-            \App\Entity\PersonnelSante::TYPE_SAGE_FEMME,
         ], 'Accès réservé aux infirmiers et aide-soignants.');
 
         $qb = $this->em->getRepository(SoinAdministre::class)->createQueryBuilder('s')
@@ -102,7 +101,6 @@ class SoinsController extends AbstractController
         $this->requirePersonnelTypes($personnel, [
             \App\Entity\PersonnelSante::TYPE_INFIRMIER,
             \App\Entity\PersonnelSante::TYPE_AIDE_SOIGNANT,
-            \App\Entity\PersonnelSante::TYPE_SAGE_FEMME,
         ], 'Création de soin réservée aux infirmiers et aide-soignants.');
 
         $this->schemaSelfHeal->ensureWriteSchema('soins_create');
@@ -166,8 +164,7 @@ class SoinsController extends AbstractController
         $this->requirePersonnelTypes($personnel, [
             \App\Entity\PersonnelSante::TYPE_INFIRMIER,
             \App\Entity\PersonnelSante::TYPE_AIDE_SOIGNANT,
-            \App\Entity\PersonnelSante::TYPE_SAGE_FEMME,
-        ], 'Démarrage de soin réservé aux infirmiers, aide-soignants et sage-femmes.');
+        ], 'Démarrage de soin réservé aux infirmiers et aide-soignants.');
 
         $this->schemaSelfHeal->ensureWriteSchema('soins_demarrer');
 
@@ -206,7 +203,6 @@ class SoinsController extends AbstractController
         $this->requirePersonnelTypes($personnel, [
             \App\Entity\PersonnelSante::TYPE_INFIRMIER,
             \App\Entity\PersonnelSante::TYPE_AIDE_SOIGNANT,
-            \App\Entity\PersonnelSante::TYPE_SAGE_FEMME,
         ], 'Réalisation de soin réservée aux infirmiers et aide-soignants.');
 
         $this->schemaSelfHeal->ensureWriteSchema('soins_realiser');
@@ -284,7 +280,6 @@ class SoinsController extends AbstractController
         $this->requirePersonnelTypes($personnel, [
             \App\Entity\PersonnelSante::TYPE_INFIRMIER,
             \App\Entity\PersonnelSante::TYPE_AIDE_SOIGNANT,
-            \App\Entity\PersonnelSante::TYPE_SAGE_FEMME,
         ], 'Annulation de soin réservée aux infirmiers et aide-soignants.');
 
         $this->schemaSelfHeal->ensureWriteSchema('soins_annuler');

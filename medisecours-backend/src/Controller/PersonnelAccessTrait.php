@@ -19,6 +19,54 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
  */
 trait PersonnelAccessTrait
 {
+    /**
+     * Groupes de types de personnel utilisés pour les restrictions fins.
+     * SOURCE DE VÉRITÉ unique : tout endpoint doit réutiliser ces groupes
+     * plutôt que des listes ad hoc, afin que front et back restent alignés.
+     *
+     * - ACCUEIL    : admission + recueil des constantes (infirmières, aides-soignantes, accueil).
+     * - CLINIQUE   : actes cliniques (constantes, soins, nursing, notes cliniques).
+     * - SAGE_FEMME_ONLY : circuit de maternité (CPN, accouchement, postnatal, clôture grossesse).
+     * - VACCINATION: suivi vaccinal EPI (sage-femme, infirmier, aide-soignant).
+     * - CERTIFIES  : actes signés/cachetés (émission de documents officiels, clôture de dossier).
+     * - DOSSIER_LECTURE : lecture partagée des dossiers (rôles du circuit patient).
+     */
+    public const GROUP_ACCUEIL = [
+        PersonnelSante::TYPE_RECEPTIONNISTE,
+        PersonnelSante::TYPE_INFIRMIER,
+        PersonnelSante::TYPE_AIDE_SOIGNANT,
+    ];
+
+    public const GROUP_SOINS = [
+        PersonnelSante::TYPE_INFIRMIER,
+        PersonnelSante::TYPE_AIDE_SOIGNANT,
+    ];
+
+    public const GROUP_SAGE_FEMME_ONLY = [
+        PersonnelSante::TYPE_SAGE_FEMME,
+    ];
+
+    public const GROUP_VACCINATION = [
+        PersonnelSante::TYPE_SAGE_FEMME,
+        PersonnelSante::TYPE_INFIRMIER,
+        PersonnelSante::TYPE_AIDE_SOIGNANT,
+    ];
+
+    public const GROUP_CERTIFIES = [
+        PersonnelSante::TYPE_INFIRMIER,
+        PersonnelSante::TYPE_SAGE_FEMME,
+    ];
+
+    public const GROUP_DOSSIER_LECTURE = [
+        PersonnelSante::TYPE_RECEPTIONNISTE,
+        PersonnelSante::TYPE_INFIRMIER,
+        PersonnelSante::TYPE_AIDE_SOIGNANT,
+        PersonnelSante::TYPE_SAGE_FEMME,
+        PersonnelSante::TYPE_TECHNICIEN_LABO,
+        PersonnelSante::TYPE_MANIPULATEUR_RADIO,
+        PersonnelSante::TYPE_ARCHIVISTE,
+    ];
+
     abstract protected function equipeRepository(): EtablissementEquipeRepository;
 
     private function requireUser(): User

@@ -10,7 +10,7 @@ sed -i "s/listen 10000;/listen ${APP_PORT};/" /etc/nginx/http.d/default.conf
 
 # Boot configuration (non-secret) : visible dans `docker logs` pour trancher
 # immédiatement entre « variable manquante » et « base injoignable ».
-# NOTE : les variables STRICT_* sont désormais purement informatives — aucun
+# NOTE : les variables STRICT_* sont désormais purement informatives - aucun
 # `exit 1` ne bloque plus le boot. Sur Coolify il n'y a pas de release
 # précédente à préserver (« rolling update is not supported ») : faire échouer
 # le boot impose une boucle de restart qui ne sert RIEN (ni API, ni health,
@@ -76,10 +76,10 @@ chown -R www-data:www-data var/
 
 echo "==> Building Symfony cache..."
 if ! php bin/console cache:clear --env=prod --no-debug; then
-    echo "ERROR: cache:clear failed (see above); continuing — Symfony prod rebuilds a cold cache on demand."
+    echo "ERROR: cache:clear failed (see above); continuing - Symfony prod rebuilds a cold cache on demand."
 fi
 if ! php bin/console cache:warmup --env=prod --no-debug; then
-    echo "ERROR: cache:warmup failed (see above); continuing — Symfony prod rebuilds a cold cache on demand."
+    echo "ERROR: cache:warmup failed (see above); continuing - Symfony prod rebuilds a cold cache on demand."
 fi
 
 # Cache generation runs as root in the container. Restore runtime ownership
@@ -98,7 +98,7 @@ echo "==> Checking database provisioning..."
 # Pre-migration repair (idempotent DDL replay, app:repair-schema) :
 # rebuilds every object this release requires whatever state
 # migration_versions is in (marked « migrated » without objects,
-# partial restore, interrupted deploy — Oct 12 spiral). Runs BEFORE
+# partial restore, interrupted deploy - Oct 12 spiral). Runs BEFORE
 # doctrine:migrations:migrate so a stuck migration chain can never
 # leave the schema hollow again. A non-zero exit is only a WARNING:
 # booting must never be blocked (the tolerant health check keeps
@@ -135,7 +135,7 @@ fi
 
 # Post-migration schema probe (diagnostic uniquement, jamais bloquant) :
 # chaque objet manquant est journalisé en ERROR pour cibler la réparation,
-# mais le boot continue dans tous les cas — voir la note STRICT_* en tête
+# mais le boot continue dans tous les cas - voir la note STRICT_* en tête
 # de fichier. /api/health expose les manques comme « degraded » (200) tant
 # que la base répond, 503 uniquement si elle est injoignable.
 #
@@ -178,13 +178,17 @@ probe_schema 'examen_laboratoire.validation' \
     "SELECT signature_hash, cachet_url, valide_at, publie_at, resultats, ocr_texte FROM examen_laboratoire LIMIT 0"
 probe_schema 'avis_personnel' \
     "SELECT 1 FROM avis_personnel LIMIT 0"
+probe_schema 'vaccination_enfant' \
+    "SELECT 1 FROM vaccination_enfant LIMIT 0"
+probe_schema 'push_subscription' \
+    "SELECT 1 FROM push_subscription LIMIT 0"
 if [ "$schema_probe_failed" = "1" ]; then
-    echo "       WARNING: required schema objects are missing (see ERROR lines above) — booting anyway, /api/health reports them as degraded."
+    echo "       WARNING: required schema objects are missing (see ERROR lines above) - booting anyway, /api/health reports them as degraded."
     echo "       Fix: php bin/console app:repair-schema --env=prod  (idempotent, safe to re-run)."
 fi
 echo "==> Schema probe done."
 
-# (Seeds d'établissements définitivement supprimés — octobre 2026 :
+# (Seeds d'établissements définitivement supprimés - octobre 2026 :
 # app:seed-carte-test contenait une expression constante invalide qui
 # faisait planter tout bin/console et chaque requête ; app:load-centres
 # injectait 232 centres fictifs. La carte ne sert que des données réelles :
@@ -218,7 +222,7 @@ if [ "$SYNC_INTERVAL" -gt 0 ]; then
     (
         sync_structures() {
             # Log failures to stderr (Render captures it) instead of swallowing
-            # them silently — an empty map with no clue why is an outage too.
+            # them silently - an empty map with no clue why is an outage too.
             if ! php bin/console app:carte:sync-structures --cap="${SYNC_CAP}" --no-interaction; then
                 echo "WARNING: app:carte:sync-structures failed (check FORGE/GOOGLE keys and DATABASE_URL)." >&2
             fi
@@ -232,10 +236,39 @@ if [ "$SYNC_INTERVAL" -gt 0 ]; then
     sync_pid=$!
 fi
 
+# Rappels santé (CPN OMS 2016, DPA, CPON, vaccinations EPI, ordonnances pharmacie) : première passe
+# au démarrage puis toutes les REMINDERS_INTERVAL_MIN minutes (défaut 360).
+# Idempotent : les rappels déjà envoyés pour un palier ne sont pas rejoués.
+# Mettre REMINDERS_INTERVAL_MIN=0 pour désactiver (les notifications sont
+# alors créées uniquement à la saisie des actes).
+REMINDERS_INTERVAL="${REMINDERS_INTERVAL_MIN:-360}"
+case "$REMINDERS_INTERVAL" in
+    ''|*[!0-9]*) REMINDERS_INTERVAL=360 ;;
+esac
+if [ "$REMINDERS_INTERVAL" -gt 0 ]; then
+    echo "==> Rappels santé every ${REMINDERS_INTERVAL} min (CPN, DPA, CPON, EPI)."
+    (
+        send_rappels() {
+            if ! php bin/console app:send-rappels --no-interaction; then
+                echo "WARNING: app:send-rappels failed (check DATABASE_URL and mail/push config)." >&2
+            fi
+        }
+        send_rappels
+        while true; do
+            sleep "$((REMINDERS_INTERVAL * 60))"
+            send_rappels
+        done
+    ) &
+    reminders_pid=$!
+fi
+
 stop_server() {
     kill -TERM "$server_pid" 2>/dev/null || true
     if [ -n "$sync_pid" ]; then
         kill -TERM "$sync_pid" 2>/dev/null || true
+    fi
+    if [ -n "${reminders_pid:-}" ]; then
+        kill -TERM "$reminders_pid" 2>/dev/null || true
     fi
     wait "$server_pid" 2>/dev/null || true
 }
@@ -251,7 +284,7 @@ while [ "$ready_tries" -lt 3 ] && ! kill -0 "$server_pid" 2>/dev/null; do
     sleep 3
 done
 if ! kill -0 "$server_pid" 2>/dev/null; then
-    echo "ERROR: Web services stopped before becoming ready (supervisord itself is dead — nothing can serve)."
+    echo "ERROR: Web services stopped before becoming ready (supervisord itself is dead - nothing can serve)."
     wait "$server_pid"
     exit 1
 fi

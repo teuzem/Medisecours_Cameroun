@@ -20,8 +20,11 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * objets n'existent, restauration partielle, deploy interrompu - spirale du
  * 12 octobre), cette relecture reconstruit tout ce que cette release exige :
  * tables carte (avis, suggestions, affiliations, SOS, équipes), préférences,
- * signatures numériques, circuit personnel (dossiers, soins, pharmacie) et
- * circuit laboratoire (examen_laboratoire).
+ * signatures numériques, circuit personnel (dossiers, soins, pharmacie),
+ * circuit laboratoire (examen_laboratoire), circuits du 16 novembre 2026
+ * (imagerie, maternité, archives) et approfondissement du 20 novembre
+ * 2026 (VAT/SP/fer+folique, nouveau-né, CPON - visite_postnatale - et
+ * feuille de nursing - acte_nursing).
  *
  * Chaque ordre est indépendant et rejouable (IF NOT EXISTS partout) : un
  * ordre en échec est journalisé et les suivants sont quand même tentés. Le

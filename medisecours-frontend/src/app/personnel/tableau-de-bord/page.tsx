@@ -8,15 +8,19 @@ import useSWR from 'swr'
 import {
   Activity,
   Ambulance,
+  Archive,
   ArrowUpRight,
+  Baby,
   ClipboardList,
   FileText,
   FlaskConical,
   Globe,
   Package,
+  ScanLine,
   Settings,
   Star,
   Stethoscope,
+  Syringe,
   TrendingUp,
   Users,
   Zap,
@@ -48,6 +52,19 @@ async function dashboardFetcher(url: string) {
 }
 
 const CHART_COLORS = ['var(--dashboard-accent)', '#10B981']
+
+/** Types de personnel disposant d'un jeu de KPI dédié. */
+const KNOWN_TYPES = [
+  'RECEPTIONNISTE',
+  'INFIRMIER',
+  'AIDE_SOIGNANT',
+  'SAGE_FEMME',
+  'PHARMACIEN',
+  'AMBULANCIER',
+  'TECHNICIEN_LABO',
+  'MANIPULATEUR_RADIO',
+  'ARCHIVISTE',
+]
 
 type ActivitePoint = {
   date: string
@@ -116,6 +133,27 @@ function CareStats({ stats }: { stats: Record<string, any> }) {
   )
 }
 
+/** KPIs de la feuille de nursing (aide-soignant) : actes + patients suivis. */
+function NursingStats({ stats }: { stats: Record<string, any> }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <KpiCard
+        label={t('personnel.dashboard.nursingActesJour')}
+        value={stats?.actesJour ?? 0}
+      />
+      <KpiCard
+        label={t('personnel.dashboard.nursingPatientsJour')}
+        value={stats?.patientsVusJour ?? 0}
+      />
+      <KpiCard
+        label={t('personnel.dashboard.nursingTransmissionsJour')}
+        value={stats?.transmissionsJour ?? 0}
+      />
+    </>
+  )
+}
+
 function PharmacyStats({ stats }: { stats: Record<string, any> }) {
   const { t } = useTranslation()
   return (
@@ -167,6 +205,66 @@ function SpecialisedStats({ stats }: { stats: Record<string, any> }) {
       <KpiCard
         label={t('personnel.dashboard.dossiersOuverts')}
         value={stats?.dossiersOuverts ?? 0}
+      />
+    </>
+  )
+}
+
+function MaternityStats({ stats }: { stats: Record<string, any> }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <KpiCard
+        label={t('personnel.dashboard.grossessesSuivies')}
+        value={stats?.suivies ?? 0}
+      />
+      <KpiCard
+        label={t('personnel.dashboard.naissancesImminentes')}
+        value={stats?.imminentes ?? 0}
+      />
+      <KpiCard
+        label={t('personnel.dashboard.grossessesARisque')}
+        value={stats?.risqueEleve ?? 0}
+      />
+    </>
+  )
+}
+
+function ImagingStats({ stats }: { stats: Record<string, any> }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <KpiCard
+        label={t('personnel.dashboard.examensProgrammesJour')}
+        value={stats?.programmesJour ?? 0}
+      />
+      <KpiCard
+        label={t('personnel.dashboard.comptesRendusAValider')}
+        value={stats?.aValider ?? 0}
+      />
+      <KpiCard
+        label={t('personnel.dashboard.publiesJour')}
+        value={stats?.publiesJour ?? 0}
+      />
+    </>
+  )
+}
+
+function ArchiveStats({ stats }: { stats: Record<string, any> }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <KpiCard
+        label={t('personnel.dashboard.archivesEnAttente')}
+        value={stats?.enAttente ?? 0}
+      />
+      <KpiCard
+        label={t('personnel.dashboard.archivageEnCours')}
+        value={stats?.enCours ?? 0}
+      />
+      <KpiCard
+        label={t('personnel.dashboard.consultationsMois')}
+        value={stats?.consultationsMois ?? 0}
       />
     </>
   )
@@ -405,8 +503,8 @@ const QUICK_ACTIONS: Record<string, QuickAction[]> = {
     { href: '/personnel/soins', labelKey: 'personnel.layout.soins', icon: Activity },
   ],
   AIDE_SOIGNANT: [
+    { href: '/personnel/nursing', labelKey: 'personnel.layout.nursing', icon: ClipboardList },
     { href: '/personnel/accueil', labelKey: 'personnel.layout.accueil', icon: Users },
-    { href: '/personnel/dossiers', labelKey: 'personnel.layout.dossiers', icon: ClipboardList },
     { href: '/personnel/soins', labelKey: 'personnel.layout.soins', icon: Activity },
   ],
   PHARMACIEN: [
@@ -417,9 +515,9 @@ const QUICK_ACTIONS: Record<string, QuickAction[]> = {
     { href: '/personnel/ambulance', labelKey: 'personnel.layout.ambulance', icon: Ambulance },
   ],
   SAGE_FEMME: [
-    { href: '/personnel/accueil', labelKey: 'personnel.layout.accueil', icon: Users },
+    { href: '/personnel/maternite', labelKey: 'personnel.layout.maternite', icon: Baby },
+    { href: '/personnel/vaccinations', labelKey: 'personnel.layout.vaccinations', icon: Syringe },
     { href: '/personnel/dossiers', labelKey: 'personnel.layout.dossiers', icon: ClipboardList },
-    { href: '/personnel/soins', labelKey: 'personnel.layout.soins', icon: Activity },
     { href: '/personnel/documents', labelKey: 'personnel.layout.documents', icon: FileText },
   ],
   TECHNICIEN_LABO: [
@@ -429,11 +527,13 @@ const QUICK_ACTIONS: Record<string, QuickAction[]> = {
     { href: '/personnel/suivi', labelKey: 'personnel.layout.suivi', icon: Activity },
   ],
   MANIPULATEUR_RADIO: [
+    { href: '/personnel/imagerie', labelKey: 'personnel.layout.imagerie', icon: ScanLine },
     { href: '/personnel/dossiers', labelKey: 'personnel.layout.dossiers', icon: ClipboardList },
     { href: '/personnel/documents', labelKey: 'personnel.layout.documents', icon: FileText },
     { href: '/personnel/suivi', labelKey: 'personnel.layout.suivi', icon: Activity },
   ],
   ARCHIVISTE: [
+    { href: '/personnel/archives', labelKey: 'personnel.layout.archives', icon: Archive },
     { href: '/personnel/dossiers', labelKey: 'personnel.layout.dossiers', icon: ClipboardList },
     { href: '/personnel/documents', labelKey: 'personnel.layout.documents', icon: FileText },
     { href: '/personnel/suivi', labelKey: 'personnel.layout.suivi', icon: Activity },
@@ -474,14 +574,15 @@ export default function PersonnelDashboardPage() {
   }
 
   const type = data?.typePersonnel
+  const knownType = type != null && KNOWN_TYPES.includes(type) ? type : null
   const stats = data?.stats ?? {}
   const notation = data?.notation ?? {}
   const noteMoyenne = Number(notation.noteMoyenne ?? 0)
   const totalAvis = Number(notation.totalAvis ?? 0)
   const fullName = `${identite.prenom ?? ''} ${identite.nom ?? ''}`.replace(/\s+/g, ' ').trim()
   const initiales = personnelInitials({ prenom: identite.prenom ?? '', nom: identite.nom ?? '' })
-  const actions = (type ? QUICK_ACTIONS[type] : undefined) ?? []
-  const roleLabel = type ? t(`personnel.layout.poste.${type}`) : ''
+  const actions = (knownType ? QUICK_ACTIONS[knownType] : undefined) ?? []
+  const roleLabel = knownType ? t(`personnel.layout.poste.${knownType}`) : t('personnel.layout.espace')
 
   return (
     <div className="w-full space-y-5 px-0 py-5">
@@ -550,11 +651,20 @@ export default function PersonnelDashboardPage() {
       </section>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {(type === 'RECEPTIONNISTE' || type === 'ARCHIVISTE') && <ReceptionStats stats={stats} />}
-        {(type === 'INFIRMIER' || type === 'AIDE_SOIGNANT' || type === 'SAGE_FEMME') && <CareStats stats={stats} />}
+        {type === 'RECEPTIONNISTE' && <ReceptionStats stats={stats} />}
+        {type === 'INFIRMIER' && <CareStats stats={stats} />}
+        {type === 'AIDE_SOIGNANT' && <NursingStats stats={stats} />}
+        {type === 'SAGE_FEMME' && <MaternityStats stats={stats} />}
         {type === 'PHARMACIEN' && <PharmacyStats stats={stats} />}
         {type === 'AMBULANCIER' && <AmbulanceStats stats={stats} />}
-        {(type === 'TECHNICIEN_LABO' || type === 'MANIPULATEUR_RADIO') && <SpecialisedStats stats={stats} />}
+        {type === 'TECHNICIEN_LABO' && <SpecialisedStats stats={stats} />}
+        {type === 'MANIPULATEUR_RADIO' && <ImagingStats stats={stats} />}
+        {type === 'ARCHIVISTE' && <ArchiveStats stats={stats} />}
+        {!knownType && (
+          <div role="status" className="col-span-full rounded-xl border border-dashed border-[#D8D3C8] p-5 text-sm text-[#6B7C93] dark:border-white/15 dark:text-white/55">
+            {t('personnel.dashboard.typeInconnu')}
+          </div>
+        )}
       </div>
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">

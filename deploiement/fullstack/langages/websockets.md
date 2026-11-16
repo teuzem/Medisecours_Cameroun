@@ -1,4 +1,4 @@
-# langages/websockets.md — le guide temps réel (chat, notifications, live)
+# langages/websockets.md - le guide temps réel (chat, notifications, live)
 
 ## Objectif
 
@@ -11,7 +11,7 @@ seule l'implémentation applicative change (cf. les 3 solutions en fin de fichie
 
 ## Prérequis
 
-- `../nginx/site.conf` compris (bloc `location /ws`) — c'est 90 % du travail.
+- `../nginx/site.conf` compris (bloc `location /ws`) - c'est 90 % du travail.
 - `../docker/README.md` lu (profil `ws`, profil `redis`).
 - Les commandes `docker compose` de ce guide s'exécutent **depuis `docker/`**
   (où se trouve `.env`), sinon ajoute `-f docker/docker-compose.yml`.
@@ -56,7 +56,7 @@ sens.
 
 ## Étapes numérotées
 
-### Étape 1 — Activer le service
+### Étape 1 - Activer le service
 
 ```bash
 # docker/.env : COMPOSE_PROFILES=postgres,ws        (ajoute ,ws à la liste existante)
@@ -68,7 +68,7 @@ Le service `ws` du `docker-compose.yml` écoute sur `127.0.0.1:{{PORT_WS}}` (808
 nginx route `/ws` vers lui. **Si tu n'as pas de service ws, commente le bloc
 `location /ws` de site.conf** : sinon chaque requête `/ws` renvoie `502`.
 
-### Étape 2 — Vérifier que nginx laisse passer le handshake
+### Étape 2 - Vérifier que nginx laisse passer le handshake
 
 Test depuis le serveur lui-même (pas besoin que l'app tourne : on teste NGINX) :
 
@@ -103,44 +103,44 @@ ws.onclose   = (e) => console.log("fermé, code :", e.code);
 
 Un code `1006` (fermeture anormale) = l'une des 4 erreurs ci-dessus.
 
-### Étape 3 — Mettre en place la sécurité (checklist)
+### Étape 3 - Mettre en place la sécurité (checklist)
 
 À cocher **avant** toute mise en ligne :
 
-1. **`wss://` obligatoire** — la page est en HTTPS ; un `ws://` serait bloqué par le
+1. **`wss://` obligatoire** - la page est en HTTPS ; un `ws://` serait bloqué par le
    navigateur (mixed content) ET transmis en clair (ton message, ton token, dans
    le réseau). nginx termine le TLS : le conteneur reste en `ws://` local,
    c'est le navigateur qui doit écrire `wss://`.
-2. **Origines autorisées** — liste blanche des domaines autorisés à ouvrir la
+2. **Origines autorisées** - liste blanche des domaines autorisés à ouvrir la
    connexion (`WS_ORIGINS=https://{{DOMAINE}}` dans `docker/.env`). Sans ça, un site
    malveillant peut ouvrir un WebSocket vers ton serveur **avec les cookies de tes
    utilisateurs** (les cookies partent automatiquement). Vérifie l'en-tête
    `Origin` côté serveur et refuse le reste.
-3. **Secret partagé ≥ 32 caractères** — `WS_SECRET` doit être **identique** dans
+3. **Secret partagé ≥ 32 caractères** - `WS_SECRET` doit être **identique** dans
    le backend et le service ws (les deux lisent `docker/.env`). Le service ws s'en sert
    pour vérifier les tokens signés par l'API : sans secret commun, soit il accepte
    tout, soit il refuse tout.
    ```bash
    openssl rand -base64 48    # → 64 caractères, à coller dans WS_SECRET
    ```
-4. **Authentification par JWT/session** — n'accepte pas une connexion « juste parce
+4. **Authentification par JWT/session** - n'accepte pas une connexion « juste parce
    qu'elle arrive ». Trois méthodes, de la plus simple à la plus robuste :
    - token passé dans l'URL : `wss://…/ws?token=…` (simple, mais le token finit
-     dans les logs nginx — à proscrire si tu as le choix) ;
+     dans les logs nginx - à proscrire si tu as le choix) ;
    - **recommandée** : premier message envoyé après connexion contenant le token,
      le serveur ferme la connexion (`code 4001`) si invalide ;
    - cookie `Secure` + vérification de session côté serveur (la plus propre).
-5. **Heartbeat anti-déconnexion** — toutes les **25 à 30 secondes**, chaque côté
+5. **Heartbeat anti-déconnexion** - toutes les **25 à 30 secondes**, chaque côté
    envoie un message vide (ping/pong). Deux rôles :
    - maintenir le canal vivant (nginx le coupe après `proxy_read_timeout` de 60 s
-     sans activité — le heartbeat arrive donc largement à temps) ;
+     sans activité - le heartbeat arrive donc largement à temps) ;
    - **détecter** les connexions mortes (réseau mobile coupé) que le serveur croit
      encore ouvertes.
 6. **Limites** : nombre max de connexions simultanées par IP, taille max de message
    (4 Ko suffisent pour du chat), et refus des messages non validés (JSON parse
     échoué → fermeture). Sans ces limites, un client malveillant peut te manger la RAM.
 
-### Étape 4 — Choisir l'une des 3 solutions
+### Étape 4 - Choisir l'une des 3 solutions
 
 | Backend | Solution | Commentaires |
 |---|---|---|
@@ -158,13 +158,13 @@ Variantes notables :
      le pousse aux navigateurs) ;
   2. un petit service Node/Python à côté, qui publie/consomme via Redis ;
   3. **temps réel pollé** (`fetch` toutes les 3 s sur `/api/…`) : moche, mais
-     parfois largement suffisant — et 0 infrastructure.
+     parfois largement suffisant - et 0 infrastructure.
 - **Polling vs SSE** : `EventSource` (Server-Sent Events) est plus simple qu'un
   WebSocket si le temps réel est **unidirectionnel** (serveur → client :
   notifications, scores). Il passe derrière nginx sans le `map`
   `$http_upgrade`, mais il faut `proxy_buffering off;` sur la route concernée.
 
-### Étape 5 — Scalabilité : une instance ou plusieurs ?
+### Étape 5 - Scalabilité : une instance ou plusieurs ?
 
 **Une seule instance** (95 % des cas au départ) :
 
@@ -174,7 +174,7 @@ navigateur ──nginx:443──► ws:8081 ──► base
 Tout est en mémoire du conteneur `ws`. Simple, rapide, suffit jusqu'à quelques
 milliers de connexions simultanées sur un VPS à 2 Go.
 
-**Plusieurs instances** — le problème : l'utilisateur A est connecté sur
+**Plusieurs instances** - le problème : l'utilisateur A est connecté sur
 l'instance 1, un événement est publié sur l'instance 2 → **il ne le reçoit pas**.
 Deux solutions :
 
@@ -200,9 +200,9 @@ d'avoir le pub/sub **aggrave** les bugs (messages perdus), il ne les résout pas
 |---|---|---|
 | `{{DOMAINE_WS}}` | `ws.monapp.fr` | sous-domaine temps réel (ou `{{DOMAINE}}` si tout passe par `/ws`) |
 | `{{DOMAINE}}` | `monapp.fr` | valeur de `WS_ORIGINS` (origines autorisées) |
-| `{{PORT_WS}}` | `8081` | port hôte du service ws — doit matcher `location /ws` de site.conf |
+| `{{PORT_WS}}` | `8081` | port hôte du service ws - doit matcher `location /ws` de site.conf |
 | `{{IP_SERVEUR}}` | `203.0.113.10` | enregistrements DNS `ws`/`api` si sous-domaines dédiés |
-| `WS_SECRET` | `CHANGE_ME` | `openssl rand -base64 48` — **identique** backend ↔ service ws |
+| `WS_SECRET` | `CHANGE_ME` | `openssl rand -base64 48` - **identique** backend ↔ service ws |
 | `WS_ORIGINS` | `https://monapp.fr` | liste séparée par virgules, sans espace |
 | `COMPOSE_PROFILES` | `postgres,ws` | active le service (`,ws`), `redis` si multi-instances |
 
@@ -221,7 +221,7 @@ docker compose ps ws
 
 # 3. le TLS est bien là (wss fonctionnera)
 curl -I https://{{DOMAINE}}/ws
-# → 101 (avec les en-têtes ci-dessus) ou 400 sans eux — jamais 502
+# → 101 (avec les en-têtes ci-dessus) ou 400 sans eux - jamais 502
 
 # 4. en local sur le serveur : le port interne répond
 curl -i http://127.0.0.1:{{PORT_WS}}/health
@@ -230,7 +230,7 @@ curl -i http://127.0.0.1:{{PORT_WS}}/health
 
 ## Dépannage (3 pannes probables)
 
-### Panne 1 — `502 Bad Gateway` sur `/ws`
+### Panne 1 - `502 Bad Gateway` sur `/ws`
 
 **Symptôme** : le handshake échoue immédiatement, `error.log` affiche
 `connect() failed (111: Connection refused)`.
@@ -247,9 +247,9 @@ docker compose logs --tail=50 ws              # s'il tourne : que dit-il ?
 
 Si le service est obsolète pour ton besoin : **commente le bloc `location /ws`**
 dans `site.conf` et recharge nginx (`sudo nginx -t && sudo systemctl reload nginx`)
-— un route vers un port mort ne sert à rien.
+- un route vers un port mort ne sert à rien.
 
-### Panne 2 — `wss://` refusé / `ERR_SSL_PROTOCOL_ERROR` / certificat
+### Panne 2 - `wss://` refusé / `ERR_SSL_PROTOCOL_ERROR` / certificat
 
 **Symptôme** : le WebSocket ne se connecte que sur `ws://{{DOMAINE}}` (et le
 navigateur le refuse en HTTPS), ou affiche une erreur de certificat.
@@ -268,7 +268,7 @@ Si `{{DOMAINE_WS}}` n'est PAS dans le certificat : relance
 puis `sudo nginx -t && sudo systemctl reload nginx`. Un sous-domaine non couvert =
 erreur SSL côté client, **le navigateur bloque avant même d'arriver à nginx**.
 
-### Panne 3 — le WS ne se connecte que depuis le domaine A, pas depuis B (DNS / origine)
+### Panne 3 - le WS ne se connecte que depuis le domaine A, pas depuis B (DNS / origine)
 
 **Symptôme** : `wss://{{DOMAINE_WS}}/ws` échoue depuis certains postes, ou
 `Origin` refusé alors que le site s'affiche.

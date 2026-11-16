@@ -1,4 +1,4 @@
-# S3 + CloudFront — Héberger le frontend statique
+# S3 + CloudFront - Héberger le frontend statique
 
 ---
 
@@ -11,7 +11,7 @@ savoir invalider le cache après chaque déploiement.
 
 **Alternative plus simple, à considérer honnêtement :** pour un projet
 Next.js, **Netlify ou Vercel** font tout ça en 5 minutes (build automatique
-depuis Git, HTTPS, CDN, preview par branche) — souvent gratuitement pour un
+depuis Git, HTTPS, CDN, preview par branche) - souvent gratuitement pour un
 petit site. Cette page existe pour ceux qui veulent tout garder chez AWS, ou
 qui ont besoin du contrôle complet. Ne te culpabilise pas si tu choisis
 l'alternative : ce n'est pas « tricher », c'est choisir la bonne taille
@@ -39,14 +39,14 @@ d'outil.
 | `{{REGION}}` | Région du **bucket** (pas du certificat !) | `eu-west-1` |
 | `{{COMPTE_AWS}}` | Numéro de compte (12 chiffres), pour l'ARN de la distribution | `123456789012` |
 | `{{EMAIL_ADMIN}}` | Email de contact du certificat ACM | `toi@exemple.org` |
-| `{{ACCESS_KEY_ID}}` / `{{SECRET_ACCESS_KEY}}` | Clés IAM utilisées par `aws` | — |
+| `{{ACCESS_KEY_ID}}` / `{{SECRET_ACCESS_KEY}}` | Clés IAM utilisées par `aws` | - |
 
 ---
 
 ## Prérequis
 
 1. AWS CLI v2 configuré (`cli.md`) avec des droits **S3 + CloudFront + ACM**.
-2. Un domaine que tu gères (Route53 ou un registrar externe) — la validation
+2. Un domaine que tu gères (Route53 ou un registrar externe) - la validation
    de certificat exige d'ajouter un enregistrement DNS.
 3. Le frontend buildé localement en `out/` (voir « Point projet » ci-dessus).
 4. Avoir compris les notions du glossaire de `README.md` : S3, CloudFront.
@@ -55,7 +55,7 @@ d'outil.
 
 ## Étapes numérotées
 
-### Étape 1 — Créer le bucket S3 (verrouillé)
+### Étape 1 - Créer le bucket S3 (verrouillé)
 
 ```bash
 # Nom du bucket : il doit être UNIQUE dans TOUT AWS (les buckets sont un espace
@@ -96,7 +96,7 @@ aws s3api get-public-access-block --bucket "$BUCKET" --query "PublicAccessBlockC
 # → les 4 valeurs doivent être "true"
 ```
 
-### Étape 2 — Créer l'origine signée CloudFront (OAC)
+### Étape 2 - Créer l'origine signée CloudFront (OAC)
 
 ```bash
 # OAC (Origin Access Control) = "CloudFront possède une clé de signature
@@ -112,18 +112,18 @@ OAC_ID=$(aws cloudfront create-origin-access-control \
 echo "OAC : $OAC_ID"     # → XyzAbcDeFgHiJkL (identifiant court)
 ```
 
-Sortie attendue : un identifiant court (pas un ARN) — c'est celui que la
+Sortie attendue : un identifiant court (pas un ARN) - c'est celui que la
 distribution utilise.
 
-### Étape 3 — Créer la distribution CloudFront
+### Étape 3 - Créer la distribution CloudFront
 
 Le fichier de configuration suivant est **du JSON commenté** : les lignes
 commençant par `//` servent à t'expliquer chaque champ, mais **le JSON strict
-ne les accepte pas** — supprime-les avant de l'enregistrer dans
+ne les accepte pas** - supprime-les avant de l'enregistrer dans
 `distribution.json`.
 
 ```jsonc
-// distribution.json — configuration d'une distribution CloudFront "simple"
+// distribution.json - configuration d'une distribution CloudFront "simple"
 {
   // Référence unique : si tu la changes, AWS crée une NOUVELLE distribution.
   "CallerReference": "{{NOM_PROJET}}-0001",
@@ -193,14 +193,14 @@ Note ces deux valeurs : l'**Id** (`E…`, ta `distribution-id`) et le
 **Domain** (l'URL CloudFront provisoire). Le passage à `Deployed` prend 5 à
 15 minutes : `aws cloudfront wait distribution-deployed --id E1ABCDEF2GHIJKL`.
 
-### Étape 4 — Autoriser CloudFront à lire le bucket (politique de bucket)
+### Étape 4 - Autoriser CloudFront à lire le bucket (politique de bucket)
 
 Sans cette politique, **CloudFront renvoie 403** (le bucket est verrouillé).
 C'est la panne n° 1 du fichier, plus bas. Elle doit être posée **après** la
 création de la distribution, car elle référence son ARN.
 
 ```jsonc
-// bucket-policy.json — la seule autorisation d'accès au bucket
+// bucket-policy.json - la seule autorisation d'accès au bucket
 {
   "Version": "2012-10-17",
   "Statement": [
@@ -239,7 +239,7 @@ aws s3api get-bucket-policy --bucket "$BUCKET" \
 
 Sortie attendue : le JSON de la politique (une seule ligne, dense).
 
-### Étape 5 — Mettre les fichiers sur S3
+### Étape 5 - Mettre les fichiers sur S3
 
 ```bash
 cd medisecours-frontend
@@ -264,7 +264,7 @@ aws s3 ls "s3://$BUCKET" --recursive | head
 # → des lignes du type 2026-10-07 10:00:00 12345 index.html
 ```
 
-### Étape 6 — Certificat HTTPS pour {{DOMAINE}} (piège `us-east-1`)
+### Étape 6 - Certificat HTTPS pour {{DOMAINE}} (piège `us-east-1`)
 
 ```bash
 # ⚠ LE PIÈGE CLASSIQUE : CloudFront n'accepte les certificats ACM QUE dans
@@ -314,7 +314,7 @@ Attache le certificat à la distribution :
 # dans la liste → retour à l'étape 6 avec --region us-east-1.
 ```
 
-### Étape 7 — Réponses d'erreur SPA (404/403 → `index.html`)
+### Étape 7 - Réponses d'erreur SPA (404/403 → `index.html`)
 
 Next.js est une **SPA** (Single Page Application) : l'URL
 `https://{{DOMAINE}}/consultations/12` n'existe pas comme fichier sur S3, le
@@ -331,7 +331,7 @@ direct donne une page d'erreur.
 # Réponse 200 (et non 404) : le routeur client doit pouvoir s'afficher.
 ```
 
-### Étape 8 — Invalider le cache après chaque déploiement
+### Étape 8 - Invalider le cache après chaque déploiement
 
 ```bash
 # CloudFront garde une copie de chaque fichier dans des centaines de points
@@ -451,10 +451,10 @@ ancienne ne sert à rien si S3 contient lui aussi l'ancienne version.
 
 | Ressource | Facturation | Ordre de grandeur / mois |
 |---|---|---|
-| S3 — stockage frontend (quelques Mo) | Au Go stocké, facturé par fraction de Go | ≪ 1 $ |
-| S3 — requêtes (uploads/lectures) | Au millier de requêtes | ≪ 1 $ |
-| CloudFront — transfert sortant | Les premiers Go/mois sont gratuits (Free Tier ~12 mois), puis facturés au Go transféré, avec une décote au-delà d'un certain volume | ~0 à quelques dollars selon le trafic |
-| CloudFront — requêtes HTTPS | Au millier (souvent inclus dans le quota gratuit) | ~0 à 1 $ |
+| S3 - stockage frontend (quelques Mo) | Au Go stocké, facturé par fraction de Go | ≪ 1 $ |
+| S3 - requêtes (uploads/lectures) | Au millier de requêtes | ≪ 1 $ |
+| CloudFront - transfert sortant | Les premiers Go/mois sont gratuits (Free Tier ~12 mois), puis facturés au Go transféré, avec une décote au-delà d'un certain volume | ~0 à quelques dollars selon le trafic |
+| CloudFront - requêtes HTTPS | Au millier (souvent inclus dans le quota gratuit) | ~0 à 1 $ |
 | Certificat ACM | **Gratuit**, y compris le renouvellement automatique | 0 $ |
 | Invalidations | Un certain nombre de chemins gratuits par mois (de l'ordre du millier), puis au chemin | 0 $ dans l'usage normal |
 | Route53 (si tu gères le DNS chez AWS) | Zone DNS + requêtes : ~0,50 $/zone/mois + quelques centimes par million de requêtes | ~1 $ |

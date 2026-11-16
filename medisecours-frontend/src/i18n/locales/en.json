@@ -354,5 +354,28 @@
       "compte": "My account",
       "verifie": "Verified profile"
     }
+  },
+  "documents": {
+    "preview": {
+      "titre": "Document preview",
+      "telecharger": "Download",
+      "ouvrirOnglet": "Open in a new tab",
+      "fermer": "Close",
+      "chargement": "Loading document…",
+      "erreur": "The document preview could not be loaded.",
+      "erreurDetail": "The file could not be read. You can download it to view it offline.",
+      "taille": "Size",
+      "type": "Type",
+      "affiche": "Live preview",
+      "signe": "Signed document · read only",
+      "lectureSeule": "Read only: you did not author this document.",
+      "csvLignesTronquees": "Only the first {{count}} rows are shown.",
+      "csvColonnesTronquees": "Only the first {{count}} columns are shown.",
+      "xlsxLignesTronquees": "Only the first {{count}} rows are shown.",
+      "xlsxFeuille": "Sheet",
+      "typeInconnu": "This document type cannot be previewed in the browser.",
+      "typeInconnuDetail": "Download the file to view it with the right application.",
+      "modificationDisabled": "Editing is disabled: documents committed to the medical record can only be edited before final signing."
+    }
   }
 }

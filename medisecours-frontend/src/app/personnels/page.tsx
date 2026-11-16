@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { Suspense, useDeferredValue, useMemo, useState } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 import useSWR from 'swr'
 import {
   ArrowLeft,
@@ -103,7 +103,12 @@ function PersonnelsDirectory({
   const { t } = useTranslation()
 
   const [search, setSearch] = useState(initialSearch)
-  const deferredSearch = useDeferredValue(search)
+  const [deferredSearch, setDeferredSearch] = useState(initialSearch)
+
+  useEffect(() => {
+    const handle = window.setTimeout(() => setDeferredSearch(search), 300)
+    return () => window.clearTimeout(handle)
+  }, [search])
   const [type, setType] = useState<PersonnelType | ''>(initialType)
   const [centre, setCentre] = useState(initialCentre)
   const [onlineOnly, setOnlineOnly] = useState(initialOnlineOnly)

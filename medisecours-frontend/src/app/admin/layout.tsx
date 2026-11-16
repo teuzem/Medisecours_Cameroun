@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Bell,
   BookOpen,
   Building2,
   ClipboardCheck,
@@ -15,7 +14,6 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  Search,
   Settings,
   Siren,
   LifeBuoy,
@@ -35,6 +33,7 @@ import DashboardThemeToggle from '../../components/ui/DashboardThemeToggle'
 import LanguageSwitcher from '../../components/ui/LanguageSwitcher'
 import DashboardProfileMenu from '../../components/layout/DashboardProfileMenu'
 import UserAvatar from '../../components/ui/UserAvatar'
+import GlobalSearch from '../../components/search/GlobalSearch'
 import { destinationForUser } from '../../lib/auth-routing'
 
 function SidebarBlock({ children, className = '' }: { children: React.ReactNode; className?: string }) {
@@ -459,13 +458,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   <div className="hidden rounded-full border border-[#dfe5db] bg-white px-3 py-2 text-xs font-medium capitalize text-[#6a7667] sm:flex">
                     {now.toLocaleDateString(i18n.language?.startsWith('en') ? 'en-US' : 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
                   </div>
-                  <button
-                    type="button"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-[#dfe5db] bg-white text-[#445244] transition hover:bg-[#edf2ea]"
-                    aria-label={t('admin.layout.search')}
-                  >
-                    <Search className="h-4 w-4" />
-                  </button>
+                  <GlobalSearch />
                   <DashboardThemeToggle />
                   <LanguageSwitcher />
                   <NotificationBell count={pendingCount} href="/admin/medecins" badgeColor="#10B981" dotColor="#10B981" />

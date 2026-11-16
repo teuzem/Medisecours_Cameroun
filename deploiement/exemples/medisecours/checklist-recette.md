@@ -1,4 +1,4 @@
-# Checklist de recette — mise en ligne MediSecours+
+# Checklist de recette - mise en ligne MediSecours+
 
 > À exécuter **intégralement** après chaque déploiement, avant d'annoncer que
 > « c'est en ligne ». Chaque point a un résultat attendu unique ; si un point
@@ -111,7 +111,7 @@ Attendu : la 2e voit le changement **sans recharger**.
 **14. Upload de fichier**
 Téléverser une image (fiche établissement).
 Attendu : fichier stocké et ré-affiché après rechargement (volume
-`medisecours_uploads` monté — sinon perdu au redéploiement).
+`medisecours_uploads` monté - sinon perdu au redéploiement).
 
 **15. Carte Santé**
 Ouvrir `$APP/carte`, charger un lieu, changer de provider si configuré.

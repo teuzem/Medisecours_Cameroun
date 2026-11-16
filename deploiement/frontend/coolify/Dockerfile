@@ -1,5 +1,5 @@
 # =============================================================================
-# Dockerfile du frontend {{NOM_PROJET}} — image « standalone » Next.js 16
+# Dockerfile du frontend {{NOM_PROJET}} - image « standalone » Next.js 16
 # -----------------------------------------------------------------------------
 # À COPIER À LA RACINE DU DÉPÔT FRONTEND, c'est-à-dire dans le dossier qui
 # contient package.json et next.config.mjs (Coolify cherche un Dockerfile là).
@@ -18,7 +18,7 @@
 
 
 # =============================================================================
-# ÉTAPE 1/3 — deps : installer les dépendances NODE uniquement
+# ÉTAPE 1/3 - deps : installer les dépendances NODE uniquement
 # -----------------------------------------------------------------------------
 # node:22-bookworm-slim = Node.js 22 (version LTS : support actif jusqu'en
 # avril 2027, c'est la version que supporte officiellement Next.js 16 ;
@@ -52,7 +52,7 @@ RUN --mount=type=cache,target=/root/.npm \
 
 
 # =============================================================================
-# ÉTAPE 2/3 — build : compiler le .next/standalone
+# ÉTAPE 2/3 - build : compiler le .next/standalone
 # =============================================================================
 FROM node:22-bookworm-slim AS build
 RUN corepack enable
@@ -136,7 +136,7 @@ RUN test -f .next/standalone/server.js || \
 
 
 # =============================================================================
-# ÉTAPE 3/3 — run : l'image finale, minimale, qui exécute le serveur
+# ÉTAPE 3/3 - run : l'image finale, minimale, qui exécute le serveur
 # =============================================================================
 FROM node:22-bookworm-slim AS run
 WORKDIR /app
@@ -149,7 +149,7 @@ ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0
 
 # -----------------------------------------------------------------------------
-# Utilisateur NON-root (uid 1001) — règle de sécurité non négociable.
+# Utilisateur NON-root (uid 1001) - règle de sécurité non négociable.
 # Par défaut, un conteneur tourne en root : si une faille est trouvée dans le
 # serveur, l'attaquant a les droits root DU CONTEXTE CONTENEUR (il peut monter
 # des volumes, installer des outils, réseau…). Avec un uid non-root, il ne peut
@@ -185,7 +185,7 @@ EXPOSE 3000
 # DANS le conteneur.
 #   --start-period=20s : on laisse 20 s au serveur pour démarrer avant de
 #                        compter les échecs (sinon 3 faux négatifs au boot).
-#   statusCode<500 : on accepte un 301/302/401 comme "vivant" — un redirect
+#   statusCode<500 : on accepte un 301/302/401 comme "vivant" - un redirect
 #                    signifie que le serveur fonctionne, il redirige juste.
 #   Pas besoin d'installer curl : node suffit, et ça garde l'image légère.
 # Résultat concret : "docker ps" affiche (healthy), et l'UI Coolify te montre
@@ -199,6 +199,6 @@ USER app
 # "node server.js" et non "next start" :
 #   output:'standalone' produit un serveur AUTONOME. "next start" exigerait
 #   l'intégralité de next.config.mjs, des node_modules complets et la CLI de
-#   Next.js — tout ce qu'on a volontairement laissé tomber pour avoir une image
+#   Next.js - tout ce qu'on a volontairement laissé tomber pour avoir une image
 #   de ~150 Mo au lieu de ~1 Go, et un démarrage en 1 s au lieu de 5.
 CMD ["node", "server.js"]

@@ -1,4 +1,4 @@
-# budget.md — Ne jamais être facturé surprise
+# budget.md - Ne jamais être facturé surprise
 
 ---
 
@@ -6,7 +6,7 @@
 
 Mettre en place, **avant de créer la moindre ressource**, un dispositif
 d'alerte : un budget mensuel qui t'envoie un email quand tu dépasses un seuil,
-une alarme CloudWatch sur la facture, les alertes d'utilisation gratuite — et
+une alarme CloudWatch sur la facture, les alertes d'utilisation gratuite - et
 te donner la **checklist de nettoyage** à exécuter après chaque test.
 
 Le budget AWS d'un débutant n'échoue presque jamais par « trop de trafic » :
@@ -19,12 +19,12 @@ que tu ne deviennes jamais cette personne.
 
 | Placeholder | Ce que c'est | Exemple |
 |---|---|---|
-| `{{EMAIL_ADMIN}}` | L'adresse qui reçoit TOUTES les alertes de facture — doit être une boîte que tu consultes vraiment | `toi@exemple.org` |
+| `{{EMAIL_ADMIN}}` | L'adresse qui reçoit TOUTES les alertes de facture - doit être une boîte que tu consultes vraiment | `toi@exemple.org` |
 | `{{NOM_PROJET}}` | Nom du budget et du topic d'alerte | `medisecours` |
 | `{{REGION}}` | Région de travail | `eu-west-1` |
 | `{{COMPTE_AWS}}` | Numéro de compte (12 chiffres) | `123456789012` |
 | `{{IP_SERVEUR}}` | IP de l'instance EC2 à vérifier dans la checklist | `52.14.10.20` |
-| `{{ACCESS_KEY_ID}}` / `{{SECRET_ACCESS_KEY}}` | Clés IAM (pour les commandes de checklist) | — |
+| `{{ACCESS_KEY_ID}}` / `{{SECRET_ACCESS_KEY}}` | Clés IAM (pour les commandes de checklist) | - |
 
 ---
 
@@ -40,7 +40,7 @@ que tu ne deviennes jamais cette personne.
 
 ## Étapes numérotées
 
-### Étape 1 — Créer le topic SNS qui enverra les emails
+### Étape 1 - Créer le topic SNS qui enverra les emails
 
 Un **topic SNS** = une liste d'abonnés à qui AWS peut pousser un message.
 Les alertes de budget arrivent par ce canal (un simple email direct ne
@@ -62,7 +62,7 @@ aws sns subscribe --topic-arn "$TOPIC_ARN" --protocol email \
 **Étape OBLIGATOIRE, la plus souvent oubliée** : ouvre ta boîte mail, trouve
 le message « AWS Notification - Subscription Confirmation » et **clique sur
 Confirm subscription**. Tant que tu ne l'as pas fait, le topic existe mais
-**personne ne reçoit rien** — et tu croiras que les alertes marchent.
+**personne ne reçoit rien** - et tu croiras que les alertes marchent.
 
 ```bash
 # Vérifier que l'abonnement est bien actif (il doit dire "Confirmed") :
@@ -73,7 +73,7 @@ aws sns list-subscriptions-by-topic --topic-arn "$TOPIC_ARN" \
 Sortie attendue : `Etat: arn:aws:sns:...:Confirmed` (et non `pending
 confirmation`).
 
-### Étape 2 — Créer le budget mensuel avec deux alertes
+### Étape 2 - Créer le budget mensuel avec deux alertes
 
 **Pas-à-pas console** (console → menu en haut → *Billing* → *Budgets* →
 ou directement https://aws.amazon.com/console/) :
@@ -86,10 +86,10 @@ ou directement https://aws.amazon.com/console/) :
 5. *Budgeted amount* : le montant que tu refuses de dépasser, ex. **20 USD**.
    Choisis USD comme monnaie d'affichage (c'est la monnaie de facturation
    AWS par défaut).
-6. *Alert 1 — Actual* : **80 %** du budget → c'est l'alerte « tu es en train
+6. *Alert 1 - Actual* : **80 %** du budget → c'est l'alerte « tu es en train
    de dépasser ». Coche **Action** → *Select a topic* → choisis
    `{{NOM_PROJET}}-alertes-facture` (l'étape 1).
-7. *Alert 2 — Forecasted* : **100 %** → l'alerte « d'après le rythme actuel,
+7. *Alert 2 - Forecasted* : **100 %** → l'alerte « d'après le rythme actuel,
    tu vas dépasser AVANT la fin du mois ». Même topic.
 8. **Create budget.**
 
@@ -109,7 +109,7 @@ aws budgets describe-budgets --account-id {{COMPTE_AWS}} \
 Sortie attendue : une ligne `{{NOM_PROJET}}-mensuel`, montant `20`, unité
 `USD`, et deux alertes (`GREATER_THAN 80` / `GREATER_THAN 100`).
 
-### Étape 3 — Alarme CloudWatch sur la facture totale
+### Étape 3 - Alarme CloudWatch sur la facture totale
 
 Les alarmes de facture sont un **second filet**, indépendant du budget : si
 l'un des deux casse, l'autre reste.
@@ -129,11 +129,11 @@ l'un des deux casse, l'autre reste.
    → coche *Create a new topic* seulement si tu n'as pas fait l'étape 1.
 5. Nomme l'alarme `{{NOM_PROJET}}-facture-totale` → **Create alarm**.
 
-Sortie attendue : une alarme en état `OK` (et non `Insufficient data` —
+Sortie attendue : une alarme en état `OK` (et non `Insufficient data` -
 elle a besoin d'au moins un relevé de facture pour passer en OK, arrive en
 quelques heures).
 
-### Étape 4 — Activer les alertes d'utilisation gratuite (Free Tier)
+### Étape 4 - Activer les alertes d'utilisation gratuite (Free Tier)
 
 Le Free Tier a des **quotas mensuels** (ex. 750 h de `t2.micro`, 5 Go de
 S3…) et ils ne s'affichent nulle part de façon évidente. Cette option t'envoie
@@ -147,7 +147,7 @@ conserver les factures.)
 Vérification : dans la même page, la case doit rester cochée après un
 rechargement.
 
-### Étape 5 — Réglages de la console à ne PAS toucher
+### Étape 5 - Réglages de la console à ne PAS toucher
 
 - **Ne masque jamais les prix.** Dans les préférences de facturation et les
   préférences d'affichage, ne coche/active rien qui cache les montants, les
@@ -160,7 +160,7 @@ rechargement.
   rassurant » ne t'alerte jamais : mets le montant que tu es réellement prêt
   à payer (10 à 30 USD pour un projet de test).
 
-### Étape 6 — Les bons réflexes, tous les jours
+### Étape 6 - Les bons réflexes, tous les jours
 
 1. **`terminate` les instances de test, pas juste `stop`.** Une instance
    stoppée ne facture plus le calcul, mais **son disque EBS, lui, continue**
@@ -183,7 +183,7 @@ rechargement.
 6. **Vérifie la facture une fois par semaine**, même avec les alertes :
    *Billing* → *Cost Explorer* → filtre sur le mois en cours.
 
-### Étape 7 — Checklist de nettoyage après un test
+### Étape 7 - Checklist de nettoyage après un test
 
 Copie-colle terminal. **Dans cet ordre** (on supprime d'abord ce qui dépend
 des autres, sinon certains refusent de partir) :
@@ -247,7 +247,7 @@ aws ec2 delete-nat-gateway --nat-gateway-id natg-XXXX
 
 ```bash
 # --- 3. Les services de contenu ----------------------------------------
-# Buckets S3 (et leur contenu — un bucket non vide refuse d'être supprimé)
+# Buckets S3 (et leur contenu - un bucket non vide refuse d'être supprimé)
 aws s3 ls
 aws s3 rm s3://nom-du-bucket --recursive && aws s3 rb s3://nom-du-bucket
 
@@ -351,7 +351,7 @@ aws budgets describe-budgets --account-id {{COMPTE_AWS}} \
 
 **2. Le budget affiche 0 USD alors que tu consommes clairement**
 
-*Cause* : la facture **prévisionnelle** a toujours ~24 h de retard — c'est
+*Cause* : la facture **prévisionnelle** a toujours ~24 h de retard - c'est
 normal, ce n'est pas un bug. Parfois aussi : tu regardes le mauvais compte.
 
 ```bash
@@ -399,9 +399,9 @@ aws cloudwatch describe-alarms --region us-east-1 \
 
 | Élément | Coût |
 |---|---|
-| AWS Budgets (jusqu'à 2 budgets dans la plupart des comptes) | 0 $ pour le premier budget ; les suivants restent très peu chers (quelques dollars/mois au-delà du quota) — vérifie la grille |
+| AWS Budgets (jusqu'à 2 budgets dans la plupart des comptes) | 0 $ pour le premier budget ; les suivants restent très peu chers (quelques dollars/mois au-delà du quota) - vérifie la grille |
 | Topic SNS + emails d'alerte | 0 $ à ce volume (quelques messages/mois) |
-| Alarme CloudWatch « billing » | Les premières alarmes sont incluses, le reste se compte en quelques dixièmes de dollar par alarme et par mois — vérifie la grille |
+| Alarme CloudWatch « billing » | Les premières alarmes sont incluses, le reste se compte en quelques dixièmes de dollar par alarme et par mois - vérifie la grille |
 | Alertes Free Tier (Billing preferences) | 0 $ |
 | Cost Explorer (consultation des coûts) | 0 $ pour la consultation de base |
 

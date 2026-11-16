@@ -169,7 +169,7 @@ export default function AdminOverview() {
       {
         title: t('admin.dashboard.recVerifierAvis'),
         description: t('admin.dashboard.recVerifierAvisDesc'),
-        href: '/admin/avis',
+        href: '/admin/signalements',
         icon: Star,
       },
       {
@@ -384,7 +384,7 @@ export default function AdminOverview() {
               <p className="text-lg font-semibold text-slate-900">{t('admin.dashboard.activityTitle')}</p>
               <p className="mt-1 text-sm text-slate-500">{t('admin.dashboard.activitySubtitle')}</p>
             </div>
-            <Link href="/admin/avis" className="text-sm font-semibold text-mint-600 hover:text-[#1E3A5F]">
+            <Link href="/admin/signalements" className="text-sm font-semibold text-mint-600 hover:text-[#1E3A5F]">
               {t('admin.dashboard.viewAll')}
             </Link>
           </div>
@@ -745,8 +745,10 @@ function formatNumber(value: any) {
 
 function formatDelta(value: any, t: any) {
   if (value === null || value === undefined) return t('admin.dashboard.stable')
-  const amount = Math.abs(Number(value))
-  const sign = Number(value) > 0 ? '+' : Number(value) < 0 ? '-' : ''
+  const num = Number(value)
+  if (!Number.isFinite(num)) return t('admin.dashboard.stable')
+  const sign = num > 0 ? '+' : num < 0 ? '-' : ''
+  const amount = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(Math.abs(num))
   return `${sign}${amount}%`
 }
 

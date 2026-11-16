@@ -1,7 +1,7 @@
 // @ts-nocheck
 'use client'
 
-import { useEffect, useCallback, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { API_BASE } from '../../lib/config'
 
 const msgAnim = { animation: 'msgIn .25s ease-out both' }
@@ -10,7 +10,7 @@ if (typeof document !== 'undefined') {
   style.textContent = '@keyframes msgIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}'
   document.head.appendChild(style)
 }
-import { ArrowLeft, Send, Stethoscope, CheckCheck, Check, Plus, X, Loader2, Paperclip, Mic, Square, FileText, ImageIcon, Video, Camera } from 'lucide-react'
+import { ArrowLeft, Send, Stethoscope, CheckCheck, Plus, X, Loader2, Paperclip, Mic, Square, FileText, ImageIcon, Video, Camera } from 'lucide-react'
 import api from '../../api/axios'
 import { useAuth } from '../../hooks/useAuth'
 import { useNotification } from '../../contexts/NotificationContext'
@@ -18,8 +18,9 @@ import useSWR, { mutate as globalMutate } from 'swr'
 import { fetcher } from '../../lib/fetcher'
 import { useWsStatus } from '../../hooks/useWebSocket'
 import { UNREAD_MESSAGES_KEY } from '../../lib/keys'
-import { useSearchParams, useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import LoadingSpinner from '../../components/ui/LoadingSpinner'
+import DocumentPreviewModal from '../../components/documents/DocumentPreviewModal'
 import EmptyState from '../../components/ui/EmptyState'
 import { useToast } from '../../components/ui/Toast'
 import { useTranslation } from 'react-i18next'
@@ -111,6 +112,7 @@ export default function MessagesPage() {
   const [showNew, setShowNew] = useState(false)
   const [medecins, setMedecins] = useState([])
   const [attachments, setAttachments] = useState([])
+  const [filePreview, setFilePreview] = useState<{ url: string; name: string; mime: string | null } | null>(null)
   const [showAttachMenu, setShowAttachMenu] = useState(false)
   const [recording, setRecording] = useState(false)
   const [recordTimer, setRecordTimer] = useState(0)
@@ -905,7 +907,7 @@ export default function MessagesPage() {
                           : 'bg-white dark:bg-primary-700 text-primary-900 dark:text-sable rounded-bl-sm'
                       } ${m._sending ? 'opacity-60' : ''}`}>
                         {mediaKind === 'IMAGE' && msgMediaUrl(m) && (
-                          <img src={msgMediaUrl(m)} alt="" className="w-full max-h-64 object-cover cursor-pointer" onClick={(e) => { e.stopPropagation(); window.open(msgMediaUrl(m), '_blank') }} />
+                          <img src={msgMediaUrl(m)} alt="" className="w-full max-h-64 object-cover cursor-pointer" onClick={(e) => { e.stopPropagation(); setFilePreview({ url: msgMediaUrl(m), name: t('visitor.messages.previewImage'), mime: 'image/*' }) }} />
                         )}
                         {mediaKind === 'VIDEO' && msgMediaUrl(m) && (
                           <video controls playsInline preload="metadata" src={msgMediaUrl(m)} className="w-full max-h-72 bg-black" />
@@ -917,13 +919,13 @@ export default function MessagesPage() {
                           </div>
                         )}
                         {mediaKind === 'FICHIER' && m.media && (
-                          <a href={msgMediaUrl(m)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-3 hover:opacity-80">
+                          <button type="button" onClick={() => setFilePreview({ url: msgMediaUrl(m), name: m.media.originalName || t('visitor.messages.previewFile'), mime: m.media.mimeType ?? null })} className="flex items-center gap-3 p-3 hover:opacity-80 text-left">
                             <FileText className="w-6 h-6 shrink-0" />
                             <div className="min-w-0">
                               <p className="text-sm font-medium truncate">{m.media.originalName || t('visitor.messages.previewFile')}</p>
                               <p className="text-[11px] opacity-60">{formatFileSize(m.media.size, t)}</p>
                             </div>
-                          </a>
+                          </button>
                         )}
                         {m.contenu && (
                           <div className={mediaKind !== 'TEXTE' ? 'px-3 pb-2' : 'px-4 py-2.5'}>
@@ -1086,6 +1088,13 @@ export default function MessagesPage() {
           </div>
         </div>
       )}
+      <DocumentPreviewModal
+        open={filePreview !== null}
+        onClose={() => setFilePreview(null)}
+        src={filePreview?.url ?? null}
+        fileName={filePreview?.name ?? null}
+        mimeType={filePreview?.mime ?? null}
+      />
     </div>
   )
 }

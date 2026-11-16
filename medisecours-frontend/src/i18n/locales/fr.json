@@ -354,5 +354,28 @@
       "compte": "Mon compte",
       "verifie": "Profil vérifié"
     }
+  },
+  "documents": {
+    "preview": {
+      "titre": "Aperçu du document",
+      "telecharger": "Télécharger",
+      "ouvrirOnglet": "Ouvrir dans un onglet",
+      "fermer": "Fermer",
+      "chargement": "Chargement du document…",
+      "erreur": "Impossible de charger l'aperçu du document.",
+      "erreurDetail": "Le fichier n'a pas pu être lu. Vous pouvez le télécharger pour le consulter hors ligne.",
+      "taille": "Taille",
+      "type": "Type",
+      "affiche": "Aperçu temps réel",
+      "signe": "Document signé · lecture seule",
+      "lectureSeule": "Lecture seule : vous n'êtes pas l'auteur de ce document.",
+      "csvLignesTronquees": "Seules les {{count}} premières lignes sont affichées.",
+      "csvColonnesTronquees": "Seules les {{count}} premières colonnes sont affichées.",
+      "xlsxLignesTronquees": "Seules les {{count}} premières lignes sont affichées.",
+      "xlsxFeuille": "Feuille",
+      "typeInconnu": "Ce type de document ne peut pas être prévisualisé dans le navigateur.",
+      "typeInconnuDetail": "Téléchargez le fichier pour le consulter avec l'application adaptée.",
+      "modificationDisabled": "Modification désactivée : les documents sollicitant le dossier médical ne peuvent être modifiés qu'avant leur signature définitive."
+    }
   }
 }

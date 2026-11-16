@@ -40,7 +40,7 @@ describe("createCareRequest", () => {
 
     expect(mocks.notifyOwner).toHaveBeenCalledTimes(1);
     expect(mocks.notifyOwner).toHaveBeenCalledWith(expect.objectContaining({
-      title: "ALERTE URGENCE — demande #42",
+      title: "ALERTE URGENCE - demande #42",
       content: expect.stringContaining("établissement #19"),
     }));
     expect(mocks.notifyOwner.mock.calls[0]?.[0]?.content).not.toContain("Donnée clinique");

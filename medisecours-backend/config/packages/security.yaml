@@ -21,7 +21,7 @@ security:
 
     # Règle : la première règle qui correspond est appliquée.
     access_control:
-        # Documentation API Platform — publique
+        # Documentation API Platform - publique
         - { path: ^/api/docs, roles: PUBLIC_ACCESS }
 
         # ── Authentification ──────────────────────────────────────────────────
@@ -73,9 +73,18 @@ security:
         - { path: ^/api/symptomes, methods: [GET], roles: PUBLIC_ACCESS }
 
         - { path: ^/api/search-external, methods: [GET], roles: PUBLIC_ACCESS }
+        # Recherche globale publique (palette de recherche du header)
+        - { path: ^/api/public/global-search, methods: [GET], roles: PUBLIC_ACCESS }
+        # Lettre santé : inscription, confirmation (double opt-in), désinscription
+        - { path: ^/api/newsletter/(subscribe|confirm|unsubscribe)$, methods: [GET, POST], roles: PUBLIC_ACCESS }
+        # Formulaire de contact public
+        - { path: ^/api/contact$, methods: [POST], roles: PUBLIC_ACCESS }
 
         # Santé API (monitoring)
         - { path: ^/api/health, methods: [GET], roles: PUBLIC_ACCESS }
+        # Flux iCalendar des rappels santé : public mais protégé par un jeton
+        # non devinable (abonnement Google Agenda / Apple Calendar / Outlook).
+        - { path: ^/api/agenda/feed\.ics$, methods: [GET], roles: PUBLIC_ACCESS }
 
         # ── Module Carte Santé (publique par conception) ─────────────────────
         # Moteur de recherche de la carte : les visiteurs (non connectés) peuvent

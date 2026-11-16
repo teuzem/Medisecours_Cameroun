@@ -60,7 +60,7 @@ final class SosPreuveDataUrlTest extends TestCase
         self::assertSame($sousTypeAttendu, $sousType);
     }
 
-    public function testUneVideoResteUneVideo memeAvecCodecsComposes(): void
+    public function testUneVideoResteUneVideoMemeAvecCodecsComposes(): void
     {
         foreach (['vp9,opus', 'vp8,vorbis', 'avc1.42E01E'] as $codecs) {
             [$mime] = self::analyser("data:video/webm;codecs={$codecs};base64,AAA");

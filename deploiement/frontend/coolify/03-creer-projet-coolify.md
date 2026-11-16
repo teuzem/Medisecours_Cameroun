@@ -1,4 +1,4 @@
-# 03 — Créer le projet dans l'interface Coolify (pas-à-pas)
+# 03 - Créer le projet dans l'interface Coolify (pas-à-pas)
 
 **Prérequis :** étapes 1 à 6 de [`README.md`](./README.md) terminées. Docker + Coolify sont
 installés, tu es connecté à l'interface web.
@@ -33,7 +33,7 @@ utile pour partager les mêmes variables entre elles.
 2. Choisis **Git Repository**.
 3. Deux cas, **choisis LE TIEN** :
 
-#### Cas A — GitHub App (recommandé : auto-déploiement au push, sans rien faire)
+#### Cas A - GitHub App (recommandé : auto-déploiement au push, sans rien faire)
 
 1. Sur la liste des sources, clique **GitHub** puis **Install GitHub App**.
 2. La page GitHub s'ouvre → choisis ton compte/organisation → **Install** → autorise les dépôts
@@ -43,7 +43,7 @@ utile pour partager les mêmes variables entre elles.
 **Ce que ça change :** Coolify s'enregistre comme *application* GitHub et reçoit un **webhook**
 (`push`) à chaque commit. L'étape 8 devient automatique.
 
-#### Cas B — Dépôt public + webhook à brancher à la main
+#### Cas B - Dépôt public + webhook à brancher à la main
 
 1. Colle l'URL : `https://github.com/{{NOM_PROJET}}/medisecours-frontend`
 2. Sélectionne la branche **`main`**.
@@ -58,7 +58,7 @@ Coolify te propose plusieurs « build packs » :
 | Build Pack | Quand l'utiliser |
 |---|---|
 | **Dockerfile** ✅ | **Notre cas.** On fournit notre propre image (fichier `Dockerfile` de ce dossier) |
-| Nixpacks | Build automatique « à l'aveugle » — il détecterait Node mais **ignorerait** `output: 'standalone'` et tes `ARG` de build |
+| Nixpacks | Build automatique « à l'aveugle » - il détecterait Node mais **ignorerait** `output: 'standalone'` et tes `ARG` de build |
 | Static | Pour du HTML brut, pas pour Next.js SSR |
 | Docker Compose | Plusieurs services liés entre eux |
 
@@ -84,7 +84,7 @@ git push origin main
 > **Dockerfile Location** (ou `Dockerfile Location` / `Build Directory`) dans les paramètres de la
 > resource et mets le chemin relatif du fichier. Mais le plus simple reste la copie ci-dessus.
 
-### 4. VARIABLES & SECRETS — les 6 variables de build
+### 4. VARIABLES & SECRETS - les 6 variables de build
 
 Dans la ressource → onglet **Variables** (parfois **Environment Variables** / **Secrets**).
 Ajoute **exactement** ces lignes. Les 5 premières sont des **variables de build** : elles sont
@@ -93,7 +93,7 @@ premier démarrage**, et **toute modification impose un Rebuild** (pas un simple
 
 | Variable | Valeur en prod | Pourquoi elle existe | Conséquence si elle manque |
 |---|---|---|---|
-| `API_BASE_URL` | `https://{{DOMAINE_API}}` | Lue par `next.config.mjs` **au build** pour créer le rewrite `/api/:path*`. C'est ce qui fait que le navigateur parle à `https://{{DOMAINE}}` et le serveur Next au backend (**same-origin**, pas de mixed content) | Toutes les requêtes `/api/*` renvoient **404** — et aucun log client ne l'indique |
+| `API_BASE_URL` | `https://{{DOMAINE_API}}` | Lue par `next.config.mjs` **au build** pour créer le rewrite `/api/:path*`. C'est ce qui fait que le navigateur parle à `https://{{DOMAINE}}` et le serveur Next au backend (**same-origin**, pas de mixed content) | Toutes les requêtes `/api/*` renvoient **404** - et aucun log client ne l'indique |
 | `NEXT_PUBLIC_API_BASE_URL` | **vide** (crée la variable, laisse la valeur vide) | URL de l'API vue par le navigateur, utile en dev local uniquement | Si elle contient une URL → la page HTTPS appelle du non-HTTPS → le navigateur **bloque** la requête : erreur « Mixed Content » |
 | `NEXT_PUBLIC_WS_URL` | `wss://{{DOMAINE_WS}}/ws` | URL **absolue** du service WebSocket (port 8081, chemin `/ws`) | Repli silencieux sur `ws://127.0.0.1:8081/ws` = **le serveur lui-même** → plus de temps réel, **sans erreur visible** |
 | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | *(clé réelle, en **Secret**)* | Charge la carte Google dans le frontend | Carte grise + erreur console Google Maps |
@@ -110,14 +110,14 @@ premier démarrage**, et **toute modification impose un Rebuild** (pas un simple
 **Consignes de sécurité :**
 - Colle les clés dans le champ **Secret** (Coolify masque la valeur et l'exclut des logs).
 - **Ne jamais** committer ces valeurs dans `.env` sur GitHub. Si c'est déjà fait : **révoque la
-  clé** chez le fournisseur et en génère une nouvelle — un secret committé est un secret perdu,
+  clé** chez le fournisseur et en génère une nouvelle - un secret committé est un secret perdu,
   même si tu le supprimes ensuite (l'historique Git garde tout).
 
 > ⚠️ **Piège n°1 rappelé :** après avoir modifié **une seule** variable, il faut **Rebuild**.
 > Un `Restart` ne fait que relancer l'ancien conteneur avec l'ancien code : les `NEXT_PUBLIC_*`
 > restent les anciennes. C'est la panne n°1 en prod, et elle ne produit aucun message d'erreur.
 
-### 5. DOMAINS — le domaine et le certificat HTTPS
+### 5. DOMAINS - le domaine et le certificat HTTPS
 
 Dans la ressource → onglet **Network** (ou **Domains**) :
 
@@ -151,7 +151,7 @@ Dans **Network** → champ **Ports Exposes** (ou *Exposed Port*) :
 C'est **le** port du frontend. Si tu laisses autre chose (80, 8080…), Traefik envoie la requête
 sur un port où **personne n'écoute** → **502 Bad Gateway**.
 
-*(Le service WebSocket, lui, est une **autre** ressource sur le port **8081** — hors périmètre
+*(Le service WebSocket, lui, est une **autre** ressource sur le port **8081** - hors périmètre
 de ce fichier, mais le principe est identique.)*
 
 ### 7. Healthcheck
@@ -176,7 +176,7 @@ et laisse le reste par défaut.
 
 ### 8. Sauvegarder et démarrer
 
-1. **Save** (en bas à droite) — **ne saute jamais cette étape**, sinon tes variables ne sont pas écrites.
+1. **Save** (en bas à droite) - **ne saute jamais cette étape**, sinon tes variables ne sont pas écrites.
 2. **Start** (ou l'onglet **Start**).
 
 **Ce qui se passe pendant 2 à 5 minutes** (regarde l'onglet **Build** / **Logs**) :
@@ -192,12 +192,12 @@ et laisse le reste par défaut.
 
 **Sortie attendue :** statut **Running** + **Healthy**, et `https://{{DOMAINE}}` qui répond.
 
-### 9a. Auto-déploiement — Cas A : GitHub App installée
+### 9a. Auto-déploiement - Cas A : GitHub App installée
 
 **Rien à faire.** Push sur `main` → GitHub notifie Coolify → rebuild → redémarrage.
 C'est tout l'intérêt du Cas A.
 
-### 9b. Auto-déploiement — Cas B : brancher le webhook à la main
+### 9b. Auto-déploiement - Cas B : brancher le webhook à la main
 
 1. Dans Coolify → ta ressource → onglet **Webhook** (parfois *Deploy Webhook* / *Advanced → Webhook*).
    Coolify affiche une URL du type :
@@ -208,9 +208,9 @@ C'est tout l'intérêt du Cas A.
    tant que le domaine n'est pas déclaré.)*
 2. **Copie cette URL** (bouton *Copy*).
 
-**Où la coller — deux possibilités :**
+**Où la coller - deux possibilités :**
 
-**(b1) Dans GitHub, pour un déploiement automatique à chaque push** — dans ton dépôt GitHub :
+**(b1) Dans GitHub, pour un déploiement automatique à chaque push** - dans ton dépôt GitHub :
 
 ```
 Settings → Webhooks → Add webhook
@@ -232,7 +232,7 @@ Settings → Secrets and variables → Actions → New repository secret
   Value : <l'URL copiée dans Coolify>
 ```
 puis dans le workflow, une étape `curl -fsSL -X POST "${{ secrets.COOLIFY_DEPLOY_URL }}"`.
-**Pourquoi un secret :** l'URL contient le `uuid` de ta ressource et un `force=yes` — quelqu'un
+**Pourquoi un secret :** l'URL contient le `uuid` de ta ressource et un `force=yes` - quelqu'un
 qui l'aurait pourrait relancer tes builds à volonté (gaspillage de RAM/CPU), donc jamais en clair
 dans le YAML.
 
@@ -287,7 +287,7 @@ Dans le navigateur : `https://{{DOMAINE}}` → padlock présent, carte affichée
 
 ## Dépannage
 
-### Erreur 1 — `Permission denied` (dans les logs de build ou en SSH)
+### Erreur 1 - `Permission denied` (dans les logs de build ou en SSH)
 
 **Cause :** Docker refuse l'accès au socket `/var/run/docker.sock` à l'utilisateur connecté, ou tu
 exécutes un script en non-root.
@@ -302,7 +302,7 @@ ssh root@{{IP_SERVEUR}}             # ...puis RE-OUVRE-la : un groupe ne s'appli
 docker ps                           # doit répondre sans "permission denied"
 ```
 
-### Erreur 2 — Port déjà utilisé / `502 Bad Gateway`
+### Erreur 2 - Port déjà utilisé / `502 Bad Gateway`
 
 **Cause 1 :** le champ **Ports Exposes** n'est pas sur **3000** → Traefik envoie la requête vers
 un port mort.
@@ -319,7 +319,7 @@ docker stop <nom> ; docker rm <nom>
 **Cause 3 :** le build a échoué, donc il n'y a **aucun** conteneur à servir.
 **Fix :** onglet **Build Logs** → voir `coolify/04-verifier-et-depanner.md`.
 
-### Erreur 3 — Variables non prises en compte (site en ligne mais carte/WS mortes)
+### Erreur 3 - Variables non prises en compte (site en ligne mais carte/WS mortes)
 
 **Cause :** tu as modifié une variable puis cliqué **Restart** au lieu de **Rebuild**. Les
 `NEXT_PUBLIC_*` sont **cuites dans le JS au moment du build** : un redémarrage ne change rien au

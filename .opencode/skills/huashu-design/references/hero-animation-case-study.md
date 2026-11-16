@@ -8,19 +8,19 @@
 
 > **当你有 20+ 同质视觉素材、场景需要"表达规模感和深度"时，优先考虑 Gallery Ripple + Multi-Focus 这套编排，而不是堆砌排版。**
 
-通用 SaaS feature 动画、产品发布会、skill 推广、系列作品集展示——只要素材数量够、风格一致，这套结构几乎都能出效果。
+通用 SaaS feature 动画、产品发布会、skill 推广、系列作品集展示--只要素材数量够、风格一致，这套结构几乎都能出效果。
 
 ---
 
 ## 这个手法究竟在表达什么
 
-不是"秀素材"——是通过**两个节奏变化**讲一个叙事：
+不是"秀素材"--是通过**两个节奏变化**讲一个叙事：
 
-**第一拍 · Ripple 展开（~1.5s）**：从中心向四周扩散出 48 张卡片，观众被"量"震住——「哦，这东西有这么多产出」。
+**第一拍 · Ripple 展开（~1.5s）**：从中心向四周扩散出 48 张卡片，观众被"量"震住--「哦，这东西有这么多产出」。
 
-**第二拍 · Multi-Focus（~8s，4 次循环）**：镜头在慢速 pan 的同时，4 次把背景 dim + desaturate，把某一张卡单独放大到屏幕中央——观众从"量的冲击"切换到"质的凝视"，每次 1.7s 节奏稳定。
+**第二拍 · Multi-Focus（~8s，4 次循环）**：镜头在慢速 pan 的同时，4 次把背景 dim + desaturate，把某一张卡单独放大到屏幕中央--观众从"量的冲击"切换到"质的凝视"，每次 1.7s 节奏稳定。
 
-**核心叙事结构**：**规模（Ripple） → 凝视（Focus × 4） → 淡出（Walloff）**。这三拍组合起来表达的是「Breadth × Depth」——不只是能做很多，每一个还都值得停下来看。
+**核心叙事结构**：**规模（Ripple） → 凝视（Focus × 4） → 淡出（Walloff）**。这三拍组合起来表达的是「Breadth × Depth」--不只是能做很多，每一个还都值得停下来看。
 
 对比一下反例：
 
@@ -29,7 +29,7 @@
 | 48 张卡静态排列（没有 Ripple）| 好看但无叙事，像一张 grid screenshot |
 | 一张一张快切（没有 Gallery context）| 像 slideshow，失去"规模感" |
 | 只有 Ripple 没有 Focus | 震住了但没让人记住任何具体一张 |
-| **Ripple + Focus × 4（本配方）** | **先震撼于量，再凝视于质，最后平静淡出——完整情绪弧线** |
+| **Ripple + Focus × 4（本配方）** | **先震撼于量，再凝视于质，最后平静淡出--完整情绪弧线** |
 
 ---
 
@@ -38,10 +38,10 @@
 这套编排**不是万能的**，下面 4 条缺一不可：
 
 1. **素材规模 ≥ 20 张，最好 30+**
-   少于 20 张 Ripple 会显得"空"——48 格里每格都在动才有密度感。v9 用了 48 格 × 32 张图（循环填充）。
+   少于 20 张 Ripple 会显得"空"--48 格里每格都在动才有密度感。v9 用了 48 格 × 32 张图（循环填充）。
 
 2. **素材视觉风格一致**
-   全是 16:9 slide 预览 / 全是 app 截图 / 全是封面设计——长宽比、色调、版式得像是"一套"。混搭会让 Gallery 看起来像剪贴板。
+   全是 16:9 slide 预览 / 全是 app 截图 / 全是封面设计--长宽比、色调、版式得像是"一套"。混搭会让 Gallery 看起来像剪贴板。
 
 3. **素材单独放大后仍有可读信息**
    Focus 是把某张卡放大到 960px 宽，如果原图放大后糊了或信息稀薄，Focus 这一拍就废了。反向验证：能不能从 48 张里挑出 4 张作为"最有代表性"的？挑不出来就说明素材质量不齐。
@@ -94,7 +94,7 @@ const opacity = expoOut(Math.min(1, localT));
 - 每张卡入场时长 0.7s
 - Easing: `expoOut`（爆发感，不是平滑）
 
-**同时做的事**：canvas scale 从 1.25 → 0.94（zoom out to reveal）—— 配合出现的同步推远感。
+**同时做的事**：canvas scale 从 1.25 → 0.94（zoom out to reveal）-- 配合出现的同步推远感。
 
 ### Multi-Focus（4 次节奏）
 
@@ -107,7 +107,7 @@ T.focuses = [
 ];
 ```
 
-**节奏规律**：每个 focus 1.7s，间隔 0.6s 喘息。总计 8s（11.0–19.6s）。
+**节奏规律**：每个 focus 1.7s，间隔 0.6s 喘息。总计 8s（11.0-19.6s）。
 
 **每次 focus 内部**：
 - In ramp: 0.4s（`expoOut`）
@@ -125,7 +125,7 @@ if (focusIntensity > 0) {
 }
 ```
 
-**不只是 opacity——同时 desaturate + darken**。这让前景 overlay 的色彩"跳出来"，而不是只是"变亮一点"。
+**不只是 opacity--同时 desaturate + darken**。这让前景 overlay 的色彩"跳出来"，而不是只是"变亮一点"。
 
 **Focus overlay 尺寸动画**：
 - 从 400×225（入场）→ 960×540（hold 态）
@@ -139,7 +139,7 @@ const panX = Math.sin(panT * 0.12) * 220 - panT * 8;
 const panY = Math.cos(panT * 0.09) * 120 - panT * 5;
 ```
 
-- 正弦波 + 线性 drift 双层运动——不是纯循环，每个时刻位置都不同
+- 正弦波 + 线性 drift 双层运动--不是纯循环，每个时刻位置都不同
 - X/Y 频率不同（0.12 vs 0.09）避免视觉上看出"规律循环"
 - clamp 在 ±900/500px 防止漂出
 
@@ -169,7 +169,7 @@ const panY = Math.cos(panT * 0.09) * 120 - panT * 5;
 --hairline: #E4DED2;  /* 暖线条 */
 ```
 
-**为什么**：温暖底色在 GIF 压缩后依然有"呼吸感"，不像纯白会显得"屏幕感"。赤陶橙作为唯一 accent 贯穿 terminal prompt、dir-card 选中、cursor、brand hyphen、focus ring——所有视觉锚点都被这一个色串起来。
+**为什么**：温暖底色在 GIF 压缩后依然有"呼吸感"，不像纯白会显得"屏幕感"。赤陶橙作为唯一 accent 贯穿 terminal prompt、dir-card 选中、cursor、brand hyphen、focus ring--所有视觉锚点都被这一个色串起来。
 
 **v5 教训**：加了 noise overlay 以模拟"纸纹"，结果 GIF 帧压缩全废（每帧都不同）。v6 改为"只用底色 + 暖 shadow"，纸感保留 90%，GIF 体积缩小 60%。
 
@@ -180,7 +180,7 @@ const panY = Math.cos(panT * 0.09) * 120 - panT * 5;
 .gallery-card.depth-far  { box-shadow: 0 14px 40px -16px rgba(60,40,20,0.10), ... }
 ```
 
-用 `sin(i × 1.7) + cos(i × 0.73)` 确定性算法给每张卡分配 near/mid/far 三档 shadow——**视觉上有"三维堆叠"感，但每帧 transform 完全不变，GPU 消耗 0**。
+用 `sin(i × 1.7) + cos(i × 0.73)` 确定性算法给每张卡分配 near/mid/far 三档 shadow--**视觉上有"三维堆叠"感，但每帧 transform 完全不变，GPU 消耗 0**。
 
 **真 3D 的代价**：每个 card 单独 `translateZ`，GPU 每帧都在算 48 个 transform + shadow blur。v4 试过，Playwright 录制 25fps 都吃力。v6 的两档 shadow 肉眼效果差距 <5%，但成本差 10 倍。
 
@@ -206,7 +206,7 @@ Gallery 阶段左上角有个 `HUASHU · DESIGN` 小标识，16% opacity 色值�
 
 **为什么加这个**：
 - Ripple 爆发后观众容易"失焦"不记得在看什么，左上角轻标示帮助 anchor
-- 比全屏大 logo 更高级——做品牌的人知道，品牌签名不需要喊
+- 比全屏大 logo 更高级--做品牌的人知道，品牌签名不需要喊
 - 在 GIF 被截屏分享时仍留下归属信号
 
 **规则**：只在中段（画面 busy）出现，开场关闭（不遮 terminal），结尾关闭（brand reveal 是主角）。

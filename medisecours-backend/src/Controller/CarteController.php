@@ -283,7 +283,7 @@ return new JsonResponse([
 
         // Noms de département/arrondissement : acceptés (saisie libre) quand
         // ils sont fournis. Les CODES, eux, ne sont appliqués que s'ils
-        // forment un trio cohérent (voir plus bas) — un trio incomplet
+        // forment un trio cohérent (voir plus bas) - un trio incomplet
         // n'empêche jamais d'enregistrer le reste de la fiche.
         if (array_key_exists('departement', $data)) {
             $centre->setDepartement($this->cleanFreeText($data['departement'], 100));
@@ -324,7 +324,7 @@ return new JsonResponse([
             } else {
                 // Trio incomplet : conserver la géographie stockée (le front
                 // envoie parfois des champs partiels, ex. département saisi
-                // librement) — la fiche doit quand même s'enregistrer. On
+                // librement) - la fiche doit quand même s'enregistrer. On
                 // applique seulement des coordonnées valides.
                 if ($latitude !== null && $longitude !== null) {
                     $centre->setLatitude($latitude)->setLongitude($longitude);
@@ -350,6 +350,21 @@ return new JsonResponse([
 
         if (isset($data['siteWeb'])) {
             $centre->setSiteWeb($nonEmpty($data['siteWeb']));
+        }
+
+        if (isset($data['rccm'])) {
+            $rccm = trim((string) $data['rccm']);
+            $centre->setRccm($rccm === '' ? null : mb_substr($rccm, 0, 64));
+        }
+
+        if (isset($data['niu'])) {
+            $niu = trim((string) $data['niu']);
+            $centre->setNiu($niu === '' ? null : mb_substr($niu, 0, 64));
+        }
+
+        if (isset($data['agrement'])) {
+            $agrement = trim((string) $data['agrement']);
+            $centre->setAgrement($agrement === '' ? null : mb_substr($agrement, 0, 190));
         }
 
         if (array_key_exists('imageUrl', $data)) {
@@ -1573,6 +1588,9 @@ return new JsonResponse([
             'telephone' => $centre->getTelephone(),
             'email' => $centre->getEmail(),
             'siteWeb' => $centre->getSiteWeb(),
+            'rccm' => $centre->getRccm(),
+            'niu' => $centre->getNiu(),
+            'agrement' => $centre->getAgrement(),
             'imageUrl' => $centre->getImageUrl(),
             'logoUrl' => $centre->getLogoUrl(),
             'cachetUrl' => $centre->getCachetUrl(),

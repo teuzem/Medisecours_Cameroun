@@ -12,9 +12,9 @@
 <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
 ```
 
-**不要**用`react@18`或`react@latest`这种unpinned版本——会出现版本漂移/缓存问题。
+**不要**用`react@18`或`react@latest`这种unpinned版本--会出现版本漂移/缓存问题。
 
-**不要**省略`integrity`——CDN一旦被劫持或篡改，这是防线。
+**不要**省略`integrity`--CDN一旦被劫持或篡改，这是防线。
 
 ## 文件结构
 
@@ -45,7 +45,7 @@ HTML里加载方式：
 </script>
 ```
 
-**不要**用`type="module"`——会和Babel冲突。
+**不要**用`type="module"`--会和Babel冲突。
 
 ## 三条不可违反的规矩
 
@@ -141,7 +141,7 @@ window.claude = {
 
 需要API key，用户必须在HTML里填入自己的key才能跑。**永远不要把key硬编码在HTML里**。
 
-⚠️ 安全边界：这个方案只适合本地`file://`打开、用完即关的演示。key会留在DOM/内存里——
+⚠️ 安全边界：这个方案只适合本地`file://`打开、用完即关的演示。key会留在DOM/内存里--
 **不要部署这个页面、不要带着填了key的页面截图/录屏传播**。生产场景一律走本地proxy后端转发，
 浏览器端不碰key。默认优先选项A/C（完全不需要key）。
 

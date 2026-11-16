@@ -579,6 +579,10 @@ useEffect(() => {
         key.startsWith('/api/personnel/dossiers')
         || key.startsWith('/api/personnel/suivi')
         || key.startsWith('/api/personnel/documents')
+        || key.startsWith('/api/personnel/imagerie')
+        || key.startsWith('/api/personnel/maternite')
+        || key.startsWith('/api/personnel/archives')
+        || key.startsWith('/api/personnel/dashboard')
         || key.startsWith('/api/patient/dossiers')
       ))
       if (payload?.etablissementId) {
@@ -599,7 +603,18 @@ useEffect(() => {
         || key.startsWith('/api/patient/ordonnances-pharmacie')
         || key.startsWith('/api/personnel/suivi')
         || key.startsWith('/api/personnel/dashboard')
+        || key.startsWith('/api/patient/rappels')
+        || key.startsWith('/api/patient/vaccinations')
       ))
+    },
+    // Rappels santé planifiés par app:send-rappels (CPN, CPON, vaccins) :
+    // revalide le compteur de notifications et fait carillonner l'appareil.
+    onRappelSante: (_payload: any) => {
+      playChime()
+      globalMutate(UNREAD_NOTIFICATIONS_KEY)
+      globalMutate(NOTIFICATIONS_KEY)
+      globalMutate((key: string) => typeof key === 'string'
+        && (key.startsWith('/api/patient/rappels') || key.startsWith('/api/patient/vaccinations') || key.startsWith('/api/patient/maternite')))
     },
   })
 

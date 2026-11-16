@@ -3,7 +3,7 @@
 > 把动画从「无声画面 + 后期配音」升级为「**先有解说词，再按音频实测时长驱动画面**」的工作流。
 > 适用：5-20 分钟概念解说视频、教程视频、长篇知识科普。
 >
-> 配套 `references/animation-best-practices.md` 使用——本文件管 **怎么把解说和画面对上**，
+> 配套 `references/animation-best-practices.md` 使用--本文件管 **怎么把解说和画面对上**，
 > animation-best-practices 管 **每一帧画面怎么动**。
 
 ---
@@ -23,7 +23,7 @@ PowerPoint 是 7 张幻灯片。我们做的是 **1 段持续 X 分钟的电影*
 **视觉骨架 = 一个或几个贯穿全片的 hero element**：
 - 它从 t=0 出现，到结束才离场
 - 每个 cue 是它的**状态变化**（位置 / 大小 / 颜色 / 透视 / 形态），不是「换一个新元素」
-- scene 边界在剧本里有，**在画面里不应该有**——观众看不出"这是第 3 个 scene"，只看到一段连续的运动
+- scene 边界在剧本里有，**在画面里不应该有**--观众看不出"这是第 3 个 scene"，只看到一段连续的运动
 
 **反例（本 skill v1 实战踩坑 · 2026-05-10）**：
 - 7 个 `<Scene>` 各自独立 layout，scene 切换 = 整页 opacity 1→0 切到下一页
@@ -63,7 +63,7 @@ const lerpPos = (from, to, t) => ({
   opacity: lerp(from.opacity ?? 1, to.opacity ?? 1, t),
 });
 
-// ── Step 3: HeroAnchor 组件 —— 直接挂在 <NarrationStage> 子级，不放进 <Scene> ──
+// ── Step 3: HeroAnchor 组件 -- 直接挂在 <NarrationStage> 子级，不放进 <Scene> ──
 const HeroAnchor = () => {
   const { time, scene, timeline } = useNarration();
   if (!scene) return null;
@@ -95,7 +95,7 @@ const HeroAnchor = () => {
   </>;
 };
 
-// ── Step 4: 主组件 —— hero 在 NarrationStage 子级，scene 内辅助元素另外管 ──
+// ── Step 4: 主组件 -- hero 在 NarrationStage 子级，scene 内辅助元素另外管 ──
 const App = () => (
   <NarrationStage timeline={TIMELINE} audioSrc="_narration/voiceover.mp3" width={1920} height={1080}>
     <HeroAnchor />  {/* ← 跨 scene 持续存在，整片视觉骨架 */}
@@ -121,7 +121,7 @@ const App = () => (
 实现层面：
 - **共享元素跨 scene** → 把 hero 提到 `<NarrationStage>` 直接子级，**不放在任何 `<Scene>` 里**
 - 用 `useNarration()` hook 在 hero 里读 `time`、`scene`、`isCueTriggered`，自己根据当前时间决定形态
-- `<Scene>` 只用来管那些只在该段出现的辅助元素（数据卡、引用块等），并且**这些辅助元素也不要硬切**——出场用 expoOut + stagger，退场用 fade overlap 跟下一段叠
+- `<Scene>` 只用来管那些只在该段出现的辅助元素（数据卡、引用块等），并且**这些辅助元素也不要硬切**--出场用 expoOut + stagger，退场用 fade overlap 跟下一段叠
 
 ### 第三条 · 每一帧画面都必须有运动
 
@@ -210,7 +210,7 @@ LLM 全称 Large Language Model，[[cue:bigmodel]]它是一个有几千亿参数
 
 **规则**：
 - 段标题 `## scene-id` 是英文/数字 + 连字符（如 `## what-is`、`## scene-1`）
-- `[[cue:xx]]` 标在**关键句中间**——脚本运行时会在该位置切割文本，cue 之后那一刻就是画面的触发点
+- `[[cue:xx]]` 标在**关键句中间**--脚本运行时会在该位置切割文本，cue 之后那一刻就是画面的触发点
 - cue id 在动画 HTML 里用 `<Cue id="xx">` 监听
 - 写解说时**关注节奏 + 短句**，长句 TTS 出来会平淡
 
@@ -232,7 +232,7 @@ LLM 全称 Large Language Model，[[cue:bigmodel]]它是一个有几千亿参数
       duration: number,
       audio: 'audio/<id>.mp3',  // 该段单独音频（合并前的子段已 concat）
       text: string,             // 已剥离 [[cue:xx]] 标记的整段文本
-      // chunks 是字幕显示的源——每个 chunk 是被 cue 切开的子段，含 TTS 实测时间窗
+      // chunks 是字幕显示的源--每个 chunk 是被 cue 切开的子段，含 TTS 实测时间窗
       chunks: [
         {
           text: string,            // 子段文本
@@ -259,11 +259,11 @@ LLM 全称 Large Language Model，[[cue:bigmodel]]它是一个有几千亿参数
 }
 ```
 
-`absoluteTime` 和 `absoluteStart/End` 都是**真实测出来的**——pipeline 把段内文本按 cue 切成子段分别 TTS，时间 = 累加前面子段的实测时长。**不是按字符数线性估算的近似值**。
+`absoluteTime` 和 `absoluteStart/End` 都是**真实测出来的**--pipeline 把段内文本按 cue 切成子段分别 TTS，时间 = 累加前面子段的实测时长。**不是按字符数线性估算的近似值**。
 
 ## 字幕（Subtitles）
 
-> **字幕是默认带的**——长解说视频没字幕，留存率会显著下降。NarrationStage 提供 `<Subtitles />` 开箱即用。
+> **字幕是默认带的**--长解说视频没字幕，留存率会显著下降。NarrationStage 提供 `<Subtitles />` 开箱即用。
 
 ### 用法（一行）
 
@@ -326,7 +326,7 @@ const { NarrationStage, Scene, Cue, useNarration } = NarrationStageLib;
   background="#f5f1e8"
   controls={true}                      // 实播时显示底部播放条
 >
-  {/* hero element：跨 scene 持续存在 —— 直接放在 NarrationStage 子级 */}
+  {/* hero element：跨 scene 持续存在 -- 直接放在 NarrationStage 子级 */}
   <HeroAnchor />
 
   {/* scene 内辅助元素：只在该段出现 */}

@@ -59,8 +59,32 @@ export const PATIENT_DASHBOARD_KEY = '/api/patient/dashboard'
 /** Signature numérique de l'utilisateur connecté (médecin ou dirigeant). */
 export const ME_SIGNATURE_KEY = '/api/me/signature'
 
+/** Suivi maternité du patient connecté (grossesses, ANC, postnatal). */
+export const PATIENT_MATERNITE_KEY = '/api/patient/maternite'
+
+/** Carnet de vaccination EPI des enfants du patient connecté. */
+export const PATIENT_VACCINATIONS_KEY = '/api/patient/vaccinations'
+
+/** Rappels santé à venir (CPN, DPA, CPON, vaccinations). */
+export const PATIENT_RAPPELS_KEY = '/api/patient/rappels'
+
+/** Fiche abonnement au flux iCalendar (jeton + liens). */
+export const AGENDA_TOKEN_KEY = '/api/agenda/token'
+
+/** Clé publique VAPID pour les abonnements push. */
+export const PUSH_VAPID_KEY = '/api/push/vapid-key'
+
+/** File de vaccination EPI du service personnel (tableau de bord). */
+export const PERSONNEL_VACCINATIONS_TABLEAU_KEY = '/api/personnel/vaccinations/tableau'
+
+/** File de vaccination EPI : doses prévues et en retard. */
+export const PERSONNEL_VACCINATIONS_PLANNING_KEY = '/api/personnel/vaccinations/planning'
+
 /** Sceaux officiels (logo + cachet + dirigeant) des documents administratifs. */
 export const DOCUMENT_SEAUX_KEY = '/api/documents/seaux'
+
+/** Profil du personnel connecté (types, statut de validation, établissement). */
+export const PERSONNEL_MOI_KEY = '/api/personnel/moi'
 
 /** Construit la clé SWR conditionnelle : retourne null si l'utilisateur n'est pas prêt. */
 export function keyed<T>(key: T, condition: unknown): T | null {

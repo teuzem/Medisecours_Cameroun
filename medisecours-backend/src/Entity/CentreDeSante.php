@@ -158,6 +158,24 @@ class CentreDeSante
     #[Groups(['centre_sante:read', 'centre_sante:write'])]
     private ?string $siteWeb = null;
 
+    /** Identifiant unique au registre du commerce et du crédit mobilier. */
+    #[ORM\Column(length: 64, nullable: true)]
+    #[Assert\Length(max: 64)]
+    #[Groups(['centre_sante:read', 'centre_sante:write'])]
+    private ?string $rccm = null;
+
+    /** Numéro d'identifiant unique (contribuable). */
+    #[ORM\Column(length: 64, nullable: true)]
+    #[Assert\Length(max: 64)]
+    #[Groups(['centre_sante:read', 'centre_sante:write'])]
+    private ?string $niu = null;
+
+    /** Numéro d'agrément / autorisation d'exercice délivré par le MINSANTE. */
+    #[ORM\Column(length: 190, nullable: true)]
+    #[Assert\Length(max: 190)]
+    #[Groups(['centre_sante:read', 'centre_sante:write'])]
+    private ?string $agrement = null;
+
     #[ORM\Column(length: 500, nullable: true)]
     #[Groups(['centre_sante:read', 'centre_sante:write'])]
     private ?string $imageUrl = null;
@@ -436,6 +454,15 @@ class CentreDeSante
 
     public function getSiteWeb(): ?string { return $this->siteWeb; }
     public function setSiteWeb(?string $siteWeb): static { $this->siteWeb = $siteWeb; return $this; }
+
+    public function getRccm(): ?string { return $this->rccm; }
+    public function setRccm(?string $rccm): static { $this->rccm = $rccm; return $this; }
+
+    public function getNiu(): ?string { return $this->niu; }
+    public function setNiu(?string $niu): static { $this->niu = $niu; return $this; }
+
+    public function getAgrement(): ?string { return $this->agrement; }
+    public function setAgrement(?string $agrement): static { $this->agrement = $agrement; return $this; }
 
     public function getImageUrl(): ?string { return $this->imageUrl; }
     public function setImageUrl(?string $imageUrl): static { $this->imageUrl = $imageUrl; return $this; }

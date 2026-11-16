@@ -157,8 +157,8 @@ function Scene() {
 | `spring` | 弹簧 | 交互反馈、几何体归位 |
 | `anticipation` | 先反向再正向 | 强调动作 |
 
-**默认主 easing 用 `expoOut`**（不是 `easeOut`）—— 见 `animation-best-practices.md` §2。
-入场用 `expoOut`、出场用 `easeIn`、toggle 用 `overshoot`——Anthropic 级动画的基础规律。
+**默认主 easing 用 `expoOut`**（不是 `easeOut`）-- 见 `animation-best-practices.md` §2。
+入场用 `expoOut`、出场用 `easeIn`、toggle 用 `overshoot`--Anthropic 级动画的基础规律。
 
 ## 节奏和时长指南
 
@@ -187,7 +187,7 @@ function Scene() {
 **错误**：先想要做fancy动画，再塞内容进去
 **正确**：先想清楚要传达什么信息，再用动画手段serve这个信息
 
-动画是**signal**，不是**装饰**。一个fade-in强调的是"这里很重要，请看"——如果什么都fade-in，signal就失效。
+动画是**signal**，不是**装饰**。一个fade-in强调的是"这里很重要，请看"--如果什么都fade-in，signal就失效。
 
 ### 2. 分Scene写时间轴
 
@@ -205,7 +205,7 @@ function Scene() {
 
 ### 3. 资源先行
 
-动画要用的图片/图标/字体**先**准备好。不要画到一半去找素材——打断节奏。
+动画要用的图片/图标/字体**先**准备好。不要画到一半去找素材--打断节奏。
 
 ## 常见问题
 
@@ -223,8 +223,8 @@ function Scene() {
 
 **录制成视频**
 → 用 skill 自带工具链（一条命令出三种格式）：见 `video-export.md`
-- `scripts/render-video.js` — HTML → 25fps MP4（Playwright + ffmpeg）
-- `scripts/convert-formats.sh` — 25fps MP4 → 60fps MP4 + 优化 GIF
+- `scripts/render-video.js` - HTML → 25fps MP4（Playwright + ffmpeg）
+- `scripts/convert-formats.sh` - 25fps MP4 → 60fps MP4 + 优化 GIF
 - 想要更精确的帧渲染？让 render(t) 成为 pure function，见 `animation-pitfalls.md` 第 5 条
 
 ## 和视频工具的配合

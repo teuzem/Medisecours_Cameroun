@@ -1,4 +1,4 @@
-# ECS Fargate — L'API sans gestion de serveur (voie B)
+# ECS Fargate - L'API sans gestion de serveur (voie B)
 
 ---
 
@@ -19,7 +19,7 @@ target group, ECR, logs) et un coût fixe mensuel plus élevé.
 **À ne pas confondre : Kubernetes (EKS).** EKS est l'orchestrateur
 industriel standard, avec ses propres concepts (pods, deployments, helm…).
 C'est un surcougement : ne le prends **jamais** « parce que c'est le standard »
-— ECS Fargate fait le travail pour ce projet, avec moins de pièces mobiles et
+- ECS Fargate fait le travail pour ce projet, avec moins de pièces mobiles et
 moins de facture. On passe à EKS le jour où une raison métier l'exige
 (équipes qui l'exploitent déjà, outillage spécifique), pas avant.
 
@@ -30,12 +30,12 @@ moins de facture. On passe à EKS le jour où une raison métier l'exige
 | Placeholder | Ce que c'est | Exemple |
 |---|---|---|
 | `{{NOM_PROJET}}` | Préfixe de tous les noms (repo ECR, cluster, service, log group) | `medisecours` |
-| `{{REGION}}` | Région de travail — tout doit être dans la même | `eu-west-1` |
-| `{{COMPTE_AWS}}` | Ton numéro de compte (12 chiffres) — indispensable pour l'URL ECR | `123456789012` |
+| `{{REGION}}` | Région de travail - tout doit être dans la même | `eu-west-1` |
+| `{{COMPTE_AWS}}` | Ton numéro de compte (12 chiffres) - indispensable pour l'URL ECR | `123456789012` |
 | `{{DOMAINE}}` | Domaine de l'API (ex. `api.example.org`) | `example.org` |
 | `{{IP_SERVEUR}}` | IP de l'instance EC2 (si la base est sur EC2, ou pour les tests) | `52.14.10.20` |
 | `{{EMAIL_ADMIN}}` | Contact des ressources | `toi@exemple.org` |
-| `{{ACCESS_KEY_ID}}` / `{{SECRET_ACCESS_KEY}}` | Clés IAM de `aws configure` | — |
+| `{{ACCESS_KEY_ID}}` / `{{SECRET_ACCESS_KEY}}` | Clés IAM de `aws configure` | - |
 
 ---
 
@@ -43,10 +43,10 @@ moins de facture. On passe à EKS le jour où une raison métier l'exige
 
 1. AWS CLI v2 configuré (`cli.md`), droits **ECR, ECS, EC2 (VPC/SG), IAM,
    ELB, Logs, Secrets Manager**.
-2. **Docker installé sur TA machine** (pour builder et pousser l'image) —
+2. **Docker installé sur TA machine** (pour builder et pousser l'image) -
    c'est le seul besoin « local » de ce fichier.
 3. Le **VPC par défaut** et deux sous-réseaux publics (récupérés dans
-   `rds.md` étape 1) — l'ALB et les tâches vivent dedans.
+   `rds.md` étape 1) - l'ALB et les tâches vivent dedans.
 4. Idéalement la base déjà créée (`rds.md`) : l'API va s'y connecter.
 5. Aucune notion de Kubernetes requise.
 
@@ -66,7 +66,7 @@ docker version --format '{{.Server.Version}}'               # → ex. 27.3.1
 
 ## Étapes numérotées
 
-### Étape 1 — Identifier ton compte (pour l'URL ECR)
+### Étape 1 - Identifier ton compte (pour l'URL ECR)
 
 ```bash
 # L'URL du registre ECR contient ton numéro de compte :
@@ -80,7 +80,7 @@ aws sts get-caller-identity --query "{Compte:Account,Identite:Arn}" --output tab
 Sortie attendue : `Compte: 123456789012`, `Identite: ...:user/mon-utilisateur`.
 Note la valeur dans `{{COMPTE_AWS}}`.
 
-### Étape 2 — Créer le dépôt d'images ECR
+### Étape 2 - Créer le dépôt d'images ECR
 
 ```bash
 # ECR = le stockage privé d'images Docker. Un "dépôt" = un nom d'image,
@@ -100,7 +100,7 @@ Sortie attendue :
 ECR_URI="{{COMPTE_AWS}}.dkr.ecr.{{REGION}}.amazonaws.com/{{NOM_PROJET}}-api"
 ```
 
-### Étape 3 — S'authentifier auprès d'ECR avec Docker
+### Étape 3 - S'authentifier auprès d'ECR avec Docker
 
 ```bash
 # AWS ne donne PAS de login/mot de passe classique : la commande te génère
@@ -114,7 +114,7 @@ aws ecr get-login-password --region {{REGION}} \
 
 Sortie attendue : `Login Succeeded`.
 
-### Étape 4 — Builder, taguer et pousser l'image
+### Étape 4 - Builder, taguer et pousser l'image
 
 ```bash
 # (a) Build : on construit l'image depuis le Dockerfile du backend.
@@ -132,7 +132,7 @@ docker tag {{NOM_PROJET}}-api:latest "$ECR_URI:v1"
 
 # (c) Push : l'image part sur les serveurs AWS. La première fois est lente
 #     (les couches partent en entier), la suite n'envoie que les couches
-#     modifiées — c'est le gros avantage des images Docker.
+#     modifiées - c'est le gros avantage des images Docker.
 docker push "$ECR_URI:latest"
 docker push "$ECR_URI:v1"
 ```
@@ -146,14 +146,14 @@ aws ecr describe-images --repository-name {{NOM_PROJET}}-api \
   --query "imageDetails[].{Tags:imageTags,Digest:imageDigest}" --output table
 ```
 
-### Étape 5 — Stocker les secrets (Secrets Manager / SSM)
+### Étape 5 - Stocker les secrets (Secrets Manager / SSM)
 
 Une tâche a besoin de `DATABASE_URL`, `APP_SECRET`, `JWT_*`… **Jamais en
 clair dans la task definition** : elle est visible par n'importe qui disposant
 des droits ECS dans la console.
 
 ```bash
-# Option A — Secrets Manager (coûte quelques centimes/mois, gère les
+# Option A - Secrets Manager (coûte quelques centimes/mois, gère les
 # rotations) : idéal pour DATABASE_URL (elle contient le mot de passe).
 aws secretsmanager create-secret \
   --name {{NOM_PROJET}}/api/DATABASE_URL \
@@ -161,7 +161,7 @@ aws secretsmanager create-secret \
   --query "ARN" --output text
 # → arn:aws:secretsmanager:{{REGION}}:{{COMPTE_AWS}}:secret:...  (note l'ARN)
 
-# Option B — SSM Parameter Store, type SecureString : GRATUIT, même usage.
+# Option B - SSM Parameter Store, type SecureString : GRATUIT, même usage.
 # À privilégier si tu as beaucoup de paramètres et peu de rotations.
 aws ssm put-parameter \
   --name "/{{NOM_PROJET}}/APP_SECRET" \
@@ -173,9 +173,9 @@ aws ssm put-parameter \
 
 Conserve ces ARN : ce sont eux qui apparaissent dans `valueFrom` (étape 6).
 
-### Étape 6 — Enregistrer la définition de tâche
+### Étape 6 - Enregistrer la définition de tâche
 
-Fichier `task-definition.json` — **JSON commenté** ; supprime les lignes
+Fichier `task-definition.json` - **JSON commenté** ; supprime les lignes
 `//` avant l'enregistrement (le JSON strict ne les tolère pas).
 
 ```jsonc
@@ -192,7 +192,7 @@ Fichier `task-definition.json` — **JSON commenté** ; supprime les lignes
   // À augmenter si tu vois "OOMKilled" dans les journaux (dépannage plus bas).
   "cpu": "512",
   "memory": "1024",
-  // Role d'exécution : AWS l'utilise AVANT le démarrage de ton code —
+  // Role d'exécution : AWS l'utilise AVANT le démarrage de ton code -
   // tirer l'image depuis ECR, écrire les logs CloudWatch. Géré par ECS.
   "executionRoleArn": "arn:aws:iam::{{COMPTE_AWS}}:role/{{NOM_PROJET}}-execution-role",
   // Task role : les droits que TON CODE possède pendant qu'il tourne
@@ -313,7 +313,7 @@ aws iam put-role-policy \
   --policy-document file://task-role-policy.json
 ```
 
-### Étape 7 — Créer le cluster ECS
+### Étape 7 - Créer le cluster ECS
 
 ```bash
 # Un "cluster" n'est rien d'autre qu'un conteneur logique qui regroupe
@@ -327,7 +327,7 @@ aws ecs create-cluster \
 
 Sortie attendue : `{{NOM_PROJET}}` / `ACTIVE`.
 
-### Étape 8 — Créer l'ALB et son groupe de cibles
+### Étape 8 - Créer l'ALB et son groupe de cibles
 
 ```bash
 # Repère le VPC et deux sous-réseaux publics (rappel de rds.md étape 1).
@@ -403,7 +403,7 @@ Sortie attendue : `medisecours-alb-1234567890.{{REGION}}.elb.amazonaws.com`
 → c'est l'enregistrement **A / Alias** que tu mettras dans Route53 pour
 `api.{{DOMAINE}}` (commandes dans `cli.md`).
 
-### Étape 9 — Créer le service (le déploiement rolling)
+### Étape 9 - Créer le service (le déploiement rolling)
 
 ```bash
 # --desired-count 1        : une tâche en permanence. À 2, tu tiens une
@@ -451,21 +451,21 @@ aws ecs describe-services --cluster {{NOM_PROJET}} --services {{NOM_PROJET}}-api
 # → Desire: 1, Running: 1, Deploy: PRIMARY
 ```
 
-### Étape 10 — Raccourcir le chemin vers la base (RDS)
+### Étape 10 - Raccourcir le chemin vers la base (RDS)
 
 La base doit n'accepter que les tâches ECS, exactement comme `rds.md` l'a
 fait pour EC2 :
 
 ```bash
 # Le pare-feu RDS accepte maintenant le pare-feu des TÂCHES (et non plus
-# celui de l'instance EC2) — ou les deux si les deux voies cohabitent.
+# celui de l'instance EC2) - ou les deux si les deux voies cohabitent.
 aws ec2 authorize-security-group-ingress \
   --group-id sg-RDS \
   --protocol tcp --port 5432 \
   --source-group "$SG_TASK"
 ```
 
-### Étape 11 — Déployer une mise à jour
+### Étape 11 - Déployer une mise à jour
 
 ```bash
 # (a) Rebuild + push d'une NOUVELLE version (étape 4 avec un autre tag, ex. v2)
@@ -540,7 +540,7 @@ aws logs tail "/ecs/{{NOM_PROJET}}" --region {{REGION}} --since 15m
 
 **2. Les tâches restent `pending` / `PROVISIONING` indéfiniment**
 
-*Cause* : AWS n'arrive pas à démarrer — le plus souvent, il ne peut pas
+*Cause* : AWS n'arrive pas à démarrer - le plus souvent, il ne peut pas
 télécharger l'image, ou il n'y a plus d'adresses IP libres.
 
 ```bash
@@ -561,7 +561,7 @@ aws iam get-role --role-name {{NOM_PROJET}}-execution-role
 
 **3. `502 Bad Gateway` sur l'URL de l'ALB (ou `503`)**
 
-*Cause* : l'ALB n'a aucune cible valide — la tâche ne répond pas au
+*Cause* : l'ALB n'a aucune cible valide - la tâche ne répond pas au
 healthcheck, ou le trafic est bloqué au niveau réseau.
 
 ```bash
@@ -588,21 +588,21 @@ aws elbv2 describe-listeners --load-balancer-arn "$ALB_ARN" \
 
 | Ressource | Facturation | Ordre de grandeur / mois |
 |---|---|---|
-| ECS Fargate — 0,5 vCPU + 1 Go, 24 h/24 | À l'heure, à la seconde, seulement quand la tâche tourne | ~15–25 $ **par tâche** |
-| ALB | **Fixe** (≈ une vingtaine de dollars) + un supplément par LCU (volume et connexions) — **il se facture même à zéro requête** | ~20–25 $ |
-| ECR | Stockage d'images au Go | ~0–2 $ |
-| CloudWatch Logs | Écriture + rétention (garde 14–30 jours, pas un an) | ~0–2 $ |
-| Secrets Manager | Par secret stocké (quelques centimes) ; SSM Parameter Store = gratuit | ~0–1 $ |
+| ECS Fargate - 0,5 vCPU + 1 Go, 24 h/24 | À l'heure, à la seconde, seulement quand la tâche tourne | ~15-25 $ **par tâche** |
+| ALB | **Fixe** (≈ une vingtaine de dollars) + un supplément par LCU (volume et connexions) - **il se facture même à zéro requête** | ~20-25 $ |
+| ECR | Stockage d'images au Go | ~0-2 $ |
+| CloudWatch Logs | Écriture + rétention (garde 14-30 jours, pas un an) | ~0-2 $ |
+| Secrets Manager | Par secret stocké (quelques centimes) ; SSM Parameter Store = gratuit | ~0-1 $ |
 | Passerelle NAT (si sous-réseaux privés) | Fixe **+ facturation au Go traité** : c'est le piège n° 3 de `README.md` | 0 $ si tu restes en sous-réseau public |
 
-**Lecture honnête du budget :** l'ALB coûte ~20 $ **le mois, point** — même
+**Lecture honnête du budget :** l'ALB coûte ~20 $ **le mois, point** - même
 si ton API reçoit zéro visite. Avec Fargate, la voie B « API seule » démarre
 donc autour de **40 $/mois** pour deux conteneurs (API + WebSocket), plus RDS
 et S3/CloudFront. Si le budget serré est ta contrainte :
 
 - **alternative budget** : Route53 (enregistrement A) + CloudFront + une
   **petite instance EC2** qui tourne nginx + Docker (voie A) : le coût fixe
-  chute à ~15–25 $/mois tout compris, et le CDN reste gratuit à faible
+  chute à ~15-25 $/mois tout compris, et le CDN reste gratuit à faible
   trafic (reste très bas à faible volume) ;
 - **alternative zéro-serveur** : Netlify/Vercel pour le frontend ;
 - ne **jamais** sous-dimensionner en pensant « ça passera » : un OOMKilled en

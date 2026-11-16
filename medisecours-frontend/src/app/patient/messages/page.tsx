@@ -25,6 +25,7 @@ import { useAuth } from '../../../hooks/useAuth'
 import { useNotification } from '../../../contexts/NotificationContext'
 
 import LoadingSpinner from '../../../components/ui/LoadingSpinner'
+import DocumentPreviewModal from '../../../components/documents/DocumentPreviewModal'
 import EmptyState from '../../../components/ui/EmptyState'
 import { useToast } from '../../../components/ui/Toast'
 import UserAvatar from '../../../components/messages/UserAvatar'
@@ -154,6 +155,7 @@ function PatientMessagesContent() {
   const [userSearch, setUserSearch] = useState('')
   const [loadingUsers, setLoadingUsers] = useState(false)
   const [attachments, setAttachments] = useState([])
+  const [filePreview, setFilePreview] = useState<{ url: string; name: string; mime: string | null } | null>(null)
   const [showAttachMenu, setShowAttachMenu] = useState(false)
   const [recording, setRecording] = useState(false)
   const [recordTimer, setRecordTimer] = useState(0)
@@ -1031,7 +1033,7 @@ function PatientMessagesContent() {
                         {/* Image */}
                         {mediaKind === 'IMAGE' && msgMediaUrl(m) && (
                           <div className={`overflow-hidden mb-1 ${m.contenu ? 'rounded-t-lg' : 'rounded-lg'} bg-white`}>
-                            <img src={msgMediaUrl(m)} alt="" className="w-full max-h-64 object-cover cursor-pointer hover:opacity-95 transition-opacity" onLoad={isLatest ? () => scrollToLatestMessage('auto') : undefined} onClick={(e) => { e.stopPropagation(); window.open(msgMediaUrl(m), '_blank') }} />
+                            <img src={msgMediaUrl(m)} alt="" className="w-full max-h-64 object-cover cursor-pointer hover:opacity-95 transition-opacity" onLoad={isLatest ? () => scrollToLatestMessage('auto') : undefined} onClick={(e) => { e.stopPropagation(); setFilePreview({ url: msgMediaUrl(m), name: t('patient.messages.previewImage'), mime: 'image/*' }) }} />
                           </div>
                         )}
                         {/* Video */}
@@ -1049,7 +1051,7 @@ function PatientMessagesContent() {
                         )}
                         {/* File */}
                         {mediaKind === 'FICHIER' && m.media && (
-                          <a href={msgMediaUrl(m)} target="_blank" rel="noopener noreferrer" className={`flex items-center gap-3 p-4 hover:opacity-80 transition-opacity ${mine ? 'bg-primary-500 text-white' : 'bg-white'} ${m.contenu ? 'rounded-t-lg' : 'rounded-lg'} ${mine ? 'rounded-br-[4px]' : 'rounded-bl-[4px]'}`}>
+                          <button type="button" onClick={() => setFilePreview({ url: msgMediaUrl(m), name: m.media.originalName || t('patient.messages.file'), mime: m.media.mimeType ?? null })} className={`flex items-center gap-3 p-4 hover:opacity-80 transition-opacity text-left ${mine ? 'bg-primary-500 text-white' : 'bg-white'} ${m.contenu ? 'rounded-t-lg' : 'rounded-lg'} ${mine ? 'rounded-br-[4px]' : 'rounded-bl-[4px]'}`}>
                             <div className={`p-2 rounded-lg ${mine ? 'bg-white/20' : 'bg-gray-100'}`}>
                               <FileText className={`w-5 h-5 ${mine ? 'text-white' : 'text-slate-900'}`} />
                             </div>
@@ -1057,7 +1059,7 @@ function PatientMessagesContent() {
                               <p className="text-sm font-semibold truncate">{m.media.originalName || t('patient.messages.file')}</p>
                               <p className={`text-[11px] ${mine ? 'text-white/70' : 'text-gray-500'}`}>{formatFileSize(m.media.size, t)}</p>
                             </div>
-                          </a>
+                          </button>
                         )}
                         {/* Text */}
                         {(m.contenu || m.typeMessage === 'TEXTE' || (!m.typeMessage && m.contenu)) && (
@@ -1284,6 +1286,13 @@ function PatientMessagesContent() {
           </>
         )}
       </AnimatePresence>
+      <DocumentPreviewModal
+        open={filePreview !== null}
+        onClose={() => setFilePreview(null)}
+        src={filePreview?.url ?? null}
+        fileName={filePreview?.name ?? null}
+        mimeType={filePreview?.mime ?? null}
+      />
     </div>
   )
 }

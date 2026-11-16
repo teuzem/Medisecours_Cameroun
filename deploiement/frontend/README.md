@@ -71,8 +71,8 @@ deploiement/frontend/
 
 | Hébergeur | Coût réel | Difficulté | Cas d'usage | Délai | Sous-dossier à ouvrir |
 |---|---|---|---|---|---|
-| **Coolify + VPS Contabo** | ~12 €/mois (VPS 8 Go RAM) + domaine ~10 €/an | **Moyen** (tu copies-colles des scripts, pas besoin de savoir Linux) | **Production complète** : SSR, WebSockets (`wss://`), carte, API en same-origin, auto-déploiement au push | 1 h 30 – 2 h | `coolify/` |
-| **Hostinger mutualisé** | 3 – 5 €/mois | **Facile** (glisser-déposer dans un gestionnaire de fichiers) | App **statique** uniquement (`output: 'export'`), **sans** SSR ni WebSocket côté serveur | 30 min | `hostinger/` |
+| **Coolify + VPS Contabo** | ~12 €/mois (VPS 8 Go RAM) + domaine ~10 €/an | **Moyen** (tu copies-colles des scripts, pas besoin de savoir Linux) | **Production complète** : SSR, WebSockets (`wss://`), carte, API en same-origin, auto-déploiement au push | 1 h 30 - 2 h | `coolify/` |
+| **Hostinger mutualisé** | 3 - 5 €/mois | **Facile** (glisser-déposer dans un gestionnaire de fichiers) | App **statique** uniquement (`output: 'export'`), **sans** SSR ni WebSocket côté serveur | 30 min | `hostinger/` |
 | **Netlify** | 0 € (100 Go/mois) → 19 €/mois Pro | **Très facile** (connexion du repo GitHub) | SSR sans WebSocket longue durée, **previews par Pull Request**, rollback en 1 clic | 15 min | `netlify/` |
 | **Vercel** | 0 € (dev) → 20 €/mois Pro | **Très facile** (détection auto du framework Next.js) | SSR + serverless, previews, **pas** de service WebSocket natif | 15 min | `vercel/` |
 
@@ -89,7 +89,7 @@ deploiement/frontend/
 
 Ce sont exactement les 5 façons dont ce projet échoue en production. Comprends-les **avant** de déployer.
 
-### Piège 1 — Les variables `NEXT_PUBLIC_*` sont injectées **à la construction**, pas à l'exécution
+### Piège 1 - Les variables `NEXT_PUBLIC_*` sont injectées **à la construction**, pas à l'exécution
 
 `next build` **recopie la valeur** de chaque `NEXT_PUBLIC_*` **à l'intérieur du code JavaScript** livré au navigateur.
 Une fois le build terminé, **changer un fichier `.env` ne change absolument rien** : le JS embarqué dans
@@ -103,7 +103,7 @@ Une fois le build terminé, **changer un fichier `.env` ne change absolument rie
 Variables concernées ici : `NEXT_PUBLIC_WS_URL`, `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`,
 `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN`.
 
-### Piège 2 — `output: 'standalone'` : il n'y a PAS d'app Next complète dans l'image
+### Piège 2 - `output: 'standalone'` : il n'y a PAS d'app Next complète dans l'image
 
 Dans `next.config.mjs`, l'option `output: 'standalone'` fait générer `.next/standalone/` :
 un dossier **auto-suffisant** contenant `server.js` + `node_modules` réduits au strict nécessaire.
@@ -112,7 +112,7 @@ Le serveur tourne avec `node server.js` (léger, ~50 Mo de RAM en moins que `nex
 Conséquence : l'image Docker ne contient que `.next/standalone` + `.next/static` + `public`.
 Si tu copies les mauvais dossiers → **site blanc** (voir `coolify/04-verifier-et-depanner.md`).
 
-### Piège 3 — Mixed content : `NEXT_PUBLIC_API_BASE_URL` doit rester **VIDE** en prod
+### Piège 3 - Mixed content : `NEXT_PUBLIC_API_BASE_URL` doit rester **VIDE** en prod
 
 En production, la page est servie en **HTTPS**. Si elle appelle l'API via une URL **HTTP** (ou une
 URL de dev), le navigateur **bloque la requête** (erreur « mixed content ») et ta console affiche :
@@ -121,7 +121,7 @@ URL de dev), le navigateur **bloque la requête** (erreur « mixed content ») e
 En prod, la page appelle l'API en **same-origin** : elle écrit `/api/...`, et le **rewrite** du
 `next.config.mjs` (piège 4) renvoie la requête vers le backend. **Donc `NEXT_PUBLIC_API_BASE_URL` = vide.**
 
-### Piège 4 — Le rewrite `/api/:path*` dépend de `API_BASE_URL`, lue **au build**
+### Piège 4 - Le rewrite `/api/:path*` dépend de `API_BASE_URL`, lue **au build**
 
 `next.config.mjs` lit `API_BASE_URL` **au moment du build** pour créer la règle
 `/api/:path* → {{DOMAINE_API}}/api/:path*`. C'est ce qui évite le mixed content du piège 3 :
@@ -131,7 +131,7 @@ Si `API_BASE_URL` est vide au build → **toutes les requêtes `/api/*` renvoien
 n'apparaît nulle part dans les logs côté client. En prod, sa valeur doit être **HTTPS** :
 `https://{{DOMAINE_API}}`.
 
-### Piège 5 — Le WebSocket a besoin d'une URL **ABSOLUE** `wss://` fournie au build
+### Piège 5 - Le WebSocket a besoin d'une URL **ABSOLUE** `wss://` fournie au build
 
 Le service des temps réel tourne sur un **service Node séparé** (port **8081**, chemin `/ws`).
 Le frontend se connecte sur l'URL dans `NEXT_PUBLIC_WS_URL`.
@@ -140,7 +140,7 @@ Le frontend se connecte sur l'URL dans `NEXT_PUBLIC_WS_URL`.
   En production, `127.0.0.1` c'est **le serveur lui-même**, pas le navigateur du visiteur :
   la connexion échoue **silencieusement** (pas d'erreur rouge, juste plus de temps réel).
 - **Avec `ws://` au lieu de `wss://`** sur une page HTTPS : le navigateur **refuse** la connexion
-  (mixed content) — pareil, sans erreur explicite.
+  (mixed content) - pareil, sans erreur explicite.
 
 La bonne valeur en prod : `wss://{{DOMAINE_WS}}/ws` (note le **`s`** de `wss`).
 
@@ -167,7 +167,7 @@ fichiers* sur le dossier `deploiement/frontend/`, en remplaçant chaque placehol
 >
 > ⚠️ **Exception à ne pas confondre :** les commandes Docker écrites `{{.Names}}`,
 > `{{.Status}}`, `{{.Ports}}` sont la **syntaxe de Docker** (templating Go), pas un placeholder
-> de ce kit. **Ne les remplace pas** — recolle la commande telle quelle.
+> de ce kit. **Ne les remplace pas** - recolle la commande telle quelle.
 
 ### 3. Suivre le README du sous-dossier
 
@@ -227,7 +227,7 @@ c'est `API_BASE_URL` qui était vide ou fausse **au moment du build**.
 # 4. Le service WebSocket répond-il sur son port ?
 curl -I http://{{IP_SERVEUR}}:8081/ws
 ```
-**Sortie attendue :** un code d'erreur HTTP type `400`/`426`/`101` — **c'est normal** : `curl` ne fait
+**Sortie attendue :** un code d'erreur HTTP type `400`/`426`/`101` - **c'est normal** : `curl` ne fait
 pas la « poignée de main » WebSocket. Ce qui compte, c'est que la connexion ne soit **pas refusée**
 (`Connection refused` = le service ne tourne pas).
 
@@ -244,7 +244,7 @@ Dans le navigateur (dernière étape, celle qui compte) :
 Les 3 erreurs les plus probables **au niveau de ce dossier**, puis les points d'entrée du dépannage
 détaillé par hébergeur.
 
-### Erreur 1 — `Permission denied` (ou `sudo: ... command not found`)
+### Erreur 1 - `Permission denied` (ou `sudo: ... command not found`)
 
 **Cause :** tu exécutes un script en utilisateur normal alors qu'il touche au système
 (`/etc/fstab`, `ufw`, `/etc/ssh`), ou ton utilisateur n'a pas les droits sudo.
@@ -256,7 +256,7 @@ sudo bash 01-preparer-le-vps.sh
 Si tu es **déjà root** et que tu as `Permission denied` sur un fichier, c'est probablement un
 fichier Windows (le télédéchargement a gardé des attributions) : `chmod +x 01-preparer-le-vps.sh`.
 
-### Erreur 2 — Port déjà utilisé (`address already in use`, `Bind: address already in use`)
+### Erreur 2 - Port déjà utilisé (`address already in use`, `Bind: address already in use`)
 
 **Cause :** un process écoute **déjà** sur le port demandé : 3000 (un `npm run dev` oublié, ou un
 ancien conteneur), 8000 (Coolify déjà installé), 8081 (ancien service WS).
@@ -269,7 +269,7 @@ sudo kill <PID>
 ```
 Ensuite relance ta commande. Un `docker ps` est aussi utile si le coupable est un ancien conteneur.
 
-### Erreur 3 — `DNS` non propagé (`Could not resolve {{DOMAINE}}`, `Hostname has no address`)
+### Erreur 3 - `DNS` non propagé (`Could not resolve {{DOMAINE}}`, `Hostname has no address`)
 
 **Cause :** l'enregistrement DNS A vient d'être créé : les serveurs de DNS du monde entier mettent
 jusqu'à **24 h** à le voir (en général 5 à 60 minutes).

@@ -32,8 +32,21 @@ export type EstablishmentSeal = {
   centreId: number
   nom: string
   type?: string
+  adresse?: string | null
+  quartier?: string | null
   ville?: string | null
+  region?: string | null
+  departement?: string | null
   telephone?: string | null
+  email?: string | null
+  siteWeb?: string | null
+  /** Statut juridique de l'établissement ('prive' | 'public'). */
+  statut?: string | null
+  verificationStatut?: string | null
+  /** Identifiants administratifs (papier à en-tête). */
+  rccm?: string | null
+  niu?: string | null
+  agrement?: string | null
   logoUrl?: string | null
   cachetUrl?: string | null
   dirigeantNom?: string | null
@@ -57,12 +70,14 @@ export function useDocumentSeals(centreId?: number | null) {
   return { seaux, seal: centreId ? seaux[0] ?? null : null }
 }
 
-function escapeHtml(value: string): string {
+/** Échappe une valeur injectée dans du HTML d'impression. */
+export function escapePrintHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 }
 
 /**
@@ -91,17 +106,17 @@ export function buildPrintSealsHtml(options: {
       ? `<img src="${seal.logoUrl}" alt="Logo" style="max-height:72px;max-width:120px;">`
       : ''
   const etabBlock = seal
-    ? `<div style="font-size:12px;font-weight:700;color:#1E3A5F;margin-top:4px;">${escapeHtml(seal.nom ?? '')}</div>
-       ${seal.ville ? `<div style="font-size:10px;color:#6B7280;">${escapeHtml(seal.ville)}</div>` : ''}
+    ? `<div style="font-size:12px;font-weight:700;color:#1E3A5F;margin-top:4px;">${escapePrintHtml(seal.nom ?? '')}</div>
+       ${seal.ville ? `<div style="font-size:10px;color:#6B7280;">${escapePrintHtml(seal.ville)}</div>` : ''}
        <div style="font-size:9px;color:#9CA3AF;">${labels.cachetOfficiel}</div>`
     : ''
 
   const signatureImg = medecinSignature?.imageData
     ? `<img src="${medecinSignature.imageData}" alt="Signature" style="max-height:56px;max-width:180px;">`
     : ''
-  const grade = medecinSignature?.grade ? `${escapeHtml(medecinSignature.grade)} ` : ''
+  const grade = medecinSignature?.grade ? `${escapePrintHtml(medecinSignature.grade)} ` : ''
   const hashLine = medecinSignature
-    ? `<div style="font-size:9px;color:#9CA3AF;margin-top:2px;">${labels.signeElectroniquement} - ${escapeHtml(medecinSignature.hashShort)}</div>`
+    ? `<div style="font-size:9px;color:#9CA3AF;margin-top:2px;">${labels.signeElectroniquement} - ${escapePrintHtml(medecinSignature.hashShort)}</div>`
     : ''
 
   const dirigeantBlock =
@@ -110,7 +125,7 @@ export function buildPrintSealsHtml(options: {
           ${seal.dirigeantSignature.imageData ? `<img src="${seal.dirigeantSignature.imageData}" alt="" style="max-height:48px;max-width:160px;">` : ''}
           <div style="width:180px;border-top:1px solid #333;margin:4px auto;"></div>
           <div style="font-size:11px;font-weight:700;color:#555;">${labels.dirigeant}</div>
-          <div style="font-size:12px;font-weight:700;color:#333;">${escapeHtml(seal.dirigeantNom)}${seal.dirigeantGrade ? ` - ${escapeHtml(seal.dirigeantGrade)}` : ''}</div>
+          <div style="font-size:12px;font-weight:700;color:#333;">${escapePrintHtml(seal.dirigeantNom)}${seal.dirigeantGrade ? ` - ${escapePrintHtml(seal.dirigeantGrade)}` : ''}</div>
         </div>`
       : ''
 
@@ -120,7 +135,7 @@ export function buildPrintSealsHtml(options: {
       ${signatureImg}
       <div style="width:180px;border-top:1px solid #333;margin:4px 0 4px auto;"></div>
       <div style="font-size:11px;font-weight:700;color:#555;">${labels.signatureMedecin}</div>
-      <div style="font-size:12px;font-weight:700;color:#333;">${grade}${escapeHtml(doctorName)}</div>
+      <div style="font-size:12px;font-weight:700;color:#333;">${grade}${escapePrintHtml(doctorName)}</div>
       ${hashLine}
     </div>
   </div>${dirigeantBlock}`

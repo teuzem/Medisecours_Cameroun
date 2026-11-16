@@ -4,7 +4,7 @@
 >
 > 触发条件：任务是「产品升级宣传片 / 品牌 launch film / launch trailer / superbowl-tier ad / brand campaign / hero animation video」，且**用户对质量有明确预期**（如「超级碗品质感」「10x 细节」「Apple 级别」）。
 >
-> 反触发：不要在「快速做个动画 demo」「简单 motion graphic」「单个图标动画」时用这条流程——会过度工程化。
+> 反触发：不要在「快速做个动画 demo」「简单 motion graphic」「单个图标动画」时用这条流程--会过度工程化。
 
 ---
 
@@ -12,12 +12,12 @@
 
 实战教训（2026-05-11 huashu-md-html v2.0 项目）：
 
-第一轮直接动手写 HTML，产出的是「程序员视角的动画」——每个 capability 平均用力、节奏匀速、slogan 撞在一起、缺少叙事弧。
-第二轮接到用户「停下，先按苹果导演视角写 1 万字分镜脚本」的指令，写了 v5-director-notes.md（11500 字、13 镜 shot-by-shot spec），然后按脚本实施——一次过、每帧 pause 都耐看、节奏起伏有 climax。
+第一轮直接动手写 HTML，产出的是「程序员视角的动画」--每个 capability 平均用力、节奏匀速、slogan 撞在一起、缺少叙事弧。
+第二轮接到用户「停下，先按苹果导演视角写 1 万字分镜脚本」的指令，写了 v5-director-notes.md（11500 字、13 镜 shot-by-shot spec），然后按脚本实施--一次过、每帧 pause 都耐看、节奏起伏有 climax。
 
 **核心差异**：写脚本是 think，写 HTML 是 execute。先 think 透了，execute 就是机械翻译。先 execute，每个 shot 都是临场决策，必然乱。
 
-写 director's notes 不是「装」，是把所有视觉决策**在动手之前**沉淀成文档——每一镜都已经在脑里 visualize 过、reasoning 过、和上下文 trace 过。HTML 实施时不需要再做创意决策，只需要忠实翻译。
+写 director's notes 不是「装」，是把所有视觉决策**在动手之前**沉淀成文档--每一镜都已经在脑里 visualize 过、reasoning 过、和上下文 trace 过。HTML 实施时不需要再做创意决策，只需要忠实翻译。
 
 ---
 
@@ -25,13 +25,13 @@
 
 启动 launch film 工作流前问：
 
-1. **这支片承担品牌叙事吗？**（有 thesis / slogan reveal / 升级仪式感）—— 是 → 走 director's notes 流程
-2. **观众会暂停看吗？**（可能截图、做 X 海报、做封面、慢速 review）—— 是 → 每帧要耐看
-3. **客户/用户有「我希望像 XXX 那样」的参照？**（Apple / Anthropic / Nike / Penguin / 某导演）—— 是 → 必须明确视觉语境
+1. **这支片承担品牌叙事吗？**（有 thesis / slogan reveal / 升级仪式感）-- 是 → 走 director's notes 流程
+2. **观众会暂停看吗？**（可能截图、做 X 海报、做封面、慢速 review）-- 是 → 每帧要耐看
+3. **客户/用户有「我希望像 XXX 那样」的参照？**（Apple / Anthropic / Nike / Penguin / 某导演）-- 是 → 必须明确视觉语境
 
 任一为「是」就走流程。三个都「否」就跳过，直接用 [animations.md](animations.md) 的标准流程。
 
-> 🔴 **前置门（先于本流程）**：launch film 也必须先过 SKILL.md 的三方向硬门——每方向一张「方向板」（hero 关键帧真实静帧 + 色板 + 气质句 + 参照），用户选定方向后，万字 director's notes 才围绕选定方向展开。指定了「Apple 级」等风格词不豁免（2026-07-18 HuaStudio 实锤）。
+> 🔴 **前置门（先于本流程）**：launch film 也必须先过 SKILL.md 的三方向硬门--每方向一张「方向板」（hero 关键帧真实静帧 + 色板 + 气质句 + 参照），用户选定方向后，万字 director's notes 才围绕选定方向展开。指定了「Apple 级」等风格词不豁免（2026-07-18 HuaStudio 实锤）。
 
 ---
 
@@ -43,11 +43,11 @@
 
 回答 5 个问题：
 
-1. **这部片不是什么？**（明确排除——如「这不是功能介绍片」「不是 demo」）
-2. **核心 thesis 一行**——观众看完只记一句话是哪句？
-3. **跟谁的语境对话？**——列出 5-8 个视觉参照（导演 / 设计师 / 品牌 / 摄影师 / 作品名 + 年份），说明每个参照学了什么
+1. **这部片不是什么？**（明确排除--如「这不是功能介绍片」「不是 demo」）
+2. **核心 thesis 一行**--观众看完只记一句话是哪句？
+3. **跟谁的语境对话？**--列出 5-8 个视觉参照（导演 / 设计师 / 品牌 / 摄影师 / 作品名 + 年份），说明每个参照学了什么
 4. **三类观众画像 + 对每类的承诺**：主受众 / 次受众 / 外受众，各对应一段
-5. **节奏哲学**——慢拍 / 加速 / 顶峰 / 缓收的曲线说明 + emotional climax 在第几秒（**不一定是最后一秒**）
+5. **节奏哲学**--慢拍 / 加速 / 顶峰 / 缓收的曲线说明 + emotional climax 在第几秒（**不一定是最后一秒**）
 
 最后加一段 anti-slop checklist：**这部片不做的事**（具体列出，不模糊）。
 
@@ -77,7 +77,7 @@
 
 含 ASCII 情绪曲线图 + emotional climax 时刻标记。
 
-**关键决策**：climax 不一定在末尾。30s 片子 climax 通常在 22-25s（不是 29s）——最后几秒是 resolution / decay，不是 peak。这条规则违反必然让作品「虎头蛇尾」。
+**关键决策**：climax 不一定在末尾。30s 片子 climax 通常在 22-25s（不是 29s）--最后几秒是 resolution / decay，不是 peak。这条规则违反必然让作品「虎头蛇尾」。
 
 ### Part IV · Shot-by-Shot Storyboard（分镜脚本，约 5000-7000 字 · 占 60% 篇幅）
 
@@ -99,7 +99,7 @@ SHOT NN · NAME
 
 **字段平均 30-80 字 → 每镜 400-700 字 → 12-15 镜 → 5000-7000 字**。
 
-实战经验：写完 storyboard 后**自己读一遍**——任意一镜删掉，整支片是否还成立？如果可以删，那镜就是多余的，删掉。
+实战经验：写完 storyboard 后**自己读一遍**--任意一镜删掉，整支片是否还成立？如果可以删，那镜就是多余的，删掉。
 
 ### Part V · Production Manifest（制作清单，约 800-1200 字）
 
@@ -122,20 +122,20 @@ SHOT NN · NAME
 **4.1 用导演的口吻，不用 PM 的口吻**
 
 ❌「This shot displays the product features.」
-✅「This is the hero shot — if the audience pauses anywhere, I want it to be here.」
+✅「This is the hero shot - if the audience pauses anywhere, I want it to be here.」
 
 导演笔记是给执行者读的，但也是给未来的自己读的。第一人称 + judgment 表达比 description 表达留更多决策线索。
 
 **4.2 引用具体作品（含年份），不只是流派名**
 
 ❌「Apple-inspired」
-✅「Apple 'Designed by Apple in California' (2013, dir. Mark Romanek) — 学的是慢拍 + 衬线 + 大白底」
+✅「Apple 'Designed by Apple in California' (2013, dir. Mark Romanek) - 学的是慢拍 + 衬线 + 大白底」
 
 引用具体作品的好处：(a) 任何观众都能上网搜到对照 (b) 你逼自己想清楚学的是什么具体技术 (c) 防止「灵感模糊」。
 
 **4.3 每个决策都 trace 回 first principle**
 
-整支片有一句 first principle（如 "Markdown is the new typewriter."）。每个具体决策——配色 / 字体 / 节奏 / chrome——都要能 trace 回这句话。
+整支片有一句 first principle（如 "Markdown is the new typewriter."）。每个具体决策--配色 / 字体 / 节奏 / chrome--都要能 trace 回这句话。
 
 trace 不上的决策就是装饰，删掉。
 
@@ -143,9 +143,9 @@ trace 不上的决策就是装饰，删掉。
 
 「这部片不做的事」清单（紫渐变 / emoji / Lorem ipsum / Inter display / SVG 画人物 / 圆角卡 + 左 border accent）比「这部片做的事」清单更能保护质量。
 
-正向决策无穷多，负向 checklist 是有限的——但负向 checklist 一旦违反就是 slop。
+正向决策无穷多，负向 checklist 是有限的--但负向 checklist 一旦违反就是 slop。
 
-**4.5 写完不要立即实施——隔 30 分钟再读一遍**
+**4.5 写完不要立即实施--隔 30 分钟再读一遍**
 
 写作时大脑在「生产模式」，看不见 inconsistency。隔 30 分钟读自己写的 storyboard，会发现：
 - 某两镜功能重复（删一个）
@@ -161,11 +161,11 @@ trace 不上的决策就是装饰，删掉。
 
 写完 director's notes 后，HTML 实施步骤：
 
-1. **复用 starter components**（`assets/animations.jsx` 的 Stage/Sprite/Easing/interpolate）— 不重新发明
-2. **CSS 变量直接从 Visual System Part II 粘贴** — 不在 HTML 里临时改色
-3. **按 Sprite start/end 时间轴对照 Part IV 时间码** — 不擅自加镜
+1. **复用 starter components**（`assets/animations.jsx` 的 Stage/Sprite/Easing/interpolate）- 不重新发明
+2. **CSS 变量直接从 Visual System Part II 粘贴** - 不在 HTML 里临时改色
+3. **按 Sprite start/end 时间轴对照 Part IV 时间码** - 不擅自加镜
 4. **chrome 元素抽成独立组件**（ChromeA/B/C/D），用 useTime() 驱动状态切换
-5. **destination cards 内容必须真实可读**（不是 fake bar lines）—— 这是 v5 项目里最被反复提及的 120% 细节签名
+5. **destination cards 内容必须真实可读**（不是 fake bar lines）-- 这是 v5 项目里最被反复提及的 120% 细节签名
 6. **每写完一镜就立即截关键帧验证**（用 `?t=NN` URL 参数 + Playwright），不要写完全片再统一验证
 
 ---
@@ -235,7 +235,7 @@ v5f · 草间彌生 Yayoi Kusama（圆点 + 重复 + 单一强色）
 2. 关键帧并排对比（每版同时刻一帧）
 3. 投票：哪个最贴合用户的真实需求
 
-**关键**：不要让 subagent 之间相互参考——它们必须独立产出，否则就会撞到「平均值」。每个 subagent 的指令里要明说「不要重复 v5 的美学」。
+**关键**：不要让 subagent 之间相互参考--它们必须独立产出，否则就会撞到「平均值」。每个 subagent 的指令里要明说「不要重复 v5 的美学」。
 
 ---
 

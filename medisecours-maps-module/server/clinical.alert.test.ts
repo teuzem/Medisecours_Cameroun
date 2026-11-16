@@ -10,7 +10,7 @@ describe("buildOwnerCareRequestAlert", () => {
       patientNote: "Information clinique confidentielle",
     });
 
-    expect(alert.title).toBe("ALERTE URGENCE — demande #42");
+    expect(alert.title).toBe("ALERTE URGENCE - demande #42");
     expect(alert.content).toContain("Niveau déclaré : Urgence");
     expect(alert.content).toContain("établissement #17");
     expect(alert.content).not.toContain("Information clinique confidentielle");
@@ -23,7 +23,7 @@ describe("buildOwnerCareRequestAlert", () => {
       urgency: "soon",
     });
 
-    expect(alert.title).toBe("Nouvelle demande de secours — demande #7");
+    expect(alert.title).toBe("Nouvelle demande de secours - demande #7");
     expect(alert.content).toContain("À traiter rapidement");
     expect(alert.content).toContain("établissement Google Maps sélectionné");
   });

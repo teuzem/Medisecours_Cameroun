@@ -1,6 +1,6 @@
 'use client'
 
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import useSWR from 'swr'
 import {
@@ -71,7 +71,12 @@ export default function AdminAvisEtablissementsPage() {
   const toast = useToast()
   const { t, i18n } = useTranslation()
   const [search, setSearch] = useState('')
-  const deferredSearch = useDeferredValue(search)
+  const [deferredSearch, setDeferredSearch] = useState('')
+
+  useEffect(() => {
+    const handle = window.setTimeout(() => setDeferredSearch(search), 300)
+    return () => window.clearTimeout(handle)
+  }, [search])
   const [statut, setStatut] = useState('')
   const [signales, setSignales] = useState(false)
   const [page, setPage] = useState(1)

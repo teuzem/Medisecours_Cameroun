@@ -17,9 +17,9 @@ export type Relation<T> = Iri | T
 /* Utilisateur (héritage SINGLE_TABLE : Patient | Medecin | Admin)     */
 /* ------------------------------------------------------------------ */
 
-export type UserRole = 'ROLE_USER' | 'ROLE_PATIENT' | 'ROLE_MEDECIN' | 'ROLE_ADMIN'
+export type UserRole = 'ROLE_USER' | 'ROLE_PATIENT' | 'ROLE_MEDECIN' | 'ROLE_ADMIN' | 'ROLE_PERSONNEL' | 'ROLE_ETABLISSEMENT'
 
-export type DiscriminatorType = 'patient' | 'medecin' | 'admin'
+export type DiscriminatorType = 'patient' | 'medecin' | 'admin' | 'personnel' | 'etablissement'
 
 export interface Utilisateur {
   id: string

@@ -323,7 +323,6 @@ class LaboratoireController extends AbstractController
             PersonnelSante::TYPE_TECHNICIEN_LABO,
             PersonnelSante::TYPE_INFIRMIER,
             PersonnelSante::TYPE_SAGE_FEMME,
-            PersonnelSante::TYPE_RECEPTIONNISTE,
         ], 'Création de demande réservée aux soignants et au laboratoire.');
 
         $this->schemaSelfHeal->ensureWriteSchema('labo_examen_create');
@@ -652,13 +651,11 @@ class LaboratoireController extends AbstractController
         if (in_array($personnel->getTypePersonnel(), [
             PersonnelSante::TYPE_INFIRMIER,
             PersonnelSante::TYPE_SAGE_FEMME,
-            PersonnelSante::TYPE_MANIPULATEUR_RADIO,
-            PersonnelSante::TYPE_ARCHIVISTE,
         ], true)) {
             return;
         }
 
-        throw new AccessDeniedHttpException('Le circuit de laboratoire est réservé aux techniciens et soignants.');
+        throw new AccessDeniedHttpException('Le circuit de laboratoire est réservé au technicien et aux soignants.');
     }
 
     private function resolveOwnExamen(int $id, PersonnelSante $personnel): ExamenLaboratoire

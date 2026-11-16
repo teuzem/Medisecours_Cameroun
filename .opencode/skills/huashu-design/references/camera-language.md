@@ -1,6 +1,6 @@
 # Camera Language · 运镜导演体系
 
-> **何时读本文件**：画面里出现任何「镜头级」运动之前——zoom / pan / orbit / parallax /
+> **何时读本文件**：画面里出现任何「镜头级」运动之前--zoom / pan / orbit / parallax /
 > 转场 / 定场谢幕，只要动的是「镜头」而不是「元素」，先读这里再写 timeline。
 > 元素怎么动（入场/stagger/物理感）归 `animation-best-practices.md`；
 > 本文件回答的是**镜头什么时候动、动多大、动多久、镜头之间怎么接**。

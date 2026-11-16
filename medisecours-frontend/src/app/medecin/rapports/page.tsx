@@ -11,7 +11,7 @@ import { useAuth } from '../../../hooks/useAuth'
 import LoadingSpinner from '../../../components/ui/LoadingSpinner'
 import EmptyState from '../../../components/ui/EmptyState'
 import { CONSULTATIONS_KEY } from '../../../lib/keys'
-import { useMySignature, useDocumentSeals, buildPrintSealsHtml } from '../../../lib/documentSeals'
+import { useMySignature, useDocumentSeals, buildPrintSealsHtml, escapePrintHtml } from '../../../lib/documentSeals'
 import { idStrFromRelation } from '../../../types/api'
 
 function idFromRelation(r) {
@@ -96,7 +96,9 @@ export default function MedecinRapportsPage() {
   }
 
   function handlePrint() {
+    const esc = escapePrintHtml
     const patientName = selected?.patient ? `${selected.patient.prenom || ''} ${selected.patient.nom || ''}`.trim() : '-'
+    const medecinName = `${user?.prenom || ''} ${user?.nom || ''}`.trim()
     const sealsHtml = buildPrintSealsHtml({
       medecinPrenom: user?.prenom,
       medecinNom: user?.nom,
@@ -109,32 +111,104 @@ export default function MedecinRapportsPage() {
         dirigeant: t('medecin.rapports.printDirector'),
       },
     })
-    const content = `
-      <html><head><title>${t('medecin.rapports.printTitle', { name: patientName })}</title>
+    const DEEP = '#0F2C52'
+    const TEAL = '#0A4A5C'
+    const SOFT = '#BFE0DD'
+    const nom = seal?.nom ?? 'MediSecours'
+    const monogram = nom.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => esc(w[0]?.toUpperCase() ?? '')).join('') || 'MS'
+    const logoHtml = seal?.logoUrl
+      ? `<img src="${esc(seal.logoUrl)}" alt="" style="max-height:56px;max-width:120px;">`
+      : `<div style="width:56px;height:56px;border-radius:12px;background:${TEAL};color:#fff;font-size:22px;font-weight:700;text-align:center;line-height:56px;font-family:Georgia,serif;">${monogram}</div>`
+    const printDate = new Date().toLocaleDateString(locale)
+    const content = `<!DOCTYPE html>
+      <html lang="${i18n.language === 'en' ? 'en' : 'fr'}"><head><title>${esc(t('medecin.rapports.printTitle', { name: patientName }))}</title>
+      <meta charset="utf-8">
       <style>
-        body { font-family: Arial, sans-serif; padding: 40px; color: #333; }
-        h1 { color: #1D4E89; font-size: 20px; border-bottom: 2px solid #1D4E89; padding-bottom: 8px; }
-        h2 { color: var(--dashboard-accent, #1E3A5F); font-size: 14px; margin-top: 24px; }
-        .meta { font-size: 13px; color: #666; margin-bottom: 20px; }
-        .section { margin-bottom: 16px; white-space: pre-wrap; font-size: 13px; line-height: 1.6; }
-        .footer { margin-top: 40px; font-size: 11px; color: #999; border-top: 1px solid #ddd; padding-top: 8px; }
+        @page { size: A4; margin: 12mm; }
+        * { box-sizing: border-box; }
+        body { font-family: Georgia, 'Times New Roman', serif; color: #1F2A37; font-size: 12px; line-height: 1.6; margin: 0; }
+        .doc-header td { padding: 0 0 10px 0; }
+        .estab-name { font-size: 19px; font-weight: 700; color: ${DEEP}; }
+        .estab-type { font-size: 8px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: #6B7280; margin-top: 3px; }
+        .estab-dir { font-size: 9px; color: #4B5563; margin-top: 3px; }
+        .addr { text-align: right; font-size: 9px; line-height: 1.55; color: #374151; }
+        .addr strong { color: ${DEEP}; }
+        .ident { background: #F2FAF8; border-top: 1px solid ${SOFT}; font-size: 8px; letter-spacing: 0.4px; color: #475569; padding: 5px 10px; margin-bottom: 2px; }
+        .ident strong { color: ${DEEP}; }
+        .rule-1 { border: none; border-top: 3px solid ${TEAL}; margin: 0 0 2px 0; }
+        .rule-2 { border: none; border-top: 1px solid ${SOFT}; margin: 0 0 14px 0; }
+        .doc-kind { font-size: 8.5px; font-weight: 700; letter-spacing: 2.2px; text-transform: uppercase; color: ${TEAL}; }
+        h1.doc-title { font-size: 20px; color: ${DEEP}; margin: 2px 0 0 0; }
+        .ref { text-align: right; }
+        .ref-label { font-size: 7.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: #9CA3AF; }
+        .ref-date { font-size: 9px; color: #4B5563; margin-top: 4px; }
+        .title-rule { border: none; border-top: 1.5px solid rgba(10,74,92,0.35); margin: 10px 0 14px 0; }
+        .kv-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+        .kv-table td { padding: 4px 8px 4px 0; font-size: 11px; vertical-align: bottom; }
+        .kv-label { font-size: 7.5px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #6B7280; }
+        .kv-value { border-bottom: 1px solid #C9CDD3; font-size: 11.5px; font-weight: 600; padding-bottom: 3px; }
+        h2 { color: ${TEAL}; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; border-bottom: 1.5px solid ${SOFT}; padding-bottom: 3px; margin: 16px 0 8px 0; }
+        .section { white-space: pre-wrap; font-size: 12px; line-height: 1.75; }
+        .footer { margin-top: 32px; font-size: 8px; color: #6B7280; border-top: 1.5px solid ${DEEP}; padding-top: 6px; display: flex; justify-content: space-between; gap: 24px; }
       </style></head><body>
-        <h1>${seal?.nom ? seal.nom + ' - ' : ''}${t('medecin.rapports.printDocTitle')}</h1>
-        <div class="meta">
-          <p><strong>${t('medecin.rapports.printPatient')}</strong> ${patientName}</p>
-          <p><strong>${t('medecin.rapports.printDate')}</strong> ${formatDate(selected?.createdAt, locale)}</p>
-          <p><strong>${t('medecin.rapports.printMotif')}</strong> ${selected?.motif || '-'}</p>
-          <p><strong>${t('medecin.rapports.printStatus')}</strong> ${selected?.statut || '-'}</p>
-        </div>
-        <h2>${t('medecin.rapports.observations')}</h2>
-        <div class="section">${observations || t('medecin.rapports.noObservations')}</div>
-        <h2>${t('medecin.rapports.conclusions')}</h2>
-        <div class="section">${conclusions || t('medecin.rapports.noConclusions')}</div>
+        <table style="width: 100%; border-collapse: collapse;" class="doc-header">
+          <tr>
+            <td style="width: 58%;">
+              <table style="border-collapse: collapse;"><tr>
+                <td style="padding-right: 12px; vertical-align: middle;">${logoHtml}</td>
+                <td style="vertical-align: middle;">
+                  <div class="estab-name">${esc(nom)}</div>
+                  <div class="estab-type">Établissement de santé</div>
+                  ${seal?.dirigeantNom ? `<div class="estab-dir">Direction : ${esc(seal.dirigeantNom)}${seal.dirigeantGrade ? ` · ${esc(seal.dirigeantGrade)}` : ''}</div>` : ''}
+                </td>
+              </tr></table>
+            </td>
+            <td class="addr" style="width: 42%; vertical-align: middle;">
+              <strong>${esc(nom)}</strong><br>
+              ${seal?.adresse ? `${esc(seal.adresse)}<br>` : ''}
+              ${[seal?.quartier, seal?.ville, seal?.region].filter(Boolean).map((v) => esc(String(v))).join(', ') + (seal?.quartier || seal?.ville || seal?.region ? '<br>' : '')}
+              ${seal?.telephone ? `Tél. : ${esc(seal.telephone)}<br>` : ''}
+              ${seal?.email ? `${esc(seal.email)}<br>` : ''}
+              ${seal?.siteWeb ? esc(seal.siteWeb) : ''}
+            </td>
+          </tr>
+        </table>
+        <div class="ident"><strong>Réf. étab.</strong> MS-${seal?.centreId ?? '0000'}${seal?.rccm ? ` &nbsp;·&nbsp; <strong>RCCM</strong> ${esc(seal.rccm)}` : ''}${seal?.niu ? ` &nbsp;·&nbsp; <strong>NIU</strong> ${esc(seal.niu)}` : ''}${seal?.agrement ? ` &nbsp;·&nbsp; <strong>Agrément</strong> ${esc(seal.agrement)}` : ''} &nbsp;·&nbsp; Document officiel MediSecours</div>
+        <hr class="rule-1"><hr class="rule-2">
+
+        <table style="width: 100%; border-collapse: collapse;"><tr>
+          <td>
+            <div class="doc-kind">${esc(t('medecin.rapports.printDocTitle'))}</div>
+            <h1 class="doc-title">${esc(t('medecin.rapports.printDocTitle')).toUpperCase()}</h1>
+          </td>
+          <td class="ref">
+            <div class="ref-label">${esc(t('medecin.rapports.printDate'))}</div>
+            <div style="font-size: 12px; font-weight: 700; color: ${DEEP};">${esc(formatDate(selected?.createdAt, locale))}</div>
+            <div class="ref-date">${esc(nom)}, le ${esc(printDate)}</div>
+          </td>
+        </tr></table>
+        <hr class="title-rule">
+
+        <table class="kv-table"><tbody>
+          <tr>
+            <td><span class="kv-label">${esc(t('medecin.rapports.printPatient'))}</span><br><span class="kv-value">${esc(patientName)}</span></td>
+            <td><span class="kv-label">${esc(t('medecin.rapports.printStatus'))}</span><br><span class="kv-value">${esc(selected?.statut || '-')}</span></td>
+          </tr>
+          <tr>
+            <td colspan="2"><span class="kv-label">${esc(t('medecin.rapports.printMotif'))}</span><br><span class="kv-value">${esc(selected?.motif || '-')}</span></td>
+          </tr>
+        </tbody></table>
+
+        <h2>${esc(t('medecin.rapports.observations'))}</h2>
+        <div class="section">${esc(observations) || esc(t('medecin.rapports.noObservations'))}</div>
+        <h2>${esc(t('medecin.rapports.conclusions'))}</h2>
+        <div class="section">${esc(conclusions) || esc(t('medecin.rapports.noConclusions'))}</div>
         ${sealsHtml}
-        <div class="footer">${t('medecin.rapports.printFooter', { date: new Date().toLocaleDateString(locale), name: `${user?.prenom || ''} ${user?.nom || ''}` })}</div>
+        <div class="footer"><span>${esc(t('medecin.rapports.printFooter', { date: printDate, name: medecinName }))}</span><span>${esc(nom)}</span></div>
       </body></html>
     `
     const win = window.open('', '_blank')
+    if (!win) return
     win.document.write(content)
     win.document.close()
     win.print()

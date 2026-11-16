@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import useSWR, { mutate as globalMutate } from 'swr'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Bell, MessageSquare, ArrowRight, CheckCheck, Clock, LoaderCircle, Trash2 } from 'lucide-react'
+import { Bell, MessageSquare, ArrowRight, CheckCheck, Clock, LoaderCircle, Trash2, Baby, CalendarClock, Syringe } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../components/ui/Toast'
 import LoadingSpinner from '../../components/ui/LoadingSpinner'
@@ -22,6 +22,25 @@ interface NotificationRecord {
   link?: string | null
   createdAt: string
   readAt?: string | null
+}
+
+function iconForType(type: string) {
+  switch (type) {
+    case 'rappel_vaccin':
+    case 'vaccination':
+    case 'VACCINATION':
+      return Syringe
+    case 'rappel_anc':
+    case 'rappel_cpon':
+    case 'MATERNITE':
+      return Baby
+    case 'rappel_dpa':
+      return CalendarClock
+    case 'message_received':
+      return MessageSquare
+    default:
+      return Bell
+  }
 }
 
 function timeAgo(dateString, t) {
@@ -216,7 +235,10 @@ export default function NotificationsPage() {
                 >
                   {n.unread && <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-primary-500 dark:bg-mint-400" />}
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-500/10 dark:bg-mint-500/10">
-                    <MessageSquare className="h-5 w-5 text-primary-500 dark:text-mint-400" />
+                    {(() => {
+                      const Icon = iconForType(n.type)
+                      return <Icon className="h-5 w-5 text-primary-500 dark:text-mint-400" />
+                    })()}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">

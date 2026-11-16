@@ -1,4 +1,4 @@
-# nginx/ — le point d'entrée unique de ton serveur
+# nginx/ - le point d'entrée unique de ton serveur
 
 ## Objectif
 
@@ -9,8 +9,8 @@ conteneurs Docker qui, eux, n'écoutent que sur `127.0.0.1`.
 
 Ce dossier contient :
 
-- `site.conf` — la configuration complète et commentée (à poser sur le serveur) ;
-- ce README — où la poser, comment obtenir le certificat, comment vérifier.
+- `site.conf` - la configuration complète et commentée (à poser sur le serveur) ;
+- ce README - où la poser, comment obtenir le certificat, comment vérifier.
 
 Deux notions à fixer avant de commencer :
 
@@ -22,10 +22,10 @@ Deux notions à fixer avant de commencer :
 ## Prérequis
 
 - Ubuntu 24.04 LTS installé et accessible en SSH (voir `../vps/README.md` étapes 0-2).
-- nginx installé (`sudo apt install nginx`) — le script `../vps/03-certbot-https.sh`
+- nginx installé (`sudo apt install nginx`) - le script `../vps/03-certbot-https.sh`
   le fait automatiquement s'il manque.
 - Ton domaine `{{DOMAINE}}` (ainsi que `{{DOMAINE_API}}`, `{{DOMAINE_WS}}` s'ils
-  existent) pointé vers `{{IP_SERVEUR}}` en DNS de type **A** — sans ça, la
+  existent) pointé vers `{{IP_SERVEUR}}` en DNS de type **A** - sans ça, la
   certification Let's Encrypt échouera (cf. dépannage « DNS »).
 - Pour les commandes `docker compose` de ce guide (vérification, dépannage) :
   être dans `docker/` du projet, sinon ajouter `-f docker/docker-compose.yml`
@@ -35,7 +35,7 @@ Référence officielle : https://nginx.org/en/docs/
 
 ## Étapes numérotées
 
-### Étape 1 — Installer nginx (si pas déjà fait)
+### Étape 1 - Installer nginx (si pas déjà fait)
 
 ```bash
 sudo apt update && sudo apt install -y nginx
@@ -56,7 +56,7 @@ curl -I http://localhost/
 # sortie attendue : HTTP/1.1 200 OK  (la page « Welcome to nginx! » par défaut)
 ```
 
-### Étape 2 — Poser `site.conf`
+### Étape 2 - Poser `site.conf`
 
 ```bash
 # 1. copie le fichier sur le serveur (depuis ton ordinateur, dans le dossier du projet)
@@ -75,7 +75,7 @@ sudo rm -f /etc/nginx/sites-enabled/default
 lignes `ssl_certificate` pointent vers un fichier inexistant et nginx refusera de
 démarrer. L'étape suivante crée ces fichiers.
 
-### Étape 3 — Obtenir le certificat HTTPS (certbot)
+### Étape 3 - Obtenir le certificat HTTPS (certbot)
 
 ```bash
 sudo ./vps/03-certbot-https.sh
@@ -105,7 +105,7 @@ n'a pas été créé (DNS ou ordre des étapes) → voir le dépannage plus bas.
 jamais** `systemctl reload` sans avoir lancé `nginx -t` au préalable : une erreur
 de syntaxe bloquerait le redémarrage et couperait tout le site.
 
-### Étape 4 — Vérifier que nginx route bien vers les conteneurs
+### Étape 4 - Vérifier que nginx route bien vers les conteneurs
 
 À faire **après** le démarrage de docker compose (étape 4 de `vps/README.md`) :
 
@@ -115,7 +115,7 @@ curl -I https://{{DOMAINE}}/api/health   # → 200 OK (backend)
 curl -I http://{{DOMAINE}}/              # → 301 vers https://
 ```
 
-### Étape 5 — Comprendre le schéma des `proxy_pass`
+### Étape 5 - Comprendre le schéma des `proxy_pass`
 
 C'est le cœur de `site.conf`, et tout se joue dans le **port** :
 
@@ -149,7 +149,7 @@ Valeurs à remplacer dans `nginx/site.conf` :
 
 | Placeholder | Exemple | Où / comment |
 |---|---|---|
-| `{{DOMAINE}}` | `monapp.fr` | domaine principal — sert aussi à nommer le dossier de certbot (`/etc/letsencrypt/live/{{DOMAINE}}/`) |
+| `{{DOMAINE}}` | `monapp.fr` | domaine principal - sert aussi à nommer le dossier de certbot (`/etc/letsencrypt/live/{{DOMAINE}}/`) |
 | `{{DOMAINE_API}}` | `api.monapp.fr` | sous-domaine API, ou identique à `{{DOMAINE}}` |
 | `{{DOMAINE_WS}}` | `ws.monapp.fr` | sous-domaine temps réel, ou identique à `{{DOMAINE}}` |
 | `{{PORT_FRONTEND}}` | `3000` | doit être **strictement identique** à `PORT_FRONTEND` de `docker/.env` |
@@ -179,7 +179,7 @@ le contraire (voir dépannage).
 
 ## Dépannage (3 pannes probables)
 
-### Panne 1 — `502 Bad Gateway`
+### Panne 1 - `502 Bad Gateway`
 
 **Symptôme** : la page HTTPS s'affiche mal, `error.log` contient
 `connect() failed (111: Connection refused) while connecting to upstream`.
@@ -200,7 +200,7 @@ Deux cas fréquents : (a) le conteneur est `Exit` → `docker compose up -d back
 (b) le port de `site.conf` diffère de celui de `docker/.env` → aligne-les, puis
 `sudo nginx -t && sudo systemctl reload nginx`.
 
-### Panne 2 — `nginx: [emerg] SSL_certificate ... no such file or directory`
+### Panne 2 - `nginx: [emerg] SSL_certificate ... no such file or directory`
 
 **Symptôme** : `nginx -t` échoue, ou `systemctl reload nginx` refuse.
 C'est un problème de **certificat**, pas de syntaxe.
@@ -221,7 +221,7 @@ sudo nginx -t                         # DOIT passer avant tout rechargement
 sudo systemctl reload nginx
 ```
 
-### Panne 3 — `DNS_NOT_FOUND` / certbot échoue avec `urn:ietf:params:acme:error:unauthorized`
+### Panne 3 - `DNS_NOT_FOUND` / certbot échoue avec `urn:ietf:params:acme:error:unauthorized`
 
 **Symptôme** : certbot affiche `Some required domains are not yet pointing to this
 server` ou `Invalid response from http://{{DOMAINE}}/.well-known/acme-challenge/...`.

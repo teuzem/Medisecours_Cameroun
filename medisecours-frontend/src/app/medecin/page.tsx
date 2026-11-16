@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
@@ -7,21 +6,28 @@ import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import useSWR from 'swr'
 import {
-  Users, UserCog, HeartPulse, CalendarCheck,
-  ClipboardList, AlertTriangle, Search,
-  ChevronRight, Star, Calendar, Clock,
-  Stethoscope, MessageSquare, Phone,
+  Users, HeartPulse, CalendarCheck,
+  ClipboardList, AlertTriangle,
+  ChevronRight, Star, Calendar,
+  Stethoscope, MessageSquare,
   ArrowRight, Activity,
-  RefreshCw, ChevronLeft, Siren,
+  Siren,
 } from 'lucide-react'
 import api from '../../api/axios'
 import { useAuth } from '../../hooks/useAuth'
 import { useWebSocket } from '../../hooks/useWebSocket'
 import { imgUrl } from '../../lib/config'
+import { useToast } from '../../components/ui/Toast'
 import LoadingSpinner from '../../components/ui/LoadingSpinner'
 import Avatar from '../../components/ui/Avatar'
 import CertifiedBadge from '../../components/ui/CertifiedBadge'
 import DashboardAnalytics from '../../components/medecin/dashboard/DashboardAnalytics'
+import DashboardAlerts from '../../components/medecin/dashboard/DashboardAlerts'
+import DashboardMotifsCloud from '../../components/medecin/dashboard/DashboardMotifsCloud'
+import DashboardBloodAllergies from '../../components/medecin/dashboard/DashboardBloodAllergies'
+import DashboardRatingsDistrib from '../../components/medecin/dashboard/DashboardRatingsDistrib'
+import DashboardCatalogueSearch from '../../components/medecin/dashboard/DashboardCatalogueSearch'
+import DashboardPresenceStatus from '../../components/medecin/dashboard/DashboardPresenceStatus'
 import AffiliationsCard from '../../components/medecin/AffiliationsCard'
 import Toggle from '../../components/ui/Toggle'
 import { DASHBOARD_KEY } from '../../lib/keys'
@@ -92,6 +98,7 @@ const PRIORITE_BADGE: Record<string, { bg: string; text: string }> = {
  * lecture côté API). Coupé = seules ses prises en charge restent visibles.
  */
 function SosDisponibiliteCard({ t }: { t: (key: string) => string }) {
+  const toast = useToast()
   const [actif, setActif] = useState(true)
   const [charge, setCharge] = useState(true)
   const [bascule, setBascule] = useState(false)
@@ -118,7 +125,8 @@ function SosDisponibiliteCard({ t }: { t: (key: string) => string }) {
       await api.patch('/api/me/disponibilite', { sosAlertesActive: next })
       setActif(next)
     } catch {
-      // échec silencieux : l'interrupteur garde l'état serveur
+      // L'interrupteur garde l'état serveur ; l'utilisateur doit savoir que ça a échoué.
+      toast.error(t('medecin.overview.sosToggleErreur'))
     } finally {
       setBascule(false)
     }
@@ -259,6 +267,14 @@ export default function MedecinDashboard() {
 
         {/* Animated Analytics Charts */}
         <DashboardAnalytics data={data} period={analyticsPeriod} onPeriodChange={handlePeriodChange} />
+
+        {/* Extensions du tableau de bord : alertes de garde, motifs, sang/allergies, notes */}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <DashboardAlerts alerts={data?.alerts} />
+          <DashboardMotifsCloud motifsCount={data?.motifsCount ?? []} />
+          <DashboardBloodAllergies bloodDistribution={data?.bloodDistribution ?? {}} allergies={data?.allergies} />
+          <DashboardRatingsDistrib ratingsDistribution={data?.ratingsDistribution ?? {}} totalAvis={totalAvis} noteMoyenne={noteMoyenne} />
+        </div>
 
         {/* Consultation Progress Table (like "Recruitment Progress") */}
         <div className="dashboard-panel rounded-xl p-5">
@@ -406,6 +422,9 @@ export default function MedecinDashboard() {
           </div>
         </div>
 
+        {/* Présence de garde (toggle + créneaux) */}
+        <DashboardPresenceStatus user={user} />
+
         <hr className="border-[#F3F4F6]" />
 
         {/* Schedule Calendar */}
@@ -541,6 +560,9 @@ export default function MedecinDashboard() {
         </div>
 
         <hr className="border-[#F3F4F6]" />
+
+        {/* Recherche dans le catalogue de maladies (aide à la décision) */}
+        <DashboardCatalogueSearch />
 
         {/* Quick Stats (like "Ready For Training") */}
         <div>

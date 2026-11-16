@@ -1,4 +1,4 @@
-# Déploiement sur Vercel — procédure de A à Z
+# Déploiement sur Vercel - procédure de A à Z
 
 **Sous-dossier :** `vercel/`
 **Durée estimée :** 15 minutes.
@@ -11,7 +11,7 @@ Déployer le frontend `{{NOM_PROJET}}` sur **Vercel**, la plateforme créée par
 Next.js : détection automatique du framework, rendu serveur (SSR) géré pour toi, **site de
 prévisualisation pour chaque Pull Request**, rollback en 1 clic.
 
-C'est la plateforme la plus « facile » — **à condition de connaître ses limites** (voir la section
+C'est la plateforme la plus « facile » - **à condition de connaître ses limites** (voir la section
 dédiée, surtout pour les WebSockets du projet).
 
 ---
@@ -40,7 +40,7 @@ dédiée, surtout pour les WebSockets du projet).
 Dès l'étape 4 validée, chaque `git push` sur `main` redéploie, et chaque **Pull Request** reçoit
 une URL d'aperçu propre.
 
-**Vérifie le preset** : si Vercel affiche « Other », c'est qu'il n'a pas détecté le projet —
+**Vérifie le preset** : si Vercel affiche « Other », c'est qu'il n'a pas détecté le projet -
 remets **Next.js**, sinon il publiera un dossier vide (site 404).
 
 ### 2. Choisir la version de Node : **22**
@@ -103,7 +103,7 @@ Pour **chaque** variable, tu choisis les environnements auxquels elle s'applique
 | `NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN` | *(token réel)* | Au build | Production + Preview | Pas de repli de carte |
 | `NODE_VERSION` | `22` | Au build | Production (+ Preview) | Build sur un Node non supporté |
 
-**Build-time vs runtime — la distinction qui cause 90 % des mises en prod ratées :**
+**Build-time vs runtime - la distinction qui cause 90 % des mises en prod ratées :**
 
 - **Build-time (« au build »)** : la valeur est **cuite dans le JavaScript** livré au navigateur.
   C'est le cas de **toutes** les `NEXT_PUBLIC_*` **et** de `API_BASE_URL`.
@@ -145,7 +145,7 @@ défaut) redirige tout le HTTP vers le HTTPS.
 1. **Deployments** → le build en cours (1 à 4 min).
 2. **Sortie attendue :** `Ready` + une pastille verte, et le lien `https://<projet>.vercel.app`.
 
-**Prévisualisation par Pull Request — automatique :**
+**Prévisualisation par Pull Request - automatique :**
 1. Ouvre une **Pull Request** sur GitHub.
 2. Vercel déploie le code de la branche et **publie un commentaire** dans la PR avec l'URL :
    `https://<projet>-git-<branche>-<equipe>.vercel.app`.
@@ -176,7 +176,7 @@ vercel login
 # 3. lie le dossier local au projet (à faire UNE fois dans le dossier du projet)
 vercel link
 
-# 4. déploie en APERÇU (URL jetable) — c'est le comportement PAR DÉFAUT
+# 4. déploie en APERÇU (URL jetable) - c'est le comportement PAR DÉFAUT
 vercel
 
 # 5. déploie sur le domaine de PRODUCTION
@@ -187,7 +187,7 @@ vercel logs <url-du-projet>
 ```
 **Sortie attendue :** `✔ Production: https://{{DOMAINE}}`.
 **Sécurité :** sans `--prod`, tu ne risques **rien** : le déploiement part en aperçu.
-Utilise `vercel --prod` uniquement quand tu es sûr — ça publie sur le vrai domaine.
+Utilise `vercel --prod` uniquement quand tu es sûr - ça publie sur le vrai domaine.
 
 ---
 
@@ -198,7 +198,7 @@ Utilise `vercel --prod` uniquement quand tu es sûr — ça publie sur le vrai d
 | **Pas de WebSocket longue durée** | Les fonctions Vercel sont **éphémères** : elles vivent quelques secondes à 26 secondes, puis meurent. Une connexion WebSocket doit rester ouverte **des heures**. | ⚠️ **Le service temps réel du projet (port 8081, chemin `/ws`) ne peut PAS tourner sur Vercel.** → Héberge-le **ailleurs** (un VPS : [`../coolify/README.md`](../coolify/README.md)) et mets `NEXT_PUBLIC_WS_URL=wss://{{DOMAINE_WS}}/ws`. Si tu laisses la valeur vide → repli `ws://127.0.0.1:8081/ws` = **plus de temps réel, sans aucun message d'erreur** (piège 5). |
 | **Durée des fonctions** | Quelques secondes par requête (plan Hobby), jusqu'à ~60 s sur les plans payants. | Un build ou un traitement long échoue en `Function timed out`. Le **build** lui-même a ses propres quotas (durée/dépendances). |
 | **Quotas du plan gratuit** | Bande passante, durée de build, nombre de déploiements, fonctions par mois. | Un pic de trafic ou 50 rebuilds dans la journée peuvent **épuiser le quota** → les déploiements suivants sont refusés jusqu'au mois suivant. |
-| **`output: 'standalone'` ignoré** | Ce mode produit `.next/standalone/server.js`, fait pour **un serveur Node que tu gères**. Vercel fournit **son propre** runtime Next.js. | ⚠️ Si le build échoue ou si les pages ne se rendent pas, c'est peut-être ce conflit → solution : passer par Coolify (là où `standalone` est conçu pour), ou conditionner `output` selon la cible (à **rebuilder** ensuite — piège 1). |
+| **`output: 'standalone'` ignoré** | Ce mode produit `.next/standalone/server.js`, fait pour **un serveur Node que tu gères**. Vercel fournit **son propre** runtime Next.js. | ⚠️ Si le build échoue ou si les pages ne se rendent pas, c'est peut-être ce conflit → solution : passer par Coolify (là où `standalone` est conçu pour), ou conditionner `output` selon la cible (à **rebuilder** ensuite - piège 1). |
 | **Coût qui suit le trafic** | Les plans gratuits ont des quotas ; au-delà, le prix monte avec la usage. | Pour un trafic **prévisible et maîtrisé**, un VPS (~12 €/mois, prix **fixe**) coûte souvent moins cher à partir d'un certain volume. |
 
 ### Quand préférer Coolify + VPS (résumé honnête)
@@ -257,13 +257,13 @@ Dans le navigateur :
 2. F12 → **Console** → aucune ligne `Mixed Content` ni `WebSocket connection ... failed`.
 3. F12 → **Réseau** → appels `/api/*` en **200**.
 4. Teste le **temps réel** (deux fenêtres) : si le WS est mal configuré, il **ne se passera rien**,
-   sans erreur — d'où l'importance du test 2 ci-dessus.
+   sans erreur - d'où l'importance du test 2 ci-dessus.
 
 ---
 
 ## Dépannage
 
-### Erreur 1 — `Permission denied` / `EACCES` pendant le build
+### Erreur 1 - `Permission denied` / `EACCES` pendant le build
 
 **Cause :** une étape tente d'écrire dans un dossier en lecture seule, ou tente de modifier un
 fichier enracine (`package.json`, `.next/...`).
@@ -277,10 +277,10 @@ fichier enracine (`package.json`, `.next/...`).
    - `EACCES` sur `~/.npm` → cache npm : ajoute la variable
      `NPM_CONFIG_CACHE=/tmp/.npm-cache` dans *Environment Variables*, puis **redeploy**.
 
-**À ne pas faire :** « corriger » en mettant des `chmod 777` dans le build — ça marche en local
+**À ne pas faire :** « corriger » en mettant des `chmod 777` dans le build - ça marche en local
 et reste interdit chez Vercel.
 
-### Erreur 2 — Port déjà utilisé / `EADDRINUSE` / « une fonction écoute sur 3000 »
+### Erreur 2 - Port déjà utilisé / `EADDRINUSE` / « une fonction écoute sur 3000 »
 
 **Cause :** ton code essaie de **lancer lui-même un serveur** pendant le build ou dans une
 fonction (`next start`, `node server.js`, un service WS sur 8081). Chez Vercel, **on ne choisit
@@ -297,7 +297,7 @@ pas le port** : c'est la plateforme qui donne un port à chaque invocation de fo
   Stop-Process -Id <PID> -Force
   ```
 
-### Erreur 3 — DNS non propagé : domaine en `Invalid Configuration`
+### Erreur 3 - DNS non propagé : domaine en `Invalid Configuration`
 
 **Cause :** les enregistrements DNS ne sont pas encore visibles quand Vercel vérifie le domaine,
 ou ils sont mal renseignés.
@@ -319,7 +319,7 @@ nslookup -type=NS {{DOMAINE}}   # vérifie auprès de quels serveurs de noms le 
 |---|---|---|
 | Variables « non prises » en prod | Piège 1 : injectées **au build** | *Deployments → ⋯ → Redeploy* **en décochant le cache** (un redeploy avec cache republie l'ancien JS) |
 | `/api/*` → 404 | `API_BASE_URL` absente/fausse au build | Corrige dans *Environment Variables* → **Redeploy** sans cache |
-| Site buildé mais **page blanche** | `/_next/static/...` en 404 | F12 → Réseau : vérifie le **Framework Preset = Next.js** (étape 1) — un preset « Other » publie les mauvais fichiers |
+| Site buildé mais **page blanche** | `/_next/static/...` en 404 | F12 → Réseau : vérifie le **Framework Preset = Next.js** (étape 1) - un preset « Other » publie les mauvais fichiers |
 | `Function timed out` | Traitement trop long dans une fonction | Raccourcis la fonction, ou déplace le traitement sur le backend / un Vercel Cron |
 | Build échoue sur un prerender (`Error occurred prerendering page`) | Bug **Turbopack** connu du projet | **Settings → General → Build & Development → Build Command** → `npm run build -- --webpack` (le `--` passe l'argument à Next.js, pas à npm) |
 | Le temps réel ne marche **jamais** | Piège 5 : `NEXT_PUBLIC_WS_URL` vide ou service WS introuvable | Vercel **ne peut pas** héberger le service 8081 → VPS + `wss://{{DOMAINE_WS}}/ws` |

@@ -25,6 +25,9 @@ class DossierEvenement
     public const TYPE_DOCUMENT = 'DOCUMENT';
     public const TYPE_LABO = 'LABO';
     public const TYPE_RADIO = 'RADIO';
+    public const TYPE_MATERNITE = 'MATERNITE';
+    public const TYPE_NURSING = 'NURSING';
+    public const TYPE_VACCINATION = 'VACCINATION';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

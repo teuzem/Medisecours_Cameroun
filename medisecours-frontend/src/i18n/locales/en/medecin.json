@@ -114,7 +114,8 @@
       "receivedReviews": "Reviews received",
       "pending": "Pending",
       "urgent": "Urgent",
-      "doctorFallback": "Doctor"
+      "doctorFallback": "Doctor",
+      "sosToggleErreur": "Update failed. Please try again."
     },
     "header": {
       "catPatients": "Patients",
@@ -190,6 +191,7 @@
     },
     "messages": {
       "loadError": "Unable to load the messaging.",
+      "previewImage": "Image",
       "noPatientFound": "No patient found.",
       "loadPatientsError": "Unable to load the patient list.",
       "loadConversationError": "Unable to load the conversation.",

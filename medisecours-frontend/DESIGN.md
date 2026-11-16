@@ -1,4 +1,4 @@
-# MediSecours — Système de design « Protocole mural »
+# MediSecours - Système de design « Protocole mural »
 
 Contrat complet : `docs/design-direction-contract.md`. Ce document résume le système appliqué.
 
@@ -25,16 +25,16 @@ sable + navy ; sombre = navy profond + accent mint).
 
 ## Typographie
 
-- Display : **Archivo** (500–800), titres, `font-display`.
-- Texte : **Source Sans 3** (400–700), corps, `font-sans`.
-- Polices **auto-hébergées** (woff2 dans `src/app/fonts/`) — aucune police
+- Display : **Archivo** (500-800), titres, `font-display`.
+- Texte : **Source Sans 3** (400-700), corps, `font-sans`.
+- Polices **auto-hébergées** (woff2 dans `src/app/fonts/`) - aucune police
   tierce distante.
-- Échelle : display max 6rem ; mesure du corps 65–75ch ; `tabular-nums` sur les
+- Échelle : display max 6rem ; mesure du corps 65-75ch ; `tabular-nums` sur les
   chiffres.
 
 ## Forme
 
-- Rayons : `--radius-xs` 1px à `--radius-4xl` 8px (les anciens 16–32px sont
+- Rayons : `--radius-xs` 1px à `--radius-4xl` 8px (les anciens 16-32px sont
   écrasés). Pastilles `rounded-full` réservées aux badges d'état et aux pastilles
   de marqueur/carte.
 - Ombres : décalées navy (`--shadow-*`), jamais de halo à offset zéro.
@@ -73,8 +73,8 @@ d'accueil d'établissement.
 
 ## Sources de vérité
 
-- `PRODUCT.md` (racine du dépôt) — produit.
-- `docs/design-direction-contract.md` — contrat de direction.
-- `src/app/globals.css` — tokens, thèmes, conversions.
-- `src/app/carte/maps.css` — carte.
-- `src/app/fonts/` — Archivo + Source Sans 3.
+- `PRODUCT.md` (racine du dépôt) - produit.
+- `docs/design-direction-contract.md` - contrat de direction.
+- `src/app/globals.css` - tokens, thèmes, conversions.
+- `src/app/carte/maps.css` - carte.
+- `src/app/fonts/` - Archivo + Source Sans 3.

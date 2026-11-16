@@ -34,6 +34,19 @@ const ALLOWED_EVENTS = new Set([
   'language_changed',
   'user_online',
   'user_offline',
+  'rappel_sante',
+  'etablissement_annonce',
+  'etablissement_publication',
+  'dossier_mis_a_jour',
+  'soin_mis_a_jour',
+  'pharmacie_mise_a_jour',
+  'sos_creee',
+  'sos_verifiee',
+  'sos_prise_en_charge',
+  'sos_cloturee',
+  'sos_relayee',
+  'sos_suivi',
+  'sos_admin',
 ])
 
 if (!PUBLISH_SECRET || PUBLISH_SECRET.length < 32) {

@@ -20,7 +20,7 @@ de la plateforme depuis un dashboard admin dédié.
 - LexikJWTAuthenticationBundle (JWT TTL configurable via `JWT_TTL`, 3600s par défaut)
 - Google API Client + composer/ca-bundle (fix SSL Windows)
 - Nelmio CORS
-- WebSocket temps réel (Node.js) — notifications consultations + messages
+- WebSocket temps réel (Node.js) - notifications consultations + messages
 - VichUploader (upload fichiers / photos profil)
 - Gedmo Doctrine Extensions (SoftDelete, Loggable)
 - PHPUnit / Symfony PHPUnit Bridge (34 tests)
@@ -36,8 +36,8 @@ de la plateforme depuis un dashboard admin dédié.
 - Leaflet + react-leaflet (carte interactive centres de santé)
 
 ### Temps réel
-- WebSocket (Node.js) — notifications consultations, auth par message JWT
-- WebSocket (Node.js) — notifications temps réel
+- WebSocket (Node.js) - notifications consultations, auth par message JWT
+- WebSocket (Node.js) - notifications temps réel
 
 ---
 
@@ -82,30 +82,30 @@ MediSecours/
 │   │   └── generate_*.php
 │   │
 │   ├── migrations/
-│   │   ├── Version20260629152913.php    — structure initiale
-│   │   ├── Version20260629153544.php    — ajustements
-│   │   ├── Version20260630094544.php    — centres de santé
-│   │   ├── Version20260630102325.php    — messages/consultations
-│   │   ├── Version20260630112006.php    — média objects
-│   │   ├── Version20260630143000.php    — disponibilités
-│   │   ├── Version20260630144500.php    — ajustements types
-│   │   ├── Version20260701170758.php    — ajustements
-│   │   ├── Version20260702100000.php    — email_verified, tokens, avis
-│   │   ├── Version20260702122044.php    — index Doctrine, séquence avis
-│   │   ├── Version20260702131711.php    — allergies/contacts JSON
-│   │   ├── Version20260706100000.php    — conversations
-│   │   ├── Version20260706110000.php    — participants
-│   │   ├── Version20260706120000.php    — prescriptions
-│   │   ├── Version20260708072430.php    — ajustements
-│   │   ├── Version20260708073421.php    — statuts consultation
-│   │   ├── Version20260708092229.php    — priorité
-│   │   ├── Version20260708105127.php    — date consultation
-│   │   ├── Version20260710145130.php    — ajustements
-│   │   ├── Version20260714090703.php    — ajustements
-│   │   ├── Version20260714092255.php    — ajustements
-│   │   ├── Version20260714125324.php    — ajustements
-│   │   ├── Version20260716122012.php    — ajustements
-│   │   └── Version20260717101726.php    — dernier ajustement
+│   │   ├── Version20260629152913.php    - structure initiale
+│   │   ├── Version20260629153544.php    - ajustements
+│   │   ├── Version20260630094544.php    - centres de santé
+│   │   ├── Version20260630102325.php    - messages/consultations
+│   │   ├── Version20260630112006.php    - média objects
+│   │   ├── Version20260630143000.php    - disponibilités
+│   │   ├── Version20260630144500.php    - ajustements types
+│   │   ├── Version20260701170758.php    - ajustements
+│   │   ├── Version20260702100000.php    - email_verified, tokens, avis
+│   │   ├── Version20260702122044.php    - index Doctrine, séquence avis
+│   │   ├── Version20260702131711.php    - allergies/contacts JSON
+│   │   ├── Version20260706100000.php    - conversations
+│   │   ├── Version20260706110000.php    - participants
+│   │   ├── Version20260706120000.php    - prescriptions
+│   │   ├── Version20260708072430.php    - ajustements
+│   │   ├── Version20260708073421.php    - statuts consultation
+│   │   ├── Version20260708092229.php    - priorité
+│   │   ├── Version20260708105127.php    - date consultation
+│   │   ├── Version20260710145130.php    - ajustements
+│   │   ├── Version20260714090703.php    - ajustements
+│   │   ├── Version20260714092255.php    - ajustements
+│   │   ├── Version20260714125324.php    - ajustements
+│   │   ├── Version20260716122012.php    - ajustements
+│   │   └── Version20260717101726.php    - dernier ajustement
 │   │
 │   ├── public/
 │   │   ├── index.php
@@ -123,14 +123,14 @@ MediSecours/
 │   │   │   └── TestEmailCommand.php
 │   │   │
 │   │   ├── Controller/
-│   │   │   ├── AdminDashboardController.php   — dashboard admin (KPIs, graphique)
-│   │   │   ├── AdminMedecinController.php      — validation médecins
-│   │   │   ├── AdminUserController.php         — CRUD users admin
+│   │   │   ├── AdminDashboardController.php   - dashboard admin (KPIs, graphique)
+│   │   │   ├── AdminMedecinController.php      - validation médecins
+│   │   │   ├── AdminUserController.php         - CRUD users admin
 │   │   │   ├── GoogleAuthController.php
-│   │   │   ├── HealthController.php            — /api/health
+│   │   │   ├── HealthController.php            - /api/health
 │   │   │   ├── ImportMedecinController.php
-│   │   │   ├── JWTController.php               — login/register/verify/reset
-│   │   │   ├── MedecinPublicController.php     — profils publics
+│   │   │   ├── JWTController.php               - login/register/verify/reset
+│   │   │   ├── MedecinPublicController.php     - profils publics
 │   │   │   ├── PatientController.php
 │   │   │   ├── SearchController.php
 │   │   │   ├── Admin/
@@ -143,15 +143,15 @@ MediSecours/
 │   │   │   │   ├── UploadCentreImageController.php
 │   │   │   │   └── UploadMaladieImageController.php
 │   │   │   └── Api/
-│   │   │       ├── MedecinDashboardController.php  — dashboard médecin agrégé
-│   │   │       ├── UnreadMessagesController.php    — compteur messages non lus
+│   │   │       ├── MedecinDashboardController.php  - dashboard médecin agrégé
+│   │   │       ├── UnreadMessagesController.php    - compteur messages non lus
 │   │   │       └── UploadMessageMediaController.php
 │   │   │
 │   │   ├── DataFixtures/
-│   │   │   └── AppFixtures.php       — admin + 5 médecins + 20 patients
+│   │   │   └── AppFixtures.php       - admin + 5 médecins + 20 patients
 │   │   │
 │   │   ├── Doctrine/
-│   │   │   └── CurrentUserExtension.php  — filtre auto collections par user
+│   │   │   └── CurrentUserExtension.php  - filtre auto collections par user
 │   │   │
 │   │   ├── DTO/
 │   │   │   ├── CentreDeSanteImportDTO.php
@@ -160,15 +160,15 @@ MediSecours/
 │   │   │   └── PremierSoinImportDTO.php
 │   │   │
 │   │   ├── Entity/
-│   │   │   ├── User.php / Patient.php / Medecin.php   — héritage SINGLE_TABLE
+│   │   │   ├── User.php / Patient.php / Medecin.php   - héritage SINGLE_TABLE
 │   │   │   ├── Admin.php
 │   │   │   ├── Categorie.php / Maladie.php / PremierSoin.php
 │   │   │   ├── CentreDeSante.php
-│   │   │   ├── Consultation.php    — statuts OUVERTE/EN_COURS/TERMINEE/ANNULEE
-│   │   │   ├── Conversation.php    — conversations entre participants
-│   │   │   ├── Message.php         — messages texte + média
-│   │   │   ├── Prescription.php    — prescriptions médicales
-│   │   │   ├── Avis.php            — avis patients (note 1-5, signalement)
+│   │   │   ├── Consultation.php    - statuts OUVERTE/EN_COURS/TERMINEE/ANNULEE
+│   │   │   ├── Conversation.php    - conversations entre participants
+│   │   │   ├── Message.php         - messages texte + média
+│   │   │   ├── Prescription.php    - prescriptions médicales
+│   │   │   ├── Avis.php            - avis patients (note 1-5, signalement)
 │   │   │   └── MediaObject.php
 │   │   │
 │   │   ├── Enum/
@@ -182,8 +182,8 @@ MediSecours/
 │   │   │   └── WebSocketNotificationHandler.php
 │   │   │
 │   │   ├── Repository/
-│   │   │   ├── AvisRepository.php          — noteMoyenne, noteDistribution
-│   │   │   ├── CentreDeSanteRepository.php — Haversine SQL
+│   │   │   ├── AvisRepository.php          - noteMoyenne, noteDistribution
+│   │   │   ├── CentreDeSanteRepository.php - Haversine SQL
 │   │   │   ├── ConsultationRepository.php
 │   │   │   ├── ConversationRepository.php
 │   │   │   ├── MessageRepository.php
@@ -195,24 +195,24 @@ MediSecours/
 │   │   │       └── MedecinVoter.php
 │   │   │
 │   │   ├── Service/
-│   │   │   ├── AdminDashboardService.php         — KPIs admin (COUNT/GROUP BY)
-│   │   │   ├── MedecinDashboardService.php       — agrégats SQL dashboard médecin
+│   │   │   ├── AdminDashboardService.php         - KPIs admin (COUNT/GROUP BY)
+│   │   │   ├── MedecinDashboardService.php       - agrégats SQL dashboard médecin
 │   │   │   ├── CentreDeSanteImportService.php
 │   │   │   ├── ConsultationEmailService.php
 │   │   │   ├── EmailVerificationService.php
 │   │   │   ├── MaladieImportService.php
 │   │   │   ├── MedecinImportService.php
-│   │   │   ├── PdfGeneratorService.php           — PDF ordonnances
+│   │   │   ├── PdfGeneratorService.php           - PDF ordonnances
 │   │   │   ├── PremierSoinImportService.php
-│   │   │   ├── UserSerializer.php                — sérialisation centralisée
+│   │   │   ├── UserSerializer.php                - sérialisation centralisée
 │   │   │   └── WebSocketNotifier.php
 │   │   │
 │   │   └── State/
 │   │       ├── AvisProcessor.php
-│   │       ├── CentreDeSanteProcheProvider.php   — géolocalisation Haversine
-│   │       ├── ConsultationProcessor.php         — logique métier consultations
+│   │       ├── CentreDeSanteProcheProvider.php   - géolocalisation Haversine
+│   │       ├── ConsultationProcessor.php         - logique métier consultations
 │   │       ├── MaladieSearchProvider.php
-│   │       ├── MessageProcessor.php              — dispatche vers WebSocket après persistance
+│   │       ├── MessageProcessor.php              - dispatche vers WebSocket après persistance
 │   │       ├── PrescriptionProcessor.php
 │   │       └── UserPasswordHasherProcessor.php
 │   │
@@ -230,49 +230,49 @@ MediSecours/
 │
 ├── medisecours-frontend/
 │   ├── package.json
-│   ├── next.config.mjs          — proxy /api/* → Symfony :8000
+│   ├── next.config.mjs          - proxy /api/* → Symfony :8000
 │   ├── tsconfig.json
 │   ├── .env.local
 │   │
 │   ├── server/
-│   │   ├── package.json         — jsonwebtoken + ws
-│   │   └── websocket-server.js  — auth JWT par message, notifications temps réel
+│   │   ├── package.json         - jsonwebtoken + ws
+│   │   └── websocket-server.js  - auth JWT par message, notifications temps réel
 │   │
 │   └── src/
-│       ├── middleware.ts         — protège /medecin/*, /admin/*, /messages/*
+│       ├── middleware.ts         - protège /medecin/*, /admin/*, /messages/*
 │       │
 │       ├── api/
-│       │   ├── axios.ts         — instance Axios + intercepteurs JWT/401
+│       │   ├── axios.ts         - instance Axios + intercepteurs JWT/401
 │       │   └── admin.ts
 │       │
 │       ├── contexts/
-│       │   ├── AuthContext.tsx   — état auth global (mounted, isAdmin, isMedecin)
+│       │   ├── AuthContext.tsx   - état auth global (mounted, isAdmin, isMedecin)
 │       │   └── NotificationContext.tsx
 │       │
 │       ├── hooks/
 │       │   ├── useAuth.ts
 │       │   ├── useConsultationCount.ts
 │       │   ├── useDebounce.ts
-│       │   ├── useGeolocation.ts        — GPS navigateur
+│       │   ├── useGeolocation.ts        - GPS navigateur
 │       │   ├── useUnreadCount.ts
-│       │   └── useWebSocket.ts           — auth handshake JWT, flush sur auth_ok
+│       │   └── useWebSocket.ts           - auth handshake JWT, flush sur auth_ok
 │       │
 │       ├── lib/
 │       │   ├── api.ts
 │       │   ├── config.ts
 │       │   ├── consultations.ts
-│       │   ├── cookies.ts               — sync localStorage ↔ cookie pour middleware
-│       │   ├── fetcher.ts               — config SWR globale (deduplication 2min)
+│       │   ├── cookies.ts               - sync localStorage ↔ cookie pour middleware
+│       │   ├── fetcher.ts               - config SWR globale (deduplication 2min)
 │       │   ├── iconMapping.ts
-│       │   └── keys.ts                  — clés SWR centralisées (DASHBOARD_KEY, etc.)
+│       │   └── keys.ts                  - clés SWR centralisées (DASHBOARD_KEY, etc.)
 │       │
 │       ├── types/
-│       │   └── api.ts                   — types TypeScript (DashboardData, Consultation, etc.)
+│       │   └── api.ts                   - types TypeScript (DashboardData, Consultation, etc.)
 │       │
 │       ├── components/
-│       │   ├── CentresMap.tsx            — carte Leaflet
+│       │   ├── CentresMap.tsx            - carte Leaflet
 │       │   ├── admin/
-│       │   │   ├── CrudTable.tsx         — table CRUD générique
+│       │   │   ├── CrudTable.tsx         - table CRUD générique
 │       │   │   ├── CategoryEditModal.tsx
 │       │   │   ├── DiseaseDetailModal.tsx
 │       │   │   ├── DiseaseEditModal.tsx
@@ -298,17 +298,17 @@ MediSecours/
 │       │   │   ├── MedecinHeader.tsx
 │       │   │   ├── MedecinSidebar.tsx
 │       │   │   └── dashboard/
-│       │   │       ├── DashboardAlerts.tsx          — alertes (>48h, urgentes)
-│       │   │       ├── DashboardBloodAllergies.tsx  — groupes sanguins + allergies
-│       │   │       ├── DashboardCatalogueSearch.tsx — recherche catalogue maladies
-│       │   │       ├── DashboardFunnel.tsx          — répartition par statut
-│       │   │       ├── DashboardMotifsCloud.tsx     — nuage de motifs
-│       │   │       ├── DashboardPresenceStatus.tsx  — toggle présence en ligne
-│       │   │       ├── DashboardRatingsDistrib.tsx  — distribution avis
-│       │   │       ├── DashboardRecentPatients.tsx  — 5 derniers patients
-│       │   │       ├── DashboardRiskPatients.tsx    — patients à risque
-│       │   │       ├── DashboardTimeline.tsx        — série temporelle 30j
-│       │   │       └── DashboardUpcomingAppointments.tsx — prochains RDV
+│       │   │       ├── DashboardAlerts.tsx          - alertes (>48h, urgentes)
+│       │   │       ├── DashboardBloodAllergies.tsx  - groupes sanguins + allergies
+│       │   │       ├── DashboardCatalogueSearch.tsx - recherche catalogue maladies
+│       │   │       ├── DashboardFunnel.tsx          - répartition par statut
+│       │   │       ├── DashboardMotifsCloud.tsx     - nuage de motifs
+│       │   │       ├── DashboardPresenceStatus.tsx  - toggle présence en ligne
+│       │   │       ├── DashboardRatingsDistrib.tsx  - distribution avis
+│       │   │       ├── DashboardRecentPatients.tsx  - 5 derniers patients
+│       │   │       ├── DashboardRiskPatients.tsx    - patients à risque
+│       │   │       ├── DashboardTimeline.tsx        - série temporelle 30j
+│       │   │       └── DashboardUpcomingAppointments.tsx - prochains RDV
 │       │   └── ui/
 │       │       ├── Avatar.tsx
 │       │       ├── Button.tsx
@@ -317,7 +317,7 @@ MediSecours/
 │       │       ├── EmptyState.tsx
 │       │       ├── GravityBadge.tsx
 │       │       ├── LoadingSpinner.tsx
-│       │       ├── MedicalDisclaimer.tsx  — banner avertissement médical WCAG
+│       │       ├── MedicalDisclaimer.tsx  - banner avertissement médical WCAG
 │       │       ├── Modal.tsx
 │       │       ├── NotificationBell.tsx
 │       │       ├── SearchBar.tsx
@@ -325,53 +325,53 @@ MediSecours/
 │       │       └── UrgencyBadge.tsx
 │       │
 │       └── app/
-│           ├── globals.css          — design system @theme Tailwind CSS 4
+│           ├── globals.css          - design system @theme Tailwind CSS 4
 │           ├── layout.tsx
-│           ├── page.tsx            — accueil public
-│           ├── providers.tsx       — masque Navbar/Footer sur /admin
+│           ├── page.tsx            - accueil public
+│           ├── providers.tsx       - masque Navbar/Footer sur /admin
 │           ├── not-found.tsx
 │           │
-│           ├── login/page.tsx              — redirection rôle (admin→/admin, médecin→/medecin)
-│           ├── register/page.tsx           — inscription patient ou médecin (3 étapes)
+│           ├── login/page.tsx              - redirection rôle (admin→/admin, médecin→/medecin)
+│           ├── register/page.tsx           - inscription patient ou médecin (3 étapes)
 │           ├── forgot-password/page.tsx
 │           ├── reset-password/page.tsx
 │           ├── verify-email/page.tsx
 │           │
 │           ├── categories/page.tsx / [id]/page.tsx
 │           ├── maladies/page.tsx / [id]/page.tsx
-│           ├── centres/page.tsx            — carte + liste + GPS
+│           ├── centres/page.tsx            - carte + liste + GPS
 │           ├── medecins/page.tsx / [id]/page.tsx
-│           ├── messages/page.tsx           — messagerie WebSocket temps réel
+│           ├── messages/page.tsx           - messagerie WebSocket temps réel
 │           ├── notifications/page.tsx
 │           ├── profil/page.tsx
 │           ├── patient/consultations/page.tsx
 │           │
-│           ├── medecin/                    — Espace médecin
-│           │   ├── layout.tsx              — layout sidebar dédié
-│           │   ├── page.tsx                — dashboard (vue d'ensemble)
-│           │   ├── avis/page.tsx           — avis reçus
-│           │   ├── consultations/page.tsx  — file active consultations
-│           │   ├── messages/page.tsx       — messagerie
+│           ├── medecin/                    - Espace médecin
+│           │   ├── layout.tsx              - layout sidebar dédié
+│           │   ├── page.tsx                - dashboard (vue d'ensemble)
+│           │   ├── avis/page.tsx           - avis reçus
+│           │   ├── consultations/page.tsx  - file active consultations
+│           │   ├── messages/page.tsx       - messagerie
 │           │   ├── notifications/page.tsx
 │           │   ├── parametres/page.tsx
-│           │   ├── patients/page.tsx       — liste patients
+│           │   ├── patients/page.tsx       - liste patients
 │           │   ├── pharmacy/page.tsx
 │           │   ├── prescriptions/page.tsx
 │           │   ├── profil/page.tsx
 │           │   └── rapports/page.tsx
 │           │
-│           └── admin/                      — Dashboard admin
-│               ├── layout.tsx              — layout séparé, sidebar sombre, route guard
-│               ├── page.tsx                — KPIs + graphique + activité récente
-│               ├── utilisateurs/page.tsx   — table + filtre rôle + slide-over détails
-│               ├── medecins/page.tsx       — validation médecins (cards approve/reject)
+│           └── admin/                      - Dashboard admin
+│               ├── layout.tsx              - layout séparé, sidebar sombre, route guard
+│               ├── page.tsx                - KPIs + graphique + activité récente
+│               ├── utilisateurs/page.tsx   - table + filtre rôle + slide-over détails
+│               ├── medecins/page.tsx       - validation médecins (cards approve/reject)
 │               ├── medecins/import/page.tsx
-│               ├── centres/page.tsx        — CRUD centres (16 champs, régions Cameroun)
+│               ├── centres/page.tsx        - CRUD centres (16 champs, régions Cameroun)
 │               ├── centres/import/page.tsx
-│               ├── catalogue/page.tsx      — 3 onglets : catégories, maladies, premiers soins
+│               ├── catalogue/page.tsx      - 3 onglets : catégories, maladies, premiers soins
 │               ├── catalogue/import/page.tsx
-│               ├── avis/page.tsx           — modération avis signalés
-│               └── parametres/page.tsx     — profil admin + infos plateforme
+│               ├── avis/page.tsx           - modération avis signalés
+│               └── parametres/page.tsx     - profil admin + infos plateforme
 ```
 
 ---
@@ -490,7 +490,7 @@ npm install
 node websocket-server.js
 ```
 
-Le WebSocket tourne sur `ws://localhost:8082` — auth par message JWT :
+Le WebSocket tourne sur `ws://localhost:8082` - auth par message JWT :
 ```json
 { "type": "auth", "token": "eyJ..." }
 ```
@@ -562,7 +562,7 @@ Médecin :
 }
 ```
 
-> Un médecin nouvellement inscrit a `estValide: false` — il doit être approuvé par un admin.
+> Un médecin nouvellement inscrit a `estValide: false` - il doit être approuvé par un admin.
 
 ### Connexion Google
 
@@ -608,7 +608,7 @@ Content-Type: application/json
 
 ---
 
-## Endpoints — Référence complète
+## Endpoints - Référence complète
 
 ### Publics (sans authentification)
 
@@ -686,7 +686,7 @@ Content-Type: application/json
 
 ---
 
-## Dashboard Médecin — Architecture
+## Dashboard Médecin - Architecture
 
 ### Backend (`MedecinDashboardService`)
 
@@ -709,31 +709,31 @@ Le service construit le dashboard en **UN seul appel HTTP**, avec des requêtes 
 ### Frontend (layout par urgence médicale)
 
 ```
-Row 1 — Alertes critiques (priorité maximale)
-  ├── DashboardRiskPatients    — patients à risque
-  ├── DashboardAlerts          — alertes >48h, nombre urgentes
-  └── DashboardUpcomingAppointments — prochains RDV
+Row 1 - Alertes critiques (priorité maximale)
+  ├── DashboardRiskPatients    - patients à risque
+  ├── DashboardAlerts          - alertes >48h, nombre urgentes
+  └── DashboardUpcomingAppointments - prochains RDV
 
-Row 2 — KPI Cards
+Row 2 - KPI Cards
   ├── Mes patients
   ├── Cas actifs
   ├── Consultations
   └── En attente
 
-Row 3 — File active
+Row 3 - File active
   ├── Consultations actives (tableau)
   └── DashboardRecentPatients
 
-Row 4 — Insights
-  ├── DashboardTimeline        — série temporelle 30j
-  ├── DashboardFunnel          — répartition statuts
-  ├── DashboardBloodAllergies  — groupes sanguins + allergies
-  └── DashboardRatingsDistrib  — distribution avis
+Row 4 - Insights
+  ├── DashboardTimeline        - série temporelle 30j
+  ├── DashboardFunnel          - répartition statuts
+  ├── DashboardBloodAllergies  - groupes sanguins + allergies
+  └── DashboardRatingsDistrib  - distribution avis
 
-Row 5 — Outils
-  ├── DashboardMotifsCloud     — nuage de motifs
-  ├── DashboardPresenceStatus  — toggle en ligne
-  └── DashboardCatalogueSearch — recherche catalogue
+Row 5 - Outils
+  ├── DashboardMotifsCloud     - nuage de motifs
+  ├── DashboardPresenceStatus  - toggle en ligne
+  └── DashboardCatalogueSearch - recherche catalogue
 ```
 
 ---
@@ -922,7 +922,7 @@ npx tsc --noEmit   # vérification TypeScript
 ## Tests
 
 ```
-Backend  : 34 tests, 34 assertions — PHPUnit
+Backend  : 34 tests, 34 assertions - PHPUnit
 Frontend : build production OK, 0 erreur TypeScript, 0 erreur ESLint
 ```
 
@@ -938,7 +938,7 @@ Frontend : build production OK, 0 erreur TypeScript, 0 erreur ESLint
 ## Notes de sécurité
 
 - Ne jamais versionner les secrets de production (`.env`, `private.pem`).
-- `NEXT_PUBLIC_GOOGLE_CLIENT_ID` est public par nature — normal.
+- `NEXT_PUBLIC_GOOGLE_CLIENT_ID` est public par nature - normal.
 - En production, remplacer la règle CORS `localhost` par votre domaine réel.
 - Les clés JWT de production doivent être générées séparément du développement.
 - Changer `Admin@2026!` avant toute démonstration ou déploiement public.
@@ -993,31 +993,31 @@ Rate limiting actif. Attendre la fenêtre configurée :
 
 ## Historique des corrections majeures
 
-### 25/07/2026 — Refonte Dashboard Médecin
+### 25/07/2026 - Refonte Dashboard Médecin
 
-- **MedecinDashboardService** — agrégats SQL pur (COUNT/GROUP BY), aucun hydratation entité inutile
-- **MedecinDashboardController** — réponse JSON enrichie (statusCounts, alerts, timeline, allergies)
+- **MedecinDashboardService** - agrégats SQL pur (COUNT/GROUP BY), aucun hydratation entité inutile
+- **MedecinDashboardController** - réponse JSON enrichie (statusCounts, alerts, timeline, allergies)
 - **Fix SQL** : `DISTINCT` sur colonne JSON → cast `::text`; `ORDER BY` avec DISTINCT → `GROUP BY + MAX()`
 - **Fix controller** : `$this->container->getParameter()` → `$this->getParameter()` (AbstractController)
-- **Layout par urgence médicale** — Row1=Alertes critiques, Row2=KPIs, Row3=File active, Row4=Insights, Row5=Outils
+- **Layout par urgence médicale** - Row1=Alertes critiques, Row2=KPIs, Row3=File active, Row4=Insights, Row5=Outils
 - **Props frontend corrigées** pour tous les composants dashboard
-- **WebSocket sécurisé** — auth par message JWT (plus de token en query string), timeout 10s
-- **TypeScript** — 0 erreurs, 0 warnings ESLint
+- **WebSocket sécurisé** - auth par message JWT (plus de token en query string), timeout 10s
+- **TypeScript** - 0 erreurs, 0 warnings ESLint
 - Composants supprimés : DashboardSatisfaction (doublon), DonutChart (dead code), Chart.tsx
 
-### 03/07/2026 — Dashboard Admin complet
+### 03/07/2026 - Dashboard Admin complet
 
-- Dashboard admin séparé — layout dédié, sidebar sombre, route guard ROLE_ADMIN
+- Dashboard admin séparé - layout dédié, sidebar sombre, route guard ROLE_ADMIN
 - 7 pages admin avec imports CSV
 - Graphique Recharts, validation médecins, CRUD centres, modération avis
 
-### 02/07/2026 — Sécurité & Scalabilité
+### 02/07/2026 - Sécurité & Scalabilité
 
 - Rate limiting, vérification email, reset password
 - Entité `Avis`, `UserSerializer` centralisé, `MedecinVoter`
 - 34 tests PHPUnit
 
-### 30/06/2026 — Fondations
+### 30/06/2026 - Fondations
 
 - Architecture Symfony + API Platform complète
 - Authentification JWT + Google OAuth

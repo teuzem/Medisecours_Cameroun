@@ -1,12 +1,12 @@
 # =============================================================================
-# VARIABLES DE BUILD du frontend {{NOM_PROJET}} — FICHIER D'EXEMPLE UNIQUEMENT
+# VARIABLES DE BUILD du frontend {{NOM_PROJET}} - FICHIER D'EXEMPLE UNIQUEMENT
 # =============================================================================
 #
 # Ce fichier n'est PAS lu par le projet. C'est ta feuille de route : tu recopies
 # chaque ligne dans l'interface de ton hébergeur (Coolify, Netlify, Vercel),
 # en remplaçant {{...}} par ta vraie valeur.
 #
-# ⚠️ RÈGLE D'OR — ces variables sont injectées À LA CONSTRUCTION (« build-time »).
+# ⚠️ RÈGLE D'OR - ces variables sont injectées À LA CONSTRUCTION (« build-time »).
 #    `next build` les recopie DANS LE CODE JavaScript livré au navigateur.
 #    Conséquence : changer une valeur APRÈS le build ne change RIEN.
 #    Il faut RE-BUILDER (Coolify : bouton « Rebuild », pas « Restart »).
@@ -23,7 +23,7 @@
 API_BASE_URL=https://{{DOMAINE_API}}
 
 
-# --- 2. URL de base vue par le NAVIGATEUR — DOIT RESTER VIDE EN PROD ----------
+# --- 2. URL de base vue par le NAVIGATEUR - DOIT RESTER VIDE EN PROD ----------
 # SERT À : en développement local uniquement, pour que le navigateur sache où
 #          trouver l'API (http://localhost:8000/api par ex.).
 # EN PROD : laisser VIDE. Si tu mets une URL ici, la page HTTPS appelle une URL

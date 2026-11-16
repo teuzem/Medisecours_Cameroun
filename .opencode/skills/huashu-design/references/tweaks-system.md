@@ -1,8 +1,8 @@
 # Tweaks：设计变体实时调参
 
-Tweaks是这个skill里很核心的能力——让用户不改代码就能实时切换variations/调整参数。
+Tweaks是这个skill里很核心的能力--让用户不改代码就能实时切换variations/调整参数。
 
-**跨 agent 环境适配**：某些 design-agent 原生环境（如 Claude.ai Artifacts）依赖 host 的 postMessage 把 tweak 值回写源码做持久化。本 skill 采用**纯前端 localStorage 方案**——效果一致（刷新保留状态），但持久化发生在浏览器 localStorage 而不是源码文件。这个方案在任何 agent 环境（Claude Code / Codex / Cursor / Trae / etc.）都能工作。
+**跨 agent 环境适配**：某些 design-agent 原生环境（如 Claude.ai Artifacts）依赖 host 的 postMessage 把 tweak 值回写源码做持久化。本 skill 采用**纯前端 localStorage 方案**--效果一致（刷新保留状态），但持久化发生在浏览器 localStorage 而不是源码文件。这个方案在任何 agent 环境（Claude Code / Codex / Cursor / Trae / etc.）都能工作。
 
 ## 何时加 Tweaks
 
@@ -10,7 +10,7 @@ Tweaks是这个skill里很核心的能力——让用户不改代码就能实时
 - 设计有多个variations需要对比时
 - 用户没明说，但你主观判断**加几个有启发性的tweaks能帮用户看到可能性**
 
-默认推荐：**每个设计都加2-3个tweaks**（颜色主题/字号/layout变体）即使用户没要求——让用户看到可能性空间是设计服务的一部分。
+默认推荐：**每个设计都加2-3个tweaks**（颜色主题/字号/layout变体）即使用户没要求--让用户看到可能性空间是设计服务的一部分。
 
 ## 实现方式（纯前端版）
 
@@ -242,7 +242,7 @@ button.cta {
 
 ### 1. 有意义的选项，不是折腾人的
 
-每个tweak必须展示**真实的设计选项**。别加那种谁都不会真切换的tweak（比如border-radius 0-50px的slider——用户调完发现所有中间值都丑）。
+每个tweak必须展示**真实的设计选项**。别加那种谁都不会真切换的tweak（比如border-radius 0-50px的slider--用户调完发现所有中间值都丑）。
 
 好的tweak暴露**离散的、有思考的variations**：
 - "圆角风格"：无圆角 / 微圆角 / 大圆角（三个选项）

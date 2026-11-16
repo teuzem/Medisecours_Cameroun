@@ -82,7 +82,7 @@ passwd: password updated successfully
 Choisis 16 caractères minimum, mélange de classes. Note-le dans ton gestionnaire
 de mots de passe : c'est le mot de passe qui contrôle ta production.
 (Plus tard, l'étape 1 remplacera l'authentification par mot de passe par une clé
-SSH — bien plus sûre.)
+SSH - bien plus sûre.)
 
 ## Étape 1: Sécuriser le serveur (script `01`)
 
@@ -208,11 +208,11 @@ Toutes les commandes qui suivent supposent la racine du projet sur le serveur en
 `~/monapp` (`cd ~/monapp` pour y aller). Deux façons d'y arriver :
 
 ```bash
-# Option 1 (recommandée) — git : le template étant copié À LA RACINE de ton
+# Option 1 (recommandée) - git : le template étant copié À LA RACINE de ton
 # projet (cf. README), le clone ramène code + docker/ + nginx/ + vps/ en un geste
 ssh deploy@{{IP_SERVEUR}} 'git clone <URL_DE_TON_DEPOT> ~/monapp'
 
-# Option 2 — scp depuis la racine de ton projet, en local :
+# Option 2 - scp depuis la racine de ton projet, en local :
 ssh deploy@{{IP_SERVEUR}} 'mkdir -p ~/monapp'
 scp -r . deploy@{{IP_SERVEUR}}:~/monapp/
 # Astuce : si tu as rsync en local, mieux (exclut node_modules, .git, .env) :
@@ -240,7 +240,7 @@ que compose va le chercher automatiquement. Un `.env` posé à la racine serait
 **ignoré en silence** et tes ports/mots de passe seraient vides.
 
 Remplis **tous** les `{{...}}` et **toutes** les valeurs `CHANGE_ME` (mots de passe générés avec
-`openssl rand -hex 32`, secrets avec `openssl rand -base64 48` — les commandes
+`openssl rand -hex 32`, secrets avec `openssl rand -base64 48` - les commandes
 sont rappelées en commentaire dans le fichier). `Ctrl+O` puis `Entrée` pour
 enregistrer, `Ctrl+X` pour sortir.
 
@@ -296,7 +296,7 @@ DNS records**, crée :
 | A | `api` (si `{{DOMAINE_API}}` différent) | `{{IP_SERVEUR}}` | 300 |
 | A | `ws` (si `{{DOMAINE_WS}}` différent) | `{{IP_SERVEUR}}` | 300 |
 
-Vérification (sur ton PC, **pas** sur le serveur — sur le serveur, `nslookup`
+Vérification (sur ton PC, **pas** sur le serveur - sur le serveur, `nslookup`
 poserait la question avec les DNS du serveur, pas avec ceux du monde) :
 
 ```bash
@@ -363,7 +363,7 @@ ls -lh /var/backups/monapp/
 
 > Variante MySQL : `docker compose exec -T db mysqldump -uapp -pMOT_DE_PASSE app | gzip > ...`
 > (le mot de passe est celui de `MOT_DE_PASSE_DB` ; il apparaît dans la liste des
-> process pendant l'exécution — sur un serveur dédié à la prod, c'est accepté ;
+> process pendant l'exécution - sur un serveur dédié à la prod, c'est accepté ;
 > sinon préfère un fichier `--defaults-extra-file`.)
 
 Tâche cron (exécution automatique chaque nuit à 3 h) :
@@ -376,7 +376,7 @@ sudo crontab -e
 
 Conservation : garde 7 jours (`find /var/backups/monapp -mtime +7 -delete` dans
 une seconde ligne de cron). Teste UNE sauvegarde dès le premier jour :
-`zcat /var/backups/monapp/2026-10-07.sql.gz | head -20` — une sauvegarde jamais
+`zcat /var/backups/monapp/2026-10-07.sql.gz | head -20` - une sauvegarde jamais
 testée n'est pas une sauvegarde.
 
 ### 7b. Mise à jour du code (la routine)
@@ -390,7 +390,7 @@ docker compose -f docker/docker-compose.yml ps              # 3. attendre "healt
 ```
 
 Pourquoi `--build` : sans lui, compose réutilise l'ancienne IMAGE et ton nouveau
-code n'est jamais compilé — c'est la cause n°1 de « mais ma mise à jour n'a pas
+code n'est jamais compilé - c'est la cause n°1 de « mais ma mise à jour n'a pas
 été prise en compte ».
 
 Etapes de sécurité : `git stash` si tu as modifié `docker/.env` localement ; en cas de
@@ -399,7 +399,7 @@ régression, `git log --oneline -5` puis `git revert <commit>` et relance l'éta
 ## Étape 8: Journal des commandes courantes
 
 > Toutes les commandes `docker compose` ci-dessous s'exécutent **depuis
-> `docker/`** (`cd ~/monapp/docker`) — ou avec `-f docker/docker-compose.yml`
+> `docker/`** (`cd ~/monapp/docker`) - ou avec `-f docker/docker-compose.yml`
 > depuis la racine.
 
 | Je veux… | Commande |
@@ -476,7 +476,7 @@ sudo systemctl status docker     # si non : le daemon est-il démarré ?
 
 Si `systemctl status docker` affiche `inactive (dead)` :
 `sudo systemctl start docker && sudo systemctl enable docker` (démarrage à chaque
-boot — c'est fait par le script `02`, mais une interruption pendant son exécution
+boot - c'est fait par le script `02`, mais une interruption pendant son exécution
 peut l'empêcher).
 
 ### Panne 2: le DNS ne pointe pas (`nslookup` renvoie la mauvaise adresse)
@@ -527,5 +527,5 @@ Si le conteneur repasse `unhealthy` en boucle : `docker inspect
 --format='{{json .State.Health}}' $(docker compose ps -q backend)` affiche dans
 `Log` la sortie exacte de la commande de santé qui échoue (route inexistante,
 `curl` absent, démarrage trop lent). Si `ss` ne montre rien sur 8000 : le backend
-n'écoute pas — vérifie la `CMD` de ton Dockerfile (elle doit bind sur
+n'écoute pas - vérifie la `CMD` de ton Dockerfile (elle doit bind sur
 `0.0.0.0:8000`) et la variable `PORT` de `docker/.env`.

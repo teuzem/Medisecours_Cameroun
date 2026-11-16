@@ -1,5 +1,5 @@
 # ============================================================================
-# MediSecours+ WebSocket server — production Dockerfile
+# MediSecours+ WebSocket server - production Dockerfile
 # ============================================================================
 FROM node:22-alpine
 

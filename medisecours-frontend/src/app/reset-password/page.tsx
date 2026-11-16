@@ -26,7 +26,7 @@ import { useTranslation } from 'react-i18next'
 
 import { apiErrorMessage } from '../../lib/apiError'
 
-// Regex identique à la validation backend — force le même standard
+// Regex identique à la validation backend - force le même standard
 const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/
 
 type FieldErrors = {

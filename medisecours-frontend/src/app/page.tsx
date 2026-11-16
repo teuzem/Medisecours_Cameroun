@@ -224,7 +224,7 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
           <div className="relative min-w-0">
             <div className="relative overflow-hidden rounded-2xl border border-white/25 bg-white/10">
               <div className="p-5 sm:p-6">
-                <p className="text-[11px] font-semibold text-white/45">
+                <p className="text-[11px] font-semibold text-white/75">
                   {t('visitor.landing.hero.mock.label')}
                 </p>
                 <p className="mt-2 font-display text-lg font-semibold text-white">
@@ -374,7 +374,7 @@ export default function LandingPage() {
       </section>
 
       {/* Urgence */}
-      <section className="bg-[var(--color-urgence-500)] text-white">
+      <section className="bg-[var(--color-urgence-600)] text-white">
         <div className="ms-container flex flex-wrap items-center justify-between gap-4 py-4">
           <p className="flex items-center gap-2.5 text-sm font-semibold">
             <Siren className="h-5 w-5" aria-hidden="true" />
@@ -397,7 +397,7 @@ export default function LandingPage() {
               <h2 className="ms-display text-3xl sm:text-4xl">{t('visitor.landing.liveStats.titre')}</h2>
               <p className="ms-lede mt-4">{t('visitor.landing.liveStats.sousTitre')}</p>
             </div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1.5 text-[11px] font-semibold text-[var(--color-mint-600)]">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-[11px] font-semibold text-[var(--color-mint-700)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-mint-500)]" aria-hidden="true" />
               {t('visitor.landing.liveStats.misAJour')}
             </p>

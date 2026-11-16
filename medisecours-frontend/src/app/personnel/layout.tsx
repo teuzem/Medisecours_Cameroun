@@ -7,7 +7,10 @@ import { AnimatePresence, motion } from 'framer-motion'
 import {
   Activity,
   Ambulance,
+  Archive,
+  Baby,
   BadgeCheck,
+  Bell,
   BookOpen,
   CalendarDays,
   ClipboardList,
@@ -20,12 +23,15 @@ import {
   Menu,
   Package,
   PenLine,
+  ScanLine,
   Settings,
+  Syringe,
   Users,
   X,
   type LucideIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import useSWR from 'swr'
 
 import api from '@/api/axios'
 import BrandLogo from '@/components/layout/BrandLogo'
@@ -39,6 +45,8 @@ import { useToast } from '@/components/ui/Toast'
 import { useAuth } from '@/hooks/useAuth'
 import { usePhotoSrc } from '@/hooks/usePhotoSrc'
 import { destinationForUser } from '@/lib/auth-routing'
+import { fetcher } from '@/lib/fetcher'
+import { UNREAD_NOTIFICATIONS_KEY } from '@/lib/keys'
 
 type NavItem = {
   href: string
@@ -57,7 +65,12 @@ const NAV_GROUPS: NavGroup[] = [
     labelKey: 'personnel.layout.groupePilotage',
     items: [
       { href: '/personnel/tableau-de-bord', key: 'tableauDeBord', icon: LayoutDashboard },
-      { href: '/personnel/suivi', key: 'suivi', icon: Gauge },
+      {
+        href: '/personnel/suivi',
+        key: 'suivi',
+        icon: Gauge,
+        types: ['RECEPTIONNISTE', 'INFIRMIER', 'AIDE_SOIGNANT'],
+      },
     ],
   },
   {
@@ -67,7 +80,7 @@ const NAV_GROUPS: NavGroup[] = [
         href: '/personnel/accueil',
         key: 'accueil',
         icon: Users,
-        types: ['RECEPTIONNISTE', 'INFIRMIER', 'AIDE_SOIGNANT', 'SAGE_FEMME'],
+        types: ['RECEPTIONNISTE', 'INFIRMIER', 'AIDE_SOIGNANT'],
       },
       {
         href: '/personnel/dossiers',
@@ -79,7 +92,13 @@ const NAV_GROUPS: NavGroup[] = [
         href: '/personnel/soins',
         key: 'soins',
         icon: Activity,
-        types: ['INFIRMIER', 'AIDE_SOIGNANT', 'SAGE_FEMME'],
+        types: ['INFIRMIER', 'AIDE_SOIGNANT'],
+      },
+      {
+        href: '/personnel/nursing',
+        key: 'nursing',
+        icon: ClipboardList,
+        types: ['AIDE_SOIGNANT', 'INFIRMIER'],
       },
       {
         href: '/personnel/pharmacie',
@@ -92,6 +111,30 @@ const NAV_GROUPS: NavGroup[] = [
         key: 'laboratoire',
         icon: FlaskConical,
         types: ['TECHNICIEN_LABO'],
+      },
+      {
+        href: '/personnel/imagerie',
+        key: 'imagerie',
+        icon: ScanLine,
+        types: ['MANIPULATEUR_RADIO'],
+      },
+      {
+        href: '/personnel/maternite',
+        key: 'maternite',
+        icon: Baby,
+        types: ['SAGE_FEMME'],
+      },
+      {
+        href: '/personnel/vaccinations',
+        key: 'vaccinations',
+        icon: Syringe,
+        types: ['SAGE_FEMME', 'INFIRMIER', 'AIDE_SOIGNANT'],
+      },
+      {
+        href: '/personnel/archives',
+        key: 'archives',
+        icon: Archive,
+        types: ['ARCHIVISTE'],
       },
       {
         href: '/personnel/ambulance',
@@ -108,14 +151,17 @@ const NAV_GROUPS: NavGroup[] = [
         href: '/personnel/documents',
         key: 'documents',
         icon: FileText,
-        types: ['RECEPTIONNISTE', 'INFIRMIER', 'AIDE_SOIGNANT', 'SAGE_FEMME', 'TECHNICIEN_LABO', 'MANIPULATEUR_RADIO', 'ARCHIVISTE', 'PHARMACIEN'],
+        types: ['RECEPTIONNISTE', 'INFIRMIER', 'AIDE_SOIGNANT', 'SAGE_FEMME', 'TECHNICIEN_LABO', 'MANIPULATEUR_RADIO', 'ARCHIVISTE'],
       },
       { href: '/personnel/signatures', key: 'signatures', icon: PenLine },
     ],
   },
   {
     labelKey: 'personnel.layout.groupeCompte',
-    items: [{ href: '/personnel/parametres', key: 'parametres', icon: Settings }],
+    items: [
+      { href: '/personnel/notifications', key: 'notifications', icon: Bell },
+      { href: '/personnel/parametres', key: 'parametres', icon: Settings },
+    ],
   },
 ]
 
@@ -278,6 +324,10 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
   const [profilLoaded, setProfilLoaded] = useState(false)
   const [profilError, setProfilError] = useState(false)
   const { src: photo } = usePhotoSrc(profil?.user?.photoProfil ?? user?.photoProfil)
+  const { data: unreadNotifs } = useSWR(UNREAD_NOTIFICATIONS_KEY, fetcher, {
+    revalidateOnFocus: true,
+  })
+  const unreadNotifications = Number((unreadNotifs as { unreadCount?: number })?.unreadCount ?? 0)
 
   useEffect(() => {
     if (!mounted) return
@@ -425,6 +475,36 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
 
   const pageKey = findPageKey(pathname)
   const pageTitle = pageKey ? t(`personnel.layout.${pageKey}`) : t('personnel.layout.espace')
+  const deniedRule = ACCESS_RULES.find(
+    (entry) => pathname === entry.prefix || pathname.startsWith(`${entry.prefix}/`),
+  )
+  const accesRefusePage = Boolean(deniedRule?.types && typePersonnel && !deniedRule.types.includes(typePersonnel))
+
+  if (accesRefusePage) {
+    return (
+      <div className="dashboard-theme dashboard-shell flex min-h-dvh items-center justify-center p-4">
+        <GlassCard className="w-full max-w-lg p-8 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-50 dark:bg-red-500/10">
+            <ClipboardList className="h-7 w-7 text-red-600" aria-hidden="true" />
+          </div>
+          <h1 className="font-display text-xl font-semibold text-[#0F2C52] dark:text-white">
+            {t('personnel.layout.accesRefuseTitre')}
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-[#6B7280] dark:text-[#9CA3AF]">
+            {t('personnel.layout.accesRefuseDetail', { page: pageTitle })}
+          </p>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <Link
+              href="/personnel/tableau-de-bord"
+              className="rounded-lg bg-[#0F2C52] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#16395F] dark:bg-mint-600 dark:hover:bg-mint-500"
+            >
+              {t('personnel.layout.accesRefuseRetour')}
+            </Link>
+          </div>
+        </GlassCard>
+      </div>
+    )
+  }
   const fullName = `${profil?.user?.prenom ?? user?.prenom ?? ''} ${profil?.user?.nom ?? user?.nom ?? ''}`
     .replace(/\s+/g, ' ')
     .trim()
@@ -522,6 +602,19 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" aria-hidden="true" />
               {t('personnel.layout.enLigne')}
             </span>
+            <Link
+              href="/personnel/notifications"
+              className="relative grid h-9 w-9 place-items-center rounded-full border border-[var(--dashboard-border)] bg-[var(--dashboard-surface)] text-[var(--dashboard-text-muted)] transition hover:text-[var(--dashboard-text)]"
+              aria-label={t('personnel.layout.notifications')}
+              title={t('personnel.layout.notifications')}
+            >
+              <Bell className="h-4 w-4" aria-hidden="true" />
+              {unreadNotifications > 0 ? (
+                <span className="absolute -right-1 -top-1 inline-flex min-w-[20px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold leading-[18px] text-white">
+                  {unreadNotifications > 99 ? '99+' : unreadNotifications}
+                </span>
+              ) : null}
+            </Link>
             <DashboardThemeToggle />
             <LanguageSwitcher />
             <DashboardProfileMenu

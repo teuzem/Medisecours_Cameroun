@@ -15,7 +15,7 @@ use Symfony\Component\Routing\RouterInterface;
  *
  * Ces routes exposent l'intégralité du réseau (toutes les structures, toutes
  * les positions, toutes les interventions) : elles doivent exister, et rester
- * derrière ROLE_ADMIN — c'est la seule surface qui donne une vue nationale.
+ * derrière ROLE_ADMIN - c'est la seule surface qui donne une vue nationale.
  */
 final class AdminSosControllerTest extends KernelTestCase
 {

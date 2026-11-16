@@ -1,4 +1,4 @@
-# 04 — Vérifier le déploiement et dépanner
+# 04 - Vérifier le déploiement et dépanner
 
 **Prérequis :** étapes 1 à 9 de [`README.md`](./README.md) terminées (site théoriquement en ligne).
 
@@ -27,7 +27,7 @@
 
 ### 1. Le site répond-il en HTTPS avec un certificat valide ?
 
-Depuis **ton ordinateur** (pas le serveur — il faut un test extérieur) :
+Depuis **ton ordinateur** (pas le serveur - il faut un test extérieur) :
 
 ```bash
 curl -I https://{{DOMAINE}}
@@ -71,11 +71,11 @@ coolify-xxxx-yyy   Up 6 minutes (healthy)   0.0.0.0:3000->3000/tcp
 
 ### 3. Les logs (là où se trouve 90 % des réponses)
 
-**Méthode A — UI Coolify** (la plus simple) : ressource → onglet **Logs**.
+**Méthode A - UI Coolify** (la plus simple) : ressource → onglet **Logs**.
 - **Build Logs** = ce qui s'est passé pendant `npm ci` / `npm run build` → c'est là que sont les erreurs de build.
 - **Runtime Logs** = ce que `node server.js` écrit maintenant → c'est là que sont les erreurs de démarrage.
 
-**Méthode B — SSH** :
+**Méthode B - SSH** :
 ```bash
 # liste des conteneurs, même arrêtés (utile pour trouver le bon nom)
 docker ps -a
@@ -90,7 +90,7 @@ docker logs --since 15m --timestamps <nom_du_conteneur>
 docker inspect --format '{{.State.StartedAt}} restarts={{.RestartCount}}' <nom_du_conteneur>
 ```
 
-**Méthode C — le reverse proxy** (quand le front est OK mais que Traefik se trompe de cible) :
+**Méthode C - le reverse proxy** (quand le front est OK mais que Traefik se trompe de cible) :
 ```bash
 docker ps --format '{{.Names}}' | grep -Ei 'traefik|caddy'
 docker logs --since 10m <nom_traefik_ou_caddy> 2>&1 | tail -50
@@ -102,12 +102,12 @@ Tu y leras notamment `acme: obtaining certificate failed` quand le DNS n'est pas
 Teste **le résultat**, pas la configuration (un champ rempli dans l'UI ne prouve rien) :
 
 ```bash
-# Piège 5 — URL WebSocket
+# Piège 5 - URL WebSocket
 curl -s https://{{DOMAINE}} | grep -o 'wss://[^"]*' | head -1
 #  attendu : wss://{{DOMAINE_WS}}/ws
 #  obtenu ws://127.0.0.1:8081/ws → variable absente AU BUILD → Rebuild
 
-# Piège 4 — le rewrite /api
+# Piège 4 - le rewrite /api
 curl -I https://{{DOMAINE}}/api/health
 #  attendu : 200   (404 → API_BASE_URL vide ou fausse au build)
 ```
@@ -115,7 +115,7 @@ curl -I https://{{DOMAINE}}/api/health
 ### 5. Le DNS et la certificaison
 
 ```bash
-# depuis le VPS — c'est LUI qui doit résoudre, pas ton PC
+# depuis le VPS - c'est LUI qui doit résoudre, pas ton PC
 nslookup {{DOMAINE}} 1.1.1.1
 #  attendu : Address: {{IP_SERVEUR}}
 
@@ -153,17 +153,17 @@ sudo ufw status | grep -E '(80|443)'
 
 ## Dépannage
 
-### Panne 1 — Le build échoue (`npm run build` plante dans les Build Logs)
+### Panne 1 - Le build échoue (`npm run build` plante dans les Build Logs)
 
-**Cause 1a — Mémoire insuffisante : `Killed`, `exit code 137`, ou `JavaScript heap out of memory`.**
+**Cause 1a - Mémoire insuffisante : `Killed`, `exit code 137`, ou `JavaScript heap out of memory`.**
 Le kernel a tué le process parce que la RAM (ou le swap) était épuisée.
 
 ```bash
-# sur le VPS — le swap du script 01 est-il bien là ?
+# sur le VPS - le swap du script 01 est-il bien là ?
 free -h
 swapon --show
 #  attendu : une ligne Swap:  4.0Gi  (si "(none)" ou vide → le script 01 n'a pas été exécuté,
-#            ou le serveur a redémarré sans /etc/fstab — relance bash 01-preparer-le-vps.sh)
+#            ou le serveur a redémarré sans /etc/fstab - relance bash 01-preparer-le-vps.sh)
 
 # ça se passe vraiment pendant le build ?
 docker stats --no-stream
@@ -177,7 +177,7 @@ docker stats --no-stream
    `RUN npm run build -- --webpack` (voir cause 1c) qui consomme souvent moins que Turbopack
    sur les gros prerenders.
 
-**Cause 1b — Cache npm cassé : `npm ci` échoue avec `ERESOLVE` ou `EACCES`.**
+**Cause 1b - Cache npm cassé : `npm ci` échoue avec `ERESOLVE` ou `EACCES`.**
 ```bash
 # dans l'onglet Build Logs, cherche la ligne "npm ci"
 ```
@@ -191,7 +191,7 @@ docker stats --no-stream
   **lockfile non committé** ou un `.env` local présent seulement chez toi (les vars de build
   doivent venir des **Build Args** de Coolify, jamais d'un `.env` de dev).
 
-**Cause 1c — Bug Turbopack sur les prerenders : `Error occurred prerendering page` / erreur `turbopack`.**
+**Cause 1c - Bug Turbopack sur les prerenders : `Error occurred prerendering page` / erreur `turbopack`.**
 **Cause connue du projet** : Turbopack (bundleur par défaut de Next.js 16) plante sur certains
 pages statiques pendant la phase de prerender.
 **Fix :** force webpack dans le `Dockerfile` de ton projet :
@@ -202,11 +202,11 @@ RUN npm run build -- --webpack
 Le `--` est nécessaire : il indique à `npm` de passer le reste **à Next.js**, pas à npm lui-même.
 Puis **Rebuild** dans Coolify.
 
-**Cause 1d — `.next/standalone/server.js introuvable`.**
+**Cause 1d - `.next/standalone/server.js introuvable`.**
 Le `output: 'standalone'` n'est pas actif : ouvre `next.config.mjs` et vérifie la ligne
 `output: 'standalone'`. Sans elle, rien n'est produit à l'étape RUN du `Dockerfile`.
 
-### Panne 2 — Le site est vide / blanc / `404 Not Found`
+### Panne 2 - Le site est vide / blanc / `404 Not Found`
 
 **Cause :** le conteneur tourne, le port 3000 répond, mais **les bons dossiers n'ont pas été
 copiés** dans l'image. C'est le piège n°2.
@@ -236,12 +236,12 @@ curl -s -o /dev/null -w '%{http_code}\n' https://{{DOMAINE}}
 #  200 : HTML servi  |  404 : route inexistante  |  502 : personne derrière
 ```
 
-### Panne 3 — `502 Bad Gateway`
+### Panne 3 - `502 Bad Gateway`
 
 **Cause :** Traefik/Caddy **ne trouve aucun conteneur** sur le port auquel il a été dit
 d'envoyer la requête. Il n'y a que 3 raisons possibles :
 
-**3a — Mauvais port exposé (la plus fréquente).**
+**3a - Mauvais port exposé (la plus fréquente).**
 ```bash
 # le port annoncé à Traefik :
 #   UI Coolify → ressource → Network → "Ports Exposes"
@@ -251,19 +251,19 @@ docker port <nom_du_conteneur>
 ```
 → Corrige le champ à **3000**, **Save**, **Restart**.
 
-**3b — Le conteneur est arrêté ou en crash-loop.**
+**3b - Le conteneur est arrêté ou en crash-loop.**
 ```bash
 docker ps -a
 docker logs --tail 50 <nom_du_conteneur>
 ```
 → Regarde la dernière ligne des logs : c'est l'erreur fatale. Corrige, puis **Rebuild**.
 
-**3c — Le domaine n'est pas déclaré dans Coolify.**
+**3c - Le domaine n'est pas déclaré dans Coolify.**
 Si le champ **DOMAINS** est vide ou sans `https://`, Traefik n'a aucune règle de routage pour
 `{{DOMAINE}}` → il renvoie 502 (ou sa page par défaut).
 → *Network* → `https://{{DOMAINE}}` → Save → Restart.
 
-### Panne 4 — Variables non prises en compte (site OK mais carte/WS/API morts)
+### Panne 4 - Variables non prises en compte (site OK mais carte/WS/API morts)
 
 **Cause unique et absolue : la valeur n'était pas présente au moment où `next build` s'est exécuté.**
 `next build` **recopie** les `NEXT_PUBLIC_*` **dans le code JavaScript**. Après coup, c'est écrit
@@ -286,7 +286,7 @@ le JS déjà compilé.
    ```
    → si ce n'est pas `wss://{{DOMAINE_WS}}/ws`, retour à l'étape 1.
 
-### Panne 5 — Certificat HTTPS refusé / `Could not obtain certificate`
+### Panne 5 - Certificat HTTPS refusé / `Could not obtain certificate`
 
 ```bash
 nslookup {{DOMAINE}} 1.1.1.1       # → Address: {{IP_SERVEUR}} ?

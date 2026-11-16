@@ -28,7 +28,7 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import PatientAccount from "./PatientAccount";
 
-describe("PatientAccount — collections privées", () => {
+describe("PatientAccount - collections privées", () => {
   it("enregistre une note privée et retire plusieurs éléments depuis une collection", async () => {
     const user = userEvent.setup();
     render(<PatientAccount />);

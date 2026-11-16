@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  FileText, Pill, Clock, CheckCircle, Search, Eye, History, Ban, Package, Syringe
+  FileText, Pill, Clock, CheckCircle, Search, Eye, History, Ban, Package, Syringe, Receipt
 } from 'lucide-react'
 import useSWR from 'swr'
 import { fetcher } from '../../../lib/fetcher'
@@ -301,6 +301,23 @@ function OrdonnancesPharmacieSection({ locale }: { locale: string }) {
     }
   }
 
+  const telechargerRecu = async (id: number) => {
+    setBusyId(id)
+    try {
+      const res = await api.get(`/api/patient/ordonnances-pharmacie/${id}/recu`, { responseType: 'blob' })
+      const url = URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }))
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `recu-pharmacie-${id}.pdf`
+      link.click()
+      URL.revokeObjectURL(url)
+    } catch (err: any) {
+      toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
+    } finally {
+      setBusyId(null)
+    }
+  }
+
   return (
     <section className="mt-12">
       <div className="flex items-center gap-3">
@@ -365,6 +382,17 @@ function OrdonnancesPharmacieSection({ locale }: { locale: string }) {
                       <Clock className="w-3.5 h-3.5" />
                       {new Date(o.createdAt || '').toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}
                     </span>
+                    {o.factureLe ? (
+                      <button
+                        type="button"
+                        disabled={busyId === o.id}
+                        onClick={() => void telechargerRecu(o.id)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-mint-600 px-4 py-2 text-xs font-semibold text-mint-700 transition hover:bg-mint-50 disabled:opacity-60 dark:border-emerald-500/40 dark:text-emerald-300 dark:hover:bg-emerald-500/10"
+                      >
+                        <Receipt className="w-3.5 h-3.5" />
+                        {t('personnel.patient.telechargerRecu')}
+                      </button>
+                    ) : null}
                     {o.statut === 'PAYEE' && (
                       <button
                         type="button"

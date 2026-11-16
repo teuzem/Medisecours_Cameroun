@@ -8,7 +8,7 @@ UI/UX design intelligence for web, mobile, and desktop. This skill should be use
 
 # Prerequisites
 
-The bundled scripts require Python 3 (standard library only — no third-party packages, no network access). Check if it is available:
+The bundled scripts require Python 3 (standard library only - no third-party packages, no network access). Check if it is available:
 
 ```bash
 python3 --version || python --version
@@ -48,7 +48,7 @@ Choose the smallest search mode that matches the request:
 2. **Targeted concern or component bug** → use one explicit `--domain`.
 3. **Known implementation stack** → use `--stack`; add a separate domain search only for a distinct design concern.
 
-Write each query around **one dominant intent**, using **2–5 meaningful terms** plus one useful constraint such as product, platform, or interaction. Do not combine unrelated checklist topics into one query.
+Write each query around **one dominant intent**, using **2-5 meaningful terms** plus one useful constraint such as product, platform, or interaction. Do not combine unrelated checklist topics into one query.
 
 For accessibility work, search one observable outcome at a time and use explicit accessibility outcome terms. Query the semantic outcome first (`"error summary validation" --domain ux`), then a component-specific domain if needed (`"decorative icon aria hidden" --domain icons` or `"icon button accessible label" --domain icons`), and only then the implementation stack. Other useful outcome queries include `"focus not obscured" --domain ux`, `"dragging movements" --domain ux`, and `"accessible authentication" --domain ux`.
 Do not accept a generic accessibility result for a specific interaction or WCAG criterion.
@@ -65,11 +65,11 @@ Extract key information from user request:
 - **Product type**: Entertainment (social, video, music, gaming), Tool (scanner, editor, converter), Productivity (task manager, notes, calendar), or hybrid
 - **Target audience**: C-end consumer users; consider age group, usage context (commute, leisure, work)
 - **Style keywords**: playful, vibrant, minimal, dark mode, content-first, immersive, etc.
-- **Stack**: whatever the user is actually building with — infer it from the project
+- **Stack**: whatever the user is actually building with - infer it from the project
   (package.json, existing files, explicit request) or ask. Then load its rules with
   `--stack <name>` (see "Available Stacks"). Do not assume React Native.
 - **Platform**: web or native app. Several sections below are scoped to App UI
-  (iOS/Android/React Native/Flutter) and do not apply to desktop-web work —
+  (iOS/Android/React Native/Flutter) and do not apply to desktop-web work -
   safe areas, haptics, bottom nav and Dynamic Type are mobile-only concerns.
 
 ### Step 2: Generate Design System (new projects/pages)
@@ -100,8 +100,8 @@ python3 .opencode/skills/ui-ux-pro-max/scripts/search.py "<query>" --design-syst
 ```
 
 This creates:
-- `design-system/<project-slug>/MASTER.md` — Global Source of Truth with all design rules
-- `design-system/<project-slug>/pages/` — Folder for page-specific overrides
+- `design-system/<project-slug>/MASTER.md` - Global Source of Truth with all design rules
+- `design-system/<project-slug>/pages/` - Folder for page-specific overrides
 
 **With page-specific override:**
 ```bash
@@ -109,7 +109,7 @@ python3 .opencode/skills/ui-ux-pro-max/scripts/search.py "<query>" --design-syst
 ```
 
 This also creates:
-- `design-system/<project-slug>/pages/dashboard.md` — Page-specific deviations from Master
+- `design-system/<project-slug>/pages/dashboard.md` - Page-specific deviations from Master
 
 If Master already exists, a new page file is created without changing Master. Existing Master and page files are skipped by default. Read an existing `MASTER.md` before deciding whether `--force` is justified; without explicit user authorization, keep existing files unchanged.
 
@@ -142,7 +142,7 @@ python3 .opencode/skills/ui-ux-pro-max/scripts/search.py "<query>" --design-syst
 | `--density` | Spacious (24-96px spacing scale) | Standard (16-64px, current default) | Dense/dashboard (8-32px spacing scale) |
 
 - `--motion` attaches a ready-to-use GSAP snippet (with framework notes, Do/Don't, and performance notes) pulled from `--domain gsap`, matched to the resolved tier (Subtle/Standard/Complex).
-- `--density` overrides the `--space-*` CSS variable table in the ASCII/markdown/MASTER.md output — use it for dashboards (high) vs. marketing pages (low) without hand-editing tokens.
+- `--density` overrides the `--space-*` CSS variable table in the ASCII/markdown/MASTER.md output - use it for dashboards (high) vs. marketing pages (low) without hand-editing tokens.
 - Leaving a dial unset keeps that part of the output exactly as it was before (no behavior change).
 
 **Example:**
@@ -279,7 +279,7 @@ python3 .opencode/skills/ui-ux-pro-max/scripts/search.py "fintech crypto" --desi
 
 ### Query Strategy
 
-- Keep one dominant intent and 2–5 meaningful terms per query: `"keyboard focus modal"`, not a full audit checklist
+- Keep one dominant intent and 2-5 meaningful terms per query: `"keyboard focus modal"`, not a full audit checklist
 - Retry once with a narrower phrase or explicit domain/stack; do not cycle through unrelated keywords
 - Use `--design-system` for a new project/page; use `--domain` for a focused concern
 - Add `--stack <stack>` for implementation-specific guidance when the target stack is known
@@ -301,7 +301,7 @@ python3 .opencode/skills/ui-ux-pro-max/scripts/search.py "fintech crypto" --desi
 For web/desktop work, apply the relevant Quick Reference sections and focused searches. The device, Dynamic Type, touch-target, and safe-area checks below apply only to native/mobile app UI.
 
 - Run focused searches only for concerns present in the interface, for example `"keyboard focus modal" --domain ux`
-- Run through Quick Reference **§1–§3** (CRITICAL + HIGH) as a final review
+- Run through Quick Reference **§1-§3** (CRITICAL + HIGH) as a final review
 - Test on 375px (small phone) and landscape orientation
 - Verify behavior with **reduced-motion** enabled and **Dynamic Type** at largest size
 - Check dark mode contrast independently (don't assume light mode values work)

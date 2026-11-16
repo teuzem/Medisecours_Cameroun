@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 01-securiser-le-vps.sh — première mise en sécurité d'Ubuntu 24.04 LTS
+# 01-securiser-le-vps.sh - première mise en sécurité d'Ubuntu 24.04 LTS
 #
 # À LANCER : en root, sur le VPS, une seule fois, juste après la première connexion.
 #   chmod +x 01-securiser-le-vps.sh && ./01-securiser-le-vps.sh
@@ -43,7 +43,7 @@ apt-get install -y \
 echo "3/7 Swap (memoire d'echange)"
 # Règle : si la RAM totale < 4 Go ET qu'il n'y a pas déjà de swap, on en cree 2 Go.
 # Sans swap, Linux préfère TUER un processus (ici : ta base de données) plutôt que
-# de ralentir — d'où les redémarrages en boucle des conteneurs sur les petits VPS.
+# de ralentir - d'où les redémarrages en boucle des conteneurs sur les petits VPS.
 MEM_KO=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
 SWAP_KO=$(awk '/SwapTotal/ {print $2}' /proc/meminfo)
 if [ "$MEM_KO" -lt 4194304 ] && [ "$SWAP_KO" -eq 0 ]; then

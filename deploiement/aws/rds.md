@@ -1,4 +1,4 @@
-# RDS — Base PostgreSQL 16 managée
+# RDS - Base PostgreSQL 16 managée
 
 ---
 
@@ -23,9 +23,9 @@ tu ne choisis plus les options du moteur, et la base tourne **24 h/24**.
 | Placeholder | Ce que c'est | Exemple |
 |---|---|---|
 | `{{NOM_PROJET}}` | Préfixe de tous les noms (instance, groupe de sous-réseaux, pare-feu) | `medisecours` |
-| `{{REGION}}` | Région — **doit être la même que l'instance EC2**, sinon les deux ne peuvent pas se parler | `eu-west-1` |
+| `{{REGION}}` | Région - **doit être la même que l'instance EC2**, sinon les deux ne peuvent pas se parler | `eu-west-1` |
 | `{{IP_SERVEUR}}` | IP de l'instance EC2 (sert aux tests de connexion depuis ce fichier) | `52.14.10.20` |
-| `{{ACCESS_KEY_ID}}` / `{{SECRET_ACCESS_KEY}}` | Clés IAM de `aws configure` | — |
+| `{{ACCESS_KEY_ID}}` / `{{SECRET_ACCESS_KEY}}` | Clés IAM de `aws configure` | - |
 | `{{EMAIL_ADMIN}}` | Email pour les sauvegardes/tag de la base | `toi@exemple.org` |
 
 ---
@@ -43,7 +43,7 @@ tu ne choisis plus les options du moteur, et la base tourne **24 h/24**.
 
 ## Étapes numérotées
 
-### Étape 1 — Repérer le VPC par défaut et ses sous-réseaux
+### Étape 1 - Repérer le VPC par défaut et ses sous-réseaux
 
 ```bash
 # Le VPC = ton réseau privé dans le cloud. AWS en a déjà créé un à
@@ -65,7 +65,7 @@ Sortie attendue : un tableau de 3+ lignes (`subnet-aaa` en `eu-west-1a`,
 `subnet-bbb` en `eu-west-1b`, …). **Note deux identifiants dans deux zones
 différentes** : je les appelle `subnet-A` et `subnet-B` ci-dessous.
 
-### Étape 2 — Créer le groupe de sous-réseaux RDS
+### Étape 2 - Créer le groupe de sous-réseaux RDS
 
 ```bash
 # Un "DB subnet group" = la liste des sous-réseaux où RDS a le droit de
@@ -81,7 +81,7 @@ aws rds create-db-subnet-group \
 Sortie attendue : un tableau avec `{{NOM_PROJET}}-sous-reseaux` et
 `active`.
 
-### Étape 3 — Créer le Security Group de la base (LA étape de sécurité)
+### Étape 3 - Créer le Security Group de la base (LA étape de sécurité)
 
 ```bash
 # On crée le pare-feu de la base dans le VPC par défaut.
@@ -127,7 +127,7 @@ Sortie attendue : `"Return": true`.
 > *déjà* publié une base en `0.0.0.0/0`, supprime la règle tout de suite :
 > `aws ec2 revoke-security-group-ingress --group-id sg-RDS --protocol tcp --port 5432 --cidr 0.0.0.0/0`.
 
-### Étape 4 — Choisir la version exacte de PostgreSQL 16
+### Étape 4 - Choisir la version exacte de PostgreSQL 16
 
 ```bash
 # RDS propose plusieurs "versions mineures" (16.4, 16.5…). Plutôt que de
@@ -147,7 +147,7 @@ VERSION_PG=$(aws rds describe-db-engine-versions --engine postgres \
 echo "PostgreSQL retenu : $VERSION_PG"
 ```
 
-### Étape 5 — Générer et conserver le mot de passe maître
+### Étape 5 - Générer et conserver le mot de passe maître
 
 ```bash
 # 24 caractères alphanumériques tirés d'openssl. Ce mot de passe n'est plus
@@ -157,7 +157,7 @@ MOT_DE_PASSE_DB=$(openssl rand -base64 32 | tr -dc 'A-Za-z0-9' | cut -c1-24)
 echo "$MOT_DE_PASSE_DB"     # copie-le, il disparaît de l'écran ensuite
 ```
 
-### Étape 6 — Créer l'instance de base
+### Étape 6 - Créer l'instance de base
 
 ```bash
 # --db-instance-identifier : nom lisible de la base (celui que tu verras partout).
@@ -196,14 +196,14 @@ aws rds create-db-instance \
 
 Sortie attendue : `{{NOM_PROJET}}-db`.
 
-Attends (5 à 10 minutes — AWS provisionne le disque et démarre PostgreSQL) :
+Attends (5 à 10 minutes - AWS provisionne le disque et démarre PostgreSQL) :
 
 ```bash
 aws rds wait db-instance-available --db-instance-identifier {{NOM_PROJET}}-db
 # Sans sortie = OK. Si timeout au bout de ~10 min : aws rds describe-db-instances ...
 ```
 
-### Étape 7 — Récupérer l'adresse (l'endpoint)
+### Étape 7 - Récupérer l'adresse (l'endpoint)
 
 ```bash
 aws rds describe-db-instances --db-instance-identifier {{NOM_PROJET}}-db \
@@ -221,7 +221,7 @@ Sortie attendue (exemple) :
 **Cet `Adresse` est ta valeur de host de base.** Note-le : c'est lui qui va
 dans `DATABASE_URL`.
 
-### Étape 8 — Tester la connexion depuis l'instance EC2
+### Étape 8 - Tester la connexion depuis l'instance EC2
 
 Le test **doit** se faire depuis EC2 : la base n'est pas joignable d'ailleurs.
 
@@ -254,9 +254,9 @@ psql "host={{NOM_PROJET}}-db.ab12cd34ef56.{{REGION}}.rds.amazonaws.com port=5432
 ```
 
 (Alternative : `database/schema.sql` + `database/seed.sql` du projet, voir
-`DEPLOYMENT.md` à la racine du dépôt — chemin « standalone SQL ».)
+`DEPLOYMENT.md` à la racine du dépôt - chemin « standalone SQL ».)
 
-### Étape 9 — Brancher l'application : `DATABASE_URL`
+### Étape 9 - Brancher l'application : `DATABASE_URL`
 
 Dans le `.env` de l'application (backend), remplace l'ancien hôte local par
 l'endpoint RDS :
@@ -273,7 +273,7 @@ Puis redémarre l'application (dans `../fullstack/vps/`,
 `docker compose restart backend`). Ne mets **jamais** ce mot de passe dans un
 dépôt Git (règle 3 de `README.md`).
 
-### Étape 10 — Sauvegardes et restauration
+### Étape 10 - Sauvegardes et restauration
 
 **Automatique** : avec `--backup-retention-period 7` (étape 6), RDS prend une
 sauvegarde chaque jour dans une fenêtre que tu choisis et conserve l'historique
@@ -294,7 +294,7 @@ aws rds describe-db-snapshots --db-snapshot-identifier {{NOM_PROJET}}-avant-maj 
   --query "DBSnapshots[0].{Statut:Status,Taille:AllocatedStorage}" --output table
 ```
 
-**Restauration** : on restaure **toujours vers une NOUVELLE instance** —
+**Restauration** : on restaure **toujours vers une NOUVELLE instance** -
 AWS ne remplace jamais une base en place (trop dangereux).
 
 ```bash
@@ -343,7 +343,7 @@ curl -s https://api.{{DOMAINE}}/api/health
 
 **1. `Connection refused` / `could not connect to server` / timeout**
 
-*Cause* : le paquet est bloqué — c'est presque toujours le Security Group,
+*Cause* : le paquet est bloqué - c'est presque toujours le Security Group,
 parfois le mauvais VPC.
 
 ```bash
@@ -370,7 +370,7 @@ aws ec2 describe-instances --instance-ids i-XXXX \
 **2. `FATAL: too many connections for role "postgres"`**
 
 *Cause* : le nombre maximal de connexions est plafonné **par la RAM de
-l'instance** — sur `db.t4g.micro` (1 Go), il est bas (de l'ordre d'une
+l'instance** - sur `db.t4g.micro` (1 Go), il est bas (de l'ordre d'une
 centaine au maximum, souvent moins après le départ de PostgreSQL lui-même).
 Chaque conteneur qui garde son pool ouvert finit par manger une connexion.
 
@@ -397,7 +397,7 @@ docker ps          # puis docker stop <id> pour les doublons
 # c) Si le projet grandit et que la RAM devient le plafond : passer la
 #    classe de base en taille supérieure (aws rds modify-db-instance
 #    --db-instance-identifier {{NOM_PROJET}}-db --db-instance-class db.t4g.small
-#    --apply-immediately — redémarrage d'une poignée de minutes). C'est
+#    --apply-immediately - redémarrage d'une poignée de minutes). C'est
 #    payant en plus : ne le fais qu'après avoir réglé le pool.
 ```
 
@@ -427,8 +427,8 @@ toujours de l'étape 7.
 
 | Ressource | Facturation | Ordre de grandeur / mois |
 |---|---|---|
-| `db.t4g.micro` (2 vCPU / 1 Go) | **24 h/24**, à l'heure, même sans connexion | ~10–20 $ |
-| Stockage gp3 20 Go | Au Go, même instance stoppée | ~2–5 $ |
+| `db.t4g.micro` (2 vCPU / 1 Go) | **24 h/24**, à l'heure, même sans connexion | ~10-20 $ |
+| Stockage gp3 20 Go | Au Go, même instance stoppée | ~2-5 $ |
 | Sauvegardes automatiques (7 j) | Stockage produit (donc une fraction du stockage) | quelques dollars |
 | Transfert sortant (les réponses de la base vers l'app) | Très faible en interne (même VPC ≈ 0) | ~0 $ |
 
@@ -436,7 +436,7 @@ toujours de l'étape 7.
 
 ```bash
 # Stopper : l'instance ne se facture PLUS (le stockage, si). Redémarrage
-# : 2 à 10 minutes — inacceptable en production, largement tolérable la nuit
+# : 2 à 10 minutes - inacceptable en production, largement tolérable la nuit
 # en dev.
 aws rds stop-db-instance --db-instance-identifier {{NOM_PROJET}}-db
 aws rds start-db-instance --db-instance-identifier {{NOM_PROJET}}-db
@@ -444,7 +444,7 @@ aws rds start-db-instance --db-instance-identifier {{NOM_PROJET}}-db
 
 Pour de la production 24 h/24, on ne stoppe pas : on choisit juste la bonne
 taille, et éventuellement un **Réserved Instance** ou un engagement à long
-terme (remise importante contre engagement 1 ou 3 ans — à étudier seulement
+terme (remise importante contre engagement 1 ou 3 ans - à étudier seulement
 quand la facture dépasse les ~50 $/mois de façon stable).
 
 Vérifie la grille officielle : https://aws.amazon.com/pricing/

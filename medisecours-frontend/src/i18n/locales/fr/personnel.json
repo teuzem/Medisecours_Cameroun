@@ -127,7 +127,7 @@
       "groupeCompte": "Compte",
       "guide": "Guide d'utilisation",
       "sansEtablissement": "Établissement non rattaché",
-    "etablissementVerifie": "Établissement vérifié",
+      "etablissementVerifie": "Établissement vérifié",
       "accesRefuse": "Votre rôle ne donne pas accès à cette page.",
       "ouvrirMenu": "Ouvrir le menu",
       "fermerMenu": "Fermer le menu",
@@ -135,7 +135,16 @@
       "erreurProfil": "Impossible de charger votre espace",
       "erreurProfilAide": "La connexion à votre dossier professionnel a échoué. Vérifiez votre réseau puis réessayez.",
       "footerDroits": "Tous droits réservés.",
-      "footerConcu": "Conçu et développé par"
+      "footerConcu": "Conçu et développé par",
+      "imagerie": "Imagerie",
+      "maternite": "Maternité",
+      "archives": "Archives",
+      "accesRefuseTitre": "Accès réservé",
+      "accesRefuseDetail": "Votre rôle ne donne pas accès à la page «{{page}}». Cette section est réservée aux rôles habilités de votre établissement.",
+      "accesRefuseRetour": "Retour au tableau de bord",
+      "nursing": "Feuille de nursing",
+      "vaccinations": "Vaccination EPI",
+      "notifications": "Notifications"
     },
     "portail": {
       "eyebrow": "Espace professionnel de santé",
@@ -313,7 +322,24 @@
       "dossiers": "Dossiers",
       "resultatsJour": "Résultats du jour",
       "documentsJour": "Documents du jour",
-      "suiviSageFemme": "Suivi de grossesse et post-partum"
+      "suiviSageFemme": "Suivi de grossesse et post-partum",
+      "grossessesSuivies": "Grossesses suivies",
+      "naissancesImminentes": "Naissances imminentes (14 j)",
+      "grossessesARisque": "Grossesses à haut risque",
+      "cpnJour": "CPN du jour",
+      "examensProgrammesJour": "Examens programmés aujourd’hui",
+      "comptesRendusAValider": "Comptes rendus à valider",
+      "publiesJour": "Publiés aujourd’hui",
+      "examensUrgents": "Examens urgents",
+      "archivesEnAttente": "Dossiers clôturés à archiver",
+      "archivageEnCours": "En cours de classement",
+      "consultationsMois": "Consultations du fonds (mois)",
+      "archivesCeMois": "Archivés ce mois-ci",
+      "nursingActesJour": "Actes de nursing du jour",
+      "nursingPatientsJour": "Patients suivis aujourd’hui",
+      "nursingTransmissionsJour": "Transmissions ciblées du jour",
+      "nursingActesSemaine": "Actes de nursing (7 jours)",
+      "typeInconnu": "Votre profil ne correspond à aucun indicateur connu : contactez le support pour vérifier votre fiche."
     },
     "parametres": {
       "titre": "Paramètres",
@@ -419,7 +445,10 @@
         "NOTE": "Note",
         "DOCUMENT": "Document signé",
         "LABO": "Résultat de laboratoire",
-        "RADIO": "Compte rendu d’imagerie"
+        "RADIO": "Compte rendu d’imagerie",
+        "MATERNITE": "Maternité",
+        "NURSING": "Acte de nursing",
+        "VACCINATION": "Vaccination"
       },
       "signe": "Signature enregistrée"
     },
@@ -454,7 +483,11 @@
       "lierDossier": "Dossier patient",
       "lierOrdonnance": "N° d'ordonnance pharmacie (optionnel)",
       "demarrer": "Démarrer",
-      "demarreOk": "Soin démarré."
+      "demarreOk": "Soin démarré.",
+      "dossierPlaceholder": "Rechercher par nom ou n° de dossier...",
+      "dossierRequis": "Sélectionnez un dossier dans la liste.",
+      "annulerTitre": "Annuler le soin",
+      "confirmerAnnulation": "Confirmer l’annulation"
     },
     "pharmacie": {
       "titre": "Pharmacie",
@@ -497,7 +530,8 @@
       "facturePar": "Facturée par",
       "payePar": "Payée par",
       "actions": "Actions",
-      "voirDetail": "Détail"
+      "voirDetail": "Détail",
+      "telechargerRecu": "Télécharger le reçu"
     },
     "patient": {
       "ordonnancesTitre": "Ordonnances pharmacie",
@@ -511,7 +545,8 @@
       "payee": "Payée, prête",
       "aAdministrer": "En attente d'administration",
       "administree": "Administrée",
-      "annulee": "Annulée"
+      "annulee": "Annulée",
+      "telechargerRecu": "Télécharger le reçu"
     },
     "validation": {
       "titre": "Validation du personnel",
@@ -538,7 +573,9 @@
       "confirmer": "Confirmer",
       "fermer": "Fermer",
       "annuler": "Annuler",
-      "rechercheEnCours": "Recherche…"
+      "rechercheEnCours": "Recherche…",
+      "garder": "Garder",
+      "actualiser": "Actualiser"
     },
     "avisRecus": {
       "titre": "Avis des patients",
@@ -558,7 +595,8 @@
       "clotureReussie": "Dossier clôturé et signé.",
       "dejaClos": "Ce dossier est déjà clôturé.",
       "cachet": "Cachet de l’établissement",
-      "nonRepudiable": "Acte non répudiable"
+      "nonRepudiable": "Acte non répudiable",
+      "numero": "N° dossier"
     },
     "profil": {
       "noteAria": "Note {{ note }} sur 5",
@@ -724,7 +762,7 @@
       "avisSupprime": "Votre avis a été supprimé.",
       "avisMettreAJour": "Mettre à jour",
       "activite": {
-      "offreReservee": "Les offres d’emploi doivent être publiées au nom d’un établissement.",
+        "offreReservee": "Les offres d’emploi doivent être publiées au nom d’un établissement.",
         "enDirect": "En direct",
         "composerLabel": "Écrire une publication",
         "composerPlaceholder": "Partagez une actualité professionnelle, un conseil de prévention ou une information utile à vos patients.",
@@ -1148,7 +1186,15 @@
       "documentTelecharger": "PDF",
       "documentReference": "Référence",
       "signer": "Signer l’acte",
-      "signerIntro": "Votre signature est horodatée (SHA-256) et le cachet de l’établissement est apposé : l’acte est non répudiable."
+      "signerIntro": "Votre signature est horodatée (SHA-256) et le cachet de l’établissement est apposé : l’acte est non répudiable.",
+      "documentKinds": {
+        "ARRET_TRAVAIL": "Arrêt de travail",
+        "CERTIFICAT_MEDICAL": "Certificat médical",
+        "ATTESTATION": "Attestation",
+        "COMPTE_RENDU": "Compte rendu",
+        "ORDONNANCE_INTERNE": "Ordonnance interne",
+        "AUTRE": "Autre document"
+      }
     },
     "documents": {
       "titre": "Documents officiels",
@@ -1356,6 +1402,720 @@
       "cachet": "Cachet officiel",
       "dirigeant": "Signature du dirigeant",
       "personnel": "Votre signature"
+    },
+    "rappels": {
+      "titre": "Rappels patients",
+      "sousTitre": "Relances automatiques et manuelles des échéances du suivi",
+      "chargement": "Chargement des rappels...",
+      "erreur": "Impossible de charger les rappels.",
+      "aucun": "Aucun rappel en attente. Toutes les échéances sont à jour.",
+      "relancer": "Relancer",
+      "relanceFaite": "Relancé",
+      "relanceEnvoyee": "Rappel envoyé au patient (notification, email et push).",
+      "relanceErreur": "La relance n'a pas pu être envoyée.",
+      "dejaRelance": "Le patient a déjà été relancé aujourd'hui pour cette échéance.",
+      "enRetard": "En retard de {{count}} j",
+      "aujourdhui": "Aujourd'hui",
+      "dansJours": "Dans {{count}} j",
+      "reduire": "Réduire",
+      "voirTous": "Voir les {{count}} rappels"
+    },
+    "pickers": {
+      "dossierPlaceholder": "Chercher un dossier (patient, numéro)...",
+      "effacer": "Effacer la sélection",
+      "listeDossiers": "Dossiers patients",
+      "erreurChargement": "Recherche impossible.",
+      "reessayer": "Réessayer",
+      "aucunDossier": "Aucun dossier trouvé.",
+      "numero": "N°",
+      "visites": "{{count}} visite(s)"
+    },
+    "imagerie": {
+      "titre": "Imagerie",
+      "sousTitre": "Circuit complet des examens radiologiques : programmation, réalisation, compte rendu signé et publication au dossier.",
+      "chargement": "Chargement du plateau d'imagerie...",
+      "nouveau": {
+        "titre": "Nouvelle demande d'imagerie",
+        "dossier": "Dossier patient",
+        "rechercherDossier": "Rechercher par nom, prénom ou numéro de dossier",
+        "modalite": "Modalité",
+        "region": "Région anatomique",
+        "regionPlaceholder": "Ex. : thorax, bassin, rachis lombaire",
+        "libelle": "Examen demandé",
+        "libellePlaceholder": "Ex. : radiographie thoracique de face",
+        "priorite": "Priorité",
+        "commentaire": "Indication clinique (facultatif)",
+        "creer": "Créer la demande",
+        "creation": "Création...",
+        "succes": "Demande créée."
+      },
+      "tableau": {
+        "enAttente": "Demandes en attente",
+        "programmesJour": "Programmés aujourd'hui",
+        "aValider": "Comptes rendus à valider",
+        "publiesJour": "Publiés aujourd'hui",
+        "urgents": "Urgences actives"
+      },
+      "filtres": {
+        "recherche": "Rechercher (patient, n° d'examen, région...)",
+        "modalite": "Modalité",
+        "toutesModalites": "Toutes les modalités",
+        "statut": "Statut",
+        "tousStatuts": "Tous les statuts"
+      },
+      "statuts": {
+        "DEMANDE": "Demande",
+        "PROGRAMME": "Programmé",
+        "REALISE": "Cliché réalisé",
+        "A_VALIDER": "À valider",
+        "VALIDE": "Validé",
+        "PUBLIE": "Publié",
+        "ANNULE": "Annulé"
+      },
+      "modalites": {
+        "RADIOGRAPHIE": "Radiographie",
+        "ECHOGRAPHIE": "Échographie",
+        "SCANNER": "Scanner",
+        "IRM": "IRM",
+        "MAMMOGRAPHIE": "Mammographie",
+        "DENSITOMETRIE": "Densitométrie",
+        "PANORAMIQUE_DENTAIRE": "Panoramique dentaire",
+        "AUTRE": "Autre"
+      },
+      "priorites": {
+        "NORMALE": "Normale",
+        "URGENTE": "Urgente",
+        "STAT": "STAT"
+      },
+      "liste": {
+        "vide": "Aucun examen ne correspond aux filtres.",
+        "convocation": "Convocation : {{date}}",
+        "sansConvocation": "Pas de créneau programmé",
+        "salle": "Salle : {{salle}}"
+      },
+      "details": {
+        "patient": "Patient",
+        "dossier": "Dossier",
+        "modalite": "Modalité",
+        "region": "Région",
+        "demandePar": "Demandé par",
+        "manipulateur": "Manipulateur",
+        "convocation": "Convocation",
+        "salle": "Salle / appareil",
+        "consentement": "Consentement",
+        "grossesseEcartee": "Grossesse écartée",
+        "grossesseNa": "Non concernée",
+        "allergie": "Allergie au contraste",
+        "compteRendu": "Compte rendu",
+        "validePar": "Validé par",
+        "empreinte": "Empreinte de validation",
+        "document": "Document joint"
+      },
+      "actions": {
+        "programmer": "Programmer",
+        "realiser": "Cliché réalisé",
+        "compteRendu": "Compte rendu",
+        "valider": "Signer et valider",
+        "publier": "Publier au dossier",
+        "annuler": "Annuler"
+      },
+      "programmation": {
+        "titre": "Programmer la convocation",
+        "dateHeure": "Date et heure",
+        "salle": "Salle / appareil (facultatif)",
+        "sallePlaceholder": "Ex. : Scanner 1, Écho salle 2",
+        "convocationNote": "Le patient recevra une notification avec le créneau.",
+        "confirmer": "Enregistrer le créneau",
+        "enregistrement": "Enregistrement...",
+        "succes": "Créneau enregistré, convocation envoyée au patient."
+      },
+      "realisation": {
+        "titre": "Cliché réalisé",
+        "consentement": "Consentement oral du patient recueilli et traçé",
+        "consentementRequis": "Confirmez le consentement du patient.",
+        "grossesse": "Femme en âge de procréer ? La grossesse est écartée ?",
+        "grossesseOui": "Oui, grossesse écartée",
+        "grossesseNon": "Non concernée",
+        "allergie": "Allergie connue aux produits de contraste (facultatif)",
+        "allergiePlaceholder": "Ex. : iode (urticaire en 2021)",
+        "confirmer": "Cliché réalisé",
+        "enregistrement": "Enregistrement...",
+        "succes": "Cliché enregistré."
+      },
+      "rapport": {
+        "titre": "Compte rendu d'imagerie",
+        "texte": "Compte rendu",
+        "textePlaceholder": "Technique, résultats, conclusion...",
+        "tropCourt": "Le compte rendu doit contenir au moins 10 caractères.",
+        "commentaire": "Commentaire interne (facultatif)",
+        "deposer": "Déposer un PDF ou une image",
+        "documentJoint": "Document joint",
+        "enregistrer": "Enregistrer le compte rendu",
+        "enregistrement": "Enregistrement...",
+        "succes": "Compte rendu enregistré, en attente de validation.",
+        "modele": "Modèle",
+        "modelesTitre": "Modèles de compte rendu",
+        "thoraxNormal": "Thorax face - examen normal",
+        "abdomenNormal": "ASP - sans anomalie décelable",
+        "rachisNormal": "Rachis lombaire - normal",
+        "membreNormal": "Membre - pas de fracture ni de luxation",
+        "echoObstetricale": "Échographie obstétricale - 2e trimestre normal"
+      },
+      "validation": {
+        "titre": "Validation signée",
+        "note": "La signature manuscrite scelle le compte rendu avec votre identité.",
+        "signer": "Signer et valider",
+        "signatureManquante": "Signez le compte rendu avant de valider.",
+        "succes": "Compte rendu validé."
+      },
+      "publication": {
+        "titre": "Publier au dossier",
+        "note": "Le compte rendu signé sera écrit au dossier et le patient sera notifié.",
+        "confirmer": "Publier ce compte rendu au dossier du patient ?",
+        "publier": "Publier au dossier",
+        "publication": "Publication...",
+        "succes": "Compte rendu publié au dossier."
+      },
+      "annulation": {
+        "titre": "Annuler l'examen",
+        "motif": "Motif d'annulation",
+        "confirmer": "Annuler définitivement cet examen ?",
+        "annuler": "Annuler l'examen",
+        "succes": "Examen annulé."
+      },
+      "erreurs": {
+        "chargement": "Impossible de charger le circuit d'imagerie.",
+        "action": "L'action n'a pas abouti."
+      },
+      "viewer": {
+        "zoom": "Agrandir",
+        "rotate": "Pivoter",
+        "invert": "Inverser (N/B)",
+        "reset": "Réinitialiser",
+        "contraste": "Contraste",
+        "luminosite": "Luminosité",
+        "zoomIn": "Agrandir",
+        "zoomOut": "Réduire"
+      }
+    },
+    "maternite": {
+      "titre": "Maternité",
+      "sousTitre": "Suivi de grossesse et consultations prénatales : le circuit de la sage-femme.",
+      "chargement": "Chargement de la maternité...",
+      "nouveau": {
+        "titre": "Ouvrir un suivi de grossesse",
+        "dossier": "Dossier de la patiente",
+        "rechercherDossier": "Rechercher par nom, prénom ou numéro de dossier",
+        "ddr": "Date des dernières règles",
+        "parite": "Parité (accouchements antérieurs)",
+        "risque": "Niveau de risque",
+        "antecedents": "Antécédents",
+        "antecedentsAide": "Cochez les antécédents pertinents.",
+        "notes": "Notes (facultatif)",
+        "creer": "Ouvrir le suivi",
+        "creation": "Ouverture...",
+        "succes": "Suivi de grossesse ouvert."
+      },
+      "tableau": {
+        "suivies": "Grossesses suivies",
+        "imminentes": "Terme proche (14 j)",
+        "risque": "Haut risque",
+        "cpnJour": "CPN du jour",
+        "perduesDeVue": "Perdues de vue (60 j)",
+        "accouchementMois": "Accouchements du mois",
+        "postnatalesMois": "CPON ce mois",
+        "apgarBas": "Apgar bas (<7)"
+      },
+      "filtres": {
+        "recherche": "Rechercher (patiente, n° de suivi, dossier...)",
+        "statut": "Statut",
+        "risque": "Risque",
+        "tousStatuts": "Tous les suivis",
+        "tousRisques": "Tous les risques",
+        "imminentes": "Terme proche (14 j)",
+        "risqueEleve": "Haut risque"
+      },
+      "statuts": {
+        "SUIVI": "En suivi",
+        "ACCOUCHEE": "Accouchée",
+        "CLOTUREE": "Clôturée"
+      },
+      "risques": {
+        "AUCUN": "Aucun",
+        "MODERE": "Modéré",
+        "ELEVE": "Élevé"
+      },
+      "antecedentsList": {
+        "HTA": "HTA",
+        "DIABETE_GESTATIONNEL": "Diabète gestationnel",
+        "CESARIENNE_ANTERIEURE": "Césarienne antérieure",
+        "PRECLAMPSIE_ANTERIEURE": "Prééclampsie antérieure",
+        "GEMELLAIRE": "Grossesse multiple",
+        "HEMORRAGIE": "Hémorragie obstétricale antérieure",
+        "PRIMIPARE": "Primipare",
+        "GRAND_MULTIPARE": "Grande multipare (≥ 5)",
+        "ANEMIE": "Anémie"
+      },
+      "liste": {
+        "vide": "Aucun suivi ne correspond aux filtres.",
+        "sa": "SA {{sa}}",
+        "dpa": "DPA : {{date}}",
+        "jAvantDpa": "{{jours}} j avant l'accouchement",
+        "dpaDepassee": "Terme dépassé de {{jours}} j",
+        "derniereVisite": "Dernière CPN : {{date}}",
+        "jamaisConsultee": "Aucune CPN enregistrée",
+        "numeroCPN": "CPN n°{{numero}}"
+      },
+      "details": {
+        "patiente": "Patiente",
+        "dossier": "Dossier",
+        "ddr": "Date des dernières règles",
+        "dpa": "Date prévue d'accouchement",
+        "terme": "Terme actuel",
+        "parite": "Parité",
+        "risque": "Risque",
+        "notes": "Notes",
+        "derniereVisite": "Dernière CPN",
+        "suivi": "Suivi"
+      },
+      "actions": {
+        "nouveauSuivi": "Ouvrir un suivi",
+        "cpn": "Nouvelle CPN",
+        "accouchement": "Accouchement",
+        "cloture": "Clôturer le suivi"
+      },
+      "cpn": {
+        "titre": "Nouvelle consultation prénatale",
+        "date": "Date de la consultation",
+        "poids": "Poids (kg)",
+        "systolique": "Tension systolique (mmHg)",
+        "diastolique": "Tension diastolique (mmHg)",
+        "hu": "Hauteur utérine (cm)",
+        "bcf": "Bruits du cœur fœtal (bpm)",
+        "mouvements": "Mouvements actifs fœtaux",
+        "mouvementsOui": "Présents",
+        "mouvementsNon": "Absents",
+        "mouvementsNa": "Non évaluables",
+        "oedemes": "Œdèmes",
+        "albuminurie": "Albuminurie",
+        "albuminurieNegative": "Négative",
+        "albuminurieTrace": "Traces",
+        "albuminuriePositive": "Positive",
+        "examen": "Palpation (présentation, position, contractions)",
+        "observations": "Observations",
+        "examens": "Examens prescrits",
+        "prochainRdv": "Prochain rendez-vous",
+        "enregistrer": "Enregistrer la CPN",
+        "enregistrement": "Enregistrement...",
+        "succes": "Consultation prénatale enregistrée.",
+        "vat": "Antitétanique (VAT)",
+        "vat0": "Non vaccinée",
+        "vat1": "VAT 1",
+        "vat2": "VAT 2",
+        "vat3": "VAT 3 (rappel)",
+        "vat4": "VAT 4 (rappel)",
+        "vat5": "VAT 5 (rappel)",
+        "sp": "SP - sulfadoxine-pyriméthamine",
+        "sp0": "Aucune dose",
+        "sp1": "1 dose",
+        "sp2": "2 doses",
+        "sp3": "3 doses",
+        "ferFolate": "Fer + acide folique pris"
+      },
+      "alertesTitre": "Alertes cliniques",
+      "alertes": {
+        "PREECLAMPSIE": "Tension très élevée : recherche de prééclampsie (protéinurie, œdèmes, céphalées). Référence immédiate.",
+        "HTA": "Tension artérielle ≥ 140/90 mmHg : surveillance rapprochée, contrôle de la protéinurie.",
+        "RCIU": "Hauteur utérine inférieure au terme : rechercher un retard de croissance intra-utérin.",
+        "BCF": "Bruits du cœur fœtal anormaux (norme 110-160 bpm) : souffrance fœtale à écarter.",
+        "MAF": "Mouvements actifs fœtaux absents : surveillance immédiate (CTG, échographie).",
+        "ALBUMINURIE": "Albuminurie positive : bilan prééclampsie (protéinurie des 24h).",
+        "TERME_DEPASSE": "Terme largement dépassé : décision en équipe (déclenchement/césarienne).",
+        "RDV_NON_HONORE": "Rendez-vous manqué : la patiente n’est pas venue au dernier RDV planifié. Reprogrammer.",
+        "FIEVRE": "Fièvre en postnatal : rechercher une endométrite ou une mastite.",
+        "PERTES_ABONDANTES": "Pertes sanguines abondantes : hémorragie du post-partum à écarter.",
+        "ATONIE_UTERINE": "Utérus mou (atonie utérine) : massage, oxytociques selon protocole."
+      },
+      "accouchement": {
+        "titre": "Enregistrer l'accouchement",
+        "date": "Date et heure",
+        "voie": "Voie d'accouchement",
+        "voieBasse": "Voie basse",
+        "cesarienne": "Césarienne",
+        "instrumentale": "Instrumentale (forceps / ventouse)",
+        "poids": "Poids du nouveau-né (g)",
+        "apgar": "Apgar à 5 minutes (0-10)",
+        "complications": "Complications (facultatif)",
+        "confirmer": "Confirmer l'accouchement",
+        "enregistrement": "Enregistrement...",
+        "succes": "Accouchement enregistré.",
+        "nouveauNe": "Données du nouveau-né",
+        "apgarUn": "Apgar à 1 min",
+        "apgarDix": "Apgar à 10 min",
+        "sexe": "Sexe",
+        "sexeM": "Masculin",
+        "sexeF": "Féminin",
+        "taille": "Taille (cm)",
+        "perimetre": "Périmètre crânien (cm)",
+        "allaitementImmediat": "Allaitement immédiat (< 1h)",
+        "episiotomie": "Épisiotomie",
+        "vaccinsTitre": "Vaccination à la naissance (EPI)",
+        "vaccinBcg": "BCG",
+        "vaccinPolioZero": "Polio 0",
+        "vaccinHepatiteB": "Hépatite B"
+      },
+      "voies": {
+        "VOIE_BASSE": "Voie basse",
+        "CESARIENNE": "Césarienne",
+        "INSTRUMENTALE": "Instrumentale"
+      },
+      "cloture": {
+        "titre": "Clôturer le suivi sans accouchement",
+        "motif": "Motif",
+        "motifPlaceholder": "Ex. : fausse couche à 9 SA, transfert en maternité de référence...",
+        "motifRequis": "Le motif est obligatoire.",
+        "confirmer": "Clôturer le suivi",
+        "succes": "Suivi clôturé."
+      },
+      "historique": {
+        "titre": "Historique des CPN",
+        "vide": "Aucune CPN enregistrée.",
+        "poids": "Poids",
+        "ta": "Tension",
+        "hu": "HU",
+        "bcf": "BCF",
+        "prochainRdv": "Prochaine CPN : {{date}}",
+        "numeroCPN": "CPN n°{{numero}}",
+        "vat": "VAT",
+        "sp": "SP"
+      },
+      "erreurs": {
+        "chargement": "Impossible de charger la maternité.",
+        "action": "L'action n'a pas abouti."
+      },
+      "postnatale": {
+        "titre": "Consultations postnatales",
+        "vide": "Aucune CPON enregistrée (J2, J7, J42, J180 après l’accouchement).",
+        "echeances": "Échéances OMS",
+        "POST_J2": "48 heures (J2)",
+        "POST_J7": "7 jours (J7)",
+        "POST_J42": "28-42 jours (J42)",
+        "POST_J180": "6 mois (J180)",
+        "ajouter": "Enregistrer une CPON",
+        "date": "Date de la CPON",
+        "allaitement": "Allaitement",
+        "EXCLUSIF": "Maternel exclusif",
+        "MIXTE": "Mixte",
+        "ARTIFICIEL": "Artificiel",
+        "involution": "Involution utérine",
+        "BONNE": "Bonne",
+        "MOLLE": "Molle (atonie)",
+        "temperature": "Température (°C)",
+        "pertes": "Pertes sanguines",
+        "NORMAL": "Normales",
+        "ABONDANT": "Abondantes",
+        "seins": "État des seins (engorgement, crevasses, mastite)",
+        "observations": "Observations",
+        "prochainRdv": "Prochain rendez-vous",
+        "enregistrer": "Enregistrer la CPON",
+        "enregistrement": "Enregistrement...",
+        "succes": "CPON enregistrée dans le dossier.",
+        "alertesTitre": "Alertes postnatales",
+        "allaitementValue": "Allaitement",
+        "pertesValue": "Pertes",
+        "temperatureValue": "T°",
+        "voirCarnetVaccinal": "Voir le carnet vaccinal de l'enfant"
+      },
+      "carnet": {
+        "imprimer": "Imprimer le carnet",
+        "titre": "Carnet de maternité",
+        "etablissement": "Établissement",
+        "dossier": "Dossier",
+        "numero": "N° de suivi",
+        "patiente": "Patiente",
+        "ddr": "DDR",
+        "dpa": "DPA",
+        "terme": "Terme",
+        "parite": "Parité",
+        "antecedent": "Antécédent",
+        "resume": "Résumé du suivi",
+        "nbCpn": "Nombre de CPN",
+        "signature": "Signature et cachet de la sage-femme",
+        "mention": "Document généré par MediSecours le {{date}}."
+      }
+    },
+    "archives": {
+      "titre": "Archives",
+      "sousTitre": "Versement, cotage, classement et consultation des dossiers clôturés.",
+      "chargement": "Chargement des archives...",
+      "tableau": {
+        "enAttente": "Dossiers à archiver",
+        "enCours": "En cours de classement",
+        "sortis": "Sortis du fonds",
+        "fonds": "Fonds archivé",
+        "consultationsMois": "Consultations ce mois-ci",
+        "eligibles": "Échéances atteintes",
+        "archivesCeMois": "Archivés ce mois-ci",
+        "retards": "Emprunts non restitués (+15 j)"
+      },
+      "onglets": {
+        "attente": "À archiver",
+        "fonds": "Fonds",
+        "journal": "Journal des consultations",
+        "eligibles": "Échéances"
+      },
+      "attente": {
+        "titre": "Dossiers clôturés à archiver",
+        "vide": "Aucun dossier clôturé en attente d'archivage.",
+        "recherche": "Rechercher (patient, n° de dossier)",
+        "clotureLe": "Clôturé le {{date}}",
+        "visites": "{{count}} visites"
+      },
+      "fonds": {
+        "vide": "Le fonds est vide pour ce filtre.",
+        "recherche": "Rechercher (patient, cote, n° de dossier)",
+        "tousStatuts": "Tous"
+      },
+      "statuts": {
+        "EN_COURS": "En cours",
+        "ARCHIVE": "Au fonds",
+        "SORTI": "Sorti",
+        "ELIMINE": "Éliminé"
+      },
+      "actions": {
+        "archiver": "Réceptionner et coter",
+        "ranger": "Ranger en rayonnage",
+        "consulter": "Sortir pour consultation",
+        "restituer": "Enregistrer le retour",
+        "numeriser": "Numériser",
+        "eliminer": "Éliminer (échéance atteinte)"
+      },
+      "reception": {
+        "titre": "Réceptionner le dossier",
+        "intro": "Le dossier clôturé sera coté et versé aux archives. Vérifiez la complétude avant de valider.",
+        "pieces": "Nombre de pièces déclarées",
+        "completude": "Complétude vérifiée",
+        "motif": "Observation (facultatif)",
+        "confirmer": "Réceptionner et coter",
+        "enregistrement": "Enregistrement...",
+        "succes": "Dossier réceptionné : cote {{cote}}."
+      },
+      "rangement": {
+        "titre": "Ranger en rayonnage",
+        "rayon": "Rayon",
+        "rayonPlaceholder": "Ex. : A",
+        "rayonRequis": "Le rayon est obligatoire.",
+        "etage": "Étage (facultatif)",
+        "etagePlaceholder": "Ex. : 2",
+        "boite": "Boîte (facultatif)",
+        "boitePlaceholder": "Ex. : B-014",
+        "confirmer": "Enregistrer l'emplacement",
+        "enregistrement": "Enregistrement...",
+        "succes": "Dossier rangé en rayonnage."
+      },
+      "consultation": {
+        "titre": "Sortie du fonds",
+        "motif": "Motif de consultation",
+        "motifPlaceholder": "Ex. : demande du médecin traitant, expertise judiciaire...",
+        "motifRequis": "Le motif est obligatoire (5 caractères minimum).",
+        "confirmer": "Sortir le dossier",
+        "succes": "Sortie enregistrée.",
+        "retourOk": "Retour enregistré, le dossier est au fonds."
+      },
+      "numerisation": {
+        "titre": "Numériser le dossier",
+        "pages": "Nombre de pages numérisées",
+        "commentaire": "Commentaire (facultatif)",
+        "confirmer": "Enregistrer la numérisation",
+        "enregistrement": "Enregistrement...",
+        "deposer": "Déposer un PDF ou une image",
+        "documentJoint": "Document joint",
+        "succes": "Numérisation tracée au dossier."
+      },
+      "elimination": {
+        "titre": "Éliminer l'archive",
+        "intro": "Échéance de conservation atteinte (clôture + 20 ans). L'élimination n'efface aucune donnée : le statut et le motif sont journalisés.",
+        "motif": "Motif d'élimination",
+        "motifPlaceholder": "Ex. : échéance atteinte, décision du directeur...",
+        "motifRequis": "Le motif est obligatoire (10 caractères minimum).",
+        "confirmer": "Éliminer cette archive",
+        "succes": "Archive éliminée."
+      },
+      "journal": {
+        "vide": "Aucune sortie du fonds enregistrée.",
+        "sortie": "Sortie",
+        "retour": "Retour",
+        "enCours": "En consultation",
+        "par": "Par {{nom}}",
+        "retard": "Retard (+15 j)"
+      },
+      "eligibles": {
+        "vide": "Aucune échéance de conservation atteinte.",
+        "echeance": "Échéance le {{date}}",
+        "note": "Échéance de conservation atteinte (20 ans après la clôture). L’élimination exige une décision et un procès-verbal."
+      },
+      "details": {
+        "cote": "Cote",
+        "patient": "Patient",
+        "dossier": "Dossier",
+        "pieces": "Pièces",
+        "completude": "Complétude vérifiée",
+        "oui": "Oui",
+        "non": "Non",
+        "emplacement": "Emplacement",
+        "conservation": "Conservation jusqu'au",
+        "receptionnePar": "Réceptionné par",
+        "notePlaceholder": "Non défini",
+        "journalTitre": "Historique des sorties",
+        "ouvrir": "Voir le détail"
+      },
+      "erreurs": {
+        "chargement": "Impossible de charger les archives.",
+        "action": "L'action n'a pas abouti."
+      },
+      "retardsTitre": "Emprunts en retard",
+      "bordereau": {
+        "titre": "Procès-verbal d’élimination",
+        "intro": "Les dossiers ci-dessous ont atteint leur échéance de conservation. Leur destruction est proposée sur décision de l’archiviste en chef / du directeur.",
+        "cote": "Cote",
+        "patient": "Patient",
+        "dossier": "Dossier",
+        "conservation": "Conservation jusqu’au",
+        "pieces": "Pièces",
+        "total": "Total : {{total}} dossier(s)",
+        "signature": "Signature et cachet",
+        "genererLe": "Document généré le {{date}}",
+        "imprimer": "Imprimer le bordereau"
+      }
+    },
+    "nursing": {
+      "titre": "Feuille de nursing",
+      "sousTitre": "Soins d’accompagnement et transmissions ciblées (Cible → Données → Actions → Résultats). Les actes sont tracés au dossier du patient.",
+      "tableau": {
+        "actesJour": "Actes du jour",
+        "patientsVusJour": "Patients suivis aujourd’hui",
+        "transmissionsJour": "Transmissions ciblées",
+        "actesSemaine": "Actes (7 jours)"
+      },
+      "sections": {
+        "soins": "Soins d’accompagnement",
+        "surveillances": "Surveillances",
+        "transmission": "Transmission ciblée"
+      },
+      "types": {
+        "TOILETTE_COMPLETE": "Toilette complète",
+        "TOILETTE_PARTIELLE": "Toilette partielle",
+        "AIDE_ALIMENTATION": "Aide au repas",
+        "AIDE_HYDRATATION": "Aide à l’hydratation",
+        "AIDE_HABILLAGE": "Aide à l’habillage",
+        "MOBILISATION": "Mobilisation / installation",
+        "PREVENTION_ESCARRE": "Prévention d’escarre",
+        "AIDE_TRANSFERT": "Aide au transfert",
+        "MARCHE_ACCOMPAGNEE": "Marche accompagnée",
+        "SURVEILLANCE_ELIMINATION": "Surveillance (urines, selles)",
+        "SURVEILLANCE_COMPORTEMENT": "Surveillance (comportement)",
+        "SURVEILLANCE_DOULEUR": "Surveillance (douleur)",
+        "SURVEILLANCE_SOMMEIL": "Surveillance (sommeil)",
+        "TRANSMISSION": "Transmission ciblée"
+      },
+      "valeur": "Quantification",
+      "valeurPlaceholder": "ex. repas terminé, 750 ml, aide totale...",
+      "cible": "Cible (donnée observée)",
+      "ciblePlaceholder": "ex. douleur à la mobilisation, refus du repas...",
+      "actionsLabel": "Actions réalisées",
+      "actionsPlaceholder": "Ce qui a été fait au patient...",
+      "resultat": "Résultat constaté",
+      "resultatPlaceholder": "Ce qui est constaté après les actions (ou à recontrôler)...",
+      "details": "Détails / observations (optionnel)",
+      "enregistrer": "Enregistrer l’acte",
+      "enregistrement": "Enregistrement...",
+      "succes": "Acte de nursing enregistré dans le dossier.",
+      "dossier": "Dossier patient",
+      "dossierPlaceholder": "Rechercher par nom ou n° de dossier...",
+      "rechercherDossier": "Rechercher un patient ou un n° de dossier",
+      "depuisDebut": "Actes d’aujourd’hui",
+      "aucun": "Aucun acte de nursing enregistré pour le moment.",
+      "historique": "Actes récents",
+      "annuler": "Annuler la saisie (15 min)",
+      "annuleOk": "Saisie annulée.",
+      "cibleObligatoire": "La cible et les actions sont obligatoires pour une transmission ciblée.",
+      "valeurOuDetails": "Renseignez une quantification ou des détails.",
+      "dossierRequis": "Sélectionnez un dossier patient pour enregistrer l’acte.",
+      "annulableDans": "Annulable encore {{temps}} (auteur, 15 min)",
+      "erreurs": {
+        "chargement": "Impossible de charger la feuille de nursing.",
+        "tableau": "Les indicateurs du jour sont indisponibles.",
+        "actes": "L’historique des actes est indisponible.",
+        "actualisation": "La liste n’a pas pu être actualisée.",
+        "indisponible": "Le service Feuille de nursing n’est pas encore disponible sur cette instance.",
+        "indisponibleAide": "Les écrans sont prêts, mais l’API de nursing n’est pas déployée sur ce serveur. Réessayez une fois la mise à jour en production effectuée."
+      },
+      "delaiDepasse": "Le délai d’annulation (15 minutes) est dépassé — cette saisie est définitive.",
+      "imprimer": "Imprimer la feuille",
+      "impressionTitre": "Feuille de nursing",
+      "impressionJournee": "Journée du {{date}}",
+      "impressionImprimee": "Imprimée le {{date}}",
+      "impressionVide": "Aucun acte enregistré aujourd’hui.",
+      "colHeure": "Heure",
+      "colPatient": "Patient",
+      "colActe": "Acte",
+      "colContenu": "Valeur / Cible",
+      "colDetails": "Actions · Résultat · Détails"
+    },
+    "vaccinations": {
+      "titre": "Vaccination EPI",
+      "intro": "File de vaccination du service : doses du jour, retards, carnets des enfants nés ici. Chaque administration est tracée au dossier et notifiée à la mère.",
+      "duJour": "Doses du jour",
+      "retards": "En retard",
+      "cetteSemaine": "Cette semaine",
+      "administreesMois": "Administrées ce mois",
+      "enfantsSuivis": "Enfants suivis",
+      "filtrer": "Filtrer",
+      "filtre": {
+        "tous": "Tous",
+        "jour": "Aujourd'hui",
+        "retard": "En retard",
+        "aVenir": "À venir"
+      },
+      "rechercher": "Rechercher (enfant, mère, vaccin)...",
+      "aucune": "Aucune dose à administrer pour cette période.",
+      "aucuneAide": "Les doses apparaissent ici dès que la date prévue approche ou est dépassée.",
+      "today": "Aujourd'hui",
+      "lateBy_one": "En retard de {{count}} j",
+      "lateBy_other": "En retard de {{count}} j",
+      "inDays_one": "Dans {{count}} j",
+      "inDays_other": "Dans {{count}} j",
+      "sexeM": "garçon",
+      "sexeF": "fille",
+      "neLe": "né(e) le {{date}}",
+      "ageMois_one": "{{count}} mois",
+      "ageMois_other": "{{count}} mois",
+      "mere": "Mère",
+      "administrer": "Administrer",
+      "administrerTitre": "Enregistrer la dose",
+      "dateAdministration": "Date d'administration",
+      "lot": "Numéro de lot",
+      "lotHint": "Ex : 2026-AB12",
+      "site": "Site d'injection / voie",
+      "siteHint": "Ex : cuisse droite, bras gauche, oral",
+      "notes": "Observations (optionnel)",
+      "confirmer": "Confirmer l'administration",
+      "administrerOk": "Dose enregistrée. La mère a été notifiée.",
+      "reporter": "Reporter",
+      "reporterTitre": "Reporter la dose",
+      "nouvelleDate": "Nouvelle date prévue",
+      "confirmerReport": "Confirmer le report",
+      "reporterOk": "Dose reportée.",
+      "carnetTitre": "Carnet vaccinal de l'enfant",
+      "poidsNaissance": "{{count}} g à la naissance",
+      "dosesDone": "{{done}}/{{total}} administrées",
+      "printCarnet": "Imprimer le carnet",
+      "statusDone": "Administrée",
+      "statusLate": "En retard",
+      "statusUpcoming": "Prévue"
+    },
+    "posteIndicateurs": {
+      "erreur": "Impossible de charger les indicateurs du poste."
     }
   }
 }

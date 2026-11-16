@@ -26,14 +26,31 @@ type DashboardPayload = {
 export default function PosteIndicateurs() {
   const { t } = useTranslation()
 
-  const { data } = useSWR<DashboardPayload>(
+  const { data, error, mutate } = useSWR<DashboardPayload>(
     '/api/personnel/dashboard',
     async (url: string) => {
       const res = await api.get(url)
       return res.data
     },
-    { revalidateOnFocus: false, keepPreviousData: true },
+    { revalidateOnFocus: false, keepPreviousData: true, shouldRetryOnError: false },
   )
+
+  if (error && !data) {
+    return (
+      <GlassCard className="mb-4 flex flex-wrap items-center justify-between gap-3 p-4">
+        <p className="text-xs font-medium text-[#6B7280] dark:text-white/50">
+          {t('personnel.posteIndicateurs.erreur')}
+        </p>
+        <button
+          type="button"
+          onClick={() => void mutate()}
+          className="inline-flex min-h-8 items-center rounded-lg border border-[#E5E7EB] px-3 text-xs font-semibold text-[#374151] transition hover:bg-[#F3F4F6] dark:border-white/10 dark:text-white/70 dark:hover:bg-white/10"
+        >
+          {t('personnel.commun.reessayer')}
+        </button>
+      </GlassCard>
+    )
+  }
 
   if (!data) return null
 
@@ -49,7 +66,7 @@ export default function PosteIndicateurs() {
             <StatCard label={t('personnel.dashboard.admissionsJour')} value={stats?.admissionsJour ?? 0} icon={Users} tile="mint" />
           </>
         )}
-        {(type === 'INFIRMIER' || type === 'AIDE_SOIGNANT' || type === 'SAGE_FEMME') && (
+        {(type === 'INFIRMIER' || type === 'AIDE_SOIGNANT') && (
           <>
             <StatCard label={t('personnel.dashboard.soinsPlanifies')} value={stats?.soins?.PLANIFIE ?? 0} icon={Activity} tile="blue" />
             <StatCard label={t('personnel.dashboard.soinsRealisesJour')} value={stats?.realisesJour ?? 0} icon={ClipboardList} tile="mint" />

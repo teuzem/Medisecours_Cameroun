@@ -1,17 +1,17 @@
-# AWS CLI v2 — Cheatsheet commentée + décodage des erreurs
+# AWS CLI v2 - Cheatsheet commentée + décodage des erreurs
 
 ---
 
 ## Objectif
 
 Avoir sous la main **toutes les commandes AWS** utilisées dans cette section,
-commentées ligne par ligne, triées par thème — et surtout **comprendre ce que
+commentées ligne par ligne, triées par thème - et surtout **comprendre ce que
 les erreurs 403/404/ExpiredToken veulent dire** quand quelque chose casse.
 
 AWS CLI v2 est l'outil en terminal qui pilote AWS. La console (navigateur)
 sert à comprendre et à surveiller ; le CLI sert à **répéter** une procédure à
 l'identique (déploiements, scripts, nettoyages). Un débutant peut tout faire
-en console au départ — ce fichier est là pour que tu puisses passer au CLI
+en console au départ - ce fichier est là pour que tu puisses passer au CLI
 sans peur.
 
 ---
@@ -21,7 +21,7 @@ sans peur.
 | Placeholder | Ce que c'est | Exemple |
 |---|---|---|
 | `{{ACCESS_KEY_ID}}` | Identifiant de clé d'accès de l'**utilisateur IAM** (commence par `AKIA`) | `AKIAIOSFODNN7EXAMPLE` |
-| `{{SECRET_ACCESS_KEY}}` | Secret correspondant — affiché **une seule fois** à la création | *(secret)* |
+| `{{SECRET_ACCESS_KEY}}` | Secret correspondant - affiché **une seule fois** à la création | *(secret)* |
 | `{{NOM_PROJET}}` | Nom du projet (noms de ressources) | `medisecours` |
 | `{{REGION}}` | Région par défaut | `eu-west-1` |
 | `{{IP_SERVEUR}}` | IP publique de l'instance EC2 | `52.14.10.20` |
@@ -43,7 +43,7 @@ sans peur.
 
 ## Étapes numérotées
 
-### Étape 1 — Installer AWS CLI v2
+### Étape 1 - Installer AWS CLI v2
 
 ```powershell
 # Windows (PowerShell) : lance l'installateur MSI (Windows peut demander
@@ -66,12 +66,12 @@ aws --version
 Documentation officielle (installation, options, références de commandes) :
 https://docs.aws.amazon.com/
 
-### Étape 2 — `aws configure` : à quoi servent les clés
+### Étape 2 - `aws configure` : à quoi servent les clés
 
 **Ce que font les clés** : `{{ACCESS_KEY_ID}}` = ton **identité** (QUI tu
 es dans AWS), `{{SECRET_ACCESS_KEY}}` = la preuve que cette identité t'appartient
 (une signature calculée à chaque requête, jamais envoyée en clair). Ensemble,
-elles remplacent le couple login/mot de passe de la console — mais elles
+elles remplacent le couple login/mot de passe de la console - mais elles
 appartiennent à un **utilisateur IAM**, jamais au compte root.
 
 **Où les créer** (une seule fois) : console → **IAM → Utilisateurs →
@@ -92,7 +92,7 @@ aws configure
 # Default region name : {{REGION}}
 # Default output format : json
 
-# Écriture de fichier — voici EXACTEMENT ce que la commande produit, dans
+# Écriture de fichier - voici EXACTEMENT ce que la commande produit, dans
 # ~/.aws/credentials (Linux/macOS) ou %UserProfile%\.aws\credentials (Windows) :
 #   [default]
 #   aws_access_key_id = {{ACCESS_KEY_ID}}
@@ -115,7 +115,7 @@ clé d'accès → *Inactif* (puis *Supprimer* quand tu es sûr). Le compte conti
 de tourner, seules les commandes CLI échouent : c'est exactement l'effet
 voulu. **Si tu as poussé une clé dans Git, révoque d'abord, nettoie ensuite.**
 
-### Étape 3 — Profils : plusieurs identités sur la même machine
+### Étape 3 - Profils : plusieurs identités sur la même machine
 
 ```bash
 # Un "profil" = un jeu de clés/région nommé. Utile pour séparer un compte de
@@ -136,7 +136,7 @@ aws configure list-profiles
 Sortie attendue de `aws sts get-caller-identity --profile test` : le compte
 et l'Arn de ce profil.
 
-### Étape 4 — Régions : où les commandes vont chercher
+### Étape 4 - Régions : où les commandes vont chercher
 
 ```bash
 # La région est dans la commande (priorité), sinon dans le profil, sinon
@@ -151,7 +151,7 @@ aws ec2 describe-instances --region {{REGION}}
 aws ec2 describe-regions --all-regions --query "Regions[].RegionName" --output text
 ```
 
-### Étape 5 — EC2 (instances, clés, pare-feu)
+### Étape 5 - EC2 (instances, clés, pare-feu)
 
 ```bash
 # -- Lancer une instance (détail complet et commenté dans ec2.md étape 5) --
@@ -194,7 +194,7 @@ aws ec2 authorize-security-group-ingress --group-id "$SG" --protocol tcp --port 
 aws ec2 revoke-security-group-ingress --group-id "$SG" --protocol tcp --port 22 --cidr 0.0.0.0/0
 ```
 
-### Étape 6 — EBS (les disques)
+### Étape 6 - EBS (les disques)
 
 ```bash
 # Créer un volume de 50 Go dans la même zone que l'instance (une zone = un
@@ -215,7 +215,7 @@ aws ec2 describe-volumes --filters "Name=status,Values=available" \
 # → "available" = détaché mais toujours facturé ! Détache/supprime si inutile.
 ```
 
-### Étape 7 — ECR (pousser une image Docker)
+### Étape 7 - ECR (pousser une image Docker)
 
 ```bash
 # 1) S'authentifier (jeton de 12 heures) :
@@ -242,7 +242,7 @@ aws ecr describe-images --repository-name {{NOM_PROJET}}-api \
   --query "imageDetails[].imageTags" --output table
 ```
 
-### Étape 8 — ECS (services, déploiements)
+### Étape 8 - ECS (services, déploiements)
 
 ```bash
 # Lister clusters, services et tâches :
@@ -260,18 +260,18 @@ aws ecs update-service --cluster {{NOM_PROJET}} --service {{NOM_PROJET}}-api \
   --force-new-deployment
 aws ecs wait services-stable --cluster {{NOM_PROJET}} --services {{NOM_PROJET}}-api
 
-# Détailler une tâche (utile quand elle crash — voir ecs-fargate.md) :
+# Détailler une tâche (utile quand elle crash - voir ecs-fargate.md) :
 aws ecs describe-tasks --cluster {{NOM_PROJET}} --tasks <ARN_TASK> \
   --query "tasks[0].stoppedReason"
 ```
 
-### Étape 9 — RDS (bases de données)
+### Étape 9 - RDS (bases de données)
 
 ```bash
 # Créer (détail complet commenté dans rds.md étape 6) :
 # --engine-version : mets la version mineure 16.x que AWS propose encore,
 #   repérable avec "aws rds describe-db-engine-versions --engine postgres"
-#   (cf. rds.md étape 4) — "16.99" par exemple serait refusé.
+#   (cf. rds.md étape 4) - "16.99" par exemple serait refusé.
 aws rds create-db-instance \
   --db-instance-identifier {{NOM_PROJET}}-db \
   --engine postgres --engine-version 16.4 \
@@ -300,7 +300,7 @@ aws rds stop-db-instance  --db-instance-identifier {{NOM_PROJET}}-db
 aws rds start-db-instance --db-instance-identifier {{NOM_PROJET}}-db
 ```
 
-### Étape 10 — S3 (buckets et fichiers)
+### Étape 10 - S3 (buckets et fichiers)
 
 ```bash
 # Créer un bucket (nom UNIQUE dans tout AWS, minuscules) :
@@ -332,7 +332,7 @@ aws s3 rm s3://{{NOM_PROJET}}-fichiers --recursive
 aws s3 rb s3://{{NOM_PROJET}}-fichiers        # rb = remove bucket (doit être vide)
 ```
 
-### Étape 11 — CloudFront (invalider le cache)
+### Étape 11 - CloudFront (invalider le cache)
 
 ```bash
 # Lister les distributions (l'ID commence par E) :
@@ -348,7 +348,7 @@ aws cloudfront get-invalidation --distribution-id E1ABCDEF2GHIJKL --id <Invalida
   --query "Invalidation.Status" --output text
 ```
 
-### Étape 12 — CloudWatch (les journaux)
+### Étape 12 - CloudWatch (les journaux)
 
 ```bash
 # Suivre en direct les logs d'une tâche ECS (c'est ICI que vit la vérité
@@ -362,7 +362,7 @@ aws logs describe-log-groups --query "logGroups[].{Nom:logGroupName,Mo:storedByt
 aws cloudwatch describe-alarms --query "MetricAlarms[].{Nom:AlarmName,Etat:StateValue}" --output table
 ```
 
-### Étape 13 — IAM (identités)
+### Étape 13 - IAM (identités)
 
 ```bash
 # Qui suis-je ? (la toute première commande de diagnostic, toujours)
@@ -388,7 +388,7 @@ aws iam attach-user-policy --user-name mon-utilisateur \
 #   exactement ce que la règle n° 1 de README.md cherche à éviter.
 ```
 
-### Étape 14 — Route53 (pointer {{DOMAINE}})
+### Étape 14 - Route53 (pointer {{DOMAINE}})
 
 ```bash
 # La zone = le conteneur de tes enregistrements DNS pour {{DOMAINE}}.
@@ -397,7 +397,7 @@ aws route53 list-hosted-zones-by-name --dns-name {{DOMAINE}} \
 # → Id du type /hostedzone/Z1234... : garde Z1234... (ta {{ZONE_ID}})
 ```
 
-Fichier `records.json` — **JSON commenté**, supprime les `//` avant usage :
+Fichier `records.json` - **JSON commenté**, supprime les `//` avant usage :
 
 ```jsonc
 {
@@ -414,7 +414,7 @@ Fichier `records.json` — **JSON commenté**, supprime les `//` avant usage :
         "Type": "A",
         "AliasTarget": {
           // ARN d'une distribution CloudFront (le host y est d'une forme
-          // particulière) — trouve-le avec la commande plus bas.
+          // particulière) - trouve-le avec la commande plus bas.
           "HostedZoneId": "Z2FDTNDATAQYW2",
           "DNSName": "d111111abcdef8.cloudfront.net",
           "EvaluateTargetHealth": false
@@ -444,7 +444,7 @@ echo "$ALB_DNS"    # → medisecours-alb-....elb.amazonaws.com : mets-le dans DN
 ```
 
 Pour un sous-domaine (`api.{{DOMAINE}}`), mets `"Name": "api.{{DOMAINE}}"`
-dans le JSON — Route53 crée l'enregistrement à la bonne racine.
+dans le JSON - Route53 crée l'enregistrement à la bonne racine.
 
 ---
 
@@ -495,7 +495,7 @@ supprimée/désactivée. *Correctif* : `aws sso login` ou refais
 `aws ecr get-login-password` pour un jeton ; pour une clé, vérifie son statut
 dans IAM et refais `aws configure` avec la bonne paire.
 
-**Dictionnaire complet — chaque erreur, sa cause, son correctif :**
+**Dictionnaire complet - chaque erreur, sa cause, son correctif :**
 
 | Message d'erreur | Cause réelle | Correctif |
 |---|---|---|
@@ -537,7 +537,7 @@ ressource qui coûte, pas la commande.
 
 Deux réflexes à garder :
 
-- les commandes `describe-*` / `list-*` coûtent **0 $** — n'hésite pas à
+- les commandes `describe-*` / `list-*` coûtent **0 $** - n'hésite pas à
   diagnostiquer ;
 - les commandes destructives (`terminate-instances`, `rm --recursive`,
   `delete-*`) sont **gratuites elles aussi**, c'est justement pour ça

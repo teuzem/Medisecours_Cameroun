@@ -1,4 +1,4 @@
-# MediSecours+ — full production stack (OPTION B / reference compose)
+# MediSecours+ - full production stack (OPTION B / reference compose)
 # Use this if you prefer a single `docker compose up -d` on the VPS instead of
 # multiple Coolify applications. With Coolify, the RECOMMENDED path is the
 # four Coolify resources described in DEPLOYMENT.md (this file can also be
@@ -65,7 +65,7 @@ services:
       WS_PUBLISH_URL: ${WS_PUBLISH_URL:-http://ws:8081/publish}
       WS_PUBLISH_SECRET: ${WS_PUBLISH_SECRET:?set in .env}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      # Carte Santé — synchronisation temps réel des structures (Google Places).
+      # Carte Santé - synchronisation temps réel des structures (Google Places).
       # Proxy Forge (noms app : FORGE_API_URL/KEY ou Manus : BUILT_IN_FORGE_API_*)
       # ou clé Google Maps serveur. LOAD_CENTRES=1 = seed legacy des 232 mock.
       FORGE_API_URL: ${FORGE_API_URL:-https://forge.butterfly-effect.dev}

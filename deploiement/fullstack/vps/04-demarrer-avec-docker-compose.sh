@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 04-demarrer-avec-docker-compose.sh — construction + démarrage + contrôle
+# 04-demarrer-avec-docker-compose.sh - construction + démarrage + contrôle
 #
 # À LANCER : en root (ou avec le groupe docker), sur le VPS, depuis la racine du
 # projet (le dossier qui contient docker/).

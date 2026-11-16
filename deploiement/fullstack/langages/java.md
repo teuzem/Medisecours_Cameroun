@@ -22,7 +22,7 @@ Fichiers du template concernés : `../docker/Dockerfile.backend-java`
 - Choix du moteur de base fait (`COMPOSE_PROFILES=postgres|mysql|oracle`).
 
 > Versions : **Java 21 (LTS)** et **Maven 3.9**. Les LTS sortent tous les 2 ans
-> (17, 21, 25) et sont supportés plusieurs années — c'est la seule branche à
+> (17, 21, 25) et sont supportés plusieurs années - c'est la seule branche à
 > utiliser en production, jamais une version éphémère type 20 ou 22.
 
 ## Étapes numérotées
@@ -82,7 +82,7 @@ Points qui pètent en prod si on les oublie :
 - `DB_HOST: db` : l'hôte est le **nom du service Docker**, jamais `localhost`
   (depuis dans le conteneur, `localhost` = le conteneur lui-même).
 - `DB_PASSWORD` sans valeur par défaut : si la variable manque, Spring s'arrête au
-  démarrage avec `Failed to configure a DataSource` — c'est voulu, mieux vaut un
+  démarrage avec `Failed to configure a DataSource` - c'est voulu, mieux vaut un
   refus net qu'une app connectée en dev sur la prod.
 
 Secrets : ils viennent de `docker/.env` (injecté par docker-compose.yml). **Jamais**
@@ -120,7 +120,7 @@ docker compose logs backend | grep -i flyway
 Ordre de mise à jour : `git pull` → `docker compose up -d --build` → Flyway migre
 au démarrage → healthcheck passe. Si la migration échoue, le conteneur **refuse de
 démarrer** (c'est voulu : pas d'app sur un schéma cassé) et le conteneur passe en
-`restarting` — la cause est dans `docker compose logs backend`.
+`restarting` - la cause est dans `docker compose logs backend`.
 
 ### Étape 4: La JVM dans un conteneur : le réglage qui évite les kills
 
@@ -134,7 +134,7 @@ Le Dockerfile du template passe :
 
 Pourquoi c'est critique : sans `UseContainerSupport`, la JVM croit voir les
 32 Go du VPS, alloue une heap énorme, dépasse la limite du conteneur et le noyau
-la **tue** (OOM killer) — symptôme : conteneur en `restarting` toutes les minutes,
+la **tue** (OOM killer) - symptôme : conteneur en `restarting` toutes les minutes,
 sans JavaException dans les logs. Avec 75 %, les 25 % restants servent aux
 metaspace et à la mémoire native (JDBC, Netty, buffers).
 
@@ -162,7 +162,7 @@ metaspace et à la mémoire native (JDBC, Netty, buffers).
 ```
 
 ⚠ Les deux healthchecks (Dockerfile ET compose) doivent tester la MÊME URL.
-`/actuator/health` renvoie 200 seulement si le statut est UP : il inclut la base —
+`/actuator/health` renvoie 200 seulement si le statut est UP : il inclut la base -
 utile, mais s'il tombe, le conteneur passe `unhealthy` même si l'app répond.
 
 ### Étape 6: Construire et vérifier

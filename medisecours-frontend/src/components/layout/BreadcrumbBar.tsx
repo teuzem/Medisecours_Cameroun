@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { ChevronRight, House } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-const STATIC_SEGMENTS = new Set(['premiers-soins', 'maladies', 'categories', 'medecins', 'personnels', 'carte', 'centres', 'profil', 'messages', 'consultations', 'login', 'register', 'contact', 'a-propos', 'faq', 'blog'])
+const STATIC_SEGMENTS = new Set(['premiers-soins', 'maladies', 'categories', 'medecins', 'personnels', 'carte', 'centres', 'profil', 'messages', 'consultations', 'login', 'register', 'contact', 'a-propos', 'faq', 'recherche', 'newsletter'])
 
 export default function BreadcrumbBar({ items }: { items?: { label: string; href: string }[] }) {
   const pathname = usePathname()

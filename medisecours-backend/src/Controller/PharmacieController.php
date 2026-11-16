@@ -11,11 +11,13 @@ use App\Message\WebSocketNotification;
 use App\Repository\EtablissementEquipeRepository;
 use App\Repository\OrdonnancePharmacieRepository;
 use App\Service\NotificationService;
+use App\Service\PdfGeneratorService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -49,6 +51,7 @@ class PharmacieController extends AbstractController
         private readonly OrdonnancePharmacieRepository $ordonnances,
         private readonly NotificationService $notifications,
         private readonly MessageBusInterface $messageBus,
+        private readonly PdfGeneratorService $pdfGenerator,
     ) {
     }
 
@@ -335,6 +338,121 @@ class PharmacieController extends AbstractController
         $this->em->flush();
 
         return new JsonResponse(['ordonnance' => self::serializeOrdonnance($ordonnance)]);
+    }
+
+    // Reçus PDF (facture en caisse)
+
+    /**
+     * GET /api/personnel/pharmacie/ordonnances/{id}/recu
+     *
+     * Reçu de paiement émis par la pharmacie : montant arrêté, articles
+     * délivrés, règlement. Disponible dès que la facture est émise
+     * (statut FACTUREE ou ultérieur).
+     */
+    #[Route('/api/personnel/pharmacie/ordonnances/{id}/recu', name: 'api_personnel_pharmacie_recu', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function recu(int $id): StreamedResponse
+    {
+        $personnel = $this->requireActivePersonnel();
+        $this->requirePharmacien($personnel);
+
+        return $this->renderRecu($this->resolveOwnOrdonnance($id, $personnel));
+    }
+
+    /**
+     * GET /api/patient/ordonnances-pharmacie/{id}/recu
+     *
+     * Le patient télécharge son reçu (sa propre ordonnance, une fois facturée).
+     */
+    #[Route('/api/patient/ordonnances-pharmacie/{id}/recu', name: 'api_patient_ordonnance_recu', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function recuPatient(int $id): StreamedResponse
+    {
+        $user = $this->requireUser();
+        if (!$user instanceof \App\Entity\Patient && !$this->isAdmin($user)) {
+            throw new AccessDeniedHttpException('Accès réservé aux patients.');
+        }
+
+        $ordonnance = $this->ordonnances->find($id);
+        if (!$ordonnance instanceof OrdonnancePharmacie
+            || $ordonnance->getPatient()?->getId() !== $user->getId()) {
+            throw new NotFoundHttpException('Ordonnance introuvable.');
+        }
+
+        return $this->renderRecu($ordonnance);
+    }
+
+    private function renderRecu(OrdonnancePharmacie $ordonnance): StreamedResponse
+    {
+        if ($ordonnance->getFactureLe() === null) {
+            throw new BadRequestHttpException('Le reçu ne peut être édité qu’une fois la facture émise.');
+        }
+
+        $pdf = $this->pdfGenerator->generateRecuPdf(self::buildRecuData($ordonnance));
+
+        return new StreamedResponse(function () use ($pdf): void {
+            echo $pdf;
+        }, Response::HTTP_OK, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="recu-pharmacie-' . $ordonnance->getId() . '.pdf"',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function buildRecuData(OrdonnancePharmacie $ordonnance): array
+    {
+        $centre = $ordonnance->getCentre();
+        $patient = $ordonnance->getPatient();
+        $prescription = $ordonnance->getPrescription();
+        $facturePar = $ordonnance->getFacturePar();
+        $fullName = static fn ($p): ?string => $p ? trim(($p->getNom() ?? '') . ' ' . ($p->getPrenom() ?? '')) : null;
+
+        $medicaments = [];
+        if ($prescription) {
+            foreach ($prescription->getMedicaments() as $item) {
+                $medicaments[] = [
+                    'nom' => $item->getNom(),
+                    'posologie' => $item->getPosologie(),
+                    'forme' => $item->getForme(),
+                    'quantite' => $item->getQuantite(),
+                ];
+            }
+        }
+
+        return [
+            'titre' => 'REÇU DE PAIEMENT',
+            'patientPrenom' => $patient?->getPrenom() ?? '',
+            'patientNom' => $patient?->getNom() ?? '',
+            'date' => ($ordonnance->getFactureLe() ?? $ordonnance->getCreatedAt())->format('d/m/Y'),
+            'reference' => 'RECU-' . str_pad((string) $ordonnance->getId(), 6, '0', STR_PAD_LEFT),
+            'medicaments' => $medicaments,
+            'montantTotal' => $ordonnance->getMontantTotal() ?? 0,
+            'factureLe' => $ordonnance->getFactureLe()?->format('d/m/Y H:i'),
+            'payeLe' => $ordonnance->getPayeLe()?->format('d/m/Y H:i'),
+            'facturePar' => $fullName($facturePar),
+            'centreNom' => $centre?->getNom(),
+            // Identité établissement (papier à en-tête)
+            'etablissementNom' => $centre?->getNom() ?? '',
+            'etablissementId' => $centre?->getId(),
+            'etablissementType' => $centre?->getType(),
+            'etablissementVille' => $centre?->getVille() ?? '',
+            'etablissementRegion' => $centre?->getRegion(),
+            'etablissementDepartement' => $centre?->getDepartement(),
+            'etablissementAdresse' => $centre?->getAdresse(),
+            'etablissementQuartier' => $centre?->getQuartier(),
+            'etablissementTelephone' => $centre?->getTelephone() ?? '',
+            'etablissementEmail' => $centre?->getEmail(),
+            'etablissementSiteWeb' => $centre?->getSiteWeb(),
+            'etablissementRccm' => $centre?->getRccm(),
+            'etablissementNiu' => $centre?->getNiu(),
+            'etablissementAgrement' => $centre?->getAgrement(),
+            'etablissementStatut' => $centre?->getStatut() === 'prive' ? 'Établissement privé' : 'Établissement public',
+            'dirigeantNom' => $centre?->getDirigeantNom(),
+            'dirigeantGrade' => $centre?->getDirigeantGrade(),
+            'logoDataUri' => $centre?->getLogoUrl(),
+            'cachetDataUri' => $centre?->getCachetUrl(),
+        ];
     }
 
     // Helpers

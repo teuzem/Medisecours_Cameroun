@@ -1,11 +1,14 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Package } from 'lucide-react'
+import { Package, Receipt } from 'lucide-react'
+import useSWR from 'swr'
+import { fetcher } from '../../../lib/fetcher'
 import api from '../../../api/axios'
 import GlassCard from '../../../components/ui/GlassCard'
 import PosteIndicateurs from '../components/PosteIndicateurs'
+import RappelsPatients from '../../../components/personnel/RappelsPatients'
 import LoadingSpinner from '../../../components/ui/LoadingSpinner'
 import Modal from '../../../components/ui/Modal'
 import { useToast } from '../../../components/ui/Toast'
@@ -63,8 +66,6 @@ export default function PersonnelPharmaciePage() {
   const locale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
   const toast = useToast()
 
-  const [ordonnances, setOrdonnances] = useState<Ordonnance[]>([])
-  const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState('')
 
   const [factureFor, setFactureFor] = useState<Ordonnance | null>(null)
@@ -75,16 +76,18 @@ export default function PersonnelPharmaciePage() {
   const [detailFor, setDetailFor] = useState<OrdonnanceDetail | null>(null)
   const [detailLoading, setDetailLoading] = useState(false)
 
-  const load = useCallback((statut: string) => {
-    api.get('/api/personnel/pharmacie/ordonnances', { params: statut ? { statut } : {} })
-      .then((res) => setOrdonnances(res.data?.ordonnances ?? []))
-      .catch(() => setOrdonnances([]))
-      .finally(() => setLoading(false))
-  }, [])
+  const pharmacieKey = filter ? `/api/personnel/pharmacie/ordonnances?statut=${filter}` : '/api/personnel/pharmacie/ordonnances'
+  const { data: pharmacieData, isLoading, mutate: mutateOrdonnances } = useSWR<{ ordonnances?: Ordonnance[] }>(
+    pharmacieKey,
+    fetcher,
+    { refreshInterval: 20000, keepPreviousData: true },
+  )
+  const ordonnances = pharmacieData?.ordonnances ?? []
+  const loading = isLoading
 
-  useEffect(() => {
-    load(filter)
-  }, [load, filter])
+  const load = useCallback(() => {
+    void mutateOrdonnances()
+  }, [mutateOrdonnances])
 
   const facturer = async () => {
     if (!factureFor) return
@@ -99,7 +102,7 @@ export default function PersonnelPharmaciePage() {
       toast.success(t('personnel.pharmacie.factureOk'))
       setFactureFor(null)
       setMontant('')
-      load(filter)
+      load()
     } catch (err: any) {
       toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
     } finally {
@@ -112,7 +115,7 @@ export default function PersonnelPharmaciePage() {
     try {
       await api.post(`/api/personnel/pharmacie/ordonnances/${o.id}/payer`)
       toast.success(t('personnel.pharmacie.payeOk'))
-      load(filter)
+      load()
     } catch (err: any) {
       toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
     } finally {
@@ -125,7 +128,7 @@ export default function PersonnelPharmaciePage() {
     try {
       await api.post(`/api/personnel/pharmacie/ordonnances/${o.id}/administrer`)
       toast.success(t('personnel.pharmacie.administrerOk'))
-      load(filter)
+      load()
     } catch (err: any) {
       toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
     } finally {
@@ -141,7 +144,7 @@ export default function PersonnelPharmaciePage() {
       toast.success(t('personnel.pharmacie.annuleeOk'))
       setAnnuleFor(null)
       setMotif('')
-      load(filter)
+      load()
     } catch (err: any) {
       toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
     } finally {
@@ -161,6 +164,20 @@ export default function PersonnelPharmaciePage() {
     }
   }
 
+  const telechargerRecu = async (ordonnance: OrdonnanceDetail) => {
+    try {
+      const res = await api.get(`/api/personnel/pharmacie/ordonnances/${ordonnance.id}/recu`, { responseType: 'blob' })
+      const url = URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }))
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `recu-pharmacie-${ordonnance.id}.pdf`
+      link.click()
+      URL.revokeObjectURL(url)
+    } catch (err: any) {
+      toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
+    }
+  }
+
   return (
     <div className="py-4 sm:py-6">
       <div>
@@ -170,6 +187,9 @@ export default function PersonnelPharmaciePage() {
 
       <PosteIndicateurs />
 
+      {/* Rappels patients (ordonnances en attente) : relance manuelle idempotente */}
+      <RappelsPatients types={['PHARMACIE']} maxVisible={4} className="mt-4" />
+
       <div className="mt-4">
         <label htmlFor="pharm-filter" className="mb-1.5 block text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">
           {t('personnel.pharmacie.filtrer')}
@@ -177,7 +197,7 @@ export default function PersonnelPharmaciePage() {
         <select
           id="pharm-filter"
           value={filter}
-          onChange={(e) => { setLoading(true); setFilter(e.target.value) }}
+          onChange={(e) => setFilter(e.target.value)}
           className="rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm dark:border-white/10 dark:bg-[#0B1A33] dark:text-white"
         >
           <option value="">{t('personnel.pharmacie.tous')}</option>
@@ -342,7 +362,17 @@ export default function PersonnelPharmaciePage() {
               ) : null}
             </dl>
 
-            <div className="flex justify-end">
+            <div className="flex flex-wrap justify-end gap-2">
+              {detailFor.factureLe ? (
+                <button
+                  type="button"
+                  onClick={() => void telechargerRecu(detailFor)}
+                  className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#146B54] bg-[#F1FAF6] px-4 text-sm font-semibold text-[#0B5345] transition hover:bg-[#E3F4EC] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200"
+                >
+                  <Receipt className="h-4 w-4" aria-hidden="true" />
+                  {t('personnel.pharmacie.telechargerRecu')}
+                </button>
+              ) : null}
               <button
                 type="button"
                 onClick={() => setDetailFor(null)}

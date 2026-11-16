@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server'
 import { destinationForUser } from './lib/auth-routing'
 
-const PROTECTED_PREFIXES = ['/messages', '/profil', '/admin', '/medecin', '/patient', '/personnel']
+const PROTECTED_PREFIXES = ['/messages', '/profil', '/admin', '/medecin', '/patient', '/personnel', '/espace-etablissement']
 const ADMIN_PREFIXES = ['/admin']
 const MEDECIN_PREFIXES = ['/medecin']
 const PERSONNEL_PREFIXES = ['/personnel']
+const ETABLISSEMENT_PREFIXES = ['/espace-etablissement']
 
 function decodeRoles(token: string) {
   try {
@@ -39,9 +40,10 @@ export function proxy(request: any) {
     ADMIN_PREFIXES.some((p) => pathname.startsWith(p)) ? 'ROLE_ADMIN'
     : MEDECIN_PREFIXES.some((p) => pathname.startsWith(p)) ? 'ROLE_MEDECIN'
     : PERSONNEL_PREFIXES.some((p) => pathname.startsWith(p)) ? 'ROLE_PERSONNEL'
+    : ETABLISSEMENT_PREFIXES.some((p) => pathname.startsWith(p)) ? 'ROLE_ETABLISSEMENT'
     : null
 
-  if (required && !roles.includes(required)) {
+  if (required && !roles.includes(required) && !(ETABLISSEMENT_PREFIXES.some((p) => pathname.startsWith(p)) && roles.includes('ROLE_ADMIN'))) {
     return NextResponse.redirect(new URL(destinationForUser({ roles }), request.url))
   }
 
@@ -49,5 +51,5 @@ export function proxy(request: any) {
 }
 
 export const config = {
-  matcher: ['/messages/:path*', '/profil/:path*', '/admin/:path*', '/medecin/:path*', '/patient/:path*', '/personnel/:path*'],
+  matcher: ['/messages/:path*', '/profil/:path*', '/admin/:path*', '/medecin/:path*', '/patient/:path*', '/personnel/:path*', '/espace-etablissement/:path*'],
 }

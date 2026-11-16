@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 /**
- * Generate maladies.json — 180+ real diseases with professional medical data.
+ * Generate maladies.json - 180+ real diseases with professional medical data.
  * Run: php data/generate_maladies.php
  */
 

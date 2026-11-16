@@ -2053,7 +2053,7 @@ function KpiTile({ label, value, caption, loading }: {
     <div className="dashboard-panel flex min-h-28 flex-col justify-between rounded-xl border p-5">
       <p className="text-sm text-[var(--dashboard-text-muted)]">{label}</p>
       <p className="mt-3 font-mono text-3xl font-medium leading-none tabular-nums text-[var(--dashboard-text)]">
-        {loading ? '—' : value}
+        {loading ? '-' : value}
       </p>
       {caption ? <p className="mt-2 text-xs leading-snug text-[var(--dashboard-text-muted)]">{caption}</p> : null}
     </div>
@@ -2082,37 +2082,37 @@ function KpiBand({
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <KpiTile
         label={t('etablissement.sosLabel')}
-        value={sos?.total ?? '—'}
+        value={sos?.total ?? '-'}
         caption={sos?.enCours ? `${sos.enCours} ${t('etablissement.sosEnCours')}` : undefined}
         loading={loading}
       />
       <KpiTile
         label={t('etablissement.avisTitle')}
-        value={count ?? '—'}
+        value={count ?? '-'}
         caption={note != null ? t('etablissement.avisScoreCaption', { note: Number(note).toFixed(1) }) : undefined}
         loading={loading}
       />
       <KpiTile
         label={t('etablissement.noteLabel')}
-        value={note != null ? `${Number(note).toFixed(1)}/5` : '—'}
+        value={note != null ? `${Number(note).toFixed(1)}/5` : '-'}
         caption={t('etablissement.noteCaption')}
         loading={loading}
       />
       <KpiTile
         label={t('etablissement.medecinsTitle')}
-        value={medecins?.acceptes ?? '—'}
+        value={medecins?.acceptes ?? '-'}
         caption={medecins?.enAttente ? `${medecins.enAttente} ${t('etablissement.enAttenteLabel').toLowerCase()}` : undefined}
         loading={loading}
       />
       <KpiTile
         label={t('etablissement.equipeTitle')}
-        value={equipe?.total ?? '—'}
+        value={equipe?.total ?? '-'}
         caption={t('etablissement.teamCaption')}
         loading={loading}
       />
       <KpiTile
         label={t('etablissement.ficheCompleteness')}
-        value={completion != null ? `${completion}%` : '—'}
+        value={completion != null ? `${completion}%` : '-'}
         caption={t('etablissement.ficheCompletenessHint')}
         loading={loading}
       />

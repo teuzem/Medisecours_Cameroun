@@ -1,8 +1,9 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Activity, Plus, X } from 'lucide-react'
+import { Activity, Plus } from 'lucide-react'
+import useSWR from 'swr'
 import api from '../../../api/axios'
 import GlassCard from '../../../components/ui/GlassCard'
 import PosteIndicateurs from '../components/PosteIndicateurs'
@@ -11,6 +12,7 @@ import Modal from '../../../components/ui/Modal'
 import SignaturePad from '../../../components/ui/SignaturePad'
 import { useToast } from '../../../components/ui/Toast'
 import { useMySignature } from '../../../lib/documentSeals'
+import DossierSearchPicker, { type DossierOption } from '../../../components/personnel/DossierSearchPicker'
 
 import { apiErrorMessage } from '../../../lib/apiError'
 type Soin = {
@@ -28,6 +30,8 @@ type Soin = {
   ordonnanceId?: number | null
 }
 
+const SOINS_KEY = '/api/personnel/soins'
+
 const STATUT_BADGE: Record<string, { bg: string; text: string }> = {
   PLANIFIE: { bg: 'bg-amber-50 dark:bg-amber-500/10', text: 'text-amber-700 dark:text-amber-400' },
   EN_COURS: { bg: 'bg-[#E0F2FE] dark:bg-sky-500/10', text: 'text-sky-700 dark:text-sky-400' },
@@ -42,50 +46,56 @@ export default function PersonnelSoinsPage() {
   // signature de l'acte pour une non-répudiation sans ressaisie.
   const { signature: registeredSignature } = useMySignature()
 
-  const [soins, setSoins] = useState<Soin[]>([])
-  const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState('')
+  const soinsKey = filter ? `${SOINS_KEY}?statut=${filter}` : SOINS_KEY
+  const { data: soinsData, isLoading, mutate: mutateSoins } = useSWR<{ soins?: Soin[] }>(
+    soinsKey,
+    (url: string) => api.get(url).then((res) => res.data),
+    { refreshInterval: 15000, keepPreviousData: true },
+  )
+  const soins = soinsData?.soins ?? []
+  const loading = isLoading
 
   const [createOpen, setCreateOpen] = useState(false)
   const [libelle, setLibelle] = useState('')
   const [details, setDetails] = useState('')
-  const [dossierId, setDossierId] = useState('')
+  const [selectedDossier, setSelectedDossier] = useState<DossierOption | null>(null)
   const [ordonnanceId, setOrdonnanceId] = useState('')
   const [creating, setCreating] = useState(false)
+  const [annuleFor, setAnnuleFor] = useState<Soin | null>(null)
+  const [annuleMotif, setAnnuleMotif] = useState('')
+  const [cancelling, setCancelling] = useState(false)
 
   const [realiseFor, setRealiseFor] = useState<Soin | null>(null)
   const [signature, setSignature] = useState('')
   const [observations, setObservations] = useState('')
   const [realising, setRealising] = useState(false)
 
-  const load = useCallback((statut: string) => {
-    api.get('/api/personnel/soins', { params: statut ? { statut } : {} })
-      .then((res) => setSoins(res.data?.soins ?? []))
-      .catch(() => setSoins([]))
-      .finally(() => setLoading(false))
-  }, [])
-
-  useEffect(() => {
-    load(filter)
-  }, [load, filter])
+  const reload = useCallback(() => {
+    void mutateSoins()
+  }, [mutateSoins])
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!selectedDossier) {
+      toast.error(t('personnel.soins.dossierRequis'))
+      return
+    }
     setCreating(true)
     try {
       await api.post('/api/personnel/soins', {
         libelle: libelle.trim(),
         details: details.trim() || undefined,
-        dossierId: Number(dossierId),
+        dossierId: selectedDossier.id,
         ordonnanceId: ordonnanceId.trim() ? Number(ordonnanceId) : undefined,
       })
       toast.success(t('personnel.soins.planifieOk'))
       setCreateOpen(false)
       setLibelle('')
       setDetails('')
-      setDossierId('')
+      setSelectedDossier(null)
       setOrdonnanceId('')
-      load(filter)
+      reload()
     } catch (err: any) {
       toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
     } finally {
@@ -109,7 +119,7 @@ export default function PersonnelSoinsPage() {
       setRealiseFor(null)
       setSignature('')
       setObservations('')
-      load(filter)
+      reload()
     } catch (err: any) {
       toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
     } finally {
@@ -121,9 +131,25 @@ export default function PersonnelSoinsPage() {
     try {
       await api.post(`/api/personnel/soins/${soin.id}/demarrer`)
       toast.success(t('personnel.soins.demarreOk'))
-      load(filter)
+      reload()
     } catch (err: any) {
       toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
+    }
+  }
+
+  const annuler = async () => {
+    if (!annuleFor || !annuleMotif.trim()) return
+    setCancelling(true)
+    try {
+      await api.post(`/api/personnel/soins/${annuleFor.id}/annuler`, { motif: annuleMotif.trim() })
+      toast.success(t('personnel.soins.annuleOk'))
+      setAnnuleFor(null)
+      setAnnuleMotif('')
+      reload()
+    } catch (err: any) {
+      toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
+    } finally {
+      setCancelling(false)
     }
   }
 
@@ -153,7 +179,7 @@ export default function PersonnelSoinsPage() {
         <select
           id="soins-filter"
           value={filter}
-          onChange={(e) => { setLoading(true); setFilter(e.target.value) }}
+          onChange={(e) => setFilter(e.target.value)}
           className="rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm dark:border-white/10 dark:bg-[#0B1A33] dark:text-white"
         >
           <option value="">{t('personnel.soins.tous')}</option>
@@ -190,6 +216,15 @@ export default function PersonnelSoinsPage() {
                     <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${badge.bg} ${badge.text}`}>
                       {t(`personnel.soins.statuts.${soin.statut}`)}
                     </span>
+                    {['PLANIFIE', 'EN_COURS'].includes(soin.statut) && (
+                      <button
+                        type="button"
+                        onClick={() => { setAnnuleFor(soin); setAnnuleMotif('') }}
+                        className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:border-red-500/25 dark:text-red-300 dark:hover:bg-red-500/10"
+                      >
+                        {t('personnel.soins.annuler')}
+                      </button>
+                    )}
                     {soin.statut === 'PLANIFIE' && (
                       <>
                         <button
@@ -225,6 +260,45 @@ export default function PersonnelSoinsPage() {
         )}
       </GlassCard>
 
+      <Modal isOpen={Boolean(annuleFor)} onClose={() => setAnnuleFor(null)} title={t('personnel.soins.annulerTitre')}>
+        <div className="space-y-4">
+          <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF]">
+            {annuleFor?.libelle}
+            {annuleFor?.patient ? ` · ${annuleFor.patient.prenom} ${annuleFor.patient.nom}` : ''}
+          </p>
+          <div>
+            <label htmlFor="soin-annule-motif" className="mb-1 block text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">
+              {t('personnel.soins.annulerMotif')}
+            </label>
+            <textarea
+              id="soin-annule-motif"
+              rows={3}
+              required
+              value={annuleMotif}
+              onChange={(e) => setAnnuleMotif(e.target.value)}
+              className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm dark:border-white/10 dark:bg-[#0B1A33] dark:text-white"
+            />
+          </div>
+          <div className="flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => setAnnuleFor(null)}
+              className="rounded-lg border border-[#E5E7EB] px-4 py-2 text-sm font-semibold text-[#6B7280] hover:bg-[#F3F4F6] dark:border-white/10 dark:text-[#9CA3AF]"
+            >
+              {t('personnel.commun.annuler')}
+            </button>
+            <button
+              type="button"
+              onClick={annuler}
+              disabled={cancelling || !annuleMotif.trim()}
+              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500 disabled:opacity-60"
+            >
+              {cancelling ? <LoadingSpinner size="sm" /> : t('personnel.soins.confirmerAnnulation')}
+            </button>
+          </div>
+        </div>
+      </Modal>
+
       <Modal isOpen={createOpen} onClose={() => setCreateOpen(false)} title={t('personnel.soins.nouveau')}>
         <form onSubmit={create} className="space-y-4">
           <div>
@@ -243,14 +317,11 @@ export default function PersonnelSoinsPage() {
             <label htmlFor="soin-dossier" className="mb-1 block text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">
               {t('personnel.soins.lierDossier')}
             </label>
-            <input
+            <DossierSearchPicker
               id="soin-dossier"
-              required
-              type="number"
-              min={1}
-              value={dossierId}
-              onChange={(e) => setDossierId(e.target.value)}
-              className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm dark:border-white/10 dark:bg-[#0B1A33] dark:text-white"
+              value={selectedDossier}
+              onChange={setSelectedDossier}
+              placeholder={t('personnel.soins.dossierPlaceholder')}
             />
           </div>
           <div>
@@ -331,7 +402,7 @@ export default function PersonnelSoinsPage() {
               disabled={realising || !signature}
               className="flex items-center gap-2 rounded-lg bg-[#0F2C52] px-4 py-2 text-sm font-semibold text-white hover:bg-[#16395F] disabled:opacity-60 dark:bg-mint-600"
             >
-              {realising ? <LoadingSpinner size="sm" /> : <X className="hidden" aria-hidden />}
+              {realising ? <LoadingSpinner size="sm" /> : null}
               {t('personnel.soins.confirmerRealisation')}
             </button>
           </div>

@@ -100,7 +100,7 @@ ufw default allow outgoing     # AUTORISE tout ce qui sort (les serveurs ont bes
 #   443  = HTTPS. C'est le port sur lequel les visiteurs arrivent vraiment.
 #   8000 = interface web de Coolify. On l'ouvre pour la premiere configuration
 #          (http://{{IP_SERVEUR}}:8000) ; une fois le domaine en HTTPS, tu peux
-#          refermer ce port — cf. la remarque en bas.
+#          refermer ce port - cf. la remarque en bas.
 #   6002 = terminal web de Coolify (la console dans le navigateur qui permet
 #          d'ouvrir un shell dans un conteneur sans SSH).
 # Documentation officielle : https://coolify.io/docs/installation
@@ -134,7 +134,7 @@ findtime = 10m
 # nombre d'echecs avant bannissement
 maxretry = 5
 # Ubuntu 24.04 n'ecrit plus /var/log/auth.log par defaut : fail2ban doit lire
-# le journal systemd ("journalctl -u ssh") — sinon la jail reste silencieusement
+# le journal systemd ("journalctl -u ssh") - sinon la jail reste silencieusement
 # inactive et tu crois etre protege alors que tu ne l'es pas.
 backend  = systemd
 
@@ -207,7 +207,7 @@ cp /etc/ssh/sshd_config "/etc/ssh/sshd_config.bak.$(date +%Y%m%d-%H%M%S)"
 # le fichier d'origine reste intact et la desinstallation est un simple "rm".
 cat > /etc/ssh/sshd_config.d/60-durcissement.conf <<'EOF'
 # Nombre maximum d'essais d'authentification par connexion. Au-dela, sshd coupe
-# la session — ca ralentit considerablement le brute-force.
+# la session - ca ralentit considerablement le brute-force.
 MaxAuthTries 3
 
 # Delai avant de couper une connexion qui ne s'est jamais authentifiee.

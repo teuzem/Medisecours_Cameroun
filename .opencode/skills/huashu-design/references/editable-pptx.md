@@ -10,10 +10,10 @@
 > | **HTML 已经写好**，是视觉驱动的（flex / 居中 / 裸文字 / 背景图 / SVG 图表） | → `references/pptx-from-rendered-html.md`（读渲染后坐标，**零改造**） |
 > | **甲方要求「必须用我们的模板」** | → 同上，**只能走那条**。pptxgenjs 无法以现有 pptx 为基底继承母版 |
 >
-> 两条路不要在同一个项目里混用。下面的 4 条约束只对本文这条路成立——
+> 两条路不要在同一个项目里混用。下面的 4 条约束只对本文这条路成立--
 > 已经写好的视觉稿**不需要**为了转 PPTX 去重写成合规结构。
 >
-> **核心前提**：要走这条路，HTML 必须从第一行就按下面 4 条约束写。**不是写完再转**——事后补救会触发 2-3 小时返工（2026-04-20 期权私董会项目实测踩坑）。
+> **核心前提**：要走这条路，HTML 必须从第一行就按下面 4 条约束写。**不是写完再转**--事后补救会触发 2-3 小时返工（2026-04-20 期权私董会项目实测踩坑）。
 
 ---
 
@@ -29,7 +29,7 @@ PPTX 单位是 **inch**（物理尺寸），不是 px。决策原则：body 的 
 | `720pt × 405pt` | 10″ × 5.625″ | 自定义 | 仅当用户指定「老版 PowerPoint Widescreen」模板时 |
 | `1920px × 1080px` | 20″ × 11.25″ | 自定义 | ❌ 走本文这条路时是非标尺寸，投影后字体显得异常小。⚠️ 但**继承甲方模板时画布必须跟模板走**（实测遇到过 26.67″×15″），那条路见 `pptx-from-rendered-html.md` |
 
-**别把 HTML 尺寸当分辨率想。** PPTX 是矢量文档，body 尺寸决定的是**物理尺寸**不是清晰度。超大 body（20″×11.25″）不会让文字更清晰——只会让字号 pt 相对画布变小，投影/打印时反而更难看。
+**别把 HTML 尺寸当分辨率想。** PPTX 是矢量文档，body 尺寸决定的是**物理尺寸**不是清晰度。超大 body（20″×11.25″）不会让文字更清晰--只会让字号 pt 相对画布变小，投影/打印时反而更难看。
 
 ### body 写法三选一（等价）
 
@@ -50,9 +50,9 @@ pptx.layout = 'LAYOUT_WIDE';  // 13.333 × 7.5 inch, 无需自定义
 
 ## 4 条硬约束（违反会直接报错）
 
-`html2pptx.js` 对 DOM 做一次遍历，按标签和 computed style 把每个元素分类成「文本框 / 形状 / 图片 / 忽略」。分类规则背后是 PowerPoint 文件格式本身的限制，投射到 HTML 上就是下面 4 条——写的时候脑子里过一遍，能省掉转出来再逐页返工的时间。
+`html2pptx.js` 对 DOM 做一次遍历，按标签和 computed style 把每个元素分类成「文本框 / 形状 / 图片 / 忽略」。分类规则背后是 PowerPoint 文件格式本身的限制，投射到 HTML 上就是下面 4 条--写的时候脑子里过一遍，能省掉转出来再逐页返工的时间。
 
-### 规则 1：DIV 里不能直接躺文字 — 用 `<p>` 或 `<h1>`-`<h6>` 包一层
+### 规则 1：DIV 里不能直接躺文字 - 用 `<p>` 或 `<h1>`-`<h6>` 包一层
 
 ```html
 <!-- ❌ 错误：文字是 div 的直接子文本节点 -->
@@ -62,7 +62,7 @@ pptx.layout = 'LAYOUT_WIDE';  // 13.333 × 7.5 inch, 无需自定义
 <div class="metric"><p>日活 12.4 万，环比 +8%</p></div>
 ```
 
-**判定方式**：脚本检查的是 div 的**直接子节点**里有没有非空白的文本节点——嵌套在 `<p>`/`<h1>`-`<h6>` 里的文字不算，只有「字直接贴在 div 上」才算违规。报错里会带上违规文字的前 50 个字（超出用 `...`收尾），方便定位是哪一段。
+**判定方式**：脚本检查的是 div 的**直接子节点**里有没有非空白的文本节点--嵌套在 `<p>`/`<h1>`-`<h6>` 里的文字不算，只有「字直接贴在 div 上」才算违规。报错里会带上违规文字的前 50 个字（超出用 `...`收尾），方便定位是哪一段。
 
 **span 同理不能单独顶用**：span 是行内元素，脚本只会把它当成 `<p>`/`<h1>`-`<h6>` 内部的一段局部样式覆盖（加粗、换色、下划线），不会把它单独提成一个文本框。想要一段独立可编辑的文字，外面必须有 `<p>`/`<h1>`-`<h6>`。
 
@@ -83,7 +83,7 @@ pptx.layout = 'LAYOUT_WIDE';  // 13.333 × 7.5 inch, 无需自定义
 .banner .c3 { background: #4ECDC4; }
 ```
 
-**为什么**：脚本对 div 的校验只看 computed `background-image` 是不是 `none`——只要不是 `none`，不管里面是一张图还是一个 CSS 渐变函数，都会被拦下来（渐变本质上就是一种特殊的 background-image）。PowerPoint 的原生 shape fill 只有纯色这一种是 pptxgenjs 稳定支持的，渐变需要单独一套 OOXML 结构，工具链目前没做。
+**为什么**：脚本对 div 的校验只看 computed `background-image` 是不是 `none`--只要不是 `none`，不管里面是一张图还是一个 CSS 渐变函数，都会被拦下来（渐变本质上就是一种特殊的 background-image）。PowerPoint 的原生 shape fill 只有纯色这一种是 pptxgenjs 稳定支持的，渐变需要单独一套 OOXML 结构，工具链目前没做。
 
 ### 规则 3：背景/边框/阴影只能挂在 DIV 上，文字标签（含 `<ul>`/`<ol>`）一概不行
 
@@ -97,9 +97,9 @@ pptx.layout = 'LAYOUT_WIDE';  // 13.333 × 7.5 inch, 无需自定义
 </div>
 ```
 
-**为什么**：脚本对每一个 `<p>`/`<h1>`-`<h6>`/`<ul>`/`<ol>`（以及它们内部收编的 `<li>`）都会先单独检查一遍自身的 background/border/box-shadow——三者任意一个非空就直接报错，连是不是同时命中"占位符"（`class` 里带 `placeholder`）这类其它规则都不管，直接判定为违规。这条检查发生在所有其它分类之前，因为 PowerPoint 里"能画背景/边框/阴影的 shape"和"能装文字的 text frame"是两种不同对象，`<p>`/`<h*>` 只会被翻成后者，没有地方安放前者的属性。
+**为什么**：脚本对每一个 `<p>`/`<h1>`-`<h6>`/`<ul>`/`<ol>`（以及它们内部收编的 `<li>`）都会先单独检查一遍自身的 background/border/box-shadow--三者任意一个非空就直接报错，连是不是同时命中"占位符"（`class` 里带 `placeholder`）这类其它规则都不管，直接判定为违规。这条检查发生在所有其它分类之前，因为 PowerPoint 里"能画背景/边框/阴影的 shape"和"能装文字的 text frame"是两种不同对象，`<p>`/`<h*>` 只会被翻成后者，没有地方安放前者的属性。
 
-### 规则 4：DIV 不能用 `background-image` — 图片一律用 `<img>` 标签
+### 规则 4：DIV 不能用 `background-image` - 图片一律用 `<img>` 标签
 
 ```html
 <!-- ❌ 错误 -->
@@ -109,7 +109,7 @@ pptx.layout = 'LAYOUT_WIDE';  // 13.333 × 7.5 inch, 无需自定义
 <img src="trend.png" style="position: absolute; left: 60pt; top: 80pt; width: 300pt; height: 200pt;" />
 ```
 
-**为什么**：脚本只从 `<img>` 元素读取（浏览器解析后的）绝对 `src` 来生成图片对象；它完全不解析 div 的 `background-image` 属性里那个 `url(...)`。命中这条时脚本不会连累这个 div 的子孙——`div` 自己不产出任何东西，但内部如果还包了 `<p>`/`<img>` 等，仍会各自继续被单独处理，只是这层背景图没了。想要图片和文字叠在一起，就把 `<img>` 和文字层分别摆成两个独立元素，靠定位对齐。
+**为什么**：脚本只从 `<img>` 元素读取（浏览器解析后的）绝对 `src` 来生成图片对象；它完全不解析 div 的 `background-image` 属性里那个 `url(...)`。命中这条时脚本不会连累这个 div 的子孙--`div` 自己不产出任何东西，但内部如果还包了 `<p>`/`<img>` 等，仍会各自继续被单独处理，只是这层背景图没了。想要图片和文字叠在一起，就把 `<img>` 和文字层分别摆成两个独立元素，靠定位对齐。
 
 ---
 
@@ -133,14 +133,14 @@ pptx.layout = 'LAYOUT_WIDE';  // 13.333 × 7.5 inch, 无需自定义
 
 **保留的样式**（per-paragraph 作为 run options 写入）：`font-size`、`color`、`font-family`、`font-weight`（bold）、`font-style`（italic）、`text-decoration: underline`、`<b>/<i>/<u>/<strong>/<em>/<span>` 内联样式。
 
-**取自第一段、整框统一**：`text-align`、`line-height`。因为 PowerPoint 的对齐和行距是 paragraph/textbox 级别——一框里只能有一种对齐。如果几段对齐不同，请别用 merge，让它们各自独立。
+**取自第一段、整框统一**：`text-align`、`line-height`。因为 PowerPoint 的对齐和行距是 paragraph/textbox 级别--一框里只能有一种对齐。如果几段对齐不同，请别用 merge，让它们各自独立。
 
-**容器自身的 `background`/`border`/`box-shadow`/`border-radius`** 照常作为 shape 渲染，行为和普通 div 完全一样——也就是说蓝色卡片底 + 文本仍然是「shape + text frame」两层，只是文本层从 3-4 个文本框塌缩成 1 个。
+**容器自身的 `background`/`border`/`box-shadow`/`border-radius`** 照常作为 shape 渲染，行为和普通 div 完全一样--也就是说蓝色卡片底 + 文本仍然是「shape + text frame」两层，只是文本层从 3-4 个文本框塌缩成 1 个。
 
 **限制**：
 - 不能嵌套 `data-pptx-merge`（会报错）。
 - 容器不能用 `background-image`（同 4 条硬约束规则 4）。
-- 容器内不要再放有 `background`/`border` 的子 div——它们仍会被当作独立 shape 渲染，但里面的文字已被合并走了，可能产生视觉错位。
+- 容器内不要再放有 `background`/`border` 的子 div--它们仍会被当作独立 shape 渲染，但里面的文字已被合并走了，可能产生视觉错位。
 
 **什么时候用**：内容会反复改、要在 PPT 里继续编辑的场景。一次性导出归档的不用加，行为一致。
 
@@ -269,9 +269,9 @@ const html2pptx = require('../scripts/html2pptx.js');  // 本 skill 脚本
 |------|------|
 | 同事会改 PPTX 里的文字 / 发给非技术人员继续编辑 | **本文路径**（editable，需从头按 4 条约束写 HTML） |
 | 只是演讲用 / 发存档，不再改 | `export_deck_pdf.mjs`（多文件）或 `export_deck_stage_pdf.mjs`（单文件 deck-stage），出矢量 PDF |
-| 视觉自由度优先（动画、web component、CSS 渐变、复杂 SVG），接受不可编辑 | **PDF**（同上）——PDF 既保真又跨平台，比「图片 PPTX」更合适 |
+| 视觉自由度优先（动画、web component、CSS 渐变、复杂 SVG），接受不可编辑 | **PDF**（同上）--PDF 既保真又跨平台，比「图片 PPTX」更合适 |
 
-**绝不要在视觉自由写好的 HTML 上硬跑 html2pptx**——实测视觉驱动的 HTML pass 率 < 30%，剩下的逐页改造比重写还慢。这种场景应该出 PDF，不是硬挤 PPTX。
+**绝不要在视觉自由写好的 HTML 上硬跑 html2pptx**--实测视觉驱动的 HTML pass 率 < 30%，剩下的逐页改造比重写还慢。这种场景应该出 PDF，不是硬挤 PPTX。
 
 ---
 
@@ -279,7 +279,7 @@ const html2pptx = require('../scripts/html2pptx.js');  // 本 skill 脚本
 
 偶尔会遇到这个场景：你/用户已经写好一份视觉驱动的 HTML（渐变、web component、复杂 SVG 都用上了），本来出 PDF 最合适，但用户明确说「不行，必须是可编辑的 PPTX」。
 
-**不要硬跑 `html2pptx` 期待它 pass**——实测视觉驱动 HTML 在 html2pptx 上 pass 率 <30%，剩下 70% 会报错或走样。
+**不要硬跑 `html2pptx` 期待它 pass**--实测视觉驱动 HTML 在 html2pptx 上 pass 率 <30%，剩下 70% 会报错或走样。
 
 > 🔴 **2026-09 起，先试第三条路再考虑下面的 A/B**：`scripts/pptx_from_rendered.py` 读的是浏览器
 > **渲染完之后**的坐标，不是源码，所以视觉驱动的 HTML 可以零改造直接转（实测 20 页全过），
@@ -293,12 +293,12 @@ const html2pptx = require('../scripts/html2pptx.js');  // 本 skill 脚本
 一句话跟用户说清三件事：
 
 > 「你现在的 HTML 用了 [具体列出：渐变 / web component / 复杂 SVG / ...]，直接转 editable PPTX 会 fail。我有两个方案：
-> - A. **出 PDF**（推荐）——视觉 100% 保留，接收方能看能印但不能改文字
+> - A. **出 PDF**（推荐）--视觉 100% 保留，接收方能看能印但不能改文字
 > - B. **以视觉稿为蓝本，重写一版 editable HTML**（保留色彩/布局/文案的设计决策，但按 4 条硬约束重新组织 HTML 结构，**牺牲**渐变、web component、复杂 SVG 等视觉能力）→ 再导出 editable PPTX
 >
 > 你选哪个？」
 
-不要把 B 方案说得云淡风轻——明确告知**会丢失什么**。让用户做取舍。
+不要把 B 方案说得云淡风轻--明确告知**会丢失什么**。让用户做取舍。
 
 ### Step 2 · 如果用户选 B：AI 主动改写，不要求用户自己写
 
@@ -334,17 +334,17 @@ const html2pptx = require('../scripts/html2pptx.js');  // 本 skill 脚本
 - 页数 > 30，改写成本超过 2 小时
 - 视觉设计深度依赖精确 SVG / 自定义 filter（改写后和原图几乎无关）
 
-此时告诉用户：「这个 deck 改写代价过高，建议出 PDF 而不是 PPTX。如果接收方确实要 pptx 格式，就接受视觉会大幅朴素化——要不要换成 PDF？」
+此时告诉用户：「这个 deck 改写代价过高，建议出 PDF 而不是 PPTX。如果接收方确实要 pptx 格式，就接受视觉会大幅朴素化--要不要换成 PDF？」
 
 ---
 
 ## 为什么 4 条约束不是 Bug 而是物理约束
 
-这 4 条不是 `html2pptx.js` 作者偷懒——它们是 **PowerPoint 文件格式（OOXML）本身的约束**投射到 HTML 上的结果：
+这 4 条不是 `html2pptx.js` 作者偷懒--它们是 **PowerPoint 文件格式（OOXML）本身的约束**投射到 HTML 上的结果：
 
 - PPTX 里文字必须在 text frame（`<a:txBody>`），对应段落级 HTML 元素
 - PPTX 的 shape 和 text frame 是两个对象，无法在同一 element 上同时画背景和写文字
 - PPTX 的 shape fill 对 gradient 支持有限（仅某些 preset gradients，不支持 CSS 任意角度渐变）
 - PPTX 的 picture 对象必须引用真实图片文件，不是 CSS 属性
 
-理解这点后，**不要期待工具变聪明** —— 是 HTML 写法要适配 PPTX 格式，不是反过来。
+理解这点后，**不要期待工具变聪明** -- 是 HTML 写法要适配 PPTX 格式，不是反过来。

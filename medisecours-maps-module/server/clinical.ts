@@ -33,7 +33,7 @@ export function buildOwnerCareRequestAlert(requestId: number, input: CreateCareR
   const facilityReference = input.facilityId ? `établissement #${input.facilityId}` : input.googlePlaceId ? "établissement Google Maps sélectionné" : "établissement à préciser";
   const urgency = urgencyLabels[input.urgency];
   return {
-    title: `${input.urgency === "emergency" ? "ALERTE URGENCE" : "Nouvelle demande de secours"} — demande #${requestId}`,
+    title: `${input.urgency === "emergency" ? "ALERTE URGENCE" : "Nouvelle demande de secours"} - demande #${requestId}`,
     content: `Une demande de prise en charge a été créée. Niveau déclaré : ${urgency}. Type : ${input.requestType}. Cible : ${facilityReference}. Consultez l’administration MediSecours pour le suivi.`,
   };
 }

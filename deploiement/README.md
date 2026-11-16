@@ -56,7 +56,7 @@ deploiement/
 
 1. **Choisis ta voie** dans le tableau ci-dessous.
 2. **Copie** le sous-dossier correspondant à la racine de ton projet
-   (ou dans un dossier `ops/`, comme tu veux — ces fichiers n'ont aucun
+   (ou dans un dossier `ops/`, comme tu veux - ces fichiers n'ont aucun
    impact sur le code applicatif).
 3. **Remplace les placeholders** : chaque README contient une section
    « Table des valeurs à personnaliser ». La convention est :
@@ -84,9 +84,9 @@ deploiement/
 | Ton projet… | Ouvre… | Difficulté | Coût estimé |
 |---|---|---|---|
 | Front uniquement (SPA statique) | `frontend/netlify/` (le plus simple) | ★☆☆ | gratuit → $19/mois |
-| Front uniquement, tu veux VPS à toi | `frontend/coolify/` | ★★☆ | ~5–12 €/mois (Contabo) |
+| Front uniquement, tu veux VPS à toi | `frontend/coolify/` | ★★☆ | ~5-12 €/mois (Contabo) |
 | Front uniquement chez l'hébergeur classique | `frontend/hostinger/` | ★☆☆ | selon ta formule mutualisée |
-| Front + API + base + WebSockets (le cas courant) | `fullstack/` (README → `vps/` puis `docker/` + `nginx/`) | ★★☆ | un VPS ~5–15 €/mois |
+| Front + API + base + WebSockets (le cas courant) | `fullstack/` (README → `vps/` puis `docker/` + `nginx/`) | ★★☆ | un VPS ~5-15 €/mois |
 | Sans toucher à un serveur, sur AWS | `aws/README.md` (voie « EC2 » = comme un VPS, ou voie « managée ») | ★★★ | variable, voir `aws/budget.md` |
 
 ---
@@ -100,7 +100,7 @@ deploiement/
    Dockerfiles.
 2. **`output: 'standalone'`** : Next génère un dossier autonome exécuté par
    `node server.js`. Il faut copier `.next/standalone` + `.next/static` +
-   `public` — copier uniquement `.next/` donne un site blanc.
+   `public` - copier uniquement `.next/` donne un site blanc.
 3. **Mixed content** : une page en `https://` qui appelle une API en `http://`
    est bloquée par le navigateur. Solution ici : le reverse proxy (`/api/`
    → même domaine), jamais une URL `http://` côté navigateur.
@@ -123,7 +123,7 @@ Ces 5 pièges sont détaillés (avec les messages d'erreur exacts) dans
 - **Jamais de secret réel dans un fichier versionné** : les `.env.example`
   ne contiennent que des exemples ; le vrai `.env` reste ignoré par git.
 - **La base de données n'est exposée sur aucun port public** (bind
-  `127.0.0.1` ou security group restreint) — voir `fullstack/docker/README.md`.
+  `127.0.0.1` ou security group restreint) - voir `fullstack/docker/README.md`.
 
 ---
 
@@ -132,10 +132,10 @@ Ces 5 pièges sont détaillés (avec les messages d'erreur exacts) dans
 Ce projet possède déjà sa propre documentation de déploiement, à lire en
 complément (elle décrit l'existant, pas des templates) :
 
-- `DEPLOYMENT.md` (racine du dépôt) — topologie réelle, secrets, DNS.
+- `DEPLOYMENT.md` (racine du dépôt) - topologie réelle, secrets, DNS.
 - `docker-compose.prod.yml`, `render.yaml`, `.github/workflows/deploy-coolify.yml`
-  — fichiers de production déjà présents dans ce dépôt.
-- `exemples/medisecours/` (dans ce dossier) — la synthèse de l'analyse de ce
+  - fichiers de production déjà présents dans ce dépôt.
+- `exemples/medisecours/` (dans ce dossier) - la synthèse de l'analyse de ce
   dépôt : ports, variables de build, pièges connus, checklist de recette.
 
 ---

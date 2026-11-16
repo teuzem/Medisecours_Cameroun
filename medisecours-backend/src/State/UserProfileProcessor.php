@@ -92,7 +92,7 @@ class UserProfileProcessor implements ProcessorInterface
                         ->setLongitude($geography['longitude']);
                 } elseif ($latitude !== null && $longitude !== null) {
                     // Trio incomplet ou absent : ne JAMAIS bloquer la
-                    // sauvegarde du profil — on conserve les codes stockés
+                    // sauvegarde du profil - on conserve les codes stockés
                     // et on applique seulement des coordonnées valides.
                     $data->setLatitude($latitude)->setLongitude($longitude);
                 }

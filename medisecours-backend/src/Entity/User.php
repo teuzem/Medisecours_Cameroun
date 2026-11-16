@@ -245,7 +245,9 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $photoCouverture = null;
 
     #[ORM\Column(type: 'boolean', options: ['default' => false])]
-    #[Groups(['user:read', 'user:search', 'conversation:read'])]
+    // `user:write` : le médecin bascule lui-même sa présence (PATCH /api/users/{id}),
+    // rien d'autre n'est exposé en écriture par ce champ.
+    #[Groups(['user:read', 'user:search', 'conversation:read', 'user:write'])]
     private bool $estEnLigne = false;
 
     #[ORM\Column(nullable: true)]

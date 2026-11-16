@@ -1,4 +1,4 @@
-# Mise en production sur VPS + Coolify — procédure complète de bout en bout
+# Mise en production sur VPS + Coolify - procédure complète de bout en bout
 
 **Sous-dossier :** `coolify/`
 **Durée estimée :** 1 h 30 à 2 h (la première fois).
@@ -14,7 +14,7 @@ Mettre le frontend `{{NOM_PROJET}}` en ligne sur **ton propre serveur**, avec :
 - HTTPS automatique et renouvelé tout seul ;
 - auto-déploiement au **push sur `main`** ;
 - les **2 services** du projet hébergés au même endroit : frontend (port **3000**) et service
-  WebSockets (port **8081**, chemin `/ws`) — ce que Netlify/Vercel ne font pas ;
+  WebSockets (port **8081**, chemin `/ws`) - ce que Netlify/Vercel ne font pas ;
 - un coût **fixe et maîtrisé** (le VPS), pas un prix qui grimpe avec le trafic.
 
 ### C'est quoi Coolify ?
@@ -65,7 +65,7 @@ Les deux cas sont traités à l'étape 6.
 
 ## Étapes
 
-### Étape 1 — Acheter le VPS chez Contabo
+### Étape 1 - Acheter le VPS chez Contabo
 
 1. Va sur **https://contabo.com** → crée un compte → **Login → Client Area**.
 2. **Products → VPS** → choisis une config **VPS 4 ou 8 vCPU / 8 Go de RAM / 100 Go SSD**,
@@ -79,9 +79,9 @@ Les deux cas sont traités à l'étape 6.
    **IPv4**. **Note-la** : c'est ta valeur `{{IP_SERVEUR}}`.
 
 **Sortie attendue :** dans Client Area → tes serveurs → une ligne du type
-`VPS 8GB — 203.0.113.42 — RUNNING` (Ubuntu 24.04.1).
+`VPS 8GB - 203.0.113.42 - RUNNING` (Ubuntu 24.04.1).
 
-### Étape 2 — Se connecter en SSH (root + mot de passe + IP)
+### Étape 2 - Se connecter en SSH (root + mot de passe + IP)
 
 Ouvre **PowerShell** (Windows) ou **Terminal** (macOS/Linux). Copie-colle :
 
@@ -92,7 +92,7 @@ ssh root@{{IP_SERVEUR}}
   `Are you sure you want to continue connecting (yes/no/[fingerprint])?`
   → tape `yes` puis Entrée. C'est la **signature SSH** du serveur, tu ne la verras plus.
 - Puis : `root@{{IP_SERVEUR}}'s password:` → **colle le mot de passe** reçu par mail Contabo
-  (il ne s'affiche pas à l'écran, c'est normal — pas de `***`). Entrée.
+  (il ne s'affiche pas à l'écran, c'est normal - pas de `***`). Entrée.
 
 **Sortie attendue :** un invite du type `root@vps-xxxx:~#`. Tu es **root** (administrateur total)
 sur le serveur. **Garde cette fenêtre ouverte.**
@@ -106,7 +106,7 @@ sur le serveur. **Garde cette fenêtre ouverte.**
 > (Paramètres → Applications → Fonctionnalités optionnelles → OpenSSH Client), ou utilise
 > **Windows Terminal** qui l'inclut.
 
-### Étape 3 — Préparer le VPS : `01-preparer-le-vps.sh`
+### Étape 3 - Préparer le VPS : `01-preparer-le-vps.sh`
 
 Dans la **fenêtre 1**, copie-colle ce qui suit pour télécharger le script et l'exécuter :
 
@@ -132,7 +132,7 @@ bash /root/01-preparer-le-vps.sh
 | **fail2ban** | Compte les échecs de connexion SSH et **bannit** l'IP après 5 essais → bloque les bots 24 h/24 |
 | Fuseau horaire | `Europe/Paris` → logs et crons alignés sur ton heure locale |
 | Utilisateur `deploy` | Crée un utilisateur **non-root** avec droits `sudo` (on ne travaille jamais en root au quotidien : une commande ratée en root peut détruire le serveur) |
-| Durcissement SSH | Limite les tentatives, désactive le forwarding inutile — **avec une mise en garde : ne jamais se verrouiller** |
+| Durcissement SSH | Limite les tentatives, désactive le forwarding inutile - **avec une mise en garde : ne jamais se verrouiller** |
 
 **Sortie attendue :** à la fin, un récapitulatif à l'écran, du type :
 
@@ -146,7 +146,7 @@ bash /root/01-preparer-le-vps.sh
 ==================================================
 ```
 
-### Étape 4 — Installer Coolify : `02-installer-coolify.sh`
+### Étape 4 - Installer Coolify : `02-installer-coolify.sh`
 
 **Toujours dans la fenêtre 1** :
 
@@ -177,9 +177,9 @@ To create an admin user and get the password, run:
 > l'URL avant toi, c'est **lui** le boss. Inscris-toi **immédiatement** après l'installation.
 
 *(Si ta version affiche un mot de passe admin généré automatiquement à l'écran, note-le dans un
-gestionnaire de mots de passe — tu pourras le régénérer plus tard.)*
+gestionnaire de mots de passe - tu pourras le régénérer plus tard.)*
 
-**Puis, une dernière chose avant l'étape suivante** (ajoute `deploy` au groupe Docker — ce groupe
+**Puis, une dernière chose avant l'étape suivante** (ajoute `deploy` au groupe Docker - ce groupe
 n'existait pas au moment de l'étape 3, Docker vient d'être installé) :
 
 ```bash
@@ -188,7 +188,7 @@ usermod -aG docker deploy
 **Pourquoi :** sans ça, l'utilisateur `deploy` ne peut pas parler à Docker et tu devras tout faire
 en `root` (mauvaise habitude).
 
-### Étape 5 — Se connecter à l'interface Coolify
+### Étape 5 - Se connecter à l'interface Coolify
 
 1. Ouvre **http://{{IP_SERVEUR}}:8000** dans ton navigateur (en HTTP pour l'instant : le certificat
    n'existe pas encore, il sera créé à l'étape 7 avec ton domaine).
@@ -199,7 +199,7 @@ en `root` (mauvaise habitude).
 **Pourquoi en HTTP :** un certificat Let's Encrypt exige un domaine, pas une IP. On configure le
 domaine à l'étape 7, et **c'est à ce moment-là que Traefik/Caddy demandera le certificat**.
 
-### Étape 6 — Créer le projet et connecter GitHub
+### Étape 6 - Créer le projet et connecter GitHub
 
 > Interface pas-à-pas complète avec les noms de champs exacts → **[`03-creer-projet-coolify.md`](./03-creer-projet-coolify.md)**
 
@@ -214,7 +214,7 @@ Résumé en 6 points (les détails et les valeurs des variables sont dans le fic
 5. **DOMAINS** → `https://{{DOMAINE}}`, port exposé **3000**.
 6. **Sauvegarder → Start**.
 
-### Étape 7 — Configurer le domaine + HTTPS
+### Étape 7 - Configurer le domaine + HTTPS
 
 **Avant de démarrer**, crée l'enregistrement DNS chez ton registrar :
 
@@ -244,7 +244,7 @@ Domains : https://{{DOMAINE}}
 > Si tu démarres trop tôt, Let's Encrypt **rate-limit** ta demande (5 échecs/heure) → il faudra
 > attendre une heure. Ce n'est pas grave, mais c'est long.
 
-### Étape 8 — Push sur `main` = mise en ligne automatique
+### Étape 8 - Push sur `main` = mise en ligne automatique
 
 ```bash
 git add deploiement/frontend/
@@ -254,12 +254,12 @@ git push origin main
 
 **Ce qui se passe côté serveur** (à la seconde) :
 
-1. GitHub notifie Coolify (webhook) — **c'est l'étape qui ne se déclenche que si l'intégration GitHub est configurée**.
+1. GitHub notifie Coolify (webhook) - **c'est l'étape qui ne se déclenche que si l'intégration GitHub est configurée**.
 2. Coolify clone le dépôt, construit **l'image Docker** (étape deps → build → run, ~2-5 min).
 3. Il arrête l'ancien conteneur, démarre le nouveau sur le port **3000**.
 4. Traefik bascule le trafic → le nouveau code est en ligne. **Zéro interruption de service.**
 
-### Étape 9 — Vérification
+### Étape 9 - Vérification
 
 → Va directement dans **[`04-verifier-et-depanner.md`](./04-verifier-et-depanner.md)** : il contient
 la checklist complète (HTTPS, healthcheck, logs) et le dépannage ciblé.
@@ -326,7 +326,7 @@ ls -la /data/traefik/certificates/ 2>/dev/null || ls -la /data/caddy/pki/authori
 
 ## Dépannage
 
-### Erreur 1 — `Permission denied` / `sudo: a password is required`
+### Erreur 1 - `Permission denied` / `sudo: a password is required`
 
 **Cause 1 :** tu exécutes le script 01 sans être root ni sudo.
 **Fix :**
@@ -335,7 +335,7 @@ sudo bash /root/01-preparer-le-vps.sh
 ```
 
 **Cause 2 (la plus fréquente) :** tu es passé à l'utilisateur `deploy` et son sudo demande un mot de
-passe que tu n'as pas défini — ou il n'est **pas** dans le groupe `sudo`.
+passe que tu n'as pas défini - ou il n'est **pas** dans le groupe `sudo`.
 **Fix :**
 ```bash
 # reviens en root (cette session-là, elle, existe encore)
@@ -348,7 +348,7 @@ echo 'deploy ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/deploy && chmod 440 /etc/s
 **Cause 3 :** `curl: (7) Failed to connect` en voulant télécharger un script → le **pare-feu UFW**
 ou le réseau sortant bloque. Vérifie avec `ufw status` que 22/80/443 sont bien `ALLOW`.
 
-### Erreur 2 — Port déjà utilisé : `bind: address already in use` / site injoignable sur :8000
+### Erreur 2 - Port déjà utilisé : `bind: address already in use` / site injoignable sur :8000
 
 **Cause :** quelque chose écoute **déjà** sur le port. 8000 = une **ancienne installation Coolify**
 ou un autre service ; 3000 = un `npm run dev` oublié ou un ancien conteneur ; 8081 = un ancien
@@ -373,13 +373,13 @@ Puis relance le démarrage depuis l'UI Coolify.
 Traefik envoie la requête à un port où **personne n'écoute** → `502 Bad Gateway`. Dans
 *Resource → Network*, le port exposé doit être **3000**.
 
-### Erreur 3 — DNS non propagé : `Could not obtain certificate` / `Hostname has no address`
+### Erreur 3 - DNS non propagé : `Could not obtain certificate` / `Hostname has no address`
 
 **Cause :** tu as lancé Start alors que Let's Encrypt ne pouvait pas résoudre `{{DOMAINE}}`.
 
 **Fix :**
 ```bash
-# depuis le VPS — c'est LA machine qui doit résoudre, pas ton PC
+# depuis le VPS - c'est LA machine qui doit résoudre, pas ton PC
 nslookup {{DOMAINE}} 1.1.1.1
 # → Name: {{DOMAINE}} / Address: {{IP_SERVEUR}}   ✅
 

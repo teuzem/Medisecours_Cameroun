@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 03-certbot-https.sh — certificat Let's Encrypt + renouvellement automatique
+# 03-certbot-https.sh - certificat Let's Encrypt + renouvellement automatique
 #
 # À LANCER : en root, sur le VPS.
 #   chmod +x 03-certbot-https.sh && ./03-certbot-https.sh                # mode nginx (recommandé)

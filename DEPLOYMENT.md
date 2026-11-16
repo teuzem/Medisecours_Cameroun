@@ -1,4 +1,4 @@
-# MediSecours+ — Deployment Guide (Contabo VPS + Coolify)
+# MediSecours+ - Deployment Guide (Contabo VPS + Coolify)
 
 Production deployment of the complete MediSecours+ platform:
 
@@ -12,7 +12,7 @@ Production deployment of the complete MediSecours+ platform:
 
 All traffic terminates on **Coolify's Traefik** which auto-provisions Let's
 Encrypt certificates. The database stays **inside the VPS** (Coolify-managed
-Postgres) — no cloud DB needed.
+Postgres) - no cloud DB needed.
 
 ---
 
@@ -26,16 +26,16 @@ Postgres) — no cloud DB needed.
    WS, `medisecours-frontend`), associate each with its domain, set env vars.
 6. Boot backend → it auto-migrates + seeds the catalog + validates volumes.
 7. Boot WS and frontend. Create the admin account.
-8. Done — test the health endpoints.
+8. Done - test the health endpoints.
 
-For an alternative without Coolify, see [Option B — docker compose](#option-b--docker-compose).
+For an alternative without Coolify, see [Option B - docker compose](#option-b--docker-compose).
 For Hostinger / Vercel / Netlify see the [alternative hosts](#alternative-hosts) section.
 
 ---
 
 ## 1. Prerequisites
 
-- **VPS** (Contabo): Ubuntu 24.04, **2–4 vCPU, 8 GB RAM** (Postgres + Symfony +
+- **VPS** (Contabo): Ubuntu 24.04, **2-4 vCPU, 8 GB RAM** (Postgres + Symfony +
   Next in the same box), 100 GB disk. Root SSH access.
 - **A domain** with registrable DNS: `batirlepays.com` (create **4 A records** below).
 - **A GitHub account** (public repo for this project).
@@ -47,7 +47,7 @@ For Hostinger / Vercel / Netlify see the [alternative hosts](#alternative-hosts)
 
 ## 2. DNS records
 
-At your DNS provider create these **A records** (type `A`, TTL 300–3600):
+At your DNS provider create these **A records** (type `A`, TTL 300-3600):
 
 | Name            | Type | Value      |
 |-----------------|------|-----------:|
@@ -78,7 +78,7 @@ curl -fsSL https://cdn.coollabs.io/coolify/install.sh | bash
 When asked for a FQDN use `https://coolify.medisecours.batirlepays.com`, and
 for instance type choose the default. The installer starts Traefik + Coolify,
 obtains a Let's Encrypt cert for the Coolify domain (DNS must already point
-there), and prints an **admin user + password** — save them.
+there), and prints an **admin user + password** - save them.
 
 ---
 
@@ -121,7 +121,7 @@ postgresql://medisecours:STRONG_DB_PASSWORD@medisecours-db:5432/medisecours?sslm
 ### 6.1 JWT keypair (RS256)
 
 This pair is **shared** by the backend (signing) and the WebSocket server
-(verification). Generate it **once** and store the base64 values permanently —
+(verification). Generate it **once** and store the base64 values permanently -
 rotating it later logs everyone out.
 
 **On the VPS (recommended):**
@@ -154,7 +154,7 @@ $PASS                                                                     # JWT_
 ```
 
 > The backend container's entrypoint **refuses to start** if the key is
-> unreadable, the passphrase mismatches, or private/public don't pair —
+> unreadable, the passphrase mismatches, or private/public don't pair -
 > this happens before boot so you get an explicit error instead of a 500
 > later.
 
@@ -164,6 +164,29 @@ $PASS                                                                     # JWT_
 openssl rand -hex 32        # APP_SECRET
 openssl rand -base64 48     # WS_PUBLISH_SECRET (shared backend <-> ws, >= 32 chars)
 ```
+
+### 6.3 VAPID keypair (Web Push, optional but recommended)
+
+Used by the health reminder module (CPN, due date, postnatal visits, EPI
+childhood vaccines). Without a keypair the reminder command still creates
+in-app notifications and emails; push is simply skipped.
+
+```bash
+# Any machine with PHP 8.3 + openssl:
+php bin/console app:generate-vapid-keys
+```
+
+It prints three variables to paste into the backend app:
+
+```
+VAPID_PUBLIC_KEY=<base64url, 65-byte uncompressed point>
+VAPID_PRIVATE_KEY="-----BEGIN EC PRIVATE KEY-----\n...\n-----END EC PRIVATE KEY-----\n"
+VAPID_SUBJECT=mailto:support@medisecours.batirlepays.com
+```
+
+`VAPID_PRIVATE_KEY` must stay on a single line with literal `\n` sequences
+(the backend normalizes them). Keep the public key in Coolify too: the
+browser fetches it from `GET /api/push/vapid-key`.
 
 ---
 
@@ -181,7 +204,7 @@ openssl rand -base64 48     # WS_PUBLISH_SECRET (shared backend <-> ws, >= 32 ch
    - Persistent Storage: `Volume` mounted at `/app/var/uploads` → this keeps
      patient photos / documents across redeploys.
    - Restart: `unless-stopped`; Health check path: `/api/health`.
-4. **Environment** — copy from `medisecours-backend/.env.coolify.example`,
+4. **Environment** - copy from `medisecours-backend/.env.coolify.example`,
    replacing every `<…>`:
 
 ```env
@@ -208,13 +231,18 @@ WS_PUBLISH_SECRET=<32+ random>
 MAILER_DSN=smtp://LOGIN:URLENCODED_KEY@smtp-relay.brevo.com:587
 MAILER_SENDER_EMAIL=no-reply@medisecours.batirlepays.com
 MAILER_SENDER_NAME=MediSecours
+MAIL_ENABLED=1
+VAPID_PUBLIC_KEY=<from step 6.3 - optional>
+VAPID_PRIVATE_KEY="-----BEGIN EC PRIVATE KEY-----\n...\n-----END EC PRIVATE KEY-----\n"
+VAPID_SUBJECT=mailto:support@medisecours.batirlepays.com
+REMINDERS_INTERVAL_MIN=360
 GOOGLE_CLIENT_ID=<your OAuth client id - optional>
 ```
 
 5. **Save & Deploy**. On first boot the container:
 
    1. validates the JWT pair,
-   2. waits for Postgres and **runs all 55 Doctrine migrations**,
+   2. waits for Postgres and **runs all Doctrine migrations**,
    3. caches Symfony, boots nginx+php-fpm,
    4. **boots the medical catalog** (`app:bootstrap-reference-data`) and
       logs a warning if volumes are wrong (the API remains online; set
@@ -281,7 +309,7 @@ NEXT_PUBLIC_GOOGLE_CLIENT_ID=<your OAuth client id - optional>
 5. **Environment** (runtime): `NODE_ENV=production`
 6. **Save & Deploy**.
 
-Done — `https://medisecours.batirlepays.com` serves the app. Browser API calls
+Done - `https://medisecours.batirlepays.com` serves the app. Browser API calls
 go to `/api/*` same-origin; the Next server proxies them to the API; realtime
 notifications connect to `wss://ws…/ws`.
 
@@ -299,6 +327,17 @@ curl -s https://ws.medisecours.batirlepays.com/health
 
 - Login page loads; JWT login works (verifies the JWT pair + CORS).
 - Register a **patient**, register a **medecin**; verify emails (Brevo).
+- Maternité / vaccination module:
+  - Enter an accouchement from `/personnel/maternite` (dosenaissances cochées) -
+    the EPI calendar is generated automatically (22 doses for the child).
+  - `curl -s https://api.medisecours.batirlepays.com/api/health` reports the
+    new tables `vaccination_enfant`, `reminder_send_log`, `agenda_feed`,
+    `push_subscription` as OK.
+  - `php bin/console app:send-rappels --dry-run` lists due reminders;
+    `php bin/console app:backfill-vaccinations` covers births recorded before
+    the module existed.
+  - `app:send-rappels` fires automatically at container start and every
+    `REMINDERS_INTERVAL_MIN` minutes (default 360).
 - Open a consultation, send a message → the other side receives it **live**
   (verifies WS auth + publish).
 - Upload a profile photo → survives a backend redeploy (verifies the upload
@@ -309,14 +348,14 @@ curl -s https://ws.medisecours.batirlepays.com/health
 
 ## New database, two ways
 
-### Path A — Coolify handles everything (default, recommended)
+### Path A - Coolify handles everything (default, recommended)
 
 Leave the database **empty**. The backend entrypoint runs the 55 migrations,
 then `app:bootstrap-reference-data` imports diseases / centres / symptoms /
 protocols from the JSON files bundled in the image and records
 `reference_data_version`.
 
-### Path B — Standalone SQL (`database/schema.sql` + `database/seed.sql`)
+### Path B - Standalone SQL (`database/schema.sql` + `database/seed.sql`)
 
 Useful for Neon, Supabase, RDS, or importing into Coolify's Postgres yourself.
 
@@ -327,7 +366,7 @@ psql "postgresql://..." -f database/schema.sql
 ```
 
 2. Seed the reference catalog (categories, 1038 diseases, 5312 first-aid
-   sheets, 232 centres — generated from `medisecours-backend/data/*.json`):
+   sheets, 232 centres - generated from `medisecours-backend/data/*.json`):
 
 ```bash
 psql "postgresql://..." -f database/seed.sql
@@ -352,7 +391,7 @@ BOOTSTRAP_REFERENCE_DATA=1
 
 ---
 
-## Option B — `docker compose` on the raw VPS
+## Option B - `docker compose` on the raw VPS
 
 If you prefer to skip Coolify (you still get TLS via a bundled Traefik/Caddy
 behind the compose file's exposed ports, or by writing your own nginx config):
@@ -372,7 +411,7 @@ or point Coolify's Traefik/DNS channels at each host port.
 
 ## Alternative hosts
 
-### Hostinger (shared hosting — PHP backend + uploads)
+### Hostinger (shared hosting - PHP backend + uploads)
 
 We can only run the **backend** there if the VPS/Coolify box is not an option;
 shared PHP must be 8.3+ with the PostgreSQL extension enabled.
@@ -390,7 +429,7 @@ shared PHP must be 8.3+ with the PostgreSQL extension enabled.
 5. `.env` on Hostinger: same vars as Coolify, plus
    `TRUSTED_PROXIES=127.0.0.1,REMOTE_ADDR`. HTTPS is enforced further up the
    Hostinger proxy chain.
-6. MySQL is **not** supported by this stack — use the Postgres resource above
+6. MySQL is **not** supported by this stack - use the Postgres resource above
    (or Hostinger's own managed Postgres if offered).
 
 ### Vercel (frontend only) + Neon (DB)
@@ -419,7 +458,7 @@ shared PHP must be 8.3+ with the PostgreSQL extension enabled.
 - **Native**: Coolify polls the repo on the configured watch path; pushing to
   `main` redeploys the affected app(s).
 - **Webhook (optional)**: `.github/workflows/deploy-coolify.yml` fires each
-  app's Coolify webhook URL on push — set the three repo secrets
+  app's Coolify webhook URL on push - set the three repo secrets
   (`COOLIFY_WEBHOOK_BACKEND/FRONTEND/WS`).
 - `.github/workflows/keepalive.yml` pings the frontend + WS every 12 min.
 

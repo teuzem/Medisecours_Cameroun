@@ -127,7 +127,7 @@
       "groupeCompte": "Account",
       "guide": "User guide",
       "sansEtablissement": "No facility linked",
-    "etablissementVerifie": "Verified facility",
+      "etablissementVerifie": "Verified facility",
       "accesRefuse": "Your role does not grant access to this page.",
       "ouvrirMenu": "Open menu",
       "fermerMenu": "Close menu",
@@ -135,7 +135,16 @@
       "erreurProfil": "Your workspace could not be loaded",
       "erreurProfilAide": "Connecting to your professional record failed. Check your network and try again.",
       "footerDroits": "All rights reserved.",
-      "footerConcu": "Designed and developed by"
+      "footerConcu": "Designed and developed by",
+      "imagerie": "Imaging",
+      "maternite": "Maternity",
+      "archives": "Records & archives",
+      "accesRefuseTitre": "Restricted access",
+      "accesRefuseDetail": "Your role does not grant access to «{{page}}». This section is restricted to authorized roles in your facility.",
+      "accesRefuseRetour": "Back to dashboard",
+      "nursing": "Nursing sheet",
+      "vaccinations": "EPI vaccination",
+      "notifications": "Notifications"
     },
     "portail": {
       "eyebrow": "Health professionals' space",
@@ -182,7 +191,6 @@
         "erreur": "Incorrect email or password.",
         "erreurEmail": "Enter a valid email address.",
         "erreurRole": "This space is reserved for health staff. Use the space that matches your account.",
-
         "pasDeCompte": "No account yet?",
         "creerCompte": "Join a facility"
       },
@@ -314,7 +322,24 @@
       "dossiers": "Records",
       "resultatsJour": "Results today",
       "documentsJour": "Documents today",
-      "suiviSageFemme": "Pregnancy and postpartum follow-up"
+      "suiviSageFemme": "Pregnancy and postpartum follow-up",
+      "grossessesSuivies": "Pregnancies under follow-up",
+      "naissancesImminentes": "Due within 14 days",
+      "grossessesARisque": "High-risk pregnancies",
+      "cpnJour": "ANC visits today",
+      "examensProgrammesJour": "Exams scheduled today",
+      "comptesRendusAValider": "Reports awaiting sign-off",
+      "publiesJour": "Published today",
+      "examensUrgents": "Stat exams",
+      "archivesEnAttente": "Closed files awaiting archiving",
+      "archivageEnCours": "Being processed",
+      "consultationsMois": "Archive requests this month",
+      "archivesCeMois": "Archived this month",
+      "nursingActesJour": "Nursing acts today",
+      "nursingPatientsJour": "Patients seen today",
+      "nursingTransmissionsJour": "Targeted transmissions today",
+      "nursingActesSemaine": "Nursing acts (7 days)",
+      "typeInconnu": "Your profile has no matching metrics yet: contact support to verify your record."
     },
     "parametres": {
       "titre": "Settings",
@@ -420,7 +445,10 @@
         "NOTE": "Note",
         "DOCUMENT": "Signed document",
         "LABO": "Laboratory result",
-        "RADIO": "Imaging report"
+        "RADIO": "Imaging report",
+        "MATERNITE": "Maternity",
+        "NURSING": "Nursing act",
+        "VACCINATION": "Vaccination"
       },
       "signe": "Signature recorded"
     },
@@ -455,7 +483,11 @@
       "lierDossier": "Patient file",
       "lierOrdonnance": "Pharmacy prescription no. (optional)",
       "demarrer": "Start",
-      "demarreOk": "Care started."
+      "demarreOk": "Care started.",
+      "dossierPlaceholder": "Search by name or file no...",
+      "dossierRequis": "Pick a file from the list.",
+      "annulerTitre": "Cancel the care",
+      "confirmerAnnulation": "Confirm cancellation"
     },
     "pharmacie": {
       "titre": "Pharmacy",
@@ -498,7 +530,8 @@
       "facturePar": "Billed by",
       "payePar": "Paid by",
       "actions": "Actions",
-      "voirDetail": "Details"
+      "voirDetail": "Details",
+      "telechargerRecu": "Download the receipt"
     },
     "patient": {
       "ordonnancesTitre": "Pharmacy prescriptions",
@@ -512,7 +545,8 @@
       "payee": "Paid, ready",
       "aAdministrer": "Awaiting administration",
       "administree": "Administered",
-      "annulee": "Cancelled"
+      "annulee": "Cancelled",
+      "telechargerRecu": "Download the receipt"
     },
     "validation": {
       "titre": "Staff validation",
@@ -539,7 +573,9 @@
       "confirmer": "Confirm",
       "fermer": "Close",
       "annuler": "Cancel",
-      "rechercheEnCours": "Searching…"
+      "rechercheEnCours": "Searching…",
+      "garder": "Keep",
+      "actualiser": "Refresh"
     },
     "avisRecus": {
       "titre": "Patient reviews",
@@ -559,7 +595,8 @@
       "clotureReussie": "Record closed and signed.",
       "dejaClos": "This record is already closed.",
       "cachet": "Establishment seal",
-      "nonRepudiable": "Non-repudiable act"
+      "nonRepudiable": "Non-repudiable act",
+      "numero": "Record no."
     },
     "profil": {
       "noteAria": "Rating {{ note }} out of 5",
@@ -725,7 +762,7 @@
       "avisSupprime": "Your review has been deleted.",
       "avisMettreAJour": "Update",
       "activite": {
-      "offreReservee": "Job offers must be published on behalf of an establishment.",
+        "offreReservee": "Job offers must be published on behalf of an establishment.",
         "enDirect": "Live",
         "composerLabel": "Write a post",
         "composerPlaceholder": "Share professional news, a prevention tip or useful information for your patients.",
@@ -1149,7 +1186,15 @@
       "documentTelecharger": "PDF",
       "documentReference": "Reference",
       "signer": "Sign the act",
-      "signerIntro": "Your signature is timestamped (SHA-256) and the facility seal is applied: the act is non-repudiable."
+      "signerIntro": "Your signature is timestamped (SHA-256) and the facility seal is applied: the act is non-repudiable.",
+      "documentKinds": {
+        "ARRET_TRAVAIL": "Sick leave certificate",
+        "CERTIFICAT_MEDICAL": "Medical certificate",
+        "ATTESTATION": "Certificate",
+        "COMPTE_RENDU": "Report",
+        "ORDONNANCE_INTERNE": "Internal prescription",
+        "AUTRE": "Other document"
+      }
     },
     "documents": {
       "titre": "Official documents",
@@ -1357,6 +1402,720 @@
       "cachet": "Official seal",
       "dirigeant": "Director signature",
       "personnel": "Your signature"
+    },
+    "rappels": {
+      "titre": "Patient reminders",
+      "sousTitre": "Automatic and manual follow-up reminders",
+      "chargement": "Loading reminders…",
+      "erreur": "Unable to load reminders.",
+      "aucun": "No pending reminders. All deadlines are up to date.",
+      "relancer": "Send reminder",
+      "relanceFaite": "Reminded",
+      "relanceEnvoyee": "Reminder sent to the patient (notification, email and push).",
+      "relanceErreur": "The reminder could not be sent.",
+      "dejaRelance": "The patient has already been reminded today for this deadline.",
+      "enRetard": "{{count}} d overdue",
+      "aujourdhui": "Today",
+      "dansJours": "In {{count}} d",
+      "reduire": "Show less",
+      "voirTous": "Show all {{count}} reminders"
+    },
+    "pickers": {
+      "dossierPlaceholder": "Search a record (patient, number)…",
+      "effacer": "Clear selection",
+      "listeDossiers": "Patient records",
+      "erreurChargement": "Search failed.",
+      "reessayer": "Retry",
+      "aucunDossier": "No record found.",
+      "numero": "No.",
+      "visites": "{{count}} visit(s)"
+    },
+    "imagerie": {
+      "titre": "Imaging",
+      "sousTitre": "End-to-end radiology workflow: scheduling, acquisition, signed report and publication to the record.",
+      "chargement": "Loading the imaging suite...",
+      "nouveau": {
+        "titre": "New imaging request",
+        "dossier": "Patient record",
+        "rechercherDossier": "Search by name, first name or record number",
+        "modalite": "Modality",
+        "region": "Anatomical region",
+        "regionPlaceholder": "E.g.: chest, pelvis, lumbar spine",
+        "libelle": "Requested exam",
+        "libellePlaceholder": "E.g.: frontal chest X-ray",
+        "priorite": "Priority",
+        "commentaire": "Clinical indication (optional)",
+        "creer": "Create request",
+        "creation": "Creating...",
+        "succes": "Request created."
+      },
+      "tableau": {
+        "enAttente": "Pending requests",
+        "programmesJour": "Scheduled today",
+        "aValider": "Reports awaiting sign-off",
+        "publiesJour": "Published today",
+        "urgents": "Active stat exams"
+      },
+      "filtres": {
+        "recherche": "Search (patient, exam no., region...)",
+        "modalite": "Modality",
+        "toutesModalites": "All modalities",
+        "statut": "Status",
+        "tousStatuts": "All statuses"
+      },
+      "statuts": {
+        "DEMANDE": "Requested",
+        "PROGRAMME": "Scheduled",
+        "REALISE": "Acquired",
+        "A_VALIDER": "Awaiting sign-off",
+        "VALIDE": "Validated",
+        "PUBLIE": "Published",
+        "ANNULE": "Cancelled"
+      },
+      "modalites": {
+        "RADIOGRAPHIE": "X-ray",
+        "ECHOGRAPHIE": "Ultrasound",
+        "SCANNER": "CT scan",
+        "IRM": "MRI",
+        "MAMMOGRAPHIE": "Mammography",
+        "DENSITOMETRIE": "Bone densitometry",
+        "PANORAMIQUE_DENTAIRE": "Panoramic dental",
+        "AUTRE": "Other"
+      },
+      "priorites": {
+        "NORMALE": "Normal",
+        "URGENTE": "Urgent",
+        "STAT": "STAT"
+      },
+      "liste": {
+        "vide": "No exam matches the filters.",
+        "convocation": "Appointment: {{date}}",
+        "sansConvocation": "No slot scheduled",
+        "salle": "Room: {{salle}}"
+      },
+      "details": {
+        "patient": "Patient",
+        "dossier": "Record",
+        "modalite": "Modality",
+        "region": "Region",
+        "demandePar": "Requested by",
+        "manipulateur": "Technician",
+        "convocation": "Appointment",
+        "salle": "Room / device",
+        "consentement": "Consent",
+        "grossesseEcartee": "Pregnancy ruled out",
+        "grossesseNa": "Not applicable",
+        "allergie": "Contrast allergy",
+        "compteRendu": "Report",
+        "validePar": "Validated by",
+        "empreinte": "Validation fingerprint",
+        "document": "Attached document"
+      },
+      "actions": {
+        "programmer": "Schedule",
+        "realiser": "Acquired",
+        "compteRendu": "Report",
+        "valider": "Sign & validate",
+        "publier": "Publish to record",
+        "annuler": "Cancel"
+      },
+      "programmation": {
+        "titre": "Schedule the appointment",
+        "dateHeure": "Date and time",
+        "salle": "Room / device (optional)",
+        "sallePlaceholder": "E.g.: CT 1, Ultrasound room 2",
+        "convocationNote": "The patient will receive a notification with the slot.",
+        "confirmer": "Save the slot",
+        "enregistrement": "Saving...",
+        "succes": "Slot saved, appointment sent to the patient."
+      },
+      "realisation": {
+        "titre": "Exam acquired",
+        "consentement": "Patient oral consent obtained and logged",
+        "consentementRequis": "Confirm the patient's consent.",
+        "grossesse": "Is the patient of childbearing age? Is pregnancy ruled out?",
+        "grossesseOui": "Yes, pregnancy ruled out",
+        "grossesseNon": "Not applicable",
+        "allergie": "Known contrast allergy (optional)",
+        "allergiePlaceholder": "E.g.: iodine (hives in 2021)",
+        "confirmer": "Exam acquired",
+        "enregistrement": "Saving...",
+        "succes": "Exam recorded."
+      },
+      "rapport": {
+        "titre": "Imaging report",
+        "texte": "Report",
+        "textePlaceholder": "Technique, findings, conclusion...",
+        "tropCourt": "The report must contain at least 10 characters.",
+        "commentaire": "Internal comment (optional)",
+        "deposer": "Upload a PDF or an image",
+        "documentJoint": "Attached document",
+        "enregistrer": "Save the report",
+        "enregistrement": "Saving...",
+        "succes": "Report saved, awaiting sign-off.",
+        "modele": "Template",
+        "modelesTitre": "Report templates",
+        "thoraxNormal": "Chest X-ray - normal",
+        "abdomenNormal": "Abdominal X-ray - no abnormality",
+        "rachisNormal": "Lumbar spine - normal",
+        "membreNormal": "Limb - no fracture or dislocation",
+        "echoObstetricale": "Obstetric ultrasound - 2nd trimester normal"
+      },
+      "validation": {
+        "titre": "Signed validation",
+        "note": "Your handwritten signature seals the report with your identity.",
+        "signer": "Sign & validate",
+        "signatureManquante": "Sign the report before validating.",
+        "succes": "Report validated."
+      },
+      "publication": {
+        "titre": "Publish to record",
+        "note": "The signed report will be written to the record and the patient will be notified.",
+        "confirmer": "Publish this report to the patient's record?",
+        "publier": "Publish to record",
+        "publication": "Publishing...",
+        "succes": "Report published to the record."
+      },
+      "annulation": {
+        "titre": "Cancel the exam",
+        "motif": "Cancellation reason",
+        "confirmer": "Permanently cancel this exam?",
+        "annuler": "Cancel exam",
+        "succes": "Exam cancelled."
+      },
+      "erreurs": {
+        "chargement": "The imaging workflow could not be loaded.",
+        "action": "The action could not be completed."
+      },
+      "viewer": {
+        "zoom": "Zoom in",
+        "rotate": "Rotate",
+        "invert": "Invert (B/W)",
+        "reset": "Reset",
+        "contraste": "Contrast",
+        "luminosite": "Brightness",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out"
+      }
+    },
+    "maternite": {
+      "titre": "Maternity",
+      "sousTitre": "Pregnancy follow-up and antenatal visits: the midwife workflow.",
+      "chargement": "Loading maternity...",
+      "nouveau": {
+        "titre": "Open a pregnancy follow-up",
+        "dossier": "Patient record",
+        "rechercherDossier": "Search by name, first name or record number",
+        "ddr": "Last menstrual period",
+        "parite": "Parity (previous deliveries)",
+        "risque": "Risk level",
+        "antecedents": "History",
+        "antecedentsAide": "Tick the relevant history items.",
+        "notes": "Notes (optional)",
+        "creer": "Open follow-up",
+        "creation": "Opening...",
+        "succes": "Pregnancy follow-up opened."
+      },
+      "tableau": {
+        "suivies": "Pregnancies followed",
+        "imminentes": "Due soon (14 d)",
+        "risque": "High risk",
+        "cpnJour": "ANC visits today",
+        "perduesDeVue": "Lost to follow-up (60 d)",
+        "accouchementMois": "Deliveries this month",
+        "postnatalesMois": "Postnatal visits this month",
+        "apgarBas": "Low Apgar (<7)"
+      },
+      "filtres": {
+        "recherche": "Search (patient, follow-up no., record...)",
+        "statut": "Status",
+        "risque": "Risk",
+        "tousStatuts": "All follow-ups",
+        "tousRisques": "All risks",
+        "imminentes": "Due soon (14 d)",
+        "risqueEleve": "High risk"
+      },
+      "statuts": {
+        "SUIVI": "Followed",
+        "ACCOUCHEE": "Delivered",
+        "CLOTUREE": "Closed"
+      },
+      "risques": {
+        "AUCUN": "None",
+        "MODERE": "Moderate",
+        "ELEVE": "High"
+      },
+      "antecedentsList": {
+        "HTA": "Hypertension",
+        "DIABETE_GESTATIONNEL": "Gestational diabetes",
+        "CESARIENNE_ANTERIEURE": "Previous caesarean",
+        "PRECLAMPSIE_ANTERIEURE": "Previous preeclampsia",
+        "GEMELLAIRE": "Multiple pregnancy",
+        "HEMORRAGIE": "Previous obstetric haemorrhage",
+        "PRIMIPARE": "Primipara",
+        "GRAND_MULTIPARE": "Grand multipara (5+)",
+        "ANEMIE": "Anaemia"
+      },
+      "liste": {
+        "vide": "No follow-up matches the filters.",
+        "sa": "{{sa}} wks",
+        "dpa": "EDD: {{date}}",
+        "jAvantDpa": "{{jours}} d until delivery",
+        "dpaDepassee": "Term passed by {{jours}} d",
+        "derniereVisite": "Last ANC: {{date}}",
+        "jamaisConsultee": "No ANC visit yet",
+        "numeroCPN": "ANC #{{numero}}"
+      },
+      "details": {
+        "patiente": "Patient",
+        "dossier": "Record",
+        "ddr": "Last menstrual period",
+        "dpa": "Estimated due date",
+        "terme": "Current term",
+        "parite": "Parity",
+        "risque": "Risk",
+        "notes": "Notes",
+        "derniereVisite": "Last ANC visit",
+        "suivi": "Follow-up"
+      },
+      "actions": {
+        "nouveauSuivi": "Open follow-up",
+        "cpn": "New ANC visit",
+        "accouchement": "Delivery",
+        "cloture": "Close follow-up"
+      },
+      "cpn": {
+        "titre": "New antenatal visit",
+        "date": "Visit date",
+        "poids": "Weight (kg)",
+        "systolique": "Systolic BP (mmHg)",
+        "diastolique": "Diastolic BP (mmHg)",
+        "hu": "Fundal height (cm)",
+        "bcf": "Foetal heart rate (bpm)",
+        "mouvements": "Foetal movements",
+        "mouvementsOui": "Present",
+        "mouvementsNon": "Absent",
+        "mouvementsNa": "Not assessable",
+        "oedemes": "Oedema",
+        "albuminurie": "Albuminuria",
+        "albuminurieNegative": "Negative",
+        "albuminurieTrace": "Trace",
+        "albuminuriePositive": "Positive",
+        "examen": "Palpation (presentation, position, contractions)",
+        "observations": "Observations",
+        "examens": "Prescribed tests",
+        "prochainRdv": "Next visit",
+        "enregistrer": "Save ANC visit",
+        "enregistrement": "Saving...",
+        "succes": "Antenatal visit recorded.",
+        "vat": "Tetanus toxoid (TT)",
+        "vat0": "Not vaccinated",
+        "vat1": "TT 1",
+        "vat2": "TT 2",
+        "vat3": "TT 3 (booster)",
+        "vat4": "TT 4 (booster)",
+        "vat5": "TT 5 (booster)",
+        "sp": "IPTp-SP - sulfadoxine-pyrimethamine",
+        "sp0": "No dose",
+        "sp1": "1 dose",
+        "sp2": "2 doses",
+        "sp3": "3 doses",
+        "ferFolate": "Iron + folic acid taken"
+      },
+      "alertesTitre": "Clinical alerts",
+      "alertes": {
+        "PREECLAMPSIE": "Very high BP: investigate preeclampsia (proteinuria, oedema, headache). Immediate referral.",
+        "HTA": "Blood pressure ≥ 140/90 mmHg: close monitoring, check proteinuria.",
+        "RCIU": "Fundal height below term: look for intrauterine growth restriction.",
+        "BCF": "Abnormal foetal heart rate (normal 110-160 bpm): rule out foetal distress.",
+        "MAF": "Absent foetal movements: immediate monitoring (CTG, ultrasound).",
+        "ALBUMINURIE": "Positive albuminuria: preeclampsia work-up (24h proteinuria).",
+        "TERME_DEPASSE": "Term far exceeded: team decision (induction/caesarean).",
+        "RDV_NON_HONORE": "Missed appointment: the patient did not attend the last scheduled visit. Reschedule.",
+        "FIEVRE": "Postnatal fever: rule out endometritis or mastitis.",
+        "PERTES_ABONDANTES": "Heavy bleeding: postpartum haemorrhage must be ruled out.",
+        "ATONIE_UTERINE": "Boggy uterus (atony): massage, oxytocics per protocol."
+      },
+      "accouchement": {
+        "titre": "Record the delivery",
+        "date": "Date and time",
+        "voie": "Mode of delivery",
+        "voieBasse": "Vaginal delivery",
+        "cesarienne": "Caesarean section",
+        "instrumentale": "Instrumental (forceps / vacuum)",
+        "poids": "Birth weight (g)",
+        "apgar": "Apgar at 5 minutes (0-10)",
+        "complications": "Complications (optional)",
+        "confirmer": "Confirm delivery",
+        "enregistrement": "Saving...",
+        "succes": "Delivery recorded.",
+        "nouveauNe": "Newborn data",
+        "apgarUn": "Apgar at 1 min",
+        "apgarDix": "Apgar at 10 min",
+        "sexe": "Sex",
+        "sexeM": "Male",
+        "sexeF": "Female",
+        "taille": "Length (cm)",
+        "perimetre": "Head circumference (cm)",
+        "allaitementImmediat": "Immediate breastfeeding (< 1h)",
+        "episiotomie": "Episiotomy",
+        "vaccinsTitre": "Birth immunisation (EPI)",
+        "vaccinBcg": "BCG",
+        "vaccinPolioZero": "Polio 0",
+        "vaccinHepatiteB": "Hepatitis B"
+      },
+      "voies": {
+        "VOIE_BASSE": "Vaginal",
+        "CESARIENNE": "Caesarean",
+        "INSTRUMENTALE": "Instrumental"
+      },
+      "cloture": {
+        "titre": "Close the follow-up without delivery",
+        "motif": "Reason",
+        "motifPlaceholder": "E.g.: miscarriage at 9 weeks, transfer to referral maternity...",
+        "motifRequis": "A reason is required.",
+        "confirmer": "Close follow-up",
+        "succes": "Follow-up closed."
+      },
+      "historique": {
+        "titre": "ANC history",
+        "vide": "No ANC visit recorded.",
+        "poids": "Weight",
+        "ta": "BP",
+        "hu": "FH",
+        "bcf": "FHR",
+        "prochainRdv": "Next ANC: {{date}}",
+        "numeroCPN": "ANC #{{numero}}",
+        "vat": "TT",
+        "sp": "IPTp-SP"
+      },
+      "erreurs": {
+        "chargement": "Maternity could not be loaded.",
+        "action": "The action could not be completed."
+      },
+      "postnatale": {
+        "titre": "Postnatal visits",
+        "vide": "No postnatal visit recorded (J2, J7, J42, J180 after delivery).",
+        "echeances": "WHO schedule",
+        "POST_J2": "48 hours (J2)",
+        "POST_J7": "7 days (J7)",
+        "POST_J42": "28-42 days (J42)",
+        "POST_J180": "6 months (J180)",
+        "ajouter": "Record a postnatal visit",
+        "date": "Visit date",
+        "allaitement": "Breastfeeding",
+        "EXCLUSIF": "Exclusive breastfeeding",
+        "MIXTE": "Mixed feeding",
+        "ARTIFICIEL": "Formula feeding",
+        "involution": "Uterine involution",
+        "BONNE": "Good",
+        "MOLLE": "Boggy (atony)",
+        "temperature": "Temperature (°C)",
+        "pertes": "Vaginal blood loss",
+        "NORMAL": "Normal",
+        "ABONDANT": "Heavy",
+        "seins": "Breasts (engorgement, cracked nipples, mastitis)",
+        "observations": "Observations",
+        "prochainRdv": "Next appointment",
+        "enregistrer": "Record the visit",
+        "enregistrement": "Saving...",
+        "succes": "Postnatal visit recorded in the chart.",
+        "alertesTitre": "Postnatal alerts",
+        "allaitementValue": "Feeding",
+        "pertesValue": "Bleeding",
+        "temperatureValue": "T°",
+        "voirCarnetVaccinal": "View the child's vaccination booklet"
+      },
+      "carnet": {
+        "imprimer": "Print the card",
+        "titre": "Maternity card",
+        "etablissement": "Facility",
+        "dossier": "Chart",
+        "numero": "Follow-up no.",
+        "patiente": "Patient",
+        "ddr": "LMP",
+        "dpa": "EDD",
+        "terme": "Term",
+        "parite": "Parity",
+        "antecedent": "History",
+        "resume": "Follow-up summary",
+        "nbCpn": "Number of visits",
+        "signature": "Midwife signature and stamp",
+        "mention": "Document generated by MediSecours on {{date}}."
+      }
+    },
+    "archives": {
+      "titre": "Records & archives",
+      "sousTitre": "Intake, cataloguing, filing and retrieval of closed medical records.",
+      "chargement": "Loading the archive...",
+      "tableau": {
+        "enAttente": "Records awaiting filing",
+        "enCours": "Being processed",
+        "sortis": "Out for consultation",
+        "fonds": "Filed archive",
+        "consultationsMois": "Retrievals this month",
+        "eligibles": "Retention reached",
+        "archivesCeMois": "Filed this month",
+        "retards": "Loans overdue (+15 d)"
+      },
+      "onglets": {
+        "attente": "To file",
+        "fonds": "Archive",
+        "journal": "Retrieval journal",
+        "eligibles": "Retention"
+      },
+      "attente": {
+        "titre": "Closed records awaiting filing",
+        "vide": "No closed record awaiting archiving.",
+        "recherche": "Search (patient, record no.)",
+        "clotureLe": "Closed on {{date}}",
+        "visites": "{{count}} visits"
+      },
+      "fonds": {
+        "vide": "The archive is empty for this filter.",
+        "recherche": "Search (patient, shelf mark, record no.)",
+        "tousStatuts": "All"
+      },
+      "statuts": {
+        "EN_COURS": "Processing",
+        "ARCHIVE": "Filed",
+        "SORTI": "Out",
+        "ELIMINE": "Eliminated"
+      },
+      "actions": {
+        "archiver": "Receive and catalogue",
+        "ranger": "Shelve",
+        "consulter": "Take out for consultation",
+        "restituer": "Record the return",
+        "numeriser": "Scan",
+        "eliminer": "Eliminate (retention reached)"
+      },
+      "reception": {
+        "titre": "Receive the record",
+        "intro": "The closed record will be catalogued and filed. Check completeness before validating.",
+        "pieces": "Declared number of pieces",
+        "completude": "Completeness verified",
+        "motif": "Note (optional)",
+        "confirmer": "Receive and catalogue",
+        "enregistrement": "Saving...",
+        "succes": "Record received: shelf mark {{cote}}."
+      },
+      "rangement": {
+        "titre": "Shelve the record",
+        "rayon": "Shelf",
+        "rayonPlaceholder": "E.g.: A",
+        "rayonRequis": "The shelf is required.",
+        "etage": "Tier (optional)",
+        "etagePlaceholder": "E.g.: 2",
+        "boite": "Box (optional)",
+        "boitePlaceholder": "E.g.: B-014",
+        "confirmer": "Save the location",
+        "enregistrement": "Saving...",
+        "succes": "Record shelved."
+      },
+      "consultation": {
+        "titre": "Take out of storage",
+        "motif": "Retrieval reason",
+        "motifPlaceholder": "E.g.: request from attending physician, expert appraisal...",
+        "motifRequis": "A reason is required (at least 5 characters).",
+        "confirmer": "Take out the record",
+        "succes": "Retrieval recorded.",
+        "retourOk": "Return recorded, the record is back in storage."
+      },
+      "numerisation": {
+        "titre": "Scan the record",
+        "pages": "Number of scanned pages",
+        "commentaire": "Comment (optional)",
+        "confirmer": "Record the scan",
+        "enregistrement": "Saving...",
+        "deposer": "Upload a PDF or an image",
+        "documentJoint": "Attached document",
+        "succes": "Scan logged to the record."
+      },
+      "elimination": {
+        "titre": "Eliminate the archive",
+        "intro": "Retention period reached (closure + 20 years). Elimination does not erase any data: status and reason are logged.",
+        "motif": "Elimination reason",
+        "motifPlaceholder": "E.g.: retention reached, director's decision...",
+        "motifRequis": "A reason is required (at least 10 characters).",
+        "confirmer": "Eliminate this archive",
+        "succes": "Archive eliminated."
+      },
+      "journal": {
+        "vide": "No retrieval recorded.",
+        "sortie": "Out",
+        "retour": "Back",
+        "enCours": "Out for consultation",
+        "par": "By {{nom}}",
+        "retard": "Overdue (+15 d)"
+      },
+      "eligibles": {
+        "vide": "No retention period has been reached.",
+        "echeance": "Retention until {{date}}",
+        "note": "Retention deadline reached (20 years after closure). Destruction requires a decision and a certificate."
+      },
+      "details": {
+        "cote": "Shelf mark",
+        "patient": "Patient",
+        "dossier": "Record",
+        "pieces": "Pieces",
+        "completude": "Completeness verified",
+        "oui": "Yes",
+        "non": "No",
+        "emplacement": "Location",
+        "conservation": "Retention until",
+        "receptionnePar": "Received by",
+        "notePlaceholder": "Not set",
+        "journalTitre": "Retrieval history",
+        "ouvrir": "View details"
+      },
+      "erreurs": {
+        "chargement": "The archive could not be loaded.",
+        "action": "The action could not be completed."
+      },
+      "retardsTitre": "Overdue loans",
+      "bordereau": {
+        "titre": "Destruction certificate",
+        "intro": "The files below have reached their retention deadline. Their destruction is proposed subject to a decision by the chief archivist / director.",
+        "cote": "Shelf mark",
+        "patient": "Patient",
+        "dossier": "Chart",
+        "conservation": "Retain until",
+        "pieces": "Pieces",
+        "total": "Total: {{total}} file(s)",
+        "signature": "Signature and stamp",
+        "genererLe": "Document generated on {{date}}",
+        "imprimer": "Print the certificate"
+      }
+    },
+    "nursing": {
+      "titre": "Nursing sheet",
+      "sousTitre": "Comfort care and targeted transmissions (Target → Data → Actions → Outcome). Acts are traced to the patient chart.",
+      "tableau": {
+        "actesJour": "Acts today",
+        "patientsVusJour": "Patients seen today",
+        "transmissionsJour": "Targeted transmissions",
+        "actesSemaine": "Acts (7 days)"
+      },
+      "sections": {
+        "soins": "Comfort care",
+        "surveillances": "Monitoring",
+        "transmission": "Targeted transmission"
+      },
+      "types": {
+        "TOILETTE_COMPLETE": "Full wash",
+        "TOILETTE_PARTIELLE": "Partial wash",
+        "AIDE_ALIMENTATION": "Meal assistance",
+        "AIDE_HYDRATATION": "Hydration assistance",
+        "AIDE_HABILLAGE": "Dressing assistance",
+        "MOBILISATION": "Mobilisation / repositioning",
+        "PREVENTION_ESCARRE": "Pressure ulcer prevention",
+        "AIDE_TRANSFERT": "Transfer assistance",
+        "MARCHE_ACCOMPAGNEE": "Assisted walking",
+        "SURVEILLANCE_ELIMINATION": "Elimination monitoring (urine, stools)",
+        "SURVEILLANCE_COMPORTEMENT": "Behaviour monitoring",
+        "SURVEILLANCE_DOULEUR": "Pain monitoring",
+        "SURVEILLANCE_SOMMEIL": "Sleep monitoring",
+        "TRANSMISSION": "Targeted transmission"
+      },
+      "valeur": "Quantification",
+      "valeurPlaceholder": "e.g. full meal, 750 ml, total assistance...",
+      "cible": "Target (observed data)",
+      "ciblePlaceholder": "e.g. pain on mobilisation, meal refusal...",
+      "actionsLabel": "Actions carried out",
+      "actionsPlaceholder": "What was done for the patient...",
+      "resultat": "Observed outcome",
+      "resultatPlaceholder": "What is observed after the actions (or to re-check)...",
+      "details": "Details / notes (optional)",
+      "enregistrer": "Record the act",
+      "enregistrement": "Saving...",
+      "succes": "Nursing act recorded in the chart.",
+      "dossier": "Patient chart",
+      "dossierPlaceholder": "Search by name or chart number...",
+      "rechercherDossier": "Search a patient or chart number",
+      "depuisDebut": "Today’s acts",
+      "aucun": "No nursing act recorded yet.",
+      "historique": "Recent acts",
+      "annuler": "Undo entry (15 min)",
+      "annuleOk": "Entry undone.",
+      "cibleObligatoire": "Target and actions are required for a targeted transmission.",
+      "valeurOuDetails": "Enter a quantification or details.",
+      "dossierRequis": "Select a patient chart to record the act.",
+      "annulableDans": "Undo available for {{temps}} (author, 15 min)",
+      "erreurs": {
+        "chargement": "Unable to load the nursing sheet.",
+        "tableau": "Today’s indicators are unavailable.",
+        "actes": "Act history is unavailable.",
+        "actualisation": "The list could not be refreshed.",
+        "indisponible": "The nursing sheet service is not yet available on this instance.",
+        "indisponibleAide": "The screens are ready but the nursing API is not deployed on this server. Try again once the production update is rolled out."
+      },
+      "delaiDepasse": "The 15-minute undo window has passed — this entry is final.",
+      "imprimer": "Print the sheet",
+      "impressionTitre": "Nursing sheet",
+      "impressionJournee": "Day of {{date}}",
+      "impressionImprimee": "Printed on {{date}}",
+      "impressionVide": "No act recorded today.",
+      "colHeure": "Time",
+      "colPatient": "Patient",
+      "colActe": "Act",
+      "colContenu": "Value / Target",
+      "colDetails": "Actions · Result · Details"
+    },
+    "vaccinations": {
+      "titre": "EPI vaccination",
+      "intro": "Service vaccination queue: due doses, late ones, children born here. Every administration is recorded in the file and the mother is notified.",
+      "duJour": "Doses due today",
+      "retards": "Overdue",
+      "cetteSemaine": "This week",
+      "administreesMois": "Given this month",
+      "enfantsSuivis": "Children tracked",
+      "filtrer": "Filter",
+      "filtre": {
+        "tous": "All",
+        "jour": "Today",
+        "retard": "Overdue",
+        "aVenir": "Upcoming"
+      },
+      "rechercher": "Search (child, mother, vaccine)...",
+      "aucune": "No dose to administer for this period.",
+      "aucuneAide": "Doses appear here as their due date approaches or passes.",
+      "today": "Today",
+      "lateBy_one": "{{count}} d overdue",
+      "lateBy_other": "{{count}} d overdue",
+      "inDays_one": "In {{count}} d",
+      "inDays_other": "In {{count}} d",
+      "sexeM": "boy",
+      "sexeF": "girl",
+      "neLe": "born {{date}}",
+      "ageMois_one": "{{count}} mo",
+      "ageMois_other": "{{count}} mo",
+      "mere": "Mother",
+      "administrer": "Administer",
+      "administrerTitre": "Record the dose",
+      "dateAdministration": "Administration date",
+      "lot": "Lot number",
+      "lotHint": "e.g. 2026-AB12",
+      "site": "Injection site / route",
+      "siteHint": "e.g. right thigh, left arm, oral",
+      "notes": "Notes (optional)",
+      "confirmer": "Confirm administration",
+      "administrerOk": "Dose recorded. The mother was notified.",
+      "reporter": "Reschedule",
+      "reporterTitre": "Reschedule the dose",
+      "nouvelleDate": "New due date",
+      "confirmerReport": "Confirm reschedule",
+      "reporterOk": "Dose rescheduled.",
+      "carnetTitre": "Child's vaccination booklet",
+      "poidsNaissance": "{{count}} g at birth",
+      "dosesDone": "{{done}}/{{total}} given",
+      "printCarnet": "Print the booklet",
+      "statusDone": "Given",
+      "statusLate": "Overdue",
+      "statusUpcoming": "Due"
+    },
+    "posteIndicateurs": {
+      "erreur": "Unable to load the station indicators."
     }
   }
 }
