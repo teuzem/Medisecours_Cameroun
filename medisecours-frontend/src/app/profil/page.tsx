@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  Camera, Edit3, Save, ShieldCheck, X, Phone, MapPin, Droplet,
+  Camera, Edit3, Save, X, Phone, MapPin, Droplet,
   HeartPulse, Siren, Plus, Stethoscope, BadgeCheck, CalendarClock, Lock, AlertTriangle,
   CheckCircle2, AlertCircle, Info, Flag, Clock3, MessageSquareText, XCircle, Eye,
   ChevronRight, Moon, Sun,
@@ -549,7 +549,7 @@ function AccountSecurityCard() {
       <Card className="rounded-lg p-5 sm:p-6">
         <CardHeading icon={<Lock className="w-4 h-4" />} title={t('visitor.profil.securityTitle')} />
         <div className="flex gap-3">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary-500" />
+          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-primary-500" />
           <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
             {t('visitor.profil.securityOauthNotice')}
           </p>
@@ -831,7 +831,7 @@ export default function ProfilPage() {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-mint-100 bg-mint-50 px-3 py-1 text-xs font-semibold text-primary-600 dark:border-primary-500/20 dark:bg-primary-500/10 dark:text-mint-200">
-                    <ShieldCheck className="h-3.5 w-3.5" /> {roleLabel}
+                    <BadgeCheck className="h-3.5 w-3.5" /> {roleLabel}
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-200">
                     <Lock className="h-3.5 w-3.5" /> {t('visitor.profil.protectedData')}
@@ -968,7 +968,7 @@ export default function ProfilPage() {
                       </div>
                     ) : (
                       <div className="flex items-center gap-2 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300">
-                        <ShieldCheck className="h-4 w-4 shrink-0" /> {t('visitor.profil.noAllergy')}
+                        <CheckCircle2 className="h-4 w-4 shrink-0" /> {t('visitor.profil.noAllergy')}
                       </div>
                     )}
                   </Card>
@@ -1109,7 +1109,7 @@ export default function ProfilPage() {
             </Card>
 
             <Card className="rounded-lg p-5 sm:p-6">
-              <CardHeading icon={<ShieldCheck className="w-4 h-4" />} title={t('visitor.profil.privacy')} />
+              <CardHeading icon={<Lock className="w-4 h-4" />} title={t('visitor.profil.privacy')} />
               <div className="space-y-3 text-sm text-slate-600 dark:text-slate-300">
                 <div className="flex gap-3">
                   <Lock className="mt-0.5 h-4 w-4 shrink-0 text-primary-500" />

@@ -8,8 +8,8 @@ import {
   Building2,
   ChevronLeft,
   FileText,
+  FolderHeart,
   Loader2,
-  ShieldCheck,
 } from 'lucide-react'
 import useSWR from 'swr'
 import { useAuth } from '../../../hooks/useAuth'
@@ -195,7 +195,7 @@ export default function PatientDossierPage() {
         </div>
       ) : dossiers.length === 0 ? (
         <GlassCard className="mt-4 p-8 text-center">
-          <ShieldCheck className="mx-auto h-6 w-6 text-slate-300 dark:text-slate-600" aria-hidden="true" />
+          <FolderHeart className="mx-auto h-6 w-6 text-slate-300 dark:text-slate-600" aria-hidden="true" />
           <p className="mt-2 text-xs font-semibold text-slate-600 dark:text-slate-300">{t('patient.dossier.emptyTitle')}</p>
           <p className="mt-1 text-[11px] text-slate-400">{t('patient.dossier.emptyDesc')}</p>
         </GlassCard>

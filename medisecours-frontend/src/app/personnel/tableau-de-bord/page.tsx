@@ -12,9 +12,9 @@ import {
   ClipboardList,
   FileText,
   FlaskConical,
+  Globe,
   Package,
   Settings,
-  ShieldCheck,
   Star,
   Stethoscope,
   TrendingUp,
@@ -630,7 +630,7 @@ export default function PersonnelDashboardPage() {
 
             <div className="mt-4 rounded-xl bg-[#E7F7F0] p-3 dark:bg-emerald-500/10">
               <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#14735A] dark:text-emerald-300">
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <Globe className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('personnel.dashboard.profilPublie')}
               </p>
               <p className="mt-1 text-xs leading-5 text-[#5D6C80] dark:text-white/55">

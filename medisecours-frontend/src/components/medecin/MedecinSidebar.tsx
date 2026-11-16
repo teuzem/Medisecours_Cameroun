@@ -6,10 +6,10 @@ import { useTranslation } from 'react-i18next'
 import {
   HeartPulse, LayoutDashboard, Users, CalendarClock, MessageCircle,
   BarChart3, Bell, Settings, LogOut, Pill, ClipboardCheck,
-  ChevronRight, CircleHelp, Stethoscope, Siren,
+  ChevronRight, CircleHelp, Stethoscope, Siren, BadgeCheck,
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
-import Avatar from '../ui/Avatar'
+import UserAvatar from '../ui/UserAvatar'
 import { useNotification } from '../../contexts/NotificationContext'
 
 const NAV_GROUPS = [
@@ -166,11 +166,23 @@ export default function MedecinSidebar({ setMobileOpen }: { setMobileOpen: (open
 
       <div className="dashboard-sidebar-account">
         <div className="dashboard-sidebar-account-row">
-          <Avatar name={`${user?.prenom || ''} ${user?.nom || ''}`} size="md" />
+          <UserAvatar
+            name={`${user?.prenom || ''} ${user?.nom || ''}`}
+            photo={user?.photoProfil}
+            size="md"
+          />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">
-              Dr {user?.prenom} {user?.nom}
-            </p>
+            <div className="flex items-center gap-1.5">
+              <p className="truncate text-sm font-semibold">
+                Dr {user?.prenom} {user?.nom}
+              </p>
+              {user?.estValide ? (
+                <BadgeCheck
+                  className="h-4 w-4 shrink-0 text-emerald-600"
+                  aria-label={t('dashboard.profil.verifie')}
+                />
+              ) : null}
+            </div>
             <p className="dashboard-sidebar-account-role">
               {user?.specialite || t('medecin.sidebar.doctorRole')}
             </p>

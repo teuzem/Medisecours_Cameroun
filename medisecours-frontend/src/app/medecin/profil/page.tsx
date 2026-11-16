@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Camera, Save, ShieldCheck, Star, ClipboardList, MessageSquare, Plus, Trash2 } from 'lucide-react'
+import { BadgeCheck, Camera, ClipboardList, Clock3, MessageSquare, Plus, Save, Star, Trash2 } from 'lucide-react'
 import { mutate as globalMutate } from 'swr'
 import api from '../../../api/axios'
 import { useAuth } from '../../../hooks/useAuth'
@@ -268,7 +268,7 @@ export default function MedecinProfilPage() {
 
             <div className="mb-4">
               <span className={`inline-flex items-center gap-1 text-xs font-semibold px-3 py-1 rounded-full ${user.estValide ? 'bg-mint-100 text-mint-700' : 'bg-amber-100 text-amber-700'}`}>
-                <ShieldCheck className="w-3.5 h-3.5" /> {user.estValide ? t('medecin.profil.accountValidated') : t('medecin.profil.pendingValidation')}
+                {user.estValide ? <BadgeCheck className="w-3.5 h-3.5" /> : <Clock3 className="w-3.5 h-3.5" />} {user.estValide ? t('medecin.profil.accountValidated') : t('medecin.profil.pendingValidation')}
               </span>
             </div>
 

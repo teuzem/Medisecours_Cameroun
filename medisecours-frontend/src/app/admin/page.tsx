@@ -14,7 +14,6 @@ import {
   FolderHeart,
   MessageSquare,
   RefreshCw,
-  ShieldCheck,
   Sparkles,
   Star,
   Stethoscope,
@@ -44,7 +43,7 @@ export default function AdminOverview() {
       href: '/admin/medecins',
       label: t('admin.dashboard.qaMedecins'),
       description: t('admin.dashboard.qaMedecinsDesc'),
-      icon: ShieldCheck,
+      icon: Stethoscope,
     },
     {
       href: '/admin/centres',
@@ -165,7 +164,7 @@ export default function AdminOverview() {
         title: t('admin.dashboard.recValiderPracticiens'),
         description: t('admin.dashboard.recValiderPracticiensDesc'),
         href: '/admin/medecins',
-        icon: ShieldCheck,
+        icon: Stethoscope,
       },
       {
         title: t('admin.dashboard.recVerifierAvis'),

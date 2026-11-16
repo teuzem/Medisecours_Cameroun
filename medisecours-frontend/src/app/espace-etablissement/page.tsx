@@ -26,16 +26,19 @@ import {
   MessageSquare,
   Palette,
   Image as ImageIcon,
+  Info,
+  LockKeyhole,
   Plus,
+  PenLine,
   RefreshCw,
   Search,
-  ShieldCheck,
   Siren,
   Stamp,
   Star,
   Stethoscope,
   Trash2,
   Upload,
+  UserCog,
   UserPlus,
   UserCheck,
   Users,
@@ -60,11 +63,13 @@ import { imgUrl } from '../../lib/config'
 import { removeImageBackground } from '../../lib/imageBackground'
 import { useMySignature } from '../../lib/documentSeals'
 import BrandLogo from '../../components/layout/BrandLogo'
+import DashboardProfileMenu from '../../components/layout/DashboardProfileMenu'
 import GlassCard from '../../components/ui/GlassCard'
 import SignaturePad from '../../components/ui/SignaturePad'
 import Toggle from '../../components/ui/Toggle'
 import SectionHeader from '../../components/ui/SectionHeader'
 import Avatar from '../../components/ui/Avatar'
+import UserAvatar from '../../components/ui/UserAvatar'
 import EstablishmentLogo from '../../components/ui/EstablishmentLogo'
 import { useCountUp } from '../../components/ui/useCountUp'
 
@@ -340,7 +345,7 @@ const DASHBOARD_SECTION_META: Array<{
   { id: 'dashboard-fiche', labelKey: 'etablissement.navFiche', icon: Building2 },
   { id: 'dashboard-team', labelKey: 'etablissement.navTeam', icon: Users },
   { id: 'dashboard-affiliations', labelKey: 'etablissement.navAffiliations', icon: UserCheck },
-  { id: 'dashboard-personnel', labelKey: 'etablissement.navPersonnel', icon: ShieldCheck },
+  { id: 'dashboard-personnel', labelKey: 'etablissement.navPersonnel', icon: Stethoscope },
   { id: 'dashboard-media', labelKey: 'etablissement.navMedia', icon: FileImage },
   { id: 'dashboard-reviews', labelKey: 'etablissement.navReviews', icon: MessageSquare },
   { id: 'dashboard-analytics', labelKey: 'etablissement.navAnalytics', icon: Activity },
@@ -1092,8 +1097,10 @@ export default function EtablissementEspacePage() {
             activeSection={mon?.centre ? sectionAutorisee : 'dashboard-overview'}
             onSelect={selectDashboardSection}
             centreName={mon?.centre?.nom ?? user?.etablissementNom ?? ''}
+            centreVerified={mon?.centre?.verificationStatut === 'VERIFIE'}
             userName={`${user?.prenom ?? ''} ${user?.nom ?? ''}`.replace(/\s+/g, ' ').trim()}
             userEmail={user?.email ?? ''}
+            userPhoto={user?.photoProfil}
             isAdmin={isAdmin}
             onLogout={() => void handleLogout()}
           />
@@ -1103,6 +1110,9 @@ export default function EtablissementEspacePage() {
             accent={accent}
             mon={mon}
             userNom={user?.etablissementNom}
+            accountName={`${user?.prenom ?? ''} ${user?.nom ?? ''}`.replace(/\s+/g, ' ').trim()}
+            accountEmail={user?.email}
+            accountPhoto={user?.photoProfil}
             statsTotal={statsTotal}
             lastSync={lastSync}
             loadingMon={loadingMon}
@@ -1111,6 +1121,7 @@ export default function EtablissementEspacePage() {
             onRefresh={reloadData}
             onSync={runSync}
             onEditCover={() => setActiveSection('dashboard-fiche')}
+            onLogout={() => void handleLogout()}
             prefs={prefs}
           />
 
@@ -1534,8 +1545,10 @@ function EtablissementSidebar({
   activeSection,
   onSelect,
   centreName,
+  centreVerified,
   userName,
   userEmail,
+  userPhoto,
   isAdmin,
   onLogout,
 }: {
@@ -1543,20 +1556,15 @@ function EtablissementSidebar({
   activeSection: DashboardSectionId
   onSelect: (section: DashboardSectionId) => void
   centreName: string
+  centreVerified: boolean
   userName: string
   userEmail: string
+  userPhoto?: string | null
   isAdmin: boolean
   onLogout: () => void
 }) {
   const { t } = useTranslation()
   const items = DASHBOARD_SECTION_META.filter((item) => sections.includes(item.id))
-  const initials =
-    userName
-      .split(' ')
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase())
-      .join('') || 'ET'
 
   return (
     <aside className="sticky top-4 hidden h-[calc(100dvh_-_2rem)] w-[268px] shrink-0 flex-col overflow-hidden rounded-2xl bg-[#0B1A33] lg:flex">
@@ -1569,11 +1577,19 @@ function EtablissementSidebar({
           <BrandLogo size="sm" priority variant="on-dark" />
         </Link>
         <p className="mt-4 text-[11px] font-medium text-white/45">{t('etablissement.title')}</p>
-        <p className="mt-0.5 truncate text-[13px] font-semibold text-white/90" title={centreName}>
-          {centreName || t('etablissement.subtitle')}
-        </p>
+        <div className="mt-0.5 flex items-center gap-1.5">
+          <p className="min-w-0 truncate text-[13px] font-semibold text-white/90" title={centreName}>
+            {centreName || t('etablissement.subtitle')}
+          </p>
+          {centreVerified ? (
+            <BadgeCheck
+              className="h-4 w-4 shrink-0 text-mint-300"
+              aria-label={t('etablissement.verificationOk')}
+            />
+          ) : null}
+        </div>
         <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-mint-300/25 bg-mint-400/10 px-2 py-0.5 text-[11px] font-semibold text-mint-200">
-          <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+          <UserCog className="h-3 w-3" aria-hidden="true" />
           {isAdmin ? t('etablissement.sidebarAdmin') : t('etablissement.sidebarManager')}
         </span>
       </div>
@@ -1655,9 +1671,7 @@ function EtablissementSidebar({
       <div className="border-t border-white/10 p-3">
         <div className="rounded-xl border border-white/10 bg-white/[0.06] p-3">
           <div className="flex items-center gap-2.5">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20 bg-mint-500/20 text-sm font-semibold text-mint-100">
-              {initials}
-            </span>
+            <UserAvatar name={userName} photo={userPhoto} size="md" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-[13px] font-semibold text-white">
                 {userName || t('etablissement.sidebarAccount')}
@@ -1784,7 +1798,7 @@ function GuardCard({
   return (
     <div className="wdg rounded-xl p-8 text-center">
       <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EAF0F7] text-[#1E3A5F] dark:bg-white/5 dark:text-emerald-300">
-        <ShieldCheck className="h-6 w-6" />
+        <LockKeyhole className="h-6 w-6" />
       </div>
       <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{title}</h2>
       <div className="mt-6 flex flex-col gap-3">
@@ -1858,6 +1872,9 @@ function DashboardHeader({
   accent,
   mon,
   userNom,
+  accountName,
+  accountEmail,
+  accountPhoto,
   statsTotal,
   lastSync,
   loadingMon,
@@ -1866,11 +1883,15 @@ function DashboardHeader({
   onRefresh,
   onSync,
   onEditCover,
+  onLogout,
   prefs,
 }: {
   accent: string
   mon: MonEtablissement | null
   userNom?: string | null
+  accountName: string
+  accountEmail?: string | null
+  accountPhoto?: string | null
   statsTotal: number | null
   lastSync: string | null
   loadingMon: boolean
@@ -1879,6 +1900,7 @@ function DashboardHeader({
   onRefresh: () => void
   onSync: () => void
   onEditCover: () => void
+  onLogout: () => void
   prefs: Prefs
 }) {
   const { t, i18n } = useTranslation()
@@ -1942,7 +1964,7 @@ function DashboardHeader({
                   </span>
                 ) : (verification && (
                   <span className="wdg-chip wdg-chip--slate">
-                    <ShieldCheck className="h-3.5 w-3.5" />
+                    <Info className="h-3.5 w-3.5" />
                     {t('etablissement.verificationNone')}
                   </span>
                 ))}
@@ -1978,6 +2000,17 @@ function DashboardHeader({
                 accent
               />
             )}
+            <DashboardProfileMenu
+              name={accountName}
+              avatarName={accountName}
+              email={accountEmail}
+              photo={accountPhoto}
+              roleLabel={isAdmin ? t('etablissement.sidebarAdmin') : t('etablissement.sidebarManager')}
+              profileHref="/profil"
+              guideHref="/guide-utilisation"
+              onLogout={onLogout}
+              tone="sand"
+            />
           </div>
         </div>
 
@@ -3190,7 +3223,7 @@ function ReviewsPanel({
               </div>
             ) : (
               <p className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
-                <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <LockKeyhole className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 {t('etablissement.moderationAdminOnly')}
               </p>
             )}
@@ -3853,7 +3886,7 @@ function PersonalizationPanel({
                 title={mySignature ? t('etablissement.directorSignHint') : t('signature.noneYet')}
                 className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-900"
               >
-                {centre.dirigeantSignature ? <BadgeCheck className="h-3.5 w-3.5" /> : <ShieldCheck className="h-3.5 w-3.5" />}
+                {centre.dirigeantSignature ? <BadgeCheck className="h-3.5 w-3.5" /> : <PenLine className="h-3.5 w-3.5" />}
                 {centre.dirigeantSignature ? t('etablissement.directorSignAgain') : t('etablissement.directorSign')}
               </button>
             </div>

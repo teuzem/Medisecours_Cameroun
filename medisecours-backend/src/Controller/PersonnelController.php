@@ -251,6 +251,7 @@ class PersonnelController extends AbstractController
                 'id' => $user->getEtablissement()->getId(),
                 'nom' => $user->getEtablissement()->getNom(),
                 'ville' => $user->getEtablissement()->getVille(),
+                'verificationStatut' => $user->getEtablissement()->getVerificationStatut(),
             ] : null,
             'equipeStatut' => $membership?->getStatut(),
             'documents' => array_map(
@@ -488,6 +489,10 @@ class PersonnelController extends AbstractController
 
     /**
      * GET /api/personnel/patients?q=
+     *
+     * Sans q : liste immédiate des patients affiliés à l'établissement.
+     * Avec q : recherche sur tous les patients de la plateforme, avec le
+     * dossier du centre déjà ouvert lorsqu'il existe.
      */
     #[Route('/api/personnel/patients', name: 'api_personnel_patients', methods: ['GET'])]
     public function searchPatients(Request $request): JsonResponse
@@ -500,30 +505,98 @@ class PersonnelController extends AbstractController
             PersonnelSante::TYPE_SAGE_FEMME,
         ], 'Recherche patient réservée à l\'accueil et aux soignants.');
 
+        $centre = $personnel->getEtablissement();
         $query = trim((string) $request->query->get('q', ''));
+
+        // Sans requête : patients déjà affiliés au centre (dossiers existants),
+        // triés par dernière visite. Une seule requête, sans N+1.
         if ($query === '') {
-            return new JsonResponse(['patients' => []]);
+            $dossiers = $this->em->getRepository(DossierMedical::class)->createQueryBuilder('d')
+                ->addSelect('p')
+                ->leftJoin('d.patient', 'p')
+                ->where('d.centre = :centre')
+                ->setParameter('centre', $centre)
+                ->orderBy('COALESCE(d.derniereVisiteAt, d.createdAt)', 'DESC')
+                ->setMaxResults(120)
+                ->getQuery()
+                ->getResult();
+
+            $patients = [];
+            foreach ($dossiers as $dossier) {
+                if (!$dossier instanceof DossierMedical || !$dossier->getPatient() instanceof Patient) {
+                    continue;
+                }
+                $patients[] = self::serializePatientSearch($dossier->getPatient(), $dossier);
+            }
+
+            return new JsonResponse([
+                'patients' => $patients,
+                'total' => count($patients),
+                'scope' => 'etablissement',
+            ]);
         }
 
+        // Recherche plateforme : une requête patients + une requête dossiers
+        // pour rattacher les affiliations du centre, sans boucle en base.
         $patients = $this->users->createQueryBuilder('u')
             ->where('u INSTANCE OF App\Entity\Patient')
-            ->andWhere('u.nom LIKE :q OR u.prenom LIKE :q OR u.email LIKE :q OR u.telephone LIKE :q')
-            ->setParameter('q', '%'.$query.'%')
-            ->setMaxResults(20)
+            ->andWhere('LOWER(u.nom) LIKE :q OR LOWER(u.prenom) LIKE :q OR LOWER(u.email) LIKE :q OR u.telephone LIKE :q')
+            ->setParameter('q', '%'.mb_strtolower($query).'%')
+            ->orderBy('u.nom', 'ASC')
+            ->addOrderBy('u.prenom', 'ASC')
+            ->setMaxResults(40)
             ->getQuery()
             ->getResult();
 
+        $dossiers = [];
+        if ($patients !== []) {
+            $rows = $this->em->getRepository(DossierMedical::class)->createQueryBuilder('d')
+                ->where('d.centre = :centre')
+                ->andWhere('d.patient IN (:patients)')
+                ->setParameter('centre', $centre)
+                ->setParameter('patients', $patients)
+                ->getQuery()
+                ->getResult();
+            foreach ($rows as $dossier) {
+                if (!$dossier instanceof DossierMedical || !$dossier->getPatient() instanceof Patient) {
+                    continue;
+                }
+                $dossiers[(string) $dossier->getPatient()->getId()] = $dossier;
+            }
+        }
+
         return new JsonResponse([
-            'patients' => array_map(static function (Patient $p) {
-                return [
-                    'id' => (string) $p->getId(),
-                    'nom' => $p->getNom(),
-                    'prenom' => $p->getPrenom(),
-                    'email' => $p->getEmail(),
-                    'telephone' => $p->getTelephone(),
-                ];
-            }, $patients),
+            'patients' => array_map(
+                fn (Patient $patient): array => self::serializePatientSearch(
+                    $patient,
+                    $dossiers[(string) $patient->getId()] ?? null
+                ),
+                $patients
+            ),
+            'total' => count($patients),
+            'scope' => 'plateforme',
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function serializePatientSearch(Patient $patient, ?DossierMedical $dossier = null): array
+    {
+        return [
+            'id' => (string) $patient->getId(),
+            'nom' => $patient->getNom(),
+            'prenom' => $patient->getPrenom(),
+            'email' => $patient->getEmail(),
+            'telephone' => $patient->getTelephone(),
+            'photoProfil' => $patient->getPhotoProfil(),
+            'dossierId' => $dossier?->getId(),
+            'dossierNumero' => $dossier?->getNumero(),
+            'dossierStatut' => $dossier?->getStatut(),
+            'nombreVisites' => $dossier?->getNombreVisites() ?? 0,
+            'derniereVisiteAt' => $dossier?->getDerniereVisiteAt()?->format(\DateTimeInterface::RFC3339),
+            'dossierCreeLe' => $dossier?->getCreatedAt()->format(\DateTimeInterface::RFC3339),
+        ];
     }
 
     // Dossiers (accueil)

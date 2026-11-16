@@ -5,13 +5,12 @@ import { useRouter, usePathname } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { severityLabelKey } from '../../lib/domainLabels'
 import type { TFunction } from 'i18next'
-import { Search, ChevronDown, User, Loader2, Stethoscope, Building2, Activity, MessageCircle, Bell, MessageSquare, Clock, LogOut } from 'lucide-react'
+import { Search, User, Loader2, Stethoscope, Building2, Activity, MessageCircle, Bell, MessageSquare, Clock } from 'lucide-react'
 import Avatar from '../ui/Avatar'
-import CertifiedBadge from '../ui/CertifiedBadge'
 import { useAuth } from '../../hooks/useAuth'
 import api from '../../api/axios'
-import { imgUrl } from '../../lib/config'
 import { useNotification } from '../../contexts/NotificationContext'
+import DashboardProfileMenu from '../layout/DashboardProfileMenu'
 import DashboardThemeToggle from '../ui/DashboardThemeToggle'
 import LanguageSwitcher from '../ui/LanguageSwitcher'
 
@@ -110,10 +109,8 @@ export default function MedecinHeader() {
   const [showResults, setShowResults] = useState(false)
   const [results, setResults] = useState<SearchResults | null>(null)
   const [loading, setLoading] = useState(false)
-  const [profileOpen, setProfileOpen] = useState(false)
 
   const searchRef = useRef<HTMLDivElement>(null)
-  const profileRef = useRef<HTMLDivElement>(null)
   const notifRef = useRef<HTMLDivElement>(null)
   const msgRef = useRef<HTMLDivElement>(null)
 
@@ -129,7 +126,6 @@ export default function MedecinHeader() {
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (searchRef.current && !searchRef.current.contains(e.target as Node)) setShowResults(false)
-      if (profileRef.current && !profileRef.current.contains(e.target as Node)) setProfileOpen(false)
       if (notifRef.current && !notifRef.current.contains(e.target as Node)) closeNotif()
       if (msgRef.current && !msgRef.current.contains(e.target as Node)) closeMsg()
     }
@@ -164,8 +160,6 @@ export default function MedecinHeader() {
     setShowResults(false)
     setSearchQuery('')
   }, [router])
-
-  const photoUrl = user?.photoProfil ? imgUrl(user.photoProfil) : null
 
   return (
     <div className="flex items-center gap-3">
@@ -354,49 +348,23 @@ export default function MedecinHeader() {
         )}
       </div>
 
-      {/* Profile */}
-      <div ref={profileRef} className="relative">
-        <button
-          onClick={() => setProfileOpen(!profileOpen)}
-          className="flex items-center gap-2.5 rounded-xl px-2 py-1.5 transition hover:bg-[#F3F4F6]"
-        >
-          <Avatar name={`${user?.prenom || ''} ${user?.nom || ''}`} size="sm" src={photoUrl} />
-          <div className="hidden text-left sm:block">
-            <div className="flex items-center gap-1.5">
-              <p className="text-sm font-semibold text-[#0F2C52]">
-                Dr. {user?.prenom} {user?.nom}
-              </p>
-              {user?.estValide && <CertifiedBadge className="h-4 w-4" />}
-            </div>
-            <p className="text-xs text-[#6B7280]">{t('visitor.etablissement.roleMedecin')}</p>
-          </div>
-          <ChevronDown className="hidden h-4 w-4 text-[#6B7280] sm:block" />
-        </button>
-        {profileOpen && (
-          <div className="absolute right-0 top-full mt-2 w-52 rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
-            <div className="border-b border-[#E5E7EB] px-4 py-3 sm:hidden">
-              <div className="flex items-center gap-1.5">
-                <p className="text-sm font-semibold text-[#0F2C52]">Dr. {user?.prenom} {user?.nom}</p>
-                {user?.estValide && <CertifiedBadge className="h-4 w-4" />}
-              </div>
-              <p className="text-xs text-[#6B7280]">{t('medecin.header.doctor')}</p>
-            </div>
-            <button
-              onClick={() => { router.push('/medecin/profil'); setProfileOpen(false) }}
-              className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-[#374151] hover:bg-[#F3F4F6] transition"
-            >
-              <User className="h-4 w-4 text-[#9CA3AF]" /> {t('medecin.header.profile')}
-            </button>
-            <div className="border-t border-[#E5E7EB]" />
-            <button
-              onClick={() => { logout(); router.push('/login'); setProfileOpen(false) }}
-              className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-[#DC2626] hover:bg-[#FEF2F2] transition"
-            >
-              <LogOut className="h-4 w-4" /> {t('medecin.header.logout')}
-            </button>
-          </div>
-        )}
-      </div>
+      {/* Profil réel de l'utilisateur connecté */}
+      <DashboardProfileMenu
+        name={`Dr. ${user?.prenom ?? ''} ${user?.nom ?? ''}`.replace(/\s+/g, ' ').trim()}
+        avatarName={`${user?.prenom ?? ''} ${user?.nom ?? ''}`.trim()}
+        email={user?.email}
+        photo={user?.photoProfil}
+        roleLabel={user?.specialite || t('medecin.header.doctor')}
+        verified={Boolean(user?.estValide)}
+        verifiedLabel={t('dashboard.profil.verifie')}
+        profileHref="/medecin/profil"
+        settingsHref="/medecin/parametres"
+        guideHref="/medecin/guide-utilisation"
+        onLogout={async () => {
+          await logout()
+          router.push('/login')
+        }}
+      />
     </div>
   )
 }

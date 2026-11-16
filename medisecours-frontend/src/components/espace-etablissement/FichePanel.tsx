@@ -11,6 +11,7 @@ import {
   Clock,
   ExternalLink,
   FileImage,
+  Info,
   Loader2,
   Languages,
   MapPin,
@@ -18,7 +19,6 @@ import {
   Plus,
   Search,
   Save,
-  ShieldCheck,
   Star,
   X,
 } from 'lucide-react'
@@ -901,7 +901,7 @@ export default function FichePanel({
       return {
         label: t('etablissement.verificationNone'),
         cls: 'border-slate-200 bg-slate-50 text-slate-600 dark:border-white/10 dark:bg-slate-950/40 dark:text-slate-300',
-        Icon: ShieldCheck,
+        Icon: Info,
       }
     }
     return null

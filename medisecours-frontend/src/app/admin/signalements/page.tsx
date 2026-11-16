@@ -12,7 +12,6 @@ import {
   Eye,
   Flag,
   Search,
-  ShieldCheck,
   Trash2,
   XCircle,
 } from 'lucide-react'
@@ -271,7 +270,7 @@ export default function AdminSignalementsPage() {
                 disabled={saving}
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#0f2418] px-5 text-sm font-semibold text-white disabled:opacity-50"
               >
-                <ShieldCheck className="h-4 w-4" />
+                <CheckCircle2 className="h-4 w-4" />
                 {saving ? t('admin.signalements.saving') : t('admin.signalements.saveTreatment')}
               </button>
             </div>

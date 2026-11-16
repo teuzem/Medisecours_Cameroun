@@ -10,7 +10,6 @@ import {
   Mail,
   Phone,
   RefreshCw,
-  ShieldCheck,
   Stethoscope,
   UserRound,
   UserRoundCheck,
@@ -344,7 +343,7 @@ export default function AffiliationsPanel({ centreId }: { centreId: number }) {
                           disabled={busyId === aff.id}
                           className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-700 transition hover:bg-amber-100 disabled:opacity-60 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-300"
                         >
-                          {busyId === aff.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ShieldCheck className="h-3.5 w-3.5" />}
+                          {busyId === aff.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UserRoundX className="h-3.5 w-3.5" />}
                           {t('etablissement.affiliations.suspendre')}
                         </button>
                       )}

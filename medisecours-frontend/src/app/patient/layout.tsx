@@ -12,12 +12,13 @@ import {
   ClipboardList,
   FolderHeart,
   Heart,
+  HeartPulse,
   LayoutDashboard,
+  LockKeyhole,
   LogOut,
   Menu,
   MessageCircle,
   Settings,
-  ShieldCheck,
   Siren,
   Star,
   X,
@@ -28,9 +29,10 @@ import useSWR from 'swr'
 
 import BrandLogo from '@/components/layout/BrandLogo'
 import DashboardFooter from '@/components/layout/DashboardFooter'
+import DashboardProfileMenu from '@/components/layout/DashboardProfileMenu'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
+import UserAvatar from '@/components/ui/UserAvatar'
 import { useAuth } from '@/hooks/useAuth'
-import { usePhotoSrc } from '@/hooks/usePhotoSrc'
 import { destinationForUser } from '@/lib/auth-routing'
 import { fetcher } from '@/lib/fetcher'
 import { UNREAD_MESSAGES_KEY } from '@/lib/keys'
@@ -195,13 +197,6 @@ function PatientAccount({
   onLogout: () => void
 }) {
   const { t } = useTranslation()
-  const initials =
-    name
-      .split(' ')
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase())
-      .join('') || 'PA'
 
   return (
     <div className="border-t border-white/10 p-3">
@@ -209,20 +204,13 @@ function PatientAccount({
         href="/patient/parametres"
         className="mb-3 flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-white/55 transition hover:bg-white/[0.06] hover:text-white"
       >
-        <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+        <LockKeyhole className="h-4 w-4" aria-hidden="true" />
         {t('patient.layout.confidentialite')}
       </Link>
 
       <div className="rounded-xl border border-white/10 bg-white/[0.06] p-3">
         <div className="flex items-center gap-2.5">
-          <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-white/25 bg-mint-500/20 text-sm font-semibold text-mint-100">
-            {photo ? (
-               
-              <img src={photo} alt={name} className="h-full w-full object-cover" />
-            ) : (
-              <span className="grid h-full w-full place-items-center">{initials}</span>
-            )}
-          </span>
+          <UserAvatar name={name} photo={photo} size="md" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13px] font-semibold text-white">{name || t('patient.layout.espace')}</p>
             <p className="mt-0.5 truncate text-[11px] text-white/45">{t('patient.layout.comptePatient')}</p>
@@ -248,7 +236,6 @@ function PatientShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
   const [mobileOpen, setMobileOpen] = useState(false)
-  const { src: photo } = usePhotoSrc(user?.photoProfil)
   const { data: unread } = useSWR(UNREAD_MESSAGES_KEY, fetcher, {
     revalidateOnFocus: false,
     refreshInterval: 30000,
@@ -287,7 +274,7 @@ function PatientShell({ children }: { children: React.ReactNode }) {
           <PatientBrand />
           <p className="mt-4 text-[11px] font-medium text-white/45">{t('patient.layout.espace')}</p>
           <div className="mt-1 flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-mint-300" aria-hidden="true" />
+            <HeartPulse className="h-4 w-4 shrink-0 text-mint-300" aria-hidden="true" />
             <p className="min-w-0 truncate text-[13px] font-semibold text-white/90">
               {t('patient.layout.comptePatient')}
             </p>
@@ -295,7 +282,7 @@ function PatientShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <PatientNavigation pathname={pathname} unreadMessages={unreadMessages} />
-        <PatientAccount name={fullName} photo={photo} onLogout={() => void handleLogout()} />
+        <PatientAccount name={fullName} photo={user?.photoProfil ?? null} onLogout={() => void handleLogout()} />
       </aside>
 
       <AnimatePresence>
@@ -336,7 +323,7 @@ function PatientShell({ children }: { children: React.ReactNode }) {
                 unreadMessages={unreadMessages}
                 onNavigate={() => setMobileOpen(false)}
               />
-              <PatientAccount name={fullName} photo={photo} onLogout={() => void handleLogout()} />
+              <PatientAccount name={fullName} photo={user?.photoProfil ?? null} onLogout={() => void handleLogout()} />
             </motion.aside>
           </>
         ) : null}
@@ -371,30 +358,18 @@ function PatientShell({ children }: { children: React.ReactNode }) {
                 </span>
               ) : null}
             </Link>
-            <Link
-              href="/patient/parametres"
-              className="flex items-center gap-2 rounded-full border border-[#E3DED2] bg-white p-1 pr-2.5 transition hover:border-[#C9D2DE]"
-              aria-label={t('patient.layout.parametres')}
-            >
-              <span className="relative h-8 w-8 overflow-hidden rounded-full bg-[#E7F7F0] text-xs font-semibold text-[#14735A]">
-                {photo ? (
-                   
-                  <img src={photo} alt={fullName} className="h-full w-full object-cover" />
-                ) : (
-                  <span className="grid h-full w-full place-items-center">
-                    {fullName
-                      .split(' ')
-                      .filter(Boolean)
-                      .slice(0, 2)
-                      .map((part) => part[0]?.toUpperCase())
-                      .join('') || 'PA'}
-                  </span>
-                )}
-              </span>
-              <span className="hidden max-w-[120px] truncate text-xs font-semibold text-[#26384F] md:block">
-                {fullName}
-              </span>
-            </Link>
+            <DashboardProfileMenu
+              name={fullName}
+              avatarName={fullName}
+              email={user?.email}
+              photo={user?.photoProfil}
+              roleLabel={t('patient.layout.comptePatient')}
+              profileHref="/profil"
+              settingsHref="/patient/parametres"
+              guideHref="/guide-utilisation"
+              onLogout={handleLogout}
+              tone="sand"
+            />
           </div>
         </header>
 

@@ -20,17 +20,19 @@ import {
   FileText,
   FlaskConical,
   HeartPulse,
+  KeyRound,
   Languages,
   Library,
   LoaderCircle,
   Lock,
   Mail,
+  PenLine,
   Pill,
   Search,
-  ShieldCheck,
   Stethoscope,
   Trash2,
   Upload,
+  UserPlus,
   UserRound,
   type LucideIcon,
 } from 'lucide-react'
@@ -459,7 +461,7 @@ function PersonnelPortalInner() {
             <ul className="mt-10 space-y-5">
               {[
                 { icon: ClipboardList, base: 'dossier' },
-                { icon: ShieldCheck, base: 'signature' },
+                { icon: PenLine, base: 'signature' },
                 { icon: UserRound, base: 'equipe' },
               ].map((item) => {
                 const Icon = item.icon
@@ -665,7 +667,7 @@ function PersonnelPortalInner() {
 
                       <details className="group mt-5 rounded-xl border border-[#E4DED2] bg-[#F6F2EA] px-3.5 py-3">
                         <summary className="flex cursor-pointer list-none items-center gap-2 text-[12px] font-semibold text-[#4D5D72] [&::-webkit-details-marker]:hidden">
-                          <ShieldCheck className="h-4 w-4 text-[#1E3A5F]" aria-hidden="true" />
+                          <KeyRound className="h-4 w-4 text-[#1E3A5F]" aria-hidden="true" />
                           {t('personnel.portail.connexion.demoTitre')}
                           <ChevronDown className="ml-auto h-4 w-4 text-[#8A97A8] transition group-open:rotate-180" aria-hidden="true" />
                         </summary>
@@ -1338,7 +1340,7 @@ function PersonnelPortalInner() {
                                   {registerLoading ? (
                                     <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
                                   ) : (
-                                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                                    <UserPlus className="h-4 w-4" aria-hidden="true" />
                                   )}
                                   {registerLoading
                                     ? t('personnel.portail.inscription.envoi')

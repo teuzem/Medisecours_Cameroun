@@ -10,7 +10,6 @@ import {
   Loader2,
   Microscope,
   RefreshCw,
-  ShieldCheck,
   Siren,
   Timer,
   Users,
@@ -307,7 +306,7 @@ export default function LaboratoirePanel({ centreId }: { centreId: number }) {
           delay={40}
         />
         <KpiTile
-          icon={ShieldCheck}
+          icon={Clock3}
           label={t('etablissement.labo.kpi.aValider')}
           value={formatNumber(data.aValider ?? 0, locale)}
           caption={t('etablissement.labo.aValiderDetail')}

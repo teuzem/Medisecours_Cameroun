@@ -7,9 +7,11 @@ import { AnimatePresence, motion } from 'framer-motion'
 import {
   Activity,
   Ambulance,
+  BadgeCheck,
   BookOpen,
   CalendarDays,
   ClipboardList,
+  CloudOff,
   FileText,
   FlaskConical,
   Gauge,
@@ -19,7 +21,6 @@ import {
   Package,
   PenLine,
   Settings,
-  ShieldCheck,
   Users,
   X,
   type LucideIcon,
@@ -29,7 +30,10 @@ import { useTranslation } from 'react-i18next'
 import api from '@/api/axios'
 import BrandLogo from '@/components/layout/BrandLogo'
 import DashboardFooter from '@/components/layout/DashboardFooter'
+import DashboardProfileMenu from '@/components/layout/DashboardProfileMenu'
+import DashboardThemeToggle from '@/components/ui/DashboardThemeToggle'
 import GlassCard from '@/components/ui/GlassCard'
+import LanguageSwitcher from '@/components/ui/LanguageSwitcher'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import { useToast } from '@/components/ui/Toast'
 import { useAuth } from '@/hooks/useAuth'
@@ -230,20 +234,24 @@ function AccountPanel({
 
       <div className="rounded-xl border border-white/10 bg-white/[0.06] p-3">
         <div className="flex items-center gap-2.5">
-          <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-white/25 bg-emerald-500/20 text-sm font-semibold text-emerald-100">
-            {photo ? (
-               
-              <img src={photo} alt={fullName} className="h-full w-full object-cover" />
-            ) : (
-              <span className="grid h-full w-full place-items-center">{initials}</span>
-            )}
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-semibold text-white">{fullName || t('personnel.layout.espace')}</p>
-            <p className="mt-0.5 truncate text-[11px] text-white/45">
-              {typePersonnel ? t(`personnel.layout.poste.${typePersonnel}`) : ''}
-            </p>
-          </div>
+          <Link
+            href="/personnel/parametres"
+            className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg transition hover:opacity-90"
+          >
+            <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-white/25 bg-emerald-500/20 text-sm font-semibold text-emerald-100">
+              {photo ? (
+                <img src={photo} alt={fullName} className="h-full w-full object-cover" />
+              ) : (
+                <span className="grid h-full w-full place-items-center">{initials}</span>
+              )}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[13px] font-semibold text-white">{fullName || t('personnel.layout.espace')}</p>
+              <p className="mt-0.5 truncate text-[11px] text-white/45">
+                {typePersonnel ? t(`personnel.layout.poste.${typePersonnel}`) : ''}
+              </p>
+            </div>
+          </Link>
           <button
             type="button"
             onClick={onLogout}
@@ -269,7 +277,7 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
   const [profil, setProfil] = useState<any>(null)
   const [profilLoaded, setProfilLoaded] = useState(false)
   const [profilError, setProfilError] = useState(false)
-  const { src: photo } = usePhotoSrc(profil?.photoProfil)
+  const { src: photo } = usePhotoSrc(profil?.user?.photoProfil ?? user?.photoProfil)
 
   useEffect(() => {
     if (!mounted) return
@@ -345,7 +353,7 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
       <div className="dashboard-theme dashboard-shell flex min-h-dvh items-center justify-center p-4">
         <GlassCard className="w-full max-w-lg p-8 text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-500/10">
-            <ShieldCheck className="h-7 w-7 text-amber-600" aria-hidden="true" />
+            <CloudOff className="h-7 w-7 text-amber-600" aria-hidden="true" />
           </div>
           <h1 className="font-display text-xl font-semibold text-[#0F2C52] dark:text-white">
             {t('personnel.layout.erreurProfil')}
@@ -417,8 +425,10 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
 
   const pageKey = findPageKey(pathname)
   const pageTitle = pageKey ? t(`personnel.layout.${pageKey}`) : t('personnel.layout.espace')
-  const fullName = `${user?.prenom ?? ''} ${user?.nom ?? ''}`.replace(/\s+/g, ' ').trim()
-  const initials = `${user?.prenom?.[0] ?? ''}${user?.nom?.[0] ?? ''}`.toUpperCase() || 'PS'
+  const fullName = `${profil?.user?.prenom ?? user?.prenom ?? ''} ${profil?.user?.nom ?? user?.nom ?? ''}`
+    .replace(/\s+/g, ' ')
+    .trim()
+  const etablissementVerifie = profil?.etablissement?.verificationStatut === 'VERIFIE'
 
   return (
     <div className="dashboard-theme dashboard-shell flex min-h-dvh">
@@ -429,7 +439,12 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
             {t('personnel.layout.espace')}
           </p>
           <div className="mt-1 flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
+            {etablissementVerifie ? (
+              <BadgeCheck
+                className="h-4 w-4 shrink-0 text-emerald-300"
+                aria-label={t('personnel.layout.etablissementVerifie')}
+              />
+            ) : null}
             <p className="min-w-0 truncate text-[13px] font-semibold text-white/90">
               {profil?.etablissement?.nom ?? t('personnel.layout.sansEtablissement')}
             </p>
@@ -507,23 +522,21 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" aria-hidden="true" />
               {t('personnel.layout.enLigne')}
             </span>
-            <Link
-              href="/personnel/parametres"
-              className="relative flex items-center gap-2 rounded-full border border-[var(--dashboard-border)] bg-[var(--dashboard-surface)] p-1 pr-2.5 transition-colors hover:border-[var(--dashboard-text-muted)]"
-              aria-label={t('personnel.layout.parametres')}
-            >
-              <span className="relative h-8 w-8 overflow-hidden rounded-full bg-[#E7F7F0] text-xs font-semibold text-[#14735A]">
-                {photo ? (
-                   
-                  <img src={photo} alt={fullName} className="h-full w-full object-cover" />
-                ) : (
-                  <span className="grid h-full w-full place-items-center">{initials}</span>
-                )}
-              </span>
-              <span className="hidden max-w-[120px] truncate text-xs font-semibold text-[var(--dashboard-text)] md:block">
-                {fullName}
-              </span>
-            </Link>
+            <DashboardThemeToggle />
+            <LanguageSwitcher />
+            <DashboardProfileMenu
+              name={fullName}
+              avatarName={fullName}
+              email={profil?.user?.email ?? user?.email}
+              photo={profil?.user?.photoProfil ?? user?.photoProfil}
+              roleLabel={typePersonnel ? t(`personnel.layout.poste.${typePersonnel}`) : t('personnel.layout.espace')}
+              verified={estValide}
+              verifiedLabel={t('dashboard.profil.verifie')}
+              profileHref="/personnel/parametres"
+              settingsHref="/personnel/parametres"
+              guideHref="/guide-utilisation"
+              onLogout={() => void handleLogout()}
+            />
           </div>
         </header>
 

@@ -342,5 +342,17 @@
     "actionSuccess": "Action effectuée avec succès.",
     "actionError": "Échec de l'action.",
     "showing": "Affichage de {{from}} à {{to}} sur {{total}}"
+  },
+  "dashboard": {
+    "profil": {
+      "menu": "Menu du profil",
+      "ouvrirMenu": "Ouvrir le menu du profil",
+      "monProfil": "Mon profil",
+      "parametres": "Paramètres",
+      "guide": "Guide d'utilisation",
+      "deconnexion": "Se déconnecter",
+      "compte": "Mon compte",
+      "verifie": "Profil vérifié"
+    }
   }
 }

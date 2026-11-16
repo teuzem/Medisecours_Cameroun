@@ -1,8 +1,21 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
-import { ClipboardList, Download, FileText, HeartPulse, PenLine, Search, ShieldCheck, Stamp, Lock, NotebookPen } from 'lucide-react'
+import {
+  BadgeCheck,
+  ClipboardList,
+  Download,
+  FileText,
+  Fingerprint,
+  HeartPulse,
+  LockKeyhole,
+  NotebookPen,
+  PenLine,
+  Search,
+  Stamp,
+} from 'lucide-react'
 import api from '../../../api/axios'
 import GlassCard from '../../../components/ui/GlassCard'
 import LoadingSpinner from '../../../components/ui/LoadingSpinner'
@@ -49,9 +62,11 @@ type Vitaux = {
 
 const DOCUMENT_KINDS = ['ARRET_TRAVAIL', 'CERTIFICAT_MEDICAL', 'ATTESTATION', 'COMPTE_RENDU', 'ORDONNANCE_INTERNE', 'AUTRE'] as const
 
-export default function PersonnelDossiersPage() {
+function PersonnelDossiersContent() {
   const { t, i18n } = useTranslation()
   const toast = useToast()
+  const searchParams = useSearchParams()
+  const targetDossierId = Number(searchParams.get('dossier')) || null
   const locale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
   const { signature: registeredSignature } = useMySignature()
 
@@ -98,8 +113,8 @@ export default function PersonnelDossiersPage() {
     searchTimer.current = setTimeout(() => load(value.trim()), 300)
   }
 
-  const openTimeline = async (dossier: DossierLite) => {
-    setSelected(dossier)
+  const loadTimeline = useCallback(async (dossierId: number, fallback?: DossierLite) => {
+    setSelected(fallback ?? { id: dossierId, numero: '', statut: '', createdAt: '', patient: null })
     setTimelineLoading(true)
     setEvenements([])
     setVitaux([])
@@ -108,12 +123,13 @@ export default function PersonnelDossiersPage() {
     setMotif('')
     setDocSignature(registeredSignature?.imageData ?? '')
     try {
-      const res = await api.get(`/api/personnel/dossiers/${dossier.id}`)
+      const res = await api.get(`/api/personnel/dossiers/${dossierId}`)
+      if (res.data?.dossier) setSelected(res.data.dossier)
       setEvenements(res.data?.evenements ?? [])
       setCachet(res.data?.cachet ?? null)
       const [vitalsRes, documentsRes] = await Promise.allSettled([
-        api.get(`/api/personnel/dossiers/${dossier.id}/signes-vitaux`),
-        api.get(`/api/personnel/dossiers/${dossier.id}/documents`),
+        api.get(`/api/personnel/dossiers/${dossierId}/signes-vitaux`),
+        api.get(`/api/personnel/dossiers/${dossierId}/documents`),
       ])
       if (vitalsRes.status === 'fulfilled') setVitaux(vitalsRes.value.data?.signesVitaux ?? [])
       if (documentsRes.status === 'fulfilled') setDocuments(documentsRes.value.data?.documents ?? [])
@@ -122,7 +138,20 @@ export default function PersonnelDossiersPage() {
     } finally {
       setTimelineLoading(false)
     }
-  }
+  }, [registeredSignature])
+
+  const openTimeline = useCallback(
+    (dossier: DossierLite) => loadTimeline(dossier.id, dossier),
+    [loadTimeline],
+  )
+
+  const autoOpened = useRef<number | null>(null)
+  useEffect(() => {
+    if (!targetDossierId || loading || autoOpened.current === targetDossierId) return
+    autoOpened.current = targetDossierId
+    const dossier = dossiers.find((item) => item.id === targetDossierId)
+    void loadTimeline(targetDossierId, dossier)
+  }, [dossiers, loadTimeline, loading, targetDossierId])
 
   const closeDossier = async () => {
     if (!selected) return
@@ -326,7 +355,7 @@ export default function PersonnelDossiersPage() {
                     ) : null}
                     {ev.signatureHash && (
                       <p className="mt-1.5 flex items-center gap-1 text-xs text-mint-700 dark:text-mint-400">
-                        <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
+                        <Fingerprint className="h-3.5 w-3.5" aria-hidden />
                         {t('personnel.dossiers.signe')} · <code className="text-[11px]">{ev.signatureHash.slice(0, 16)}…</code>
                       </p>
                     )}
@@ -455,7 +484,7 @@ export default function PersonnelDossiersPage() {
                 disabled={savingDoc || !docSignature}
                 className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent,#0F2C52)] px-4 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
               >
-                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                <PenLine className="h-4 w-4" aria-hidden="true" />
                 {savingDoc ? t('personnel.profil.envoi') : t('personnel.actes.signer')}
               </button>
             </form>
@@ -466,7 +495,7 @@ export default function PersonnelDossiersPage() {
           {selected?.statut === 'OUVERT' ? (
             <GlassCard className="mt-4 p-4 sm:p-5">
               <h4 className="flex items-center gap-2 text-sm font-semibold text-[#0F2C52] dark:text-white">
-                <Lock className="h-4 w-4" aria-hidden="true" />
+                <LockKeyhole className="h-4 w-4" aria-hidden="true" />
                 {t('personnel.dossier.cloturer')}
               </h4>
               <p className="mt-1 text-xs leading-5 text-[#6B7280] dark:text-[#9CA3AF]">
@@ -490,14 +519,14 @@ export default function PersonnelDossiersPage() {
                 onClick={closeDossier}
                 className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent,#0F2C52)] px-4 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
               >
-                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                <LockKeyhole className="h-4 w-4" aria-hidden="true" />
                 {closing ? t('personnel.profil.envoi') : t('personnel.dossier.cloturer')}
               </button>
             </GlassCard>
           ) : selected ? (
             <GlassCard className="mt-4 p-4 sm:p-5">
               <p className="flex items-center gap-2 text-sm font-semibold text-mint-700 dark:text-mint-400">
-                <Lock className="h-4 w-4" aria-hidden="true" />
+                <BadgeCheck className="h-4 w-4" aria-hidden="true" />
                 {t('personnel.dossier.clotureReussie')}
               </p>
               <p className="mt-1 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
@@ -508,5 +537,13 @@ export default function PersonnelDossiersPage() {
         </section>
       )}
     </div>
+  )
+}
+
+export default function PersonnelDossiersPage() {
+  return (
+    <Suspense fallback={<div className="py-10"><LoadingSpinner /></div>}>
+      <PersonnelDossiersContent />
+    </Suspense>
   )
 }

@@ -2,7 +2,7 @@
 
 import { useTranslation } from 'react-i18next'
 import Image from 'next/image'
-import { PenLine, ShieldCheck, Stamp } from 'lucide-react'
+import { Fingerprint, PenLine, Stamp } from 'lucide-react'
 
 import GlassCard from '../../../components/ui/GlassCard'
 import SectionHeader from '../../../components/ui/SectionHeader'
@@ -70,7 +70,7 @@ export default function PersonnelSignaturesPage() {
               </div>
 
               <p className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#E7F7F0] px-3 py-1.5 text-[11px] font-semibold text-[#14735A] dark:bg-emerald-500/10 dark:text-emerald-300">
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <Fingerprint className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('personnel.signatures.personnel')}
                 <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
               </p>

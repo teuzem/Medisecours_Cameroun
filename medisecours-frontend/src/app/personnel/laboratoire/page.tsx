@@ -4,23 +4,25 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { useTranslation } from 'react-i18next'
 import {
   AlertCircle,
+  BadgeCheck,
   Check,
   CheckCircle2,
   ChevronRight,
   ClipboardList,
+  Clock3,
   Download,
   FileText,
   FlaskConical,
   FolderOpen,
   Loader2,
   Microscope,
+  PenLine,
   Phone,
   Plus,
   RefreshCw,
   ScanLine,
   Search,
   Send,
-  ShieldCheck,
   Siren,
   Syringe,
   Trash2,
@@ -966,7 +968,7 @@ export default function LaboratoirePage() {
               delay={35}
             />
             <KpiCard
-              icon={ShieldCheck}
+              icon={Clock3}
               label={t('personnel.laboratoire.kpi.aValider')}
               value={formatNumber(dashboard?.aValider ?? 0, locale)}
               tone="amber"
@@ -1792,7 +1794,7 @@ export default function LaboratoirePage() {
             {selected.statut === 'A_VALIDER' && (
               <section className="rounded-xl border border-violet-200 bg-violet-50/60 p-4 dark:border-violet-500/25 dark:bg-violet-500/10">
                 <div className="flex items-start gap-2.5">
-                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-violet-700 dark:text-violet-300" aria-hidden="true" />
+                  <PenLine className="mt-0.5 h-5 w-5 shrink-0 text-violet-700 dark:text-violet-300" aria-hidden="true" />
                   <div className="min-w-0">
                     <h3 className="text-sm font-semibold text-violet-950 dark:text-violet-100">
                       {t('personnel.laboratoire.validation.titre')}
@@ -1819,7 +1821,7 @@ export default function LaboratoirePage() {
                     {validating ? (
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                     ) : (
-                      <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                      <PenLine className="h-4 w-4" aria-hidden="true" />
                     )}
                     {t('personnel.laboratoire.validation.signer')}
                   </button>
@@ -1830,7 +1832,7 @@ export default function LaboratoirePage() {
             {selected.statut === 'VALIDE' && (
               <section className="rounded-xl border border-emerald-200 p-4 dark:border-emerald-500/25">
                 <div className="flex items-start gap-2.5">
-                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
+                  <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
                   <div className="min-w-0">
                     <h3 className="text-sm font-semibold text-[#132B45] dark:text-white">
                       {t('personnel.laboratoire.validation.titre')}

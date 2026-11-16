@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import {
   AlertTriangle, Ban, Check, Droplet, Eye, EyeOff, Mail, Pencil, Phone, Plus, Search,
-  ShieldCheck, Stethoscope, User, UserCheck, Users, X,
+  Stethoscope, User, UserCheck, Users, X,
 } from 'lucide-react'
 import api from '../../../api/axios'
 import LoadingSpinner from '../../../components/ui/LoadingSpinner'
@@ -416,7 +416,7 @@ export default function UtilisateursPage() {
                       )}
                       {viewModal.numeroOrdre && (
                         <div className="flex items-start gap-3 p-3 rounded-xl bg-mint-50 dark:bg-primary-800/10">
-                          <ShieldCheck className="w-4 h-4 text-primary-500 shrink-0 mt-0.5" />
+                          <Stethoscope className="w-4 h-4 text-primary-500 shrink-0 mt-0.5" />
                           <div>
                             <p className="text-[11px] font-semibold text-primary-500 ">{t('admin.utilisateurs.detailNumeroOrdre')}</p>
                             <p className="text-sm text-primary-900 dark:text-sable font-mono">{viewModal.numeroOrdre}</p>
@@ -424,7 +424,7 @@ export default function UtilisateursPage() {
                         </div>
                       )}
                       <div className="flex items-start gap-3 p-3 rounded-xl bg-mint-50 dark:bg-primary-800/10">
-                        <ShieldCheck className="w-4 h-4 text-primary-500 shrink-0 mt-0.5" />
+                        <Stethoscope className="w-4 h-4 text-primary-500 shrink-0 mt-0.5" />
                         <div>
                           <p className="text-[11px] font-semibold text-primary-500 ">{t('admin.utilisateurs.detailValidationAdmin')}</p>
                           <p className="text-sm text-primary-900 dark:text-sable">
@@ -635,7 +635,7 @@ export default function UtilisateursPage() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-2">
           <StatCard label={t('admin.utilisateurs.statTotal')} value={counts.total} icon={Users} />
           <StatCard label={t('admin.utilisateurs.statPatients')} value={counts.patients} icon={UserCheck} tone="green" />
-          <StatCard label={t('admin.utilisateurs.statMedecins')} value={counts.medecins} icon={ShieldCheck} tone="blue" />
+          <StatCard label={t('admin.utilisateurs.statMedecins')} value={counts.medecins} icon={Stethoscope} tone="blue" />
           <StatCard label={t('admin.utilisateurs.statActifs')} value={counts.actifs} icon={Check} tone="lime" />
         </div>
       </section>

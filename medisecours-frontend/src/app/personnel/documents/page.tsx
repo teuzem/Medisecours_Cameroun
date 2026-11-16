@@ -3,7 +3,7 @@
 import { useTranslation } from 'react-i18next'
 import Link from 'next/link'
 import useSWR from 'swr'
-import { Download, FileText, LoaderCircle, ShieldCheck, Stamp } from 'lucide-react'
+import { Download, FileText, Fingerprint, LoaderCircle, Stamp } from 'lucide-react'
 
 import api from '../../../api/axios'
 import GlassCard from '../../../components/ui/GlassCard'
@@ -78,7 +78,7 @@ export default function PersonnelDocumentsPage() {
                       <p className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">
                         {acte.signatureHash ? (
                           <span className="inline-flex items-center gap-1 font-semibold text-[#14735A] dark:text-emerald-300">
-                            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                            <Fingerprint className="h-3.5 w-3.5" aria-hidden="true" />
                             SHA-256 <code>{acte.signatureHash.slice(0, 12)}…</code>
                           </span>
                         ) : null}

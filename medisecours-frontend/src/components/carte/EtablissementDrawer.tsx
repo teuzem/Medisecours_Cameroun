@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
+  BadgeCheck,
   Bike,
   Accessibility,
   Ambulance,
@@ -25,7 +26,6 @@ import {
   Route,
   Search,
   Share2,
-  ShieldCheck,
   Star,
   Stethoscope,
   ThumbsUp,
@@ -834,7 +834,7 @@ export default function EtablissementDrawer({
                     </span>
                     {selectedCentre.verificationStatut === 'VERIFIE' && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-mint-700">
-                        <ShieldCheck className="h-3 w-3" />
+                        <BadgeCheck className="h-3 w-3" />
                         {t('visitor.carte.verified')}
                       </span>
                     )}

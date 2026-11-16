@@ -11,7 +11,7 @@ import {
   ClipboardList, AlertTriangle, Search,
   ChevronRight, Star, Calendar, Clock,
   Stethoscope, MessageSquare, Phone,
-  ShieldCheck, ArrowRight, Activity,
+  ArrowRight, Activity,
   RefreshCw, ChevronLeft, Siren,
 } from 'lucide-react'
 import api from '../../api/axios'

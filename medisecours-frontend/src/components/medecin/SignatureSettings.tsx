@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Save, ShieldCheck, Stamp, Loader2, BadgeCheck } from 'lucide-react'
+import { Save, PenLine, Stamp, Loader2, BadgeCheck } from 'lucide-react'
 import api from '../../api/axios'
 import { useToast } from '../ui/Toast'
 import GlassCard from '../ui/GlassCard'
@@ -48,7 +48,7 @@ export default function SignatureSettings() {
     <>
       <GlassCard className="p-5">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-mint-500" />
+          <PenLine className="h-4 w-4 text-mint-500" />
           <p className="text-[13px] font-semibold text-slate-500">
             {t('medecin.settings.signatureTitle')}
           </p>

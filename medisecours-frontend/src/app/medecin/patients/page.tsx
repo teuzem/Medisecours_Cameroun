@@ -1,8 +1,8 @@
 // @ts-nocheck
 'use client'
 
-import { useMemo, useState, useRef } from 'react'
-import { useRouter } from 'next/navigation'
+import { Suspense, useMemo, useState, useRef } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Search, Phone, Mail, MessageSquare, Stethoscope, Droplets, AlertTriangle, ChevronRight, Calendar, Clock, User, Shield, HeartPulse, FileText, RefreshCw } from 'lucide-react'
 import useSWR from 'swr'
@@ -18,9 +18,11 @@ import {
 import { CONSULTATIONS_KEY, PATIENTS_KEY } from '../../../lib/keys'
 import { idStrFromRelation } from '../../../types/api'
 
-export default function MedecinPatientsPage() {
+function MedecinPatientsContent() {
   const { user } = useAuth()
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const requestedPatientId = searchParams.get('id')
   const { t, i18n } = useTranslation()
   const locale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
   const doctorId = user?.id ? String(user.id) : null
@@ -41,7 +43,8 @@ export default function MedecinPatientsPage() {
     keepPreviousData: false,
   })
   const [search, setSearch] = useState('')
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [pickedPatientId, setPickedPatientId] = useState<string | null>(null)
+  const [closedQueryId, setClosedQueryId] = useState<string | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
 
   const doctorConsultations = useMemo(() => {
@@ -61,9 +64,20 @@ export default function MedecinPatientsPage() {
     )
   }, [patients, search])
 
+  // Ouverture directe depuis la recherche globale : /medecin/patients?id=12
+  // La sélection est dérivée de l'URL, sans effet de synchronisation.
+  const queryPatientId = useMemo(() => {
+    if (!requestedPatientId || requestedPatientId === closedQueryId) return null
+    return patients.some((p) => String(p.id) === requestedPatientId)
+      ? requestedPatientId
+      : null
+  }, [patients, requestedPatientId, closedQueryId])
+
+  const selectedId = pickedPatientId ?? queryPatientId
+
   const selectedPatient = useMemo(() => {
     if (!selectedId) return null
-    return patients.find((p) => p.id === selectedId) || null
+    return patients.find((p) => String(p.id) === selectedId) || null
   }, [patients, selectedId])
 
   const patientConsults = useMemo(() => {
@@ -135,7 +149,7 @@ export default function MedecinPatientsPage() {
               return (
                 <button
                   key={p.id}
-                  onClick={() => setSelectedId(p.id)}
+                  onClick={() => setPickedPatientId(String(p.id))}
                   className={`medecin-patient-row flex w-full items-center gap-3 px-4 py-3 text-left transition border-b last:border-0 ${
                     selectedId === p.id ? 'medecin-patient-row-active' : ''
                   }`}
@@ -176,7 +190,10 @@ export default function MedecinPatientsPage() {
             <div className="sticky top-0 z-20 flex items-center gap-3 border-b border-[#E5E7EB] bg-white px-4 py-3 lg:hidden">
               <button
                 type="button"
-                onClick={() => setSelectedId(null)}
+                onClick={() => {
+                  setPickedPatientId(null)
+                  setClosedQueryId(requestedPatientId)
+                }}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#6B7280] transition hover:bg-[#F3F4F6]"
                 aria-label={t('medecin.patients.backToList')}
               >
@@ -371,5 +388,19 @@ export default function MedecinPatientsPage() {
         )}
       </div>
     </div>
+  )
+}
+
+export default function MedecinPatientsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-[50vh] items-center justify-center">
+          <LoadingSpinner />
+        </div>
+      }
+    >
+      <MedecinPatientsContent />
+    </Suspense>
   )
 }

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
-import { Activity, Info, Key, Save, ShieldCheck } from 'lucide-react'
+import { Activity, Info, Key, Save, UserRound } from 'lucide-react'
 import api from '../../../api/axios'
 import { useAuth } from '../../../hooks/useAuth'
 import LoadingSpinner from '../../../components/ui/LoadingSpinner'
@@ -104,7 +104,7 @@ export default function AdminParametresPage() {
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.2fr_1fr]">
         <div className="space-y-6">
           <Panel
-            icon={ShieldCheck}
+            icon={UserRound}
             title={t('admin.parametres.profileTitle')}
             description={t('admin.parametres.profileDesc')}
             iconTone="green"

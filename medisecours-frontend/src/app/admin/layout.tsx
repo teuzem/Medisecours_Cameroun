@@ -17,10 +17,10 @@ import {
   Menu,
   Search,
   Settings,
-  ShieldCheck,
   Siren,
   Sparkles,
   Star,
+  Stethoscope,
   Users,
   X,
 } from 'lucide-react'
@@ -33,6 +33,8 @@ import LoadingSpinner from '../../components/ui/LoadingSpinner'
 import NotificationBell from '../../components/ui/NotificationBell'
 import DashboardThemeToggle from '../../components/ui/DashboardThemeToggle'
 import LanguageSwitcher from '../../components/ui/LanguageSwitcher'
+import DashboardProfileMenu from '../../components/layout/DashboardProfileMenu'
+import UserAvatar from '../../components/ui/UserAvatar'
 import { destinationForUser } from '../../lib/auth-routing'
 
 function SidebarBlock({ children, className = '' }: { children: React.ReactNode; className?: string }) {
@@ -58,7 +60,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       label: t('admin.layout.navGestion'),
       items: [
         { href: '/admin/utilisateurs', label: t('admin.layout.navUtilisateurs'), icon: Users },
-        { href: '/admin/medecins', label: t('admin.layout.navMedecins'), icon: ShieldCheck, badge: 'pending' },
+        { href: '/admin/medecins', label: t('admin.layout.navMedecins'), icon: Stethoscope, badge: 'pending' },
         { href: '/admin/centres', label: t('admin.layout.navCentres'), icon: Building2 },
       ],
     },
@@ -168,7 +170,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     subtitle: t('admin.layout.fallbackSubtitle'),
   }
   const isActive = (href: string, exact?: boolean) => (exact ? pathname === href : pathname.startsWith(href))
-  const initials = `${user?.prenom?.[0] || ''}${user?.nom?.[0] || ''}`.toUpperCase() || 'AD'
   const fullName = [user?.prenom, user?.nom].filter(Boolean).join(' ') || 'Administrateur'
 
   const sidebarContent = (
@@ -252,9 +253,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         <div className="rounded-lg border border-slate-200 bg-white px-4 py-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0f2418] text-sm font-semibold text-white">
-              {initials}
-            </div>
+            <UserAvatar
+              name={fullName}
+              photo={user?.photoProfil}
+              size="md"
+            />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-[#172216]">{fullName}</p>
               <p className="truncate text-xs text-[#7d877a]">{user?.email}</p>
@@ -366,9 +369,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
               <div className="rounded-lg border border-slate-200 bg-white px-4 py-3">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0f2418] text-sm font-semibold text-white">
-                    {initials}
-                  </div>
+                  <UserAvatar
+                    name={fullName}
+                    photo={user?.photoProfil}
+                    size="md"
+                  />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-[#172216]">{fullName}</p>
                     <p className="truncate text-xs text-[#7d877a]">{user?.email}</p>
@@ -434,9 +439,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   </button>
 
                   <div className="hidden h-12 w-12 items-center justify-center rounded-full border border-[var(--dashboard-border)] bg-[var(--dashboard-surface-muted)] sm:flex">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0f2418] text-sm font-semibold text-white">
-                      {initials}
-                    </div>
+                    <UserAvatar
+                      name={fullName}
+                      photo={user?.photoProfil}
+                      size="md"
+                      className="h-10 w-10"
+                    />
                   </div>
 
                   <div>
@@ -461,6 +469,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   <DashboardThemeToggle />
                   <LanguageSwitcher />
                   <NotificationBell count={pendingCount} href="/admin/medecins" badgeColor="#10B981" dotColor="#10B981" />
+                  <DashboardProfileMenu
+                    name={fullName}
+                    avatarName={fullName}
+                    email={user?.email}
+                    photo={user?.photoProfil}
+                    roleLabel={t('admin.layout.adminConsole')}
+                    profileHref="/profil"
+                    settingsHref="/admin/parametres"
+                    guideHref="/guide-utilisation"
+                    onLogout={async () => {
+                      await logout()
+                      router.push('/')
+                    }}
+                  />
                 </div>
               </div>
             </header>
