@@ -82,6 +82,10 @@ class HealthController extends AbstractController
         'reminder_send_log' => 'SELECT 1 FROM reminder_send_log LIMIT 0',
         'agenda_feed' => 'SELECT 1 FROM agenda_feed LIMIT 0',
         'push_subscription' => 'SELECT 1 FROM push_subscription LIMIT 0',
+        // Protection avancée du compte et connexion Google Agenda (16 novembre 2026).
+        'user_security_settings' => 'SELECT advanced_protection, recovery_email, recovery_email_verified FROM user_security_settings LIMIT 0',
+        'google_calendar_connection' => 'SELECT 1 FROM google_calendar_connection LIMIT 0',
+        'google_calendar_event' => 'SELECT 1 FROM google_calendar_event LIMIT 0',
     ];
 
     /** Tables héritées qui doivent être en GENERATED ... AS IDENTITY. */
@@ -104,6 +108,7 @@ class HealthController extends AbstractController
         'reminder_send_log',
         'agenda_feed',
         'push_subscription',
+        'google_calendar_event',
     ];
 
     /** @var array{checkedAt: float, problems: list<string>}|null */

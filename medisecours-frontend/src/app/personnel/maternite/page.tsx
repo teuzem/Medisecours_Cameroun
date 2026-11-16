@@ -37,6 +37,7 @@ import { apiErrorMessage } from '../../../lib/apiError'
 import PrintableEstablishmentHeader, { PrintableLegalFooter } from '../../../components/documents/PrintableEstablishmentHeader'
 import { useDocumentSeals } from '../../../lib/documentSeals'
 import RappelsPatients from '../../../components/personnel/RappelsPatients'
+import RemindersCard from '../../../components/reminders/RemindersCard'
 import DossierSearchPicker, { type DossierOption } from '../../../components/personnel/DossierSearchPicker'
 import AdvancedSearchInput from '../../../components/search/AdvancedSearchInput'
 
@@ -225,17 +226,16 @@ function KpiCard({
   icon: LucideIcon
   label: string
   value: string | number
-  tone: 'navy' | 'mint' | 'amber' | 'red' | 'sky'
+  tone: 'navy' | 'mint' | 'red' | 'sky'
 }) {
   const tones: Record<string, string> = {
     navy: 'bg-[#1E3A5F] text-white',
     mint: 'bg-emerald-600 text-white',
-    amber: 'bg-amber-500 text-white',
     red: 'bg-red-600 text-white',
     sky: 'bg-sky-600 text-white',
   }
   return (
-    <div className="rounded-xl border border-[#E3DED2] bg-white p-3.5 dark:border-white/10 dark:bg-[#0B1A33]">
+    <div className="rounded-xl border border-[#E3DED2] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33]">
       <div className="flex items-start justify-between gap-2">
         <p className="text-[11px] font-medium text-[#6B7C93] dark:text-white/55">{label}</p>
         <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${tones[tone]}`}>
@@ -644,13 +644,14 @@ export default function MaternitePage() {
 
       {/* Rappels CPN/DPA/postnatale : relances patient idempotentes */}
       <RappelsPatients types={['ANC', 'DPA', 'CPON']} maxVisible={4} />
+      <RemindersCard className="mt-4" />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <KpiCard icon={Baby} label={t('personnel.maternite.tableau.suivies')} value={tableau?.suivies ?? 0} tone="navy" />
-        <KpiCard icon={CalendarClock} label={t('personnel.maternite.tableau.imminentes')} value={tableau?.imminentes ?? 0} tone="amber" />
+        <KpiCard icon={CalendarClock} label={t('personnel.maternite.tableau.imminentes')} value={tableau?.imminentes ?? 0} tone="navy" />
         <KpiCard icon={AlertTriangle} label={t('personnel.maternite.tableau.risque')} value={tableau?.risqueEleve ?? 0} tone="red" />
         <KpiCard icon={HeartPulse} label={t('personnel.maternite.tableau.cpnJour')} value={tableau?.cpnJour ?? 0} tone="sky" />
-        <KpiCard icon={ClipboardList} label={t('personnel.maternite.tableau.perduesDeVue')} value={tableau?.perduesDeVue ?? 0} tone="amber" />
+        <KpiCard icon={ClipboardList} label={t('personnel.maternite.tableau.perduesDeVue')} value={tableau?.perduesDeVue ?? 0} tone="navy" />
         <KpiCard icon={Baby} label={t('personnel.maternite.tableau.accouchementMois')} value={tableau?.accouchementMois ?? 0} tone="mint" />
         <KpiCard icon={ClipboardList} label={t('personnel.maternite.tableau.postnatalesMois')} value={tableau?.postnatalesMois ?? 0} tone="mint" />
         <KpiCard icon={AlertTriangle} label={t('personnel.maternite.tableau.apgarBas')} value={tableau?.apgarBas ?? 0} tone="red" />

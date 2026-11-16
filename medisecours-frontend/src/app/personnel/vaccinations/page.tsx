@@ -24,6 +24,7 @@ import { useToast } from '../../../components/ui/Toast'
 import { apiErrorMessage } from '../../../lib/apiError'
 import PrintableEstablishmentHeader, { PrintableLegalFooter } from '../../../components/documents/PrintableEstablishmentHeader'
 import RappelsPatients from '../../../components/personnel/RappelsPatients'
+import RemindersCard from '../../../components/reminders/RemindersCard'
 
 type Dose = {
   id: number
@@ -221,7 +222,7 @@ export default function PersonnelVaccinationsPage() {
   }, [])
 
   const kpis = [
-    { icon: Syringe, label: t('personnel.vaccinations.duJour'), value: tableau?.duJour ?? 0, tone: 'text-amber-600 bg-amber-50 dark:bg-amber-500/10' },
+    { icon: Syringe, label: t('personnel.vaccinations.duJour'), value: tableau?.duJour ?? 0, tone: 'text-[#1E3A5F] bg-[#EAF0F7] dark:bg-white/5 dark:text-emerald-300' },
     { icon: AlertCircle, label: t('personnel.vaccinations.retards'), value: tableau?.retards ?? 0, tone: 'text-red-600 bg-red-50 dark:bg-red-500/10' },
     { icon: CalendarClock, label: t('personnel.vaccinations.cetteSemaine'), value: tableau?.cetteSemaine ?? 0, tone: 'text-sky-600 bg-sky-50 dark:bg-sky-500/10' },
     { icon: ShieldCheck, label: t('personnel.vaccinations.administreesMois'), value: tableau?.administreesMois ?? 0, tone: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10' },
@@ -239,7 +240,7 @@ export default function PersonnelVaccinationsPage() {
       </div>
 
       {/* KPIs du service */}
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {kpis.map((kpi) => (
           <div key={kpi.label} className="rounded-xl border border-[#E5E7EB] bg-white p-3 dark:border-white/10 dark:bg-white/5">
             <span className={`inline-flex h-8 w-8 items-center justify-center rounded-lg ${kpi.tone}`}>
@@ -253,6 +254,7 @@ export default function PersonnelVaccinationsPage() {
 
       {/* Rappels patient (doses EPI en retard/approches) : relance manuelle idempotente */}
       <RappelsPatients types={['VACCIN']} maxVisible={5} className="mt-4" />
+      <RemindersCard className="mt-4" />
 
       {/* Filtres + recherche */}
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

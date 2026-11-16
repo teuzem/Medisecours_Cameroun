@@ -205,17 +205,16 @@ function KpiCard({
   icon: LucideIcon
   label: string
   value: string | number
-  tone: 'navy' | 'mint' | 'amber' | 'red' | 'sky'
+  tone: 'navy' | 'mint' | 'red' | 'sky'
 }) {
   const tones: Record<string, string> = {
     navy: 'bg-[#1E3A5F] text-white',
     mint: 'bg-emerald-600 text-white',
-    amber: 'bg-amber-500 text-white',
     red: 'bg-red-600 text-white',
     sky: 'bg-sky-600 text-white',
   }
   return (
-    <div className="rounded-xl border border-[#E3DED2] bg-white p-3.5 dark:border-white/10 dark:bg-[#0B1A33]">
+    <div className="rounded-xl border border-[#E3DED2] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33]">
       <div className="flex items-start justify-between gap-2">
         <p className="text-[11px] font-medium text-[#6B7C93] dark:text-white/55">{label}</p>
         <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${tones[tone]}`}>
@@ -568,10 +567,10 @@ export default function ImageriePage() {
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         <KpiCard icon={ClipboardList} label={t('personnel.imagerie.tableau.enAttente')} value={tableau?.enAttente ?? 0} tone="navy" />
         <KpiCard icon={CalendarClock} label={t('personnel.imagerie.tableau.programmesJour')} value={tableau?.programmesJour ?? 0} tone="sky" />
-        <KpiCard icon={Clock3} label={t('personnel.imagerie.tableau.aValider')} value={tableau?.aValider ?? 0} tone="amber" />
+        <KpiCard icon={Clock3} label={t('personnel.imagerie.tableau.aValider')} value={tableau?.aValider ?? 0} tone="navy" />
         <KpiCard icon={BadgeCheck} label={t('personnel.imagerie.tableau.publiesJour')} value={tableau?.publiesJour ?? 0} tone="mint" />
         <KpiCard icon={Siren} label={t('personnel.imagerie.tableau.urgents')} value={tableau?.urgents ?? 0} tone="red" />
       </div>

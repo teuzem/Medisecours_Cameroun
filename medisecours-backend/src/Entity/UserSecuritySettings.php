@@ -32,6 +32,18 @@ class UserSecuritySettings
     #[ORM\Column]
     private bool $requireMfaForSensitive = false;
 
+    /** Protection avancée du compte (programme façon "Advanced Protection" de Google). */
+    #[ORM\Column]
+    private bool $advancedProtection = false;
+
+    /** Email de récupération du compte (non vérifié tant que recovery_email_verified = false). */
+    #[ORM\Column(length: 180, nullable: true)]
+    private ?string $recoveryEmail = null;
+
+    /** L'adresse de récupération a été confirmée via le code à 6 chiffres. */
+    #[ORM\Column]
+    private bool $recoveryEmailVerified = false;
+
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $backupCodesGeneratedAt = null;
 
@@ -58,6 +70,12 @@ class UserSecuritySettings
     public function setSessionTimeoutMinutes(int $sessionTimeoutMinutes): static { $this->sessionTimeoutMinutes = $sessionTimeoutMinutes; return $this; }
     public function isRequireMfaForSensitive(): bool { return $this->requireMfaForSensitive; }
     public function setRequireMfaForSensitive(bool $requireMfaForSensitive): static { $this->requireMfaForSensitive = $requireMfaForSensitive; return $this; }
+    public function isAdvancedProtection(): bool { return $this->advancedProtection; }
+    public function setAdvancedProtection(bool $advancedProtection): static { $this->advancedProtection = $advancedProtection; return $this; }
+    public function getRecoveryEmail(): ?string { return $this->recoveryEmail; }
+    public function setRecoveryEmail(?string $recoveryEmail): static { $this->recoveryEmail = $recoveryEmail; return $this; }
+    public function isRecoveryEmailVerified(): bool { return $this->recoveryEmailVerified; }
+    public function setRecoveryEmailVerified(bool $recoveryEmailVerified): static { $this->recoveryEmailVerified = $recoveryEmailVerified; return $this; }
     public function getBackupCodesGeneratedAt(): ?\DateTimeImmutable { return $this->backupCodesGeneratedAt; }
     public function setBackupCodesGeneratedAt(?\DateTimeImmutable $backupCodesGeneratedAt): static { $this->backupCodesGeneratedAt = $backupCodesGeneratedAt; return $this; }
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }

@@ -29,6 +29,10 @@ export type SecuritySettings = {
   requireMfaForSensitive: boolean
   backupCodesGeneratedAt?: string | null
   emailProofEnabled: boolean
+  mailLocked: boolean
+  advancedProtection: boolean
+  recoveryEmail: string | null
+  recoveryEmailVerified: boolean
 }
 
 export type SecurityOverview = {
@@ -185,6 +189,48 @@ export async function setSessionTrusted(family: string, trusted: boolean): Promi
     headers: { 'Content-Type': 'application/json' },
   })
 }
+
+/** Active/désactive la protection avancée du compte (programme façon Google Advanced Protection). */
+export async function setAdvancedProtection(enabled: boolean, proof: ProofPayload): Promise<{ ok: boolean; advancedProtection: boolean; settings: SecuritySettings }> {
+  const { data } = await api.post('/api/security/advanced/protection', { enabled, ...proof }, {
+    headers: { 'Content-Type': 'application/json' },
+  })
+  return data
+}
+
+/** Enregistre (ou remplace) l'email de récupération et envoie le code de vérification si l'envoi est déverrouillé. */
+export async function setRecoveryEmail(email: string, proof: ProofPayload): Promise<{ ok: boolean; registered: boolean; pendingVerification: boolean; sent: boolean; mailLocked: boolean; settings: SecuritySettings }> {
+  const { data } = await api.post('/api/security/advanced/recovery-email', { email, ...proof }, {
+    headers: { 'Content-Type': 'application/json' },
+  })
+  return data
+}
+
+export async function verifyRecoveryEmailCode(code: string): Promise<{ ok: boolean; verified: boolean; settings: SecuritySettings }> {
+  const { data } = await api.post('/api/security/advanced/recovery-email/verify', { code }, {
+    headers: { 'Content-Type': 'application/json' },
+  })
+  return data
+}
+
+/** Renvoie le code à 6 chiffres à l'adresse de récupération en attente. */
+export async function resendRecoveryEmailCode(): Promise<{ ok: boolean; sent: boolean; mailLocked: boolean }> {
+  const { data } = await api.post('/api/security/advanced/recovery-email/resend', {}, {
+    headers: { 'Content-Type': 'application/json' },
+  })
+  return data
+}
+
+/** Retire l'email de récupération (preuve requise). */
+export async function deleteRecoveryEmail(proof: ProofPayload): Promise<{ ok: boolean; settings: SecuritySettings }> {
+  const { data } = await api.delete('/api/security/advanced/recovery-email', {
+    headers: { 'Content-Type': 'application/json' },
+    data: proof,
+  })
+  return data
+}
+
+export type ProofPayload = { password?: string; code?: string; method?: string }
 
 export async function fetchAuditLog(limit = 10, offset = 0): Promise<{ items: AuditEntry[]; total: number; limit: number; offset: number }> {
   const { data } = await api.get('/api/security/audit-log', { params: { limit, offset } })

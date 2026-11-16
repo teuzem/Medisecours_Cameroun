@@ -24,6 +24,7 @@ class SecurityChallenge
     public const PURPOSE_EMAIL_CODE = 'email_code';
     public const PURPOSE_WEBAUTHN_REGISTER = 'webauthn_register';
     public const PURPOSE_PASSKEY_LOGIN = 'passkey_login';
+    public const PURPOSE_RECOVERY_EMAIL = 'recovery_email';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

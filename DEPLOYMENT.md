@@ -185,8 +185,36 @@ VAPID_SUBJECT=mailto:support@medisecours.batirlepays.com
 ```
 
 `VAPID_PRIVATE_KEY` must stay on a single line with literal `\n` sequences
-(the backend normalizes them). Keep the public key in Coolify too: the
+(the backend normalizes them) or can be a raw base64url 32-byte scalar (both
+formats are supported). Keep the public key in Coolify too: the
 browser fetches it from `GET /api/push/vapid-key`.
+
+### 6.4 Google Calendar (automatic reminders in users' calendars)
+
+Used so that reminders health events are written directly into each user's
+Google Calendar (real VEVENTs, idempotent sync on `app:send-rappels` and via
+the "Sync now" button). Without these variables the integration is disabled
+gracefully: the ICS subscription feed and manual "Add to Google Calendar"
+links still work.
+
+1. Open https://console.cloud.google.com/ → APIs & Services → enable the
+   **Google Calendar API**.
+2. OAuth consent screen (External): add the scopes `openid`, `email`,
+   `https://www.googleapis.com/auth/calendar.events`.
+3. Credentials → Create OAuth client ID (Application type **Web
+   application**). Authorized redirect URIs:
+   `https://medisecours.batirlepays.com/api/agenda/google/callback`
+   (frontend `/api` rewrite forwards to the backend; alternatively the
+   direct backend URL).
+4. Paste into the backend app:
+
+```env
+GOOGLE_CALENDAR_CLIENT_ID=<OAuth 2.0 client ID>
+GOOGLE_CALENDAR_CLIENT_SECRET=<OAuth 2.0 client secret>
+GOOGLE_CALENDAR_REDIRECT_URI=https://medisecours.batirlepays.com/api/agenda/google/callback
+```
+
+Unset/empty secret = integration disabled, everything else keeps working.
 
 ---
 
@@ -237,6 +265,9 @@ VAPID_PRIVATE_KEY="-----BEGIN EC PRIVATE KEY-----\n...\n-----END EC PRIVATE KEY-
 VAPID_SUBJECT=mailto:support@medisecours.batirlepays.com
 REMINDERS_INTERVAL_MIN=360
 GOOGLE_CLIENT_ID=<your OAuth client id - optional>
+GOOGLE_CALENDAR_CLIENT_ID=<from step 6.4 - optional>
+GOOGLE_CALENDAR_CLIENT_SECRET=<from step 6.4 - optional>
+GOOGLE_CALENDAR_REDIRECT_URI=https://medisecours.batirlepays.com/api/agenda/google/callback
 ```
 
 5. **Save & Deploy**. On first boot the container:

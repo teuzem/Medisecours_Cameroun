@@ -1602,6 +1602,10 @@
     "maternite": {
       "titre": "Maternity",
       "sousTitre": "Pregnancy follow-up and antenatal visits: the midwife workflow.",
+      "femmeEnceinte": "Pregnant woman",
+      "mereDeBebe": "Mother of a baby",
+      "enceinteCallout": "Declared pregnant patient: refer her to the maternity unit for antenatal follow-up and priority care.",
+      "mereCallout": "Recently delivered mother: check postnatal follow-up and the infant vaccination schedule (EPI).",
       "chargement": "Loading maternity...",
       "nouveau": {
         "titre": "Open a pregnancy follow-up",

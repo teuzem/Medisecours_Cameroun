@@ -541,12 +541,21 @@ class PersonnelController extends AbstractController
             });
             $dossiers = array_slice($dossiers, 0, 120);
 
+            $affiliated = [];
+            foreach ($dossiers as $dossier) {
+                if (!$dossier instanceof DossierMedical || !$dossier->getPatient() instanceof Patient) {
+                    continue;
+                }
+                $affiliated[] = $dossier->getPatient();
+            }
+            $maternite = $this->materniteFlags($affiliated);
+
             $patients = [];
             foreach ($dossiers as $dossier) {
                 if (!$dossier instanceof DossierMedical || !$dossier->getPatient() instanceof Patient) {
                     continue;
                 }
-                $patients[] = self::serializePatientSearch($dossier->getPatient(), $dossier);
+                $patients[] = self::serializePatientSearch($dossier->getPatient(), $dossier, $maternite[(string) $dossier->getPatient()->getId()] ?? null);
             }
 
             return new JsonResponse([
@@ -585,11 +594,14 @@ class PersonnelController extends AbstractController
             }
         }
 
+        $maternite = $this->materniteFlags($patients);
+
         return new JsonResponse([
             'patients' => array_map(
                 fn (Patient $patient): array => self::serializePatientSearch(
                     $patient,
-                    $dossiers[(string) $patient->getId()] ?? null
+                    $dossiers[(string) $patient->getId()] ?? null,
+                    $maternite[(string) $patient->getId()] ?? null
                 ),
                 $patients
             ),
@@ -599,9 +611,99 @@ class PersonnelController extends AbstractController
     }
 
     /**
+     * Signalement maternité pour la réception : une patiente est signalée
+     * « enceinte » si elle a déclaré sa grossesse ou si un suivi est ouvert
+     * (statut SUIVI) ; « mère de bébé » si un accouchement a été enregistré
+     * dans les 24 derniers mois (suivi postnatal et vaccinations du
+     * nourrisson). Une seule requête batch, sans N+1.
+     *
+     * @param array<int, Patient> $patients
+     *
+     * @return array<string, array{enceinte: bool, ddr: ?string, dpa: ?string, statutGrossesse: ?string, dateAccouchement: ?string, mereBebe: bool}>
+     */
+    private function materniteFlags(array $patients): array
+    {
+        $patients = array_values(array_filter(
+            $patients,
+            static fn ($patient): bool => $patient instanceof Patient
+        ));
+        if ($patients === []) {
+            return [];
+        }
+
+        $grossesses = $this->em->getRepository(\App\Entity\Grossesse::class)
+            ->createQueryBuilder('g')
+            ->where('g.patient IN (:patients)')
+            ->setParameter('patients', $patients)
+            ->getQuery()
+            ->getResult();
+
+        $byPatient = [];
+        foreach ($grossesses as $grossesse) {
+            if (!$grossesse instanceof \App\Entity\Grossesse) {
+                continue;
+            }
+            $pid = (string) ($grossesse->getPatient()?->getId() ?? '');
+            if ($pid === '') {
+                continue;
+            }
+            $byPatient[$pid][] = $grossesse;
+        }
+
+        $limit = new \DateTimeImmutable('-2 years');
+        $flags = [];
+        foreach ($patients as $patient) {
+            $pid = (string) $patient->getId();
+            $suivi = null;
+            $accouchement = null;
+            foreach ($byPatient[$pid] ?? [] as $grossesse) {
+                if ($grossesse->getStatut() === \App\Entity\Grossesse::STATUT_SUIVI) {
+                    // Un suivi ouvert prime : la date d'accouchement prévue la plus proche est conservée.
+                    if ($suivi === null || $grossesse->getDpa() < $suivi->getDpa()) {
+                        $suivi = $grossesse;
+                    }
+                } elseif ($grossesse->getDateAccouchement() !== null && $grossesse->getDateAccouchement() >= $limit) {
+                    if ($accouchement === null || $grossesse->getDateAccouchement() > $accouchement->getDateAccouchement()) {
+                        $accouchement = $grossesse;
+                    }
+                }
+            }
+
+            $flags[$pid] = [
+                'enceinte' => (bool) $patient->getGrossesseDeclaree() || $suivi !== null,
+                'ddr' => $patient->getGrossesseDeclareeDdr()?->format('Y-m-d') ?? $suivi?->getDdr()?->format('Y-m-d'),
+                'dpa' => $suivi?->getDpa()?->format('Y-m-d'),
+                'statutGrossesse' => $suivi?->getStatut() ?? $accouchement?->getStatut(),
+                'dateAccouchement' => $accouchement?->getDateAccouchement()?->format(\DateTimeInterface::RFC3339),
+                'mereBebe' => $accouchement !== null,
+            ];
+        }
+
+        return $flags;
+    }
+
+    /**
+     * Signalement par défaut (patient sans suivi maternité enregistré) :
+     * seule la déclaration de la patiente est prise en compte.
+     *
+     * @return array{enceinte: bool, ddr: ?string, dpa: ?string, statutGrossesse: ?string, dateAccouchement: ?string, mereBebe: bool}
+     */
+    private static function materniteDefault(Patient $patient): array
+    {
+        return [
+            'enceinte' => (bool) $patient->getGrossesseDeclaree(),
+            'ddr' => $patient->getGrossesseDeclareeDdr()?->format('Y-m-d'),
+            'dpa' => null,
+            'statutGrossesse' => null,
+            'dateAccouchement' => null,
+            'mereBebe' => false,
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
-    private static function serializePatientSearch(Patient $patient, ?DossierMedical $dossier = null): array
+    private static function serializePatientSearch(Patient $patient, ?DossierMedical $dossier = null, ?array $maternite = null): array
     {
         return [
             'id' => (string) $patient->getId(),
@@ -616,6 +718,7 @@ class PersonnelController extends AbstractController
             'nombreVisites' => $dossier?->getNombreVisites() ?? 0,
             'derniereVisiteAt' => $dossier?->getDerniereVisiteAt()?->format(\DateTimeInterface::RFC3339),
             'dossierCreeLe' => $dossier?->getCreatedAt()->format(\DateTimeInterface::RFC3339),
+            'maternite' => $maternite ?? self::materniteDefault($patient),
         ];
     }
 
@@ -637,13 +740,18 @@ class PersonnelController extends AbstractController
 
         $rows = $this->dossiers->searchByCentre($centre, $query !== '' ? $query : null, 200);
         $slice = array_slice($rows, ($page - 1) * $perPage, $perPage);
+        $maternite = $this->materniteFlags(array_column($slice, 'patient'));
 
         return new JsonResponse([
             'total' => count($rows),
             'page' => $page,
             'perPage' => $perPage,
             'dossiers' => array_map(
-                static fn (array $row): array => self::serializeDossier($row['dossier'], $row['patient']),
+                static fn (array $row): array => self::serializeDossier(
+                    $row['dossier'],
+                    $row['patient'],
+                    is_object($row['patient']) ? ($maternite[(string) $row['patient']->getId()] ?? null) : null
+                ),
                 $slice
             ),
         ]);
@@ -759,8 +867,10 @@ class PersonnelController extends AbstractController
 
         $this->publishDossier($personnel, $dossier, DossierEvenement::TYPE_ACCUEIL, 0);
 
+        $maternite = $this->materniteFlags([$patient]);
+
         return new JsonResponse([
-            'dossier' => self::serializeDossier($dossier, $patient),
+            'dossier' => self::serializeDossier($dossier, $patient, $maternite[(string) $patient->getId()] ?? null),
             'signesVitaux' => $signes?->toSummaryArray(),
             'ouvert' => $isNew,
             'reouvert' => $wasReopened,
@@ -791,8 +901,27 @@ class PersonnelController extends AbstractController
             ->getQuery()
             ->getResult();
 
+        // Historique complet des constantes, récupéré à l'ouverture du
+        // dossier : TA main gauche et droite, poids, taille, glycémie, notes…
+        // (le front affiche l'intégralité, pas seulement quelques champs).
+        $signesRows = $this->em->getRepository(SigneVitaux::class)->createQueryBuilder('s')
+            ->where('s.dossier = :dossier')
+            ->setParameter('dossier', $dossier)
+            ->orderBy('s.recordedAt', 'DESC')
+            ->setMaxResults(100)
+            ->getQuery()
+            ->getResult();
+
+        $patient = $dossier->getPatient();
+        $maternite = $patient instanceof Patient ? $this->materniteFlags([$patient]) : [];
+
         return new JsonResponse([
-            'dossier' => self::serializeDossier($dossier, $dossier->getPatient()),
+            'dossier' => self::serializeDossier($dossier, $patient, $maternite[(string) ($patient?->getId() ?? '')] ?? null),
+            'signesVitaux' => array_map(static fn (SigneVitaux $s): array => [
+                'id' => $s->getId(),
+                'recordedAt' => $s->getRecordedAt()->format('c'),
+                'saisiPar' => $s->getSaisiPar() ? trim(($s->getSaisiPar()->getNom() ?? '').' '.($s->getSaisiPar()->getPrenom() ?? '')) : null,
+            ] + $s->toSummaryArray(), $signesRows),
             'evenements' => array_map(static fn (DossierEvenement $e): array => [
                 'id' => $e->getId(),
                 'type' => $e->getType(),
@@ -878,8 +1007,11 @@ class PersonnelController extends AbstractController
 
         $this->em->flush();
 
+        $patient = $dossier->getPatient();
+        $maternite = $patient instanceof Patient ? $this->materniteFlags([$patient]) : [];
+
         return new JsonResponse([
-            'dossier' => self::serializeDossier($dossier, $dossier->getPatient()),
+            'dossier' => self::serializeDossier($dossier, $patient, $maternite[(string) ($patient?->getId() ?? '')] ?? null),
             'signatureHash' => $empreinte,
             'cachetUrl' => $centre->getCachetUrl(),
         ]);
@@ -1746,7 +1878,7 @@ class PersonnelController extends AbstractController
     }
 
     /** @return array<string, mixed> */
-    private static function serializeDossier(DossierMedical $d, ?Patient $patient): array
+    private static function serializeDossier(DossierMedical $d, ?Patient $patient, ?array $maternite = null): array
     {
         return [
             'id' => $d->getId(),
@@ -1761,6 +1893,8 @@ class PersonnelController extends AbstractController
             // et le cachet apposé.
             'clotureSignatureHash' => $d->getClotureSignatureHash(),
             'clotureCachet' => $d->getClotureCachet(),
+            // Signalement maternité pour la réception (enceinte / mère de bébé).
+            'maternite' => $maternite ?? ($patient ? self::materniteDefault($patient) : null),
             'patient' => $patient ? [
                 'id' => (string) $patient->getId(),
                 'nom' => $patient->getNom(),

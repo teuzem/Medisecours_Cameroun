@@ -139,7 +139,7 @@ export default function MedecinsPage() {
       <div className="grid grid-cols-3 gap-4">
         <StatCard label={t('admin.medecins.statTotal')} value={medecins.length}   color="#1E3A5F" icon={Users} />
         <StatCard label={t('admin.medecins.statValides')} value={valides.length}  color="#10B981" icon={CheckCircle2} />
-        <StatCard label={t('admin.medecins.statEnAttente')} value={enAttente.length} color="#F59E0B" icon={Clock} badge={enAttente.length > 0} />
+        <StatCard label={t('admin.medecins.statEnAttente')} value={enAttente.length} color="#1E3A5F" icon={Clock} badge={enAttente.length > 0} />
       </div>
 
       {/* Bouton import */}

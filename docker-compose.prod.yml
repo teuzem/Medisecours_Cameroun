@@ -65,6 +65,10 @@ services:
       WS_PUBLISH_URL: ${WS_PUBLISH_URL:-http://ws:8081/publish}
       WS_PUBLISH_SECRET: ${WS_PUBLISH_SECRET:?set in .env}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      # Google Agenda (OAuth calendar.events, mode hors ligne) - ajout auto des rappels.
+      GOOGLE_CALENDAR_CLIENT_ID: ${GOOGLE_CALENDAR_CLIENT_ID:-}
+      GOOGLE_CALENDAR_CLIENT_SECRET: ${GOOGLE_CALENDAR_CLIENT_SECRET:-}
+      GOOGLE_CALENDAR_REDIRECT_URI: ${GOOGLE_CALENDAR_REDIRECT_URI:-}
       # Carte Santé - synchronisation temps réel des structures (Google Places).
       # Proxy Forge (noms app : FORGE_API_URL/KEY ou Manus : BUILT_IN_FORGE_API_*)
       # ou clé Google Maps serveur. LOAD_CENTRES=1 = seed legacy des 232 mock.
@@ -80,6 +84,13 @@ services:
       MAILER_DSN: ${MAILER_DSN:?set in .env}
       MAILER_SENDER_EMAIL: ${MAILER_SENDER_EMAIL:-no-reply@medisecours.batirlepays.com}
       MAILER_SENDER_NAME: ${MAILER_SENDER_NAME:-MediSecours}
+      MAIL_ENABLED: ${MAIL_ENABLED:-0}
+      # Rappels sante : app:send-rappels tourne au boot puis toutes les N minutes (0 = off).
+      REMINDERS_INTERVAL_MIN: ${REMINDERS_INTERVAL_MIN:-360}
+      # Web Push (VAPID) : sans ces cles les rappels partent en in-app/email uniquement.
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:support@medisecours.batirlepays.com}
       CREATE_ADMIN_EMAIL: ${CREATE_ADMIN_EMAIL:-}
       CREATE_ADMIN_PASSWORD: ${CREATE_ADMIN_PASSWORD:-}
     ports:

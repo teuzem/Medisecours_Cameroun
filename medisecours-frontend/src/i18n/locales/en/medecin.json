@@ -703,6 +703,9 @@
     "registeredTitle": "Registered signature",
     "noneYet": "No signature registered yet.",
     "fingerprint": "Fingerprint {{hash}}",
+    "gradeFromRole": "Grade assigned automatically from your profile",
+    "gradeReset": "Reset to profile role",
+    "gradeSaved": "Grade updated.",
     "directorSigned": "Director’s signature registered",
     "directorUnsigned": "Director’s signature not registered"
   }

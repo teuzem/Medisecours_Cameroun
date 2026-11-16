@@ -14,6 +14,7 @@ import {
   Siren,
 } from 'lucide-react'
 import api from '../../api/axios'
+import RemindersCard from '../../components/reminders/RemindersCard'
 import { useAuth } from '../../hooks/useAuth'
 import { useWebSocket } from '../../hooks/useWebSocket'
 import { imgUrl } from '../../lib/config'
@@ -245,7 +246,7 @@ export default function MedecinDashboard() {
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 sm:grid-cols-4">
             {[
               { value: kpis.totalPatients, labelKey: 'medecin.overview.kpiPatients', icon: Users, tone: 'blue' },
-              { value: kpis.casActifs, labelKey: 'medecin.overview.kpiActiveCases', icon: Activity, tone: 'orange' },
+              { value: kpis.casActifs, labelKey: 'medecin.overview.kpiActiveCases', icon: Activity, tone: 'navy' },
               { value: kpis.consultations, labelKey: 'medecin.overview.kpiConsultations', icon: HeartPulse, tone: 'pink' },
               { value: kpis.enAttente, labelKey: 'medecin.overview.kpiPending', icon: CalendarCheck, tone: 'teal' },
             ].map(({ value, labelKey, icon: Icon, tone }, i) => (
@@ -388,6 +389,9 @@ export default function MedecinDashboard() {
             </div>
           </div>
         )}
+
+        {/* Rappels : notifications push persistantes + Google Agenda automatique */}
+        <RemindersCard />
       </div>
 
       {/* RIGHT SIDEBAR */}
@@ -576,8 +580,8 @@ export default function MedecinDashboard() {
               <p className="text-lg font-semibold text-emerald-600">{totalAvis}</p>
               <p className="text-[11px] text-[#6B7280] font-medium">{t('medecin.overview.receivedReviews')}</p>
             </div>
-            <div className="rounded-xl bg-amber-50 p-3 text-center">
-              <p className="text-lg font-semibold text-amber-600">{kpis.enAttente}</p>
+            <div className="rounded-xl bg-primary-50 p-3 text-center">
+              <p className="text-lg font-semibold text-primary-600">{kpis.enAttente}</p>
               <p className="text-[11px] text-[#6B7280] font-medium">{t('medecin.overview.pending')}</p>
             </div>
             <div className="rounded-xl bg-pink-50 p-3 text-center">

@@ -79,28 +79,34 @@ class AgendaController extends AbstractController
         }
 
         $user = $feed->getUser();
-        $patient = $user instanceof Patient ? $user : null;
-
+        $today = ReminderService::doualaToday();
         $events = [];
-        if ($patient !== null) {
-            $today = ReminderService::doualaToday();
-            $horizon = $today->modify('+400 days');
-            foreach ($this->reminders->computeForPatient($patient, $today, 400, 60) as $rappel) {
-                $jour = new \DateTimeImmutable($rappel['dateDay'], new DateTimeZone('Africa/Douala'));
-                if ($jour < $today->modify('-7 days') || $jour > $horizon) {
-                    continue;
-                }
-                $start = ReminderService::rappelDateTime($jour);
-                $events[] = [
-                    'uid' => $rappel['uid'],
-                    'summary' => 'MediSecours+ : ' . $rappel['titre'],
-                    'description' => $rappel['detail'] . "\n\nOuvrir MediSecours : " . rtrim($this->appUrl, '/') . $rappel['linkPath'],
-                    'start' => $start,
-                    'end' => $start->modify('+1 hour'),
-                    'location' => $rappel['location'] ?? null,
-                    'url' => rtrim($this->appUrl, '/') . $rappel['linkPath'],
-                ];
+
+        $rappels = [];
+        if ($user instanceof Patient) {
+            $rappels = $this->reminders->computeForPatient($user, $today, 400, 60);
+        } elseif ($user instanceof \App\Entity\PersonnelSante) {
+            // Personnel soignant : le flux liste les échéances maternité et
+            // pharmacie de SON établissement (visible dans son agenda).
+            $rappels = $this->reminders->computeForPersonnel($user, $today, 180, 250);
+        }
+
+        $horizon = $today->modify('+400 days');
+        foreach ($rappels as $rappel) {
+            $jour = new \DateTimeImmutable($rappel['dateDay'], new DateTimeZone('Africa/Douala'));
+            if ($jour < $today->modify('-7 days') || $jour > $horizon) {
+                continue;
             }
+            $start = ReminderService::rappelDateTime($jour);
+            $events[] = [
+                'uid' => $rappel['uid'],
+                'summary' => 'MediSecours+ : ' . $rappel['titre'],
+                'description' => $rappel['detail'] . "\n\nOuvrir MediSecours : " . rtrim($this->appUrl, '/') . $rappel['linkPath'],
+                'start' => $start,
+                'end' => $start->modify('+1 hour'),
+                'location' => $rappel['location'] ?? null,
+                'url' => rtrim($this->appUrl, '/') . $rappel['linkPath'],
+            ];
         }
 
         $calendar = IcsService::calendar($events, 'MediSecours - Rappels santé');

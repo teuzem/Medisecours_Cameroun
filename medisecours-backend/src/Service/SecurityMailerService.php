@@ -139,6 +139,49 @@ final class SecurityMailerService
         return $this->send($user->getEmail(), 'Compte temporairement verrouillé', $this->layout('Compte temporairement verrouillé', $body));
     }
 
+    /** Envoie le code de vérification à l'adresse de récupération choisie. */
+    public function sendRecoveryEmailCode(string $address, ?User $user, string $code): bool
+    {
+        $name = trim((($user?->getPrenom() ?? '') . ' ' . ($user?->getNom() ?? '')));
+        $greeting = $name !== '' ? $name : $address;
+
+        return $this->send(
+            $address,
+            'Vérification de votre email de récupération',
+            $this->layout(
+                'Email de récupération',
+                sprintf(
+                    '<p>Bonjour %s,</p>'
+                    . '<p>Vous avez enregistré cette adresse comme email de récupération de votre compte MediSecours+. Voici votre code de vérification. Il expire dans 10 minutes.</p>'
+                    . '<p style="margin:24px 0;text-align:center"><span style="display:inline-block;padding:14px 28px;background:#1E3A5F;color:#ffffff;font-size:28px;letter-spacing:8px;font-weight:700;border-radius:6px">%s</span></p>'
+                    . '<p>Si vous n\'êtes pas à l\'origine de cette demande, ignorez cet email et vérifiez la sécurité de votre compte (changez votre mot de passe et fermez les sessions que vous ne reconnaissez pas).</p>',
+                    htmlspecialchars($greeting, ENT_QUOTES, 'UTF-8'),
+                    htmlspecialchars($code, ENT_QUOTES, 'UTF-8')
+                )
+            )
+        );
+    }
+
+    /** Alerte le titulaire du compte quand son email de récupération change. */
+    public function notifyRecoveryEmailChanged(User $user, ?string $recoveryEmail): bool
+    {
+        $body = $recoveryEmail !== null
+            ? sprintf('<p>Bonjour,</p><p>L\'email de récupération du compte MediSecours+ vient d\'être défini sur %s.</p>', htmlspecialchars($recoveryEmail, ENT_QUOTES, 'UTF-8'))
+            : '<p>Bonjour,</p><p>L\'email de récupération du compte MediSecours+ vient d\'être retiré.</p>';
+        $body .= '<p>Si vous n\'êtes pas à l\'origine de ce changement, changez votre mot de passe immédiatement et contactez le support.</p>';
+
+        return $this->send($user->getEmail(), 'Email de récupération modifié', $this->layout('Email de récupération', $body));
+    }
+
+    /** Confirmation au titulaire quand son email de récupération est vérifié. */
+    public function notifyRecoveryEmailVerified(User $user): bool
+    {
+        $body = '<p>Bonjour,</p><p>Votre email de récupération est désormais vérifié. Il sera utilisé pour vous aider à retrouver l\'accès à votre compte si vous perdez l\'accès à vos appareils.</p>'
+            . '<p>Si vous n\'êtes pas à l\'origine de cette vérification, changez votre mot de passe immédiatement.</p>';
+
+        return $this->send($user->getEmail(), 'Email de récupération vérifié', $this->layout('Email de récupération vérifié', $body));
+    }
+
     private function layout(string $title, string $body): string
     {
         $brand = htmlspecialchars($this->senderName !== '' ? $this->senderName : 'MediSecours+', ENT_QUOTES, 'UTF-8');

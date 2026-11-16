@@ -692,8 +692,8 @@ table th {
   color: var(--dashboard-accent);
 }
 
-.medecin-overview-kpi-orange .medecin-overview-kpi-icon {
-  color: #b07b12;
+.medecin-overview-kpi-navy .medecin-overview-kpi-icon {
+  color: #1E3A5F;
 }
 
 .medecin-overview-kpi-pink .medecin-overview-kpi-icon {

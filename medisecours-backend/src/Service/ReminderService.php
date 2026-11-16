@@ -77,6 +77,103 @@ final class ReminderService
     }
 
     /**
+     * Calcule les échéances dues pour l'établissement d'un soignant :
+     * grossesses SUIVI/ACCOUCHÉES du service (CPN, DPA, CPON, vaccins EPI)
+     * et ordonnances en attente à la pharmacie. Les UID sont identiques à
+     * ceux du flux patient (même grossesse/ordonnance) : chaque calendrier
+     * ne reçoit qu'une fois l'événement correspondant.
+     *
+     * @param int $horizonDays horizon futur en jours
+     * @param int $maxEvents    plafond du nombre d'échéances retournées
+     * @return array<int, array<string, mixed>>
+     */
+    public function computeForPersonnel(\App\Entity\PersonnelSante $personnel, ?\DateTimeImmutable $today = null, int $horizonDays = 180, int $maxEvents = 250): array
+    {
+        $etablissement = $personnel->getEtablissement();
+        if ($etablissement === null) {
+            return [];
+        }
+        $today = self::doualaToday($today);
+        $merged = [];
+
+        $grossesses = $this->em->getRepository(Grossesse::class)->createQueryBuilder('g')
+            ->leftJoin('g.patient', 'p')
+            ->addSelect('p')
+            ->andWhere('g.centre = :centre')
+            ->andWhere('g.statut IN (:statuts)')
+            ->setParameter('centre', $etablissement)
+            ->setParameter('statuts', [Grossesse::STATUT_SUIVI, Grossesse::STATUT_ACCOUCHEE])
+            ->orderBy('g.dpa', 'ASC')
+            ->setMaxResults(150)
+            ->getQuery()
+            ->getResult();
+
+        foreach ($grossesses as $grossesse) {
+            $patient = $grossesse->getPatient();
+            if (!$patient instanceof Patient) {
+                continue;
+            }
+            foreach ($this->computeForGrossesse($patient, (int) $grossesse->getId(), $today, $horizonDays, 0) as $rappel) {
+                $merged[$rappel['uid']] = $rappel;
+                if (count($merged) >= $maxEvents) {
+                    return array_values($merged);
+                }
+            }
+        }
+
+        // Ordonnances en attente de l'établissement : les mêmes échéances
+        // que côté patient (J+3 après réception, puis quotidiennes).
+        $depuis = $today->modify('-120 days');
+        $ordonnances = $this->em->getRepository(\App\Entity\OrdonnancePharmacie::class)->createQueryBuilder('o')
+            ->leftJoin('o.prescription', 'p')
+            ->addSelect('p')
+            ->andWhere('o.centre = :centre')
+            ->andWhere('o.statut IN (:statuts)')
+            ->andWhere('o.createdAt >= :depuis')
+            ->setParameter('centre', $etablissement)
+            ->setParameter('statuts', [
+                \App\Entity\OrdonnancePharmacie::STATUT_RECUE,
+                \App\Entity\OrdonnancePharmacie::STATUT_FACTUREE,
+                \App\Entity\OrdonnancePharmacie::STATUT_PAYEE,
+                \App\Entity\OrdonnancePharmacie::STATUT_A_ADMINISTRER,
+            ])
+            ->setParameter('depuis', $depuis)
+            ->orderBy('o.createdAt', 'ASC')
+            ->setMaxResults(100)
+            ->getQuery()
+            ->getResult();
+
+        foreach ($ordonnances as $ordonnance) {
+            $jour = $ordonnance->getCreatedAt()->setTime(0, 0, 0)->modify('+3 days');
+            $joursAvant = (int) $today->diff($jour)->format('%r%a');
+            if ($joursAvant > $horizonDays || $joursAvant < 0) {
+                continue;
+            }
+            $reference = $ordonnance->getPrescription()?->getReference() ?? ('ORD-' . ($ordonnance->getId() ?? 0));
+            $rappel = $this->baseRappel(null, [
+                'type' => self::TYPE_PHARMACIE,
+                'referenceId' => (int) ($ordonnance->getId() ?? 0),
+                'titre' => 'Ordonnance en attente à la pharmacie',
+                'detail' => sprintf(
+                    'Ordonnance %s en attente de retrait ou d\'administration à la pharmacie.',
+                    $reference
+                ),
+                'jour' => $jour,
+                'joursAvant' => $joursAvant,
+                'linkPath' => '/personnel/pharmacie',
+                'location' => $etablissement->getNom(),
+                'enRetard' => $joursAvant < 0,
+            ]);
+            $merged[$rappel['uid']] = $rappel;
+            if (count($merged) >= $maxEvents) {
+                break;
+            }
+        }
+
+        return array_values($merged);
+    }
+
+    /**
      * Calcule tous les rappels (à venir et en retard) d'un patient.
      *
      * @param int $horizonDays horizon futur en jours (21 pour l'accueil, 400 pour le flux calendrier)

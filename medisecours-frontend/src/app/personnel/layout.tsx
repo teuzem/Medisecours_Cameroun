@@ -25,7 +25,7 @@ import {
   PenLine,
   ScanLine,
   Settings,
-  ShieldHalf,
+  ShieldCheck,
   Syringe,
   Users,
   X,
@@ -161,7 +161,7 @@ const NAV_GROUPS: NavGroup[] = [
     labelKey: 'personnel.layout.groupeCompte',
     items: [
       { href: '/personnel/notifications', key: 'notifications', icon: Bell },
-      { href: '/personnel/securite', key: 'securite', icon: ShieldHalf },
+      { href: '/personnel/securite', key: 'securite', icon: ShieldCheck },
       { href: '/personnel/parametres', key: 'parametres', icon: Settings },
     ],
   },

@@ -526,6 +526,264 @@ class SecurityController extends AbstractController
         return new JsonResponse(['settings' => $this->serializeSettings($settings)]);
     }
 
+    // ── Protection avancée (programme façon Advanced Protection de Google) ───
+
+    /** Body : { enabled: bool } + preuve (password? / code? / method?). */
+    #[Route('/api/security/advanced/protection', name: 'api_security_advanced_protection', methods: ['POST'])]
+    public function advancedProtection(
+        Request $request,
+        UserPasswordHasherInterface $passwordHasher,
+        #[Autowire(service: 'limiter.account_sensitive')] RateLimiterFactory $sensitiveLimiter,
+    ): JsonResponse {
+        if (!$sensitiveLimiter->create($request->getClientIp())->consume(1)->isAccepted()) {
+            return new JsonResponse(['error' => 'Trop de tentatives. Réessayez plus tard.'], Response::HTTP_TOO_MANY_REQUESTS);
+        }
+        $user = $this->currentUser();
+        if (!$user) {
+            return $this->unauthorized();
+        }
+
+        $data = json_decode($request->getContent(), true);
+        if (!is_array($data) || !array_key_exists('enabled', $data)) {
+            return new JsonResponse(['error' => 'Requête invalide.'], Response::HTTP_BAD_REQUEST);
+        }
+        $enable = (bool) $data['enabled'];
+
+        $proofError = $this->requireProof($user, $data, $request, $passwordHasher);
+        if ($proofError !== null) {
+            return $proofError;
+        }
+
+        $settings = $this->mfaVerification->settingsFor($user);
+
+        if ($enable) {
+            $factors = $this->mfaVerification->verifiedTotpFactors($user);
+            $passkeys = $this->mfaVerification->passkeyCount($user);
+            $codes = $this->mfaVerification->recoveryCodesRemaining($user);
+            if ($factors === [] && $passkeys === 0) {
+                return new JsonResponse([
+                    'error' => 'Activez d\'abord une double authentification (application TOTP ou clé d\'accès).',
+                    'code' => 'advanced_protection_needs_mfa',
+                ], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+            if ($codes === 0) {
+                return new JsonResponse([
+                    'error' => 'Générez d\'abord vos codes de récupération : ils sont indispensables au programme Protection avancée.',
+                    'code' => 'advanced_protection_needs_codes',
+                ], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+
+            $settings->setAdvancedProtection(true);
+            $settings->setRequireMfaForSensitive(true);
+            $settings->setLoginNotifications(true);
+            $settings->setNewDeviceAlerts(true);
+            $changes = ['advancedProtection', 'requireMfaForSensitive', 'loginNotifications', 'newDeviceAlerts'];
+        } else {
+            $settings->setAdvancedProtection(false);
+            $changes = ['advancedProtection'];
+        }
+
+        $settings->touch();
+        $this->entityManager->persist($settings);
+        $this->entityManager->flush();
+        $this->audit->log($user, $enable ? 'advanced_protection_enabled' : 'advanced_protection_disabled', $request);
+
+        return new JsonResponse([
+            'ok' => true,
+            'advancedProtection' => $settings->isAdvancedProtection(),
+            'settings' => $this->serializeSettings($settings),
+        ]);
+    }
+
+    /**
+     * Enregistre (ou remplace) l'email de récupération et envoie un code à
+     * 6 chiffres pour le vérifier. Body : { email, password?, code?, method? }
+     */
+    #[Route('/api/security/advanced/recovery-email', name: 'api_security_advanced_recovery_email_set', methods: ['POST'])]
+    public function setRecoveryEmail(
+        Request $request,
+        UserPasswordHasherInterface $passwordHasher,
+        #[Autowire(service: 'limiter.account_sensitive')] RateLimiterFactory $sensitiveLimiter,
+    ): JsonResponse {
+        if (!$sensitiveLimiter->create($request->getClientIp())->consume(1)->isAccepted()) {
+            return new JsonResponse(['error' => 'Trop de tentatives. Réessayez plus tard.'], Response::HTTP_TOO_MANY_REQUESTS);
+        }
+        $user = $this->currentUser();
+        if (!$user) {
+            return $this->unauthorized();
+        }
+
+        $data = json_decode($request->getContent(), true);
+        $email = is_array($data) && is_string($data['email'] ?? null) ? mb_strtolower(trim($data['email'])) : '';
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 180) {
+            return new JsonResponse(['error' => 'Adresse email invalide.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+        if (mb_strtolower((string) $user->getEmail()) === $email) {
+            return new JsonResponse(['error' => 'Choisissez une adresse différente de l\'email principal du compte.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $proofError = $this->requireProof($user, $data, $request, $passwordHasher);
+        if ($proofError !== null) {
+            return $proofError;
+        }
+
+        $settings = $this->mfaVerification->settingsFor($user);
+        $settings->setRecoveryEmail($email);
+        $settings->setRecoveryEmailVerified(false);
+        $settings->touch();
+        $this->entityManager->persist($settings);
+        $this->entityManager->flush();
+        $this->audit->log($user, 'recovery_email_set', $request, ['domain' => substr(strrchr((string) $email, '@') ?: '', 1)]);
+        try {
+            $this->securityMailer->notifyRecoveryEmailChanged($user, $email);
+        } catch (\Throwable) {
+            // La notification ne doit jamais bloquer la réponse.
+        }
+
+        $sent = $this->sendRecoveryEmailCode($user, $email);
+
+        return new JsonResponse([
+            'ok' => true,
+            'registered' => true,
+            'pendingVerification' => true,
+            'sent' => $sent,
+            'mailLocked' => !$this->securityMailer->isEnabled(),
+            'settings' => $this->serializeSettings($settings),
+        ]);
+    }
+
+    /** Vérifie le code à 6 chiffres reçu par l'adresse de récupération. Body : { code } */
+    #[Route('/api/security/advanced/recovery-email/verify', name: 'api_security_advanced_recovery_email_verify', methods: ['POST'])]
+    public function verifyRecoveryEmail(
+        Request $request,
+        #[Autowire(service: 'limiter.security_email_otp')] RateLimiterFactory $limiter,
+    ): JsonResponse {
+        if (!$limiter->create($request->getClientIp())->consume(1)->isAccepted()) {
+            return new JsonResponse(['error' => 'Trop de demandes. Réessayez dans une minute.'], Response::HTTP_TOO_MANY_REQUESTS);
+        }
+        $user = $this->currentUser();
+        if (!$user) {
+            return $this->unauthorized();
+        }
+
+        $data = json_decode($request->getContent(), true);
+        $code = is_array($data) && is_string($data['code'] ?? null) ? preg_replace('/\s+/', '', $data['code']) : '';
+        if (!is_string($code) || !ctype_digit($code) || strlen($code) !== 6) {
+            return new JsonResponse(['error' => 'Code à 6 chiffres attendu.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $settings = $this->mfaVerification->settingsFor($user);
+        $expectedEmail = $settings->getRecoveryEmail();
+        if ($expectedEmail === null) {
+            return new JsonResponse(['error' => 'Aucun email de récupération enregistré.'], Response::HTTP_CONFLICT);
+        }
+
+        $repository = $this->entityManager->getRepository(SecurityChallenge::class);
+        // Le challenge associe le code (haché) à l'adresse en attente : le code
+        // n'est valable que pour l'email actuellement enregistré.
+        $challenge = $repository->findOneBy([
+            'user' => $user,
+            'purpose' => SecurityChallenge::PURPOSE_RECOVERY_EMAIL,
+            'challenge' => hash('sha256', $code) . '|' . hash('sha256', $expectedEmail),
+        ]);
+
+        if (!$challenge instanceof SecurityChallenge || !$challenge->isConsumable()) {
+            $this->audit->log($user, 'recovery_email_verify_failed', $request);
+
+            return new JsonResponse(['error' => 'Code incorrect ou expiré. Demandez un nouvel envoi.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $this->challenges->consume($challenge);
+        $settings->setRecoveryEmailVerified(true);
+        $settings->touch();
+        $this->entityManager->persist($settings);
+        $this->entityManager->flush();
+        $this->audit->log($user, 'recovery_email_verified', $request);
+        try {
+            $this->securityMailer->notifyRecoveryEmailVerified($user);
+        } catch (\Throwable) {
+            // La notification ne doit jamais bloquer la réponse.
+        }
+
+        return new JsonResponse(['ok' => true, 'verified' => true, 'settings' => $this->serializeSettings($settings)]);
+    }
+
+    /** Renvoie un code à 6 chiffres pour l'adresse de récupération en attente. */
+    #[Route('/api/security/advanced/recovery-email/resend', name: 'api_security_advanced_recovery_email_resend', methods: ['POST'])]
+    public function resendRecoveryEmailCode(
+        Request $request,
+        #[Autowire(service: 'limiter.security_email_otp')] RateLimiterFactory $limiter,
+    ): JsonResponse {
+        if (!$limiter->create($request->getClientIp())->consume(1)->isAccepted()) {
+            return new JsonResponse(['error' => 'Trop de demandes. Réessayez dans une minute.'], Response::HTTP_TOO_MANY_REQUESTS);
+        }
+        $user = $this->currentUser();
+        if (!$user) {
+            return $this->unauthorized();
+        }
+
+        $settings = $this->mfaVerification->settingsFor($user);
+        $email = $settings->getRecoveryEmail();
+        if ($email === null) {
+            return new JsonResponse(['error' => 'Aucun email de récupération enregistré.'], Response::HTTP_CONFLICT);
+        }
+
+        $sent = $this->sendRecoveryEmailCode($user, $email);
+
+        return new JsonResponse(['ok' => true, 'sent' => $sent, 'mailLocked' => !$this->securityMailer->isEnabled()]);
+    }
+
+    /** Retire l'email de récupération. Body : preuve (password? / code? / method?). */
+    #[Route('/api/security/advanced/recovery-email', name: 'api_security_advanced_recovery_email_delete', methods: ['DELETE'])]
+    public function deleteRecoveryEmail(
+        Request $request,
+        UserPasswordHasherInterface $passwordHasher,
+        #[Autowire(service: 'limiter.account_sensitive')] RateLimiterFactory $sensitiveLimiter,
+    ): JsonResponse {
+        if (!$sensitiveLimiter->create($request->getClientIp())->consume(1)->isAccepted()) {
+            return new JsonResponse(['error' => 'Trop de tentatives. Réessayez plus tard.'], Response::HTTP_TOO_MANY_REQUESTS);
+        }
+        $user = $this->currentUser();
+        if (!$user) {
+            return $this->unauthorized();
+        }
+
+        $data = json_decode($request->getContent(), true);
+        $data = is_array($data) ? $data : [];
+        $proofError = $this->requireProof($user, $data, $request, $passwordHasher);
+        if ($proofError !== null) {
+            return $proofError;
+        }
+
+        $settings = $this->mfaVerification->settingsFor($user);
+        $settings->setRecoveryEmail(null);
+        $settings->setRecoveryEmailVerified(false);
+        $settings->touch();
+        $this->entityManager->persist($settings);
+        $this->entityManager->flush();
+        $this->audit->log($user, 'recovery_email_removed', $request);
+        try {
+            $this->securityMailer->notifyRecoveryEmailChanged($user, null);
+        } catch (\Throwable) {
+            // La notification ne doit jamais bloquer la réponse.
+        }
+
+        return new JsonResponse(['ok' => true, 'settings' => $this->serializeSettings($settings)]);
+    }
+
+    private function sendRecoveryEmailCode(User $user, string $email): bool
+    {
+        if (!$this->securityMailer->isEnabled()) {
+            return false;
+        }
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        // challenge = sha256(code) | sha256(email) : lie le code à l'adresse en attente.
+        $this->challenges->create($user, SecurityChallenge::PURPOSE_RECOVERY_EMAIL, hash('sha256', $code) . '|' . hash('sha256', $email), 10);
+        $this->securityMailer->sendRecoveryEmailCode($email, $user, $code);
+
+        return true;
+    }
+
     // ── Sessions actives ────────────────────────────────────────────────────
 
     #[Route('/api/security/sessions', name: 'api_security_sessions_list', methods: ['GET'])]
@@ -685,6 +943,10 @@ class SecurityController extends AbstractController
             'requireMfaForSensitive' => $settings->isRequireMfaForSensitive(),
             'backupCodesGeneratedAt' => $settings->getBackupCodesGeneratedAt()?->format(DATE_ATOM),
             'emailProofEnabled' => $this->securityMailer->isEnabled(),
+            'mailLocked' => !$this->securityMailer->isEnabled(),
+            'advancedProtection' => $settings->isAdvancedProtection(),
+            'recoveryEmail' => $settings->getRecoveryEmail(),
+            'recoveryEmailVerified' => $settings->isRecoveryEmailVerified(),
         ];
     }
 

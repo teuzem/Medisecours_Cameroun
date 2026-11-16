@@ -168,17 +168,16 @@ function KpiCard({
   icon: LucideIcon
   label: string
   value: string | number
-  tone: 'navy' | 'mint' | 'amber' | 'red' | 'sky'
+  tone: 'navy' | 'mint' | 'red' | 'sky'
 }) {
   const tones: Record<string, string> = {
     navy: 'bg-[#1E3A5F] text-white',
     mint: 'bg-emerald-600 text-white',
-    amber: 'bg-amber-500 text-white',
     red: 'bg-red-600 text-white',
     sky: 'bg-sky-600 text-white',
   }
   return (
-    <div className="rounded-xl border border-[#E3DED2] bg-white p-3.5 dark:border-white/10 dark:bg-[#0B1A33]">
+    <div className="rounded-xl border border-[#E3DED2] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33]">
       <div className="flex items-start justify-between gap-2">
         <p className="text-[11px] font-medium text-[#6B7C93] dark:text-white/55">{label}</p>
         <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${tones[tone]}`}>
@@ -472,14 +471,14 @@ const [scanPreview, setScanPreview] = useState(false)
         <p className="mt-1 max-w-2xl text-xs text-[#6B7280] dark:text-white/55">{t('personnel.archives.sousTitre')}</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
-        <KpiCard icon={Inbox} label={t('personnel.archives.tableau.enAttente')} value={tableau?.enAttente ?? 0} tone="amber" />
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <KpiCard icon={Inbox} label={t('personnel.archives.tableau.enAttente')} value={tableau?.enAttente ?? 0} tone="navy" />
         <KpiCard icon={Archive} label={t('personnel.archives.tableau.enCours')} value={tableau?.enCours ?? 0} tone="sky" />
         <KpiCard icon={LogOut} label={t('personnel.archives.tableau.sortis')} value={tableau?.sortis ?? 0} tone="navy" />
         <KpiCard icon={Box} label={t('personnel.archives.tableau.fonds')} value={tableau?.fonds ?? 0} tone="mint" />
         <KpiCard icon={FileText} label={t('personnel.archives.tableau.consultationsMois')} value={tableau?.consultationsMois ?? 0} tone="sky" />
         <KpiCard icon={ArchiveRestore} label={t('personnel.archives.tableau.eligibles')} value={tableau?.conservationEligibles ?? 0} tone="red" />
-        <KpiCard icon={LogOut} label={t('personnel.archives.tableau.retards')} value={tableau?.retards ?? 0} tone="amber" />
+        <KpiCard icon={LogOut} label={t('personnel.archives.tableau.retards')} value={tableau?.retards ?? 0} tone="red" />
       </div>
 
       <div className="flex flex-wrap items-center gap-2 border-b border-[#EEF1F4] pb-3 dark:border-white/10">

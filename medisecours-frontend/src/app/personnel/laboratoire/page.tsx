@@ -184,7 +184,6 @@ const PRIORITY_DOTS: Record<string, string> = {
 const KPI_TONES: Record<string, string> = {
   navy: 'bg-[#1E3A5F] text-white',
   mint: 'bg-emerald-600 text-white',
-  amber: 'bg-amber-500 text-white',
   sky: 'bg-sky-600 text-white',
   red: 'bg-red-600 text-white',
 }
@@ -299,7 +298,7 @@ function KpiCard({
 }) {
   return (
     <div
-      className="wdg-anim rounded-xl border border-[#E3DED2] bg-white p-3.5 dark:border-white/10 dark:bg-[#0B1A33]"
+      className="wdg-anim rounded-xl border border-[#E3DED2] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33]"
       style={delay != null ? { animationDelay: `${delay}ms` } : undefined}
     >
       <div className="flex items-start justify-between gap-2">
@@ -964,7 +963,7 @@ export default function LaboratoirePage() {
             </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-2.5 xl:grid-cols-5">
+          <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             <KpiCard
               icon={ClipboardList}
               label={t('personnel.laboratoire.kpi.demandes')}
@@ -984,7 +983,7 @@ export default function LaboratoirePage() {
               icon={Clock3}
               label={t('personnel.laboratoire.kpi.aValider')}
               value={formatNumber(dashboard?.aValider ?? 0, locale)}
-              tone="amber"
+              tone="navy"
               delay={70}
             />
             <KpiCard

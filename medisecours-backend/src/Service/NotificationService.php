@@ -5,16 +5,42 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Entity\Notification;
+use App\Entity\PushSubscription;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 
+/**
+ * Persistance des notifications in-app + diffusion Web Push persistante.
+ *
+ * Chaque notification créée est aussi envoyée en Web Push aux appareils
+ * abonnés du destinataire (Android, iPhone, ordinateur). Les rappels santé
+ * (`rappel_*`) possèdent déjà un envoi dédié avec une charge enrichie et ne
+ * sont donc pas dupliqués ici.
+ */
 final class NotificationService
 {
-    public function __construct(private readonly EntityManagerInterface $entityManager)
-    {
+    /** Types déjà poussés par ReminderService (charge utile enrichie). */
+    private const PUSHED_ELSEWHERE = [
+        'rappel_anc',
+        'rappel_dpa',
+        'rappel_cpon',
+        'rappel_vaccin',
+        'rappel_pharmacie',
+        'rappel_sante',
+    ];
+
+    private const BODY_MAX_LENGTH = 240;
+
+    public function __construct(
+        private readonly EntityManagerInterface $entityManager,
+        private readonly ?WebPushService $webPush = null,
+    ) {
     }
 
-    public function create(User $recipient, string $type, string $title, ?string $body = null, ?string $link = null): void
+    /**
+     * @param array<string, mixed>|null $pushOptions Clés optionnelles : tag, url, requireInteraction
+     */
+    public function create(User $recipient, string $type, string $title, ?string $body = null, ?string $link = null, ?array $pushOptions = null): void
     {
         $notification = (new Notification())
             ->setRecipient($recipient)
@@ -24,5 +50,71 @@ final class NotificationService
             ->setLink($link);
 
         $this->entityManager->persist($notification);
+
+        if ($this->webPush === null || in_array($type, self::PUSHED_ELSEWHERE, true)) {
+            return;
+        }
+
+        // Diffusion best-effort : un échec push ne doit jamais bloquer la
+        // création de la notification en base.
+        try {
+            $this->fanOutPush($recipient, $type, $title, $body, $link, $pushOptions ?? []);
+        } catch (\Throwable) {
+            // Silencieux par conception.
+        }
+    }
+
+    /** @param array<string, mixed> $options */
+    private function fanOutPush(User $recipient, string $type, string $title, ?string $body, ?string $link, array $options): void
+    {
+        /** @var list<PushSubscription> $subscriptions */
+        $subscriptions = $this->entityManager->getRepository(PushSubscription::class)->findBy(['user' => $recipient]);
+        if ($subscriptions === []) {
+            return;
+        }
+
+        $payload = [
+            'title' => $this->sanitizePayloadText($title, 80) !== '' ? $this->sanitizePayloadText($title, 80) : 'MediSecours+',
+            'body' => $this->sanitizePayloadText($body ?? '', self::BODY_MAX_LENGTH),
+            'url' => is_string($options['url'] ?? null) && str_starts_with($options['url'], '/') ? $options['url'] : ($link ?? '/notifications'),
+            'tag' => is_string($options['tag'] ?? null) ? $options['tag'] : 'notif-' . substr(hash('sha256', $type . '|' . $title . '|' . ($body ?? '')), 0, 40),
+            'requireInteraction' => (bool) ($options['requireInteraction'] ?? false),
+            'renotify' => true,
+        ];
+
+        $dirty = false;
+        foreach ($subscriptions as $subscription) {
+            $result = $this->webPush->send(
+                $subscription->getEndpoint(),
+                $subscription->getPublicKey(),
+                $subscription->getAuthSecret(),
+                $payload,
+            );
+            if ($result['ok']) {
+                $subscription->setLastSuccessAt(new \DateTimeImmutable());
+                $dirty = true;
+                continue;
+            }
+            if ($result['gone']) {
+                $this->entityManager->remove($subscription);
+                $dirty = true;
+            }
+        }
+
+        if ($dirty) {
+            // NOTE : l'appelant flush() lui-même ; ce flush est best-effort.
+            try {
+                $this->entityManager->flush();
+            } catch (\Throwable) {
+                // Silencieux : le push n'est jamais bloquant.
+            }
+        }
+    }
+
+    private function sanitizePayloadText(string $text, int $maxLength): string
+    {
+        $flat = trim((string) preg_replace('/\s+/u', ' ', strip_tags($text)));
+
+        return mb_strlen($flat) > $maxLength ? mb_substr($flat, 0, $maxLength - 1) . '…' : $flat;
     }
 }

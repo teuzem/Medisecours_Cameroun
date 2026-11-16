@@ -30,7 +30,7 @@ import PrintableEstablishmentHeader, { PrintableLegalFooter } from '../../../com
 import GlassCard from '../../../components/ui/GlassCard'
 import SectionHeader from '../../../components/ui/SectionHeader'
 import { useToast } from '../../../components/ui/Toast'
-import PushRemindersCard from '../../../components/patient/PushRemindersCard'
+import RemindersCard from '../../../components/reminders/RemindersCard'
 import MaternityDeclarationCard from '../../../components/patient/MaternityDeclarationCard'
 
 type AncContact = {
@@ -676,7 +676,7 @@ export default function PatientMaternitePage() {
                 ) : null}
 
                 {/* Vaccination rappels */}
-                <PushRemindersCard />
+                <RemindersCard />
 
                 {/* Antécédents */}
                 <GlassCard className="p-5">

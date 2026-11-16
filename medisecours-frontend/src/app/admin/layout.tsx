@@ -15,7 +15,7 @@ import {
   LogOut,
   Menu,
   Settings,
-  ShieldHalf,
+  ShieldCheck,
   Siren,
   LifeBuoy,
   Star,
@@ -78,7 +78,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         { href: '/admin/signalements', label: t('admin.layout.navSignalements'), icon: Flag, badge: 'reports' },
         { href: '/admin/avis-etablissements', label: t('admin.layout.navAvisEtablissements'), icon: Star },
         { href: '/admin/parametres', label: t('admin.layout.navParametres'), icon: Settings },
-        { href: '/admin/securite', label: t('admin.layout.navSecurite'), icon: ShieldHalf },
+        { href: '/admin/securite', label: t('admin.layout.navSecurite'), icon: ShieldCheck },
       ],
     },
   ]

@@ -44,13 +44,14 @@ interface StatsAvis {
 function Metric({ label, value, tone = 'default' }: {
   label: string
   value: string | number
-  tone?: 'default' | 'red' | 'amber' | 'green'
+  tone?: 'default' | 'red' | 'amber' | 'green' | 'navy'
 }) {
   const tones: Record<string, string> = {
     default: 'bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-200',
     red: 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300',
     amber: 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300',
     green: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+    navy: 'bg-[#EAF0F7] text-[#1E3A5F] dark:bg-white/5 dark:text-emerald-300',
   }
   return (
     <div className={`rounded-xl px-4 py-3 ${tones[tone]}`}>
@@ -133,11 +134,11 @@ export default function AdminAvisEtablissementsPage() {
 
   return (
     <div className="w-full py-6">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         <Metric label={t('admin.avisEtablissements.statTotal')} value={stats.total} />
         <Metric label={t('admin.avisEtablissements.statSignales')} value={stats.signales} tone={stats.signales > 0 ? 'red' : 'default'} />
         <Metric label={t('admin.avisEtablissements.statPublies')} value={stats.publies} tone="green" />
-        <Metric label={t('admin.avisEtablissements.statEnAttente')} value={stats.enAttente} tone={stats.enAttente > 0 ? 'amber' : 'default'} />
+        <Metric label={t('admin.avisEtablissements.statEnAttente')} value={stats.enAttente} tone={stats.enAttente > 0 ? 'navy' : 'default'} />
         <Metric label={t('admin.avisEtablissements.statNote')} value={stats.noteMoyenne.toFixed(1)} />
         <Metric label={t('admin.avisEtablissements.statTaux')} value={`${Number(statsData?.tauxSignalement ?? 0)} %`} />
       </div>
@@ -154,7 +155,7 @@ export default function AdminAvisEtablissementsPage() {
                 <span className="w-3 font-semibold text-slate-600 dark:text-slate-300">{note}</span>
                 <div className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
                   <div
-                    className="h-full rounded-full bg-amber-400"
+                    className="h-full rounded-full bg-mint-500"
                     style={{ width: `${Math.round((count / maxDistribution) * 100)}%` }}
                   />
                 </div>

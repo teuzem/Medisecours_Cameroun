@@ -1602,6 +1602,10 @@
     "maternite": {
       "titre": "Maternité",
       "sousTitre": "Suivi de grossesse et consultations prénatales : le circuit de la sage-femme.",
+      "femmeEnceinte": "Femme enceinte",
+      "mereDeBebe": "Mère de bébé",
+      "enceinteCallout": "Patiente enceinte déclarée : orientez-la vers la maternité pour le suivi prénatal (CPN) et la prise en charge prioritaire.",
+      "mereCallout": "Jeune maman (accouchement récent) : vérifiez le suivi postnatal et le calendrier vaccinal du nourrisson (PEV).",
       "chargement": "Chargement de la maternité...",
       "nouveau": {
         "titre": "Ouvrir un suivi de grossesse",

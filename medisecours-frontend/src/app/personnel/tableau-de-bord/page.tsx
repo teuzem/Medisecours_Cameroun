@@ -42,6 +42,7 @@ import {
 } from 'recharts'
 
 import api from '../../../api/axios'
+import RemindersCard from '../../../components/reminders/RemindersCard'
 import { usePhotoSrc } from '../../../hooks/usePhotoSrc'
 import { personnelInitials } from '../../../lib/personnel'
 import LoadingSpinner from '../../../components/ui/LoadingSpinner'
@@ -666,6 +667,8 @@ export default function PersonnelDashboardPage() {
           </div>
         )}
       </div>
+
+      <RemindersCard />
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <section className="dashboard-panel rounded-2xl border p-4 sm:p-5">

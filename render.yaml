@@ -90,6 +90,22 @@ services:
         sync: false
       - key: MAILER_SENDER_NAME
         value: MediSecours
+      - key: MAIL_ENABLED
+        value: "0"
+      - key: REMINDERS_INTERVAL_MIN
+        value: "360"
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        value: mailto:support@medisecours.batirlepays.com
+      - key: GOOGLE_CALENDAR_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CALENDAR_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_CALENDAR_REDIRECT_URI
+        sync: false
 
   - type: web
     name: medisecours-websocket

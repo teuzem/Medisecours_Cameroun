@@ -68,7 +68,7 @@ const TYPE_TONE: Record<RappelType, string> = {
   DPA: 'text-violet-700 bg-violet-50 dark:text-violet-300 dark:bg-violet-500/10',
   CPON: 'text-teal-700 bg-teal-50 dark:text-teal-300 dark:bg-teal-500/10',
   VACCIN: 'text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-500/10',
-  PHARMACIE: 'text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-500/10',
+  PHARMACIE: 'text-[#1E3A5F] bg-[#EAF0F7] dark:text-emerald-300 dark:bg-white/5',
 }
 
 export default function RappelsPatients({ types, maxVisible = 8, className = '' }: Props) {
@@ -151,7 +151,7 @@ export default function RappelsPatients({ types, maxVisible = 8, className = '' 
         </div>
       ) : error ? (
         <p className="flex items-center justify-center gap-2 px-4 py-8 text-center text-xs text-[#6B7280] dark:text-white/50">
-          <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+          <AlertCircle className="h-4 w-4 shrink-0 text-[#1E3A5F] dark:text-emerald-300" aria-hidden="true" />
           {t('personnel.rappels.erreur')}
         </p>
       ) : rappels.length === 0 ? (
@@ -191,7 +191,7 @@ export default function RappelsPatients({ types, maxVisible = 8, className = '' 
                       rappel.enRetard
                         ? 'bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300'
                         : rappel.joursAvant === 0
-                          ? 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300'
+                          ? 'bg-[#EAF0F7] text-[#1E3A5F] dark:bg-white/10 dark:text-emerald-300'
                           : 'bg-[#F3F4F6] text-[#4B5563] dark:bg-white/10 dark:text-white/60'
                     }`}
                   >

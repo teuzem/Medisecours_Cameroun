@@ -428,7 +428,7 @@ export default function PatientConsultationsPage() {
             labelKey: 'consultations.pending',
             value: stats.enAttente,
             icon: Clock,
-            tone: 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-200',
+            tone: 'bg-[#EAF0F7] text-[#1E3A5F] dark:bg-white/5 dark:text-emerald-300',
           },
           {
             labelKey: 'consultations.inProgress',

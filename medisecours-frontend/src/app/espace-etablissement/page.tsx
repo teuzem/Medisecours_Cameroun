@@ -65,6 +65,7 @@ import { useMySignature } from '../../lib/documentSeals'
 import BrandLogo from '../../components/layout/BrandLogo'
 import DashboardProfileMenu from '../../components/layout/DashboardProfileMenu'
 import GlassCard from '../../components/ui/GlassCard'
+import RemindersCard from '../../components/reminders/RemindersCard'
 import SignaturePad from '../../components/ui/SignaturePad'
 import Toggle from '../../components/ui/Toggle'
 import SectionHeader from '../../components/ui/SectionHeader'
@@ -1517,6 +1518,11 @@ function DashboardWorkspace({
             </PanelErrorBoundary>
             <PanelErrorBoundary>
               <StatsEquipeWidget dashboard={dashboard} equipe={equipe} loading={dashboardLoading} onRetry={onRetryDashboard} />
+            </PanelErrorBoundary>
+          </div>
+          <div className="dashboard-section">
+            <PanelErrorBoundary>
+              <RemindersCard />
             </PanelErrorBoundary>
           </div>
           <div className="dashboard-section">
@@ -3729,68 +3735,135 @@ function PersonalizationPanel({
           )}
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-700 dark:bg-slate-950/30">
-          <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-900">
-            {centre.imageUrl ? (
-              <img
-                src={imgUrl(centre.imageUrl) || centre.imageUrl}
-                alt={t('etablissement.currentCoverAlt', { name: centre.nom })}
-                className="aspect-[16/6] w-full object-cover"
-              />
-            ) : (
-              <div className="flex aspect-[16/6] items-center justify-center text-slate-300 dark:text-slate-600">
-                <ImageIcon className="h-8 w-8" />
+        <section className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/60 dark:border-slate-700 dark:bg-slate-950/30">
+          {/* Aperçu panoramique de la couverture */}
+          <div className="p-4 pb-0">
+            <div className="relative overflow-hidden rounded-xl shadow-inner ring-1 ring-inset ring-black/10 dark:ring-white/10">
+              <div className="relative aspect-[21/9] w-full sm:aspect-[21/8]">
+                {centre.imageUrl ? (
+                  <>
+                    <img
+                      src={imgUrl(centre.imageUrl) || centre.imageUrl}
+                      alt={t('etablissement.currentCoverAlt', { name: centre.nom })}
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081A2E]/85 via-[#081A2E]/25 to-transparent"
+                    />
+                  </>
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 overflow-hidden bg-gradient-to-br from-[#16324F] via-[#1E3A5F] to-[#0B2440]"
+                  >
+                    <div className="absolute -left-16 -top-20 h-56 w-56 rounded-full bg-emerald-400/20 blur-3xl" />
+                    <div className="absolute right-[-3rem] top-1/4 h-48 w-48 rounded-full bg-sky-400/15 blur-3xl" />
+                    <div className="absolute inset-0 grid place-items-center p-3">
+                      <div className="text-center">
+                        <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-white/15 bg-white/10 shadow-lg backdrop-blur-sm">
+                          <ImageIcon className="h-5 w-5 text-white/80" />
+                        </div>
+                        <p className="mt-2 font-display text-xs font-semibold text-white">
+                          {t('etablissement.heroCoverEmptyTitle')}
+                        </p>
+                        <p className="mx-auto mt-1 max-w-[17rem] text-[10px] leading-4 text-white/60">
+                          {t('etablissement.heroCoverEmptyDescription')}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Identité de l’établissement superposée */}
+                <div className="absolute inset-x-0 bottom-0 flex items-end gap-3 p-3 sm:p-4">
+                  <div className="shrink-0 overflow-hidden rounded-xl border-2 border-white/90 bg-white shadow-lg">
+                    <EstablishmentLogo src={centre.logoUrl} name={centre.nom} size="md" shape="rounded" />
+                  </div>
+                  <div className="min-w-0 flex-1 pb-0.5">
+                    <p className="truncate font-display text-sm font-semibold text-white drop-shadow-sm sm:text-base">
+                      {centre.nom}
+                    </p>
+                    {centre.ville ? (
+                      <p className="mt-0.5 truncate text-[10px] font-medium text-white/85 sm:text-[11px]">
+                        {centre.ville}
+                      </p>
+                    ) : null}
+                  </div>
+                  {centre.imageUrl ? (
+                    <span className="mb-0.5 hidden shrink-0 items-center gap-1.5 rounded-full border border-white/25 bg-black/35 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-wider text-white/90 backdrop-blur-sm md:inline-flex">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                      {t('etablissement.coverActive')}
+                    </span>
+                  ) : null}
+                </div>
+
+                {uploadTarget === 'cover' || settingCover ? (
+                  <div className="absolute inset-0 grid place-items-center bg-[#081A2E]/55 backdrop-blur-[2px]">
+                    <Loader2 className="h-6 w-6 animate-spin text-white" aria-hidden="true" />
+                  </div>
+                ) : null}
               </div>
-            )}
+            </div>
           </div>
-          <p className="mt-3 text-[13px] font-semibold text-slate-500">{t('etablissement.heroCoverLabel')}</p>
-          <p className="mt-1 text-xs leading-5 text-slate-500">{t('etablissement.heroCoverDescription')}</p>
 
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <label className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-              {uploadTarget === 'cover' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-              {t('etablissement.uploadCover')}
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif"
-                disabled={uploadingMedia || uploadTarget !== null || settingCover}
-                className="sr-only"
-                onChange={event => {
-                  const file = event.currentTarget.files?.[0]
-                  event.currentTarget.value = ''
-                  if (file) void uploadAndAssign('cover', file)
-                }}
-              />
-            </label>
-            {imageMedia.length > 0 && (
-              <select
-                disabled={settingCover}
-                value=""
-                onChange={event => {
-                  const item = imageMedia.find(candidate => candidate.contentUrl === event.target.value)
-                  if (item) void onSetCover(item)
-                }}
-                className="min-h-10 min-w-0 rounded-lg border border-slate-200 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-900"
+          <div className="p-4">
+            <p className="text-[13px] font-semibold text-slate-600 dark:text-slate-300">{t('etablissement.heroCoverLabel')}</p>
+            <p className="mt-0.5 text-xs leading-5 text-slate-500">{t('etablissement.heroCoverDescription')}</p>
+
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <label
+                className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-xs font-semibold text-white shadow-sm transition hover:brightness-110 dark:brightness-110"
+                style={{ backgroundColor: accent }}
               >
-                <option value="">{t('etablissement.chooseUploadedCover')}</option>
-                {imageMedia.map(item => (
-                  <option key={item.id} value={item.contentUrl}>{item.originalName || item.contentUrl}</option>
-                ))}
-              </select>
+                {uploadTarget === 'cover' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                {t('etablissement.uploadCover')}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  disabled={uploadingMedia || uploadTarget !== null || settingCover}
+                  className="sr-only"
+                  onChange={event => {
+                    const file = event.currentTarget.files?.[0]
+                    event.currentTarget.value = ''
+                    if (file) void uploadAndAssign('cover', file)
+                  }}
+                />
+              </label>
+              {imageMedia.length > 0 && (
+                <select
+                  disabled={settingCover}
+                  value=""
+                  onChange={event => {
+                    const item = imageMedia.find(candidate => candidate.contentUrl === event.target.value)
+                    if (item) void onSetCover(item)
+                  }}
+                  className="min-h-10 min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-900"
+                >
+                  <option value="">{t('etablissement.chooseUploadedCover')}</option>
+                  {imageMedia.map(item => (
+                    <option key={item.id} value={item.contentUrl}>{item.originalName || item.contentUrl}</option>
+                  ))}
+                </select>
+              )}
+            </div>
+
+            <p className="mt-2.5 text-[11px] leading-4 text-slate-400 dark:text-slate-500">
+              {t('etablissement.heroCoverHint')}
+            </p>
+
+            {centre.imageUrl && (
+              <button
+                type="button"
+                onClick={() => void onSetCover(null)}
+                disabled={settingCover}
+                className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-xl border border-red-200 px-3 text-xs font-semibold text-red-700 transition hover:border-red-300 hover:bg-red-50 disabled:opacity-60 dark:border-red-500/25 dark:text-red-300 dark:hover:bg-red-500/10"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {t('etablissement.removeCover')}
+              </button>
             )}
           </div>
-
-          {centre.imageUrl && (
-            <button
-              type="button"
-              onClick={() => void onSetCover(null)}
-              disabled={settingCover}
-              className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-white disabled:opacity-60 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              {t('etablissement.removeCover')}
-            </button>
-          )}
         </section>
       </div>
 

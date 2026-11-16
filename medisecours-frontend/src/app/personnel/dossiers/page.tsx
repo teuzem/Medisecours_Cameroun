@@ -24,11 +24,19 @@ import SignaturePad from '../../../components/ui/SignaturePad'
 import { useToast } from '../../../components/ui/Toast'
 import { useMySignature, useDocumentSeals } from '../../../lib/documentSeals'
 import { usePersonnelMoi } from '../../../hooks/useTypePersonnel'
+import MaternityBadges from '../../../components/personnel/MaternityBadge'
 import { canFor, noteTypesPour } from '../../../lib/personnelRoles'
 import DocumentPreviewModal from '../../../components/documents/DocumentPreviewModal'
 import ActePDFTemplate from '../../../components/documents/ActePDFTemplate'
 
 import { apiErrorMessage } from '../../../lib/apiError'
+type MaternityFlag = {
+  enceinte?: boolean | null
+  mereBebe?: boolean | null
+  dpa?: string | null
+  dateAccouchement?: string | null
+}
+
 type DossierLite = {
   id: number
   numero: string
@@ -38,6 +46,7 @@ type DossierLite = {
   nombreVisites?: number
   derniereVisiteAt?: string | null
   patient: { id: string; nom: string; prenom: string; telephone?: string; email?: string } | null
+  maternite?: MaternityFlag | null
 }
 
 type Evenement = {
@@ -54,6 +63,7 @@ type Evenement = {
 type Vitaux = {
   id: number
   recordedAt: string
+  saisiPar?: string | null
   ageAns?: number | null
   poidsKg?: number | null
   tailleCm?: number | null
@@ -67,6 +77,50 @@ type Vitaux = {
 }
 
 const DOCUMENT_KINDS = ['ARRET_TRAVAIL', 'CERTIFICAT_MEDICAL', 'ATTESTATION', 'COMPTE_RENDU', 'ORDONNANCE_INTERNE', 'AUTRE'] as const
+
+/**
+ * Détail chiffré d'un événement SIGNE_VITAUX (constantes enregistrées à
+ * l'admission ou en cours de prise en charge) : affiché dans la chronologie
+ * du dossier au lieu de rester invisible.
+ */
+const VITAL_DETAIL_KEYS: Array<{ key: string; labelKey: string }> = [
+  { key: 'ageAns', labelKey: 'personnel.accueil.ageAns' },
+  { key: 'poidsKg', labelKey: 'personnel.accueil.poids' },
+  { key: 'tailleCm', labelKey: 'personnel.accueil.taille' },
+  { key: 'temperatureC', labelKey: 'personnel.accueil.temperature' },
+  { key: 'tensionArterialeGauche', labelKey: 'personnel.accueil.taGauche' },
+  { key: 'tensionArterialeDroite', labelKey: 'personnel.accueil.taDroite' },
+  { key: 'poulsParMin', labelKey: 'personnel.accueil.pouls' },
+  { key: 'spo2', labelKey: 'personnel.accueil.spo2' },
+  { key: 'glycemieMmol', labelKey: 'personnel.accueil.glycemie' },
+]
+
+function VitalEventDetails({ details }: { details?: Record<string, unknown> | null }) {
+  const { t } = useTranslation()
+  if (!details) return null
+  const cells = VITAL_DETAIL_KEYS
+    .map(({ key, labelKey }) => ({ label: t(labelKey), value: details[key] }))
+    .filter((cell) => cell.value !== null && cell.value !== undefined && cell.value !== '')
+  if (cells.length === 0 && !details.notes) return null
+
+  return (
+    <div className="mt-1.5">
+      {cells.length > 0 ? (
+        <dl className="flex flex-wrap gap-1.5">
+          {cells.map((cell) => (
+            <div key={cell.label} className="rounded-md border border-[#E5E7EB] bg-white px-2 py-1 dark:border-white/10 dark:bg-white/5">
+              <dt className="text-[9px] font-semibold uppercase tracking-wide text-[#8A9BB0] dark:text-white/40">{cell.label}</dt>
+              <dd className="tabular-nums text-[11px] font-semibold text-[#0F2C52] dark:text-white">{String(cell.value)}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      {details.notes ? (
+        <p className="mt-1.5 text-[11px] leading-4 text-[#4B5563] dark:text-[#D1D5DB]">{String(details.notes)}</p>
+      ) : null}
+    </div>
+  )
+}
 
 function PersonnelDossiersContent() {
   const { t, i18n } = useTranslation()
@@ -96,7 +150,7 @@ function PersonnelDossiersContent() {
   const [closing, setClosing] = useState(false)
   const [signature, setSignature] = useState('')
   const [motif, setMotif] = useState('')
-  const [vitalForm, setVitalForm] = useState({ temperatureC: '', tension: '', pouls: '', spo2: '', glycemie: '', poids: '', taille: '', notes: '' })
+  const [vitalForm, setVitalForm] = useState({ temperatureC: '', tensionGauche: '', tensionDroite: '', pouls: '', spo2: '', glycemie: '', poids: '', taille: '', notes: '' })
   const [savingVitaux, setSavingVitaux] = useState(false)
   const [noteTitre, setNoteTitre] = useState('')
   const [noteContenu, setNoteContenu] = useState('')
@@ -142,12 +196,25 @@ function PersonnelDossiersContent() {
       if (res.data?.dossier) setSelected(res.data.dossier)
       setEvenements(res.data?.evenements ?? [])
       setCachet(res.data?.cachet ?? null)
-      const [vitalsRes, documentsRes] = await Promise.allSettled([
-        api.get(`/api/personnel/dossiers/${dossierId}/signes-vitaux`),
-        api.get(`/api/personnel/dossiers/${dossierId}/documents`),
-      ])
-      if (vitalsRes.status === 'fulfilled') setVitaux(vitalsRes.value.data?.signesVitaux ?? [])
-      if (documentsRes.status === 'fulfilled') setDocuments(documentsRes.value.data?.documents ?? [])
+      // Les constantes sont embarquées dans la réponse d'ouverture du
+      // dossier (TA main gauche/droite, poids, taille, glycémie, notes…) :
+      // on les utilise telles quelles ; le endpoint dédié sert de repli.
+      if (Array.isArray(res.data?.signesVitaux)) {
+        setVitaux(res.data.signesVitaux)
+        try {
+          const documentsRes = await api.get(`/api/personnel/dossiers/${dossierId}/documents`)
+          setDocuments(documentsRes.data?.documents ?? [])
+        } catch {
+          setDocuments([])
+        }
+      } else {
+        const [vitalsRes, documentsRes] = await Promise.allSettled([
+          api.get(`/api/personnel/dossiers/${dossierId}/signes-vitaux`),
+          api.get(`/api/personnel/dossiers/${dossierId}/documents`),
+        ])
+        if (vitalsRes.status === 'fulfilled') setVitaux(vitalsRes.value.data?.signesVitaux ?? [])
+        if (documentsRes.status === 'fulfilled') setDocuments(documentsRes.value.data?.documents ?? [])
+      }
     } catch (error: any) {
       // On ne doit JAMAIS laisser l'écran vide silencieusement : l'usager
       // réessaie en cliquant le dossier dans la liste.
@@ -193,9 +260,6 @@ function PersonnelDossiersContent() {
   const saveVitaux = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!selected) return
-    const [taGauche, taDroite] = vitalForm.tension.includes('/')
-      ? vitalForm.tension.split('/', 2).map((part) => part.trim())
-      : [vitalForm.tension.trim() || undefined, undefined]
     const numOrNull = (value: string) => (value.trim() === '' ? null : Number(value))
     setSavingVitaux(true)
     try {
@@ -204,8 +268,8 @@ function PersonnelDossiersContent() {
           poidsKg: numOrNull(vitalForm.poids),
           tailleCm: numOrNull(vitalForm.taille),
           temperatureC: numOrNull(vitalForm.temperatureC),
-          tensionArterialeGauche: taGauche,
-          tensionArterialeDroite: taDroite,
+          tensionArterialeGauche: vitalForm.tensionGauche.trim() || undefined,
+          tensionArterialeDroite: vitalForm.tensionDroite.trim() || undefined,
           poulsParMin: numOrNull(vitalForm.pouls),
           spo2: numOrNull(vitalForm.spo2),
           glycemieMmol: numOrNull(vitalForm.glycemie),
@@ -213,7 +277,7 @@ function PersonnelDossiersContent() {
         },
       })
       toast.success(t('personnel.actes.vitauxEnregistre'))
-      setVitalForm({ temperatureC: '', tension: '', pouls: '', spo2: '', glycemie: '', poids: '', taille: '', notes: '' })
+      setVitalForm({ temperatureC: '', tensionGauche: '', tensionDroite: '', pouls: '', spo2: '', glycemie: '', poids: '', taille: '', notes: '' })
       await openTimeline(selected)
     } catch (err: any) {
       toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
@@ -323,6 +387,7 @@ function PersonnelDossiersContent() {
                     <div>
                       <p className="font-semibold text-[#111827] dark:text-white">
                         {d.patient ? `${d.patient.prenom} ${d.patient.nom}` : '-'}
+                        <span className="ml-2 align-middle"><MaternityBadges flag={d.maternite} compact /></span>
                       </p>
                       <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
                         {t('personnel.dossiers.numero')} {d.numero} · {t('personnel.dossiers.ouvertLe')} {new Date(d.createdAt).toLocaleDateString(locale)}
@@ -351,9 +416,12 @@ function PersonnelDossiersContent() {
 
       {selected && (
         <section className="mt-6">
-          <h3 className="font-display text-sm font-semibold text-[#0F2C52] dark:text-white">
-            {t('personnel.dossiers.timeline')} · {selected.patient ? `${selected.patient.prenom} ${selected.patient.nom}` : selected.numero}
-          </h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="font-display text-sm font-semibold text-[#0F2C52] dark:text-white">
+              {t('personnel.dossiers.timeline')} · {selected.patient ? `${selected.patient.prenom} ${selected.patient.nom}` : selected.numero}
+            </h3>
+            <MaternityBadges flag={selected.maternite} />
+          </div>
           <GlassCard className="mt-3 p-4">
             {timelineLoading ? (
               <div className="py-8"><LoadingSpinner /></div>
@@ -369,8 +437,12 @@ function PersonnelDossiersContent() {
                       {t(`personnel.dossiers.types.${ev.type}`)}
                       {ev.auteur ? ` · ${ev.auteur}` : ''} · {new Date(ev.createdAt).toLocaleString(locale)}
                     </p>
-                    {ev.details?.contenu ? (
+                    {ev.type === 'SIGNE_VITAUX' ? (
+                      <VitalEventDetails details={ev.details} />
+                    ) : ev.details?.contenu ? (
                       <p className="mt-1.5 whitespace-pre-wrap text-xs leading-5 text-[#374151] dark:text-[#D1D5DB]">{String(ev.details.contenu).slice(0, 600)}</p>
+                    ) : ev.type === 'ACCUEIL' && ev.details?.motifs ? (
+                      <p className="mt-1.5 text-xs leading-5 text-[#374151] dark:text-[#D1D5DB]"><span className="font-semibold">{t('personnel.accueil.motifs')} : </span>{String(ev.details.motifs).slice(0, 400)}</p>
                     ) : null}
                     {ev.signatureHash && (
                       <p className="mt-1.5 flex items-center gap-1 text-xs text-mint-700 dark:text-mint-400">
@@ -406,28 +478,60 @@ function PersonnelDossiersContent() {
                 <p className="mt-2 text-xs text-[#6B7280] dark:text-[#9CA3AF]">{t('personnel.actes.vitauxAucune')}</p>
               ) : (
                 <ul className="mt-2 space-y-2">
-                  {vitaux.slice(0, 5).map((v) => (
-                    <li key={v.id} className="rounded-lg bg-[#F8FBFE] px-3 py-2 text-xs dark:bg-white/5">
-                      <p className="font-semibold text-[#0F2C52] dark:text-white">
-                        {v.temperatureC != null ? `${v.temperatureC}°C` : '-'}
-                        {v.tensionArterialeGauche || v.tensionArterialeDroite ? ` · ${v.tensionArterialeGauche ?? ''}/${v.tensionArterialeDroite ?? ''}` : ''}
-                        {v.poulsParMin != null ? ` · ${v.poulsParMin} bpm` : ''}
-                        {v.spo2 != null ? ` · SpO₂ ${v.spo2}%` : ''}
-                      </p>
-                      <p className="mt-0.5 text-[#6B7280] dark:text-[#9CA3AF]">{new Date(v.recordedAt).toLocaleString(locale)}</p>
-                    </li>
-                  ))}
+                  {vitaux.slice(0, 5).map((v) => {
+                    const cells: Array<{ label: string; value: string }> = []
+                    const push = (label: string, value: string | number | null | undefined) => {
+                      if (value === null || value === undefined || value === '') return
+                      cells.push({ label, value: String(value) })
+                    }
+                    push(t('personnel.accueil.ageAns'), v.ageAns)
+                    push(t('personnel.accueil.poids'), v.poidsKg)
+                    push(t('personnel.accueil.taille'), v.tailleCm)
+                    push(t('personnel.accueil.temperature'), v.temperatureC)
+                    push(t('personnel.accueil.taGauche'), v.tensionArterialeGauche)
+                    push(t('personnel.accueil.taDroite'), v.tensionArterialeDroite)
+                    push(t('personnel.accueil.pouls'), v.poulsParMin)
+                    push(t('personnel.accueil.spo2'), v.spo2)
+                    push(t('personnel.accueil.glycemie'), v.glycemieMmol)
+                    return (
+                      <li key={v.id} className="rounded-xl border border-[#E3ECF5] bg-[#F8FBFE] px-3 py-2.5 text-xs dark:border-white/5 dark:bg-white/5">
+                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
+                          <p className="font-semibold text-[#0F2C52] dark:text-white">{new Date(v.recordedAt).toLocaleString(locale)}</p>
+                          {v.saisiPar ? <p className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">{v.saisiPar}</p> : null}
+                        </div>
+                        {cells.length > 0 ? (
+                          <dl className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                            {cells.map((cell) => (
+                              <div key={cell.label} className="rounded-lg bg-white px-2 py-1.5 ring-1 ring-inset ring-[#E5EDF4] dark:bg-white/5 dark:ring-white/5">
+                                <dt className="text-[9px] font-semibold uppercase tracking-wide text-[#8A9BB0] dark:text-white/40">{cell.label}</dt>
+                                <dd className="mt-0.5 tabular-nums text-[11px] font-semibold text-[#0F2C52] dark:text-white">{cell.value}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        ) : (
+                          <p className="mt-2 text-[11px] text-[#9CA3AF]">-</p>
+                        )}
+                        {v.notes ? (
+                          <p className="mt-2 rounded-lg bg-white px-2 py-1.5 text-[11px] leading-4 text-[#4B5563] ring-1 ring-inset ring-[#E5EDF4] dark:bg-white/5 dark:text-[#D1D5DB] dark:ring-white/5">
+                            {v.notes}
+                          </p>
+                        ) : null}
+                      </li>
+                    )
+                  })}
                 </ul>
               )}
               {canVitaux ? (
                 <form onSubmit={saveVitaux} className="mt-3 space-y-2">
                   <div className="grid grid-cols-2 gap-2">
                     <input value={vitalForm.temperatureC} onChange={(e) => setVitalForm((f) => ({ ...f, temperatureC: e.target.value }))} placeholder={`${t('personnel.accueil.temperature')} (°C)`} inputMode="decimal" className={inputCls} />
-                    <input value={vitalForm.tension} onChange={(e) => setVitalForm((f) => ({ ...f, tension: e.target.value }))} placeholder={`${t('personnel.accueil.taGauche')} (120/80)`} className={inputCls} />
+                    <input value={vitalForm.tensionGauche} onChange={(e) => setVitalForm((f) => ({ ...f, tensionGauche: e.target.value }))} placeholder={`${t('personnel.accueil.taGauche')} (120/80)`} aria-label={t('personnel.accueil.taGauche')} className={inputCls} />
+                    <input value={vitalForm.tensionDroite} onChange={(e) => setVitalForm((f) => ({ ...f, tensionDroite: e.target.value }))} placeholder={`${t('personnel.accueil.taDroite')} (120/80)`} aria-label={t('personnel.accueil.taDroite')} className={inputCls} />
                     <input value={vitalForm.pouls} onChange={(e) => setVitalForm((f) => ({ ...f, pouls: e.target.value }))} placeholder={t('personnel.accueil.pouls')} inputMode="numeric" className={inputCls} />
                     <input value={vitalForm.spo2} onChange={(e) => setVitalForm((f) => ({ ...f, spo2: e.target.value }))} placeholder={t('personnel.accueil.spo2')} inputMode="numeric" className={inputCls} />
                     <input value={vitalForm.glycemie} onChange={(e) => setVitalForm((f) => ({ ...f, glycemie: e.target.value }))} placeholder={t('personnel.accueil.glycemie')} inputMode="decimal" className={inputCls} />
                     <input value={vitalForm.poids} onChange={(e) => setVitalForm((f) => ({ ...f, poids: e.target.value }))} placeholder={t('personnel.accueil.poids')} inputMode="decimal" className={inputCls} />
+                    <input value={vitalForm.taille} onChange={(e) => setVitalForm((f) => ({ ...f, taille: e.target.value }))} placeholder={t('personnel.accueil.taille')} inputMode="decimal" className={inputCls} />
                   </div>
                   <button type="submit" disabled={savingVitaux} className="w-full rounded-lg bg-[#0F2C52] px-4 py-2 text-xs font-semibold text-white hover:bg-[#16395F] disabled:opacity-60 dark:bg-mint-600">
                     {savingVitaux ? <LoadingSpinner size="sm" /> : t('personnel.actes.vitauxAjouter')}

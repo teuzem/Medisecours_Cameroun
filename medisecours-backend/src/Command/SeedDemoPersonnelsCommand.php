@@ -56,7 +56,6 @@ class SeedDemoPersonnelsCommand extends Command
 
     /** Image de démonstration (PNG 1×1) pour les signatures enregistrées. */
     private const SIGNATURE_IMAGE_DEMO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
-
     /**
      * @var array<int, array{email: string, prenom: string, nom: string, type: string, fonction: string, ordre: ?string, photo: string, couverture: string, notes: array<int, int>}>
      */
@@ -878,13 +877,86 @@ class SeedDemoPersonnelsCommand extends Command
             return;
         }
 
+        $image = self::demoSignatureImage($user);
+
         $this->em->persist((new SignatureNumerique())
             ->setUtilisateur($user)
-            ->setImageData(self::SIGNATURE_IMAGE_DEMO)
-            ->setHashSha256(hash('sha256', self::SIGNATURE_IMAGE_DEMO.'|'.(string) $user->getId()))
+            ->setImageData($image)
+            ->setHashSha256(hash('sha256', $image))
             ->setGrade($this->short($grade, 120))
             ->setSignedAt(new \DateTimeImmutable())
             ->setEstActive(true));
+    }
+
+    /**
+     * Image de signature de démonstration DISTINCTE par utilisateur :
+     * un paraphe déterministe dérivé de l'identifiant (courbe pseudo-aléatoire
+     * lissée + initiales) évite de recopier la même signature sur tous les
+     * profils du jeu de données de démo. GD étant optionnel, le repli reste
+     * le PNG constant historique.
+     */
+    private static function demoSignatureImage(User $user): string
+    {
+        if (!function_exists('imagecreatetruecolor')) {
+            return self::SIGNATURE_IMAGE_DEMO;
+        }
+
+        $seed = crc32(((string) $user->getId()).'|'.(string) $user->getEmail());
+        mt_srand($seed);
+
+        $width = 280;
+        $height = 96;
+        $image = imagecreatetruecolor($width, $height);
+        imagesavealpha($image, true);
+        $transparent = imagecolorallocatealpha($image, 0, 0, 0, 127);
+        imagefill($image, 0, 0, $transparent);
+
+        $palettes = [
+            [30, 58, 95],
+            [23, 74, 107],
+            [17, 115, 90],
+            [88, 28, 135],
+            [127, 29, 29],
+            [21, 94, 117],
+        ];
+        [$r, $g, $b] = $palettes[$seed % count($palettes)];
+        $ink = imagecolorallocate($image, $r, $g, $b);
+
+        // Paraphe : polyligne lissée pseudo-aléatoire mais déterministe.
+        $points = [];
+        $x = 14 + ($seed % 14);
+        $y = 56 + ($seed % 10) - 5;
+        $points[] = [$x, $y];
+        for ($i = 0; $i < 5; $i++) {
+            $x += 34 + mt_rand(-8, 14);
+            $y = 18 + mt_rand(0, 52);
+            $points[] = [min($x, $width - 84), $y];
+        }
+        for ($i = 1; $i < count($points); $i++) {
+            [$x1, $y1] = $points[$i - 1];
+            [$x2, $y2] = $points[$i];
+            for ($d = -1; $d <= 1; $d++) {
+                imageline($image, $x1, $y1 + $d, $x2, $y2 + $d, $ink);
+                imageline($image, $x1, $y1 + $d - 1, $x2, $y2 + $d - 1, $ink);
+            }
+        }
+        // Trait croisé de fin de paraphe.
+        imageline($image, $width - 96, 74, $width - 18, 22, $ink);
+        imageline($image, $width - 92, 30, $width - 34, 68, $ink);
+
+        // Initiales du signataire.
+        $initials = mb_strtoupper(mb_substr((string) $user->getPrenom(), 0, 1).mb_substr((string) $user->getNom(), 0, 1));
+        if ($initials !== '') {
+            imagestring($image, 5, $width - 78, 40, $initials, $ink);
+        }
+
+        ob_start();
+        imagepng($image);
+        $binary = (string) ob_get_clean();
+        imagedestroy($image);
+        mt_srand();
+
+        return 'data:image/png;base64,'.base64_encode($binary);
     }
 
     /**

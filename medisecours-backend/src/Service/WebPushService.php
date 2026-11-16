@@ -80,6 +80,9 @@ final class WebPushService
         }
 
         $jwt = $this->buildVapidJwt($endpoint);
+        if ($jwt === null) {
+            return ['ok' => false, 'status' => 0, 'gone' => false, 'error' => 'Clé privée VAPID invalide ou signature impossible'];
+        }
 
         try {
             $response = $this->httpClient->request('POST', $endpoint, [
@@ -167,12 +170,25 @@ final class WebPushService
             . $tag;
     }
 
-    /** JWT VAPID (ES256) pour l'audience = origine de l'endpoint. */
-    private function buildVapidJwt(string $endpoint): string
+    /**
+     * JWT VAPID (ES256) pour l'audience = origine de l'endpoint.
+     *
+     * Accepte deux formats de clé privée :
+     *  - PEM ("-----BEGIN (EC )?PRIVATE KEY-----"), éventuellement sur une
+     *    seule ligne avec \\n littéral (le constructeur les rétablit),
+     *  - clé brute base64url (43 caractères pour P-256) exportée par
+     *    `app:generate-vapid-keys`, convertie ici en PEM SEC1.
+     *
+     * Retourne null au lieu de lever une exception : un échec de signature
+     * ne doit jamais faire échouer un envoi de rappels.
+     */
+    private function buildVapidJwt(string $endpoint): ?string
     {
         $parts = parse_url($endpoint);
         if (!is_array($parts) || !isset($parts['scheme'], $parts['host'])) {
-            throw new \RuntimeException('Endpoint invalide');
+            $this->logger?->warning('Endpoint push invalide', ['endpoint' => $endpoint]);
+
+            return null;
         }
         $audience = $parts['scheme'] . '://' . $parts['host'];
         if (isset($parts['port'])) {
@@ -187,16 +203,56 @@ final class WebPushService
         ], JSON_THROW_ON_ERROR));
 
         $signingInput = $header . '.' . $payload;
-        $key = openssl_pkey_get_private((string) $this->vapidPrivateKey);
+        $key = $this->loadVapidPrivateKey();
         if ($key === false) {
-            throw new \RuntimeException('Clé privée VAPID invalide (format PEM attendu)');
+            $this->logger?->error('Clé privée VAPID invalide (format PEM ou base64url attendu).');
+
+            return null;
         }
         $derSignature = '';
         if (!openssl_sign($signingInput, $derSignature, $key, OPENSSL_ALGO_SHA256)) {
-            throw new \RuntimeException('Signature VAPID impossible');
+            $this->logger?->error('Signature VAPID impossible.');
+
+            return null;
         }
 
         return $signingInput . '.' . self::base64UrlEncode(self::derToRawEcdsa($derSignature));
+    }
+
+    /**
+     * Charge la clé privée VAPID : PEM direct, ou brut base64url (P-256)
+     * converti en PEM SEC1. Retourne false si le format est inexploitable.
+     *
+     * @return resource|\OpenSSLAsymmetricKey|false
+     */
+    private function loadVapidPrivateKey()
+    {
+        $key = openssl_pkey_get_private($this->vapidPrivateKey);
+        if ($key !== false) {
+            return $key;
+        }
+
+        $raw = self::base64UrlDecode(trim($this->vapidPrivateKey));
+        if (strlen($raw) === 32) {
+            // PKCS#8 (PrivateKeyInfo) enveloppant une clé EC P-256 brute :
+            // SEQUENCE { INTEGER 0, AlgorithmIdentifier(ecPublicKey, prime256v1),
+            //   OCTET STRING { SEQUENCE { INTEGER 1, OCTET STRING[32] } } }
+            $derHex = '303f020100'
+                . '301306072a8648ce3d0201'      // AlgorithmIdentifier : OID ecPublicKey
+                . '06082a8648ce3d030107'        // OID prime256v1
+                . '0425'                         // OCTET STRING { SEC1 ECPrivateKey }
+                . '30250201010420'               // SEQUENCE { INTEGER 1, OCTET STRING[32] privé }
+                . bin2hex($raw);
+            $der = hex2bin($derHex);
+            if ($der === false) {
+                return false;
+            }
+            $pem = "-----BEGIN PRIVATE KEY-----\n" . chunk_split(base64_encode($der), 64, "\n") . "-----END PRIVATE KEY-----\n";
+
+            return openssl_pkey_get_private($pem);
+        }
+
+        return false;
     }
 
     /** Convertit une signature ECDSA DER (openssl) en R||S brut (64 octets). */

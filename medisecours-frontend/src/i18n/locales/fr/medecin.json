@@ -703,6 +703,9 @@
     "registeredTitle": "Signature enregistrée",
     "noneYet": "Aucune signature enregistrée pour le moment.",
     "fingerprint": "Empreinte {{hash}}",
+    "gradeFromRole": "Grade attribué automatiquement d’après votre profil",
+    "gradeReset": "Réinitialiser sur le rôle du profil",
+    "gradeSaved": "Grade mis à jour.",
     "directorSigned": "Signature du dirigeant enregistrée",
     "directorUnsigned": "Signature du dirigeant non enregistrée"
   }

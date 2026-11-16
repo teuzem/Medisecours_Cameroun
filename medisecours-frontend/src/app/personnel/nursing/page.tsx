@@ -114,7 +114,7 @@ function formatDateTime(value: string, locale: string): string {
 
 function KpiCard({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-xl border border-[#E3DED2] bg-white p-3.5 dark:border-white/10 dark:bg-[#0B1A33]">
+    <div className="rounded-xl border border-[#E3DED2] bg-white p-5 dark:border-white/10 dark:bg-[#0B1A33]">
       <p className="text-[11px] font-medium text-[#6B7C93] dark:text-white/55">{label}</p>
       <p className="mt-2 font-display text-[1.6rem] font-semibold leading-none tabular-nums text-[#0F2C52] dark:text-white">
         {value}
@@ -380,7 +380,7 @@ export default function NursingPage() {
       </div>
 
       {/* KPI band : squelettes pendant le premier chargement (pas de faux 0) */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-busy={tableauLoading}>
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4" aria-busy={tableauLoading}>
         {tableauError && !tableau ? (
           <div role="alert" className="col-span-full flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-200">
             <span>{t('personnel.nursing.erreurs.tableau')}</span>

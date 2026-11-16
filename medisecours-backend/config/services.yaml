@@ -41,6 +41,17 @@ parameters:
   app.webauthn_rp_name: '%env(default:app.webauthn_rp_name_default:WEBAUTHN_RP_NAME)%'
   app.webauthn_rp_id_default: ''
   app.webauthn_rp_id: '%env(default:app.webauthn_rp_id_default:WEBAUTHN_RP_ID)%'
+  # Google Agenda (connexion OAuth pour l'ajout automatique des rappels).
+  # Le client peut reprendre le même OAuth que la connexion Google (GOOGLE_CLIENT_ID) ;
+  # sans secret client, l'intégration est simplement désactivée (l'app reste fonctionnelle).
+  app.google_client_id_default: ''
+  app.google_client_id: '%env(default:app.google_client_id_default:GOOGLE_CLIENT_ID)%'
+  app.google_calendar_client_id_default: ''
+  app.google_calendar_client_id: '%env(default:app.google_calendar_client_id_default:GOOGLE_CALENDAR_CLIENT_ID)%'
+  app.google_calendar_client_secret_default: ''
+  app.google_calendar_client_secret: '%env(default:app.google_calendar_client_secret_default:GOOGLE_CALENDAR_CLIENT_SECRET)%'
+  app.google_calendar_redirect_uri_default: ''
+  app.google_calendar_redirect_uri: '%env(default:app.google_calendar_redirect_uri_default:GOOGLE_CALENDAR_REDIRECT_URI)%'
 services:
   _defaults:
     autowire: true
@@ -67,6 +78,11 @@ services:
       string $vapidPublicKey: '%env(default:app.empty_string:VAPID_PUBLIC_KEY)%'
       string $vapidPrivateKey: '%env(default:app.empty_string:VAPID_PRIVATE_KEY)%'
       string $vapidSubject: '%env(default:app.vapid_subject_default:VAPID_SUBJECT)%'
+      string $frontendUrl: '%app.frontend_url%'
+      string $googleCalendarClientId: '%app.google_calendar_client_id%'
+      string $googleCalendarClientSecret: '%app.google_calendar_client_secret%'
+      string $googleCalendarRedirectUri: '%app.google_calendar_redirect_uri%'
+      string $googleClientId: '%app.google_client_id%'
   # PSR-3 fallback explicite : symfony/monolog-bundle n'est pas installé.
   # Le framework expose `logger` (NullLogger) aux injections, mais on garantit
   # ici que Psr\Log\LoggerInterface est toujours résoluble - certains chemins

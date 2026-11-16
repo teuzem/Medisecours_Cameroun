@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -697,7 +697,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
     { icon: Navigation, label: t('etablissement.analytics.kpiItineraire'), value: data?.totaux.itineraire ?? 0, tile: 'blue' as const },
     { icon: Siren, label: t('etablissement.analytics.kpiSos'), value: data?.totaux.sos ?? 0, tile: 'red' as const, highlight: (data?.totaux.sos ?? 0) > 0 },
     { icon: Bookmark, label: t('etablissement.analytics.kpiSauvegarde'), value: data?.totaux.sauvegarde ?? 0, tile: 'violet' as const },
-    { icon: Share2, label: t('etablissement.analytics.kpiPartage'), value: data?.totaux.partage ?? 0, tile: 'amber' as const },
+    { icon: Share2, label: t('etablissement.analytics.kpiPartage'), value: data?.totaux.partage ?? 0, tile: 'sky' as const },
   ]
 
   return (
@@ -746,7 +746,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
 
       {loading ? (
         <div className="mt-6 space-y-4">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="h-24 animate-pulse rounded-lg bg-slate-200/70 dark:bg-slate-800/60" />
             ))}
@@ -798,7 +798,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
           </div>
 
           {/* KPI row */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {kpis.map((kpi, i) => (
               <StatCard key={kpi.label} icon={kpi.icon} label={kpi.label} animateTo={kpi.value} tile={kpi.tile} highlight={kpi.highlight} delay={i * 60} />
             ))}

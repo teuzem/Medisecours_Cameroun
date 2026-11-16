@@ -23,6 +23,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts'
 import { useTranslation } from 'react-i18next'
 import { fetcher } from '../../lib/fetcher'
 import LoadingSpinner from '../../components/ui/LoadingSpinner'
+import RemindersCard from '../../components/reminders/RemindersCard'
 import { useToast } from '../../components/ui/Toast'
 
 const CHART_COLORS = ['#1E3A5F', '#0EA274', '#10B981', '#A7F3D0', '#D1FAE5']
@@ -273,6 +274,9 @@ export default function AdminOverview() {
           <SummaryCard key={card.label} {...card} />
         ))}
       </section>
+
+      {/* Rappels : notifications push persistantes + Google Agenda automatique */}
+      <RemindersCard />
 
       <section className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[1.6fr_1fr]">
         <SoftPanel className="p-5 sm:p-6">

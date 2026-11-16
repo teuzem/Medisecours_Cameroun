@@ -60,10 +60,11 @@ class SignatureController extends AbstractController
     }
 
     /**
-     * Body JSON : { imageData: "data:image/png;base64,...", grade?: string|null }
+     * Body JSON : { imageData?: "data:image/png;base64,...", grade?: string|null }
      *
-     * Chaque nouvel enregistrement désactive la signature précédente
-     * (historique conservé pour la piste d'audit / non-répudiation).
+     * Avec imageData : chaque nouvel enregistrement désactive la signature
+     * précédente (historique conservé pour la piste d'audit / non-répudiation).
+     * Sans imageData : le grade de la signature active est mis à jour seul.
      */
     #[Route('/signature', name: 'save', methods: ['POST'])]
     public function save(): JsonResponse
@@ -74,12 +75,17 @@ class SignatureController extends AbstractController
         $this->schemaSelfHeal->ensureWriteSchema('me_signature_save');
         $data = $this->getRequestJson();
 
+        // imageData est optionnel : absent => mise à jour du grade seul
+        // (la signature active est conservée, seul le libellé change).
         $imageData = $data['imageData'] ?? null;
-        if (!is_string($imageData) || !preg_match(self::DATA_URI_PATTERN, $imageData)) {
-            throw new BadRequestHttpException('Signature invalide : un data URI PNG/JPEG/WebP est attendu.');
-        }
-        if (strlen($imageData) > self::MAX_IMAGE_BYTES) {
-            throw new BadRequestHttpException('Signature trop volumineuse (2 Mo max).');
+        $imageData = is_string($imageData) && $imageData !== '' ? $imageData : null;
+        if ($imageData !== null) {
+            if (!preg_match(self::DATA_URI_PATTERN, $imageData)) {
+                throw new BadRequestHttpException('Signature invalide : un data URI PNG/JPEG/WebP est attendu.');
+            }
+            if (strlen($imageData) > self::MAX_IMAGE_BYTES) {
+                throw new BadRequestHttpException('Signature trop volumineuse (2 Mo max).');
+            }
         }
 
         $grade = null;
@@ -89,6 +95,21 @@ class SignatureController extends AbstractController
                 throw new BadRequestHttpException('Grade trop long (120 caractères max).');
             }
             $grade = $grade === '' ? null : $grade;
+        }
+
+        // Mise à jour ciblée du grade uniquement : l'utilisateur garde son
+        // image de signature active, seul le libellé de fonction change.
+        // Utile quand le grade affiché doit refléter le rôle du profil
+        // (personnel soignant ou médecin) plutôt que l'ancienne valeur.
+        if ($imageData === null) {
+            $active = $this->signatureRepository->findOneActiveByUser($user);
+            if (!$active instanceof SignatureNumerique) {
+                throw new BadRequestHttpException('Aucune signature enregistrée : dessinez ou importez d’abord une signature.');
+            }
+            $active->setGrade($grade);
+            $this->em->flush();
+
+            return new JsonResponse($this->serializeSignature($active, $user));
         }
 
         $this->signatureRepository->deactivateAllForUser($user);

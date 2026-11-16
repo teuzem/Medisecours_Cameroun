@@ -21,8 +21,8 @@ export default function PersonnelParametresPage() {
         description={t('personnel.parametres.description')}
       />
       <div className="mt-5 space-y-5">
-        <PersonnelIdentitySettings />
         <PersonnelCouverture />
+        <PersonnelIdentitySettings />
         <SignatureSettings />
       </div>
     </div>

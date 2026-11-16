@@ -24,7 +24,7 @@ import PrintableEstablishmentHeader, { PrintableLegalFooter } from '../../../com
 import GlassCard from '../../../components/ui/GlassCard'
 import SectionHeader from '../../../components/ui/SectionHeader'
 import { useToast } from '../../../components/ui/Toast'
-import PushRemindersCard from '../../../components/patient/PushRemindersCard'
+import RemindersCard from '../../../components/reminders/RemindersCard'
 
 type Dose = {
   id: number
@@ -241,7 +241,7 @@ export default function PatientVaccinationEnfantPage() {
                   </div>
                 ) : null}
               </GlassCard>
-              <PushRemindersCard />
+              <RemindersCard />
             </div>
 
             {/* Tableau des doses */}

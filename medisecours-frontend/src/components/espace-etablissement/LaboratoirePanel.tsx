@@ -209,8 +209,8 @@ export default function LaboratoirePanel({ centreId }: { centreId: number }) {
             <div className="mt-2 h-2.5 w-64 max-w-full animate-pulse rounded bg-slate-100 dark:bg-white/5" />
           </div>
         </div>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          {Array.from({ length: 5 }).map((_, index) => (
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
               className="h-[92px] animate-pulse rounded-xl border border-slate-100 bg-slate-50 dark:border-white/5 dark:bg-white/[0.03]"
@@ -288,13 +288,13 @@ export default function LaboratoirePanel({ centreId }: { centreId: number }) {
         }
       />
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiTile
           icon={Clock3}
           label={t('etablissement.labo.kpi.attente')}
           value={formatNumber(data.enAttente ?? 0, locale)}
           caption={t('etablissement.labo.attenteDetail')}
-          tone="bg-amber-500"
+          tone="bg-[#1E3A5F]"
           delay={0}
         />
         <KpiTile

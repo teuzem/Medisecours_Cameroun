@@ -93,7 +93,7 @@ export default function PosteIndicateurs() {
         {type === 'AMBULANCIER' && (
           <>
             <StatCard label={t('personnel.dashboard.interventionsJour')} value={stats?.interventionsJour ?? 0} icon={Ambulance} tile="red" />
-            <StatCard label={t('personnel.dashboard.sosEnCours')} value={stats?.sos?.EN_COURS ?? 0} icon={Activity} tile="amber" />
+            <StatCard label={t('personnel.dashboard.sosEnCours')} value={stats?.sos?.EN_COURS ?? 0} icon={Activity} tile="sky" />
           </>
         )}
 

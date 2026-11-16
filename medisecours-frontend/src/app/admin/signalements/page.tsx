@@ -292,10 +292,10 @@ export default function AdminSignalementsPage() {
         </p>
       </section>
 
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <section className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         <Metric label={t('admin.signalements.statTotal')} value={stats.total} />
         <Metric label={t('admin.signalements.statNouveaux')} value={stats.nouveaux} tone="red" />
-        <Metric label={t('admin.signalements.statEnCours')} value={stats.enCours} tone="amber" />
+        <Metric label={t('admin.signalements.statEnCours')} value={stats.enCours} tone="navy" />
         <Metric label={t('admin.signalements.statTraites')} value={stats.traites} tone="green" />
         <Metric label={t('admin.signalements.statRejetes')} value={stats.rejetes} />
       </section>
@@ -464,13 +464,14 @@ function Metric({
 }: {
   label: string
   value: number
-  tone?: 'neutral' | 'red' | 'amber' | 'green'
+  tone?: 'neutral' | 'red' | 'amber' | 'green' | 'navy'
 }) {
   const tones = {
     neutral: 'bg-white text-[#172216]',
     red: 'bg-red-50 text-red-700',
     amber: 'bg-amber-50 text-amber-800',
     green: 'bg-emerald-50 text-emerald-700',
+    navy: 'bg-[#EAF0F7] text-[#1E3A5F] dark:bg-white/5 dark:text-emerald-300',
   }
 
   return (

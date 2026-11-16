@@ -20,7 +20,7 @@ import {
   Menu,
   MessageCircle,
   Settings,
-  ShieldHalf,
+  ShieldCheck,
   Siren,
   Star,
   Syringe,
@@ -79,7 +79,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/patient/messages', key: 'messages', icon: MessageCircle, badge: 'messages' },
       { href: '/patient/notifications', key: 'notifications', icon: Bell },
-      { href: '/patient/securite', key: 'securite', icon: ShieldHalf },
+      { href: '/patient/securite', key: 'securite', icon: ShieldCheck },
       { href: '/patient/parametres', key: 'parametres', icon: Settings },
     ],
   },

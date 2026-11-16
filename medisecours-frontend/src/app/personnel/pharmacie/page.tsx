@@ -9,6 +9,7 @@ import api from '../../../api/axios'
 import GlassCard from '../../../components/ui/GlassCard'
 import PosteIndicateurs from '../components/PosteIndicateurs'
 import RappelsPatients from '../../../components/personnel/RappelsPatients'
+import RemindersCard from '../../../components/reminders/RemindersCard'
 import LoadingSpinner from '../../../components/ui/LoadingSpinner'
 import Modal from '../../../components/ui/Modal'
 import { useToast } from '../../../components/ui/Toast'
@@ -189,6 +190,7 @@ export default function PersonnelPharmaciePage() {
 
       {/* Rappels patients (ordonnances en attente) : relance manuelle idempotente */}
       <RappelsPatients types={['PHARMACIE']} maxVisible={4} className="mt-4" />
+      <RemindersCard className="mt-4" />
 
       <div className="mt-4">
         <label htmlFor="pharm-filter" className="mb-1.5 block text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">

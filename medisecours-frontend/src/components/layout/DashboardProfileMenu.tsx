@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
-import { BadgeCheck, BookOpen, ChevronDown, LogOut, Settings, ShieldHalf, UserRound } from 'lucide-react'
+import { BadgeCheck, BookOpen, ChevronDown, LogOut, Settings, ShieldCheck, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import UserAvatar from '../ui/UserAvatar'
@@ -201,7 +201,7 @@ export default function DashboardProfileMenu({
                   onClick={close}
                   className={`flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition ${styles.item}`}
                 >
-                  <ShieldHalf className={`h-4 w-4 shrink-0 ${styles.itemIcon}`} aria-hidden="true" />
+                  <ShieldCheck className={`h-4 w-4 shrink-0 ${styles.itemIcon}`} aria-hidden="true" />
                   {t('dashboard.profil.securite', 'Sécurité')}
                 </Link>
               ) : null}

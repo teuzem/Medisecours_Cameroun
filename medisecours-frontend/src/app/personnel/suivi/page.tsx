@@ -42,7 +42,7 @@ type Compteur = { key: string; icon: LucideIcon; tone: string; labelKey: string 
 const COMPTEURS: Compteur[] = [
   { key: 'admissionsJour', icon: Users, tone: 'bg-[#EAF0F7] text-[#1E3A5F]', labelKey: 'personnel.suivi.admissionsJour' },
   { key: 'dossiersOuverts', icon: ClipboardList, tone: 'bg-[#E7F7F0] text-[#14735A]', labelKey: 'personnel.suivi.dossiersOuverts' },
-  { key: 'soinsPlanifies', icon: Activity, tone: 'bg-[#FFF4DA] text-[#8A5A00]', labelKey: 'personnel.suivi.soinsPlanifies' },
+  { key: 'soinsPlanifies', icon: Activity, tone: 'bg-[#EAF0F7] text-[#1E3A5F]', labelKey: 'personnel.suivi.soinsPlanifies' },
   { key: 'pharmacieEnAttente', icon: Package, tone: 'bg-[#F1ECFF] text-[#5140A8]', labelKey: 'personnel.suivi.pharmacieEnAttente' },
   { key: 'sosOuvertes', icon: Siren, tone: 'bg-[#FFEDEA] text-[#B23A2E]', labelKey: 'personnel.suivi.sosOuvertes' },
 ]
@@ -88,7 +88,7 @@ export default function PersonnelSuiviPage() {
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {COMPTEURS.map((compteur) => {
           const Icon = compteur.icon
           return (

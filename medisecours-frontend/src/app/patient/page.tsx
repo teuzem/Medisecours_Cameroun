@@ -38,6 +38,7 @@ import {
   UNREAD_NOTIFICATIONS_KEY,
 } from '../../lib/keys'
 import GlassCard from '../../components/ui/GlassCard'
+import RemindersCard from '../../components/reminders/RemindersCard'
 import SectionHeader from '../../components/ui/SectionHeader'
 import StatCard from '../../components/ui/StatCard'
 import EstablishmentCard from '../../components/patient/EstablishmentCard'
@@ -241,24 +242,24 @@ export default function PatientHomePage() {
           <StatCard icon={MessageSquare} label={t('patient.home.statUnreadMessages')} value={statUnreadMessages} tile="mint" delay={120} />
         </Link>
         <Link href="/patient/notifications" className="block min-w-0 rounded-xl">
-          <StatCard icon={Bell} label={t('patient.home.statUnreadNotifications')} value={statUnreadNotifs} tile="amber" delay={180} />
+          <StatCard icon={Bell} label={t('patient.home.statUnreadNotifications')} value={statUnreadNotifs} tile="sky" delay={180} />
         </Link>
       </div>
 
       {/* Module santé indisponible sur cette instance (backend non déployé) */}
       {healthModuleMissing ? (
-        <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-500/25 dark:bg-amber-500/10">
+        <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary-100 bg-primary-50 p-4 dark:border-primary-800 dark:bg-primary-900/30">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-primary-600 dark:text-mint-400" aria-hidden="true" />
             <div>
-              <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">{t('patient.home.healthModuleUnavailable')}</p>
-              <p className="mt-0.5 text-[11px] text-amber-800/80 dark:text-amber-200/70">{t('patient.home.healthModuleUnavailableDesc')}</p>
+              <p className="text-xs font-semibold text-primary-900 dark:text-primary-100">{t('patient.home.healthModuleUnavailable')}</p>
+              <p className="mt-0.5 text-[11px] text-primary-900/75 dark:text-primary-100/70">{t('patient.home.healthModuleUnavailableDesc')}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={retryHealthModule}
-            className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-amber-300 px-3 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 dark:border-amber-500/30 dark:text-amber-200 dark:hover:bg-amber-500/10"
+            className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-primary-200 px-3 text-xs font-semibold text-primary-900 transition hover:bg-primary-100 dark:border-primary-800 dark:text-primary-100 dark:hover:bg-primary-900/40"
           >
             {t('patient.home.retry')}
           </button>
@@ -290,7 +291,7 @@ export default function PatientHomePage() {
                   : t('patient.home.inDays', { count: rappel.joursAvant })
               return (
                 <li key={`${rappel.type}-${rappel.referenceId}-${rappel.dateDay}`} className="flex items-center gap-3 px-5 py-3">
-                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${rappel.enRetard ? 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300' : 'bg-mint-50 text-primary-700 dark:bg-primary-500/10 dark:text-mint-200'}`}>
+                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${rappel.enRetard ? 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-300' : 'bg-mint-50 text-primary-700 dark:bg-primary-500/10 dark:text-mint-200'}`}>
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <Link href={rappel.linkPath} className="min-w-0 flex-1">
@@ -298,7 +299,7 @@ export default function PatientHomePage() {
                     <p className="mt-0.5 text-[11px] text-slate-400">
                       {new Date(rappel.dateDay).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}
                       {' · '}
-                      <span className={rappel.enRetard ? 'font-semibold text-amber-700 dark:text-amber-300' : ''}>{when}</span>
+                      <span className={rappel.enRetard ? 'font-semibold text-red-700 dark:text-red-300' : ''}>{when}</span>
                     </p>
                   </Link>
                   <a
@@ -317,6 +318,9 @@ export default function PatientHomePage() {
           </ul>
         )}
       </GlassCard>
+
+      {/* Notifications push persistantes + Google Agenda automatique */}
+      <RemindersCard className="mt-4" />
 
       {/* Maternité et enfant : suivi actif */}
       {hasMaternity ? (

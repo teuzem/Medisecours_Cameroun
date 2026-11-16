@@ -31,7 +31,7 @@ export function SosStatsTiles({ stats }: { stats: SosStatsMoi | null }) {
       label: t('sos.statsDelaiReaction'),
       valeur: secondesLisible(stats.delaiMoyenPriseEnChargeSec) ?? '-',
       icone: Timer,
-      teinte: 'text-amber-600 dark:text-amber-400',
+      teinte: 'text-sky-600 dark:text-sky-400',
     },
     {
       label: t('sos.statsDelaiArrivee'),

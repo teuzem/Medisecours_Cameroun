@@ -21,6 +21,7 @@ import LoadingSpinner from '../../../components/ui/LoadingSpinner'
 import UserAvatar from '../../../components/ui/UserAvatar'
 import { useToast } from '../../../components/ui/Toast'
 import PosteIndicateurs from '../components/PosteIndicateurs'
+import MaternityBadges, { MaternityCallout, type MaternityFlag } from '../../../components/personnel/MaternityBadge'
 
 import { apiErrorMessage } from '../../../lib/apiError'
 type PatientLite = {
@@ -36,6 +37,7 @@ type PatientLite = {
   nombreVisites?: number
   derniereVisiteAt?: string | null
   dossierCreeLe?: string | null
+  maternite?: MaternityFlag
 }
 
 type VitalFields = {
@@ -349,6 +351,7 @@ export default function PersonnelAccueilPage() {
                       <p className="truncate text-sm font-semibold text-[#111827] dark:text-white">
                         {patient.prenom} {patient.nom}
                       </p>
+                      <MaternityBadges flag={patient.maternite} />
                       {patient.dossierId ? (
                         <span className="inline-flex items-center rounded-full bg-mint-50 px-2 py-0.5 text-[10px] font-semibold text-mint-700 dark:bg-mint-500/10 dark:text-mint-300">
                           {t('personnel.accueil.dossierOuvert')}
@@ -402,6 +405,11 @@ export default function PersonnelAccueilPage() {
                 <p className="truncate text-sm font-semibold text-[#111827] dark:text-white">
                   {selected.prenom} {selected.nom}
                 </p>
+                {selected.maternite?.enceinte || selected.maternite?.mereBebe ? (
+                  <div className="mt-1">
+                    <MaternityBadges flag={selected.maternite} />
+                  </div>
+                ) : null}
                 <p className="truncate text-xs text-[#6B7280] dark:text-[#9CA3AF]">
                   {selected.telephone ?? selected.email ?? t('personnel.accueil.sansContact')}
                 </p>
@@ -459,6 +467,8 @@ export default function PersonnelAccueilPage() {
 
           {admissionOpen ? (
             <form onSubmit={submit} className="mt-5 border-t border-[#F3F4F6] pt-5 dark:border-white/10">
+              <MaternityCallout flag={selected.maternite} />
+
               <div>
                 <label htmlFor="motifs" className="mb-1 block text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">
                   {t('personnel.accueil.motifs')}

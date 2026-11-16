@@ -21,6 +21,7 @@ import {
   confirmTotpFactor, deletePasskey, deleteTotpFactor, enrollTotp, fetchAuditLog, fetchOverview,
   fetchPasskeys, fetchRecoveryCodes, fetchSessions, generateRecoveryCodes, revokeOtherSessions, revokeSession,
   sendEmailProofCode, setSessionTrusted, updateSettings, passkeyRegistrationOptions, confirmPasskeyRegistration,
+  setAdvancedProtection, setRecoveryEmail, verifyRecoveryEmailCode, resendRecoveryEmailCode, deleteRecoveryEmail,
   type AuditEntry, type PasskeyInfo, type SecurityOverview, type SecuritySession, type SecuritySettings,
 } from '@/lib/security'
 import { registerPasskey } from '@/lib/webauthn'
@@ -50,17 +51,18 @@ function SecurityScore({ overview }: { overview: SecurityOverview }) {
   const { account, mfa, settings } = overview
 
   const checks = useMemo(() => [
-    { key: 'emailVerified', done: account.emailVerified, points: 15 },
-    { key: 'totpEnabled', done: mfa.factors.length > 0, points: 30 },
+    { key: 'emailVerified', done: account.emailVerified, points: 10 },
+    { key: 'totpEnabled', done: mfa.factors.length > 0, points: 25 },
     { key: 'passkeyRegistered', done: mfa.passkeys > 0, points: 20 },
     { key: 'recoveryCodes', done: mfa.recoveryCodes.remaining > 0, points: 15 },
     { key: 'sensitiveProtection', done: settings.requireMfaForSensitive, points: 10 },
     { key: 'loginAlerts', done: settings.loginNotifications || settings.newDeviceAlerts, points: 10 },
+    { key: 'advancedProtection', done: settings.advancedProtection, points: 10 },
   ], [account, mfa, settings])
 
   const score = checks.reduce((total, check) => total + (check.done ? check.points : 0), 0)
   const levelKey = score >= 80 ? 'levelExcellent' : score >= 60 ? 'levelGood' : score >= 40 ? 'levelFair' : 'levelWeak'
-  const tone = score >= 80 ? '#059669' : score >= 60 ? '#1E3A5F' : score >= 40 ? '#b45309' : '#dc2626'
+  const tone = score >= 80 ? '#059669' : score >= 60 ? '#1E3A5F' : score >= 40 ? '#334155' : '#dc2626'
   const radius = 52
   const circumference = 2 * Math.PI * radius
   const dashOffset = circumference * (1 - score / 100)
@@ -334,7 +336,7 @@ function TwoFactorCard({ overview, onRefresh }: { overview: SecurityOverview; on
     <GlassCard className="p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 items-start gap-3">
-          <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${mfaEnabled ? 'bg-mint-50 text-mint-600 dark:bg-mint-500/10 dark:text-mint-400' : 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400'}`}>
+          <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${mfaEnabled ? 'bg-mint-50 text-mint-600 dark:bg-mint-500/10 dark:text-mint-400' : 'bg-primary-50 text-primary-600 dark:bg-primary-900/40 dark:text-mint-400'}`}>
             {mfaEnabled ? <ShieldCheck className="h-6 w-6" aria-hidden="true" /> : <ShieldX className="h-6 w-6" aria-hidden="true" />}
           </div>
           <div className="min-w-0">
@@ -342,7 +344,7 @@ function TwoFactorCard({ overview, onRefresh }: { overview: SecurityOverview; on
             <p className="mt-0.5 text-xs leading-5 text-slate-500 dark:text-slate-400">{t('security.twoFactor.subtitle')}</p>
           </div>
         </div>
-        <span className={`wdg-chip ${mfaEnabled ? 'wdg-chip--mint' : 'wdg-chip--amber'}`}>
+        <span className={`wdg-chip ${mfaEnabled ? 'wdg-chip--mint' : 'wdg-chip--slate'}`}>
           {mfaEnabled ? t('security.twoFactor.enabled') : t('security.twoFactor.disabled')}
         </span>
       </div>
@@ -563,7 +565,8 @@ function PasskeysCard({ overview, onRefresh }: { overview: SecurityOverview; onR
       </div>
 
       {!supported && (
-        <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100">
+        <p className="mt-3 flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+          <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           {t('security.passkeys.notSupported')}
         </p>
       )}
@@ -723,7 +726,7 @@ function RecoveryCodesCard({ overview, onRefresh }: { overview: SecurityOverview
     <GlassCard className="p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 items-start gap-3">
-          <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${remaining > 0 ? 'bg-mint-50 text-mint-600 dark:bg-mint-500/10 dark:text-mint-400' : 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400'}`}>
+          <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${remaining > 0 ? 'bg-mint-50 text-mint-600 dark:bg-mint-500/10 dark:text-mint-400' : 'bg-urgence-50 text-urgence-600 dark:bg-urgence-500/10 dark:text-urgence-400'}`}>
             <KeyRound className="h-6 w-6" aria-hidden="true" />
           </div>
           <div className="min-w-0">
@@ -732,7 +735,7 @@ function RecoveryCodesCard({ overview, onRefresh }: { overview: SecurityOverview
             {generatedAt && <p className="mt-1 text-[11px] font-medium text-slate-400">{formatDate(generatedAt, locale, true)}</p>}
           </div>
         </div>
-        <span className={`wdg-chip ${remaining > 0 ? 'wdg-chip--mint' : 'wdg-chip--amber'}`}>{t('security.recovery.remaining', { count: remaining })}</span>
+        <span className={`wdg-chip ${remaining > 0 ? 'wdg-chip--mint' : 'wdg-chip--red'}`}>{t('security.recovery.remaining', { count: remaining })}</span>
       </div>
 
       <button
@@ -772,7 +775,7 @@ function RecoveryCodesCard({ overview, onRefresh }: { overview: SecurityOverview
               </li>
             ))}
           </ol>
-          <div className="mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-5 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100">
+          <div className="mt-4 flex items-start gap-2 rounded-lg border border-primary-100 bg-primary-50 px-3 py-2 text-[11px] leading-5 text-primary-900 dark:border-primary-800 dark:bg-primary-900/30 dark:text-primary-100">
             <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             {t('security.recovery.neverStored')}
           </div>
@@ -1055,9 +1058,9 @@ const ACTION_TONES: Record<string, { icon: typeof Activity; tone: string }> = {
   mfa_disabled: { icon: ShieldX, tone: 'text-urgence-600 bg-urgence-50 dark:bg-urgence-500/10 dark:text-urgence-400' },
   mfa_verification_failed: { icon: ShieldX, tone: 'text-urgence-600 bg-urgence-50 dark:bg-urgence-500/10 dark:text-urgence-400' },
   passkey_registered: { icon: Fingerprint, tone: 'text-mint-600 bg-mint-50 dark:bg-mint-500/10 dark:text-mint-400' },
-  passkey_removed: { icon: Fingerprint, tone: 'text-amber-600 bg-amber-50 dark:bg-amber-500/10 dark:text-amber-400' },
-  session_revoked: { icon: MonitorSmartphone, tone: 'text-amber-600 bg-amber-50 dark:bg-amber-500/10 dark:text-amber-400' },
-  sessions_revoked_others: { icon: MonitorSmartphone, tone: 'text-amber-600 bg-amber-50 dark:bg-amber-500/10 dark:text-amber-400' },
+  passkey_removed: { icon: Fingerprint, tone: 'text-slate-600 bg-slate-100 dark:bg-slate-800 dark:text-slate-400' },
+  session_revoked: { icon: MonitorSmartphone, tone: 'text-slate-600 bg-slate-100 dark:bg-slate-800 dark:text-slate-400' },
+  sessions_revoked_others: { icon: MonitorSmartphone, tone: 'text-slate-600 bg-slate-100 dark:bg-slate-800 dark:text-slate-400' },
   login_locked: { icon: AlertTriangle, tone: 'text-urgence-600 bg-urgence-50 dark:bg-urgence-500/10 dark:text-urgence-400' },
   login_failed: { icon: AlertTriangle, tone: 'text-urgence-600 bg-urgence-50 dark:bg-urgence-500/10 dark:text-urgence-400' },
   refresh_token_reuse_detected: { icon: AlertTriangle, tone: 'text-urgence-600 bg-urgence-50 dark:bg-urgence-500/10 dark:text-urgence-400' },
@@ -1156,6 +1159,382 @@ function AuditLogCard() {
   )
 }
 
+/* ── Bandeau envoi d'emails verrouillé ────────────────────────────────── */
+
+function MailLockedBanner() {
+  const { t } = useTranslation()
+  return (
+    <div
+      role="status"
+      className="flex items-start gap-3 rounded-xl border border-primary-100 bg-primary-50 px-4 py-3 dark:border-primary-800 dark:bg-primary-900/30"
+    >
+      <LockKeyhole className="mt-0.5 h-5 w-5 shrink-0 text-primary-600 dark:text-mint-400" aria-hidden="true" />
+      <div className="min-w-0">
+        <p className="text-xs font-semibold text-primary-900 dark:text-primary-100">{t('security.mailLocked.title')}</p>
+        <p className="mt-1 text-[11px] leading-5 text-primary-900/80 dark:text-primary-100/80">{t('security.mailLocked.desc')}</p>
+      </div>
+    </div>
+  )
+}
+
+/* ── Protection avancée (programme façon Advanced Protection de Google) ── */
+
+function AdvancedProtectionCard({ overview, onRefresh }: { overview: SecurityOverview; onRefresh: () => Promise<void> }) {
+  const { t } = useTranslation()
+  const toast = useToast()
+  const [proving, setProving] = useState(false)
+  const [working, setWorking] = useState(false)
+  const [error, setError] = useState('')
+
+  const enabled = overview.settings.advancedProtection
+  const hasFactor = overview.mfa.factors.length > 0 || overview.mfa.passkeys > 0
+  const hasCodes = overview.mfa.recoveryCodes.remaining > 0
+  const canEnable = hasFactor && hasCodes
+  const showPrereqs = !enabled && !canEnable
+
+  const toggle = async (proof: { password?: string; code?: string; method?: string }) => {
+    const target = !enabled
+    setWorking(true)
+    setError('')
+    try {
+      await setAdvancedProtection(target, proof)
+      toast.success(t(target ? 'security.advanced.enabledToast' : 'security.advanced.disabledToast'))
+      setProving(false)
+      await onRefresh()
+    } catch (caught: unknown) {
+      const message = apiErrorMessage(caught, t('security.advanced.enableError'))
+      setError(message)
+      throw caught
+    } finally {
+      setWorking(false)
+    }
+  }
+
+  const benefits = [
+    t('security.advanced.benefit1'),
+    t('security.advanced.benefit2'),
+    t('security.advanced.benefit3'),
+    t('security.advanced.benefit4'),
+  ]
+
+  return (
+    <GlassCard className="p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${enabled ? 'bg-mint-50 text-mint-600 dark:bg-mint-500/10 dark:text-mint-400' : 'bg-primary-50 text-primary-600 dark:bg-primary-900/40 dark:text-mint-400'}`}>
+            <ShieldCheck className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="font-display text-base font-semibold text-slate-900 dark:text-white">{t('security.advanced.title')}</h3>
+            <p className="mt-0.5 text-xs leading-5 text-slate-500 dark:text-slate-400">{t('security.advanced.subtitle')}</p>
+          </div>
+        </div>
+        <span className={`wdg-chip ${enabled ? 'wdg-chip--mint' : 'wdg-chip--slate'}`}>
+          {enabled ? t('security.advanced.enabled') : t('security.advanced.disabled')}
+        </span>
+      </div>
+
+      <ul className="mt-4 space-y-2">
+        {benefits.map((benefit) => (
+          <li key={benefit} className="flex items-start gap-2 text-[11px] leading-5 text-slate-600 dark:text-slate-300">
+            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-mint-600 dark:text-mint-400" strokeWidth={3} aria-hidden="true" />
+            {benefit}
+          </li>
+        ))}
+      </ul>
+
+      {showPrereqs ? (
+        <div className="mt-4 rounded-xl border border-primary-100 bg-primary-50/60 px-4 py-3 dark:border-primary-800 dark:bg-primary-900/20">
+          <p className="text-[11px] font-semibold text-primary-900 dark:text-primary-100">{t('security.advanced.requiresTitle')}</p>
+          <ul className="mt-2 space-y-1.5">
+            <li className="flex items-start gap-2 text-[11px] leading-5 text-primary-900/90 dark:text-primary-100/90">
+              {hasFactor
+                ? <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-mint-600 dark:text-mint-400" strokeWidth={3} aria-hidden="true" />
+                : <ShieldX className="mt-0.5 h-3.5 w-3.5 shrink-0 text-urgence-500" aria-hidden="true" />}
+              {t('security.advanced.needFactor')}
+            </li>
+            <li className="flex items-start gap-2 text-[11px] leading-5 text-primary-900/90 dark:text-primary-100/90">
+              {hasCodes
+                ? <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-mint-600 dark:text-mint-400" strokeWidth={3} aria-hidden="true" />
+                : <ShieldX className="mt-0.5 h-3.5 w-3.5 shrink-0 text-urgence-500" aria-hidden="true" />}
+              {t('security.advanced.needCodes')}
+            </li>
+          </ul>
+          <p className="mt-2 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
+            {!hasFactor ? t('security.advanced.missingMfa') : t('security.advanced.missingCodes')}
+          </p>
+        </div>
+      ) : null}
+
+      {error ? <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-200">{error}</p> : null}
+
+      <button
+        type="button"
+        onClick={() => { setError(''); setProving(true) }}
+        disabled={working || (!enabled && !canEnable)}
+        className={enabled
+          ? 'mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-urgence-200 px-4 text-sm font-semibold text-urgence-700 transition hover:bg-urgence-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-urgence-500/30 dark:text-urgence-400 dark:hover:bg-urgence-500/10'
+          : 'mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary-500 px-4 text-sm font-semibold text-white transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-60'}
+      >
+        {working ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ShieldCheck className="h-4 w-4" aria-hidden="true" />}
+        {enabled ? t('security.advanced.disable') : t('security.advanced.enable')}
+      </button>
+
+      {proving && (
+        <ProofModal
+          request={{
+            title: enabled ? t('security.advanced.disableTitle') : t('security.advanced.enableTitle'),
+            description: enabled ? t('security.advanced.disableDesc') : t('security.advanced.enableDesc'),
+            requirePassword: true,
+            mfaRequired: overview.mfa.enabled,
+            emailProofAvailable: overview.settings.emailProofEnabled,
+          }}
+          onCancel={() => { setProving(false); setError('') }}
+          onConfirm={toggle}
+        />
+      )}
+    </GlassCard>
+  )
+}
+
+/* ── Email de récupération ──────────────────────────────────────────── */
+
+function RecoveryEmailCard({ overview, onRefresh }: { overview: SecurityOverview; onRefresh: () => Promise<void> }) {
+  const { t } = useTranslation()
+  const toast = useToast()
+  const settings = overview.settings
+  const currentEmail = settings.recoveryEmail
+  const verified = settings.recoveryEmailVerified
+  const locked = settings.mailLocked
+
+  const [changing, setChanging] = useState(false)
+  const [email, setEmail] = useState('')
+  const [sending, setSending] = useState(false)
+  const [phase, setPhase] = useState<'form' | 'sent'>('form')
+  const [code, setCode] = useState('')
+  const [verifying, setVerifying] = useState(false)
+  const [resending, setResending] = useState(false)
+  const [proving, setProving] = useState<false | 'add' | 'remove'>(false)
+  const [error, setError] = useState('')
+
+  const submitEmail = async (proof: { password?: string; code?: string; method?: string }) => {
+    const value = email.trim().toLowerCase()
+    setSending(true)
+    setError('')
+    try {
+      const result = await setRecoveryEmail(value, proof)
+      setProving(false)
+      setPhase('sent')
+      setEmail('')
+      if (result.sent) {
+        toast.success(t('security.recoveryEmail.emailSent'))
+      }
+      await onRefresh()
+    } catch (caught: unknown) {
+      setError(apiErrorMessage(caught, t('security.recoveryEmail.resendError')))
+      throw caught
+    } finally {
+      setSending(false)
+    }
+  }
+
+  const submitRemove = async (proof: { password?: string; code?: string; method?: string }) => {
+    setSending(true)
+    setError('')
+    try {
+      await deleteRecoveryEmail(proof)
+      toast.success(t('security.recoveryEmail.removedToast'))
+      setProving(false)
+      await onRefresh()
+    } catch (caught: unknown) {
+      setError(apiErrorMessage(caught, t('security.recoveryEmail.removeError')))
+      throw caught
+    } finally {
+      setSending(false)
+    }
+  }
+
+  const verify = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (code.length !== 6) return
+    setVerifying(true)
+    setError('')
+    try {
+      await verifyRecoveryEmailCode(code)
+      toast.success(t('security.recoveryEmail.verifiedToast'))
+      setPhase('form')
+      setCode('')
+      setChanging(false)
+      await onRefresh()
+    } catch (caught: unknown) {
+      setError(apiErrorMessage(caught, t('security.recoveryEmail.verifyError')))
+      setCode('')
+    } finally {
+      setVerifying(false)
+    }
+  }
+
+  const resend = async () => {
+    setResending(true)
+    setError('')
+    try {
+      const result = await resendRecoveryEmailCode()
+      if (result.sent) toast.success(t('security.recoveryEmail.resent'))
+      else if (result.mailLocked) setError(t('security.mailLocked.desc'))
+    } catch (caught: unknown) {
+      setError(apiErrorMessage(caught, t('security.recoveryEmail.resendError')))
+    } finally {
+      setResending(false)
+    }
+  }
+
+  const showForm = changing || !currentEmail
+
+  return (
+    <GlassCard className="p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${currentEmail ? 'bg-mint-50 text-mint-600 dark:bg-mint-500/10 dark:text-mint-400' : 'bg-primary-50 text-primary-600 dark:bg-primary-900/40 dark:text-mint-400'}`}>
+            <Mail className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="font-display text-base font-semibold text-slate-900 dark:text-white">{t('security.recoveryEmail.title')}</h3>
+            <p className="mt-0.5 text-xs leading-5 text-slate-500 dark:text-slate-400">{t('security.recoveryEmail.subtitle')}</p>
+          </div>
+        </div>
+        <span className={`wdg-chip ${currentEmail ? (verified ? 'wdg-chip--mint' : 'wdg-chip--slate') : 'wdg-chip--slate'}`}>
+          {currentEmail ? (verified ? t('security.recoveryEmail.verified') : t('security.recoveryEmail.pending')) : t('security.recoveryEmail.none')}
+        </span>
+      </div>
+
+      {currentEmail && !showForm ? (
+        <div className="mt-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">{t('security.recoveryEmail.currentLabel')}</p>
+          <p className="mt-1 break-all text-sm font-semibold text-slate-900 dark:text-white">{currentEmail}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => { setChanging(true); setPhase('form'); setError('') }}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+            >
+              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('security.recoveryEmail.change')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setProving('remove')}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-urgence-200 px-3 text-[11px] font-semibold text-urgence-700 transition hover:bg-urgence-50 dark:border-urgence-500/30 dark:text-urgence-400 dark:hover:bg-urgence-500/10"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('security.recoveryEmail.remove')}
+            </button>
+          </div>
+        </div>
+      ) : phase === 'sent' ? (
+        <form onSubmit={verify} className="mt-4">
+          <p className="text-xs leading-5 text-slate-600 dark:text-slate-300">{t('security.recoveryEmail.codeSent')}</p>
+          <label htmlFor="recovery-email-code" className="mt-3 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+            {t('security.recoveryEmail.enterCode')}
+          </label>
+          <input
+            id="recovery-email-code"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            autoFocus
+            value={code}
+            onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+            placeholder={t('security.recoveryEmail.codePlaceholder')}
+            className="mt-1 min-h-12 w-full rounded-lg border border-slate-200 bg-slate-50 px-4 text-center font-mono text-xl font-semibold tracking-[0.4em] text-slate-900 outline-none transition placeholder:text-slate-300 focus:border-primary-500 focus:bg-white focus:ring-2 focus:ring-primary-500/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+          />
+          {error ? <p role="alert" className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-200">{error}</p> : null}
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button
+              type="submit"
+              disabled={verifying || code.length !== 6}
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-500 px-4 text-xs font-semibold text-white transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {verifying ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : <BadgeCheck className="h-4 w-4" aria-hidden="true" />}
+              {verifying ? t('security.recoveryEmail.verifying') : t('security.recoveryEmail.verify')}
+            </button>
+            {!locked ? (
+              <button
+                type="button"
+                onClick={resend}
+                disabled={resending}
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 px-4 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:text-slate-300"
+              >
+                {resending ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : <RefreshCw className="h-4 w-4" aria-hidden="true" />}
+                {t('security.recoveryEmail.resend')}
+              </button>
+            ) : null}
+          </div>
+          {locked ? (
+            <p className="mt-3 flex items-start gap-2 rounded-lg border border-primary-100 bg-primary-50 px-3 py-2 text-[11px] leading-5 text-primary-900 dark:border-primary-800 dark:bg-primary-900/30 dark:text-primary-100">
+              <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              {t('security.mailLocked.desc')}
+            </p>
+          ) : null}
+        </form>
+      ) : (
+        <div className="mt-4">
+          <label htmlFor="recovery-email-input" className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+            {t('security.recoveryEmail.currentLabel')}
+          </label>
+          <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
+            <input
+              id="recovery-email-input"
+              type="email"
+              value={email}
+              maxLength={180}
+              onChange={(event) => { setEmail(event.target.value); setError('') }}
+              placeholder={t('security.recoveryEmail.addPlaceholder')}
+              className="min-h-11 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-primary-500 focus:bg-white focus:ring-2 focus:ring-primary-500/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                const value = email.trim().toLowerCase()
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
+                  setError(t('security.recoveryEmail.invalidEmail'))
+                  return
+                }
+                setError('')
+                setProving('add')
+              }}
+              disabled={sending || !email.trim()}
+              className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary-500 px-4 text-sm font-semibold text-white transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {sending ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
+              {sending ? t('security.recoveryEmail.sending') : t('security.recoveryEmail.add')}
+            </button>
+          </div>
+          {error ? <p role="alert" className="mt-2 text-xs font-medium text-urgence-600 dark:text-urgence-400">{error}</p> : null}
+          <p className="mt-2 text-[10px] leading-4 text-slate-400 dark:text-slate-500">
+            {locked ? t('security.recoveryEmail.pendingDesc') : t('security.recoveryEmail.subtitle')}
+          </p>
+        </div>
+      )}
+
+      {proving && (
+        <ProofModal
+          request={{
+            title: proving === 'remove'
+              ? t('security.recoveryEmail.remove')
+              : currentEmail ? t('security.recoveryEmail.change') : t('security.recoveryEmail.title'),
+            description: t('security.proof.desc'),
+            requirePassword: true,
+            mfaRequired: overview.mfa.enabled,
+            emailProofAvailable: overview.settings.emailProofEnabled,
+          }}
+          onCancel={() => { setProving(false); setError('') }}
+          onConfirm={proving === 'remove' ? submitRemove : submitEmail}
+        />
+      )}
+    </GlassCard>
+  )
+}
+
 /* ── Page complète ────────────────────────────────────────────────────── */
 
 export default function SecurityCenter({ backHref }: { backHref: string }) {
@@ -1221,6 +1600,13 @@ export default function SecurityCenter({ backHref }: { backHref: string }) {
       </div>
 
       <SecurityScore overview={overview} />
+
+      {overview.settings.mailLocked ? <MailLockedBanner /> : null}
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <AdvancedProtectionCard overview={overview} onRefresh={load} />
+        <RecoveryEmailCard overview={overview} onRefresh={load} />
+      </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <TwoFactorCard overview={overview} onRefresh={load} />

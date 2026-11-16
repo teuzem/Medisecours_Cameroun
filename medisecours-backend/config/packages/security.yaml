@@ -91,6 +91,9 @@ security:
         # Flux iCalendar des rappels santé : public mais protégé par un jeton
         # non devinable (abonnement Google Agenda / Apple Calendar / Outlook).
         - { path: ^/api/agenda/feed\.ics$, methods: [GET], roles: PUBLIC_ACCESS }
+        # Callback OAuth Google Agenda : ouvert (la requête vient de Google) ;
+        # la session utilisateur est portée par le paramètre `state` signé.
+        - { path: ^/api/agenda/google/callback$, methods: [GET], roles: PUBLIC_ACCESS }
 
         # ── Module Carte Santé (publique par conception) ─────────────────────
         # Moteur de recherche de la carte : les visiteurs (non connectés) peuvent

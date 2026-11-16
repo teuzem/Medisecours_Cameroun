@@ -11,6 +11,9 @@ import SectionHeader from '../../../components/ui/SectionHeader'
 import Toggle from '../../../components/ui/Toggle'
 import { apiErrorMessage } from '../../../lib/apiError'
 import SignatureSettings from '../../../components/medecin/SignatureSettings'
+import ProfileCoverCard from '../../../components/settings/ProfileCoverCard'
+import { useAuth } from '../../../hooks/useAuth'
+import { resolveImgPath } from '../../../lib/config'
 
 type MedecinPrefs = {
   language: 'fr' | 'en'
@@ -53,6 +56,7 @@ function normalizePrefs(parsed: Partial<MedecinPrefs> | null | undefined): Medec
 export default function ParametresPage() {
   const { t, i18n } = useTranslation()
   const toast = useToast()
+  const { user } = useAuth()
   const [prefs, setPrefs] = useState<MedecinPrefs>(defaultPrefs)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -110,7 +114,18 @@ export default function ParametresPage() {
         description={t('medecin.settings.description')}
       />
 
-      <SignatureSettings />
+      <ProfileCoverCard
+        name={`Dr. ${user?.prenom ?? ''} ${user?.nom ?? ''}`.replace(/\s+/g, ' ').trim()}
+        roleLine={(user as any)?.specialite ?? null}
+        verified={Boolean((user as any)?.estValide)}
+        avatarUrl={(user as any)?.photoProfil ? resolveImgPath((user as any).photoProfil) : null}
+        initials={`${user?.prenom?.[0] ?? ''}${user?.nom?.[0] ?? ''}`.toUpperCase()}
+        profileHref={user?.id ? `/medecins/${user.id}` : null}
+      />
+
+      <div className="mt-4">
+        <SignatureSettings />
+      </div>
 
       <GlassCard className="mt-4 p-5">
         <p className="text-[13px] font-semibold text-slate-500">{t('medecin.settings.appearanceTitle')}</p>

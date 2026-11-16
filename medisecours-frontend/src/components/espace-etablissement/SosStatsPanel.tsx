@@ -247,7 +247,7 @@ export default function SosStatsPanel({ centreId }: { centreId: number }) {
         <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">{t('sos.statsAucune')}</p>
       ) : (
         <>
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {tuiles.map((tuile) => {
               const Icone = tuile.icone
               return (

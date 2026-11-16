@@ -302,7 +302,7 @@ export default function AdminSosPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {tuiles.map((tuile) => {
           const Icone = tuile.icone
           return (
