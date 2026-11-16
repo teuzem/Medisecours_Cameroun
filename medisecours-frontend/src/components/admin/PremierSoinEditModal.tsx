@@ -9,6 +9,7 @@ import useSWR from 'swr'
 import api from '../../api/axios'
 import { fetcher } from '../../lib/fetcher'
 
+import { apiErrorMessage } from '../../lib/apiError'
 const URGENCE_OPTIONS = ['FAIBLE', 'MOYEN', 'ÉLEVÉ', 'CRITIQUE']
 
 export default function PremierSoinEditModal({
@@ -82,7 +83,7 @@ export default function PremierSoinEditModal({
         violations.forEach((v) => { map[v.field || v.propertyPath] = v.message })
         setLocalErrors(map)
       } else {
-        alert(err?.response?.data?.error || t('admin.premierSoinModal.toastSaveError'))
+        alert(apiErrorMessage(err, t('admin.premierSoinModal.toastSaveError')))
       }
     } finally {
       setLocalSaving(false)

@@ -9,6 +9,7 @@ import GlassCard from '../../../components/ui/GlassCard'
 import LoadingSpinner from '../../../components/ui/LoadingSpinner'
 import SectionHeader from '../../../components/ui/SectionHeader'
 import Toggle from '../../../components/ui/Toggle'
+import { apiErrorMessage } from '../../../lib/apiError'
 import SignatureSettings from '../../../components/medecin/SignatureSettings'
 
 type MedecinPrefs = {
@@ -86,8 +87,8 @@ export default function ParametresPage() {
       const { data } = await api.patch<{ preferences: Partial<MedecinPrefs> }>('/api/me/preferences', prefs)
       setPrefs(normalizePrefs(data?.preferences ?? prefs))
       toast.success(t('medecin.settings.saved'))
-    } catch {
-      toast.error(t('medecin.settings.saveError'))
+    } catch (error) {
+      toast.error(apiErrorMessage(error, t('medecin.settings.saveError')))
     } finally {
       setSaving(false)
     }

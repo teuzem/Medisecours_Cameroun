@@ -13,8 +13,9 @@ import {
   HeartPulse,
   Loader2,
   PhoneCall,
+  Biohazard,
   Search,
-  ShieldAlert,
+  SearchX,
   Siren,
   WifiOff,
   Wind,
@@ -65,7 +66,7 @@ function protocolIcon(slug: string) {
   if (slug.includes('deshydratation')) return Droplets
   if (slug.includes('convulsion') || slug.includes('connaissance')) return Brain
   if (slug.includes('thoracique')) return HeartPulse
-  if (slug.includes('intoxication') || slug.includes('allergique')) return ShieldAlert
+  if (slug.includes('intoxication') || slug.includes('allergique')) return Biohazard
   return Siren
 }
 
@@ -380,7 +381,7 @@ export default function FirstAidPage() {
         </div>
       ) : visible.length === 0 ? (
         <div className="ms-card mt-6 px-5 py-12 text-center">
-          <ShieldAlert className="mx-auto h-8 w-8 text-[var(--color-ms-300)]" aria-hidden="true" />
+          <SearchX className="mx-auto h-8 w-8 text-[var(--color-ms-300)]" aria-hidden="true" />
           <h2 className="mt-3 font-semibold text-[var(--color-ms-900)]">{t('visitor.firstAid.emptyTitle')}</h2>
           <p className="mt-2 text-sm text-[var(--color-ms-500)]">{t('visitor.firstAid.emptyDesc')}</p>
         </div>

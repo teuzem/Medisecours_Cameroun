@@ -12,11 +12,12 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
+  HeartPulse,
   MessageSquareText,
   PhoneCall,
   Search,
-  ShieldAlert,
   Stethoscope,
+  TriangleAlert,
   X,
   XCircle,
 } from 'lucide-react'
@@ -154,7 +155,7 @@ function OrientationContent() {
       </header>
 
       <section className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label={t('visitor.orientation.actionsAria')}>
-        <ActionLink href="/premiers-soins" icon={ShieldAlert} label={t('visitor.orientation.firstAid')} tone="red" />
+        <ActionLink href="/premiers-soins" icon={HeartPulse} label={t('visitor.orientation.firstAid')} tone="red" />
         <ActionLink href="/medecins" icon={MessageSquareText} label={t('visitor.orientation.consultDoctor')} tone="emerald" />
         <ActionLink href="/centres" icon={Building2} label={t('visitor.orientation.findCentre')} tone="blue" />
         <a
@@ -343,7 +344,7 @@ function OrientationResult({ data }: { data: any }) {
       </div>
 
       {orientation.signesDanger?.length > 0 && (
-        <ResultList title={t('visitor.orientation.dangerSigns')} items={orientation.signesDanger} icon={ShieldAlert} />
+        <ResultList title={t('visitor.orientation.dangerSigns')} items={orientation.signesDanger} icon={TriangleAlert} />
       )}
       {orientation.actionsImmediates?.length > 0 && (
         <ResultList title={t('visitor.orientation.actNow')} items={orientation.actionsImmediates} icon={CheckCircle2} ordered />

@@ -13,7 +13,7 @@ import {
   LoaderCircle,
   MessageSquareText,
   PhoneCall,
-  ShieldCheck,
+  BadgeCheck,
   Star,
   Stethoscope,
   UserRound,
@@ -37,6 +37,7 @@ import {
 import { useToast } from '@/components/ui/Toast'
 import { useTranslation } from 'react-i18next'
 
+import { apiErrorMessage } from '../../../lib/apiError'
 const REPORT_REASONS = [
   'COMPORTEMENT_INAPPROPRIE',
   'FAUSSE_INFORMATION',
@@ -198,10 +199,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
       setReportDescription('')
       toast.success(t('visitor.medecinDetail.reportSuccess'))
     } catch (requestError: unknown) {
-      const response = (requestError as {
-        response?: { status?: number; data?: { error?: string } }
-      }).response
-      toast.error(response?.data?.error || t('visitor.medecinDetail.reportError'))
+      toast.error(apiErrorMessage(requestError, t('visitor.medecinDetail.reportError')))
     } finally {
       setReportSending(false)
     }
@@ -347,7 +345,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
                 </h1>
                 {medecin.estValide && <CertifiedBadge className="h-6 w-6" />}
                 {medecin.estValide && <span className="inline-flex items-center gap-1.5 rounded-full bg-mint-100 px-2 py-1 text-xs font-semibold text-primary-700 dark:bg-mint-900 dark:text-mint-100">
-                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   {t('visitor.medecinDetail.certifiedAccount')}
                 </span>}
               </div>

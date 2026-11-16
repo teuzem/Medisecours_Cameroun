@@ -30,6 +30,7 @@ import { ETABLISSEMENTS_KEY } from '../../../lib/keys'
 import type { Prescription } from '../../../types/api'
 import type { CarteCentre } from '../../../lib/carte'
 
+import { apiErrorMessage } from '../../../lib/apiError'
 const PHARMACIES_KEY = `${ETABLISSEMENTS_KEY}?estActif=true&type=pharmacie&order[nom]=asc`
 
 type MedecinPrescription = Prescription & {
@@ -111,7 +112,7 @@ export default function PharmacyPage() {
         toast.success(t('medecin.pharmacy.transmittedToast', { reference: prescription.reference }))
         await mutatePrescriptions()
       } catch (error: any) {
-        toast.error(error?.response?.data?.detail ?? t('medecin.pharmacy.transmitError'))
+        toast.error(apiErrorMessage(error, t('medecin.pharmacy.transmitError')))
       } finally {
         setSendingId(null)
       }

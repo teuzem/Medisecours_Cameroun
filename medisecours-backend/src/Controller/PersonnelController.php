@@ -21,6 +21,7 @@ use App\Repository\DossierMedicalRepository;
 use App\Repository\EtablissementEquipeRepository;
 use App\Repository\UserRepository;
 use App\Service\NotificationService;
+use App\Service\SchemaSelfHeal;
 use App\Service\PdfGeneratorService;
 use App\Service\UserSerializer;
 use Doctrine\ORM\EntityManagerInterface;
@@ -68,6 +69,7 @@ class PersonnelController extends AbstractController
         private readonly UserSerializer $userSerializer,
         private readonly MessageBusInterface $messageBus,
         private readonly PdfGeneratorService $pdfGenerator,
+        private readonly SchemaSelfHeal $schemaSelfHeal,
         #[Autowire(service: 'limiter.auth_register')]
         private readonly RateLimiterFactory $registerLimiter,
     ) {
@@ -327,6 +329,9 @@ class PersonnelController extends AbstractController
     {
         $personnel = $this->requireActivePersonnel();
         $centre = $personnel->getEtablissement();
+        // Le tableau de bord lit des colonnes de suivi ajoutées après coup :
+        // sur un schéma partiellement appliqué, il se répare lui-même.
+        $this->schemaSelfHeal->ensureWriteSchema('dashboard');
 
         $today = new \DateTimeImmutable('today');
         $stats = match ($personnel->getTypePersonnel()) {
@@ -506,20 +511,37 @@ class PersonnelController extends AbstractController
         ], 'Recherche patient réservée à l\'accueil et aux soignants.');
 
         $centre = $personnel->getEtablissement();
+        $this->schemaSelfHeal->ensureWriteSchema('recherche_patients');
         $query = trim((string) $request->query->get('q', ''));
 
         // Sans requête : patients déjà affiliés au centre (dossiers existants),
-        // triés par dernière visite. Une seule requête, sans N+1.
+        // triés par dernière visite. Une seule requête, sans N+1. Le tri
+        // final est refait en PHP (la fusion COALESCE(derniereVisiteAt,
+        // createdAt) en DQL dépend du moteur ; l'ordre correct est
+        // garanti ici, le LIMIT s'applique ensuite après tri).
         if ($query === '') {
             $dossiers = $this->em->getRepository(DossierMedical::class)->createQueryBuilder('d')
                 ->addSelect('p')
                 ->leftJoin('d.patient', 'p')
                 ->where('d.centre = :centre')
                 ->setParameter('centre', $centre)
-                ->orderBy('COALESCE(d.derniereVisiteAt, d.createdAt)', 'DESC')
-                ->setMaxResults(120)
+                ->orderBy('d.createdAt', 'DESC')
                 ->getQuery()
                 ->getResult();
+
+            usort($dossiers, static function ($a, $b): int {
+                $a = $a instanceof DossierMedical ? $a : null;
+                $b = $b instanceof DossierMedical ? $b : null;
+                $left = $a?->getDerniereVisiteAt() ?? $a?->getCreatedAt();
+                $right = $b?->getDerniereVisiteAt() ?? $b?->getCreatedAt();
+                if ($left === $right) {
+                    return 0;
+                }
+                if ($left === null) return 1;
+                if ($right === null) return -1;
+                return $right <=> $left;
+            });
+            $dossiers = array_slice($dossiers, 0, 120);
 
             $patients = [];
             foreach ($dossiers as $dossier) {
@@ -609,6 +631,7 @@ class PersonnelController extends AbstractController
     {
         $personnel = $this->requireActivePersonnel();
         $centre = $personnel->getEtablissement();
+        $this->schemaSelfHeal->ensureWriteSchema('dossiers_list');
         $query = trim((string) $request->query->get('q', ''));
         $page = max(1, (int) $request->query->get('page', 1));
         $perPage = 20;
@@ -648,6 +671,9 @@ class PersonnelController extends AbstractController
         ], 'Admission réservée à l\'accueil et aux soignants.');
 
         $centre = $personnel->getEtablissement();
+        // Le chemin d'écriture (dossier + événements + constantes) doit
+        // s'auto-réparer sur une base au schéma partiellement appliqué.
+        $this->schemaSelfHeal->ensureWriteSchema('admission');
         $data = $request->toArray();
 
         $patientId = (string) ($data['patientId'] ?? '');
@@ -658,6 +684,7 @@ class PersonnelController extends AbstractController
 
         $connection = $this->em->getConnection();
         $connection->beginTransaction();
+        $wasReopened = false;
         try {
             $dossier = $this->dossiers->findOneByCentrePatient($centre, $patient);
             $isNew = $dossier === null;
@@ -668,15 +695,28 @@ class PersonnelController extends AbstractController
                     ->setOpenedBy($personnel);
                 $this->em->persist($dossier);
                 $this->em->flush();
+            } elseif ($dossier->getStatut() === DossierMedical::STATUT_CLOS) {
+                // Une nouvelle admission rouvre le dossier clôturé : la
+                // prise en charge reste possible depuis l'accueil.
+                $dossier->setStatut(DossierMedical::STATUT_OUVERT)->setClosedAt(null);
+                $wasReopened = true;
             }
+
+            // Une admission/consultation compte comme une visite du patient :
+            // le compteur de suivi et la date de dernière visite doivent
+            // refléter la réalité (sinon le tableau de bord affiche toujours
+            // zéro visite).
+            $dossier
+                ->setNombreVisites($dossier->getNombreVisites() + 1)
+                ->setDerniereVisiteAt(new \DateTimeImmutable());
 
             $this->em->persist((new DossierEvenement())
                 ->setDossier($dossier)
                 ->setPatient($patient)
                 ->setCentre($centre)
                 ->setType(DossierEvenement::TYPE_ACCUEIL)
-                ->setTitre($isNew ? 'Ouverture du dossier - admission' : 'Passage à l\'accueil')
-                ->setDetails(['motifs' => $data['motifs'] ?? null, 'nouveau' => $isNew])
+                ->setTitre($wasReopened ? 'Réouverture du dossier - admission' : ($isNew ? 'Ouverture du dossier - admission' : 'Passage à l\'accueil'))
+                ->setDetails(['motifs' => $data['motifs'] ?? null, 'nouveau' => $isNew, 'reouverture' => $wasReopened])
                 ->setAuteur($personnel));
 
             $signesRaw = is_array($data['signesVitaux'] ?? null) ? $data['signesVitaux'] : [];
@@ -711,10 +751,14 @@ class PersonnelController extends AbstractController
 
             $this->em->flush();
             $connection->commit();
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
             if ($connection->isTransactionActive()) {
                 $connection->rollBack();
             }
+
+            // La cause réelle (SQLSTATE, message Doctrine) doit être visible
+            // dans les logs, pas seulement dans un générique 400.
+            error_log(sprintf('[medisecours] admettre patient %s -> %s: %s', $patientId, $e::class, $e->getMessage()));
 
             throw new BadRequestHttpException('Impossible d\'enregistrer l\'admission pour le moment.');
         }
@@ -725,6 +769,7 @@ class PersonnelController extends AbstractController
             'dossier' => self::serializeDossier($dossier, $patient),
             'signesVitaux' => $signes?->toSummaryArray(),
             'ouvert' => $isNew,
+            'reouvert' => $wasReopened,
         ], Response::HTTP_CREATED);
     }
 
@@ -736,6 +781,7 @@ class PersonnelController extends AbstractController
     {
         $personnel = $this->requireActivePersonnel();
         $centre = $personnel->getEtablissement();
+        $this->schemaSelfHeal->ensureWriteSchema('dossier_show');
 
         $dossier = $this->dossiers->find($id);
         if (!$dossier instanceof DossierMedical || $dossier->getCentre()?->getId() !== $centre->getId()) {
@@ -783,6 +829,7 @@ class PersonnelController extends AbstractController
     {
         $personnel = $this->requireActivePersonnel();
         $centre = $personnel->getEtablissement();
+        $this->schemaSelfHeal->ensureWriteSchema('dossier_cloture');
 
         $dossier = $this->dossiers->find($id);
         if (!$dossier instanceof DossierMedical || $dossier->getCentre()?->getId() !== $centre->getId()) {
@@ -956,6 +1003,8 @@ class PersonnelController extends AbstractController
             PersonnelSante::TYPE_SAGE_FEMME,
         ], 'Recueil de signes vitaux réservé à l\'accueil et aux soignants.');
 
+        $this->schemaSelfHeal->ensureWriteSchema('dossier_vitaux_add');
+
         $dossier = $this->resolveOwnDossier($id);
         $data = $request->toArray();
         $raw = is_array($data['signesVitaux'] ?? null) ? $data['signesVitaux'] : $data;
@@ -1003,6 +1052,8 @@ class PersonnelController extends AbstractController
     #[Route('/api/personnel/dossiers/{id}/notes', name: 'api_personnel_dossier_notes', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function addNote(int $id, Request $request): JsonResponse
     {
+        $this->schemaSelfHeal->ensureWriteSchema('dossier_notes');
+
         $personnel = $this->requireActivePersonnel();
         $dossier = $this->resolveOwnDossier($id);
         $data = $request->toArray();
@@ -1062,6 +1113,8 @@ class PersonnelController extends AbstractController
     #[Route('/api/personnel/dossiers/{id}/documents', name: 'api_personnel_dossier_document_create', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function addDocumentActe(int $id, Request $request): JsonResponse
     {
+        $this->schemaSelfHeal->ensureWriteSchema('dossier_document_create');
+
         $personnel = $this->requireActivePersonnel();
         $dossier = $this->resolveOwnDossier($id);
         $data = $request->toArray();

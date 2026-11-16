@@ -182,11 +182,7 @@
         "erreur": "Incorrect email or password.",
         "erreurEmail": "Enter a valid email address.",
         "erreurRole": "This space is reserved for health staff. Use the space that matches your account.",
-        "demoTitre": "Demo accounts",
-        "demoAide": "Pick a role to prefill access. Shared password:",
-        "demoChoisir": "Choose a demo account",
-        "demoRemplir": "Prefill",
-        "demoNote": "These accounts are only used to present the platform.",
+
         "pasDeCompte": "No account yet?",
         "creerCompte": "Join a facility"
       },

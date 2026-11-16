@@ -27,6 +27,7 @@ import LoadingSpinner from '../../../components/ui/LoadingSpinner'
 import EmptyState from '../../../components/ui/EmptyState'
 import { useToast } from '../../../components/ui/Toast'
 
+import { apiErrorMessage } from '../../../lib/apiError'
 const MSGS_PER_PAGE = 30
 
 function iri(prefix, id) { return `/api/${prefix}/${id}` }
@@ -850,7 +851,7 @@ function MedecinMessagesContent() {
         }, { revalidate: false })
         mutateConvs()
       } catch (error) {
-        toast.error(error?.response?.data?.error || error?.response?.data?.detail || t('medecin.messages.sendMediaError'))
+        toast.error(apiErrorMessage(error, t('medecin.messages.sendMediaError')))
         // Remove failed optimistic messages
         const tempIds = new Set(pending.map(a => a.tempId))
         setAllLoadedMsgs(prev => prev.filter(m => !tempIds.has(m.id)))

@@ -19,6 +19,7 @@ import UrlField from '../../../components/forms/UrlField'
 import { checkPhone } from '../../../lib/phone'
 import { checkUrl } from '../../../lib/urlValidation'
 
+import { apiErrorMessage } from '../../../lib/apiError'
 const DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
 
 export default function MedecinProfilPage() {
@@ -190,7 +191,7 @@ export default function MedecinProfilPage() {
       globalMutate((key) => typeof key === 'string' && key.startsWith('/api/medecins-publics'))
       toast.success(t('medecin.profil.saved'))
     } catch (error) {
-      const serverMessage = error?.response?.data?.detail || error?.response?.data?.message
+      const serverMessage = apiErrorMessage(error, '')
       if (serverMessage) {
         toast.error(serverMessage)
         return
@@ -227,9 +228,7 @@ export default function MedecinProfilPage() {
     } catch (err: any) {
       console.error('Upload error:', err?.response?.data || err)
       toast.error(
-        err?.response?.data?.error
-        || err?.response?.data?.detail
-        || t('medecin.profil.photoError'),
+        apiErrorMessage(err, t('medecin.profil.photoError')),
       )
     } finally {
       setUploading(false)

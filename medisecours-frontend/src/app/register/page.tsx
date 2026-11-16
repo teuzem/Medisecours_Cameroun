@@ -12,6 +12,7 @@ import {
   Camera,
   Check,
   Circle,
+  Clock3,
   Eye,
   EyeOff,
   FileText,
@@ -21,7 +22,6 @@ import {
   Lock,
   Mail,
   RefreshCw,
-  ShieldCheck,
   Stethoscope,
   Building2,
   UploadCloud,
@@ -45,6 +45,7 @@ import { destinationForUser } from '../../lib/auth-routing'
 import { removeImageBackground } from '../../lib/imageBackground'
 import { useTranslation } from 'react-i18next'
 
+import { apiErrorMessage } from '../../lib/apiError'
 type AccountType = 'patient' | 'medecin' | 'etablissement'
 type IdentityDocumentType = 'CNI' | 'PASSPORT'
 
@@ -509,7 +510,7 @@ export default function RegisterPage() {
       router.push('/login?registered=1')
     } catch (error: any) {
       const status = error.response?.status as number | undefined
-      const serverMessage = error.response?.data?.error || error.response?.data?.message
+      const serverMessage = apiErrorMessage(error, '')
 
       if (!error.response || error.code === 'ECONNABORTED') {
         // Aucune réponse HTTP (backend injoignable, CORS, timeout) : ce n'est
@@ -545,7 +546,7 @@ export default function RegisterPage() {
       toast.success(t('visitor.login.googleSuccess'))
       router.push(destinationForUser(loggedUser))
     } catch (error: any) {
-      const message = error.response?.data?.error || error.response?.data?.message
+      const message = apiErrorMessage(error, '')
       toast.error(message || t('visitor.register.googleSignupFailed'))
     } finally {
       setLoading(false)
@@ -1058,7 +1059,7 @@ export default function RegisterPage() {
             ) : (
               <>
                 <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
+                  <Clock3 className="mt-0.5 h-4 w-4 shrink-0" />
                   {t('visitor.register.doctorPendingNote')}
                 </div>
                 <Field

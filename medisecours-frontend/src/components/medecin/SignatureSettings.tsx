@@ -9,6 +9,7 @@ import GlassCard from '../ui/GlassCard'
 import SignaturePad from '../ui/SignaturePad'
 import { useMySignature, useDocumentSeals } from '../../lib/documentSeals'
 
+import { apiErrorMessage } from '../../lib/apiError'
 /**
  * Signature numérique du médecin + cachets officiels de ses établissements
  * affiliés. La signature est injectée automatiquement dans toutes les
@@ -38,7 +39,7 @@ export default function SignatureSettings() {
       setImageData(null)
       toast.success(t('signature.saved'))
     } catch (err: any) {
-      toast.error(err?.response?.data?.detail || t('signature.saveError'))
+      toast.error(apiErrorMessage(err, t('signature.saveError')))
     } finally {
       setSaving(false)
     }

@@ -140,7 +140,8 @@ fi
 # que la base répond, 503 uniquement si elle est injoignable.
 #
 # The probe MUST cover the same objects as HealthController::REQUIRED_SCHEMA
-# (7 objects) so the health body and the boot log describe the same gaps.
+# (plus the identity self-check there) so the health body and the boot log
+# describe the same gaps.
 echo "==> Verifying required schema objects..."
 schema_probe_failed=0
 probe_schema() {
@@ -171,6 +172,10 @@ probe_schema 'soin_administre' \
     "SELECT 1 FROM soin_administre LIMIT 0"
 probe_schema 'ordonnance_pharmacie' \
     "SELECT 1 FROM ordonnance_pharmacie LIMIT 0"
+probe_schema 'examen_laboratoire' \
+    "SELECT 1 FROM examen_laboratoire LIMIT 0"
+probe_schema 'examen_laboratoire.validation' \
+    "SELECT signature_hash, cachet_url, valide_at, publie_at, resultats, ocr_texte FROM examen_laboratoire LIMIT 0"
 probe_schema 'avis_personnel' \
     "SELECT 1 FROM avis_personnel LIMIT 0"
 if [ "$schema_probe_failed" = "1" ]; then

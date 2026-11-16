@@ -21,6 +21,7 @@ import {
   updateProtocolStatus,
 } from '@/api/admin'
 
+import { apiErrorMessage } from '../../../lib/apiError'
 type ProtocolStatus = 'BROUILLON' | 'EN_REVUE' | 'PUBLIE' | 'RETIRE'
 type StatusFilter = 'TOUS' | ProtocolStatus
 
@@ -144,13 +145,7 @@ export default function AdminProtocolsPage() {
       await refresh()
       setFeedback({ type: 'success', message: successMessage })
     } catch (requestError: unknown) {
-      const message =
-        typeof requestError === 'object' &&
-        requestError !== null &&
-        'response' in requestError
-          ? ((requestError as { response?: { data?: { error?: string } } }).response?.data?.error ?? t('admin.protocoles.actionRefusee'))
-          : t('admin.protocoles.actionRefusee')
-      setFeedback({ type: 'error', message })
+      setFeedback({ type: 'error', message: apiErrorMessage(requestError, t('admin.protocoles.actionRefusee')) })
     } finally {
       setBusyAction(null)
     }

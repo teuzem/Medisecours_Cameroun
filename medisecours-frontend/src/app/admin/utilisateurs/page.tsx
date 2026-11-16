@@ -17,6 +17,7 @@ import Modal from '../../../components/ui/Modal'
 import ConfirmModal from '../../../components/ui/ConfirmModal'
 import { useToast } from '../../../components/ui/Toast'
 
+import { apiErrorMessage } from '../../../lib/apiError'
 const EMPTY_CREATE_FORM = {
   type: 'patient',
   nom: '',
@@ -243,7 +244,7 @@ export default function UtilisateursPage() {
       toast.success(data?.message || t('admin.utilisateurs.toastActionSuccess', { verb: confirmVerb }))
     } catch (err) {
       console.error('Error performing action:', err)
-      toast.error(err.response?.data?.error || t('admin.utilisateurs.toastActionError'))
+      toast.error(apiErrorMessage(err, t('admin.utilisateurs.toastActionError')))
     } finally {
       setActionLoading(false)
       setConfirmModal({ isOpen: false, user: null, action: null })
@@ -265,7 +266,7 @@ export default function UtilisateursPage() {
       setCreateForm(EMPTY_CREATE_FORM)
     } catch (err) {
       console.error('Error creating user:', err)
-      toast.error(err.response?.data?.error || t('admin.utilisateurs.toastCreateError'))
+      toast.error(apiErrorMessage(err, t('admin.utilisateurs.toastCreateError')))
     } finally {
       setActionLoading(false)
     }
@@ -286,14 +287,14 @@ export default function UtilisateursPage() {
       closeEditModal()
     } catch (err) {
       const serverErrors = err.response?.data?.errors
-      const serverMsg    = err.response?.data?.error
+      const serverMsg    = apiErrorMessage(err, t('admin.utilisateurs.toastEditError'))
       if (serverErrors && typeof serverErrors === 'object') {
         // Afficher chaque erreur de validation par champ
         Object.entries(serverErrors).forEach(([field, msg]) => {
-          toast.error(`${field} : ${msg}`)
+          toast.error(`${field} : ${Array.isArray(msg) ? msg.join(', ') : msg}`)
         })
       } else {
-        toast.error(serverMsg || t('admin.utilisateurs.toastEditError'))
+        toast.error(serverMsg)
       }
     } finally {
       setActionLoading(false)

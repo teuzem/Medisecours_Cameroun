@@ -7,6 +7,7 @@ namespace App\Controller\Api;
 use App\Entity\SignatureNumerique;
 use App\Entity\User;
 use App\Repository\SignatureNumeriqueRepository;
+use App\Service\SchemaSelfHeal;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -31,6 +32,7 @@ class SignatureController extends AbstractController
     public function __construct(
         private readonly SignatureNumeriqueRepository $signatureRepository,
         private readonly EntityManagerInterface $em,
+        private readonly SchemaSelfHeal $schemaSelfHeal,
     ) {
     }
 
@@ -38,7 +40,21 @@ class SignatureController extends AbstractController
     public function show(): JsonResponse
     {
         $user = $this->requireUser();
-        $signature = $this->signatureRepository->findOneActiveByUser($user);
+
+        try {
+            $signature = $this->signatureRepository->findOneActiveByUser($user);
+        } catch (\Throwable) {
+            // Lecture tolérante : schéma partiellement appliqué => on
+            // tente la réparation une fois ; sinon, on répond "aucune
+            // signature" plutôt qu'un 500 (les tableaux de bord
+            // affichent simplement le pad vide).
+            $this->schemaSelfHeal->ensureWriteSchema('me_signature_show');
+            try {
+                $signature = $this->signatureRepository->findOneActiveByUser($user);
+            } catch (\Throwable) {
+                $signature = null;
+            }
+        }
 
         return new JsonResponse($signature ? $this->serializeSignature($signature, $user) : null);
     }
@@ -53,6 +69,9 @@ class SignatureController extends AbstractController
     public function save(): JsonResponse
     {
         $user = $this->requireUser();
+        // Le chemin d'écriture de la signature doit s'auto-réparer sur une
+        // base au schéma partiellement appliqué (SQLSTATE 23502/42703).
+        $this->schemaSelfHeal->ensureWriteSchema('me_signature_save');
         $data = $this->getRequestJson();
 
         $imageData = $data['imageData'] ?? null;

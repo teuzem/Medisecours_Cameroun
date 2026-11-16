@@ -27,7 +27,14 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   const isMedecinRoute = pathname === '/medecin' || pathname?.startsWith('/medecin/')
   const isPersonnelRoute = pathname === '/personnel' || pathname?.startsWith('/personnel/')
   const isEtablissementProfileRoute = pathname?.startsWith('/etablissements/')
-  const isFocusedAuthRoute = pathname === '/login' || pathname === '/register'
+  // Les pages d'authentification plein écran (connexion, inscription, récupération
+  // de compte) ne portent pas la coque publique : elles partagent AuthLayout.
+  const isFocusedAuthRoute =
+    pathname === '/login' ||
+    pathname === '/register' ||
+    pathname === '/forgot-password' ||
+    pathname === '/reset-password' ||
+    pathname === '/verify-email'
   const isMapRoute = pathname === '/carte'
   // L'espace personnel possède sa propre coque : portail d'authentification,
   // profil public et tableau de bord plein écran. Le header et le footer du

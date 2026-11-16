@@ -29,7 +29,6 @@ import {
   Phone,
   Send,
   Share2,
-  ShieldCheck,
   Star,
   Stethoscope,
   Users,
@@ -892,7 +891,7 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
             <section className="rounded-2xl border border-[#DDE8E2] bg-[var(--pro-green-soft)] p-5">
               <div className="flex items-center gap-2.5">
                 <span className="grid h-9 w-9 place-items-center rounded-lg bg-[var(--pro-paper)] text-emerald-700">
-                  <ShieldCheck className="h-[20px] w-[20px]" aria-hidden="true" />
+                  <BadgeCheck className="h-[20px] w-[20px]" aria-hidden="true" />
                 </span>
                 <div>
                   <h2 className="text-[13px] font-semibold text-[var(--pro-green)]">{t('personnel.profil.confianceTitre')}</h2>

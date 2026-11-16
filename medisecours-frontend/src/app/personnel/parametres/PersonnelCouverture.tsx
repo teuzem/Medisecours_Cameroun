@@ -13,6 +13,7 @@ import { useToast } from '../../../components/ui/Toast'
 import GlassCard from '../../../components/ui/GlassCard'
 import SectionHeader from '../../../components/ui/SectionHeader'
 
+import { apiErrorMessage } from '../../../lib/apiError'
 /**
  * Photo de couverture du profil public du personnel (page de profil
  * professionnelle).
@@ -48,7 +49,7 @@ export default function PersonnelCouverture() {
       updateUser({ ...user, photoCouverture: data.photoCouverture })
       toast.success(t('personnel.dashboard.couvertureEnregistree'))
     } catch (error: any) {
-      toast.error(error?.response?.data?.error || t('personnel.dashboard.couvertureEchec'))
+      toast.error(apiErrorMessage(error, t('personnel.dashboard.couvertureEchec')))
     } finally {
       setBusy(false)
     }
@@ -119,7 +120,7 @@ export default function PersonnelCouverture() {
                   updateUser({ ...user, photoCouverture: null })
                   toast.success(t('personnel.dashboard.couvertureSupprimee'))
                 } catch (error: any) {
-                  toast.error(error?.response?.data?.error || t('personnel.dashboard.couvertureEchec'))
+                  toast.error(apiErrorMessage(error, t('personnel.dashboard.couvertureEchec')))
                 } finally {
                   setBusy(false)
                 }

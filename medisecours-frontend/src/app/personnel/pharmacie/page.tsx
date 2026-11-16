@@ -10,6 +10,7 @@ import LoadingSpinner from '../../../components/ui/LoadingSpinner'
 import Modal from '../../../components/ui/Modal'
 import { useToast } from '../../../components/ui/Toast'
 
+import { apiErrorMessage } from '../../../lib/apiError'
 type Ordonnance = {
   id: number
   statut: string
@@ -100,7 +101,7 @@ export default function PersonnelPharmaciePage() {
       setMontant('')
       load(filter)
     } catch (err: any) {
-      toast.error(err?.response?.data?.error ?? t('personnel.commun.erreur'))
+      toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
     } finally {
       setBusy(false)
     }
@@ -113,7 +114,7 @@ export default function PersonnelPharmaciePage() {
       toast.success(t('personnel.pharmacie.payeOk'))
       load(filter)
     } catch (err: any) {
-      toast.error(err?.response?.data?.error ?? t('personnel.commun.erreur'))
+      toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
     } finally {
       setBusy(false)
     }
@@ -126,7 +127,7 @@ export default function PersonnelPharmaciePage() {
       toast.success(t('personnel.pharmacie.administrerOk'))
       load(filter)
     } catch (err: any) {
-      toast.error(err?.response?.data?.error ?? t('personnel.commun.erreur'))
+      toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
     } finally {
       setBusy(false)
     }
@@ -142,7 +143,7 @@ export default function PersonnelPharmaciePage() {
       setMotif('')
       load(filter)
     } catch (err: any) {
-      toast.error(err?.response?.data?.error ?? t('personnel.commun.erreur'))
+      toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
     } finally {
       setBusy(false)
     }

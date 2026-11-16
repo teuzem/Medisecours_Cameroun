@@ -46,6 +46,7 @@ import {
   type OcrResultLine,
 } from '../../../lib/labOcr'
 
+import { apiErrorMessage } from '../../../lib/apiError'
 type LabPatient = {
   id: string
   nom: string
@@ -562,7 +563,7 @@ export default function LaboratoirePage() {
       } catch (error: any) {
         setDetailOpen(false)
         setSelected(null)
-        toast.error(error?.response?.data?.error ?? t('personnel.laboratoire.erreurs.chargement'))
+        toast.error(apiErrorMessage(error, t('personnel.laboratoire.erreurs.chargement')))
       } finally {
         setDetailLoading(false)
       }
@@ -600,7 +601,7 @@ export default function LaboratoirePage() {
       )
       void load()
     } catch (error: any) {
-      toast.error(error?.response?.data?.error ?? t('personnel.laboratoire.erreurs.action'))
+      toast.error(apiErrorMessage(error, t('personnel.laboratoire.erreurs.action')))
     } finally {
       setTransitioning(null)
     }
@@ -638,7 +639,7 @@ export default function LaboratoirePage() {
       toast.success(t('personnel.laboratoire.resultats.succes'))
       void load()
     } catch (error: any) {
-      toast.error(error?.response?.data?.error ?? t('personnel.laboratoire.erreurs.action'))
+      toast.error(apiErrorMessage(error, t('personnel.laboratoire.erreurs.action')))
     } finally {
       setSavingResults(false)
     }
@@ -663,7 +664,7 @@ export default function LaboratoirePage() {
       toast.success(t('personnel.laboratoire.validation.succes'))
       void load()
     } catch (error: any) {
-      toast.error(error?.response?.data?.error ?? t('personnel.laboratoire.erreurs.action'))
+      toast.error(apiErrorMessage(error, t('personnel.laboratoire.erreurs.action')))
     } finally {
       setValidating(false)
     }
@@ -682,7 +683,7 @@ export default function LaboratoirePage() {
       toast.success(t('personnel.laboratoire.validation.succesPublication'))
       void load()
     } catch (error: any) {
-      toast.error(error?.response?.data?.error ?? t('personnel.laboratoire.erreurs.action'))
+      toast.error(apiErrorMessage(error, t('personnel.laboratoire.erreurs.action')))
     } finally {
       setPublishing(false)
     }
@@ -703,7 +704,7 @@ export default function LaboratoirePage() {
       toast.success(t('personnel.laboratoire.validation.succesAnnulation'))
       void load()
     } catch (error: any) {
-      toast.error(error?.response?.data?.error ?? t('personnel.laboratoire.erreurs.action'))
+      toast.error(apiErrorMessage(error, t('personnel.laboratoire.erreurs.action')))
     } finally {
       setCancelling(false)
     }
@@ -753,7 +754,7 @@ export default function LaboratoirePage() {
       void load()
       void openExam(data.examen)
     } catch (error: any) {
-      toast.error(error?.response?.data?.error ?? t('personnel.laboratoire.creation.erreur'))
+      toast.error(apiErrorMessage(error, t('personnel.laboratoire.creation.erreur')))
     } finally {
       setCreating(false)
     }

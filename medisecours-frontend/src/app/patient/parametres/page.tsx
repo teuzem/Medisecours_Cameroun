@@ -9,6 +9,7 @@ import GlassCard from '../../../components/ui/GlassCard'
 import LoadingSpinner from '../../../components/ui/LoadingSpinner'
 import SectionHeader from '../../../components/ui/SectionHeader'
 import Toggle from '../../../components/ui/Toggle'
+import { apiErrorMessage } from '../../../lib/apiError'
 
 type PatientPrefs = {
   language: 'fr' | 'en'
@@ -87,8 +88,8 @@ export default function PatientParametresPage() {
       const { data } = await api.patch<{ preferences: Partial<PatientPrefs> }>('/api/me/preferences', prefs)
       setPrefs(normalizePrefs(data?.preferences ?? prefs))
       toast.success(t('patient.settings.saved'))
-    } catch {
-      toast.error(t('patient.settings.saveError'))
+    } catch (error) {
+      toast.error(apiErrorMessage(error, t('patient.settings.saveError')))
     } finally {
       setSaving(false)
     }

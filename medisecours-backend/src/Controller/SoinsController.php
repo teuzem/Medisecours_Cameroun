@@ -11,6 +11,7 @@ use App\Entity\SoinAdministre;
 use App\Message\WebSocketNotification;
 use App\Repository\DossierMedicalRepository;
 use App\Repository\EtablissementEquipeRepository;
+use App\Service\SchemaSelfHeal;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -43,6 +44,7 @@ class SoinsController extends AbstractController
         private readonly EtablissementEquipeRepository $equipe,
         private readonly DossierMedicalRepository $dossiers,
         private readonly MessageBusInterface $messageBus,
+        private readonly SchemaSelfHeal $schemaSelfHeal,
     ) {
     }
 
@@ -102,6 +104,8 @@ class SoinsController extends AbstractController
             \App\Entity\PersonnelSante::TYPE_AIDE_SOIGNANT,
             \App\Entity\PersonnelSante::TYPE_SAGE_FEMME,
         ], 'Création de soin réservée aux infirmiers et aide-soignants.');
+
+        $this->schemaSelfHeal->ensureWriteSchema('soins_create');
 
         $data = $request->toArray();
         $libelle = trim((string) ($data['libelle'] ?? ''));
@@ -165,6 +169,8 @@ class SoinsController extends AbstractController
             \App\Entity\PersonnelSante::TYPE_SAGE_FEMME,
         ], 'Démarrage de soin réservé aux infirmiers, aide-soignants et sage-femmes.');
 
+        $this->schemaSelfHeal->ensureWriteSchema('soins_demarrer');
+
         $soin = $this->em->getRepository(SoinAdministre::class)->find($id);
         if (!$soin instanceof SoinAdministre || $soin->getDossier()?->getCentre()?->getId() !== $personnel->getEtablissement()->getId()) {
             throw new NotFoundHttpException('Soin introuvable dans votre établissement.');
@@ -202,6 +208,8 @@ class SoinsController extends AbstractController
             \App\Entity\PersonnelSante::TYPE_AIDE_SOIGNANT,
             \App\Entity\PersonnelSante::TYPE_SAGE_FEMME,
         ], 'Réalisation de soin réservée aux infirmiers et aide-soignants.');
+
+        $this->schemaSelfHeal->ensureWriteSchema('soins_realiser');
 
         $soin = $this->em->getRepository(SoinAdministre::class)->find($id);
         if (!$soin instanceof SoinAdministre || $soin->getDossier()?->getCentre()?->getId() !== $personnel->getEtablissement()->getId()) {
@@ -278,6 +286,8 @@ class SoinsController extends AbstractController
             \App\Entity\PersonnelSante::TYPE_AIDE_SOIGNANT,
             \App\Entity\PersonnelSante::TYPE_SAGE_FEMME,
         ], 'Annulation de soin réservée aux infirmiers et aide-soignants.');
+
+        $this->schemaSelfHeal->ensureWriteSchema('soins_annuler');
 
         $soin = $this->em->getRepository(SoinAdministre::class)->find($id);
         if (!$soin instanceof SoinAdministre || $soin->getDossier()?->getCentre()?->getId() !== $personnel->getEtablissement()->getId()) {

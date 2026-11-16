@@ -48,6 +48,7 @@ import {
   normalizeLanguageSearch,
 } from '../../lib/cameroonLanguages'
 
+import { apiErrorMessage } from '../../lib/apiError'
 export type FicheCentre = {
   id: number
   nom: string
@@ -110,32 +111,6 @@ export type FicheCentre = {
   totalAvis?: number
   images?: { id: number; contentUrl: string; kind: 'image' | 'video' }[]
 }
-
-const REGIONS = [
-  'Adamaoua',
-  'Centre',
-  'Est',
-  'Extrême-Nord',
-  'Littoral',
-  'Nord',
-  'Nord-Ouest',
-  'Ouest',
-  'Sud',
-  'Sud-Ouest',
-]
-
-const REGION_KEYS = [
-  'adamaoua',
-  'centre',
-  'est',
-  'extremeNord',
-  'littoral',
-  'nord',
-  'nordOuest',
-  'ouest',
-  'sud',
-  'sudOuest',
-] as const
 
 const SERVICE_RELATIONS: Record<string, string[]> = {
   'emergency-department': ['intensive-care', 'critical-care', 'ambulance', 'medical-imaging', 'laboratory', 'inpatient-care'],
@@ -970,6 +945,12 @@ export default function FichePanel({
       toast.error(t('etablissement.errFicheRegion'))
       return
     }
+    const codes = [draft.regionCode, draft.departementCode, draft.arrondissementCode].map((code) => (code ?? '').trim())
+    const provided = codes.filter(Boolean).length
+    if (provided > 0 && provided < 3) {
+      toast.error(t('etablissement.errFicheGeographyIncomplete'))
+      return
+    }
     if (draft.telephone.trim() && checkPhone(draft.telephone, phoneCountry).state !== 'valid') {
       toast.error(t('visitor.fields.phoneInvalid', { country: phoneCountry }))
       return
@@ -1036,7 +1017,7 @@ export default function FichePanel({
       toast.success(t('etablissement.ficheSaved'))
       onSaved(data.centre)
     } catch (error: any) {
-      toast.error(error.response?.data?.error || t('etablissement.errFicheSave'))
+      toast.error(apiErrorMessage(error, t('etablissement.errFicheSave')))
     } finally {
       setSaving(false)
     }
@@ -1164,32 +1145,13 @@ export default function FichePanel({
             placeholder={t('etablissement.ficheAddressPlaceholder')}
           />
 
-          <div className="grid gap-3.5 sm:grid-cols-2">
-            <div>
-              <FieldLabel>{t('etablissement.ficheCityLabel')}</FieldLabel>
-              <input
-                value={draft.ville}
-                onChange={(event) => update('ville', event.target.value)}
-                className={inputCls}
-                placeholder={t('etablissement.ficheCityPlaceholder')}
-              />
-            </div>
-            <div>
-              <FieldLabel>{t('etablissement.ficheRegionLabel')}</FieldLabel>
-              <select
-                value={draft.region}
-                onChange={(event) => update('region', event.target.value)}
-                className={inputCls}
-              >
-                <option value="">{t('etablissement.ficheRegionPlaceholder')}</option>
-                {REGIONS.map((region, index) => (
-                  <option key={region} value={region}>
-                    {t(`etablissement.regions.${REGION_KEYS[index]}`, { defaultValue: region })}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
+          <FieldLabel>{t('etablissement.ficheCityLabel')}</FieldLabel>
+          <input
+            value={draft.ville}
+            onChange={(event) => update('ville', event.target.value)}
+            className={inputCls}
+            placeholder={t('etablissement.ficheCityPlaceholder')}
+          />
 
           <FieldLabel>{t('etablissement.ficheDistrictLabel')}</FieldLabel>
           <input

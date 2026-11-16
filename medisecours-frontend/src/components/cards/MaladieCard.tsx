@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowRight, ShieldCheck, AlertTriangle, Activity, MapPin } from 'lucide-react'
+import { ArrowRight, BookOpenCheck, AlertTriangle, Activity, MapPin, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { severityLabelKey } from '../../lib/domainLabels'
 
@@ -52,7 +52,7 @@ export default function MaladieCard({ maladie }: MaladieCardProps) {
         {/* Badge « Guide disponible » */}
         <div className="absolute top-3 left-3">
           <span className="inline-flex items-center gap-1.5 bg-white/90 dark:bg-slate-800/90 text-gray-700 dark:text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-full">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
+            <BookOpenCheck className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
             {t('visitor.components.maladieCard.guideAvailable')}
           </span>
         </div>
@@ -92,7 +92,7 @@ export default function MaladieCard({ maladie }: MaladieCardProps) {
             <span className="text-xs font-medium">{isUrgent ? t('visitor.components.maladieCard.emergency') : t('visitor.components.maladieCard.notUrgent')}</span>
           </div>
           <div className="flex items-center gap-1.5 text-gray-500 dark:text-slate-400">
-            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+            <Users className="w-3.5 h-3.5 shrink-0" />
             <span className="text-xs font-medium">{isContagieux ? t('visitor.components.maladieCard.contagious') : t('visitor.components.maladieCard.notContagious')}</span>
           </div>
         </div>

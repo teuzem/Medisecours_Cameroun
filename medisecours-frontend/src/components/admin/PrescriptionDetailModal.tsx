@@ -16,6 +16,7 @@ import { ME_SIGNATURE_KEY, DOCUMENT_SEAUX_KEY } from '../../lib/keys'
 import api from '../../api/axios'
 import type { Prescription, StatutPrescription } from '../../types/api'
 
+import { apiErrorMessage } from '../../lib/apiError'
 const STATUT_LABEL: Record<StatutPrescription, string> = {
   BROUILLON: 'prescriptions.statut_draft',
   SIGNEE: 'prescriptions.statut_signed',
@@ -69,7 +70,7 @@ export default function PrescriptionDetailModal({ prescription, onClose, onActio
       onAction?.()
       onClose()
     } catch (err: any) {
-      toast.error(err?.response?.data?.detail || t('admin.prescriptionDetail.toastActionFailed'))
+      toast.error(apiErrorMessage(err, t('admin.prescriptionDetail.toastActionFailed')))
     } finally {
       setLoading(null)
     }

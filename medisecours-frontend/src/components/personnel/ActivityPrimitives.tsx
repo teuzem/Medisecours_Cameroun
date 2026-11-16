@@ -21,7 +21,6 @@ import {
   Newspaper,
   PartyPopper,
   RefreshCw,
-  Sparkles,
   ThumbsUp,
   Video,
   type LucideIcon,
@@ -42,7 +41,7 @@ export const REACTION_META: Record<ReactionType, { Icon: LucideIcon; tone: strin
   like: { Icon: ThumbsUp, tone: styles.reactionLike, labelKey: 'reactions.like', color: '#2563eb' },
   love: { Icon: Heart, tone: styles.reactionLove, labelKey: 'reactions.love', color: '#e11d48' },
   support: { Icon: Handshake, tone: styles.reactionSupport, labelKey: 'reactions.support', color: '#0f766e' },
-  celebrate: { Icon: Sparkles, tone: styles.reactionCelebrate, labelKey: 'reactions.celebrate', color: '#b45309' },
+  celebrate: { Icon: PartyPopper, tone: styles.reactionCelebrate, labelKey: 'reactions.celebrate', color: '#b45309' },
   insightful: { Icon: Lightbulb, tone: styles.reactionInsightful, labelKey: 'reactions.insightful', color: '#7c3aed' },
 }
 

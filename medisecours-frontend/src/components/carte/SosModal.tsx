@@ -12,7 +12,7 @@ import {
   Phone,
   RotateCcw,
   Send,
-  ShieldCheck,
+  BadgeCheck,
   Siren,
   Square,
   Stethoscope,
@@ -595,7 +595,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
     {
       cle: 'tlVerification',
       fait: statut !== 'EN_COURS',
-      icone: ShieldCheck,
+      icone: BadgeCheck,
       encours: statut === 'EN_COURS',
     },
     {

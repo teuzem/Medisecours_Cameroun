@@ -73,6 +73,7 @@ import UserAvatar from '../../components/ui/UserAvatar'
 import EstablishmentLogo from '../../components/ui/EstablishmentLogo'
 import { useCountUp } from '../../components/ui/useCountUp'
 
+import { apiErrorMessage } from '../../lib/apiError'
 /*
  * Types
  */
@@ -722,7 +723,7 @@ export default function EtablissementEspacePage() {
         void loadStats()
       } catch (error: any) {
         const status = error.response?.status
-        const message = error.response?.data?.error
+        const message = apiErrorMessage(error, '')
         if (status === 409) {
           toast.error(message || t('etablissement.switchNote'))
         } else if (message) {
@@ -759,7 +760,7 @@ export default function EtablissementEspacePage() {
           ? t('etablissement.teamUserNotFound')
           : status === 409
             ? t('etablissement.teamAlreadyMember')
-            : error.response?.data?.error || t('etablissement.teamAddFailed'),
+            : apiErrorMessage(error, t('etablissement.teamAddFailed')),
       )
     } finally {
       setAddingMember(false)
@@ -773,7 +774,7 @@ export default function EtablissementEspacePage() {
         setEquipe((current) => current.map((m) => (m.id === member.id ? { ...m, role } : m)))
         setTeamError(false)
       } catch (error: any) {
-        toast.error(error.response?.data?.error || t('etablissement.teamUpdateFailed'))
+        toast.error(apiErrorMessage(error, t('etablissement.teamUpdateFailed')))
       }
     },
     [t, toast],
@@ -788,7 +789,7 @@ export default function EtablissementEspacePage() {
         )
         setTeamError(false)
       } catch (error: any) {
-        toast.error(error.response?.data?.error || t('etablissement.teamUpdateFailed'))
+        toast.error(apiErrorMessage(error, t('etablissement.teamUpdateFailed')))
       }
     },
     [t, toast],
@@ -801,7 +802,7 @@ export default function EtablissementEspacePage() {
         setEquipe((current) => current.filter((m) => m.id !== member.id))
         setTeamError(false)
       } catch (error: any) {
-        toast.error(error.response?.data?.error || t('etablissement.teamRemoveFailed'))
+        toast.error(apiErrorMessage(error, t('etablissement.teamRemoveFailed')))
       }
     },
     [t, toast],
@@ -820,7 +821,7 @@ export default function EtablissementEspacePage() {
         toast.info(data.error || t('etablissement.syncDisabled'))
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.error || t('etablissement.syncFailed'))
+      toast.error(apiErrorMessage(error, t('etablissement.syncFailed')))
     } finally {
       setSyncing(false)
     }
@@ -985,7 +986,7 @@ export default function EtablissementEspacePage() {
       toast.success(t(item ? 'etablissement.coverSelected' : 'etablissement.coverRemoved'))
       return true
     } catch (error: any) {
-      toast.error(error.response?.data?.error || t('etablissement.coverSaveFailed'))
+      toast.error(apiErrorMessage(error, t('etablissement.coverSaveFailed')))
       return false
     } finally {
       setSettingCover(false)
@@ -1000,21 +1001,23 @@ export default function EtablissementEspacePage() {
       toast.success(t('etablissement.logoSaved'))
       return true
     } catch (error: any) {
-      toast.error(error.response?.data?.error || t('etablissement.logoSaveFailed'))
+      toast.error(apiErrorMessage(error, t('etablissement.logoSaveFailed')))
       return false
     }
   }, [mon, t, toast])
 
-  const patchCentre = useCallback(async (payload: Record<string, unknown>): Promise<FicheCentre | null> => {
+  const patchCentre = useCallback(async (payload: Record<string, unknown>, onError?: (message: string) => void): Promise<FicheCentre | null> => {
     if (!mon?.centre?.id) return null
     try {
       const { data } = await api.patch<{ centre: FicheCentre }>('/api/carte/mon-etablissement', payload)
       setMon(current => (current ? { ...current, centre: data.centre } : current))
       return data.centre
-    } catch {
+    } catch (error) {
+      const message = apiErrorMessage(error, t('etablissement.stampSaveFailed'))
+      onError?.(message)
       return null
     }
-  }, [mon?.centre?.id])
+  }, [mon?.centre?.id, t])
 
   const moderateReview = useCallback(async (review: ManagedReview, statut: 'PUBLIE' | 'REJETE') => {
     setModeratingReview(review.id)
@@ -1345,7 +1348,7 @@ function DashboardWorkspace({
   applyPrefs: (prefs: Prefs) => void
   resetPrefs: () => void
   setLogoUrl: (url: string | null) => Promise<boolean>
-  patchCentre: (payload: Record<string, unknown>) => Promise<FicheCentre | null>
+  patchCentre: (payload: Record<string, unknown>, onError?: (message: string) => void) => Promise<FicheCentre | null>
   handleFicheSaved: (centre: FicheCentre) => void
 }) {
   const { t } = useTranslation()
@@ -3289,7 +3292,7 @@ function PersonalizationPanel({
   media: ManagedMedia[]
   onSetCover: (item: ManagedMedia | null) => Promise<boolean>
   onSetLogo: (url: string | null) => Promise<boolean>
-  onPatchCentre: (payload: Record<string, unknown>) => Promise<FicheCentre | null>
+  onPatchCentre: (payload: Record<string, unknown>, onError?: (message: string) => void) => Promise<FicheCentre | null>
   onUploadImage: (file: File) => Promise<ManagedMedia | null>
   uploadingMedia: boolean
   settingCover: boolean
@@ -3366,16 +3369,17 @@ function PersonalizationPanel({
     if (savingCachet) return
     setSavingCachet(true)
     try {
-      const saved = await onPatchCentre({
-        cachetUrl: cachetDraft,
-        dirigeantNom: dirigeantNomDraft.trim() || null,
-        dirigeantGrade: dirigeantGradeDraft.trim() || null,
-      })
+      const saved = await onPatchCentre(
+        {
+          cachetUrl: cachetDraft,
+          dirigeantNom: dirigeantNomDraft.trim() || null,
+          dirigeantGrade: dirigeantGradeDraft.trim() || null,
+        },
+        (message) => toast.error(message),
+      )
       if (saved) {
         setCachetDraft(null)
         toast.success(t('etablissement.stampSaved'))
-      } else {
-        toast.error(t('etablissement.stampSaveFailed'))
       }
     } finally {
       setSavingCachet(false)
@@ -3398,16 +3402,17 @@ function PersonalizationPanel({
     if (!mySignature || savingCachet) return
     setSavingCachet(true)
     try {
-      const saved = await onPatchCentre({
-        dirigeantNom: dirigeantNomDraft.trim() || null,
-        dirigeantGrade: dirigeantGradeDraft.trim() || null,
-        confirmDirigeantSignature: true,
-      })
+      const saved = await onPatchCentre(
+        {
+          dirigeantNom: dirigeantNomDraft.trim() || null,
+          dirigeantGrade: dirigeantGradeDraft.trim() || null,
+          confirmDirigeantSignature: true,
+        },
+        (message) => toast.error(message),
+      )
       if (saved) {
         toast.success(t('etablissement.directorSignatureConfirmed'))
         await mutateSignature()
-      } else {
-        toast.error(t('etablissement.stampSaveFailed'))
       }
     } finally {
       setSavingCachet(false)
@@ -3428,7 +3433,7 @@ function PersonalizationPanel({
       setDirSignatureDraft(null)
       toast.success(t('signature.saved'))
     } catch (err: any) {
-      toast.error(err?.response?.data?.detail || t('signature.saveError'))
+      toast.error(apiErrorMessage(err, t('signature.saveError')))
     } finally {
       setSavingMySignature(false)
     }

@@ -17,6 +17,7 @@ import EmptyState from '../../../components/ui/EmptyState'
 import { useToast } from '../../../components/ui/Toast'
 import { API_BASE } from '../../../lib/config'
 
+import { apiErrorMessage } from '../../../lib/apiError'
 function imgUrl(img: any) {
   const path = img?.contentUrl || img?.url || (img?.id ? `/api/media_objects/${img.id}/download` : '')
   return path.startsWith('http') ? path : `${API_BASE}${path}`
@@ -162,7 +163,7 @@ export default function AdminCentresPage() {
       setSelectedFiles(null)
       toast.success(t('admin.centres.toastUploadSuccess', { count: newImages.length }))
     } catch (err: any) {
-      const msg = err.response?.data?.error || t('admin.centres.toastUploadError')
+      const msg = apiErrorMessage(err, t('admin.centres.toastUploadError'))
       toast.error(msg)
     } finally {
       setIsUploading(false)

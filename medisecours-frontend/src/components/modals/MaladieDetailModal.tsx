@@ -5,8 +5,8 @@ import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import {
-  X, AlertTriangle, ShieldCheck, Activity,
-  Stethoscope, Pill, Siren, FileText, Bug, MapPin
+  X, AlertTriangle, HeartPulse, Activity,
+  Stethoscope, Pill, Siren, FileText, Bug, MapPin, Info
 } from 'lucide-react'
 import { severityLabelKey } from '../../lib/domainLabels'
 
@@ -216,7 +216,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
             {premiersSoins.length > 0 && (
               <div>
                 <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-3">
-                  <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                  <HeartPulse className="w-4 h-4 text-emerald-500" />
                   {t('visitor.components.maladieDetail.firstAid')}
                 </h3>
                 <div className="space-y-3">
@@ -245,7 +245,7 @@ export default function MaladieDetailModal({ maladie, onClose }: MaladieDetailMo
             {maladie.precautions && (
               <div>
                 <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-2">
-                  <ShieldCheck className="w-4 h-4 text-slate-400" />
+                  <Info className="w-4 h-4 text-slate-400" />
                   {t('visitor.components.maladieDetail.precautions')}
                 </h3>
                 <div className="bg-amber-50/60 p-4 rounded-2xl border border-amber-100">

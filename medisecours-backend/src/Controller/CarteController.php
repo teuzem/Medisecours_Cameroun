@@ -270,26 +270,47 @@ return new JsonResponse([
         }
 
         if (isset($data['region'])) {
-            $region = (string) $data['region'];
-            if (!in_array($region, $allowedRegions, true)) {
-                throw new BadRequestHttpException('Région invalide.');
+            $region = trim((string) $data['region']);
+            // Une région vide conserve la valeur existante au lieu de faire
+            // échouer tout l'enregistrement (la colonne est NOT NULL).
+            if ($region !== '') {
+                if (!in_array($region, $allowedRegions, true)) {
+                    throw new BadRequestHttpException('Région invalide. Choisissez l’une des 10 régions du Cameroun.');
+                }
+                $centre->setRegion($region);
             }
-            $centre->setRegion($region);
+        }
+
+        // Noms de département/arrondissement : acceptés (saisie libre) quand
+        // ils sont fournis. Les CODES, eux, ne sont appliqués que s'ils
+        // forment un trio cohérent (voir plus bas) — un trio incomplet
+        // n'empêche jamais d'enregistrer le reste de la fiche.
+        if (array_key_exists('departement', $data)) {
+            $centre->setDepartement($this->cleanFreeText($data['departement'], 100));
+        }
+        if (array_key_exists('arrondissement', $data)) {
+            $centre->setArrondissement($this->cleanFreeText($data['arrondissement'], 120));
         }
 
         if (array_key_exists('regionCode', $data)
             || array_key_exists('departementCode', $data)
-            || array_key_exists('arrondissementCode', $data)) {
-            // Le front envoie toujours les trois codes (null si non renseignés) :
-            // ne valider que si au moins un code est fourni, sinon conserver
-            // la géographie existante au lieu d'échouer systématiquement.
-            $codesFournis = trim((string) ($data['regionCode'] ?? '')) !== ''
-                || trim((string) ($data['departementCode'] ?? '')) !== ''
-                || trim((string) ($data['arrondissementCode'] ?? '')) !== '';
-            if ($codesFournis) {
-                $geography = $this->validateCameroonGeography($data);
+            || array_key_exists('arrondissementCode', $data)
+            || array_key_exists('latitude', $data)
+            || array_key_exists('longitude', $data)) {
+            $regionCode = trim((string) ($data['regionCode'] ?? ''));
+            $departementCode = trim((string) ($data['departementCode'] ?? ''));
+            $arrondissementCode = trim((string) ($data['arrondissementCode'] ?? ''));
+            $codesFournis = count(array_filter([$regionCode, $departementCode, $arrondissementCode], static fn (string $code): bool => $code !== ''));
+
+            // Coordonnées : validées indépendamment des codes (mêmes bornes
+            // que le référentiel géographique Cameroun).
+            [$latitude, $longitude] = $this->validateCameroonCoordinates($data);
+
+            if ($codesFournis === 3) {
+                // Trio complet : il doit être cohérent avec le référentiel.
+                [$geography, $geographyError] = $this->resolveCameroonGeography($data, $latitude, $longitude);
                 if ($geography === null) {
-                    throw new BadRequestHttpException('La région, le département et l’arrondissement doivent être cohérents.');
+                    throw new BadRequestHttpException($geographyError ?? 'La région, le département et l’arrondissement doivent être cohérents.');
                 }
                 $centre
                     ->setRegion($geography['region'])
@@ -300,6 +321,14 @@ return new JsonResponse([
                     ->setArrondissementCode($geography['arrondissementCode'])
                     ->setLatitude($geography['latitude'])
                     ->setLongitude($geography['longitude']);
+            } else {
+                // Trio incomplet : conserver la géographie stockée (le front
+                // envoie parfois des champs partiels, ex. département saisi
+                // librement) — la fiche doit quand même s'enregistrer. On
+                // applique seulement des coordonnées valides.
+                if ($latitude !== null && $longitude !== null) {
+                    $centre->setLatitude($latitude)->setLongitude($longitude);
+                }
             }
         }
 
@@ -1580,14 +1609,71 @@ return new JsonResponse([
         ];
     }
 
-    private function validateCameroonGeography(array $data): ?array
+    /**
+     * Coordonnées GPS Cameroun : [latitude, longitude] ou [null, null] si
+     * absentes. Lève une BadRequestHttpException avec un message explicite
+     * si la paire est incohérente ou hors des bornes du pays.
+     *
+     * @param array<string, mixed> $data
+     * @return array{0: float|null, 1: float|null}
+     */
+    private function validateCameroonCoordinates(array $data): array
+    {
+        $isEmpty = static fn (mixed $value): bool => $value === null || trim((string) $value) === '';
+        $latitude = $data['latitude'] ?? null;
+        $longitude = $data['longitude'] ?? null;
+
+        if ($isEmpty($latitude) && $isEmpty($longitude)) {
+            return [null, null];
+        }
+        if ($isEmpty($latitude) !== $isEmpty($longitude)) {
+            throw new BadRequestHttpException('La latitude et la longitude doivent être renseignées ensemble.');
+        }
+        if (!is_numeric($latitude) || !is_numeric($longitude)) {
+            throw new BadRequestHttpException('Les coordonnées GPS ne sont pas valides (valeurs numériques attendues).');
+        }
+
+        $lat = (float) $latitude;
+        $lng = (float) $longitude;
+        if ($lat < 1.5 || $lat > 13.5 || $lng < 8.0 || $lng > 16.5) {
+            throw new BadRequestHttpException('Les coordonnées sont hors du Cameroun (latitude 1.5 à 13.5, longitude 8.0 à 16.5).');
+        }
+
+        return [$lat, $lng];
+    }
+
+    /**
+     * Texte libre borné : null si vide, exception si trop long.
+     */
+    private function cleanFreeText(mixed $value, int $maxLength): ?string
+    {
+        $text = trim((string) ($value ?? ''));
+        if ($text === '') {
+            return null;
+        }
+        if (mb_strlen($text) > $maxLength) {
+            throw new BadRequestHttpException(sprintf('Le texte dépasse la taille maximale de %d caractères.', $maxLength));
+        }
+
+        return $text;
+    }
+
+    /**
+     * Résout la géographie administrative à partir des codes du référentiel
+     * OCHA (région → département → arrondissement). Les coordonnées sont
+     * validées en amont via validateCameroonCoordinates.
+     *
+     * @param array<string, mixed> $data
+     * @return array{0: array{region: string, regionCode: string, departement: string, departementCode: string, arrondissement: string, arrondissementCode: string, latitude: float|null, longitude: float|null}|null, 1: string|null}
+     */
+    private function resolveCameroonGeography(array $data, ?float $latitude, ?float $longitude): array
     {
         $reference = json_decode(
             (string) @file_get_contents(dirname(__DIR__) . '/Data/cameroon-administrative-divisions.json'),
             true
         );
         if (!is_array($reference)) {
-            return null;
+            return [null, 'Le référentiel géographique est indisponible. Réessayez plus tard.'];
         }
         $regionCode = trim((string) ($data['regionCode'] ?? ''));
         $departementCode = trim((string) ($data['departementCode'] ?? ''));
@@ -1596,35 +1682,39 @@ return new JsonResponse([
         $departments = array_column($reference['departments'] ?? [], null, 'id');
         $arrondissements = array_column($reference['arrondissements'] ?? [], null, 'id');
         $region = $regions[$regionCode] ?? null;
+        if (!is_array($region)) {
+            return [null, 'La région sélectionnée est inconnue du référentiel OCHA.'];
+        }
         $department = $departments[$departementCode] ?? null;
+        if (!is_array($department)) {
+            return [null, 'Le département sélectionné est inconnu du référentiel OCHA.'];
+        }
         $arrondissement = $arrondissements[$arrondissementCode] ?? null;
-        if (!is_array($region) || !is_array($department) || !is_array($arrondissement)
-            || ($department['regionId'] ?? null) !== $regionCode
-            || ($arrondissement['regionId'] ?? null) !== $regionCode
-            || ($arrondissement['departmentId'] ?? null) !== $departementCode) {
-            return null;
+        if (!is_array($arrondissement)) {
+            return [null, 'L’arrondissement sélectionné est inconnu du référentiel OCHA.'];
         }
-        $latitude = $data['latitude'] ?? null;
-        $longitude = $data['longitude'] ?? null;
-        if ($latitude === '' && $longitude === '') {
-            $latitude = $longitude = null;
+        if (($department['regionId'] ?? null) !== $regionCode) {
+            return [null, 'Le département sélectionné n’appartient pas à la région choisie.'];
         }
-        if ($latitude !== null || $longitude !== null) {
-            if (!is_numeric($latitude) || !is_numeric($longitude)
-                || (float) $latitude < 1.5 || (float) $latitude > 13.5
-                || (float) $longitude < 8.0 || (float) $longitude > 16.5) {
-                return null;
-            }
+        if (($arrondissement['regionId'] ?? null) !== $regionCode) {
+            return [null, 'L’arrondissement sélectionné n’appartient pas à la région choisie.'];
         }
+        if (($arrondissement['departmentId'] ?? null) !== $departementCode) {
+            return [null, 'L’arrondissement sélectionné n’appartient pas au département choisi.'];
+        }
+
         return [
-            'region' => (string) $region['nameLocal'],
-            'regionCode' => $regionCode,
-            'departement' => (string) $department['nameLocal'],
-            'departementCode' => $departementCode,
-            'arrondissement' => (string) $arrondissement['nameLocal'],
-            'arrondissementCode' => $arrondissementCode,
-            'latitude' => $latitude === null ? null : (float) $latitude,
-            'longitude' => $longitude === null ? null : (float) $longitude,
+            [
+                'region' => (string) $region['nameLocal'],
+                'regionCode' => $regionCode,
+                'departement' => (string) $department['nameLocal'],
+                'departementCode' => $departementCode,
+                'arrondissement' => (string) $arrondissement['nameLocal'],
+                'arrondissementCode' => $arrondissementCode,
+                'latitude' => $latitude,
+                'longitude' => $longitude,
+            ],
+            null,
         ];
     }
 

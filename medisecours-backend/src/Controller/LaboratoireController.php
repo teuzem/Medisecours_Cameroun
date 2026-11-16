@@ -16,6 +16,7 @@ use App\Repository\DossierMedicalRepository;
 use App\Repository\EtablissementEquipeRepository;
 use App\Service\LaboratoryDocumentStorage;
 use App\Service\NotificationService;
+use App\Service\SchemaSelfHeal;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -53,6 +54,7 @@ class LaboratoireController extends AbstractController
         private readonly NotificationService $notifications,
         private readonly MessageBusInterface $messageBus,
         private readonly LaboratoryDocumentStorage $documentStorage,
+        private readonly SchemaSelfHeal $schemaSelfHeal,
     ) {
     }
 
@@ -324,6 +326,8 @@ class LaboratoireController extends AbstractController
             PersonnelSante::TYPE_RECEPTIONNISTE,
         ], 'Création de demande réservée aux soignants et au laboratoire.');
 
+        $this->schemaSelfHeal->ensureWriteSchema('labo_examen_create');
+
         $data = $request->toArray();
         $typeExamen = strtoupper(trim((string) ($data['typeExamen'] ?? 'BIOCHIMIE')));
         if (!in_array($typeExamen, ExamenLaboratoire::TYPES, true)) {
@@ -478,6 +482,8 @@ class LaboratoireController extends AbstractController
     #[Route('/api/personnel/laboratoire/examens/{id}/valider', name: 'api_personnel_labo_valider', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function valider(int $id, Request $request): JsonResponse
     {
+        $this->schemaSelfHeal->ensureWriteSchema('labo_valider');
+
         $personnel = $this->requireActivePersonnel();
         $this->requirePersonnelTypes($personnel, [PersonnelSante::TYPE_TECHNICIEN_LABO], 'Validation réservée au technicien de laboratoire.');
 
@@ -528,6 +534,8 @@ class LaboratoireController extends AbstractController
     #[Route('/api/personnel/laboratoire/examens/{id}/publier', name: 'api_personnel_labo_publier', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function publier(int $id): JsonResponse
     {
+        $this->schemaSelfHeal->ensureWriteSchema('labo_publier');
+
         $personnel = $this->requireActivePersonnel();
         $this->requirePersonnelTypes($personnel, [PersonnelSante::TYPE_TECHNICIEN_LABO], 'Publication réservée au technicien de laboratoire.');
 

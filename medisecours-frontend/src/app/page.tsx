@@ -20,7 +20,6 @@ import {
   Play,
   ScanLine,
   FlaskConical,
-  ShieldAlert,
   Siren,
   Stethoscope,
   User,
@@ -38,7 +37,7 @@ import { emergencyCallHref, EMERGENCY_NUMBER } from '@/config/firstAid'
 const SOLUTION_ITEMS = [
   { key: 'sos', icon: Siren },
   { key: 'carte', icon: MapPin },
-  { key: 'premiersSoins', icon: ShieldAlert },
+  { key: 'premiersSoins', icon: HeartPulse },
   { key: 'maladies', icon: BookOpen },
   { key: 'medecins', icon: Stethoscope },
   { key: 'messagerie', icon: MessageSquare },

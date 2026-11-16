@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, FileCheck2 } from 'lucide-react'
 
 /**
  * Coque des pages légales (mentions légales, confidentialité, conditions).
@@ -66,7 +66,7 @@ export default function LegalPage({
           <h1 className="ms-display text-3xl sm:text-4xl">{t(`visitor.legal.${slug}.title`)}</h1>
           <p className="ms-lede mt-4">{t(`visitor.legal.${slug}.intro`)}</p>
           <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-[var(--color-ms-100)] px-3 py-1.5 text-xs font-semibold text-[var(--color-ms-600)]">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
             {updatedAt}
           </p>
         </header>

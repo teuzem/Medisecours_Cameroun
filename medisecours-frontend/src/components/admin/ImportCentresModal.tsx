@@ -9,6 +9,7 @@ import { Upload, X, FileSpreadsheet, AlertCircle, CheckCircle, Download, AlertTr
 import { importCentres, getCentreImportTemplate } from '@/api/admin'
 import { useToast } from '@/components/ui/Toast'
 
+import { apiErrorMessage } from '../../lib/apiError'
 export function ImportCentresModal({ isOpen, onClose, onSuccess }) {
   const [file, setFile] = useState(null)
   const [isUploading, setIsUploading] = useState(false)
@@ -75,7 +76,7 @@ export function ImportCentresModal({ isOpen, onClose, onSuccess }) {
         setTimeout(() => { onSuccess?.(); onClose() }, 3000)
       }
     } catch (err) {
-      toast.error(err.response?.data?.error || t('admin.import.importError'))
+      toast.error(apiErrorMessage(err, t('admin.import.importError')))
     } finally {
       setIsUploading(false)
     }

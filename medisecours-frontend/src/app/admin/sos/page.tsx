@@ -28,7 +28,7 @@ import {
   Phone,
   Radio,
   RefreshCw,
-  ShieldAlert,
+  TriangleAlert,
   Siren,
   TrendingUp,
   Video,
@@ -216,7 +216,7 @@ export default function AdminSosPage() {
     { icone: Activity, label: t('admin.sos.tuileTotal'), valeur: String(stats?.total ?? 0), accent: false },
     { icone: Siren, label: t('admin.sos.tuileOuvertes'), valeur: String(stats?.ouvertes ?? 0), accent: (stats?.ouvertes ?? 0) > 0 },
     { icone: AlarmClock, label: t('admin.sos.tuileRetard'), valeur: String(stats?.enRetard ?? 0), accent: (stats?.enRetard ?? 0) > 0 },
-    { icone: ShieldAlert, label: t('sos.statsFraude'), valeur: pourcentage(stats?.tauxFrauduleuses), accent: (stats?.tauxFrauduleuses ?? 0) > 0.2 },
+    { icone: TriangleAlert, label: t('sos.statsFraude'), valeur: pourcentage(stats?.tauxFrauduleuses), accent: (stats?.tauxFrauduleuses ?? 0) > 0.2 },
     { icone: Camera, label: t('sos.statsPreuve'), valeur: pourcentage(stats?.tauxPreuve), accent: false },
   ]
 

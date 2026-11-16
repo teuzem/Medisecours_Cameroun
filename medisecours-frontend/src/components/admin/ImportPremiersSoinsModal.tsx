@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import api from '../../api/axios';
 
+import { apiErrorMessage } from '../../lib/apiError'
 export function ImportPremiersSoinsModal({ isOpen, onClose, onSuccess }: { isOpen: boolean; onClose: () => void; onSuccess: () => void }) {
     const [file, setFile] = useState<any>(null);
     const [isUploading, setIsUploading] = useState(false);
@@ -97,7 +98,7 @@ export function ImportPremiersSoinsModal({ isOpen, onClose, onSuccess }: { isOpe
                 }, 2000);
             }
         } catch (error: any) {
-            const msg = error?.response?.data?.error || error.message || t('admin.import.importError');
+            const msg = apiErrorMessage(error, t('admin.import.importError'));
             alert(msg);
         } finally {
             setIsUploading(false);

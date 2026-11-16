@@ -28,9 +28,10 @@ class SignatureNumeriqueRepository extends ServiceEntityRepository
     {
         $this->createQueryBuilder('s')
             ->update()
-            ->set('s.estActive', false)
+            ->set('s.estActive', ':estActive')
             ->where('s.utilisateur = :user')
             ->andWhere('s.estActive = true')
+            ->setParameter('estActive', false)
             ->setParameter('user', $user)
             ->getQuery()
             ->execute();

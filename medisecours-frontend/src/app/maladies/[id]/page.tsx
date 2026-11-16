@@ -6,10 +6,12 @@ import { useRouter } from 'next/navigation'
 import {
   AlertTriangle,
   ArrowLeft,
+  BookOpen,
   Building2,
   CheckCircle2,
+  HeartPulse,
   MessageSquareText,
-  ShieldAlert,
+  TriangleAlert,
 } from 'lucide-react'
 import api from '@/api/axios'
 import EmptyState from '@/components/ui/EmptyState'
@@ -83,7 +85,7 @@ export default function MaladieDetailPage({ params }: { params: Promise<{ id: st
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
         <article className="space-y-8">
           {maladie.description && (
-            <InfoSection title={t('visitor.maladieDetail.understandTitle')} icon={ShieldAlert}>
+            <InfoSection title={t('visitor.maladieDetail.understandTitle')} icon={BookOpen}>
               <p className="whitespace-pre-line text-sm leading-7 text-slate-600 dark:text-slate-300">{maladie.description}</p>
             </InfoSection>
           )}
@@ -108,7 +110,7 @@ export default function MaladieDetailPage({ params }: { params: Promise<{ id: st
           )}
 
           {precautions.length > 0 && (
-            <InfoSection title={t('visitor.maladieDetail.precautionsTitle')} icon={ShieldAlert}>
+            <InfoSection title={t('visitor.maladieDetail.precautionsTitle')} icon={TriangleAlert}>
               <ul className="space-y-2">
                 {precautions.map((item) => (
                   <li key={item} className="flex gap-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
@@ -134,7 +136,7 @@ export default function MaladieDetailPage({ params }: { params: Promise<{ id: st
               <Building2 className="h-4 w-4" /> {t('visitor.maladieDetail.findCentre')}
             </Link>
             <Link href="/premiers-soins" className="flex h-11 items-center justify-center gap-2 border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-100 dark:border-white/15 dark:bg-slate-950 dark:text-white">
-              <ShieldAlert className="h-4 w-4" /> {t('visitor.maladieDetail.firstAid')}
+              <HeartPulse className="h-4 w-4" /> {t('visitor.maladieDetail.firstAid')}
             </Link>
           </div>
         </aside>

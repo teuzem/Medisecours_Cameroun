@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import {
-  CheckCircle2, XCircle, Eye, Mail, Phone, Shield,
+  CheckCircle2, XCircle, Eye, IdCard, Mail, Phone,
   Stethoscope, Users, Clock, AlertCircle, X, Upload,
   Download, FileCheck2, FileWarning, ImageIcon, LoaderCircle,
   ChevronRight, UserCheck,
@@ -18,6 +18,7 @@ import EmptyState from '../../../components/ui/EmptyState'
 import Avatar from '../../../components/ui/Avatar'
 import { useToast } from '../../../components/ui/Toast'
 
+import { apiErrorMessage } from '../../../lib/apiError'
 export default function MedecinsPage() {
   const { t } = useTranslation()
   const TABS = [
@@ -90,7 +91,7 @@ export default function MedecinsPage() {
       setViewModal((prev) => prev?.id === med.id ? { ...prev, estValide: true } : prev)
       toast.success(t('admin.medecins.toastValidateSuccess', { nom: `${med.prenom} ${med.nom}` }))
     } catch (error) {
-      toast.error(error.response?.data?.error || t('admin.medecins.toastValidateError'))
+      toast.error(apiErrorMessage(error, t('admin.medecins.toastValidateError')))
     } finally {
       setActionId(null)
     }
@@ -363,7 +364,7 @@ export default function MedecinsPage() {
                       <dl className="divide-y divide-primary-100 border-y border-primary-100 dark:divide-white/10 dark:border-white/10">
                         {[
                           { icon: Stethoscope, label: t('admin.medecins.specialite'), value: viewModal.specialite },
-                          { icon: Shield, label: t('admin.medecins.numeroOrdre'), value: viewModal.numeroOrdre },
+                          { icon: IdCard, label: t('admin.medecins.numeroOrdre'), value: viewModal.numeroOrdre },
                           { icon: Mail, label: t('admin.medecins.email'), value: viewModal.email },
                           { icon: Phone, label: t('admin.medecins.telephone'), value: viewModal.telephone },
                         ].map(({ icon: Icon, label, value }) => (

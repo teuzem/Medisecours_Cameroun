@@ -6,7 +6,7 @@ import { severityLabelKey } from '../../lib/domainLabels'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   AlertTriangle, AlertOctagon, Stethoscope, FlaskConical,
-  ShieldAlert, Pill, X, Upload, Trash2, ChevronLeft, ChevronRight,
+  TriangleAlert, Pill, X, Upload, Trash2, ChevronLeft, ChevronRight,
   Image as ImageIcon, Bug, Bone, HeartPulse, Baby, Pencil, Plus,
 } from 'lucide-react'
 import { createPortal } from 'react-dom'
@@ -16,6 +16,7 @@ import { useToast } from '../ui/Toast'
 import PremierSoinEditModal from './PremierSoinEditModal'
 import { API_BASE } from '../../lib/config'
 
+import { apiErrorMessage } from '../../lib/apiError'
 const GRAVITY_STYLES = {
   LÉGÈRE: 'bg-emerald-100 text-emerald-700',
   MODÉRÉE: 'bg-amber-100 text-amber-700',
@@ -29,7 +30,7 @@ const INFO_FIELDS = [
   { key: 'symptomes', labelKey: 'infoSymptomes', icon: AlertOctagon },
   { key: 'causes', labelKey: 'infoCauses', icon: FlaskConical },
   { key: 'traitement', labelKey: 'infoTraitement', icon: Pill },
-  { key: 'precautions', labelKey: 'infoPrecautions', icon: ShieldAlert },
+  { key: 'precautions', labelKey: 'infoPrecautions', icon: TriangleAlert },
 ]
 
 function imgUrl(img) {
@@ -67,7 +68,7 @@ export default function DiseaseDetailModal({ maladie, onClose, onMutate }) {
       toast.success(t('admin.maladieDetail.toastAdded', { count: newImages.length }))
       if (onMutate) onMutate()
     } catch (err) {
-      toast.error(err?.response?.data?.error || t('admin.maladieDetail.toastUploadError'))
+      toast.error(apiErrorMessage(err, t('admin.maladieDetail.toastUploadError')))
     } finally {
       setIsUploading(false)
     }

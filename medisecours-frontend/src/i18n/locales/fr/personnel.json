@@ -182,11 +182,6 @@
         "erreur": "Email ou mot de passe incorrect.",
         "erreurEmail": "Saisissez une adresse email valide.",
         "erreurRole": "Cet espace est réservé au personnel de santé. Utilisez l'espace correspondant à votre compte.",
-        "demoTitre": "Comptes de démonstration",
-        "demoAide": "Choisissez un rôle pour préremplir l'accès. Mot de passe commun :",
-        "demoChoisir": "Choisir un compte de démonstration",
-        "demoRemplir": "Préremplir",
-        "demoNote": "Ces comptes servent uniquement à présenter la plateforme.",
         "pasDeCompte": "Pas encore de compte ?",
         "creerCompte": "Rejoindre un établissement"
       },

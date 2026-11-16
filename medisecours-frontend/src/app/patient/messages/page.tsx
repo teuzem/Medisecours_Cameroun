@@ -31,6 +31,7 @@ import UserAvatar from '../../../components/messages/UserAvatar'
 import DateDivider from '../../../components/messages/DateDivider'
 import ReadStatus from '../../../components/messages/ReadStatus'
 
+import { apiErrorMessage } from '../../../lib/apiError'
 const MSGS_PER_PAGE = 30
 
 function iri(prefix, id) { return `/api/${prefix}/${id}` }
@@ -812,7 +813,7 @@ function PatientMessagesContent() {
           return { ...currentCache, 'hydra:member': next }
         }, { revalidate: false })
       } catch (error) {
-        toast.error(error?.response?.data?.error || error?.response?.data?.detail || t('patient.messages.mediaSendError'))
+        toast.error(apiErrorMessage(error, t('patient.messages.mediaSendError')))
         const tempIds = new Set(pending.map(a => a.tempId))
         setAllLoadedMsgs(prev => prev.filter(m => !tempIds.has(m.id)))
       } finally {

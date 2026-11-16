@@ -11,7 +11,7 @@ import {
   MapPin,
   Radio,
   RefreshCw,
-  ShieldX,
+  CircleX,
   Siren,
   Stethoscope,
   UserRound,
@@ -112,7 +112,7 @@ export default function MedecinAlertesPage() {
                   HABILITATION_COULEUR[hab] ?? HABILITATION_COULEUR.ouverte
                 }`}
               >
-                {refuse ? <ShieldX className="h-3 w-3" /> : <BadgeCheck className="h-3 w-3" />}
+                {refuse ? <CircleX className="h-3 w-3" /> : <BadgeCheck className="h-3 w-3" />}
                 {t(`medecin.alertes.habilitation.${hab}`)}
               </span>
               <span className="text-xs text-slate-400 dark:text-slate-500">

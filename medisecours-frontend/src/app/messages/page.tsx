@@ -24,6 +24,7 @@ import EmptyState from '../../components/ui/EmptyState'
 import { useToast } from '../../components/ui/Toast'
 import { useTranslation } from 'react-i18next'
 
+import { apiErrorMessage } from '../../lib/apiError'
 function iri(prefix, id) { return `/api/${prefix}/${id}` }
 
 function idFromIri(value) {
@@ -771,7 +772,7 @@ export default function MessagesPage() {
         }, { revalidate: false })
         mutateConvs()
       } catch (error) {
-        toast.error(error?.response?.data?.error || error?.response?.data?.detail || t('visitor.messages.errorSendMedia'))
+        toast.error(apiErrorMessage(error, t('visitor.messages.errorSendMedia')))
         const tempIds = new Set(pending.map(a => a.tempId))
         setAllLoadedMsgs(prev => prev.filter(m => !tempIds.has(m.id)))
       } finally {

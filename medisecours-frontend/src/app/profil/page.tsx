@@ -24,6 +24,7 @@ import PhoneField from '../../components/forms/PhoneField'
 import { checkPhone, phoneExample, type CountryCode } from '../../lib/phone'
 import type { TFunction } from 'i18next'
 
+import { apiErrorMessage } from '../../lib/apiError'
 const GROUPES_SANGUINS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
 const PHONE_EXAMPLE = '+237 6 12 34 56 78'
 
@@ -510,9 +511,7 @@ function AccountSecurityCard() {
       await afterSensitiveChange(t('visitor.profil.securityPasswordChanged'))
     } catch (error: any) {
       toast.error(
-        error?.response?.data?.error
-        || error?.response?.data?.detail
-        || t('visitor.profil.securityFailed'),
+        apiErrorMessage(error, t('visitor.profil.securityFailed')),
       )
     } finally {
       setSavingPassword(false)
@@ -531,9 +530,7 @@ function AccountSecurityCard() {
       await afterSensitiveChange(t('visitor.profil.securityEmailChanged'))
     } catch (error: any) {
       toast.error(
-        error?.response?.data?.error
-        || error?.response?.data?.detail
-        || t('visitor.profil.securityFailed'),
+        apiErrorMessage(error, t('visitor.profil.securityFailed')),
       )
     } finally {
       setSavingEmail(false)
@@ -727,9 +724,7 @@ export default function ProfilPage() {
       toast.success(t('visitor.profil.photoSuccess'))
     } catch (error: any) {
       toast.error(
-        error?.response?.data?.error
-        || error?.response?.data?.detail
-        || t('visitor.profil.photoFailed'),
+        apiErrorMessage(error, t('visitor.profil.photoFailed')),
       )
     } finally {
       setUploading(false)

@@ -1,19 +1,42 @@
-// @ts-nocheck
 'use client'
 
-import { useState, Suspense } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
-import { HeartPulse, Lock, Eye, EyeOff, CheckCircle, XCircle } from 'lucide-react'
+import {
+  AlertCircle,
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  Circle,
+  Clock3,
+  Eye,
+  EyeOff,
+  LoaderCircle,
+  Lock,
+  LockKeyhole,
+  RefreshCw,
+  WifiOff,
+} from 'lucide-react'
+import AuthLayout from '../../components/auth/AuthLayout'
+import { useToast } from '../../components/ui/Toast'
 import api from '../../api/axios'
+import { useBackendStatus } from '../../hooks/useBackendStatus'
 import { useTranslation } from 'react-i18next'
 
-/**
- * Page de réinitialisation de mot de passe.
- * Appelée via le lien reçu par email :
- *   http://localhost:3000/reset-password?token=xxxxx
- */
+import { apiErrorMessage } from '../../lib/apiError'
+
+// Regex identique à la validation backend — force le même standard
+const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/
+
+type FieldErrors = {
+  password?: string
+  confirm?: string
+  general?: string
+}
+
+type Status = 'form' | 'success' | 'expired'
+
 export default function ResetPasswordPage() {
   return (
     <Suspense fallback={null}>
@@ -22,40 +45,60 @@ export default function ResetPasswordPage() {
   )
 }
 
-// Regex identique à la validation backend - force le même standard
-const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/
-
+/**
+ * Réinitialisation du mot de passe via le lien reçu par email :
+ *   https://<hôte>/reset-password?token=xxxxx
+ */
 function ResetPasswordForm() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const { t } = useTranslation()
+  const toast = useToast()
   const token = searchParams.get('token')
+  const { backendStatus, checkBackend } = useBackendStatus()
 
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
-  const [showPwd, setShowPwd] = useState(false)
-  const [errors, setErrors] = useState({})
+  const [showPassword, setShowPassword] = useState(false)
+  const [errors, setErrors] = useState<FieldErrors>({})
   const [loading, setLoading] = useState(false)
-  const [status, setStatus] = useState('form') // 'form' | 'success' | 'expired'
+  const [status, setStatus] = useState<Status>('form')
+
+  useEffect(() => {
+    if (status !== 'success') return
+    const timer = window.setTimeout(() => router.replace('/login'), 4000)
+    return () => window.clearTimeout(timer)
+  }, [status, router])
+
+  const passwordChecks = [
+    { label: t('visitor.register.pwMinLength'), valid: password.length >= 8 },
+    { label: t('visitor.register.pwUppercase'), valid: /[A-Z]/.test(password) },
+    { label: t('visitor.register.pwLowercase'), valid: /[a-z]/.test(password) },
+    { label: t('visitor.register.pwDigit'), valid: /\d/.test(password) },
+    { label: t('visitor.register.pwSymbol'), valid: /[\W_]/.test(password) },
+  ]
 
   const validate = () => {
-    const e = {}
-    if (!PASSWORD_REGEX.test(password)) {
-      e.password = t('visitor.resetPassword.pwCriteriaError')
+    const nextErrors: FieldErrors = {}
+    if (!PASSWORD_PATTERN.test(password)) {
+      nextErrors.password = t('visitor.resetPassword.pwCriteriaError')
     }
-    if (password !== confirm) {
-      e.confirm = t('visitor.resetPassword.pwMismatch')
+    if (confirm !== password) {
+      nextErrors.confirm = t('visitor.resetPassword.pwMismatch')
     }
-    setErrors(e)
-    return Object.keys(e).length === 0
+    setErrors(nextErrors)
+    return Object.keys(nextErrors).length === 0
   }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    if (!validate()) return
-
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
     if (!token) {
       setErrors({ general: t('visitor.resetPassword.missingToken') })
+      return
+    }
+    if (!validate()) return
+    if (backendStatus === 'down') {
+      toast.error(t('visitor.login.backendDownDesc'))
       return
     }
 
@@ -63,147 +106,270 @@ function ResetPasswordForm() {
     try {
       await api.post('/api/auth/reset-password', { token, password })
       setStatus('success')
-      setTimeout(() => router.push('/login'), 4000)
-    } catch (err) {
-      const status = err.response?.status
-      if (status === 404) {
+    } catch (err: unknown) {
+      const errorStatus = (err as { response?: { status?: number } }).response?.status
+      if (errorStatus === 404) {
         setErrors({ general: t('visitor.resetPassword.invalidToken') })
-      } else if (status === 410) {
+      } else if (errorStatus === 410) {
         setStatus('expired')
-      } else if (status === 422) {
+      } else if (errorStatus === 422) {
         setErrors({ password: t('visitor.resetPassword.pwSecurityError') })
       } else {
-        setErrors({ general: t('visitor.resetPassword.genericError') })
+        setErrors({ general: apiErrorMessage(err, t('visitor.resetPassword.genericError')) })
       }
     } finally {
       setLoading(false)
     }
   }
 
+  const resetErrors = (field: keyof FieldErrors) =>
+    setErrors((current) => ({ ...current, [field]: undefined, general: undefined }))
+
+  if (!token) {
+    return (
+      <AuthLayout
+        title={t('visitor.resetPassword.invalidTokenTitle')}
+        description={t('visitor.resetPassword.missingToken')}
+        variant="account"
+      >
+        <div
+          role="alert"
+          className="flex flex-col items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-6 text-center dark:border-amber-900/60 dark:bg-amber-950/35"
+        >
+          <AlertCircle className="h-12 w-12 text-amber-600 dark:text-amber-300" aria-hidden="true" />
+        </div>
+        <div className="mt-6 space-y-3">
+          <Link
+            href="/forgot-password"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-600 focus:outline-none focus:ring-4 focus:ring-primary-500/25"
+          >
+            {t('visitor.resetPassword.newRequest')}
+          </Link>
+          <BackToLoginLink />
+        </div>
+      </AuthLayout>
+    )
+  }
+
   if (status === 'success') {
-    return <StatusScreen
-      icon={<CheckCircle className="w-14 h-14 text-mint-500 mx-auto mb-4" />}
-      title={t('visitor.resetPassword.successTitle')}
-      message={t('visitor.resetPassword.successMessage')}
-      action={<Link href="/login" className="inline-block mt-4 px-6 py-2.5 rounded-xl bg-mint-500 hover:bg-mint-700 text-white font-semibold text-sm">{t('visitor.resetPassword.login')}</Link>}
-    />
+    return (
+      <AuthLayout
+        title={t('visitor.resetPassword.successTitle')}
+        description={t('visitor.resetPassword.successMessage')}
+        variant="account"
+      >
+        <div
+          role="status"
+          className="flex flex-col items-center gap-3 rounded-lg border border-mint-200 bg-mint-50 px-4 py-6 text-center dark:border-mint-500/20 dark:bg-mint-500/10"
+        >
+          <CheckCircle2 className="h-12 w-12 text-mint-600 dark:text-mint-300" aria-hidden="true" />
+        </div>
+        <Link
+          href="/login"
+          className="mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-600 focus:outline-none focus:ring-4 focus:ring-primary-500/25"
+        >
+          {t('visitor.resetPassword.login')}
+        </Link>
+      </AuthLayout>
+    )
   }
 
   if (status === 'expired') {
-    return <StatusScreen
-      icon={<XCircle className="w-14 h-14 text-urgence-500 mx-auto mb-4" />}
-      title={t('visitor.resetPassword.expiredTitle')}
-      message={t('visitor.resetPassword.expiredMessage')}
-      action={<Link href="/forgot-password" className="inline-block mt-4 px-6 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-700 text-white font-semibold text-sm">{t('visitor.resetPassword.newRequest')}</Link>}
-    />
+    return (
+      <AuthLayout
+        title={t('visitor.resetPassword.expiredTitle')}
+        description={t('visitor.resetPassword.expiredMessage')}
+        variant="account"
+      >
+        <div
+          role="alert"
+          className="flex flex-col items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-6 text-center dark:border-amber-900/60 dark:bg-amber-950/35"
+        >
+          <Clock3 className="h-12 w-12 text-amber-600 dark:text-amber-300" aria-hidden="true" />
+        </div>
+        <div className="mt-6 space-y-3">
+          <Link
+            href="/forgot-password"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-600 focus:outline-none focus:ring-4 focus:ring-primary-500/25"
+          >
+            {t('visitor.resetPassword.newRequest')}
+          </Link>
+          <BackToLoginLink />
+        </div>
+      </AuthLayout>
+    )
   }
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-6 py-12 bg-linear-to-br from-sable to-primary-50 dark:from-primary-900 dark:to-primary-700">
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-md bg-white/80 dark:bg-primary-700/50 border border-white/50 dark:border-white/10 rounded-2xl p-8"
-      >
-        <div className="flex flex-col items-center mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-primary-500 flex items-center justify-center mb-3">
-            <HeartPulse className="w-6 h-6 text-white" />
+    <AuthLayout
+      title={t('visitor.resetPassword.title')}
+      description={t('visitor.resetPassword.subtitle')}
+      variant="account"
+    >
+      {backendStatus === 'down' && (
+        <div
+          role="alert"
+          className="mb-5 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 dark:border-red-500/25 dark:bg-red-500/10"
+        >
+          <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-300" aria-hidden="true" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-red-900 dark:text-red-100">{t('visitor.login.backendDownTitle')}</p>
+            <p className="mt-1 text-xs leading-5 text-red-700 dark:text-red-300">{t('visitor.login.backendDownDesc')}</p>
           </div>
-          <h1 className="font-display font-semibold text-2xl text-primary-900 dark:text-sable">
-            {t('visitor.resetPassword.title')}
-          </h1>
-          <p className="text-sm text-primary-300 text-center mt-1">
-            {t('visitor.resetPassword.subtitle')}
-          </p>
+          <button
+            type="button"
+            onClick={() => void checkBackend()}
+            className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg bg-red-600 px-3 text-xs font-semibold text-white transition hover:bg-red-700"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            {t('visitor.login.backendDownRetry')}
+          </button>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+        <div>
+          <label htmlFor="reset-password" className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+            {t('visitor.resetPassword.newPasswordLabel')}
+          </label>
+          <div className="relative mt-2">
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+            <input
+              id="reset-password"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value)
+                if (errors.password) resetErrors('password')
+              }}
+              autoComplete="new-password"
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? 'reset-password-error' : undefined}
+              className="auth-field min-h-12 w-full rounded-lg border border-slate-200 bg-slate-50 py-3 pl-10 pr-12 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-primary-500 focus:bg-white focus:ring-4 focus:ring-primary-500/10 aria-invalid:border-red-500 aria-invalid:ring-4 aria-invalid:ring-red-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-mint-400 dark:focus:bg-slate-900 dark:aria-invalid:border-red-400"
+              placeholder="••••••••"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((visible) => !visible)}
+              className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-white"
+              aria-label={showPassword ? t('visitor.register.hidePasswordAria') : t('visitor.register.showPasswordAria')}
+              aria-pressed={showPassword}
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+          {errors.password ? (
+            <p
+              id="reset-password-error"
+              role="alert"
+              className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-red-600 dark:text-red-400"
+            >
+              <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{errors.password}</span>
+            </p>
+          ) : null}
+          <div className="mt-2 grid gap-x-3 gap-y-1 sm:grid-cols-2" aria-label={t('visitor.register.pwCriteriaAria')}>
+            {passwordChecks.map((check) => (
+              <div
+                key={check.label}
+                className={`flex items-center gap-1.5 text-[11px] ${
+                  check.valid ? 'font-medium text-emerald-600 dark:text-emerald-400' : 'text-slate-400'
+                }`}
+              >
+                {check.valid ? (
+                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Circle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                )}
+                <span>{check.label}</span>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          {/* Nouveau mot de passe */}
-          <div>
-            <label className="text-sm font-medium text-primary-700 dark:text-sable">
-              {t('visitor.resetPassword.newPasswordLabel')}
-            </label>
-            <div className="relative mt-1">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-300" />
-              <input
-                type={showPwd ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-primary-100 dark:border-white/10 bg-white/80 dark:bg-primary-900/40 focus:outline-none focus:ring-2 focus:ring-mint-500"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPwd((s) => !s)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-300"
-              >
-                {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-            </div>
-            {errors.password && <p className="text-xs text-urgence-500 mt-1">{errors.password}</p>}
-            <p className="text-xs text-primary-300 mt-1">
-              {t('visitor.resetPassword.pwStrengthHint')}
+        <div>
+          <label htmlFor="reset-confirm" className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+            {t('visitor.resetPassword.confirmLabel')}
+          </label>
+          <div className="relative mt-2">
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+            <input
+              id="reset-confirm"
+              type={showPassword ? 'text' : 'password'}
+              value={confirm}
+              onChange={(event) => {
+                setConfirm(event.target.value)
+                if (errors.confirm) resetErrors('confirm')
+              }}
+              onBlur={() => {
+                if (confirm && confirm !== password) {
+                  setErrors((current) => ({ ...current, confirm: t('visitor.resetPassword.pwMismatch') }))
+                }
+              }}
+              autoComplete="new-password"
+              aria-invalid={Boolean(errors.confirm)}
+              aria-describedby={errors.confirm ? 'reset-confirm-error' : 'reset-confirm-hint'}
+              className="auth-field min-h-12 w-full rounded-lg border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-primary-500 focus:bg-white focus:ring-4 focus:ring-primary-500/10 aria-invalid:border-red-500 aria-invalid:ring-4 aria-invalid:ring-red-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-mint-400 dark:focus:bg-slate-900 dark:aria-invalid:border-red-400"
+              placeholder="••••••••"
+            />
+          </div>
+          {errors.confirm ? (
+            <p
+              id="reset-confirm-error"
+              role="alert"
+              className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-red-600 dark:text-red-400"
+            >
+              <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{errors.confirm}</span>
             </p>
-          </div>
-
-          {/* Confirmation */}
-          <div>
-            <label className="text-sm font-medium text-primary-700 dark:text-sable">
-              {t('visitor.resetPassword.confirmLabel')}
-            </label>
-            <div className="relative mt-1">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-300" />
-              <input
-                type={showPwd ? 'text' : 'password'}
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                placeholder="••••••••"
-                className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-primary-100 dark:border-white/10 bg-white/80 dark:bg-primary-900/40 focus:outline-none focus:ring-2 focus:ring-mint-500"
-              />
-            </div>
-            {errors.confirm && <p className="text-xs text-urgence-500 mt-1">{errors.confirm}</p>}
-          </div>
-
-          {errors.general && (
-            <p className="text-sm text-urgence-500 bg-urgence-50 dark:bg-urgence-900/20 rounded-xl px-3 py-2">
-              {errors.general}
+          ) : (
+            <p id="reset-confirm-hint" className="mt-1.5 text-[11px] leading-4 text-slate-400 dark:text-slate-500">
+              {t('visitor.resetPassword.confirmHint')}
             </p>
           )}
+        </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 rounded-xl bg-mint-500 hover:bg-mint-700 text-white font-semibold transition disabled:opacity-60"
+        {errors.general && (
+          <div
+            role="alert"
+            className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-800 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-200"
           >
-            {loading ? t('visitor.resetPassword.updating') : t('visitor.resetPassword.submit')}
-          </button>
-        </form>
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <p>{errors.general}</p>
+          </div>
+        )}
 
-        <p className="text-center text-sm text-primary-300 mt-5">
-          <Link href="/login" className="text-primary-400 hover:text-primary-700 underline underline-offset-2">
-            {t('visitor.resetPassword.backToLogin')}
-          </Link>
-        </p>
-      </motion.div>
-    </div>
+        <button
+          type="submit"
+          disabled={loading}
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-600 focus:outline-none focus:ring-4 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {loading && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />}
+          {loading ? t('visitor.resetPassword.updating') : t('visitor.resetPassword.submit')}
+        </button>
+      </form>
+
+      <BackToLoginLink />
+
+      <div className="mt-6 flex items-center justify-center gap-2 text-xs text-slate-400">
+        <LockKeyhole className="h-4 w-4" aria-hidden="true" />
+        <span>{t('visitor.login.secureConnection')}</span>
+      </div>
+    </AuthLayout>
   )
 }
 
-function StatusScreen({ icon, title, message, action }) {
+function BackToLoginLink() {
+  const { t } = useTranslation()
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-6 py-12 bg-linear-to-br from-sable to-primary-50 dark:from-primary-900 dark:to-primary-700">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-md bg-white/80 dark:bg-primary-700/50 border border-white/50 dark:border-white/10 rounded-2xl p-8 text-center"
+    <p className="mt-7 text-center text-sm text-slate-500 dark:text-slate-400">
+      <Link
+        href="/login"
+        className="inline-flex items-center gap-1.5 font-semibold text-primary-500 hover:text-primary-700 dark:text-mint-400"
       >
-        {icon}
-        <h1 className="font-display font-semibold text-2xl text-primary-900 dark:text-sable mb-2">{title}</h1>
-        <p className="text-primary-400 text-sm">{message}</p>
-        {action}
-      </motion.div>
-    </div>
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        {t('visitor.resetPassword.backToLogin')}
+      </Link>
+    </p>
   )
 }

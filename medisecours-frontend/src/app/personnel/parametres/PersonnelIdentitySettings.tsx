@@ -13,6 +13,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/components/ui/Toast'
 import { checkPhone, type CountryCode } from '@/lib/phone'
 import { checkUrl, type UrlKind } from '@/lib/urlValidation'
+import { apiErrorMessage } from '@/lib/apiError'
 
 type SocialField = {
   key: 'siteWeb' | 'linkedinUrl' | 'facebookUrl' | 'instagramUrl' | 'xUrl' | 'tiktokUrl' | 'youtubeUrl'
@@ -135,8 +136,8 @@ export default function PersonnelIdentitySettings() {
       })
       updateUser({ ...user, ...updated })
       toast.success(t('personnel.parametres.identiteSucces'))
-    } catch {
-      toast.error(t('personnel.parametres.identiteEchec'))
+    } catch (error) {
+      toast.error(apiErrorMessage(error, t('personnel.parametres.identiteEchec')))
     } finally {
       setSaving(false)
     }

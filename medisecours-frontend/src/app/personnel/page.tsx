@@ -13,14 +13,12 @@ import {
   Building2,
   Check,
   CheckCircle2,
-  ChevronDown,
   ClipboardList,
   Eye,
   EyeOff,
   FileText,
   FlaskConical,
   HeartPulse,
-  KeyRound,
   Languages,
   Library,
   LoaderCircle,
@@ -47,6 +45,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useLocale } from '@/hooks/useLocale'
 import { destinationForUser } from '@/lib/auth-routing'
 
+import { apiErrorMessage } from '../../lib/apiError'
 type CentreLite = {
   id: number
   nom: string
@@ -78,18 +77,17 @@ type Draft = {
 
 type FieldErrors = Record<string, string>
 
-const DEMO_PASSWORD = 'Demo@2026!'
-
-const DEMO_ACCOUNTS = [
-  { type: 'RECEPTIONNISTE', email: 'demo.accueil@medisecours.cm' },
-  { type: 'INFIRMIER', email: 'demo.infirmiere@medisecours.cm' },
-  { type: 'AIDE_SOIGNANT', email: 'demo.aidesoignant@medisecours.cm' },
-  { type: 'PHARMACIEN', email: 'demo.pharmacienne@medisecours.cm' },
-  { type: 'AMBULANCIER', email: 'demo.ambulancier@medisecours.cm' },
-  { type: 'SAGE_FEMME', email: 'demo.sagefemme@medisecours.cm' },
-  { type: 'TECHNICIEN_LABO', email: 'demo.labo@medisecours.cm' },
-  { type: 'MANIPULATEUR_RADIO', email: 'demo.radio@medisecours.cm' },
-  { type: 'ARCHIVISTE', email: 'demo.archiviste@medisecours.cm' },
+// Roles proposés à l'inscription du personnel (sans aucun compte ou mot de passe).
+const ROLE_TYPES = [
+  'RECEPTIONNISTE',
+  'INFIRMIER',
+  'AIDE_SOIGNANT',
+  'PHARMACIEN',
+  'AMBULANCIER',
+  'SAGE_FEMME',
+  'TECHNICIEN_LABO',
+  'MANIPULATEUR_RADIO',
+  'ARCHIVISTE',
 ] as const
 
 const TYPES_DOC = ['DIPLOME', 'ATTESTATION_FONCTION', 'CARMED', 'CERTIFICAT', 'AUTRE'] as const
@@ -200,7 +198,6 @@ function PersonnelPortalInner() {
   const [showPassword, setShowPassword] = useState(false)
   const [loginLoading, setLoginLoading] = useState(false)
   const [loginError, setLoginError] = useState('')
-  const [demoType, setDemoType] = useState<string>('INFIRMIER')
 
   const [step, setStep] = useState(1)
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT)
@@ -247,11 +244,8 @@ function PersonnelPortalInner() {
       const connected = await login(email.trim(), password)
       router.replace(destinationForUser(connected ?? {}))
     } catch (error: any) {
-      const detail =
-        error?.response?.data?.error ??
-        error?.response?.data?.detail ??
-        error?.response?.data?.message
-      setLoginError(typeof detail === 'string' && detail.trim() ? detail : t('personnel.portail.connexion.erreur'))
+      const detail = apiErrorMessage(error, '')
+      setLoginError(detail || t('personnel.portail.connexion.erreur'))
     } finally {
       setLoginLoading(false)
     }
@@ -402,8 +396,8 @@ function PersonnelPortalInner() {
       setRegisterDone(true)
       toast.success(t('personnel.portail.inscription.succesTitre'))
     } catch (error: any) {
-      const detail = error?.response?.data?.error ?? error?.response?.data?.detail
-      setRegisterError(typeof detail === 'string' && detail.trim() ? detail : t('personnel.portail.inscription.erreur'))
+      const detail = apiErrorMessage(error, '')
+      setRegisterError(detail || t('personnel.portail.inscription.erreur'))
     } finally {
       setRegisterLoading(false)
     }
@@ -665,52 +659,6 @@ function PersonnelPortalInner() {
                         </button>
                       </form>
 
-                      <details className="group mt-5 rounded-xl border border-[#E4DED2] bg-[#F6F2EA] px-3.5 py-3">
-                        <summary className="flex cursor-pointer list-none items-center gap-2 text-[12px] font-semibold text-[#4D5D72] [&::-webkit-details-marker]:hidden">
-                          <KeyRound className="h-4 w-4 text-[#1E3A5F]" aria-hidden="true" />
-                          {t('personnel.portail.connexion.demoTitre')}
-                          <ChevronDown className="ml-auto h-4 w-4 text-[#8A97A8] transition group-open:rotate-180" aria-hidden="true" />
-                        </summary>
-                        <div className="mt-3 border-t border-[#E4DED2] pt-3">
-                          <p className="text-[11px] leading-5 text-[#6B7C93]">
-                            {t('personnel.portail.connexion.demoAide')}{' '}
-                            <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#1E3A5F]">
-                              {DEMO_PASSWORD}
-                            </code>
-                          </p>
-                          <div className="mt-3 flex gap-2">
-                            <select
-                              value={demoType}
-                              onChange={(event) => setDemoType(event.target.value)}
-                              aria-label={t('personnel.portail.connexion.demoChoisir')}
-                              className="min-w-0 flex-1 rounded-lg border border-[#D8D2C5] bg-white px-2.5 py-2 text-[12px] font-medium text-[#142B44] outline-none focus:border-[#1E3A5F]"
-                            >
-                              {DEMO_ACCOUNTS.map((account) => (
-                                <option key={account.type} value={account.type}>
-                                  {t(`personnel.annuaire.types.${account.type}`)}
-                                </option>
-                              ))}
-                            </select>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const account = DEMO_ACCOUNTS.find((item) => item.type === demoType)
-                                if (!account) return
-                                setEmail(account.email)
-                                setPassword(DEMO_PASSWORD)
-                                setLoginError('')
-                              }}
-                              className="shrink-0 rounded-lg border border-[#1E3A5F] bg-white px-3 py-2 text-[12px] font-semibold text-[#1E3A5F] transition hover:bg-[#1E3A5F] hover:text-white"
-                            >
-                              {t('personnel.portail.connexion.demoRemplir')}
-                            </button>
-                          </div>
-                          <p className="mt-2 text-[11px] leading-4 text-[#98A3B1]">
-                            {t('personnel.portail.connexion.demoNote')}
-                          </p>
-                        </div>
-                      </details>
-
                       <p className="mt-5 text-center text-[12px] text-[#6B7C93]">
                         {t('personnel.portail.connexion.pasDeCompte')}{' '}
                         <button
@@ -968,14 +916,14 @@ function PersonnelPortalInner() {
                               <div>
                                 <p className={labelClass}>{t('personnel.portail.inscription.roleLabel')}</p>
                                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label={t('personnel.portail.inscription.roleLabel')}>
-                                  {DEMO_ACCOUNTS.map((account) => {
-                                    const Icon = ROLE_ICONS[account.type] ?? Stethoscope
-                                    const selected = selectedRole === account.type
+                                  {ROLE_TYPES.map((type) => {
+                                    const Icon = ROLE_ICONS[type] ?? Stethoscope
+                                    const selected = selectedRole === type
                                     return (
                                       <button
-                                        key={account.type}
+                                        key={type}
                                         type="button"
-                                        onClick={() => patchDraft({ typePersonnel: account.type })}
+                                        onClick={() => patchDraft({ typePersonnel: type })}
                                         aria-pressed={selected}
                                         className={`flex min-h-[80px] flex-col items-start gap-2 rounded-xl border p-2.5 text-left transition ${
                                           selected
@@ -991,7 +939,7 @@ function PersonnelPortalInner() {
                                           <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                                         </span>
                                         <span className="text-[11px] font-semibold leading-4 text-[#26384F]">
-                                          {t(`personnel.annuaire.types.${account.type}`)}
+                                          {t(`personnel.annuaire.types.${type}`)}
                                         </span>
                                       </button>
                                     )

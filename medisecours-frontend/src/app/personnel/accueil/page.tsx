@@ -22,6 +22,7 @@ import UserAvatar from '../../../components/ui/UserAvatar'
 import { useToast } from '../../../components/ui/Toast'
 import PosteIndicateurs from '../components/PosteIndicateurs'
 
+import { apiErrorMessage } from '../../../lib/apiError'
 type PatientLite = {
   id: string
   nom: string
@@ -196,7 +197,7 @@ export default function PersonnelAccueilPage() {
         void loadAffiliated()
       }
     } catch (err: any) {
-      toast.error(err?.response?.data?.error ?? t('personnel.commun.erreur'))
+      toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
     } finally {
       setSubmitting(false)
     }

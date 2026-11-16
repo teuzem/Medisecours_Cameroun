@@ -3,21 +3,27 @@
 import { useEffect, useState, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
-import { CheckCircle, XCircle, Loader2, HeartPulse } from 'lucide-react'
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle2,
+  LoaderCircle,
+} from 'lucide-react'
+import AuthLayout from '../../components/auth/AuthLayout'
 import api from '../../api/axios'
 import { useAuth } from '../../hooks/useAuth'
 import { destinationForUser } from '../../lib/auth-routing'
 import { useTranslation } from 'react-i18next'
 
+type Status = 'loading' | 'success' | 'error'
+
 /**
- * Page de vérification d'email.
- * Appelée via le lien reçu par email :
- *   http://localhost:3000/verify-email?token=xxxxx
+ * Confirmation d'adresse email via le lien reçu par email :
+ *   https://<hôte>/verify-email?token=xxxxx
  */
 export default function VerifyEmailPage() {
   return (
-    <Suspense fallback={<LoadingState />}>
+    <Suspense fallback={null}>
       <VerifyEmailContent />
     </Suspense>
   )
@@ -31,8 +37,10 @@ function VerifyEmailContent() {
   const token = searchParams.get('token')
   const target = isAuthenticated && user ? destinationForUser(user) : '/login'
 
-  const [status, setStatus] = useState('loading') // 'loading' | 'success' | 'error'
-  const [message, setMessage] = useState('')
+  const [status, setStatus] = useState<Status>(() => (token ? 'loading' : 'error'))
+  const [message, setMessage] = useState(() =>
+    token ? '' : t('visitor.verifyEmail.missingToken'),
+  )
 
   useEffect(() => {
     if (status !== 'success') return
@@ -41,105 +49,106 @@ function VerifyEmailContent() {
   }, [status, target, router])
 
   useEffect(() => {
-    if (!token) return // status reste 'loading' - on gère via render
+    if (!token) return
 
-    api.get(`/api/auth/verify-email?token=${encodeURIComponent(token)}`)
+    let cancelled = false
+    api
+      .get(`/api/auth/verify-email?token=${encodeURIComponent(token)}`)
       .then((res) => {
+        if (cancelled) return
         if (res.data?.user) {
-          updateUser({ ...user, ...res.data.user, emailVerified: true })
+          updateUser({ ...(user ?? {}), ...res.data.user, emailVerified: true })
         }
         setStatus('success')
         setMessage(t('visitor.verifyEmail.successMessage'))
       })
-      .catch((err: any) => {
-        if (err.response?.status === 404) {
-          setMessage(t('visitor.verifyEmail.invalidToken'))
-        } else {
-          setMessage(t('visitor.verifyEmail.genericError'))
-        }
+      .catch((err: unknown) => {
+        if (cancelled) return
+        const errorStatus = (err as { response?: { status?: number } }).response?.status
+        setMessage(
+          errorStatus === 404 || errorStatus === 410
+            ? t('visitor.verifyEmail.invalidToken')
+            : t('visitor.verifyEmail.genericError'),
+        )
         setStatus('error')
       })
-  }, [token, router, updateUser, t]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Token absent - afficher l'erreur directement au rendu sans setState
-  if (!token && status === 'loading') {
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token])
+
+  if (status === 'loading') {
     return (
-      <StatusCard>
-        <XCircle className="w-14 h-14 text-urgence-500 mx-auto mb-4" />
-        <h1 className="font-display font-semibold text-2xl text-primary-900 dark:text-sable mb-2">{t('visitor.verifyEmail.invalidTitle')}</h1>
-        <p className="text-primary-400 mb-6">{t('visitor.verifyEmail.missingToken')}</p>
-        <Link href="/login" className="inline-block px-6 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-700 text-white font-semibold text-sm transition">
-          {t('visitor.verifyEmail.login')}
+      <AuthLayout
+        title={t('visitor.verifyEmail.loadingTitle')}
+        description={t('visitor.verifyEmail.loading')}
+        variant="account"
+      >
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex flex-col items-center gap-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-10 dark:border-slate-700 dark:bg-slate-900"
+        >
+          <LoaderCircle className="h-10 w-10 animate-spin text-primary-500 dark:text-mint-400" aria-hidden="true" />
+          <p className="text-sm text-slate-500 dark:text-slate-400">{t('visitor.verifyEmail.loading')}</p>
+        </div>
+      </AuthLayout>
+    )
+  }
+
+  if (status === 'success') {
+    return (
+      <AuthLayout
+        title={t('visitor.verifyEmail.successTitle')}
+        description={message}
+        variant="account"
+      >
+        <div
+          role="status"
+          className="flex flex-col items-center gap-3 rounded-lg border border-mint-200 bg-mint-50 px-4 py-6 text-center dark:border-mint-500/20 dark:bg-mint-500/10"
+        >
+          <CheckCircle2 className="h-12 w-12 text-mint-600 dark:text-mint-300" aria-hidden="true" />
+          <p className="text-xs text-primary-700 dark:text-mint-200">{t('visitor.verifyEmail.redirecting')}</p>
+        </div>
+        <Link
+          href={target}
+          className="mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-600 focus:outline-none focus:ring-4 focus:ring-primary-500/25"
+        >
+          {isAuthenticated ? t('visitor.verifyEmail.goHome') : t('visitor.verifyEmail.login')}
         </Link>
-      </StatusCard>
+      </AuthLayout>
     )
   }
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-6 py-12 bg-linear-to-br from-sable to-primary-50 dark:from-primary-900 dark:to-primary-700">
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md bg-white/80 dark:bg-primary-700/50 border border-white/50 dark:border-white/10 rounded-2xl p-8 text-center"
+    <AuthLayout
+      title={t('visitor.verifyEmail.invalidTitle')}
+      description={message}
+      variant="account"
+    >
+      <div
+        role="alert"
+        className="flex flex-col items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-6 text-center dark:border-amber-900/60 dark:bg-amber-950/35"
       >
-        <div className="w-12 h-12 rounded-2xl bg-primary-500 flex items-center justify-center mx-auto mb-6">
-          <HeartPulse className="w-6 h-6 text-white" />
-        </div>
-
-        {status === 'loading' && <LoadingState />}
-
-        {status === 'success' && (
-          <>
-            <CheckCircle className="w-14 h-14 text-mint-500 mx-auto mb-4" />
-            <h1 className="font-display font-semibold text-2xl text-primary-900 dark:text-sable mb-2">{t('visitor.verifyEmail.successTitle')}</h1>
-            <p className="text-primary-400 mb-6">{message}</p>
-            <p className="text-sm text-primary-300 mb-4">{t('visitor.verifyEmail.redirecting')}</p>
-            <Link href={target} className="inline-block px-6 py-2.5 rounded-xl bg-mint-500 hover:bg-mint-700 text-white font-semibold text-sm transition">
-              {isAuthenticated ? t('visitor.verifyEmail.goHome') : t('visitor.verifyEmail.login')}
-            </Link>
-          </>
-        )}
-
-        {status === 'error' && (
-          <>
-            <XCircle className="w-14 h-14 text-urgence-500 mx-auto mb-4" />
-            <h1 className="font-display font-semibold text-2xl text-primary-900 dark:text-sable mb-2">{t('visitor.verifyEmail.invalidTitle')}</h1>
-            <p className="text-primary-400 mb-6">{message}</p>
-            <div className="flex flex-col gap-2">
-              <Link href="/login" className="inline-block px-6 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-700 text-white font-semibold text-sm transition">
-                {t('visitor.verifyEmail.login')}
-              </Link>
-              <Link href="/" className="inline-block px-6 py-2 rounded-xl text-primary-400 hover:text-primary-700 text-sm">
-                {t('visitor.verifyEmail.backHome')}
-              </Link>
-            </div>
-          </>
-        )}
-      </motion.div>
-    </div>
-  )
-}
-
-function StatusCard({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="min-h-[80vh] flex items-center justify-center px-6 py-12 bg-linear-to-br from-sable to-primary-50 dark:from-primary-900 dark:to-primary-700">
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md bg-white/80 dark:bg-primary-700/50 border border-white/50 dark:border-white/10 rounded-2xl p-8 text-center"
-      >
-        {children}
-      </motion.div>
-    </div>
-  )
-}
-
-function LoadingState() {
-  const { t } = useTranslation()
-  return (
-    <div className="flex flex-col items-center gap-3">
-      <Loader2 className="w-10 h-10 text-mint-500 animate-spin" />
-      <p className="text-primary-400">{t('visitor.verifyEmail.loading')}</p>
-    </div>
+        <AlertCircle className="h-12 w-12 text-amber-600 dark:text-amber-300" aria-hidden="true" />
+      </div>
+      <div className="mt-6 space-y-3">
+        <Link
+          href="/login"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-600 focus:outline-none focus:ring-4 focus:ring-primary-500/25"
+        >
+          {t('visitor.verifyEmail.login')}
+        </Link>
+        <Link
+          href="/"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-primary-500 hover:text-primary-600 focus:outline-none focus:ring-4 focus:ring-primary-500/15 dark:border-slate-700 dark:text-slate-200 dark:hover:border-mint-400 dark:hover:text-mint-300"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          {t('visitor.verifyEmail.backHome')}
+        </Link>
+      </div>
+    </AuthLayout>
   )
 }

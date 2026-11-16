@@ -71,6 +71,19 @@ class HealthController extends AbstractController
         'examen_laboratoire.validation' => 'SELECT signature_hash, cachet_url, valide_at, publie_at, resultats, ocr_texte FROM examen_laboratoire LIMIT 0',
     ];
 
+    /** Tables héritées qui doivent être en GENERATED ... AS IDENTITY. */
+    private const IDENTITY_TABLES = [
+        'signature_numerique',
+        'document_validation',
+        'dossier_medical',
+        'signe_vitaux',
+        'dossier_evenement',
+        'soin_administre',
+        'ordonnance_pharmacie',
+        'avis_personnel',
+        'examen_laboratoire',
+    ];
+
     /** @var array{checkedAt: float, problems: list<string>}|null */
     private static ?array $schemaCache = null;
 
@@ -105,7 +118,7 @@ class HealthController extends AbstractController
             ], Response::HTTP_SERVICE_UNAVAILABLE);
         }
 
-        $problems = $this->probeSchema($connection);
+        $problems = array_merge($this->probeSchema($connection), $this->identityProblems($connection));
         $schemaOk = $problems === [];
 
         // Schéma incomplet => 200 "degraded" (voir docblock) : l'instance
@@ -151,5 +164,44 @@ class HealthController extends AbstractController
         self::$schemaCache = ['checkedAt' => $now, 'problems' => $problems];
 
         return $problems;
+    }
+
+    /**
+     * Détecte les tables héritées restées en `id INT NOT NULL` sans identité
+     * (INSERT Doctrine impossible : SQLSTATE 23502) ainsi que les tables
+     * attendues manquantes. Retourne une liste de problèmes lisibles.
+     *
+     * @return list<string>
+     */
+    private function identityProblems(\Doctrine\DBAL\Connection $connection): array
+    {
+        try {
+            $existing = $connection->executeQuery(
+                "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN (?)",
+                [self::IDENTITY_TABLES],
+                [\Doctrine\DBAL\ArrayParameterType::STRING],
+            )->fetchFirstColumn();
+            $missing = array_values(array_diff(self::IDENTITY_TABLES, $existing));
+
+            $legacy = $connection->executeQuery(
+                "SELECT table_name, is_identity FROM information_schema.columns WHERE column_name = 'id' AND table_name IN (?)",
+                [self::IDENTITY_TABLES],
+                [\Doctrine\DBAL\ArrayParameterType::STRING],
+            )->fetchAllAssociative();
+
+            $problems = array_map(
+                static fn (string $table): string => 'identity:'.$table.' (table manquante)',
+                $missing,
+            );
+            foreach ($legacy as $row) {
+                if (($row['is_identity'] ?? 'YES') !== 'YES') {
+                    $problems[] = 'identity:'.$row['table_name'].' (colonne id sans identité)';
+                }
+            }
+
+            return $problems;
+        } catch (\Throwable) {
+            return ['identity:probe_failed'];
+        }
     }
 }

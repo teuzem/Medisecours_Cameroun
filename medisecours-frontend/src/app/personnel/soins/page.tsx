@@ -12,6 +12,7 @@ import SignaturePad from '../../../components/ui/SignaturePad'
 import { useToast } from '../../../components/ui/Toast'
 import { useMySignature } from '../../../lib/documentSeals'
 
+import { apiErrorMessage } from '../../../lib/apiError'
 type Soin = {
   id: number
   libelle: string
@@ -86,7 +87,7 @@ export default function PersonnelSoinsPage() {
       setOrdonnanceId('')
       load(filter)
     } catch (err: any) {
-      toast.error(err?.response?.data?.error ?? t('personnel.commun.erreur'))
+      toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
     } finally {
       setCreating(false)
     }
@@ -110,7 +111,7 @@ export default function PersonnelSoinsPage() {
       setObservations('')
       load(filter)
     } catch (err: any) {
-      toast.error(err?.response?.data?.error ?? t('personnel.commun.erreur'))
+      toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
     } finally {
       setRealising(false)
     }
@@ -122,7 +123,7 @@ export default function PersonnelSoinsPage() {
       toast.success(t('personnel.soins.demarreOk'))
       load(filter)
     } catch (err: any) {
-      toast.error(err?.response?.data?.error ?? t('personnel.commun.erreur'))
+      toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
     }
   }
 

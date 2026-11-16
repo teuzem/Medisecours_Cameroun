@@ -19,6 +19,7 @@ import { imgUrl } from '../../lib/config'
 import { trackInteraction } from '../../lib/track'
 import { usePhotoSrc } from '../../hooks/usePhotoSrc'
 
+import { apiErrorMessage } from '../../lib/apiError'
 type View = 'explore' | 'saved' | 'recent'
 type Collection = { id: string; name: string; places: number[]; note: string }
 const COLLECTION_KEY = 'medisecours_map_named_collections'
@@ -838,7 +839,7 @@ const peutDeposerMedia = facility != null && isAuthenticated && (
       toast.success(t('visitor.carte.uploadSucces'))
       await mutate(`/api/centre_de_santes/${facility.id}/fiche`)
     } catch (requestError: any) {
-      toast.error(requestError?.response?.data?.detail ?? requestError?.response?.data?.error ?? t('visitor.carte.uploadErreur'))
+      toast.error(apiErrorMessage(requestError, t('visitor.carte.uploadErreur')))
     } finally {
       setUploading(false)
     }
@@ -986,7 +987,7 @@ const peutDeposerMedia = facility != null && isAuthenticated && (
       trackInteraction(facility.id, 'suggestion')
       toast.success(t('visitor.carte.mediaReportOk'))
     } catch (cause: any) {
-      toast.error(cause?.response?.data?.detail ?? t('visitor.carte.mediaReportError'))
+      toast.error(apiErrorMessage(cause, t('visitor.carte.mediaReportError')))
     }
   }
   const resetComposer = useCallback(() => {
@@ -1080,7 +1081,7 @@ const peutDeposerMedia = facility != null && isAuthenticated && (
       trackInteraction(selected.id, 'suggestion')
       toast.success(t('visitor.carte.toastSuggestionSent'))
     } catch (cause: any) {
-      toast.error(cause?.response?.data?.detail ?? t('visitor.carte.toastSuggestionFailed'))
+      toast.error(apiErrorMessage(cause, t('visitor.carte.toastSuggestionFailed')))
     } finally {
       setSuggestionSending(false)
     }

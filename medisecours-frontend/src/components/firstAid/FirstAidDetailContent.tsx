@@ -12,7 +12,7 @@ import {
   FileCheck2,
   MapPin,
   PhoneCall,
-  ShieldCheck,
+  Hand,
   Users,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -32,7 +32,7 @@ function stepPresentation(type: string) {
     return { Icon: Eye, labelKey: 'visitor.firstAidDetail.stepRecognize', className: 'bg-violet-50 text-violet-800 dark:bg-violet-500/10 dark:text-violet-200' }
   }
   if (normalized === 'PROTEGER') {
-    return { Icon: ShieldCheck, labelKey: 'visitor.firstAidDetail.stepProtect', className: 'bg-slate-100 text-slate-800 dark:bg-white/10 dark:text-slate-200' }
+    return { Icon: Hand, labelKey: 'visitor.firstAidDetail.stepProtect', className: 'bg-slate-100 text-slate-800 dark:bg-white/10 dark:text-slate-200' }
   }
   if (normalized === 'EVITER') {
     return { Icon: Ban, labelKey: 'visitor.firstAidDetail.stepAvoid', className: 'bg-red-50 text-red-800 dark:bg-red-500/10 dark:text-red-200' }

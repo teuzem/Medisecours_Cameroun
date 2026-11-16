@@ -18,7 +18,7 @@ import {
   Search,
   Settings,
   Siren,
-  Sparkles,
+  LifeBuoy,
   Star,
   Stethoscope,
   Users,
@@ -239,7 +239,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <div className="space-y-4 px-4 pb-4">
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
           <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#243124]">
-            <Sparkles className="h-4 w-4 text-mint-500" />
+            <LifeBuoy className="h-4 w-4 text-mint-500" />
             {t('admin.layout.assistantAdmin')}
           </div>
           <div className="rounded-full border border-[#cfe3cb] bg-white px-3 py-2 text-xs text-[#7b8677]">
@@ -355,7 +355,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <div className="space-y-4 px-4 pb-4">
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
                 <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#243124]">
-                  <Sparkles className="h-4 w-4 text-mint-500" />
+                  <LifeBuoy className="h-4 w-4 text-mint-500" />
                   {t('admin.layout.assistantAdmin')}
                 </div>
                 <div className="rounded-full border border-[#cfe3cb] bg-white px-3 py-2 text-xs text-[#7b8677]">

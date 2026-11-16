@@ -241,6 +241,8 @@ RUN printf '%b\n' \
       'set -eu' \
       'if [ "\044{RUN_MIGRATIONS:-1}" = "1" ]; then' \
       '  if [ -f bin/console ]; then' \
+      '    echo "[entrypoint] Réparation de schéma AVANT migrations (idempotente, ne bloque pas)..."' \
+      '    php bin/console app:repair-schema --no-interaction || echo "[entrypoint] app:repair-schema en échec — voir logs, le boot continue."' \
       '    echo "[entrypoint] Migrations Symfony (doctrine)..."' \
       '    php bin/console doctrine:migrations:migrate --no-interaction' \
       '  elif [ -f artisan ]; then' \

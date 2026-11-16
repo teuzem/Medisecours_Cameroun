@@ -18,6 +18,7 @@ import { imgUrl } from '../../lib/config'
 import { CONSULTATIONS_KEY } from '../../lib/keys'
 import type { Prescription, PrescriptionMedicament } from '../../types/api'
 
+import { apiErrorMessage } from '../../lib/apiError'
 type Step = 'choisir' | 'contexte' | 'diagnostic' | 'medicaments' | 'verification' | 'signature'
 
 const makeSteps = (hasConsultation: boolean): { key: Step; labelKey: string; icon: any }[] => {
@@ -126,7 +127,7 @@ export default function PrescriptionFormModal({ consultation, prescription, onCl
       toast.success(isEdit ? t('admin.prescriptionForm.toastDraftUpdated') : (asDraft ? t('admin.prescriptionForm.toastDraftSaved') : t('admin.prescriptionForm.toastCreated')))
       onSaved()
     } catch (err: any) {
-      toast.error(err?.response?.data?.detail || t('admin.prescriptionForm.toastError'))
+      toast.error(apiErrorMessage(err, t('admin.prescriptionForm.toastError')))
     } finally {
       setSaving(false)
     }

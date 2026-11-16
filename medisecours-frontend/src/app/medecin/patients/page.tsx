@@ -4,7 +4,7 @@
 import { Suspense, useMemo, useState, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, Search, Phone, Mail, MessageSquare, Stethoscope, Droplets, AlertTriangle, ChevronRight, Calendar, Clock, User, Shield, HeartPulse, FileText, RefreshCw } from 'lucide-react'
+import { ArrowLeft, Search, Phone, Mail, MessageSquare, Stethoscope, Droplets, AlertTriangle, ChevronRight, Calendar, Clock, User, Siren, HeartPulse, FileText, RefreshCw } from 'lucide-react'
 import useSWR from 'swr'
 import { useAuth } from '../../../hooks/useAuth'
 import LoadingSpinner from '../../../components/ui/LoadingSpinner'
@@ -289,7 +289,7 @@ function MedecinPatientsContent() {
                 {/* Emergency Contacts */}
                 <div className={`medecin-health-card rounded-lg p-4 ${selectedPatient.contactsUrgence?.length ? 'medecin-health-card-amber' : ''}`}>
                   <div className="flex items-center gap-2 mb-2">
-                    <Shield className={`h-4 w-4 ${selectedPatient.contactsUrgence?.length ? 'text-[#F59E0B]' : 'text-[#9CA3AF]'}`} />
+                    <Siren className={`h-4 w-4 ${selectedPatient.contactsUrgence?.length ? 'text-[#F59E0B]' : 'text-[#9CA3AF]'}`} />
                     <span className="text-xs font-semibold text-[#6B7280]">{t('medecin.patients.emergencyContact')}</span>
                   </div>
                   {selectedPatient.contactsUrgence?.length > 0 ? (

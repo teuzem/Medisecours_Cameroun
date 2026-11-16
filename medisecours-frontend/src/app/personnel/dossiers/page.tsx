@@ -23,6 +23,7 @@ import SignaturePad from '../../../components/ui/SignaturePad'
 import { useToast } from '../../../components/ui/Toast'
 import { useMySignature } from '../../../lib/documentSeals'
 
+import { apiErrorMessage } from '../../../lib/apiError'
 type DossierLite = {
   id: number
   numero: string
@@ -133,12 +134,15 @@ function PersonnelDossiersContent() {
       ])
       if (vitalsRes.status === 'fulfilled') setVitaux(vitalsRes.value.data?.signesVitaux ?? [])
       if (documentsRes.status === 'fulfilled') setDocuments(documentsRes.value.data?.documents ?? [])
-    } catch {
+    } catch (error: any) {
+      // On ne doit JAMAIS laisser l'écran vide silencieusement : l'usager
+      // réessaie en cliquant le dossier dans la liste.
       setEvenements([])
+      toast.error(apiErrorMessage(error, t('personnel.commun.erreur')))
     } finally {
       setTimelineLoading(false)
     }
-  }, [registeredSignature])
+  }, [registeredSignature, toast, t])
 
   const openTimeline = useCallback(
     (dossier: DossierLite) => loadTimeline(dossier.id, dossier),
@@ -166,7 +170,7 @@ function PersonnelDossiersContent() {
       await load(query.trim())
       toast.success(t('personnel.dossier.clotureReussie'))
     } catch (error: any) {
-      toast.error(error?.response?.data?.detail || t('personnel.dossier.clotureSignature'))
+      toast.error(apiErrorMessage(error, t('personnel.dossier.clotureSignature')))
     } finally {
       setClosing(false)
     }
@@ -198,7 +202,7 @@ function PersonnelDossiersContent() {
       setVitalForm({ temperatureC: '', tension: '', pouls: '', spo2: '', glycemie: '', poids: '', taille: '', notes: '' })
       await openTimeline(selected)
     } catch (err: any) {
-      toast.error(err?.response?.data?.detail || t('personnel.commun.erreur'))
+      toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
     } finally {
       setSavingVitaux(false)
     }
@@ -220,7 +224,7 @@ function PersonnelDossiersContent() {
       setNoteContenu('')
       await openTimeline(selected)
     } catch (err: any) {
-      toast.error(err?.response?.data?.detail || t('personnel.commun.erreur'))
+      toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
     } finally {
       setSavingNote(false)
     }
@@ -245,7 +249,7 @@ function PersonnelDossiersContent() {
       setDocContenu('')
       await openTimeline(selected)
     } catch (err: any) {
-      toast.error(err?.response?.data?.detail || t('personnel.commun.erreur'))
+      toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
     } finally {
       setSavingDoc(false)
     }

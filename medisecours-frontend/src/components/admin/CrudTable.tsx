@@ -18,6 +18,7 @@ import { availableIcons, getIconNameForCategory } from '../../lib/iconMapping'
 import { CategoryIcon } from '../ui/CategoryIcon'
 import { API_BASE } from '../../lib/config'
 
+import { apiErrorMessage } from '../../lib/apiError'
 function MetricCard({ label, value, tone = 'neutral' }: { label: string; value: any; tone?: string }) {
   const tones: Record<string, string> = {
     neutral: 'bg-white text-[#152116]',
@@ -263,7 +264,7 @@ function ImageGallery({ endpoint, entityId, images, onMutate, entityType = 'mala
       onMutate()
       toast.success(t('admin.crudTable.toastUploadSuccess'))
     } catch (err: any) {
-      toast.error(err?.response?.data?.error || t('admin.crudTable.toastUploadError'))
+      toast.error(apiErrorMessage(err, t('admin.crudTable.toastUploadError')))
     } finally {
       setUploading(false)
       if (fileRef.current) fileRef.current.value = ''
@@ -277,7 +278,7 @@ function ImageGallery({ endpoint, entityId, images, onMutate, entityType = 'mala
       onMutate()
       toast.success(t('admin.maladieDetail.toastDeleteImageSuccess'))
     } catch (err: any) {
-      toast.error(err?.response?.data?.error || t('admin.maladieDetail.toastDeleteImageError'))
+      toast.error(apiErrorMessage(err, t('admin.maladieDetail.toastDeleteImageError')))
     } finally {
       setDeletingId(null)
     }
@@ -421,7 +422,7 @@ export default function CrudTable({
       mutate()
       toast.success(t('admin.crudTable.toastDeleted'))
     } catch (err: any) {
-      toast.error(err?.response?.data?.detail || err?.response?.data?.error || t('admin.crudTable.toastDeleteError'))
+      toast.error(apiErrorMessage(err, t('admin.crudTable.toastDeleteError')))
     } finally {
       setDeleteLoading(false)
       setConfirmModal({ isOpen: false, itemId: null })
@@ -461,7 +462,7 @@ export default function CrudTable({
         setFieldErrors(map)
         toast.error(t('admin.crudTable.toastValidationError'))
       } else {
-        toast.error(err?.response?.data?.detail || err?.response?.data?.error || t('admin.crudTable.toastSaveError'))
+        toast.error(apiErrorMessage(err, t('admin.crudTable.toastSaveError')))
       }
     } finally {
       setSaving(false)

@@ -19,7 +19,7 @@ import {
   Phone,
   RefreshCw,
   Share2,
-  ShieldAlert,
+  TriangleAlert,
   Siren,
   Star,
   Stethoscope,
@@ -755,7 +755,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
         </div>
       ) : error ? (
         <div className="mt-6 flex flex-col items-center gap-3 rounded-lg border border-red-200 bg-red-50/70 px-6 py-10 text-center dark:border-red-900/40 dark:bg-red-950/20">
-          <ShieldAlert className="h-8 w-8 text-red-500" />
+          <TriangleAlert className="h-8 w-8 text-red-500" />
           <p className="text-sm font-semibold text-red-900 dark:text-red-200">{t('etablissement.analytics.error')}</p>
           <button
             type="button"

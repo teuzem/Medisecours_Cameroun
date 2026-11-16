@@ -14,7 +14,7 @@ import {
   MapPin,
   PenLine,
   Printer,
-  ShieldCheck,
+  ClipboardList,
   Siren,
   Stethoscope,
   Users,
@@ -159,7 +159,7 @@ export default function SosPage() {
               {[
                 { icone: Video, label: t('visitor.sosPage.atoutVideo') },
                 { icone: Clock, label: t('visitor.sosPage.atoutSuivi') },
-                { icone: ShieldCheck, label: t('visitor.sosPage.atoutTriage') },
+                { icone: ClipboardList, label: t('visitor.sosPage.atoutTriage') },
               ].map(({ icone: Icone, label }) => (
                 <div key={label} className="flex flex-col items-center gap-1.5">
                   <Icone className="h-5 w-5 text-red-600 dark:text-red-400" />

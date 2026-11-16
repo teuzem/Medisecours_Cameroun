@@ -25,7 +25,7 @@ import {
   Clock,
   Loader2,
   RefreshCw,
-  ShieldAlert,
+  TriangleAlert,
   Siren,
   Timer,
   Video,
@@ -201,7 +201,7 @@ export default function SosStatsPanel({ centreId }: { centreId: number }) {
     { icone: Siren, label: t('sos.statsOuvertes'), valeur: String(stats.ouvertes), accent: stats.ouvertes > 0 },
     { icone: Siren, label: t('sos.statsSirenes'), valeur: String(stats.sirenesActives), accent: stats.sirenesActives > 0 },
     { icone: Camera, label: t('sos.statsPreuve'), valeur: formatTaux(stats.tauxPreuvePhoto), accent: false },
-    { icone: ShieldAlert, label: t('sos.statsFraude'), valeur: formatTaux(stats.tauxFrauduleuses), accent: (stats.tauxFrauduleuses ?? 0) > 0 },
+    { icone: TriangleAlert, label: t('sos.statsFraude'), valeur: formatTaux(stats.tauxFrauduleuses), accent: (stats.tauxFrauduleuses ?? 0) > 0 },
   ]
 
   const delais = [

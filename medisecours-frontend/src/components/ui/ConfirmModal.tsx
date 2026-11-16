@@ -1,7 +1,7 @@
 'use client'
 
 import { type ReactNode } from 'react'
-import { AlertTriangle, CheckCircle2, Trash2, ShieldX, ShieldCheck } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Trash2, CircleX, BadgeCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import Modal from './Modal'
 import Button from './Button'
@@ -23,12 +23,12 @@ const TYPES: Record<string, { icon: any; iconClass: string; bgClass: string }> =
     bgClass: 'bg-mint-50 dark:bg-mint-500/10',
   },
   validate: {
-    icon: ShieldCheck,
+    icon: BadgeCheck,
     iconClass: 'text-mint-500',
     bgClass: 'bg-mint-50 dark:bg-mint-500/10',
   },
   invalidate: {
-    icon: ShieldX,
+    icon: CircleX,
     iconClass: 'text-urgence-500',
     bgClass: 'bg-urgence-50 dark:bg-urgence-500/10',
   },

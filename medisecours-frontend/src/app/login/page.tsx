@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { GoogleLogin } from '@react-oauth/google'
-import { AlertCircle, CheckCircle2, Eye, EyeOff, LoaderCircle, Lock, Mail, RefreshCw, ShieldCheck, WifiOff } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Eye, EyeOff, LoaderCircle, Lock, LockKeyhole, Mail, RefreshCw, WifiOff } from 'lucide-react'
 import AuthLayout from '../../components/auth/AuthLayout'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../components/ui/Toast'
@@ -13,6 +13,7 @@ import { destinationForUser } from '../../lib/auth-routing'
 import { useBackendStatus } from '../../hooks/useBackendStatus'
 import { useTranslation } from 'react-i18next'
 
+import { apiErrorMessage } from '../../lib/apiError'
 type FieldErrors = {
   email?: string
   password?: string
@@ -81,7 +82,7 @@ function LoginForm() {
       router.push(destinationForUser(loggedUser, from))
     } catch (error: any) {
       const status = error.response?.status
-      const serverMessage = error.response?.data?.error || error.response?.data?.message
+      const serverMessage = apiErrorMessage(error, '')
 
       if (status === 401) {
         setErrors({
@@ -117,7 +118,7 @@ function LoginForm() {
       })
       toast.success(data?.message || t('visitor.login.resendRequested'))
     } catch (error: any) {
-      toast.error(error.response?.data?.error || t('visitor.login.resendFailed'))
+      toast.error(apiErrorMessage(error, t('visitor.login.resendFailed')))
     } finally {
       setResendingVerification(false)
     }
@@ -136,7 +137,7 @@ function LoginForm() {
       router.push(destinationForUser(loggedUser, from))
     } catch (error: any) {
       const status = error.response?.status
-      const message = error.response?.data?.error || error.response?.data?.message
+      const message = apiErrorMessage(error, '')
 
       if (status === 403 || status === 429) {
         toast.error(message || t('visitor.login.googleDenied'))
@@ -326,7 +327,7 @@ function LoginForm() {
       </div>
 
       <div className="mt-6 flex items-center justify-center gap-2 text-xs text-slate-400">
-        <ShieldCheck className="h-4 w-4" />
+        <LockKeyhole className="h-4 w-4" aria-hidden="true" />
         <span>{t('visitor.login.secureConnection')}</span>
       </div>
 

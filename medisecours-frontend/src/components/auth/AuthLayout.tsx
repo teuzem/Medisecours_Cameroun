@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowLeft, BadgeCheck, HeartHandshake, MapPin, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, BadgeCheck, HeartHandshake, LockKeyhole, MapPin } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import BrandLogo from '../layout/BrandLogo'
 
@@ -10,8 +10,11 @@ type AuthLayoutProps = {
   title: string
   description: string
   children: React.ReactNode
-  /** Panneau photo : urgences Laquintinie (connexion) ou HG Yaoundé (inscription). */
-  variant?: 'login' | 'register'
+  /**
+   * Panneau photo : urgences Laquintinie (connexion), HG Yaoundé (inscription),
+   * consultation en salle (réinitialisation & vérification de compte).
+   */
+  variant?: 'login' | 'register' | 'account'
 }
 
 const VISUALS = {
@@ -25,13 +28,18 @@ const VISUALS = {
     altKey: 'visitor.authLayout.photoRegisterCaption',
     creditKey: 'visitor.authLayout.photoRegisterCredit',
   },
+  account: {
+    src: '/images/landing/hero-consultation.jpg',
+    altKey: 'visitor.authLayout.photoAccountCaption',
+    creditKey: 'visitor.authLayout.photoAccountCredit',
+  },
 } as const
 
 export default function AuthLayout({ title, description, children, variant = 'login' }: AuthLayoutProps) {
   const { t } = useTranslation()
   const visual = VISUALS[variant]
   const assurances = [
-    { icon: ShieldCheck, label: t('visitor.authLayout.assuranceData') },
+    { icon: LockKeyhole, label: t('visitor.authLayout.assuranceData') },
     { icon: BadgeCheck, label: t('visitor.authLayout.assuranceDoctors') },
     { icon: HeartHandshake, label: t('visitor.authLayout.assuranceAssistance') },
   ]
@@ -67,7 +75,7 @@ export default function AuthLayout({ title, description, children, variant = 'lo
             <div className="mb-4 flex h-[76px] w-[220px] items-center justify-center sm:h-[84px] sm:w-[240px]">
               <BrandLogo size="lg" priority variant="on-dark" />
             </div>
-            <h2 className="mt-2 font-display text-2xl font-semibold leading-tight text-white drop- sm:text-3xl lg:text-4xl">
+            <h2 className="mt-2 max-w-[22rem] text-balance font-display text-2xl font-semibold leading-[1.15] tracking-[-0.01em] text-white sm:text-3xl">
               {t('visitor.authLayout.headline')}
             </h2>
             <p className="mt-4 hidden text-sm leading-6 text-white/85 sm:block">

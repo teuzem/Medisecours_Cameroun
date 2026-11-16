@@ -14,8 +14,9 @@ import {
   MapPin,
   MessageCircle,
   Search,
-  ShieldAlert,
+  Flag,
   Stethoscope,
+  TriangleAlert,
   UserCheck,
   UserRound,
 } from 'lucide-react'
@@ -82,7 +83,7 @@ const patientSteps = [
     links: [{ href: '/notifications', labelKey: 'visitor.guide.p5.link' }],
   },
   {
-    icon: ShieldAlert,
+    icon: Flag,
     titleKey: 'visitor.guide.p6.title',
     descriptionKey: 'visitor.guide.p6.desc',
     links: [{ href: '/profil', labelKey: 'visitor.guide.p6.link' }],
@@ -192,7 +193,7 @@ export default function GuideUtilisationPage() {
 
       <section className="border-b border-red-200 bg-red-50 py-5 dark:border-red-500/20 dark:bg-red-500/10">
         <div className="flex items-start gap-3">
-          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-300" />
+          <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-300" />
           <div>
             <p className="text-sm font-semibold text-red-950 dark:text-red-100">
               {t('visitor.guide.dangerTitle')}

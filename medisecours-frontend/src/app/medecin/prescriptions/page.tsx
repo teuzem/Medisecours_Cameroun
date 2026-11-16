@@ -24,6 +24,7 @@ import PrescriptionFormModal from '../../../components/admin/PrescriptionFormMod
 import ConfirmModal from '../../../components/ui/ConfirmModal'
 import type { Prescription, StatutPrescription } from '../../../types/api'
 
+import { apiErrorMessage } from '../../../lib/apiError'
 type TabKey = 'TOUTES' | 'BROUILLON' | 'SIGNEE' | 'TRANSMISE' | 'HISTORIQUE'
 
 const TABS: { key: TabKey; labelKey: string }[] = [
@@ -134,7 +135,7 @@ export default function MedecinPrescriptionsPage() {
       mutate()
       return res.data
     } catch (err: any) {
-      toast.error(err?.response?.data?.detail || t('prescriptions.actionError'))
+      toast.error(apiErrorMessage(err, t('prescriptions.actionError')))
       return null
     }
   }, [mutate, toast, t])

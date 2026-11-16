@@ -18,6 +18,7 @@ import api from '../../../api/axios'
 import { useToast } from '../../../components/ui/Toast'
 import type { Prescription, StatutPrescription } from '../../../types/api'
 import { PRESCRIPTIONS_KEY } from '../../../lib/keys'
+import { apiErrorMessage } from '../../../lib/apiError'
 
 const ORDONNANCES_PHARMACIE_KEY = '/api/patient/ordonnances-pharmacie'
 
@@ -294,8 +295,7 @@ function OrdonnancesPharmacieSection({ locale }: { locale: string }) {
       toast.success(t('personnel.patient.demandeOk'))
       void mutate()
     } catch (err: any) {
-      const statut = err?.response?.data?.error
-      toast.error(typeof statut === 'string' ? statut : t('personnel.commun.erreur'))
+      toast.error(apiErrorMessage(err, t('personnel.commun.erreur')))
     } finally {
       setBusyId(null)
     }

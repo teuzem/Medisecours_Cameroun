@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import api from '../../api/axios'
 
+import { apiErrorMessage } from '../../lib/apiError'
 interface DocumentItem {
   id: number
   typeDocument: string
@@ -149,7 +150,7 @@ export default function PersonnelValidationPanel({ centreId }: { centreId: numbe
       })
       load()
     } catch (err: any) {
-      showToast('err', err?.response?.data?.error ?? t('etablissement.personnelValidation.erreur'))
+      showToast('err', apiErrorMessage(err, t('etablissement.personnelValidation.erreur')))
     } finally {
       setBusyId(null)
     }
