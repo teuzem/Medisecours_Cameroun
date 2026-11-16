@@ -65,6 +65,12 @@ services:
         value: "0"
       - key: JWT_TTL
         value: "7200"
+      - key: MFA_ENCRYPTION_KEY
+        generateValue: true
+      - key: WEBAUTHN_RP_ID
+        value: medisecours.batirlepays.com
+      - key: WEBAUTHN_RP_NAME
+        value: MediSecours+
       - key: WS_PUBLISH_URL
         fromService:
           type: web
