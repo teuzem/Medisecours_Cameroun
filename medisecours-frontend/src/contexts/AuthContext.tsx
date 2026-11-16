@@ -2,8 +2,11 @@
 
 import { createContext, useContext, useCallback, useEffect, useState, type ReactNode } from 'react'
 import api, { lastRefreshFailedTransiently, refreshSession, setAccessToken } from '../api/axios'
+import { isMfaChallenge } from '../lib/security'
 
 const AuthContext = createContext<any>(null)
+
+export const MFA_PENDING_STORAGE_KEY = 'medisecours_mfa_pending'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null)
@@ -47,17 +50,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [persist])
 
+  const persistPendingChallenge = useCallback((challenge: unknown, firstStep: 'password' | 'google') => {
+    try {
+      sessionStorage.setItem(MFA_PENDING_STORAGE_KEY, JSON.stringify({ challenge, firstStep }))
+    } catch {
+      // sessionStorage indisponible (navigation privée) : le défi reste en mémoire locale
+    }
+  }, [])
+
+  const clearPendingChallenge = useCallback(() => {
+    try {
+      sessionStorage.removeItem(MFA_PENDING_STORAGE_KEY)
+    } catch {
+      // ignoré
+    }
+  }, [])
+
   const login = useCallback(async (email: string, password: string) => {
     const { data } = await api.post('/api/auth/login', { email, password })
+    if (isMfaChallenge(data)) {
+      persistPendingChallenge(data, 'password')
+      return { status: 'mfa' as const, challenge: data }
+    }
     persist(data.token, data.user)
-    return data.user
-  }, [persist])
+    return { status: 'ok' as const, user: data.user }
+  }, [persist, persistPendingChallenge])
 
   const loginWithGoogle = useCallback(async (googleIdToken: string) => {
     const { data } = await api.post('/api/auth/google', { googleIdToken })
+    if (isMfaChallenge(data)) {
+      persistPendingChallenge(data, 'google')
+      return { status: 'mfa' as const, challenge: data }
+    }
     persist(data.token, data.user)
-    return data.user
-  }, [persist])
+    return { status: 'ok' as const, user: data.user }
+  }, [persist, persistPendingChallenge])
+
+  const completeMfaLogin = useCallback(async (session: { token: string; user: any }) => {
+    clearPendingChallenge()
+    persist(session.token, session.user)
+  }, [persist, clearPendingChallenge])
 
   const register = useCallback(async (payload: any, config?: { timeout?: number }) => {
     const { data } = await api.post('/api/auth/register', payload, config)
@@ -86,7 +118,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, token, isAuthenticated, isAdmin, isMedecin, isEtablissement, isPersonnel, mounted, login, loginWithGoogle, register, logout, updateUser }}
+      value={{ user, token, isAuthenticated, isAdmin, isMedecin, isEtablissement, isPersonnel, mounted, login, loginWithGoogle, completeMfaLogin, register, logout, updateUser }}
     >
       {children}
     </AuthContext.Provider>

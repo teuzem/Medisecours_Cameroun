@@ -2010,6 +2010,7 @@ function DashboardHeader({
               photo={accountPhoto}
               roleLabel={isAdmin ? t('etablissement.sidebarAdmin') : t('etablissement.sidebarManager')}
               profileHref="/profil"
+              securityHref="/espace-etablissement/securite"
               guideHref="/guide-utilisation"
               onLogout={onLogout}
               tone="sand"

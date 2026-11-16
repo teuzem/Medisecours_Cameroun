@@ -20,6 +20,7 @@ import {
   Menu,
   MessageCircle,
   Settings,
+  ShieldHalf,
   Siren,
   Star,
   Syringe,
@@ -37,6 +38,7 @@ import UserAvatar from '@/components/ui/UserAvatar'
 import { useAuth } from '@/hooks/useAuth'
 import { destinationForUser } from '@/lib/auth-routing'
 import { fetcher } from '@/lib/fetcher'
+import { useMaternityAccess } from '@/lib/maternityAccess'
 import { UNREAD_MESSAGES_KEY, UNREAD_NOTIFICATIONS_KEY } from '@/lib/keys'
 
 type NavItem = {
@@ -77,6 +79,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/patient/messages', key: 'messages', icon: MessageCircle, badge: 'messages' },
       { href: '/patient/notifications', key: 'notifications', icon: Bell },
+      { href: '/patient/securite', key: 'securite', icon: ShieldHalf },
       { href: '/patient/parametres', key: 'parametres', icon: Settings },
     ],
   },
@@ -94,6 +97,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/patient/avis': 'avis',
   '/patient/messages': 'messages',
   '/patient/notifications': 'notifications',
+  '/patient/securite': 'securite',
   '/patient/parametres': 'parametres',
 }
 
@@ -124,19 +128,32 @@ function PatientNavigation({
   pathname,
   unreadMessages,
   onNavigate,
+  materniteEntitled = true,
+  vaccinationsEntitled = true,
 }: {
   pathname: string
   unreadMessages: number
   onNavigate?: () => void
+  materniteEntitled?: boolean
+  vaccinationsEntitled?: boolean
 }) {
   const { t } = useTranslation()
 
   const isActive = (href: string, exact?: boolean) =>
     exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`)
 
+  const visibleGroups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => {
+      if (item.href === '/patient/maternite') return materniteEntitled
+      if (item.href === '/patient/vaccination-enfant') return vaccinationsEntitled
+      return true
+    }),
+  })).filter((group) => group.items.length > 0)
+
   return (
     <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label={t('patient.layout.espace')}>
-      {NAV_GROUPS.map((group) => (
+      {visibleGroups.map((group) => (
         <div key={group.labelKey} className="mb-5 last:mb-0">
           <p className="mb-2 px-3 text-[11px] font-medium text-white/40">{t(group.labelKey)}</p>
           <div className="space-y-0.5">
@@ -248,6 +265,7 @@ function PatientShell({ children }: { children: React.ReactNode }) {
   const { data: unreadNotifications } = useSWR(UNREAD_NOTIFICATIONS_KEY, fetcher, {
     revalidateOnFocus: true,
   })
+  const { materniteEntitled, vaccinationsEntitled } = useMaternityAccess()
 
   const unreadMessages = Number((unread as { unreadCount?: number })?.unreadCount ?? 0)
   const unreadNotifCount = Number((unreadNotifications as { unreadCount?: number })?.unreadCount ?? 0)
@@ -290,7 +308,7 @@ function PatientShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        <PatientNavigation pathname={pathname} unreadMessages={unreadMessages} />
+        <PatientNavigation pathname={pathname} unreadMessages={unreadMessages} materniteEntitled={materniteEntitled} vaccinationsEntitled={vaccinationsEntitled} />
         <PatientAccount name={fullName} photo={user?.photoProfil ?? null} onLogout={() => void handleLogout()} />
       </aside>
 
@@ -331,6 +349,8 @@ function PatientShell({ children }: { children: React.ReactNode }) {
                 pathname={pathname}
                 unreadMessages={unreadMessages}
                 onNavigate={() => setMobileOpen(false)}
+                materniteEntitled={materniteEntitled}
+                vaccinationsEntitled={vaccinationsEntitled}
               />
               <PatientAccount name={fullName} photo={user?.photoProfil ?? null} onLogout={() => void handleLogout()} />
             </motion.aside>
@@ -387,6 +407,7 @@ function PatientShell({ children }: { children: React.ReactNode }) {
               roleLabel={t('patient.layout.comptePatient')}
               profileHref="/profil"
               settingsHref="/patient/parametres"
+              securityHref="/patient/securite"
               guideHref="/guide-utilisation"
               onLogout={handleLogout}
               tone="sand"

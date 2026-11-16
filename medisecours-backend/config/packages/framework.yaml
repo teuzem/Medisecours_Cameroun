@@ -38,6 +38,16 @@ framework:
             policy: 'sliding_window'
             limit: 10
             interval: '10 minutes'
+        # Vérification d'un second facteur ou d'une clé d'accès : 5 par minute
+        security_mfa:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '1 minute'
+        # Envoi d'un code par email (secours MFA) : 3 par minute
+        security_email_otp:
+            policy: 'sliding_window'
+            limit: 3
+            interval: '1 minute'
         # API publique (catalogue, centres) : 120 req/min par IP
         api_public:
             policy: 'sliding_window'
@@ -81,6 +91,10 @@ when@test:
             password_reset:
                 policy: 'no_limit'
             account_sensitive:
+                policy: 'no_limit'
+            security_mfa:
+                policy: 'no_limit'
+            security_email_otp:
                 policy: 'no_limit'
             api_public:
                 policy: 'no_limit'

@@ -9,6 +9,7 @@ import GlassCard from '../../../components/ui/GlassCard'
 import LoadingSpinner from '../../../components/ui/LoadingSpinner'
 import SectionHeader from '../../../components/ui/SectionHeader'
 import Toggle from '../../../components/ui/Toggle'
+import MaternityDeclarationCard from '../../../components/patient/MaternityDeclarationCard'
 import { apiErrorMessage } from '../../../lib/apiError'
 
 type PatientPrefs = {
@@ -161,6 +162,8 @@ export default function PatientParametresPage() {
           />
         </div>
       </GlassCard>
+
+      <MaternityDeclarationCard />
 
       <GlassCard className="mt-4 p-5">
         <p className="text-[13px] font-semibold text-slate-500">{t('patient.settings.languageRegionTitle')}</p>

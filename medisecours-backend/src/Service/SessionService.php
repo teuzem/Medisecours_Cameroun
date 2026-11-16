@@ -10,6 +10,10 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Cookie;
 
+/**
+ * Cycle de vie des sessions web : rotation des refresh tokens par famille,
+ * empreinte d'appareil, révocation et confiance par famille.
+ */
 final class SessionService
 {
     private const ACCESS_COOKIE = 'medisecours_access';
@@ -22,15 +26,30 @@ final class SessionService
     {
     }
 
-    /** @return array{token: string, cookie: Cookie} */
-    public function createRefreshSession(User $user, ?string $family = null): array
+    /**
+     * Crée une session de rafraîchissement. $device transporte l'empreinte
+     * de l'appareil émetteur (userAgent, ipAddress, deviceType, browser, os) ;
+     * lors d'une rotation, elle est copiée depuis le token remplacé.
+     *
+     * @param array{userAgent?: ?string, ipAddress?: ?string, deviceType?: ?string, browser?: ?string, os?: ?string, lastActiveAt?: ?\DateTimeImmutable, isTrusted?: bool} $device
+     * @return array{token: string, cookie: Cookie}
+     */
+    public function createRefreshSession(User $user, ?string $family = null, array $device = []): array
     {
         $plainToken = bin2hex(random_bytes(48));
+        $now = new \DateTimeImmutable();
         $refreshToken = (new RefreshToken())
             ->setUser($user)
             ->setTokenHash(hash('sha256', $plainToken))
             ->setFamily($family ?? bin2hex(random_bytes(32)))
-            ->setExpiresAt(new \DateTimeImmutable('+30 days'));
+            ->setExpiresAt(new \DateTimeImmutable('+30 days'))
+            ->setUserAgent($this->nullableTruncate($device['userAgent'] ?? null, 600))
+            ->setIpAddress($this->nullableTruncate($device['ipAddress'] ?? null, 45))
+            ->setDeviceType($this->nullableTruncate($device['deviceType'] ?? null, 20))
+            ->setBrowser($this->nullableTruncate($device['browser'] ?? null, 60))
+            ->setOs($this->nullableTruncate($device['os'] ?? null, 60))
+            ->setLastActiveAt($device['lastActiveAt'] ?? $now)
+            ->setIsTrusted((bool) ($device['isTrusted'] ?? false));
 
         $this->entityManager->persist($refreshToken);
 
@@ -60,6 +79,37 @@ final class SessionService
         return $token instanceof RefreshToken ? $token : null;
     }
 
+    /** Empreinte d'appareil du token, pour la rotation. */
+    /** @return array{userAgent?: ?string, ipAddress?: ?string, deviceType?: ?string, browser?: ?string, os?: ?string, lastActiveAt?: ?\DateTimeImmutable, isTrusted?: bool} */
+    public function deviceFingerprint(RefreshToken $token): array
+    {
+        return [
+            'userAgent' => $token->getUserAgent(),
+            'ipAddress' => $token->getIpAddress(),
+            'deviceType' => $token->getDeviceType(),
+            'browser' => $token->getBrowser(),
+            'os' => $token->getOs(),
+            'lastActiveAt' => new \DateTimeImmutable(),
+            'isTrusted' => $token->isTrusted(),
+        ];
+    }
+
+    /** Empreinte d'appareil depuis la requête courante. */
+    /** @return array{userAgent?: ?string, ipAddress?: ?string, deviceType?: ?string, browser?: ?string, os?: ?string} */
+    public function deviceFromRequest(\Symfony\Component\HttpFoundation\Request $request, DeviceParser $parser): array
+    {
+        $userAgent = $request->headers->get('User-Agent');
+        $parsed = $parser->parse(is_string($userAgent) ? $userAgent : null);
+
+        return [
+            'userAgent' => is_string($userAgent) ? $userAgent : null,
+            'ipAddress' => $request->getClientIp(),
+            'deviceType' => $parsed['deviceType'],
+            'browser' => $parsed['browser'],
+            'os' => $parsed['os'],
+        ];
+    }
+
     public function revokeFamily(string $family): void
     {
         $tokens = $this->entityManager->getRepository(RefreshToken::class)->findBy(['family' => $family]);
@@ -77,6 +127,89 @@ final class SessionService
         foreach ($tokens as $token) {
             $token->revoke();
         }
+    }
+
+    /**
+     * Révoque toutes les familles actives de l'utilisateur sauf $currentFamily.
+     * Retourne le nombre de familles révoquées.
+     */
+    public function revokeOtherFamilies(User $user, ?string $currentFamily): int
+    {
+        $tokens = $this->entityManager->getRepository(RefreshToken::class)->findBy([
+            'user' => $user,
+            'revokedAt' => null,
+        ]);
+        $families = [];
+        foreach ($tokens as $token) {
+            if ($currentFamily !== null && $token->getFamily() === $currentFamily) {
+                continue;
+            }
+            $families[$token->getFamily()] = true;
+        }
+        foreach (array_keys($families) as $family) {
+            $this->revokeFamily($family);
+        }
+
+        return count($families);
+    }
+
+    /** Révoque une famille précise si elle appartient à l'utilisateur. */
+    public function revokeFamilyForUser(User $user, string $family): bool
+    {
+        $tokens = $this->entityManager->getRepository(RefreshToken::class)->findBy([
+            'user' => $user,
+            'family' => $family,
+            'revokedAt' => null,
+        ]);
+        if ($tokens === []) {
+            return false;
+        }
+        foreach ($tokens as $token) {
+            $token->revoke();
+        }
+
+        return true;
+    }
+
+    /** Marque toute une famille comme fiable (ou non). Retourne le nombre de tokens mis à jour. */
+    public function setFamilyTrusted(User $user, string $family, bool $trusted): int
+    {
+        $tokens = $this->entityManager->getRepository(RefreshToken::class)->findBy([
+            'user' => $user,
+            'family' => $family,
+        ]);
+        foreach ($tokens as $token) {
+            $token->setIsTrusted($trusted);
+        }
+
+        return count($tokens);
+    }
+
+    /**
+     * Familles actives de l'utilisateur, une entrée par famille (le token le plus récent).
+     *
+     * @return list<RefreshToken>
+     */
+    public function activeFamilies(User $user): array
+    {
+        $tokens = $this->entityManager->createQuery(
+            'SELECT t FROM App\Entity\RefreshToken t
+             WHERE t.user = :user AND t.revokedAt IS NULL AND t.expiresAt > :now
+             ORDER BY t.createdAt DESC'
+        )->setParameter('user', $user)->setParameter('now', new \DateTimeImmutable())->getResult();
+
+        $byFamily = [];
+        foreach ($tokens as $token) {
+            $byFamily[$token->getFamily()][] = $token;
+        }
+
+        $families = [];
+        foreach ($byFamily as $familyTokens) {
+            // Le token le plus récent porte la métadonnée la plus à jour
+            $families[] = $familyTokens[0];
+        }
+
+        return $families;
     }
 
     public function accessCookie(string $jwt): Cookie
@@ -107,5 +240,18 @@ final class SessionService
             ->withSecure($this->environment === 'prod')
             ->withSameSite(Cookie::SAMESITE_LAX)
             ->withExpires(new \DateTimeImmutable('+30 days'));
+    }
+
+    private function nullableTruncate(?string $value, int $max): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+        $trimmed = trim($value);
+        if ($trimmed === '') {
+            return null;
+        }
+
+        return mb_substr($trimmed, 0, $max);
     }
 }

@@ -15,6 +15,7 @@ import {
   LogOut,
   Menu,
   Settings,
+  ShieldHalf,
   Siren,
   LifeBuoy,
   Star,
@@ -77,6 +78,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         { href: '/admin/signalements', label: t('admin.layout.navSignalements'), icon: Flag, badge: 'reports' },
         { href: '/admin/avis-etablissements', label: t('admin.layout.navAvisEtablissements'), icon: Star },
         { href: '/admin/parametres', label: t('admin.layout.navParametres'), icon: Settings },
+        { href: '/admin/securite', label: t('admin.layout.navSecurite'), icon: ShieldHalf },
       ],
     },
   ]
@@ -121,6 +123,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     '/admin/parametres': {
       title: t('admin.layout.pageMeta.parametresTitle'),
       subtitle: t('admin.layout.pageMeta.parametresSubtitle'),
+    },
+    '/admin/securite': {
+      title: t('admin.layout.pageMeta.securiteTitle'),
+      subtitle: t('admin.layout.pageMeta.securiteSubtitle'),
     },
   }
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -470,6 +476,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     roleLabel={t('admin.layout.adminConsole')}
                     profileHref="/profil"
                     settingsHref="/admin/parametres"
+                    securityHref="/admin/securite"
                     guideHref="/guide-utilisation"
                     onLogout={async () => {
                       await logout()

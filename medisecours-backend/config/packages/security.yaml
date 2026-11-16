@@ -35,6 +35,12 @@ security:
         - { path: ^/api/auth/refresh,          methods: [POST], roles: PUBLIC_ACCESS }
         - { path: ^/api/auth/logout,           methods: [POST], roles: PUBLIC_ACCESS }
 
+        # ── Double authentification (seconde étape de connexion) ─────────────
+        - { path: ^/api/auth/mfa/verify,         methods: [POST], roles: PUBLIC_ACCESS }
+        - { path: ^/api/auth/mfa/email-code,     methods: [POST], roles: PUBLIC_ACCESS }
+        - { path: ^/api/auth/mfa/passkey-options, methods: [POST], roles: PUBLIC_ACCESS }
+        - { path: ^/api/auth/mfa/passkey-verify, methods: [POST], roles: PUBLIC_ACCESS }
+
         # ── Route legacy désactivée (retourne 410) ────────────────────────────
         - { path: ^/api/login, methods: [POST], roles: PUBLIC_ACCESS }
 

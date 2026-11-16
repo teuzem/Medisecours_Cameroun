@@ -22,7 +22,7 @@ Desktop.ini
 .trae/
 .windsurf/
 
-# Environment — real env files are never committed
+# Environment - real env files are never committed
 .env
 .env.local
 .env.*.local

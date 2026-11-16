@@ -1604,6 +1604,35 @@ Pas de champs spécifiques - hérite de tous les champs et relations de `User`.
 
 ---
 
+## Double authentification et sécurité du compte
+
+MediSecours+ embarque un centre de sécurité complet, sans dépendance externe :
+
+- **TOTP** (RFC 6238, SHA-1, 6 chiffres, compatibilité Google/Microsoft/Authy). Les secrets sont chiffrés au repos en AES-256-GCM (`MFA_ENCRYPTION_KEY`, 64 caractères hex). Un compteur anti-rejeu par facteur est conservé.
+- **Passkeys WebAuthn** (ES256 et RS256, attestation « none », vérification utilisateur exigée). Connexion sans mot de passe possible via `/api/auth/mfa/passkey-options` + `/api/auth/mfa/passkey-verify`.
+- **Codes de récupération** : 10 codes à usage unique, stockés hachés (SHA-256), affichés une seule fois.
+- **Code par email** en secours (envoyé par la plateforme, valable 8 minutes).
+- **Sessions actives** listables et révocables (familles de refresh tokens, révocation unitaire ou globale sauf session courante, marquage « appareil fiable »).
+- **Verrouillage de compte** après 5 échecs de connexion (15 minutes) avec alerte email.
+- **Historique des mots de passe** (les 5 derniers) pour empêcher la réutilisation.
+- **Exigence MFA sur les actions sensibles** (`requireMfaForSensitive`) : modification du mot de passe ou de l'email exige alors un second facteur.
+- **Journal de sécurité** (`security_audit_log`) : connexions, échecs, changements sensibles, sessions.
+- **Alertes email** : nouvelle connexion, changement de mot de passe, désactivation MFA, génération de codes de récupération, compte verrouillé.
+
+### Variables d'environnement
+
+| Variable | Rôle | Défaut |
+|---|---|---|
+| `MFA_ENCRYPTION_KEY` | Clé hex (64 car.) du chiffrement AES-256-GCM des secrets TOTP | dérivée d'`APP_SECRET`/`JWT_PASSPHRASE` |
+| `WEBAUTHN_RP_ID` | RP ID WebAuthn (domaine du frontend) | hôte de `FRONTEND_URL` |
+| `WEBAUTHN_RP_NAME` | Nom affiché par l'authenticateur | `MediSecours+` |
+
+### Migrations et tests
+
+Appliquer `Version20261125090000` (tables `mfa_factor`, `security_challenge`, `backup_code`, `user_security_key`, `security_audit_log`, `user_security_settings`, `password_history` et colonnes `refresh_token` / `user`). Le test unitaire `TotpServiceTest` couvre les vecteurs RFC 6238 et l'anti-rejeu (`vendor/bin/phpunit --filter TotpServiceTest`).
+
+---
+
 ## Date de mise à jour
 
 Documentation mise à jour le **17/08/2026**.

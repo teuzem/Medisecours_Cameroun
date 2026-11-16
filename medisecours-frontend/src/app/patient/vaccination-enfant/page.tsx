@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Loader2,
+  Lock,
   Printer,
   Syringe,
   Weight,
@@ -88,8 +89,10 @@ export default function PatientVaccinationEnfantPage() {
   const { data, isLoading, error } = useSWR<{ enfants: Enfant[] }>(
     isAuthenticated ? PATIENT_VACCINATIONS_KEY : null,
     fetcher,
-    { revalidateOnFocus: true },
+    { revalidateOnFocus: true, shouldRetryOnError: false },
   )
+
+  const accessDenied = Boolean((error as { response?: { status?: number } } | null | undefined)?.response?.status === 403)
 
   const enfants = useMemo(() => data?.enfants ?? [], [data])
 
@@ -111,6 +114,28 @@ export default function PatientVaccinationEnfantPage() {
   }
 
   if (error) {
+    if (accessDenied) {
+      return (
+        <div className="mx-auto w-full max-w-[720px] px-4 py-8 sm:px-6 lg:px-8">
+          <SectionHeader title={t('patient.vaccination.title')} description={t('patient.vaccination.subtitle')} />
+          <GlassCard className="mt-4 p-6 text-center">
+            <Lock className="mx-auto h-7 w-7 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <h2 className="mt-3 font-display text-base font-semibold text-slate-800 dark:text-slate-100">
+              {t('patient.vaccination.lockedTitle')}
+            </h2>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500 dark:text-slate-400">
+              {t('patient.vaccination.lockedDesc')}
+            </p>
+            <Link
+              href="/patient/parametres"
+              className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-900 px-4 text-sm font-semibold text-white transition hover:bg-primary-800"
+            >
+              {t('patient.vaccination.goToSettings')}
+            </Link>
+          </GlassCard>
+        </div>
+      )
+    }
     return (
       <div className="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8">
         <SectionHeader title={t('patient.vaccination.title')} description={t('patient.vaccination.subtitle')} />
@@ -298,7 +323,7 @@ export default function PatientVaccinationEnfantPage() {
             <div key={`print-${enfant.grossesseId}`} className="print-carnet">
               <PrintableEstablishmentHeader
                 seal={enfant.centre ?? null}
-                overline="EPI Cameroun — MediSecours+"
+                overline="EPI Cameroun - MediSecours+"
                 reference={`VAC-${String(enfant.grossesseId).padStart(6, '0')}`}
               />
               <h1 style={{ fontSize: 18, margin: '4px 0 8px' }}>Carnet de vaccination de l’enfant</h1>

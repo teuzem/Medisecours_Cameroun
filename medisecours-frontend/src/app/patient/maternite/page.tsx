@@ -17,6 +17,7 @@ import {
   Info,
   Loader2,
   Printer,
+  Lock,
   Stethoscope,
   Syringe,
   Weight,
@@ -30,6 +31,7 @@ import GlassCard from '../../../components/ui/GlassCard'
 import SectionHeader from '../../../components/ui/SectionHeader'
 import { useToast } from '../../../components/ui/Toast'
 import PushRemindersCard from '../../../components/patient/PushRemindersCard'
+import MaternityDeclarationCard from '../../../components/patient/MaternityDeclarationCard'
 
 type AncContact = {
   numero: number
@@ -46,6 +48,15 @@ type Postnatale = {
   joursAvant: number
   statut: 'done' | 'a_venir' | 'en_retard'
   date?: string | null
+}
+
+type Declaration = {
+  ddr: string | null
+  dpa: string | null
+  sa: number | null
+  joursAvantDpa: number | null
+  progression: number | null
+  ancSchedule: AncContact[]
 }
 
 type Alerte = { code: string; label: string; severite: string }
@@ -146,13 +157,15 @@ export default function PatientMaternitePage() {
   const toast = useToast()
   const [activeId, setActiveId] = useState<number | null>(null)
 
-  const { data, isLoading, error } = useSWR<{ grossesses: Grossesse[] }>(
+  const { data, isLoading, error } = useSWR<{ grossesses: Grossesse[]; declared?: boolean; declaration?: Declaration | null }>(
     isAuthenticated ? PATIENT_MATERNITE_KEY : null,
     fetcher,
-    { revalidateOnFocus: true },
+    { revalidateOnFocus: true, shouldRetryOnError: false },
   )
 
   const grossesses = useMemo(() => data?.grossesses ?? [], [data])
+  const declaration = data?.declaration ?? null
+  const accessDenied = Boolean((error as { response?: { status?: number } } | null | undefined)?.response?.status === 403)
   const current = useMemo(() => {
     if (activeId !== null) return grossesses.find((g) => g.id === activeId) ?? grossesses[0] ?? null
     return grossesses.find((g) => g.statut === 'SUIVI') ?? grossesses.find((g) => g.statut === 'ACCOUCHEE') ?? grossesses[0] ?? null
@@ -178,6 +191,25 @@ export default function PatientMaternitePage() {
   }
 
   if (error) {
+    if (accessDenied) {
+      return (
+        <div className="mx-auto w-full max-w-[720px] px-4 py-8 sm:px-6 lg:px-8">
+          <SectionHeader title={t('patient.maternite.title')} description={t('patient.maternite.subtitle')} />
+          <GlassCard className="mt-4 p-6 text-center">
+            <Lock className="mx-auto h-7 w-7 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <h2 className="mt-3 font-display text-base font-semibold text-slate-800 dark:text-slate-100">
+              {t('patient.maternite.lockedTitle')}
+            </h2>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500 dark:text-slate-400">
+              {t('patient.maternite.lockedDesc')}
+            </p>
+          </GlassCard>
+          <div className="mt-4">
+            <MaternityDeclarationCard />
+          </div>
+        </div>
+      )
+    }
     return (
       <div className="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8">
         <SectionHeader title={t('patient.maternite.title')} description={t('patient.maternite.subtitle')} />
@@ -208,6 +240,134 @@ export default function PatientMaternitePage() {
       />
 
       {grossesses.length === 0 ? (
+        declaration ? (
+          /* Patiente ayant déclaré sa grossesse, sans dossier de suivi ouvert par la sage-femme */
+          <div className="mt-4 grid gap-4 xl:grid-cols-3">
+            <div className="space-y-4 xl:col-span-2">
+              <GlassCard className="relative overflow-hidden p-6">
+                <div
+                  className="pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full bg-mint-100/60 blur-3xl dark:bg-mint-500/10"
+                  aria-hidden="true"
+                />
+                <p className="text-[11px] font-semibold text-[#8A97A8]">{t('patient.maternite.declaredTitle')}</p>
+                {declaration.sa !== null ? (
+                  <>
+                    <h2 className="mt-1 font-display text-3xl font-bold text-[#0F2C52] dark:text-white">
+                      {t('patient.maternite.saShort', { weeks: declaration.sa })}
+                    </h2>
+                    <p className="mt-1 text-xs text-[#51617A] dark:text-slate-300">
+                      {declaration.dpa ? t('patient.maternite.dpaLabel', { date: formatDate(declaration.dpa, locale) }) : null}
+                      {declaration.joursAvantDpa !== null
+                        ? declaration.joursAvantDpa >= 0
+                          ? ` · ${t('patient.maternite.daysBeforeDpa', { count: declaration.joursAvantDpa })}`
+                          : ` · ${t('patient.maternite.dpaPassed')}`
+                        : ''}
+                    </p>
+                    <div className="mt-5">
+                      <div className="flex items-center justify-between text-[11px] font-medium text-[#8A97A8]">
+                        <span>{declaration.ddr ? t('patient.maternite.ddrLabel', { date: formatDate(declaration.ddr, locale) }) : null}</span>
+                        <span>{declaration.progression ?? 0}%</span>
+                      </div>
+                      <div
+                        className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#EDE9DF] dark:bg-white/10"
+                        role="progressbar"
+                        aria-valuenow={declaration.progression ?? 0}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label={t('patient.maternite.progression')}
+                      >
+                        <div
+                          className="h-full rounded-full bg-[#0E7A5F] transition-all duration-700"
+                          style={{ width: `${declaration.progression ?? 0}%` }}
+                        />
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <p className="mt-3 text-sm leading-6 text-[#4A5568] dark:text-slate-300">{t('patient.maternite.declaredNoDdr')}</p>
+                )}
+                <div className="mt-4 flex items-start gap-3 rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs leading-5 text-sky-900 dark:border-sky-500/20 dark:bg-sky-500/10 dark:text-sky-100">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{t('patient.maternite.declaredFollowUpPending')}</span>
+                </div>
+                <Link
+                  href="/patient/etablissements"
+                  className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-900 px-4 text-sm font-semibold text-white transition hover:bg-primary-800"
+                >
+                  <Building2 className="h-4 w-4" aria-hidden="true" />
+                  {t('patient.maternite.findEstablishment')}
+                </Link>
+              </GlassCard>
+
+              {declaration.ancSchedule.length > 0 ? (
+                <GlassCard className="p-6">
+                  <h3 className="font-display text-sm font-semibold text-[#0F2C52] dark:text-white">{t('patient.maternite.ancTitle')}</h3>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('patient.maternite.ancSubtitle')}</p>
+                  <ol className="mt-4 space-y-2">
+                    {declaration.ancSchedule.map((contact) => {
+                      const isLate = contact.statut === 'en_retard'
+                      return (
+                        <li
+                          key={contact.numero}
+                          className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-xs transition ${
+                            isLate
+                              ? 'border-amber-200 bg-amber-50/60 dark:border-amber-500/15 dark:bg-amber-500/5'
+                              : 'border-slate-100 bg-white dark:border-white/5 dark:bg-slate-900/40'
+                          }`}
+                        >
+                          <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-slate-300 text-[9px] font-bold text-slate-400 dark:border-white/20">
+                            {contact.numero}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold text-slate-800 dark:text-slate-100">
+                              {t('patient.maternite.contactLabel', { numero: contact.numero, sa: contact.sa })}
+                            </p>
+                            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                              {formatDate(contact.dateAttendue, locale)}
+                              {contact.statut === 'a_venir'
+                                ? ` · ${contact.joursAvant === 0 ? t('patient.maternite.today') : t('patient.maternite.inDays', { count: contact.joursAvant })}`
+                                : ` · ${t('patient.maternite.overdueDays', { count: Math.abs(contact.joursAvant) })}`}
+                            </p>
+                          </div>
+                          {contact.statut !== 'done' ? (
+                            <button
+                              type="button"
+                              onClick={() => libererCalendrier(contact)}
+                              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#1E3A5F] transition hover:bg-[#EAF0F7] dark:text-mint-200 dark:hover:bg-white/5"
+                              title={t('patient.maternite.addToCalendar')}
+                              aria-label={t('patient.maternite.addToCalendar')}
+                            >
+                              <CalendarPlus className="h-5 w-5" aria-hidden="true" />
+                            </button>
+                          ) : null}
+                        </li>
+                      )
+                    })}
+                  </ol>
+                </GlassCard>
+              ) : null}
+            </div>
+
+            <div className="space-y-4">
+              <MaternityDeclarationCard />
+              <GlassCard className="p-5">
+                <h3 className="flex items-center gap-2 font-display text-sm font-semibold text-[#0F2C52] dark:text-white">
+                  <ClipboardList className="h-4 w-4 text-[#1E3A5F]" aria-hidden="true" />
+                  {t('patient.maternite.omsTitle')}
+                </h3>
+                <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">{t('patient.maternite.omsIntro')}</p>
+                <ul className="mt-3 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+                  {[12, 20, 26, 30, 34, 36, 38, 40].map((sa) => (
+                    <li key={sa} className="flex items-center justify-between border-b border-slate-100 py-1.5 last:border-0 dark:border-white/5">
+                      <span>{t('patient.maternite.contactAt', { sa })}</span>
+                      <span className="text-slate-400">CPN{[12, 20, 26, 30, 34, 36, 38, 40].indexOf(sa) + 1}</span>
+                    </li>
+                  ))}
+                </ul>
+              </GlassCard>
+            </div>
+          </div>
+        ) : (
         <div className="mt-6 grid gap-4 lg:grid-cols-5">
           <GlassCard className="p-6 lg:col-span-3">
             <div className="flex items-center gap-3">
@@ -251,6 +411,7 @@ export default function PatientMaternitePage() {
             </ul>
           </GlassCard>
         </div>
+        )
       ) : (
         <>
           {/* Sélecteur de grossesse si plusieurs */}
@@ -578,14 +739,14 @@ export default function PatientMaternitePage() {
         {t('patient.maternite.reminderNote')}
       </div>
 
-      {/* Synthèse imprimable (A4) — visible uniquement à l'impression */}
+      {/* Synthèse imprimable (A4) - visible uniquement à l'impression */}
       {current ? (
         <>
           <style>{'@media print { body * { visibility: hidden !important; } .print-synthese, .print-synthese * { visibility: visible !important; } .print-synthese { position: absolute; inset: 0; display: block !important; padding: 10mm; font-family: Georgia, "Times New Roman", serif; color: #111827; font-size: 11px; } @page { size: A4; margin: 8mm; } } @media screen { .print-synthese { display: none !important; } }'}</style>
           <div className="print-synthese" aria-hidden="true">
             <PrintableEstablishmentHeader
               seal={current.centre ?? null}
-              overline="Suivi de grossesse — Synthèse"
+              overline="Suivi de grossesse - Synthèse"
               reference={current.numero}
             />
             <h1 style={{ fontSize: 20, margin: '4px 0 2px' }}>Synthèse de suivi de grossesse</h1>
@@ -606,7 +767,7 @@ export default function PatientMaternitePage() {
                   ['Niveau de risque', current.risque === 'AUCUN' ? 'Aucun' : current.risque === 'MODERE' ? 'Modéré' : 'Élevé'],
                   ['Antécédents', current.antecedents.length ? current.antecedents.join(', ') : 'Aucun'],
                   ['CPN réalisées', String(current.cpnCount)],
-                  ['Dernière CPN', current.derniereCpnDate ? formatDate(current.derniereCpnDate, locale) : '—'],
+                  ['Dernière CPN', current.derniereCpnDate ? formatDate(current.derniereCpnDate, locale) : '-'],
                 ].map(([label, value]) => (
                   <tr key={label as string}>
                     <td style={{ padding: '3px 8px 3px 0', color: '#5D6C80', borderBottom: '1px solid #EEECE6' }}>{label}</td>
@@ -622,12 +783,12 @@ export default function PatientMaternitePage() {
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10.5 }}>
                   <tbody>
                     {[
-                      ['Date d’accouchement', current.dateAccouchement ? formatDate(current.dateAccouchement, locale) : '—'],
-                      ['Voie', current.voieAccouchement ?? '—'],
-                      ['Sexe du nouveau-né', current.sexeNouveauNe === 'M' ? 'Garçon' : current.sexeNouveauNe === 'F' ? 'Fille' : '—'],
-                      ['Poids à la naissance', current.poidsNouveauNeGrams ? `${current.poidsNouveauNeGrams} g` : '—'],
-                      ['Apgar à 5 minutes', current.apgarCinq != null ? `${current.apgarCinq}/10` : '—'],
-                      ['Allaitement immédiat', current.allaitementImmediat == null ? '—' : current.allaitementImmediat ? 'Oui' : 'Non'],
+                      ['Date d’accouchement', current.dateAccouchement ? formatDate(current.dateAccouchement, locale) : '-'],
+                      ['Voie', current.voieAccouchement ?? '-'],
+                      ['Sexe du nouveau-né', current.sexeNouveauNe === 'M' ? 'Garçon' : current.sexeNouveauNe === 'F' ? 'Fille' : '-'],
+                      ['Poids à la naissance', current.poidsNouveauNeGrams ? `${current.poidsNouveauNeGrams} g` : '-'],
+                      ['Apgar à 5 minutes', current.apgarCinq != null ? `${current.apgarCinq}/10` : '-'],
+                      ['Allaitement immédiat', current.allaitementImmediat == null ? '-' : current.allaitementImmediat ? 'Oui' : 'Non'],
                     ].map(([label, value]) => (
                       <tr key={label as string}>
                         <td style={{ padding: '3px 8px 3px 0', color: '#5D6C80', borderBottom: '1px solid #EEECE6' }}>{label}</td>

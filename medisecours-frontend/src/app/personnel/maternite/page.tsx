@@ -1399,7 +1399,7 @@ export default function MaternitePage() {
           <style>{'@media print { body * { visibility: hidden !important; } .print-carnet, .print-carnet * { visibility: visible !important; } .print-carnet { position: absolute; inset: 0; display: block !important; padding: 12mm; font-family: Georgia, "Times New Roman", serif; color: #111; } @page { size: A4; margin: 10mm; } } @media screen { .print-carnet { display: none !important; } }'}</style>
           <div className="print-carnet-inner">
             <PrintableEstablishmentHeader overline={t('personnel.maternite.carnet.titre')} reference={selected.numero} lieu={moi?.etablissement?.nom ?? null} />
-            <h1 style={{ fontSize: 20, fontWeight: 700, margin: '2px 0 8px' }}>{t('personnel.maternite.carnet.titre')} — {selected.numero}</h1>
+            <h1 style={{ fontSize: 20, fontWeight: 700, margin: '2px 0 8px' }}>{t('personnel.maternite.carnet.titre')} - {selected.numero}</h1>
             <p style={{ fontSize: 10, color: '#5D6C80', marginTop: 0 }}>
               {t('personnel.maternite.carnet.mention', { date: new Date().toLocaleDateString(locale === 'en' ? 'en-GB' : 'fr-FR') })}
             </p>

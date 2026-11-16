@@ -16,7 +16,7 @@ import { useDocumentSeals, type EstablishmentSeal } from '../../lib/documentSeal
 type Props = {
   /** Sceau à afficher ; sinon le premier sceau de l'utilisateur est utilisé. */
   seal?: EstablishmentSeal | null
-  /** Surtitre (ex. « EPI Cameroun — MediSecours+ »). */
+  /** Surtitre (ex. « EPI Cameroun - MediSecours+ »). */
   overline?: string | null
   /** Référence du document (ex. cote, numéro de carnet). */
   reference?: string | null
@@ -180,7 +180,7 @@ export function PrintableLegalFooter({ reference }: { reference?: string | null 
       }}
     >
       <span>Document certifié numériquement par MediSecours{reference ? ` · Réf. ${reference}` : ''}.</span>
-      <span>Empreinte conservée au dossier — vérifiable auprès du secrétariat de l’établissement.</span>
+      <span>Empreinte conservée au dossier - vérifiable auprès du secrétariat de l’établissement.</span>
     </div>
   )
 }

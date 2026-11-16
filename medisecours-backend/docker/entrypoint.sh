@@ -154,6 +154,8 @@ probe_schema() {
 }
 probe_schema 'user.type_personnel' \
     "SELECT 1 FROM \"user\" WHERE type_personnel IS NULL LIMIT 0"
+probe_schema 'user.grossesse_declaree' \
+    "SELECT grossesse_declaree, grossesse_declaree_ddr FROM \"user\" LIMIT 0"
 probe_schema 'user.note_moyenne' \
     "SELECT note_moyenne, total_avis, photo_couverture, banni_motif, banni_at FROM \"user\" LIMIT 0"
 probe_schema 'signature_numerique' \

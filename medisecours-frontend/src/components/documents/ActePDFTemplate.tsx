@@ -73,7 +73,7 @@ type Props = {
   signatairePrenom?: string | null
   signataireNom?: string | null
   signataireFonction?: string | null
-  /** Signature manuscrite en cours (image data) — non scellée à ce stade. */
+  /** Signature manuscrite en cours (image data) - non scellée à ce stade. */
   signatureImage?: string | null
   seal?: EstablishmentSeal | null
   /** Libellés i18n du pied de page légal et du registre. */
@@ -108,7 +108,7 @@ export default function ActePDFTemplate({
   const ACCENT = k.accent
   const SOFT = k.soft
   const PANEL = k.panel
-  const signataireFull = [signatairePrenom, signataireNom].filter(Boolean).join(' ').trim() || '—'
+  const signataireFull = [signatairePrenom, signataireNom].filter(Boolean).join(' ').trim() || '-'
 
   return (
     <div
@@ -182,7 +182,7 @@ export default function ActePDFTemplate({
         </div>
         <div style={{ textAlign: 'right', flexShrink: 0 }}>
           <p style={{ color: '#9CA3AF', fontSize: '7.5px', fontWeight: 700, letterSpacing: '1.4px', textTransform: 'uppercase', margin: 0 }}>Référence</p>
-          <p style={{ color: DEEP, fontSize: '12px', fontWeight: 700, margin: '1px 0 0 0' }}>{reference ?? '—'}</p>
+          <p style={{ color: DEEP, fontSize: '12px', fontWeight: 700, margin: '1px 0 0 0' }}>{reference ?? '-'}</p>
           <p style={{ color: '#4B5563', fontSize: '9px', margin: '4px 0 0 0' }}>{seal?.ville ?? 'Cameroun'}, le {date}</p>
         </div>
       </div>
@@ -205,7 +205,7 @@ export default function ActePDFTemplate({
               </td>
               <td style={{ padding: '8px 12px', verticalAlign: 'bottom', width: '150px', borderBottom: '1px solid #EEF1F4' }}>
                 <span style={{ color: '#6B7280', fontSize: '8px', fontWeight: 700, letterSpacing: '1.1px', textTransform: 'uppercase' }}>Dossier n°</span><br />
-                <span style={{ borderBottom: '1px solid #C9CDD3', display: 'block', fontSize: '11.5px', fontWeight: 600, paddingBottom: '3px', textAlign: 'center' }}>{dossierNumero ?? '—'}</span>
+                <span style={{ borderBottom: '1px solid #C9CDD3', display: 'block', fontSize: '11.5px', fontWeight: 600, paddingBottom: '3px', textAlign: 'center' }}>{dossierNumero ?? '-'}</span>
               </td>
             </tr>
           </tbody>
@@ -224,7 +224,7 @@ export default function ActePDFTemplate({
           }}
         >
           <p style={{ whiteSpace: 'pre-wrap', fontSize: '12px', lineHeight: 1.75, margin: 0, color: '#1F2A37' }}>
-            {contenu.trim() || '—'}
+            {contenu.trim() || '-'}
           </p>
         </div>
         <p style={{ fontSize: '8.5px', color: '#6B7280', fontStyle: 'italic', margin: '8px 0 0 0' }}>

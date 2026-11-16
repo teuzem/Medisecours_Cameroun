@@ -170,7 +170,8 @@
       "logout": "Log out",
       "account": "My account",
       "settings": "Settings",
-      "guide": "User guide"
+      "guide": "User guide",
+      "security": "Security"
     },
     "avis": {
       "patientFallback": "Patient",

@@ -2,7 +2,7 @@
 
 {#
   Documents officiels émis au dossier (certificat médical, arrêt de travail,
-  attestation, compte rendu, ordonnance interne) — gabarit officiel signé.
+  attestation, compte rendu, ordonnance interne) - gabarit officiel signé.
 
   Données : Voir PersonnelController::documentPdf() / PdfGeneratorService::generateActePdf().
   Le type `kind` pilote le titre, la palette et la mention légale.
@@ -32,7 +32,7 @@
   <tr>
     <td><span class="kv-label">Patient</span><br><span class="kv-value">{{ patientPrenom }} {{ patientNom }}</span></td>
     <td style="width: 130px;"><span class="kv-label">Date d’émission</span><br><span class="kv-value">{{ date }}</span></td>
-    <td style="width: 150px;"><span class="kv-label">Référence</span><br><span class="kv-value">{{ reference|default('—') }}</span></td>
+    <td style="width: 150px;"><span class="kv-label">Référence</span><br><span class="kv-value">{{ reference|default('-') }}</span></td>
   </tr>
 </table>
 
@@ -68,7 +68,7 @@
         <div class="signature-label">Signature du professionnel</div>
         <div class="signature-name">{{ signatairePrenom }} {{ signataireNom }}</div>
         {% if signataireFonction %}<div class="signature-role">{{ signataireFonction }}</div>{% endif %}
-        {% if signatureHash %}<div class="signature-hash">Signé numériquement — empreinte SHA-256 {{ signatureHash|slice(0, 16) }}…</div>{% endif %}
+        {% if signatureHash %}<div class="signature-hash">Signé numériquement - empreinte SHA-256 {{ signatureHash|slice(0, 16) }}…</div>{% endif %}
       </div>
     </td>
   </tr>

@@ -138,6 +138,14 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $passwordResetTokenExpiresAt = null;
 
+    /** Tentatives de connexion échouées consécutives (remise à zéro après succès). */
+    #[ORM\Column]
+    private int $failedLoginAttempts = 0;
+
+    /** Verrouillage temporaire du compte après trop d'échecs. */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $lockedUntil = null;
+
     #[ORM\Column(length: 255, nullable: true)]
     #[Assert\Length(min: 2, max: 255, minMessage: 'Le nom doit contenir au moins {{ limit }} caractères', maxMessage: 'Le nom ne peut pas dépasser {{ limit }} caractères')]
     #[Groups(['user:read', 'user:search', 'user:write', 'consultation:read', 'message:read', 'conversation:read', 'avis:read', 'prescription:read'])]
@@ -655,6 +663,52 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->passwordResetTokenExpiresAt = $passwordResetTokenExpiresAt;
 
         return $this;
+    }
+
+    public function getFailedLoginAttempts(): int
+    {
+        return $this->failedLoginAttempts;
+    }
+
+    public function setFailedLoginAttempts(int $failedLoginAttempts): static
+    {
+        $this->failedLoginAttempts = max(0, $failedLoginAttempts);
+
+        return $this;
+    }
+
+    public function getLockedUntil(): ?\DateTimeImmutable
+    {
+        return $this->lockedUntil;
+    }
+
+    public function setLockedUntil(?\DateTimeImmutable $lockedUntil): static
+    {
+        $this->lockedUntil = $lockedUntil;
+
+        return $this;
+    }
+
+    public function isLocked(): bool
+    {
+        return $this->lockedUntil !== null && $this->lockedUntil > new \DateTimeImmutable();
+    }
+
+    /** Enregistre un échec de connexion et verrouille le compte après 5 échecs. */
+    public function registerFailedLogin(int $maxAttempts = 5, int $lockMinutes = 15): void
+    {
+        $this->failedLoginAttempts += 1;
+        if ($this->failedLoginAttempts >= $maxAttempts) {
+            $this->lockedUntil = new \DateTimeImmutable(sprintf('+%d minutes', $lockMinutes));
+            $this->failedLoginAttempts = 0;
+        }
+    }
+
+    /** Réinitialise les compteurs après une connexion réussie. */
+    public function resetFailedLogins(): void
+    {
+        $this->failedLoginAttempts = 0;
+        $this->lockedUntil = null;
     }
 
     public function isActif(): bool

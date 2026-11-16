@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import {
   HeartPulse, LayoutDashboard, Users, CalendarClock, MessageCircle,
   BarChart3, Bell, Settings, LogOut, Pill, ClipboardCheck,
-  ChevronRight, CircleHelp, Stethoscope, Siren, BadgeCheck,
+  ChevronRight, CircleHelp, Stethoscope, Siren, BadgeCheck, ShieldHalf,
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import UserAvatar from '../ui/UserAvatar'
@@ -46,6 +46,7 @@ const NAV_GROUPS = [
   {
     labelKey: 'medecin.sidebar.account',
     items: [
+      { href: '/medecin/securite', labelKey: 'medecin.sidebar.security', icon: ShieldHalf },
       { href: '/medecin/parametres', labelKey: 'medecin.sidebar.settings', icon: Settings },
     ],
   },

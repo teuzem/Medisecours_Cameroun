@@ -25,6 +25,7 @@ const PAGE_TITLE_KEYS: Record<string, string> = {
   '/medecin/rapports': 'layout.reports',
   '/medecin/notifications': 'layout.notifications',
   '/medecin/parametres': 'medecin.settings.title',
+  '/medecin/securite': 'medecin.sidebar.security',
   '/medecin/avis': 'medecin.sidebar.patientReviews',
   '/medecin/guide-utilisation': 'medecin.sidebar.guide',
 }

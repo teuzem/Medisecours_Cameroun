@@ -359,6 +359,7 @@ export default function MedecinHeader() {
         verifiedLabel={t('dashboard.profil.verifie')}
         profileHref="/medecin/profil"
         settingsHref="/medecin/parametres"
+        securityHref="/medecin/securite"
         guideHref="/medecin/guide-utilisation"
         onLogout={async () => {
           await logout()

@@ -144,7 +144,8 @@
       "accesRefuseRetour": "Back to dashboard",
       "nursing": "Nursing sheet",
       "vaccinations": "EPI vaccination",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "securite": "Security"
     },
     "portail": {
       "eyebrow": "Health professionals' space",
@@ -2050,7 +2051,7 @@
         "indisponible": "The nursing sheet service is not yet available on this instance.",
         "indisponibleAide": "The screens are ready but the nursing API is not deployed on this server. Try again once the production update is rolled out."
       },
-      "delaiDepasse": "The 15-minute undo window has passed — this entry is final.",
+      "delaiDepasse": "The 15-minute undo window has passed - this entry is final.",
       "imprimer": "Print the sheet",
       "impressionTitre": "Nursing sheet",
       "impressionJournee": "Day of {{date}}",

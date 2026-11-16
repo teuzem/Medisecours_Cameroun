@@ -75,6 +75,8 @@ class HealthController extends AbstractController
         'consultation_prenatale' => 'SELECT hauteur_uterine_cm, bcf_par_minute, mouvements_actifs, oedemes, albuminurie, prochain_rdv FROM consultation_prenatale LIMIT 0',
         'archive_dossier' => 'SELECT completude_verifiee, conservation_jusqu_a, nombre_pieces FROM archive_dossier LIMIT 0',
         'archive_consultation' => 'SELECT motif, sortie_at, retour_at FROM archive_consultation LIMIT 0',
+        // Déclaration de grossesse de la patiente (accès maternité / vaccinations).
+        'user.grossesse_declaree' => 'SELECT grossesse_declaree, grossesse_declaree_ddr FROM "user" LIMIT 0',
         // Vaccinations EPI de l'enfant et rappels multi-canal (23 novembre 2026).
         'vaccination_enfant' => 'SELECT 1 FROM vaccination_enfant LIMIT 0',
         'reminder_send_log' => 'SELECT 1 FROM reminder_send_log LIMIT 0',

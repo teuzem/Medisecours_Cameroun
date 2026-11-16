@@ -22,7 +22,7 @@ type Props = {
 }
 
 /**
- * Ordonnance officielle (A4) — gabarit React de prévisualisation et de
+ * Ordonnance officielle (A4) - gabarit React de prévisualisation et de
  * capture jsPDF/html2canvas. Miroir visuel du template serveur
  * `templates/prescription/pdf.html.twig` (lettrehead établissement).
  */
@@ -108,7 +108,7 @@ export default function PrescriptionPDFTemplate({
         </div>
         <div style={{ textAlign: 'right' }}>
           <p style={{ color: '#9CA3AF', fontSize: '7.5px', fontWeight: 700, letterSpacing: '1.4px', textTransform: 'uppercase', margin: 0 }}>Référence</p>
-          <p style={{ color: DEEP, fontSize: '13px', fontWeight: 700, margin: '1px 0 0 0' }}>{reference || '—'}</p>
+          <p style={{ color: DEEP, fontSize: '13px', fontWeight: 700, margin: '1px 0 0 0' }}>{reference || '-'}</p>
           <p style={{ color: '#4B5563', fontSize: '8.5px', margin: '4px 0 0 0' }}>{sealData?.ville ?? ''}, {dateStr}</p>
         </div>
       </div>
@@ -127,7 +127,7 @@ export default function PrescriptionPDFTemplate({
               </td>
               <td style={{ padding: '8px 12px', verticalAlign: 'bottom', width: '120px', borderBottom: '1px solid #EEF1F4' }}>
                 <span style={{ color: '#6B7280', fontSize: '8px', fontWeight: 700, letterSpacing: '1.1px', textTransform: 'uppercase' }}>{t('admin.pdfTemplate.age')}</span><br />
-                <span style={{ borderBottom: '1px solid #C9CDD3', display: 'block', fontSize: '13px', fontWeight: 600, paddingBottom: '3px', textAlign: 'center' }}>{patientAge != null ? t('admin.pdfTemplate.years', { count: patientAge }) : '—'}</span>
+                <span style={{ borderBottom: '1px solid #C9CDD3', display: 'block', fontSize: '13px', fontWeight: 600, paddingBottom: '3px', textAlign: 'center' }}>{patientAge != null ? t('admin.pdfTemplate.years', { count: patientAge }) : '-'}</span>
               </td>
               <td style={{ padding: '8px 12px', verticalAlign: 'bottom', width: '140px', borderBottom: '1px solid #EEF1F4' }}>
                 <span style={{ color: '#6B7280', fontSize: '8px', fontWeight: 700, letterSpacing: '1.1px', textTransform: 'uppercase' }}>{t('admin.pdfTemplate.date')}</span><br />
@@ -137,7 +137,7 @@ export default function PrescriptionPDFTemplate({
             <tr>
               <td colSpan={2} style={{ padding: '8px 12px', verticalAlign: 'bottom' }}>
                 <span style={{ color: '#6B7280', fontSize: '8px', fontWeight: 700, letterSpacing: '1.1px', textTransform: 'uppercase' }}>{t('admin.pdfTemplate.address')}</span><br />
-                <span style={{ borderBottom: '1px solid #C9CDD3', display: 'block', fontSize: '11px', paddingBottom: '3px' }}>{patient.quartier || patient.adresse || '—'}</span>
+                <span style={{ borderBottom: '1px solid #C9CDD3', display: 'block', fontSize: '11px', paddingBottom: '3px' }}>{patient.quartier || patient.adresse || '-'}</span>
               </td>
               <td style={{ padding: '8px 12px', verticalAlign: 'bottom' }}>
                 <span style={{ color: '#6B7280', fontSize: '8px', fontWeight: 700, letterSpacing: '1.1px', textTransform: 'uppercase' }}>Prescripteur</span><br />
@@ -183,7 +183,7 @@ export default function PrescriptionPDFTemplate({
                   </span>
                 </li>
               ))}
-              {medicaments.length === 0 ? <li style={{ color: '#6B7280', fontSize: '11px' }}>—</li> : null}
+              {medicaments.length === 0 ? <li style={{ color: '#6B7280', fontSize: '11px' }}>-</li> : null}
             </ul>
           </div>
 
@@ -221,7 +221,7 @@ export default function PrescriptionPDFTemplate({
             <div style={{ width: '170px', borderTop: '1px solid #1F2A37', margin: '4px auto 3px' }} />
             <span style={{ color: '#6B7280', fontSize: '8px', fontWeight: 700, letterSpacing: '1.4px', textTransform: 'uppercase' }}>{t('admin.pdfTemplate.signatureMedecin')}</span>
             <div style={{ color: '#111827', fontSize: '12px', fontWeight: 700, marginTop: '2px' }}>{doctorGrade}Dr. {medecin?.prenom} {medecin?.nom}</div>
-            {signatureData ? <div style={{ color: '#9CA3AF', fontSize: '7.5px', marginTop: '3px' }}>{t('admin.pdfTemplate.electronicallySigned')} — SHA-256 {signatureData.hashShort}</div> : null}
+            {signatureData ? <div style={{ color: '#9CA3AF', fontSize: '7.5px', marginTop: '3px' }}>{t('admin.pdfTemplate.electronicallySigned')} - SHA-256 {signatureData.hashShort}</div> : null}
           </div>
           {dirigeantSignature?.imageData ? (
             <div style={{ textAlign: 'center' }}>
@@ -249,7 +249,7 @@ export default function PrescriptionPDFTemplate({
           </div>
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontSize: '7px', fontWeight: 700, letterSpacing: '1.4px', textTransform: 'uppercase', color: '#8FB6CE' }}>Référence</div>
-            <div style={{ color: '#fff', fontWeight: 700 }}>{reference || '—'}</div>
+            <div style={{ color: '#fff', fontWeight: 700 }}>{reference || '-'}</div>
             <div>{dateStr}</div>
           </div>
         </div>

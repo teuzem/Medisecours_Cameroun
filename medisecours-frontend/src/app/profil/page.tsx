@@ -6,7 +6,7 @@ import {
   Camera, Edit3, Save, X, Phone, MapPin, Droplet,
   HeartPulse, Siren, Plus, Stethoscope, BadgeCheck, CalendarClock, Lock, AlertTriangle,
   CheckCircle2, AlertCircle, Info, Flag, Clock3, MessageSquareText, XCircle, Eye,
-  ChevronRight, Moon, Sun,
+  ChevronRight, Moon, Sun, ShieldCheck,
 } from 'lucide-react'
 import useSWR from 'swr'
 import api from '../../api/axios'
@@ -25,6 +25,7 @@ import { checkPhone, phoneExample, type CountryCode } from '../../lib/phone'
 import type { TFunction } from 'i18next'
 
 import { apiErrorMessage } from '../../lib/apiError'
+import { securityPathForUser } from '../../lib/auth-routing'
 const GROUPES_SANGUINS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
 const PHONE_EXAMPLE = '+237 6 12 34 56 78'
 
@@ -470,6 +471,57 @@ function PatientReportRow({
 
 const PASSWORD_RE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/
 
+function MfaStatusBlock() {
+  const { t } = useTranslation()
+  const { user } = useAuth()
+  const router = useRouter()
+  const [mfa, setMfa] = useState<{ enabled: boolean; requireMfaForSensitive: boolean } | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    api.get('/api/security/overview')
+      .then(({ data }) => {
+        if (cancelled) return
+        setMfa({
+          enabled: Boolean(data?.mfa?.enabled),
+          requireMfaForSensitive: Boolean(data?.settings?.requireMfaForSensitive),
+        })
+      })
+      .catch(() => {
+        if (!cancelled) setMfa(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const securityPath = securityPathForUser((user ?? {}) as { roles?: string[] })
+  const enabled = mfa?.enabled ?? false
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary-100 bg-primary-50/60 px-4 py-3 dark:border-white/10 dark:bg-primary-900/30">
+      <div className="flex min-w-0 items-start gap-3">
+        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary-500 dark:text-mint-400" aria-hidden="true" />
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-slate-800 dark:text-sable">{t('security.twoFactor.title')}</p>
+          <p className="mt-0.5 text-[11px] leading-4 text-slate-500 dark:text-slate-300">
+            {enabled ? t('security.twoFactor.enabled') : t('security.twoFactor.disabled')}
+            {mfa?.requireMfaForSensitive ? ` · ${t('security.settingsCard.requireMfa')}` : ''}
+          </p>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => router.push(securityPath)}
+        className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-primary-200 bg-white px-3 text-[11px] font-semibold text-primary-700 transition hover:bg-primary-50 dark:border-white/10 dark:bg-primary-800 dark:text-mint-300 dark:hover:bg-primary-700"
+      >
+        {t('security.pageTitle')}
+        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+      </button>
+    </div>
+  )
+}
+
 function AccountSecurityCard() {
   const { t } = useTranslation()
   const { user, logout } = useAuth()
@@ -481,6 +533,23 @@ function AccountSecurityCard() {
   const [newEmail, setNewEmail] = useState('')
   const [savingPassword, setSavingPassword] = useState(false)
   const [savingEmail, setSavingEmail] = useState(false)
+  const [mfaCode, setMfaCode] = useState('')
+  const [mfaRequired, setMfaRequired] = useState(false)
+
+  // Si le compte exige un code pour les actions sensibles, on l'affiche d'emblée.
+  useEffect(() => {
+    let cancelled = false
+    api.get('/api/security/overview')
+      .then(({ data }) => {
+        if (!cancelled && data?.settings?.requireMfaForSensitive === true && data?.mfa?.enabled) {
+          setMfaRequired(true)
+        }
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const afterSensitiveChange = async (message: string) => {
     toast.success(message)
@@ -488,11 +557,23 @@ function AccountSecurityCard() {
     setNewPassword('')
     setConfirmPassword('')
     setNewEmail('')
+    setMfaCode('')
+    setMfaRequired(false)
     try {
       await logout()
     } finally {
       router.push('/login?security=1')
     }
+  }
+
+  const handleSensitiveError = (error: any, fallback: string) => {
+    const code = error?.response?.data?.code
+    if (code === 'mfa_required' || code === 'mfa_failed') {
+      setMfaRequired(true)
+      toast.error(t('security.proof.mfaRequired'))
+      return
+    }
+    toast.error(apiErrorMessage(error, fallback))
   }
 
   const submitPassword = async (event: React.FormEvent) => {
@@ -505,14 +586,16 @@ function AccountSecurityCard() {
       toast.error(t('visitor.profil.securityPasswordWeak'))
       return
     }
+    if (mfaRequired && !mfaCode.trim()) {
+      toast.error(t('security.proof.mfaRequired'))
+      return
+    }
     setSavingPassword(true)
     try {
-      await api.post('/api/auth/change-password', { currentPassword, newPassword })
+      await api.post('/api/auth/change-password', { currentPassword, newPassword, ...(mfaCode.trim() ? { mfaCode: mfaCode.trim() } : {}) })
       await afterSensitiveChange(t('visitor.profil.securityPasswordChanged'))
     } catch (error: any) {
-      toast.error(
-        apiErrorMessage(error, t('visitor.profil.securityFailed')),
-      )
+      handleSensitiveError(error, t('visitor.profil.securityFailed'))
     } finally {
       setSavingPassword(false)
     }
@@ -524,14 +607,16 @@ function AccountSecurityCard() {
       toast.error(t('visitor.profil.securityEmailInvalid'))
       return
     }
+    if (mfaRequired && !mfaCode.trim()) {
+      toast.error(t('security.proof.mfaRequired'))
+      return
+    }
     setSavingEmail(true)
     try {
-      await api.post('/api/auth/change-email', { currentPassword, email: newEmail.trim().toLowerCase() })
+      await api.post('/api/auth/change-email', { currentPassword, email: newEmail.trim().toLowerCase(), ...(mfaCode.trim() ? { mfaCode: mfaCode.trim() } : {}) })
       await afterSensitiveChange(t('visitor.profil.securityEmailChanged'))
     } catch (error: any) {
-      toast.error(
-        apiErrorMessage(error, t('visitor.profil.securityFailed')),
-      )
+      handleSensitiveError(error, t('visitor.profil.securityFailed'))
     } finally {
       setSavingEmail(false)
     }
@@ -545,7 +630,8 @@ function AccountSecurityCard() {
     return (
       <Card className="rounded-lg p-5 sm:p-6">
         <CardHeading icon={<Lock className="w-4 h-4" />} title={t('visitor.profil.securityTitle')} />
-        <div className="flex gap-3">
+        <MfaStatusBlock />
+        <div className="mt-4 flex gap-3">
           <Lock className="mt-0.5 h-4 w-4 shrink-0 text-primary-500" />
           <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
             {t('visitor.profil.securityOauthNotice')}
@@ -569,7 +655,26 @@ function AccountSecurityCard() {
       <p className="mb-4 text-xs leading-5 text-slate-500 dark:text-slate-300">
         {t('visitor.profil.securityDesc')}
       </p>
-      <form onSubmit={submitPassword} className="space-y-3">
+      <MfaStatusBlock />
+      {mfaRequired && (
+        <div className="mt-3">
+          <label htmlFor="sec-mfa-code" className="text-xs font-semibold text-slate-400">
+            {t('security.proof.codeTotp')}
+          </label>
+          <input
+            id="sec-mfa-code"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            autoCapitalize="characters"
+            value={mfaCode}
+            onChange={(e) => setMfaCode(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 14))}
+            placeholder="000000"
+            className={inputClass}
+          />
+        </div>
+      )}
+      <form onSubmit={submitPassword} className="mt-4 space-y-3">
         <div>
           <label htmlFor="sec-current" className="text-xs font-semibold text-slate-400">
             {t('visitor.profil.securityCurrentPassword')}

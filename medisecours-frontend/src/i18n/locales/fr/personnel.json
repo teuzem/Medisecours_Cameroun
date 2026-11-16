@@ -144,7 +144,8 @@
       "accesRefuseRetour": "Retour au tableau de bord",
       "nursing": "Feuille de nursing",
       "vaccinations": "Vaccination EPI",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "securite": "Sécurité"
     },
     "portail": {
       "eyebrow": "Espace professionnel de santé",
@@ -2050,7 +2051,7 @@
         "indisponible": "Le service Feuille de nursing n’est pas encore disponible sur cette instance.",
         "indisponibleAide": "Les écrans sont prêts, mais l’API de nursing n’est pas déployée sur ce serveur. Réessayez une fois la mise à jour en production effectuée."
       },
-      "delaiDepasse": "Le délai d’annulation (15 minutes) est dépassé — cette saisie est définitive.",
+      "delaiDepasse": "Le délai d’annulation (15 minutes) est dépassé - cette saisie est définitive.",
       "imprimer": "Imprimer la feuille",
       "impressionTitre": "Feuille de nursing",
       "impressionJournee": "Journée du {{date}}",

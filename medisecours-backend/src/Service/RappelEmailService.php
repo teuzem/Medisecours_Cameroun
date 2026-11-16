@@ -23,15 +23,26 @@ use Symfony\Component\Mime\Email;
  */
 class RappelEmailService
 {
+    private readonly string $appUrl;
+    private readonly string $senderEmail;
+    private readonly string $senderName;
+    private readonly string $mailEnabledFlag;
+    private readonly string $mailerDsn;
+
     public function __construct(
         private readonly MailerInterface $mailer,
         private readonly LoggerInterface $logger,
-        private readonly string $appUrl,
-        private readonly string $senderEmail,
-        private readonly string $senderName,
-        private readonly string $mailEnabledFlag = '',
-        private readonly string $mailerDsn = '',
+        string $appUrl = '',
+        string $senderEmail = 'no-reply@medisecours.batirlepays.com',
+        string $senderName = 'MediSecours+',
+        string $mailEnabledFlag = '',
+        string $mailerDsn = '',
     ) {
+        $this->appUrl = trim((string) $appUrl) !== '' ? trim((string) $appUrl) : '';
+        $this->senderEmail = trim((string) $senderEmail) !== '' ? trim((string) $senderEmail) : 'no-reply@medisecours.batirlepays.com';
+        $this->senderName = trim((string) $senderName) !== '' ? trim((string) $senderName) : 'MediSecours+';
+        $this->mailEnabledFlag = (string) $mailEnabledFlag;
+        $this->mailerDsn = (string) $mailerDsn;
     }
 
     public function isEnabled(): bool

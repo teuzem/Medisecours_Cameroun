@@ -89,4 +89,4 @@ console.log(report)
 if (missingFr.length || missingEn.length || onlyFr.length || onlyEn.length) {
   process.exit(1)
 }
-console.log('\ni18n OK — couverture complète FR/EN.')
+console.log('\ni18n OK - couverture complète FR/EN.')

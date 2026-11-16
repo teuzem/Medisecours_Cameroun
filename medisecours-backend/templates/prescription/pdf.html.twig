@@ -1,7 +1,7 @@
 {% extends '_document/letterhead.html.twig' %}
 
 {#
-  Ordonnance médicale — gabarit officiel.
+  Ordonnance médicale - gabarit officiel.
   Mise en page inspirée des ordonnances hospitalières (colonne « Rx »,
   fiche patient, prescripteur, cachet + signature horodatée).
 
@@ -28,11 +28,11 @@
 <table class="kv-table kv-vital">
   <tr>
     <td><span class="kv-label">Patient</span><br><span class="kv-value">{{ patientPrenom }} {{ patientNom }}</span></td>
-    <td style="width: 110px;"><span class="kv-label">Âge</span><br><span class="kv-value">{{ patientAge ? patientAge ~ ' ans' : '—' }}</span></td>
+    <td style="width: 110px;"><span class="kv-label">Âge</span><br><span class="kv-value">{{ patientAge ? patientAge ~ ' ans' : '-' }}</span></td>
     <td style="width: 120px;"><span class="kv-label">Date</span><br><span class="kv-value">{{ date }}</span></td>
   </tr>
   <tr>
-    <td colspan="2"><span class="kv-label">Adresse</span><br><span class="kv-value">{{ patientAdresse|default('—') }}</span></td>
+    <td colspan="2"><span class="kv-label">Adresse</span><br><span class="kv-value">{{ patientAdresse|default('-') }}</span></td>
     <td><span class="kv-label">Prescripteur</span><br><span class="kv-value">Dr {{ medecinPrenom }} {{ medecinNom }}</span></td>
   </tr>
 </table>
@@ -106,7 +106,7 @@
               <div class="signature-label">Le Médecin</div>
               <div class="signature-name">Dr {{ medecinPrenom }} {{ medecinNom }}</div>
               {% if specialite %}<div class="signature-role">{{ specialite }}</div>{% endif %}
-              {% if signatureHash %}<div class="signature-hash">Signé numériquement — SHA-256 {{ signatureHash|slice(0, 12) }}…</div>{% endif %}
+              {% if signatureHash %}<div class="signature-hash">Signé numériquement - SHA-256 {{ signatureHash|slice(0, 12) }}…</div>{% endif %}
             </div>
             {% if signatureDirigeantDataUri %}
             <div class="signature-block" style="margin-left: 24px;">

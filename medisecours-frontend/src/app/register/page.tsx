@@ -72,6 +72,10 @@ type RegisterForm = {
   arrondissementCode: string
   latitude?: number
   longitude?: number
+  /** Déclaration de grossesse faite à l'inscription (patientes uniquement). */
+  enceinteActuellement: boolean
+  /** Date des dernières règles estimée (optionnelle), format AAAA-MM-JJ. */
+  ddrEnceinte: string
 }
 
 type FieldErrors = Partial<Record<
@@ -100,6 +104,8 @@ const emptyForm: RegisterForm = {
   departementCode: '',
   arrondissement: '',
   arrondissementCode: '',
+  enceinteActuellement: false,
+  ddrEnceinte: '',
 }
 
 const steps = ['visitor.register.stepProfile', 'visitor.register.stepIdentity', 'visitor.register.stepDetails']
@@ -430,6 +436,8 @@ export default function RegisterPage() {
               groupeSanguin: form.groupeSanguin.trim().toUpperCase(),
               allergies: form.allergies.trim(),
               contactsUrgence: form.contactsUrgence.trim(),
+              grossesseDeclaree: form.enceinteActuellement,
+              grossesseDeclareeDdr: form.enceinteActuellement && form.ddrEnceinte ? form.ddrEnceinte : undefined,
             }
           : type === 'etablissement'
             ? {
@@ -542,9 +550,14 @@ export default function RegisterPage() {
 
     setLoading(true)
     try {
-      const loggedUser = await loginWithGoogle(credentialResponse.credential)
+      const result = await loginWithGoogle(credentialResponse.credential)
+      if (result?.status === 'mfa') {
+        toast.success(t('visitor.login.successWelcome'))
+        router.push('/login')
+        return
+      }
       toast.success(t('visitor.login.googleSuccess'))
-      router.push(destinationForUser(loggedUser))
+      router.push(destinationForUser(result?.user ?? {}))
     } catch (error: any) {
       const message = apiErrorMessage(error, '')
       toast.error(message || t('visitor.register.googleSignupFailed'))
@@ -902,6 +915,42 @@ export default function RegisterPage() {
                     placeholder={t('visitor.register.emergencyContactPlaceholder')}
                   />
                 </Field>
+                {/* Déclaration de grossesse : ouvre l'accès au suivi « Ma grossesse » */}
+                <div className="rounded-xl border border-[#E3DED2] bg-[#FBFAF6] p-4 dark:border-white/10 dark:bg-white/5">
+                  <label className="flex cursor-pointer items-start gap-3">
+                    <input
+                      type="checkbox"
+                      className="mt-1 h-4 w-4 shrink-0 accent-[#0E7A5F]"
+                      checked={form.enceinteActuellement}
+                      onChange={(event) => setForm((current) => ({
+                        ...current,
+                        enceinteActuellement: event.target.checked,
+                        ddrEnceinte: event.target.checked ? current.ddrEnceinte : '',
+                      }))}
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">
+                        {t('visitor.register.enceinteLabel')}
+                      </span>
+                      <span className="mt-0.5 block text-xs leading-5 text-slate-500 dark:text-slate-400">
+                        {t('visitor.register.enceinteHint')}
+                      </span>
+                    </span>
+                  </label>
+                  {form.enceinteActuellement ? (
+                    <div className="mt-3">
+                      <Field label={t('visitor.register.ddrLabel')} hint={t('visitor.register.ddrHint')}>
+                        <input
+                          type="date"
+                          value={form.ddrEnceinte}
+                          max={new Date().toLocaleDateString('en-CA')}
+                          onChange={(event) => setForm((current) => ({ ...current, ddrEnceinte: event.target.value }))}
+                          className={inputClass}
+                        />
+                      </Field>
+                    </div>
+                  ) : null}
+                </div>
               </>
             ) : type === 'etablissement' ? (
               <>

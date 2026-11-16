@@ -64,6 +64,8 @@ final class UserSerializer
             $data['groupeSanguin']   = $user->getGroupeSanguin();
             $data['allergies']       = $user->getAllergies();
             $data['contactsUrgence'] = $user->getContactsUrgence();
+            $data['grossesseDeclaree']    = $user->getGrossesseDeclaree();
+            $data['grossesseDeclareeDdr'] = $user->getGrossesseDeclareeDdr()?->format('Y-m-d');
         }
 
         if ($user instanceof Medecin) {

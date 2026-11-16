@@ -37,7 +37,7 @@ const newBlock = `        $logo = (string) ($centre?->getLogoUrl() ?? '');
             'patientPrenom' => $patient?->getPrenom() ?? '',
             'patientNom' => $patient?->getNom() ?? '',
             'patientAge' => null,
-            'patientAdresse' => $patient?->getQuartier() ?? '—',
+            'patientAdresse' => $patient?->getQuartier() ?? '-',
             'medecinPrenom' => $medecin?->getPrenom() ?? '',
             'medecinNom' => $medecin?->getNom() ?? '',
             'medecinId' => $medecin?->getId() ?? 0,

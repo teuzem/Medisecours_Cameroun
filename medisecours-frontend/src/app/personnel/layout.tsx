@@ -25,6 +25,7 @@ import {
   PenLine,
   ScanLine,
   Settings,
+  ShieldHalf,
   Syringe,
   Users,
   X,
@@ -160,6 +161,7 @@ const NAV_GROUPS: NavGroup[] = [
     labelKey: 'personnel.layout.groupeCompte',
     items: [
       { href: '/personnel/notifications', key: 'notifications', icon: Bell },
+      { href: '/personnel/securite', key: 'securite', icon: ShieldHalf },
       { href: '/personnel/parametres', key: 'parametres', icon: Settings },
     ],
   },
@@ -627,6 +629,7 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
               verifiedLabel={t('dashboard.profil.verifie')}
               profileHref="/personnel/parametres"
               settingsHref="/personnel/parametres"
+              securityHref="/personnel/securite"
               guideHref="/guide-utilisation"
               onLogout={() => void handleLogout()}
             />

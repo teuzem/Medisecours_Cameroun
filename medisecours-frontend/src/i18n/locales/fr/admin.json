@@ -35,7 +35,9 @@
         "parametresTitle": "Paramètres",
         "parametresSubtitle": "Configuration générale de l'administration",
         "sosTitle": "Centre de contrôle SOS",
-        "sosSubtitle": "Alertes et interventions en temps réel sur tout le réseau"
+        "sosSubtitle": "Alertes et interventions en temps réel sur tout le réseau",
+        "securiteTitle": "Sécurité",
+        "securiteSubtitle": "Double authentification, sessions, codes de récupération et activité de votre compte"
       },
       "fallbackTitle": "Administration",
       "fallbackSubtitle": "Pilotage global de la plateforme",
@@ -50,7 +52,8 @@
       "loading": "Chargement de l'administration...",
       "dateFormat": "{{date}}",
       "navPilotage": "Pilotage",
-      "navSos": "Centre SOS"
+      "navSos": "Centre SOS",
+      "navSecurite": "Sécurité"
     },
     "avisEtablissements": {
       "statTotal": "Avis totaux",
@@ -886,8 +889,8 @@
       "website": "www.medisecours.com",
       "hopitalFallback": "Établissement de santé",
       "quartierFallback": "Cameroun",
-      "phoneFallback": "—",
-      "emailFallback": "—",
+      "phoneFallback": "-",
+      "emailFallback": "-",
       "officialStamp": "Cachet officiel",
       "electronicallySigned": "Signé électroniquement",
       "reference": "Référence",

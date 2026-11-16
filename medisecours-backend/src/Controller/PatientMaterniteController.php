@@ -17,6 +17,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -49,24 +50,72 @@ class PatientMaterniteController extends AbstractController
             return new JsonResponse(['error' => 'Compte patient requis.'], 403);
         }
 
-        $grossesses = $this->em->getRepository(Grossesse::class)
-            ->createQueryBuilder('g')
-            ->andWhere('g.patient = :patient')
-            ->setParameter('patient', $patient)
-            ->orderBy('g.ddr', 'DESC')
-            ->getQuery()
-            ->getResult();
-
-        $today = ReminderService::doualaToday();
-        $out = [];
-        foreach ($grossesses as $grossesse) {
-            $out[] = $this->serializeGrossesse($grossesse, $today);
+        $payload = $this->maternitePayload($patient);
+        if ($payload === null) {
+            return new JsonResponse([
+                'error' => 'Le suivi de grossesse est réservé aux patientes ayant déclaré leur grossesse (inscription ou espace patient).',
+                'code' => 'maternite_access_denied',
+            ], 403);
         }
 
-        return new JsonResponse([
-            'grossesses' => $out,
-            'generatedAt' => (new DateTimeImmutable('now', new DateTimeZone('Africa/Douala')))->format('c'),
-        ]);
+        return new JsonResponse($payload);
+    }
+
+    /**
+     * Met à jour la déclaration de grossesse faite par la patiente
+     * (état actuel de sa grossesse). Sert aux patientes ayant déclaré
+     * leur grossesse à l'inscription pour corriger le terme estimé,
+     * et aux autres pour la déclarer après coup.
+     */
+    #[Route('/maternite/declaration', name: 'api_patient_maternite_declaration', methods: ['PATCH', 'POST'])]
+    public function declaration(Request $request): JsonResponse
+    {
+        $patient = $this->currentPatient();
+        if ($patient === null) {
+            return new JsonResponse(['error' => 'Compte patient requis.'], 403);
+        }
+
+        $data = json_decode($request->getContent(), true);
+        if (!is_array($data)) {
+            return new JsonResponse(['error' => 'Corps de requête invalide (objet JSON attendu).'], 400);
+        }
+
+        if (array_key_exists('enceinte', $data)) {
+            $patient->setGrossesseDeclaree(filter_var($data['enceinte'], FILTER_VALIDATE_BOOLEAN));
+            if (!$patient->getGrossesseDeclaree()) {
+                $patient->setGrossesseDeclareeDdr(null);
+            }
+        }
+
+        if (array_key_exists('ddr', $data)) {
+            $ddr = trim((string) ($data['ddr'] ?? ''));
+            if ($ddr === '') {
+                $patient->setGrossesseDeclareeDdr(null);
+            } else {
+                $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $ddr);
+                if (!$parsed instanceof \DateTimeImmutable) {
+                    return new JsonResponse(['error' => 'Date invalide (format AAAA-MM-JJ attendu).'], 422);
+                }
+                $today = ReminderService::doualaToday();
+                if ($parsed > $today) {
+                    return new JsonResponse(['error' => 'La date des dernières règles ne peut pas être dans le futur.'], 422);
+                }
+                $patient->setGrossesseDeclareeDdr($parsed);
+                $patient->setGrossesseDeclaree(true);
+            }
+        }
+
+        $this->em->flush();
+
+        $payload = $this->maternitePayload($patient);
+        if ($payload === null) {
+            return new JsonResponse([
+                'error' => 'Le suivi de grossesse est réservé aux patientes ayant déclaré leur grossesse.',
+                'code' => 'maternite_access_denied',
+            ], 403);
+        }
+
+        return new JsonResponse($payload);
     }
 
     /** Carnet de vaccination de chaque enfant né sur la plateforme. */
@@ -86,6 +135,13 @@ class PatientMaterniteController extends AbstractController
             ->orderBy('g.dateAccouchement', 'DESC')
             ->getQuery()
             ->getResult();
+
+        if (\count($grossesses) === 0) {
+            return new JsonResponse([
+                'error' => 'Le carnet de vaccination de l\'enfant est réservé aux patientes ayant accouché sur la plateforme.',
+                'code' => 'vaccinations_access_denied',
+            ], 403);
+        }
 
         $today = ReminderService::doualaToday();
         $enfants = [];
@@ -133,6 +189,101 @@ class PatientMaterniteController extends AbstractController
         $user = $this->getUser();
 
         return $user instanceof Patient ? $user : null;
+    }
+
+    /**
+     * Construit la charge utile de suivi maternité pour la patiente.
+     *
+     * Renvoie `null` lorsque la patiente n'est pas éligible (aucune
+     * grossesse enregistrée et aucune déclaration de grossesse) :
+     * l'accès au module lui est refusé. Les patientes ayant déclaré
+     * leur grossesse sans suivi encore ouvert reçoivent l'état courant
+     * estimé de leur grossesse (dont le calendrier ANC de l'OMS).
+     *
+     * @return array<string, mixed>|null
+     */
+    private function maternitePayload(Patient $patient): ?array
+    {
+        $grossesses = $this->em->getRepository(Grossesse::class)
+            ->createQueryBuilder('g')
+            ->andWhere('g.patient = :patient')
+            ->setParameter('patient', $patient)
+            ->orderBy('g.ddr', 'DESC')
+            ->getQuery()
+            ->getResult();
+
+        $declared = $patient->getGrossesseDeclaree();
+        if (\count($grossesses) === 0 && !$declared) {
+            return null;
+        }
+
+        $today = ReminderService::doualaToday();
+        $out = [];
+        foreach ($grossesses as $grossesse) {
+            $out[] = $this->serializeGrossesse($grossesse, $today);
+        }
+
+        $payload = [
+            'grossesses' => $out,
+            'declared' => $declared,
+            'generatedAt' => (new DateTimeImmutable('now', new DateTimeZone('Africa/Douala')))->format('c'),
+        ];
+
+        // Sans dossier de suivi ouvert par la sage-femme, exposer l'état
+        // actuel estimé de la grossesse à partir de la DDR déclarée.
+        if (\count($grossesses) === 0) {
+            $payload['declaration'] = $this->serializeDeclaration($patient, $today);
+        }
+
+        return $payload;
+    }
+
+    /**
+     * État estimé de la grossesse déclarée, sans dossier soignant ouvert.
+     *
+     * @return array<string, mixed>
+     */
+    private function serializeDeclaration(Patient $patient, DateTimeImmutable $today): array
+    {
+        $ddr = $patient->getGrossesseDeclareeDdr();
+        if (!$ddr instanceof DateTimeImmutable) {
+            return [
+                'ddr' => null,
+                'dpa' => null,
+                'sa' => null,
+                'joursAvantDpa' => null,
+                'progression' => null,
+                'ancSchedule' => [],
+            ];
+        }
+
+        $dpa = $ddr->modify('+280 days');
+        $joursAvantDpa = (int) $today->diff($dpa)->format('%r%a');
+        $days = (int) $ddr->diff($today)->days;
+        $sa = max(0, intdiv($days, 7));
+        $progression = max(0, min(100, (int) round($days / 280 * 100)));
+
+        $ancSchedule = [];
+        foreach (CalendrierPrenatal::contacts($ddr) as $contact) {
+            $dateAttendue = $contact['dateAttendue'];
+            $joursAvant = (int) $today->diff($dateAttendue)->format('%r%a');
+            $ancSchedule[] = [
+                'numero' => $contact['numero'],
+                'sa' => $contact['sa'],
+                'dateAttendue' => $dateAttendue->format('Y-m-d'),
+                'joursAvant' => $joursAvant,
+                'statut' => $joursAvant < 0 ? 'en_retard' : 'a_venir',
+            ];
+        }
+
+        return [
+            'ddr' => $ddr->format('Y-m-d'),
+            'dpa' => $dpa->format('Y-m-d'),
+            'sa' => $sa,
+            'joursAvantDpa' => $joursAvantDpa,
+            'progression' => $progression,
+            'ancSchedule' => $ancSchedule,
+        ];
     }
 
     /** @return array<string, mixed> */

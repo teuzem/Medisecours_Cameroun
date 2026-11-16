@@ -99,9 +99,14 @@ export default function PatientHomePage() {
   const { data: unreadNotifs } = useSWR<{ unreadCount?: number }>(UNREAD_NOTIFICATIONS_KEY, fetcher)
   const { data: recentConsultations } = useSWR(`${CONSULTATIONS_KEY}?itemsPerPage=3&order[createdAt]=desc`, fetcher)
   const { data: nearby } = useSWR(`${ETABLISSEMENTS_KEY}?estActif=true&itemsPerPage=20`, fetcher)
-  const { data: rappelsData, error: rappelsError, mutate: mutateRappels } = useSWR<{ rappels: Rappel[] }>(PATIENT_RAPPELS_KEY, fetcher)
-  const { data: materniteData, error: materniteError, mutate: mutateMaternite } = useSWR<Maternity>(PATIENT_MATERNITE_KEY, fetcher)
-  const { data: vaccinationsData, error: vaccinationsError, mutate: mutateVaccinations } = useSWR<Vaccinations>(PATIENT_VACCINATIONS_KEY, fetcher)
+  const { data: rappelsData, error: rappelsError, mutate: mutateRappels } = useSWR<{ rappels: Rappel[] }>(PATIENT_RAPPELS_KEY, fetcher, { shouldRetryOnError: false })
+  const { data: materniteData, error: materniteError, mutate: mutateMaternite } = useSWR<Maternity>(PATIENT_MATERNITE_KEY, fetcher, { shouldRetryOnError: false })
+  const { data: vaccinationsData, error: vaccinationsError, mutate: mutateVaccinations } = useSWR<Vaccinations>(PATIENT_VACCINATIONS_KEY, fetcher, { shouldRetryOnError: false })
+  const isForbidden = (err: unknown): boolean =>
+    Boolean((err as { response?: { status?: number } } | undefined)?.response?.status === 403)
+  // Seule une réponse 403 explicite bloque le module ; une erreur réseau affiche l'état habituel.
+  const materniteEntitled = !isForbidden(materniteError)
+  const vaccinationsEntitled = !isForbidden(vaccinationsError)
   const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null)
   const [locating, setLocating] = useState(false)
   const [locError, setLocError] = useState(false)
@@ -183,7 +188,9 @@ export default function PatientHomePage() {
     { href: '/patient/etablissements', icon: Building2, title: t('patient.home.actionFindEstablishment'), desc: t('patient.home.actionFindEstablishmentDesc') },
     { href: '/patient/consultations?new=1', icon: ClipboardList, title: t('patient.home.actionNewConsultation'), desc: t('patient.home.actionNewConsultationDesc') },
     { href: '/patient/dossier', icon: FolderOpen, title: t('patient.home.actionDossier'), desc: t('patient.home.actionDossierDesc') },
-    { href: '/patient/maternite', icon: Baby, title: t('patient.home.actionMaternite'), desc: t('patient.home.actionMaterniteDesc') },
+    ...(materniteEntitled
+      ? [{ href: '/patient/maternite', icon: Baby, title: t('patient.home.actionMaternite'), desc: t('patient.home.actionMaterniteDesc') }]
+      : []),
     { href: '/carte#sos', icon: Siren, title: t('patient.home.actionSos'), desc: t('patient.home.actionSosDesc'), urgent: true },
     { href: '/patient/avis', icon: Star, title: t('patient.home.actionMyReviews'), desc: t('patient.home.actionMyReviewsDesc') },
     { href: '/patient/favoris', icon: Heart, title: t('patient.home.actionFavorites'), desc: t('patient.home.actionFavoritesDesc') },
@@ -314,7 +321,7 @@ export default function PatientHomePage() {
       {/* Maternité et enfant : suivi actif */}
       {hasMaternity ? (
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          {grossesseSuivie || grossesseAccouchee ? (
+          {materniteEntitled && (grossesseSuivie || grossesseAccouchee) ? (
             <Link href="/patient/maternite" className="group block">
               <GlassCard className="h-full p-5 transition group-hover:border-primary-200">
                 <div className="flex items-center justify-between gap-2">
@@ -352,7 +359,7 @@ export default function PatientHomePage() {
               </GlassCard>
             </Link>
           ) : null}
-          {enfant ? (
+          {vaccinationsEntitled && enfant ? (
             <Link href="/patient/vaccination-enfant" className="group block">
               <GlassCard className="h-full p-5 transition group-hover:border-primary-200">
                 <div className="flex items-center justify-between gap-2">

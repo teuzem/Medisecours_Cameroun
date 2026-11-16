@@ -20,6 +20,8 @@ export default function AdminParametresPage() {
   const [changingPassword, setChangingPassword] = useState(false)
   const [showPasswordModal, setShowPasswordModal] = useState(false)
   const [passwordForm, setPasswordForm] = useState({ current: '', new: '', confirm: '' })
+  const [mfaCode, setMfaCode] = useState('')
+  const [mfaRequired, setMfaRequired] = useState(false)
   const [auditLog, setAuditLog] = useState([])
   const [loadingAudit, setLoadingAudit] = useState(false)
   const [form, setForm] = useState({
@@ -72,14 +74,23 @@ export default function AdminParametresPage() {
       await api.post('/api/auth/change-password', {
         currentPassword: passwordForm.current,
         newPassword: passwordForm.new,
+        ...(mfaCode.trim() ? { mfaCode: mfaCode.trim() } : {}),
       })
       toast.success(t('admin.parametres.toastPasswordUpdated'))
       setShowPasswordModal(false)
       setPasswordForm({ current: '', new: '', confirm: '' })
+      setMfaCode('')
+      setMfaRequired(false)
       await logout()
       router.push('/login')
-    } catch {
-      toast.error(t('admin.parametres.toastPasswordError'))
+    } catch (error: any) {
+      const code = error?.response?.data?.code
+      if (code === 'mfa_required' || code === 'mfa_failed') {
+        setMfaRequired(true)
+        toast.error(t('security.proof.mfaRequired'))
+      } else {
+        toast.error(t('admin.parametres.toastPasswordError'))
+      }
     } finally {
       setChangingPassword(false)
     }
@@ -211,6 +222,14 @@ export default function AdminParametresPage() {
               value={passwordForm.confirm}
               onChange={setPasswordField('confirm')}
             />
+            {mfaRequired && (
+              <Field
+                label={t('security.proof.codeTotp')}
+                type="text"
+                value={mfaCode}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setMfaCode(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 14))}
+              />
+            )}
           </div>
           <div className="mt-6 flex justify-end gap-3">
             <Button variant="secondary" onClick={() => setShowPasswordModal(false)} disabled={changingPassword}>

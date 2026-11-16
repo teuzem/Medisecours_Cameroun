@@ -638,7 +638,7 @@ export default function NursingPage() {
           <div className="space-y-4">
             <p className="text-sm text-[#26384F] dark:text-white/80">
               {t(`personnel.nursing.types.${undoTarget.type}`, { defaultValue: undoTarget.type })}
-              {undoTarget.patient ? ` — ${patientName(undoTarget.patient)}` : ''}
+              {undoTarget.patient ? ` - ${patientName(undoTarget.patient)}` : ''}
             </p>
             {undoRemaining(undoTarget) > 0 ? (
               <p className="inline-flex items-center gap-2 text-[11px] font-medium text-red-700 dark:text-red-300">
@@ -701,20 +701,20 @@ export default function NursingPage() {
                 return (
                   <tr key={acte.id}>
                     <td style={{ border: '1px solid #C9CDD3', padding: '4px 6px', whiteSpace: 'nowrap', verticalAlign: 'top' }}>
-                      {Number.isNaN(heure.getTime()) ? '—' : heure.toLocaleTimeString(locale.startsWith('fr') ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit' })}
+                      {Number.isNaN(heure.getTime()) ? '-' : heure.toLocaleTimeString(locale.startsWith('fr') ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit' })}
                     </td>
                     <td style={{ border: '1px solid #C9CDD3', padding: '4px 6px', verticalAlign: 'top' }}>
-                      {patientName(acte.patient) || acte.dossier?.numero || '—'}
+                      {patientName(acte.patient) || acte.dossier?.numero || '-'}
                       {acte.dossier?.numero ? <div style={{ fontSize: 8, color: '#6B7280' }}>{acte.dossier.numero}</div> : null}
                     </td>
                     <td style={{ border: '1px solid #C9CDD3', padding: '4px 6px', verticalAlign: 'top' }}>
                       {t(`personnel.nursing.types.${acte.type}`, { defaultValue: acte.type })}
                     </td>
                     <td style={{ border: '1px solid #C9CDD3', padding: '4px 6px', verticalAlign: 'top' }}>
-                      {content || '—'}
+                      {content || '-'}
                     </td>
                     <td style={{ border: '1px solid #C9CDD3', padding: '4px 6px', verticalAlign: 'top', whiteSpace: 'pre-wrap' }}>
-                      {details || '—'}
+                      {details || '-'}
                     </td>
                   </tr>
                 )
@@ -723,7 +723,7 @@ export default function NursingPage() {
           </table>
         )}
         <p style={{ marginTop: 14, fontSize: 8.5, color: '#5D6C80' }}>
-          {t('personnel.nursing.impressionImprimee', { date: todayLabel })} — MediSecours
+          {t('personnel.nursing.impressionImprimee', { date: todayLabel })} - MediSecours
         </p>
         <PrintableLegalFooter reference={nursingPrintRef} />
       </div>

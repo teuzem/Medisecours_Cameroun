@@ -7,13 +7,11 @@ namespace App\Controller;
 use App\Entity\Medecin;
 use App\Entity\Patient;
 use App\Entity\User;
-use App\Service\UserSerializer;
-use App\Service\SessionService;
+use App\Service\AuthSessionFactory;
 use Composer\CaBundle\CaBundle;
 use Doctrine\ORM\EntityManagerInterface;
 use Google_Client;
 use GuzzleHttp\Client as GuzzleClient;
-use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -33,7 +31,7 @@ use Throwable;
 class GoogleAuthController extends AbstractController
 {
     public function __construct(
-        private readonly UserSerializer $userSerializer
+        private readonly AuthSessionFactory $sessionFactory,
     ) {
     }
 
@@ -41,8 +39,6 @@ class GoogleAuthController extends AbstractController
     public function __invoke(
         Request $request,
         EntityManagerInterface $entityManager,
-        JWTTokenManagerInterface $jwtManager,
-        SessionService $sessionService,
         UserPasswordHasherInterface $passwordHasher,
         LoggerInterface $logger,
         #[Autowire(env: 'APP_ENV')] string $appEnv,
@@ -185,16 +181,20 @@ class GoogleAuthController extends AbstractController
             ], Response::HTTP_FORBIDDEN);
         }
 
-        $jwt = $jwtManager->create($user);
-        $refresh = $sessionService->createRefreshSession($user);
+        $result = $this->sessionFactory->buildLoginResult($user, $request);
         $entityManager->flush();
 
+        if (isset($result['mfaRequired'])) {
+            return new JsonResponse($result);
+        }
+
         $response = new JsonResponse([
-            'token' => $jwt,
-            'user'  => $this->userSerializer->serialize($user),
+            'token' => $result['token'],
+            'user'  => $result['user'],
         ]);
-        $response->headers->setCookie($sessionService->accessCookie($jwt));
-        $response->headers->setCookie($refresh['cookie']);
+        foreach ($result['cookies'] as $cookie) {
+            $response->headers->setCookie($cookie);
+        }
 
         return $response;
     }

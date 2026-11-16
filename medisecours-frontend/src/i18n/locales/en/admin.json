@@ -35,7 +35,9 @@
         "parametresTitle": "Settings",
         "parametresSubtitle": "General administration configuration",
         "sosTitle": "SOS control centre",
-        "sosSubtitle": "Real-time alerts and interventions across the network"
+        "sosSubtitle": "Real-time alerts and interventions across the network",
+        "securiteTitle": "Security",
+        "securiteSubtitle": "Two-factor authentication, sessions, recovery codes and your account activity"
       },
       "fallbackTitle": "Administration",
       "fallbackSubtitle": "Global platform management",
@@ -50,7 +52,8 @@
       "loading": "Loading administration...",
       "dateFormat": "{{date}}",
       "navPilotage": "Monitoring",
-      "navSos": "SOS centre"
+      "navSos": "SOS centre",
+      "navSecurite": "Security"
     },
     "avisEtablissements": {
       "statTotal": "Total reviews",
@@ -886,8 +889,8 @@
       "website": "www.medisecours.com",
       "hopitalFallback": "Healthcare facility",
       "quartierFallback": "Cameroon",
-      "phoneFallback": "—",
-      "emailFallback": "—",
+      "phoneFallback": "-",
+      "emailFallback": "-",
       "officialStamp": "Official stamp",
       "electronicallySigned": "Electronically signed",
       "reference": "Reference",

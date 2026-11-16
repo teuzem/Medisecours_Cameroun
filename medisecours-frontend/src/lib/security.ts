@@ -1,0 +1,227 @@
+import api from '@/api/axios'
+
+/** Types et accès API du centre de sécurité du compte. */
+
+export type SecurityAccount = {
+  authProvider: 'local' | 'google'
+  emailVerified: boolean
+  type: string
+}
+
+export type MfaFactorInfo = {
+  id: number
+  friendlyName: string
+  createdAt: string
+  lastUsedAt: string | null
+}
+
+export type MfaStatus = {
+  enabled: boolean
+  factors: MfaFactorInfo[]
+  passkeys: number
+  recoveryCodes: { remaining: number; generatedAt: string | null }
+}
+
+export type SecuritySettings = {
+  loginNotifications: boolean
+  newDeviceAlerts: boolean
+  sessionTimeoutMinutes: number
+  requireMfaForSensitive: boolean
+  backupCodesGeneratedAt?: string | null
+  emailProofEnabled: boolean
+}
+
+export type SecurityOverview = {
+  account: SecurityAccount
+  mfa: MfaStatus
+  settings: SecuritySettings
+}
+
+export type PasskeyInfo = {
+  id: number
+  keyName: string
+  deviceType: string | null
+  backedUp: boolean
+  createdAt: string
+  lastUsedAt: string | null
+}
+
+export type SecuritySession = {
+  family: string
+  browser: string | null
+  os: string | null
+  deviceType: string | null
+  deviceLabel: string
+  ipAddress: string | null
+  createdAt: string
+  lastActiveAt: string
+  expiresAt: string
+  isTrusted: boolean
+  isCurrent: boolean
+}
+
+export type AuditEntry = {
+  id: number
+  action: string
+  ipAddress: string | null
+  deviceLabel: string
+  deviceType: string
+  metadata: Record<string, unknown>
+  createdAt: string
+}
+
+export type MfaChallengePayload = {
+  mfaRequired: true
+  mfaTicket: string
+  mfaExpiresAt: number
+  mfaMethods: {
+    totp: { id: number; friendlyName: string }[]
+    passkey: boolean
+    recovery: boolean
+    email: boolean
+  }
+}
+
+export function isMfaChallenge(data: unknown): data is MfaChallengePayload {
+  return Boolean(data && typeof data === 'object' && (data as MfaChallengePayload).mfaRequired === true && typeof (data as MfaChallengePayload).mfaTicket === 'string')
+}
+
+export async function fetchOverview(): Promise<SecurityOverview> {
+  const { data } = await api.get<SecurityOverview>('/api/security/overview')
+  return data
+}
+
+export async function fetchSettings(): Promise<SecuritySettings> {
+  const { data } = await api.get<{ settings: SecuritySettings }>('/api/security/settings')
+  return data.settings
+}
+
+export async function updateSettings(patch: Partial<SecuritySettings>): Promise<SecuritySettings> {
+  const { data } = await api.patch<{ settings: SecuritySettings }>('/api/security/settings', patch, {
+    headers: { 'Content-Type': 'application/json' },
+  })
+  return data.settings
+}
+
+export async function enrollTotp(friendlyName: string): Promise<{ id: number; secret: string; uri: string; issuer: string; accountName: string }> {
+  const { data } = await api.post('/api/security/mfa/enroll', { friendlyName }, {
+    headers: { 'Content-Type': 'application/json' },
+  })
+  return data
+}
+
+export async function confirmTotpFactor(factorId: number, code: string): Promise<void> {
+  await api.post(`/api/security/mfa/factors/${factorId}/verify`, { code }, {
+    headers: { 'Content-Type': 'application/json' },
+  })
+}
+
+export async function deleteTotpFactor(factorId: number, proof: { password?: string; code?: string; method?: string }): Promise<{ ok: boolean; mfaEnabled: boolean }> {
+  const { data } = await api.delete(`/api/security/mfa/factors/${factorId}`, {
+    headers: { 'Content-Type': 'application/json' },
+    data: proof,
+  })
+  return data
+}
+
+export async function sendEmailProofCode(): Promise<{ sent: boolean }> {
+  const { data } = await api.post('/api/security/mfa/email-proof', {})
+  return data
+}
+
+export async function fetchRecoveryCodes(): Promise<{ remaining: number; generatedAt: string | null }> {
+  const { data } = await api.get('/api/security/recovery-codes')
+  return data
+}
+
+export async function generateRecoveryCodes(proof: { password?: string; code?: string; method?: string }): Promise<{ codes: string[]; generatedAt: string; remaining: number }> {
+  const { data } = await api.post('/api/security/recovery-codes', proof, {
+    headers: { 'Content-Type': 'application/json' },
+  })
+  return data
+}
+
+export async function fetchPasskeys(): Promise<PasskeyInfo[]> {
+  const { data } = await api.get<{ passkeys: PasskeyInfo[] }>('/api/security/passkeys')
+  return data.passkeys
+}
+
+export async function passkeyRegistrationOptions(): Promise<{ options: Record<string, unknown>; challengeTicket: string }> {
+  const { data } = await api.post('/api/security/passkeys/options', {})
+  return data
+}
+
+export async function confirmPasskeyRegistration(challengeTicket: string, response: unknown, keyName: string): Promise<PasskeyInfo> {
+  const { data } = await api.post('/api/security/passkeys/verify', { challengeTicket, response, keyName }, {
+    headers: { 'Content-Type': 'application/json' },
+  })
+  return data.passkey
+}
+
+export async function deletePasskey(passkeyId: number, proof: { password?: string; code?: string; method?: string }): Promise<{ ok: boolean; mfaEnabled: boolean }> {
+  const { data } = await api.delete(`/api/security/passkeys/${passkeyId}`, {
+    headers: { 'Content-Type': 'application/json' },
+    data: proof,
+  })
+  return data
+}
+
+export async function fetchSessions(): Promise<SecuritySession[]> {
+  const { data } = await api.get<{ sessions: SecuritySession[] }>('/api/security/sessions')
+  return data.sessions
+}
+
+export async function revokeSession(family: string): Promise<void> {
+  await api.delete(`/api/security/sessions/${family}`)
+}
+
+export async function revokeOtherSessions(): Promise<number> {
+  const { data } = await api.post<{ revoked: number }>('/api/security/sessions/revoke-others')
+  return data.revoked
+}
+
+export async function setSessionTrusted(family: string, trusted: boolean): Promise<void> {
+  await api.patch(`/api/security/sessions/${family}/trust`, { trusted }, {
+    headers: { 'Content-Type': 'application/json' },
+  })
+}
+
+export async function fetchAuditLog(limit = 10, offset = 0): Promise<{ items: AuditEntry[]; total: number; limit: number; offset: number }> {
+  const { data } = await api.get('/api/security/audit-log', { params: { limit, offset } })
+  return data
+}
+
+/** Vérifie un code MFA à la connexion. Retourne la session émise. */
+export async function verifyMfaLogin(payload: {
+  ticket: string
+  code: string
+  method: 'totp' | 'recovery' | 'email'
+  factorId?: number
+}): Promise<{ token: string; user: unknown; mfaVerified: boolean }> {
+  const { data } = await api.post('/api/auth/mfa/verify', payload, {
+    headers: { 'Content-Type': 'application/json' },
+  })
+  return data
+}
+
+/** Renvoie un code à 6 chiffres par email pour la session MFA en attente. */
+export async function sendMfaEmailCode(ticket: string): Promise<{ sent: boolean }> {
+  const { data } = await api.post('/api/auth/mfa/email-code', { ticket }, {
+    headers: { 'Content-Type': 'application/json' },
+  })
+  return data
+}
+
+export async function fetchLoginPasskeyOptions(ticket?: string): Promise<{ options: Record<string, unknown>; challengeTicket: string; mode: string }> {
+  const { data } = await api.post('/api/auth/mfa/passkey-options', ticket ? { ticket } : {}, {
+    headers: { 'Content-Type': 'application/json' },
+  })
+  return data
+}
+
+export async function verifyLoginPasskey(challengeTicket: string, response: unknown): Promise<{ token: string; user: unknown; mfaVerified: boolean }> {
+  const { data } = await api.post('/api/auth/mfa/passkey-verify', { challengeTicket, response }, {
+    headers: { 'Content-Type': 'application/json' },
+  })
+  return data
+}

@@ -1,7 +1,7 @@
 {% extends '_document/letterhead.html.twig' %}
 
 {#
-  Reçu de paiement — Pharmacie de l'établissement.
+  Reçu de paiement - Pharmacie de l'établissement.
   Mise en page inspirée des reçus de caisse d'officines camerounaises :
   fiche patient/référence, détail des articles, montant arrêté, mention du
   règlement en caisse, cachet + pharmacien.
@@ -24,7 +24,7 @@
   <tr>
     <td><span class="kv-label">Patient</span><br><span class="kv-value">{{ patientPrenom }} {{ patientNom }}</span></td>
     <td style="width: 140px;"><span class="kv-label">Date d’émission</span><br><span class="kv-value">{{ date }}</span></td>
-    <td style="width: 150px;"><span class="kv-label">Référence</span><br><span class="kv-value">{{ reference|default('—') }}</span></td>
+    <td style="width: 150px;"><span class="kv-label">Référence</span><br><span class="kv-value">{{ reference|default('-') }}</span></td>
   </tr>
 </table>
 
@@ -43,7 +43,7 @@
     <tr>
       <td style="padding:8px; border-bottom:1px solid #E7F0EC; font-size:11px; font-weight:bold; color:#111827;">{{ m.nom }}</td>
       <td style="padding:8px; border-bottom:1px solid #E7F0EC; font-size:10px; color:#374151;">{{ m.posologie }}{% if m.forme %} · {{ m.forme }}{% endif %}</td>
-      <td style="padding:8px; border-bottom:1px solid #E7F0EC; font-size:11px; text-align:center; font-weight:600; color:#111827;">{{ m.quantite ?? '—' }}</td>
+      <td style="padding:8px; border-bottom:1px solid #E7F0EC; font-size:11px; text-align:center; font-weight:600; color:#111827;">{{ m.quantite ?? '-' }}</td>
     </tr>
     {% else %}
     <tr>
@@ -71,7 +71,7 @@
   {% if payeLe %}
   <p class="prose" style="font-size:11.5px;"><strong>Paiement reçu en caisse</strong> le {{ payeLe }}. Merci de votre confiance.</p>
   {% else %}
-  <p class="prose" style="font-size:11.5px;"><strong>Facture émise en l’attente d’un règlement.</strong> Le paiement s’effectue exclusivement à la caisse de la pharmacie{% if centreNom %} — {{ centreNom }}{% endif %}. Le présent document est une facture pro forma tant que la case « Payée » n’est pas validée.</p>
+  <p class="prose" style="font-size:11.5px;"><strong>Facture émise en l’attente d’un règlement.</strong> Le paiement s’effectue exclusivement à la caisse de la pharmacie{% if centreNom %} - {{ centreNom }}{% endif %}. Le présent document est une facture pro forma tant que la case « Payée » n’est pas validée.</p>
   {% endif %}
   <p class="prose" style="font-size:9.5px; color:#4B5563; margin-top:6px;">Ce reçu atteste de la transaction commerciale entre la pharmacie et le patient. Il ne tient pas lieu de facture normalisée au sens de la réglementation fiscale. Conserver ce document pour toute réclamation.</p>
 </div>
@@ -95,7 +95,7 @@
         {% if signatureDataUri %}<img src="{{ signatureDataUri }}" alt="Signature du pharmacien" class="signature-img">{% endif %}
         <div class="signature-line"></div>
         <div class="signature-label">Le Pharmacien</div>
-        <div class="signature-name">{{ facturePar|default('—') }}</div>
+        <div class="signature-name">{{ facturePar|default('-') }}</div>
         {% if payeLe %}<div class="signature-role">Règlement confirmé en caisse le {{ payeLe }}</div>{% endif %}
       </div>
     </td>

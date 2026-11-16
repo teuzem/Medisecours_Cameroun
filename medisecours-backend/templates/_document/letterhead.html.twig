@@ -1,5 +1,5 @@
 {#
-  Papier à en-tête officiel MediSecours — gabarit commun des documents.
+  Papier à en-tête officiel MediSecours - gabarit commun des documents.
 
   Inspiré des papiers à en-tête d'établissements de santé (CHU, hôpitaux
   publics et cliniques privées du Cameroun) : double filet de l'accent,
@@ -23,7 +23,7 @@
 <html lang="{{ lang|default('fr') }}">
 <head>
 <meta charset="UTF-8">
-<title>{{ titre|default('Document') }}{% if reference %} — {{ reference }}{% endif %}</title>
+<title>{{ titre|default('Document') }}{% if reference %} - {{ reference }}{% endif %}</title>
 <style>
   @page { margin: 0; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -218,7 +218,7 @@
           </td>
           <td class="ref-cell">
             <div class="ref-label">Référence</div>
-            <div class="ref-value">{{ reference|default('—') }}</div>
+            <div class="ref-value">{{ reference|default('-') }}</div>
             <div class="ref-date">{{ lieu|default(etablissementVille|default('')) }}, le {{ date }}</div>
           </td>
         </tr>

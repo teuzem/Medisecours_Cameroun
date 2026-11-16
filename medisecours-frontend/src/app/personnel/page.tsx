@@ -241,8 +241,12 @@ function PersonnelPortalInner() {
     }
     setLoginLoading(true)
     try {
-      const connected = await login(email.trim(), password)
-      router.replace(destinationForUser(connected ?? {}))
+      const result = await login(email.trim(), password)
+      if (result?.status === 'mfa') {
+        router.replace('/login')
+        return
+      }
+      router.replace(destinationForUser(result?.user ?? {}))
     } catch (error: any) {
       const detail = apiErrorMessage(error, '')
       setLoginError(detail || t('personnel.portail.connexion.erreur'))

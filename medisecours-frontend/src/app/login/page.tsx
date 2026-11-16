@@ -4,16 +4,22 @@ import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { GoogleLogin } from '@react-oauth/google'
-import { AlertCircle, CheckCircle2, Eye, EyeOff, LoaderCircle, Lock, LockKeyhole, Mail, RefreshCw, WifiOff } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Fingerprint, LoaderCircle, Lock, LockKeyhole, Mail, RefreshCw, WifiOff } from 'lucide-react'
 import AuthLayout from '../../components/auth/AuthLayout'
+import MfaChallenge from '@/components/security/MfaChallenge'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../components/ui/Toast'
 import api from '../../api/axios'
+import { isMfaChallenge, type MfaChallengePayload } from '@/lib/security'
+import { MFA_PENDING_STORAGE_KEY } from '../../contexts/AuthContext'
 import { destinationForUser } from '../../lib/auth-routing'
 import { useBackendStatus } from '../../hooks/useBackendStatus'
 import { useTranslation } from 'react-i18next'
 
 import { apiErrorMessage } from '../../lib/apiError'
+import { authenticateWithPasskey } from '@/lib/webauthn'
+import { useWebAuthnSupported } from '@/hooks/useWebAuthnSupported'
+import { fetchLoginPasskeyOptions, verifyLoginPasskey } from '@/lib/security'
 type FieldErrors = {
   email?: string
   password?: string
@@ -27,6 +33,27 @@ export default function LoginPage() {
   )
 }
 
+function readPendingChallenge(): { challenge: MfaChallengePayload; firstStep: 'password' | 'google' } | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = window.sessionStorage.getItem(MFA_PENDING_STORAGE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    const challenge = parsed?.challenge
+    if (!isMfaChallenge(challenge)) {
+      window.sessionStorage.removeItem(MFA_PENDING_STORAGE_KEY)
+      return null
+    }
+    if (challenge.mfaExpiresAt <= Math.floor(Date.now() / 1000)) {
+      window.sessionStorage.removeItem(MFA_PENDING_STORAGE_KEY)
+      return null
+    }
+    return { challenge, firstStep: parsed?.firstStep === 'google' ? 'google' : 'password' }
+  } catch {
+    return null
+  }
+}
+
 function LoginForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -35,7 +62,7 @@ function LoginForm() {
   const [loading, setLoading] = useState(false)
   const [needsVerification, setNeedsVerification] = useState(false)
   const [resendingVerification, setResendingVerification] = useState(false)
-  const { login, loginWithGoogle, user, isAuthenticated, mounted } = useAuth()
+  const { login, loginWithGoogle, completeMfaLogin, user, isAuthenticated, mounted } = useAuth()
   const { t } = useTranslation()
   const toast = useToast()
   const router = useRouter()
@@ -44,6 +71,22 @@ function LoginForm() {
   const from = requestedPath?.startsWith('/') && !requestedPath.startsWith('//') ? requestedPath : '/'
   const registered = searchParams.get('registered') === '1'
   const { backendStatus, checkBackend } = useBackendStatus()
+  // Reprend un défi MFA initié sur la page d'inscription ou le portail personnel.
+  // Initialisés côté serveur/premier rendu à null pour éviter toute divergence
+  // d'hydration ; le défi éventuel est relu depuis sessionStorage après montage.
+  const [mfaChallenge, setMfaChallenge] = useState<MfaChallengePayload | null>(null)
+  const [mfaFirstStep, setMfaFirstStep] = useState<'password' | 'google'>('password')
+  const passkeySupported = useWebAuthnSupported()
+
+  useEffect(() => {
+    const pending = readPendingChallenge()
+    if (pending) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setMfaChallenge(pending.challenge)
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setMfaFirstStep(pending.firstStep)
+    }
+  }, [])
 
   useEffect(() => {
     if (mounted && isAuthenticated && user) {
@@ -77,9 +120,14 @@ function LoginForm() {
     setLoading(true)
     setNeedsVerification(false)
     try {
-      const loggedUser = await login(email.trim().toLowerCase(), password)
+      const result = await login(email.trim().toLowerCase(), password)
+      if (result?.status === 'mfa' && result.challenge) {
+        setMfaFirstStep('password')
+        setMfaChallenge(result.challenge)
+        return
+      }
       toast.success(t('visitor.login.successWelcome'))
-      router.push(destinationForUser(loggedUser, from))
+      router.push(destinationForUser(result?.user ?? {}, from))
     } catch (error: any) {
       const status = error.response?.status
       const serverMessage = apiErrorMessage(error, '')
@@ -124,6 +172,31 @@ function LoginForm() {
     }
   }
 
+  const handlePasskeySignIn = async () => {
+    if (backendStatus === 'down') {
+      toast.error(t('visitor.login.serviceUnavailable'))
+      return
+    }
+    setLoading(true)
+    try {
+      const { options, challengeTicket } = await fetchLoginPasskeyOptions()
+      const response = await authenticateWithPasskey(options as Parameters<typeof authenticateWithPasskey>[0])
+      const session = await verifyLoginPasskey(challengeTicket, response)
+      await completeMfaLogin({ token: session.token, user: session.user })
+      toast.success(t('visitor.login.successWelcome'))
+      router.push(destinationForUser((session.user ?? {}) as { roles?: string[] }, from))
+    } catch (error: any) {
+      const name = error?.name
+      if (name === 'NotAllowedError' || name === 'SecurityError') {
+        toast.error(t('security.challenge.passkeyCancelled'))
+      } else {
+        toast.error(apiErrorMessage(error, t('visitor.login.googleFailed')))
+      }
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const handleGoogle = async (credentialResponse: { credential?: string }) => {
     if (!credentialResponse.credential) {
       toast.error(t('visitor.login.googleNoToken'))
@@ -132,9 +205,14 @@ function LoginForm() {
 
     setLoading(true)
     try {
-      const loggedUser = await loginWithGoogle(credentialResponse.credential)
+      const result = await loginWithGoogle(credentialResponse.credential)
+      if (result?.status === 'mfa' && result.challenge) {
+        setMfaFirstStep('google')
+        setMfaChallenge(result.challenge)
+        return
+      }
       toast.success(t('visitor.login.googleSuccess'))
-      router.push(destinationForUser(loggedUser, from))
+      router.push(destinationForUser(result?.user ?? {}, from))
     } catch (error: any) {
       const status = error.response?.status
       const message = apiErrorMessage(error, '')
@@ -147,6 +225,34 @@ function LoginForm() {
     } finally {
       setLoading(false)
     }
+  }
+
+  if (mfaChallenge) {
+    return (
+      <AuthLayout
+        title={t('security.challenge.title')}
+        description={t('security.pageSubtitle')}
+        variant="login"
+      >
+        <MfaChallenge
+          challenge={mfaChallenge}
+          firstStep={mfaFirstStep}
+          onCancel={() => {
+            try {
+              sessionStorage.removeItem(MFA_PENDING_STORAGE_KEY)
+            } catch {
+              // sessionStorage indisponible : ignorer
+            }
+            setMfaChallenge(null)
+          }}
+          onVerified={async (session) => {
+            await completeMfaLogin({ token: session.token, user: session.user })
+            toast.success(t('visitor.login.successWelcome'))
+            router.push(destinationForUser((session.user ?? {}) as { roles?: string[] }, from))
+          }}
+        />
+      </AuthLayout>
+    )
   }
 
   return (
@@ -310,6 +416,18 @@ function LoginForm() {
           {loading ? t('visitor.login.loggingIn') : t('visitor.login.loginButton')}
         </button>
       </form>
+
+      {passkeySupported && (
+        <button
+          type="button"
+          onClick={handlePasskeySignIn}
+          disabled={loading}
+          className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-primary-200 bg-white px-5 py-3 text-sm font-semibold text-primary-600 transition hover:border-primary-300 hover:bg-primary-50 focus:outline-none focus:ring-4 focus:ring-primary-500/15 disabled:cursor-not-allowed disabled:opacity-60 dark:border-primary-800 dark:bg-primary-800 dark:text-mint-300 dark:hover:bg-primary-700"
+        >
+          <Fingerprint className="h-5 w-5" aria-hidden="true" />
+          {t('security.challenge.signInWithPasskey')}
+        </button>
+      )}
 
       <div className="my-6 flex items-center gap-3">
         <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />

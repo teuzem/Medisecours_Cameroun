@@ -11,7 +11,7 @@ function walk(dir, acc = []) {
   return acc;
 }
 // Common mojibake markers from UTF-8-as-Latin1 double encoding
-const markers = ['Ã©', 'Ã¨', 'Ã ', 'Ã§', 'Ã´', 'Ã®', 'Ã»', 'Ãª', 'Ã¯', 'Ã‰', 'Â·', 'â€”', 'â€“', 'â€˜', 'â€™', 'â€œ', 'â€\x9d', 'Ã—', 'â€¦', 'Â°', 'Â«', 'Â»', 'Â '];
+const markers = ['Ã©', 'Ã¨', 'Ã ', 'Ã§', 'Ã´', 'Ã®', 'Ã»', 'Ãª', 'Ã¯', 'Ã‰', 'Â·', 'â€”', 'â€“', 'â€˜', 'â€™', 'â€œ', 'â€\x9d', 'Ã-', 'â€¦', 'Â°', 'Â«', 'Â»', 'Â '];
 const files = walk('medisecours-frontend/src').concat(walk('medisecours-backend/templates'), walk('medisecours-backend/src'));
 let total = 0;
 for (const f of files) {

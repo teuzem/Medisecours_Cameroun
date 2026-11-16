@@ -16,6 +16,11 @@ use App\Service\UserSerializer;
 use App\Service\EmailVerificationService;
 use App\Service\IdentityDocumentStorage;
 use App\Service\SessionService;
+use App\Service\AuthSessionFactory;
+use App\Service\SecurityAuditService;
+use App\Service\SecurityMailerService;
+use App\Service\MfaVerificationService;
+use App\Service\PasswordHistoryService;
 use Doctrine\ORM\EntityManagerInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -39,7 +44,10 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 class JWTController extends AbstractController
 {
     public function __construct(
-        private readonly UserSerializer $userSerializer
+        private readonly UserSerializer $userSerializer,
+        private readonly AuthSessionFactory $sessionFactory,
+        private readonly SecurityAuditService $securityAudit,
+        private readonly SecurityMailerService $securityMailer,
     ) {
     }
 
@@ -51,9 +59,7 @@ class JWTController extends AbstractController
     public function login(
         Request $request,
         UserPasswordHasherInterface $passwordHasher,
-        JWTTokenManagerInterface $jwtManager,
         EntityManagerInterface $entityManager,
-        SessionService $sessionService,
         #[Autowire(service: 'limiter.auth_login')] RateLimiterFactory $loginLimiter
     ): JsonResponse {
         // Appliquer le rate limit par IP
@@ -73,7 +79,32 @@ class JWTController extends AbstractController
 
         $user = $entityManager->getRepository(User::class)->findOneBy(['email' => strtolower(trim($data['email']))]);
 
+        // Compte verrouillé après trop d'échecs : on n'évalue même pas le mot de passe.
+        if ($user instanceof User && $user->isLocked()) {
+            $retry = $user->getLockedUntil()?->getTimestamp() ?? (time() + 900);
+
+            return new JsonResponse([
+                'error' => 'Trop d\'échecs de connexion. Compte verrouillé temporairement.',
+                'code' => 'account_locked',
+                'retryAfter' => max(60, $retry - time()),
+            ], Response::HTTP_LOCKED);
+        }
+
         if (!$user || !$passwordHasher->isPasswordValid($user, (string) $data['password'])) {
+            if ($user instanceof User) {
+                $wasUnlocked = !$user->isLocked();
+                $user->registerFailedLogin();
+                $this->securityAudit->log($user, 'login_failed', $request);
+                if ($wasUnlocked && $user->isLocked()) {
+                    $this->securityAudit->log($user, 'login_locked', $request, ['lockMinutes' => 15]);
+                    try {
+                        $this->securityMailer->notifyAccountLocked($user, 15);
+                    } catch (\Throwable) {
+                        // L'alerte ne doit jamais bloquer la réponse.
+                    }
+                }
+                $entityManager->flush();
+            }
             // Message volontairement générique - ne pas indiquer lequel des deux est invalide
             return new JsonResponse(['error' => 'Identifiants invalides.'], Response::HTTP_UNAUTHORIZED);
         }
@@ -99,22 +130,26 @@ class JWTController extends AbstractController
             ], Response::HTTP_FORBIDDEN);
         }
 
-        $jwt = $jwtManager->create($user);
-        $refresh = $sessionService->createRefreshSession($user);
+        $result = $this->sessionFactory->buildLoginResult($user, $request);
         $entityManager->flush();
 
+        if (isset($result['mfaRequired'])) {
+            return new JsonResponse($result);
+        }
+
         $response = new JsonResponse([
-            'token' => $jwt,
-            'user'  => $this->userSerializer->serialize($user),
+            'token' => $result['token'],
+            'user'  => $result['user'],
         ]);
-        $response->headers->setCookie($sessionService->accessCookie($jwt));
-        $response->headers->setCookie($refresh['cookie']);
+        foreach ($result['cookies'] as $cookie) {
+            $response->headers->setCookie($cookie);
+        }
 
         return $response;
     }
 
     #[Route('/api/auth/refresh', name: 'api_auth_refresh', methods: ['POST'])]
-    public function refresh(Request $request, JWTTokenManagerInterface $jwtManager, EntityManagerInterface $entityManager, SessionService $sessionService): JsonResponse
+    public function refresh(Request $request, JWTTokenManagerInterface $jwtManager, EntityManagerInterface $entityManager, SessionService $sessionService, SecurityAuditService $securityAudit): JsonResponse
     {
         $plainRefreshToken = $request->cookies->get('medisecours_refresh');
         if (!is_string($plainRefreshToken) || trim($plainRefreshToken) === '') {
@@ -129,6 +164,7 @@ class JWTController extends AbstractController
         $current = $sessionService->findRefreshToken($plainRefreshToken);
         if ($current?->getRevokedAt()) {
             $sessionService->revokeFamily($current->getFamily());
+            $securityAudit->log($current->getUser(), 'refresh_token_reuse_detected', $request);
             $entityManager->flush();
             $response = new JsonResponse(['error' => 'Session compromise détectée.'], Response::HTTP_UNAUTHORIZED);
             foreach ($sessionService->clearCookies() as $cookie) {
@@ -154,7 +190,7 @@ class JWTController extends AbstractController
         }
 
         $current->revoke();
-        $refresh = $sessionService->createRefreshSession($user, $current->getFamily());
+        $refresh = $sessionService->createRefreshSession($user, $current->getFamily(), $sessionService->deviceFingerprint($current));
         $jwt = $jwtManager->create($user);
         $entityManager->flush();
 
@@ -165,10 +201,11 @@ class JWTController extends AbstractController
     }
 
     #[Route('/api/auth/logout', name: 'api_auth_logout', methods: ['POST'])]
-    public function logout(Request $request, EntityManagerInterface $entityManager, SessionService $sessionService): JsonResponse
+    public function logout(Request $request, EntityManagerInterface $entityManager, SessionService $sessionService, SecurityAuditService $securityAudit): JsonResponse
     {
         $current = $sessionService->findRefreshToken($request->cookies->get('medisecours_refresh'));
         if ($current) {
+            $securityAudit->log($current->getUser(), 'logout', $request);
             $sessionService->revokeFamily($current->getFamily());
             $entityManager->flush();
         }
@@ -192,6 +229,7 @@ class JWTController extends AbstractController
         EntityManagerInterface $entityManager,
         EmailVerificationService $emailVerificationService,
         IdentityDocumentStorage $identityDocumentStorage,
+        PasswordHistoryService $passwordHistory,
         #[Autowire(service: 'limiter.auth_register')] RateLimiterFactory $registerLimiter
     ): JsonResponse {
         $limiter = $registerLimiter->create($request->getClientIp());
@@ -286,6 +324,21 @@ class JWTController extends AbstractController
                     $contacts = [['nom' => $contacts, 'telephone' => '', 'lien' => '']];
                 }
                 $user->setContactsUrgence(is_array($contacts) ? $contacts : []);
+            }
+            // Déclaration de grossesse à l'inscription : ouvre l'accès aux
+            // modules « Ma grossesse » / « Vaccination enfant ».
+            if (array_key_exists('grossesseDeclaree', $data)) {
+                $user->setGrossesseDeclaree(filter_var($data['grossesseDeclaree'], FILTER_VALIDATE_BOOLEAN));
+            }
+            if (isset($data['grossesseDeclareeDdr']) && is_string($data['grossesseDeclareeDdr']) && trim($data['grossesseDeclareeDdr']) !== '') {
+                $ddrParsing = \DateTimeImmutable::createFromFormat('!Y-m-d', trim($data['grossesseDeclareeDdr']));
+                if ($ddrParsing instanceof \DateTimeImmutable) {
+                    $user->setGrossesseDeclareeDdr($ddrParsing);
+                    $user->setGrossesseDeclaree(true);
+                }
+            }
+            if (!$user->getGrossesseDeclaree()) {
+                $user->setGrossesseDeclareeDdr(null);
             }
         }
 
@@ -584,6 +637,11 @@ class JWTController extends AbstractController
             // L'email ne bloque pas l'inscription - sera renvoyé sur demande
         }
         $entityManager->flush();
+        try {
+            $passwordHistory->record($user, (string) $user->getPassword());
+        } catch (\Throwable) {
+            // L'historique ne doit jamais faire échouer une inscription
+        }
 
         $verified = $user->isEmailVerified();
 
@@ -785,7 +843,8 @@ class JWTController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager,
         UserPasswordHasherInterface $passwordHasher,
-        SessionService $sessionService
+        SessionService $sessionService,
+        PasswordHistoryService $passwordHistory
     ): JsonResponse {
         $data = json_decode($request->getContent(), true);
 
@@ -816,10 +875,19 @@ class JWTController extends AbstractController
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
+        if ($passwordHistory->isReused($user, $newPassword)) {
+            return new JsonResponse([
+                'error' => 'Vous avez récemment utilisé ce mot de passe. Choisissez-en un autre.',
+                'code' => 'password_reused',
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
         $user->setPassword($passwordHasher->hashPassword($user, $newPassword));
+        $passwordHistory->record($user, (string) $user->getPassword());
         $user->setPasswordResetToken(null);
         $user->setPasswordResetTokenExpiresAt(null);
         $sessionService->revokeUserSessions($user);
+        $this->securityAudit->log($user, 'password_reset_completed', $request);
         $entityManager->flush();
 
         return new JsonResponse(['message' => 'Mot de passe réinitialisé avec succès.']);
@@ -831,6 +899,8 @@ class JWTController extends AbstractController
         EntityManagerInterface $entityManager,
         UserPasswordHasherInterface $passwordHasher,
         SessionService $sessionService,
+        MfaVerificationService $mfaVerification,
+        PasswordHistoryService $passwordHistory,
         #[Autowire(service: 'limiter.account_sensitive')] RateLimiterFactory $sensitiveLimiter
     ): JsonResponse {
         if (!$sensitiveLimiter->create($request->getClientIp())->consume(1)->isAccepted()) {
@@ -849,7 +919,14 @@ class JWTController extends AbstractController
             ], Response::HTTP_BAD_REQUEST);
         }
         if (!$passwordHasher->isPasswordValid($user, (string) $data['currentPassword'])) {
+            $this->securityAudit->log($user, 'password_change_failed', $request);
             return new JsonResponse(['error' => 'Mot de passe actuel incorrect.'], Response::HTTP_UNAUTHORIZED);
+        }
+
+        // Double authentification exigée pour cette action sensible si le compte l'impose.
+        $mfaError = $this->requireStepUp($user, is_array($data) ? ($data['mfaCode'] ?? null) : null, $request, $mfaVerification);
+        if ($mfaError !== null) {
+            return $mfaError;
         }
 
         $newPassword = (string) $data['newPassword'];
@@ -863,9 +940,22 @@ class JWTController extends AbstractController
                 'error' => 'Le nouveau mot de passe doit être différent du mot de passe actuel.',
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
+        if ($passwordHistory->isReused($user, $newPassword)) {
+            return new JsonResponse([
+                'error' => 'Vous avez récemment utilisé ce mot de passe. Choisissez-en un autre.',
+                'code' => 'password_reused',
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
 
         $user->setPassword($passwordHasher->hashPassword($user, $newPassword));
+        $passwordHistory->record($user, (string) $user->getPassword());
         $sessionService->revokeUserSessions($user);
+        $this->securityAudit->log($user, 'password_changed', $request);
+        try {
+            $this->securityMailer->notifyPasswordChanged($user);
+        } catch (\Throwable) {
+            // L'alerte ne doit jamais bloquer la réponse.
+        }
         $entityManager->flush();
 
         $response = new JsonResponse(['message' => 'Mot de passe modifié. Reconnectez-vous.']);
@@ -883,6 +973,7 @@ class JWTController extends AbstractController
         UserPasswordHasherInterface $passwordHasher,
         EmailVerificationService $emailVerificationService,
         SessionService $sessionService,
+        MfaVerificationService $mfaVerification,
         #[Autowire(service: 'limiter.account_sensitive')] RateLimiterFactory $sensitiveLimiter
     ): JsonResponse {
         if (!$sensitiveLimiter->create($request->getClientIp())->consume(1)->isAccepted()) {
@@ -901,7 +992,14 @@ class JWTController extends AbstractController
             ], Response::HTTP_BAD_REQUEST);
         }
         if (!$passwordHasher->isPasswordValid($user, (string) $data['currentPassword'])) {
+            $this->securityAudit->log($user, 'email_change_failed', $request);
             return new JsonResponse(['error' => 'Mot de passe actuel incorrect.'], Response::HTTP_UNAUTHORIZED);
+        }
+
+        // Double authentification exigée pour cette action sensible si le compte l'impose.
+        $mfaError = $this->requireStepUp($user, $data['mfaCode'] ?? null, $request, $mfaVerification);
+        if ($mfaError !== null) {
+            return $mfaError;
         }
 
         $email = strtolower(trim((string) $data['email']));
@@ -916,6 +1014,7 @@ class JWTController extends AbstractController
             return new JsonResponse(['error' => 'Cette adresse est déjà celle de votre compte.'], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
+        $this->securityAudit->log($user, 'email_changed', $request, ['previousEmail' => $user->getEmail()]);
         $user->setEmail($email);
         $user->setEmailVerified(false);
         try {
@@ -934,5 +1033,51 @@ class JWTController extends AbstractController
         }
 
         return $response;
+    }
+
+    /**
+     * Applique l'exigence de double authentification pour les actions sensibles.
+     * Retourne une réponse d'erreur si la vérification échoue, null sinon.
+     */
+    private function requireStepUp(User $user, mixed $mfaCode, Request $request, MfaVerificationService $mfaVerification): ?JsonResponse
+    {
+        $settings = $mfaVerification->settingsFor($user);
+        $mfaActive = $mfaVerification->isEnabled($user);
+        $code = is_string($mfaCode) ? trim($mfaCode) : '';
+
+        // Pas de second facteur configuré : l'action reste possible (rien à vérifier).
+        if (!$mfaActive) {
+            return null;
+        }
+
+        if (!$settings->isRequireMfaForSensitive() && $code === '') {
+            return null; // MFA facultatif pour cette action : rien d'exigé
+        }
+
+        if ($code === '') {
+            return new JsonResponse([
+                'error' => 'Entrez le code de double authentification pour confirmer cette action.',
+                'code' => 'mfa_required',
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $totp = $mfaVerification->verifyTotp($user, $code);
+        if ($totp['ok']) {
+            $this->securityAudit->log($user, 'step_up_totp', $request);
+
+            return null;
+        }
+        if ($mfaVerification->verifyRecoveryCode($user, $code)) {
+            $this->securityAudit->log($user, 'step_up_recovery_code', $request);
+
+            return null;
+        }
+
+        $this->securityAudit->log($user, 'step_up_failed', $request);
+
+        return new JsonResponse([
+            'error' => 'Code de double authentification incorrect ou déjà utilisé.',
+            'code' => 'mfa_failed',
+        ], Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 }

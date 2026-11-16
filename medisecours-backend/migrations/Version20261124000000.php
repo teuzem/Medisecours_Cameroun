@@ -12,13 +12,13 @@ use Doctrine\Migrations\AbstractMigration;
  *
  * Le papier à en-tête des documents officiels (ordonnances, certificats,
  * attestations, carnets, bordereaux) imprime déjà les emplacements RCCM,
- * NIU et agrément — mais les colonnes n'existaient pas : les documents
+ * NIU et agrément - mais les colonnes n'existaient pas : les documents
  * sortaient « nus » côté identifiants. Cette migration ajoute les trois
  * colonnes (nullable, rétro-compatible), reprises par :
  *
- *  - CentreDeSante (rccm / niu / agrement) — sérialisés en lecture/écriture ;
- *  - /api/documents/seaux — expose les identifiants aux gabarits imprimables ;
- *  - /api/carte/mon-etablissement — édition depuis l'espace établissement.
+ *  - CentreDeSante (rccm / niu / agrement) - sérialisés en lecture/écriture ;
+ *  - /api/documents/seaux - expose les identifiants aux gabarits imprimables ;
+ *  - /api/carte/mon-etablissement - édition depuis l'espace établissement.
  *
  * Idempotente : rejouable sur une base qui l'a déjà.
  */

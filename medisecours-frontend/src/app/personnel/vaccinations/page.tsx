@@ -531,7 +531,7 @@ export default function PersonnelVaccinationsPage() {
           <style>{'@media print { body * { visibility: hidden !important; } .print-carnet, .print-carnet * { visibility: visible !important; } .print-carnet { position: absolute; inset: 0; display: block !important; padding: 8mm; font-family: Georgia, "Times New Roman", serif; font-size: 10px; color: #111; } @page { size: A4; margin: 8mm; } } @media screen { .print-carnet { display: none !important; } }'}</style>
           <div className="print-carnet">
             <PrintableEstablishmentHeader
-              overline="EPI Cameroun — MediSecours+"
+              overline="EPI Cameroun - MediSecours+"
               reference={`VAC-${String(carnet.grossesseId).padStart(6, '0')}`}
               lieu="Cameroun"
             />

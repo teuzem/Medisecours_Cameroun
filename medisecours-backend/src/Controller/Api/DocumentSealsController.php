@@ -106,7 +106,7 @@ class DocumentSealsController extends AbstractController
      * médecin acceptées) voit le sceau complet (cachet + signature du
      * dirigeant). Tout autre utilisateur authentifié n'obtient que le
      * sous-ensemble public : nom, type, adresse, contacts, logo, identifiants
-     * administratifs — jamais le cachet ni la signature du dirigeant, réservés
+     * administratifs - jamais le cachet ni la signature du dirigeant, réservés
      * aux documents officiels émis par l'établissement.
      */
     private function canAccessCentre(User $user, CentreDeSante $centre): bool

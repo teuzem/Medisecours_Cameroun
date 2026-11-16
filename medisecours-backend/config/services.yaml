@@ -5,10 +5,23 @@
 # See also https://symfony.com/doc/current/dependency_injection.html
 
 parameters:
-  app.frontend_url: '%env(FRONTEND_URL)%'
-  app.sender_email: '%env(MAILER_SENDER_EMAIL)%'
-  app.sender_name: '%env(MAILER_SENDER_NAME)%'
+  app.frontend_url_default: 'https://medisecours.batirlepays.com'
+  app.frontend_url: '%env(default:app.frontend_url_default:FRONTEND_URL)%'
+  app.sender_email_default: 'no-reply@medisecours.batirlepays.com'
+  app.sender_email: '%env(default:app.sender_email_default:MAILER_SENDER_EMAIL)%'
+  app.sender_name_default: 'MediSecours+'
+  app.sender_name: '%env(default:app.sender_name_default:MAILER_SENDER_NAME)%'
   app.ws_publish_url: 'http://127.0.0.1:8082'
+  app.ws_publish_secret_default: ''
+  app.ws_publish_secret: '%env(default:app.ws_publish_secret_default:WS_PUBLISH_SECRET)%'
+  app.empty_string: ''
+  # Chaînes non vides garanties pour les binds de services : quand la
+  # variable d'environnement est absente, `%env(default::X)%` résout à null
+  # (pas ''), et le constructeur PHP (type `string`) lève un TypeError au
+  # moment de l'injection → 500 sur chaque route du service. Toujours passer
+  # par un paramètre de repli non vide de type chaîne.
+  app.mail_enabled_flag: '%env(default:app.empty_string:MAIL_ENABLED)%'
+  app.mailer_dsn_for_check: '%env(default:app.empty_string:MAILER_DSN)%'
   app.forge_api_url_default: 'https://forge.butterfly-effect.dev'
   app.forge_api_key_default: ''
   app.google_maps_api_key_default: ''
@@ -19,11 +32,15 @@ parameters:
   app.pixabay_api_key_default: ''
   app.pexels_api_key: '%env(default:app.pexels_api_key_default:PEXELS_API_KEY)%'
   app.pixabay_api_key: '%env(default:app.pixabay_api_key_default:PIXABAY_API_KEY)%'
-  app.mail_enabled_flag: '%env(default::MAIL_ENABLED)%'
-  app.mailer_dsn_for_check: '%env(default::MAILER_DSN)%'
   app.support_email_default: 'support@medisecours.batirlepays.com'
   app.support_email: '%env(default:app.support_email_default:SUPPORT_EMAIL)%'
   app.vapid_subject_default: 'mailto:support@medisecours.batirlepays.com'
+  app.mfa_encryption_key_default: ''
+  app.mfa_encryption_key: '%env(default:app.mfa_encryption_key_default:MFA_ENCRYPTION_KEY)%'
+  app.webauthn_rp_name_default: 'MediSecours+'
+  app.webauthn_rp_name: '%env(default:app.webauthn_rp_name_default:WEBAUTHN_RP_NAME)%'
+  app.webauthn_rp_id_default: ''
+  app.webauthn_rp_id: '%env(default:app.webauthn_rp_id_default:WEBAUTHN_RP_ID)%'
 services:
   _defaults:
     autowire: true
@@ -33,17 +50,22 @@ services:
       string $senderEmail: '%app.sender_email%'
       string $senderName: '%app.sender_name%'
       string $wsPublishUrl: '%env(default:app.ws_publish_url:WS_PUBLISH_URL)%'
-      string $wsPublishSecret: '%env(WS_PUBLISH_SECRET)%'
+      string $wsPublishSecret: '%app.ws_publish_secret%'
       string $supportEmail: '%app.support_email%'
       string $forgeApiUrl: '%app.forge_api_url%'
       string $forgeApiKey: '%app.forge_api_key%'
       string $googleMapsApiKey: '%app.google_maps_api_key%'
       string $pexelsApiKey: '%app.pexels_api_key%'
       string $pixabayApiKey: '%app.pixabay_api_key%'
-      string $mailEnabledFlag: '%env(default::MAIL_ENABLED)%'
-      string $mailerDsn: '%env(default::MAILER_DSN)%'
-      string $vapidPublicKey: '%env(default::VAPID_PUBLIC_KEY)%'
-      string $vapidPrivateKey: '%env(default::VAPID_PRIVATE_KEY)%'
+      string $mailEnabledFlag: '%app.mail_enabled_flag%'
+      string $mailerDsn: '%app.mailer_dsn_for_check%'
+      string $mfaEncryptionKey: '%app.mfa_encryption_key%'
+      string $webauthnRpId: '%app.webauthn_rp_id%'
+      string $webauthnRpName: '%app.webauthn_rp_name%'
+      string $appSecret: '%kernel.secret%'
+      string $jwtPassphrase: '%env(default:app.empty_string:JWT_PASSPHRASE)%'
+      string $vapidPublicKey: '%env(default:app.empty_string:VAPID_PUBLIC_KEY)%'
+      string $vapidPrivateKey: '%env(default:app.empty_string:VAPID_PRIVATE_KEY)%'
       string $vapidSubject: '%env(default:app.vapid_subject_default:VAPID_SUBJECT)%'
   # PSR-3 fallback explicite : symfony/monolog-bundle n'est pas installé.
   # Le framework expose `logger` (NullLogger) aux injections, mais on garantit

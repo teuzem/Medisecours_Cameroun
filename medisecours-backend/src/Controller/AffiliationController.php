@@ -145,7 +145,7 @@ class AffiliationController extends AbstractController
      *
      * Le médecin retire sa propre demande d'affiliation (EN_ATTENTE, REFUSEE
      * ou SUSPENDUE). Une affiliation ACCEPTEE ne peut pas être supprimée
-     * d'office par le médecin — elle doit être suspendue par l'établissement
+     * d'office par le médecin - elle doit être suspendue par l'établissement
      * qui l'a acceptée. Les admins peuvent retirer toute affiliation.
      */
     #[Route('/api/affiliation_medecins/{id}', name: 'api_affiliation_delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]

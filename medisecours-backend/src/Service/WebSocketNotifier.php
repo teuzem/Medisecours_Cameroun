@@ -10,19 +10,21 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 class WebSocketNotifier
 {
     private string $publishUrl;
+    private readonly string $wsPublishSecret;
 
     public function __construct(
         private readonly HttpClientInterface $httpClient,
         private readonly LoggerInterface $logger,
         string $wsPublishUrl = 'http://127.0.0.1:8082',
-        private readonly string $wsPublishSecret = '',
+        string $wsPublishSecret = '',
     ) {
-        $normalizedUrl = trim($wsPublishUrl);
+        $normalizedUrl = trim((string) $wsPublishUrl);
         if (!str_contains($normalizedUrl, '://')) {
             $normalizedUrl = 'http://' . $normalizedUrl;
         }
 
         $this->publishUrl = rtrim($normalizedUrl, '/') . '/publish';
+        $this->wsPublishSecret = (string) $wsPublishSecret;
     }
 
     public function broadcast(array $data): int

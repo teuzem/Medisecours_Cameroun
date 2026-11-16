@@ -63,6 +63,22 @@ class Patient extends User
     #[Groups(['user:read', 'user:write'])]
     private ?array $contactsUrgence = null;
 
+    /**
+     * Déclaration de grossesse faite par la patiente (inscription ou
+     * mise à jour de son espace « Ma grossesse »). Ouvre l'accès au module
+     * de suivi : la patiente voit l'état actuel de sa grossesse (terme,
+     * DPA, calendrier ANC) ; la sage-femme rattache ensuite un vrai suivi
+     * (CPN, accouchement, vaccinations).
+     */
+    #[ORM\Column(options: ['default' => false])]
+    #[Groups(['user:read', 'user:write'])]
+    private bool $grossesseDeclaree = false;
+
+    /** Date des dernières règles déclarée par la patiente (estimation du terme). */
+    #[ORM\Column(type: 'date_immutable', nullable: true)]
+    #[Groups(['user:read', 'user:write'])]
+    private ?\DateTimeImmutable $grossesseDeclareeDdr = null;
+
     /** @see UserInterface */
     public function getRoles(): array
     {
@@ -77,6 +93,30 @@ class Patient extends User
     public function setGroupeSanguin(?string $groupeSanguin): static
     {
         $this->groupeSanguin = $groupeSanguin;
+
+        return $this;
+    }
+
+    public function getGrossesseDeclaree(): bool
+    {
+        return $this->grossesseDeclaree;
+    }
+
+    public function setGrossesseDeclaree(bool $grossesseDeclaree): static
+    {
+        $this->grossesseDeclaree = $grossesseDeclaree;
+
+        return $this;
+    }
+
+    public function getGrossesseDeclareeDdr(): ?\DateTimeImmutable
+    {
+        return $this->grossesseDeclareeDdr;
+    }
+
+    public function setGrossesseDeclareeDdr(?\DateTimeImmutable $grossesseDeclareeDdr): static
+    {
+        $this->grossesseDeclareeDdr = $grossesseDeclareeDdr;
 
         return $this;
     }

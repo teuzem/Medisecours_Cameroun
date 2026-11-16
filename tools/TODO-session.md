@@ -1,6 +1,6 @@
 # Chantier MediSecours (session du 2026-11-16)
 
-## 1. Page Feuille de nursing — bugs de chargement & logique bloquante
+## 1. Page Feuille de nursing - bugs de chargement & logique bloquante
 - [ ] Mojibake `Â·`/`â€”` visible dans la page
 - [ ] SWR séparés : erreurs tableau/actes gérées indépendamment + retry inline par panneau
 - [ ] Distinction 403/404/500/réseau : message contextuel (module API indisponible en 404)
@@ -9,7 +9,7 @@
 - [ ] Compte à rebours 15 min sur les lignes modifiables + dans la modale d'annulation
 - [ ] Double-submit déjà bloqué (garder) ; conserver le dossier sélectionné après enregistrement
 
-## 2. Backend nursing — vrais bugs
+## 2. Backend nursing - vrais bugs
 - [ ] `acteId` dans les détails de l'événement = NULL avant flush (corriger)
 - [ ] L'annulation d'un acte ne retire pas l'événement NURSING du dossier (cohérence chronologique)
 - [ ] Syntaxe PHP OK via tools/check-php-syntax.cjs
@@ -25,7 +25,7 @@
 - [ ] `patient/maternite` : bouton Print sans bloc imprimable → bloc écran+impression propre
 - [ ] `medecin/rapports` : échappement HTML (injection) + impression A4 propre
 
-## 4. Tableaux de bord — clés & finalisation
+## 4. Tableaux de bord - clés & finalisation
 - [ ] Monter les 11 composants `medecin/dashboard/*` orphelins dans la page médecin
 - [ ] `medecin/page.tsx` : retirer `// @ts-nocheck` et corriger les types
 - [ ] `patient/page.tsx` : souscription WebSocket (compteurs live) + retirer `reviewCount` mort

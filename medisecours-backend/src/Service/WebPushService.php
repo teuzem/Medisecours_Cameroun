@@ -23,23 +23,24 @@ final class WebPushService
 
     private readonly string $vapidPublicKey;
     private readonly string $vapidPrivateKey;
+    private readonly string $vapidSubject;
 
     public function __construct(
         private readonly HttpClientInterface $httpClient,
         string $vapidPublicKey = '',
         string $vapidPrivateKey = '',
-        private readonly string $vapidSubject = 'mailto:support@medisecours.batirlepays.com',
+        string $vapidSubject = 'mailto:support@medisecours.batirlepays.com',
         private readonly ?\Psr\Log\LoggerInterface $logger = null,
     ) {
-        // Les plateformes d'environnement (Docker, Coolify, Render) acceptent
-        // mal les sauts de ligne bruts : la clé voyage souvent avec des "\n"
-        // littéraux. On les convertit en vrais retours à la ligne.
-        $this->vapidPublicKey = trim($vapidPublicKey);
-        $normalized = $vapidPrivateKey;
+        // Une variable d'environnement absente peut résoudre à `null` dans
+        // certains conteneurs : normaliser avant toute utilisation.
+        $this->vapidPublicKey = trim((string) $vapidPublicKey);
+        $normalized = (string) $vapidPrivateKey;
         if ($normalized !== '' && !str_contains($normalized, "\n")) {
             $normalized = str_replace(['\\r\\n', '\\n'], "\n", $normalized);
         }
         $this->vapidPrivateKey = trim($normalized);
+        $this->vapidSubject = trim((string) $vapidSubject) !== '' ? trim((string) $vapidSubject) : 'mailto:support@medisecours.batirlepays.com';
     }
 
     public function isConfigured(): bool
