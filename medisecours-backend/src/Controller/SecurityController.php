@@ -815,9 +815,18 @@ class SecurityController extends AbstractController
         $map = [];
         foreach ($rows as $row) {
             $created = $row['firstCreated'];
-            $map[$row['family']] = $created instanceof \DateTimeImmutable
-                ? $created
-                : \DateTimeImmutable::createFromMutable($created);
+            if ($created instanceof \DateTimeImmutable) {
+                $map[$row['family']] = $created;
+            } elseif ($created instanceof \DateTime) {
+                $map[$row['family']] = \DateTimeImmutable::createFromMutable($created);
+            } else {
+                // PostgreSQL/PDO renvoie souvent les MIN() de timestamp en chaîne.
+                try {
+                    $map[$row['family']] = new \DateTimeImmutable((string) $created);
+                } catch (\Throwable) {
+                    continue;
+                }
+            }
         }
 
         return $map;
