@@ -191,9 +191,28 @@ browser fetches it from `GET /api/push/vapid-key`.
 
 ### 6.4 Google Calendar (automatic reminders in users' calendars)
 
-Used so that reminders health events are written directly into each user's
-Google Calendar (real VEVENTs, idempotent sync on `app:send-rappels` and via
-the "Sync now" button). Without these variables the integration is disabled
+Used so that health reminder events — and every appointment with its exact
+date and time — are written directly into each user's Google Calendar (real
+VEVENTs, idempotent sync on `app:send-rappels` and via the "Sync now"
+button). Synced for each user, with stable UIDs (reschedule = update, never
+duplicate):
+
+- patients: their follow-up reminders (CPN, DPA, CPON, EPI vaccinations,
+  pharmacy) and their consultations (presential or teleconsultation, exact
+  date/time, 30 min) ;
+- medecins: their scheduled consultations ;
+- personnel soignant / établissement: the service's upcoming consultations
+  (presential), scheduled imaging exams (`scheduledAt`) and planned lab
+  sampling (`prelevementAt`), plus the maternity/pharmacy follow-up
+  deadlines ;
+- events removed from the platform are deleted from Google Calendar at the
+  next sync.
+
+The ICS subscription feed (`/api/agenda/feed.ics?token=…`, Apple Calendar /
+Outlook / Google "From URL") lists the exact same set of events and refreshes
+itself about once an hour.
+
+Without these variables the integration is disabled
 gracefully: the ICS subscription feed and manual "Add to Google Calendar"
 links still work.
 
@@ -368,7 +387,13 @@ curl -s https://ws.medisecours.batirlepays.com/health
     `php bin/console app:backfill-vaccinations` covers births recorded before
     the module existed.
   - `app:send-rappels` fires automatically at container start and every
-    `REMINDERS_INTERVAL_MIN` minutes (default 360).
+    `REMINDERS_INTERVAL_MIN` minutes (default 360). It also syncs every
+    connected Google Calendar (reminders + appointments).
+  - Calendar sync (Google / ICS): set a consultation with a `dateConsultation`,
+    then in the app dashboard → « Rappels et agenda » → « Synchroniser
+    maintenant » ; the appointment appears in Google Agenda with its exact
+    time. The ICS feed for the same user lists it too:
+    `curl -s "https://medisecours.batirlepays.com/api/agenda/feed.ics?token=<token>"`.
 - Open a consultation, send a message → the other side receives it **live**
   (verifies WS auth + publish).
 - Upload a profile photo → survives a backend redeploy (verifies the upload

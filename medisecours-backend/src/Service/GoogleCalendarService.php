@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Service;
 
-use App\Entity\Patient;
 use App\Entity\PersonnelSante;
 use App\Entity\User;
 use Doctrine\DBAL\Connection;
@@ -20,11 +19,12 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  *   calendar.events` et `access_type=offline&prompt=consent` afin d'obtenir
  *   un refresh token ;
  * - les jetons sont chiffrés au repos (AES-256-GCM, SecurityCryptoService) ;
- * - la synchronisation crée/met à jour les VEVENTs issus de ReminderService
- *   (patient : ses propres rappels ; personnel : les échéances du service,
- *   horizon 180 jours, 200 événements max), puis supprime les événements
- *   devenus obsolètes ;
- * - l'identifiant d'événement Google dérive du UID immuable du rappel
+ * - la synchronisation crée/met à jour les VEVENTs issus de CalendarEventsService
+ *   (rappels de suivi, rendez-vous avec heure précise, examens programmés ;
+ *   patient : ses propres échéances et RDV ; personnel/établissement : les
+ *   échéances du service ; médecin : ses rendez-vous ; horizon 180 à 400
+ *   jours, 200 événements max), puis supprime les événements devenus obsolètes ;
+ * - l'identifiant d'événement Google dérive du UID immuable de l'événement
  *   (sha256), ce qui rend la synchronisation idempotente.
  */
 final class GoogleCalendarService
@@ -36,14 +36,13 @@ final class GoogleCalendarService
     private const SCOPES = 'openid email https://www.googleapis.com/auth/calendar.events';
     private const STATE_TTL_SECONDS = 600; // 10 minutes
     private const STAFF_HORIZON_DAYS = 180;
-    private const STAFF_MAX_EVENTS = 200;
     private const PATIENT_HORIZON_DAYS = 400;
 
     public function __construct(
         private readonly HttpClientInterface $httpClient,
         private readonly EntityManagerInterface $entityManager,
         private readonly SecurityCryptoService $crypto,
-        private readonly ReminderService $reminders,
+        private readonly CalendarEventsService $calendarEvents,
         private readonly string $googleCalendarClientId = '',
         private readonly string $googleCalendarClientSecret = '',
         private readonly string $googleCalendarRedirectUri = '',
@@ -304,17 +303,10 @@ final class GoogleCalendarService
     /** @return list<array<string, mixed>> */
     private function rappelsFor(User $user): array
     {
-        if ($user instanceof Patient) {
-            return $this->reminders->computeForPatient($user, null, self::PATIENT_HORIZON_DAYS, 60);
-        }
+        $retard = $user instanceof PersonnelSante ? CalendarEventsService::RETARD_DAYS : 60;
+        $horizon = $user instanceof PersonnelSante ? self::STAFF_HORIZON_DAYS : self::PATIENT_HORIZON_DAYS;
 
-        if ($user instanceof PersonnelSante) {
-            // Les échéances maternité et pharmacie de l'établissement du
-            // soignant (UID compatibles avec le flux patient).
-            return $this->reminders->computeForPersonnel($user, null, self::STAFF_HORIZON_DAYS, self::STAFF_MAX_EVENTS);
-        }
-
-        return [];
+        return $this->calendarEvents->collectForUser($user, null, $horizon, $retard);
     }
 
     /** @return array<string, mixed> */
@@ -322,8 +314,13 @@ final class GoogleCalendarService
     {
         /** @var \DateTimeImmutable $date */
         $date = $rappel['date'];
+        $durationMinutes = match ($rappel['type'] ?? null) {
+            CalendarEventsService::TYPE_RDV, CalendarEventsService::TYPE_LABO, CalendarEventsService::TYPE_CPN_RDV, CalendarEventsService::TYPE_CPON_RDV => 30,
+            CalendarEventsService::TYPE_IMAGERIE => 60,
+            default => 60,
+        };
         $start = $date->format('Y-m-d\TH:i:sP');
-        $end = $date->modify('+60 minutes')->format('Y-m-d\TH:i:sP');
+        $end = $date->modify(sprintf('+%d minutes', $durationMinutes))->format('Y-m-d\TH:i:sP');
         $link = rtrim($this->frontendUrl, '/') . ($rappel['linkPath'] ?? '/');
 
         return [

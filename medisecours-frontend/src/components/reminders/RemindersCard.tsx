@@ -6,7 +6,7 @@ import {
   BellRing, CalendarPlus, CalendarDays, Check, Copy, Loader2, RefreshCw, Mail,
   Link2, CalendarCheck2, Unplug, Info, CloudOff,
 } from 'lucide-react'
-import api from '../../api/axios'
+import api, { refreshSession } from '../../api/axios'
 import GlassCard from '../ui/GlassCard'
 import { useToast } from '../ui/Toast'
 import { apiErrorMessage } from '../../lib/apiError'
@@ -28,20 +28,23 @@ type GoogleStatus = {
 }
 
 /**
- * Carte "Rappels et notifications" partagée entre les tableaux de bord.
+ * Carte « Rappels et agenda » partagée entre les tableaux de bord.
  *
  * - Notifications Web Push persistantes sur cet appareil (mobile et desktop) :
  *   la notification reste affichée jusqu'à ouverture (requireInteraction),
  *   avec vibrations et tag stable (renotify).
  * - Google Agenda : connexion OAuth utilisateur (scope calendar.events,
- *   mode hors ligne). Les rappels sont ajoutés comme événements réels de
- *   l'agenda de l'utilisateur (création/mise à jour/suppression de VEVENTs),
- *   avec une alerte la veille et 2 heures avant.
- * - Abonnement ICS public (token) : alternative sans OAuth pour Google
- *   Agenda / Apple Calendar / Outlook.
+ *   mode hors ligne). Les rappels et rendez-vous sont ajoutés comme
+ *   événements réels de l'agenda de l'utilisateur (création, mise à jour et
+ *   suppression de VEVENTs), avec une alerte la veille et 2 heures avant.
+ *   La synchronisation est relancée par le planificateur du serveur
+ *   (app:send-rappels, toutes les REMINDERS_INTERVAL_MIN minutes).
+ * - Abonnement ICS public (jeton) : alternative sans OAuth pour Google
+ *   Agenda, Apple Calendar et Outlook. Le flux liste rappels et
+ *   rendez-vous avec date et heure précises.
  *
- * Toute erreur reste confinée à la carte (message + bouton réessayer), jamais
- * en crash de page.
+ * Toute erreur reste confinée à la section concernée (message + bouton
+ * réessayer) et journalisée dans la console — jamais de crash de page.
  */
 export default function RemindersCard({ className = '' }: { className?: string }) {
   const { t } = useTranslation()
@@ -65,7 +68,24 @@ export default function RemindersCard({ className = '' }: { className?: string }
     try {
       const res = await api.post('/api/agenda/token')
       setAgenda(res.data as AgendaFeed)
-    } catch {
+    } catch (caught) {
+      const status = (caught as { response?: { status?: number } })?.response?.status
+      console.error('[MediSecours] Abonnement calendrier : chargement impossible (HTTP %s)', status ?? 'réseau', (caught as { response?: { data?: unknown } })?.response?.data ?? caught)
+      // Un 401 peut signifier un jeton encore en cache : on force un
+      // rafraîchissement de session puis on retente une seule fois.
+      if (status === 401) {
+        try {
+          const session = await refreshSession()
+          if (session?.token) {
+            const retry = await api.post('/api/agenda/token')
+            setAgenda(retry.data as AgendaFeed)
+            setAgendaError(false)
+            return
+          }
+        } catch (retryError) {
+          console.error('[MediSecours] Abonnement calendrier : nouvel essai après rafraîchissement impossible', retryError)
+        }
+      }
       setAgendaError(true)
     } finally {
       setAgendaBusy(false)
@@ -82,7 +102,25 @@ export default function RemindersCard({ className = '' }: { className?: string }
       setGoogle(res.data as GoogleStatus)
       setGoogleError(false)
       return res.data as GoogleStatus
-    } catch {
+    } catch (caught) {
+      const status = (caught as { response?: { status?: number } })?.response?.status
+      if (!quiet) {
+        console.error('[MediSecours] Google Agenda : chargement de l’état impossible (HTTP %s)', status ?? 'réseau', (caught as { response?: { data?: unknown } })?.response?.data ?? caught)
+      }
+      // 401 + jeton expiré : rafraîchissement puis un seul nouvel essai.
+      if (status === 401) {
+        try {
+          const session = await refreshSession()
+          if (session?.token) {
+            const retry = await api.get('/api/agenda/google/status')
+            setGoogle(retry.data as GoogleStatus)
+            setGoogleError(false)
+            return retry.data as GoogleStatus
+          }
+        } catch (retryError) {
+          console.error('[MediSecours] Google Agenda : nouvel essai après rafraîchissement impossible', retryError)
+        }
+      }
       if (!quiet) setGoogleError(true)
       return null
     } finally {
@@ -297,11 +335,11 @@ export default function RemindersCard({ className = '' }: { className?: string }
         {googleLoading ? (
           <div className="mt-2 flex items-center gap-2 text-[11px] text-slate-400">
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-            {t('remindersCard.icsLoading')}
+            {t('remindersCard.googleLoading')}
           </div>
         ) : googleError ? (
           <div className="mt-2 flex items-center justify-between gap-2">
-            <p className="text-[11px] text-red-600 dark:text-red-300">{t('remindersCard.icsLoadError')}</p>
+            <p className="text-[11px] text-red-600 dark:text-red-300">{t('remindersCard.googleLoadError')}</p>
             <button
               type="button"
               onClick={() => void loadGoogleStatus()}

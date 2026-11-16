@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Save, PenLine, Stamp, Loader2, BadgeCheck, Sparkles, RotateCcw } from 'lucide-react'
+import { Save, PenLine, Stamp, Loader2, BadgeCheck, IdCard, RotateCcw } from 'lucide-react'
 import api from '../../api/axios'
 import { useToast } from '../ui/Toast'
 import GlassCard from '../ui/GlassCard'
@@ -13,14 +13,14 @@ import { useMySignature, useDocumentSeals } from '../../lib/documentSeals'
 
 import { apiErrorMessage } from '../../lib/apiError'
 /**
- * Signature numérique du médecin + cachets officiels de ses établissements
- * affiliés. La signature est injectée automatiquement dans toutes les
- * ordonnances et rapports générés (non-répudiation).
+ * Signature numérique du médecin et du personnel soignant, accompagnée des
+ * cachets officiels des établissements affiliés. La signature est apposée
+ * sur les ordonnances et rapports générés (non-répudiation).
  *
- * Le « Grade / fonction » est sélectionné automatiquement depuis le profil
- * (fonction déclarée du personnel soignant, spécialité du médecin) et non
- * depuis l'ancienne signature enregistrée : chaque profil porte ainsi son
- * propre libellé au lieu de la première signature jamais enregistrée.
+ * Le grade / fonction proposé par défaut vient du profil (fonction du
+ * personnel soignant, spécialité du médecin), jamais de l'ancienne
+ * signature enregistrée. Une saisie manuelle prend le pas sur la suggestion
+ * jusqu'à sa réinitialisation.
  */
 export default function SignatureSettings() {
   const { t } = useTranslation()
@@ -31,21 +31,21 @@ export default function SignatureSettings() {
   const { seaux } = useDocumentSeals()
 
   const [imageData, setImageData] = useState<string | null>(null) // null = aucune nouvelle image ; '' = pad effacé
-  // null = mode automatique (grade déduit du rôle du profil). Toute saisie
-  // manuelle fige la valeur jusqu'à la réinitialisation.
+  // null = suggestion issue du profil. Toute saisie manuelle fige la valeur
+  // jusqu'à la réinitialisation.
   const [gradeInput, setGradeInput] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
   const storedGrade = signature?.grade?.trim() ?? ''
-  // Suggestion issue du profil : fonction libre du personnel, sinon libellé
-  // traduit du type de poste ; côté médecin, la spécialité.
+  // Suggestion issue du profil : fonction du personnel, à défaut le libellé
+  // du type de poste ; côté médecin, la spécialité.
   const typeLabel = moi?.typePersonnel ? t(`personnel.annuaire.types.${moi.typePersonnel}`) : ''
   const fromProfile = isPersonnel
     ? ((moi?.fonction ?? '').trim() || typeLabel)
     : isMedecin
       ? ((user?.specialite as string | undefined)?.trim() ?? '')
       : ''
-  // Le rôle du profil prime toujours sur l'ancienne valeur enregistrée.
+  // Le rôle du profil prime sur l'ancienne valeur enregistrée.
   const autoGrade = fromProfile || storedGrade
   const grade = gradeInput ?? autoGrade
 
@@ -92,7 +92,7 @@ export default function SignatureSettings() {
           </div>
           {fromProfile ? (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-mint-200 bg-mint-50 px-3 py-1 text-[11px] font-semibold text-mint-700 dark:border-mint-500/20 dark:bg-mint-500/10 dark:text-mint-300">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <IdCard className="h-3.5 w-3.5" aria-hidden="true" />
               {fromProfile}
             </span>
           ) : null}
@@ -133,7 +133,7 @@ export default function SignatureSettings() {
               />
               {fromProfile ? (
                 <p className="mt-1.5 flex items-center gap-1.5 text-[11px] leading-4 text-mint-700 dark:text-mint-400">
-                  <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <IdCard className="h-3 w-3 shrink-0" aria-hidden="true" />
                   {t('signature.gradeFromRole')}
                 </p>
               ) : null}
