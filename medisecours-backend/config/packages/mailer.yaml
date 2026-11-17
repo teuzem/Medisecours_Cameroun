@@ -1,3 +1,4 @@
 framework:
     mailer:
-        dsn: '%env(MAILER_DSN)%'
+        # Repli null://null si MAILER_DSN absent (transport inutilise en prod).
+        dsn: '%env(default:app.mailer_dsn_default:MAILER_DSN)%'

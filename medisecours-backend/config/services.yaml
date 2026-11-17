@@ -7,6 +7,7 @@
 parameters:
   app.frontend_url_default: 'https://medisecours.batirlepays.com'
   app.frontend_url: '%env(default:app.frontend_url_default:FRONTEND_URL)%'
+  app.mailer_dsn_default: 'null://null'
   app.sender_email_default: 'support@medisecours.batirlepays.com'
   app.sender_email: '%env(default:app.sender_email_default:MAILER_SENDER_EMAIL)%'
   app.sender_name_default: 'MediSecours+'
@@ -103,4 +104,12 @@ services:
   # quand le quota quotidien Brevo est epuise. Tous les services utilisent
   # MailerInterface inchangee ; Brevo et Resend sont sollicites en HTTP.
   mailer:
+    alias: 'App\Service\Mailer\PlatformMailer'
+  # Garde-fou : quel que soit l'etat de framework.mailer (bundle absent,
+  # variable manquante, DSN invalide), MailerInterface reste autowirable
+  # vers le transporteur reel. Sans cet alias explicite, une variation
+  # d'environnement casse le cache:clear de l'entrypoint et rend toute
+  # la plateforme injoignable derriere le proxy (Coolify "no available
+  # server").
+  Symfony\Component\Mailer\MailerInterface:
     alias: 'App\Service\Mailer\PlatformMailer'
