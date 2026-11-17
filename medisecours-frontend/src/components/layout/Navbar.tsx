@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Sun, Moon, MessageCircle, UserCircle, LogOut, Home, MapPin, Cross, Users, ChevronDown, LayoutDashboard, Bell, Stethoscope, Activity } from 'lucide-react'
+import { Sun, Moon, MessageCircle, UserCircle, LogOut, Home, MapPin, Cross, Users, ChevronDown, LayoutDashboard, Bell, Stethoscope, Activity, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/hooks/useAuth'
 import { useUnreadCount } from '@/hooks/useUnreadCount'
@@ -24,7 +24,7 @@ function ConversationAware({ children }: { children: (inConversation: boolean) =
 
 export default function Navbar({ breadcrumb = true, showMobileBar = true }: { breadcrumb?: boolean; showMobileBar?: boolean }) {
   const { dark, toggleTheme } = useTheme()
-  const { mounted, isAuthenticated, user, isAdmin, isMedecin, logout } = useAuth()
+  const { mounted, isAuthenticated, user, isAdmin, isMedecin, isPersonnel, logout } = useAuth()
   const { t } = useTranslation()
   const pathname = usePathname()
   const router = useRouter()
@@ -42,6 +42,7 @@ export default function Navbar({ breadcrumb = true, showMobileBar = true }: { br
   const accountLabel = isStaff || isPatientAccount ? t('visitor.nav.myDashboard') : t('visitor.nav.myProfile')
   const messagesHref = isMedecin ? '/medecin/messages' : '/messages'
   const notificationsHref = isMedecin ? '/medecin/notifications' : '/notifications'
+  const profileHref = isMedecin ? '/medecin/profil' : isPersonnel ? '/personnel/profil' : '/profil'
   const fullName = [user?.prenom, user?.nom].filter(Boolean).join(' ')
   // Salutation adaptée à l'heure locale, affichée dans le menu compte — jamais de retour à la ligne, même pour un nom très long.
   const hours = new Date().getHours()
@@ -115,6 +116,7 @@ export default function Navbar({ breadcrumb = true, showMobileBar = true }: { br
               {signedIn ? <>
                 <strong title={greetingLine}>{greetingLine}</strong>
                 <Link href={accountHref} onClick={() => setMenuOpen(false)}><LayoutDashboard size={17} aria-hidden="true" />{accountLabel}</Link>
+                <Link href={profileHref} onClick={() => setMenuOpen(false)}><UserRound size={17} aria-hidden="true" />{t('visitor.nav.myProfile')}</Link>
                 {isPatientAccount && <Link href="/profil" onClick={() => setMenuOpen(false)}><UserCircle size={17} aria-hidden="true" />{t('visitor.nav.myProfile')}</Link>}
                 {!isAdmin && <Link href={messagesHref} onClick={() => setMenuOpen(false)}><MessageCircle size={17} aria-hidden="true" />{t('visitor.nav.messaging')}</Link>}
               </> : <Link href="/login" onClick={() => setMenuOpen(false)}><UserCircle size={17} aria-hidden="true" />{t('visitor.nav.login')}</Link>}

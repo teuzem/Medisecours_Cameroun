@@ -28,6 +28,7 @@ import {
   ShieldCheck,
   Syringe,
   Users,
+  UserRound,
   X,
   type LucideIcon,
 } from 'lucide-react'
@@ -163,6 +164,7 @@ const NAV_GROUPS: NavGroup[] = [
       { href: '/personnel/notifications', key: 'notifications', icon: Bell },
       { href: '/personnel/securite', key: 'securite', icon: ShieldCheck },
       { href: '/personnel/parametres', key: 'parametres', icon: Settings },
+      { href: '/personnel/profil', key: 'profil', icon: UserRound },
     ],
   },
 ]
@@ -627,7 +629,7 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
               roleLabel={typePersonnel ? t(`personnel.layout.poste.${typePersonnel}`) : t('personnel.layout.espace')}
               verified={estValide}
               verifiedLabel={t('dashboard.profil.verifie')}
-              profileHref="/personnel/parametres"
+              profileHref="/personnel/profil"
               settingsHref="/personnel/parametres"
               securityHref="/personnel/securite"
               guideHref="/guide-utilisation"

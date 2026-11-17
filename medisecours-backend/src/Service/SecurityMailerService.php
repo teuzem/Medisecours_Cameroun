@@ -154,6 +154,107 @@ final class SecurityMailerService
         );
     }
 
+    /** La double authentification vient d'être ACTIVÉE sur le compte. */
+    public function notifyMfaEnabled(User $user): bool
+    {
+        $body = $this->simpleBody($user, [
+            'La ' . EmailBrand::strong('double authentification') . ' vient d’être ' . EmailBrand::strong('activée') . ' sur votre compte.',
+            'Chaque connexion demandera désormais un second facteur. Conservez vos codes de récupération dans un endroit sûr.',
+            'Si vous n’êtes pas à l’origine de ce changement, contactez le support immédiatement à ' . EmailBrand::strong('support@medisecours.batirlepays.com') . '.',
+        ]);
+
+        return $this->send(
+            (string) $user->getEmail(),
+            'Double authentification activée',
+            'Double authentification activée',
+            'La double authentification de votre compte MediSecours+ est activée.',
+            'Vous recevez cet email parce que la double authentification de votre compte MediSecours+ vient d’être activée.',
+            $body,
+        );
+    }
+
+    /** Une clé d'accès vient d'être ajoutée au compte. */
+    public function notifyPasskeyRegistered(User $user, string $keyName): bool
+    {
+        $body = $this->simpleBody($user, [
+            'Une nouvelle ' . EmailBrand::strong('clé d’accès') . ' vient d’être ajoutée à votre compte : ' . EmailBrand::strong(EmailBrand::escape($keyName)) . '.',
+            'Si vous reconnaissez cet appareil, tout va bien. Sinon, retirez cette clé depuis votre espace Sécurité et changez votre mot de passe.',
+        ]);
+
+        return $this->send(
+            (string) $user->getEmail(),
+            'Nouvelle clé d’accès',
+            'Nouvelle clé d’accès',
+            'Une clé d’accès a été ajoutée à votre compte MediSecours+.',
+            'Vous recevez cet email parce qu’une clé d’accès vient d’être ajoutée à votre compte MediSecours+.',
+            $body,
+        );
+    }
+
+    /** Une clé d'accès vient d'être retirée du compte. */
+    public function notifyPasskeyRemoved(User $user, string $keyName): bool
+    {
+        $body = $this->simpleBody($user, [
+            'La ' . EmailBrand::strong('clé d’accès') . ' « ' . EmailBrand::escape($keyName) . ' » a été retirée de votre compte.',
+            'Si vous n’êtes pas à l’origine de ce changement, ajoutez une nouvelle clé depuis votre espace Sécurité et changez votre mot de passe.',
+        ]);
+
+        return $this->send(
+            (string) $user->getEmail(),
+            'Clé d’accès retirée',
+            'Clé d’accès retirée',
+            'Une clé d’accès a été retirée de votre compte MediSecours+.',
+            'Vous recevez cet email parce qu’une clé d’accès a été retirée de votre compte MediSecours+.',
+            $body,
+        );
+    }
+
+    /** Protection avancée activée ou désactivée. */
+    public function notifyAdvancedProtectionChanged(User $user, bool $enabled): bool
+    {
+        $detail = $enabled
+            ? 'La ' . EmailBrand::strong('protection avancée') . ' vient d’être ' . EmailBrand::strong('activée') . ' sur votre compte.'
+            : 'La ' . EmailBrand::strong('protection avancée') . ' vient d’être ' . EmailBrand::strong('désactivée') . ' sur votre compte.';
+        $body = $this->simpleBody($user, [
+            $detail,
+            $enabled
+                ? 'Les actions sensibles exigeront désormais un second facteur, et vous serez alerté à chaque nouvelle connexion.'
+                : 'Les exigences renforcées ont été levées. Vous pouvez les réactiver à tout moment depuis votre espace Sécurité.',
+            'Si vous n’êtes pas à l’origine de ce changement, contactez le support immédiatement à ' . EmailBrand::strong('support@medisecours.batirlepays.com') . '.',
+        ]);
+
+        return $this->send(
+            (string) $user->getEmail(),
+            $enabled ? 'Protection avancée activée' : 'Protection avancée désactivée',
+            $enabled ? 'Protection avancée activée' : 'Protection avancée désactivée',
+            $enabled
+                ? 'La protection avancée de votre compte MediSecours+ est activée.'
+                : 'La protection avancée de votre compte MediSecours+ a été désactivée.',
+            'Vous recevez cet email parce que la protection avancée de votre compte MediSecours+ vient d’être ' . ($enabled ? 'activée' : 'désactivée') . '.',
+            $body,
+        );
+    }
+
+    /** Les autres sessions de l'utilisateur ont été fermées à sa demande. */
+    public function notifySessionsRevokedOthers(User $user, int $count): bool
+    {
+        $body = $this->simpleBody($user, [
+            $count > 0
+                ? EmailBrand::strong('Toutes vos autres sessions') . ' viennent d’être fermées (' . EmailBrand::strong((string) $count) . ' appareil' . ($count > 1 ? 's' : '') . ' concerné' . ($count > 1 ? 's' : '') . ').'
+                : 'Vos autres sessions ont été demandées, aucune autre session active n’a été trouvée.',
+            'Seul cet appareil restera connecté. Si vous ne reconnaissez pas cette opération, changez votre mot de passe dès maintenant.',
+        ]);
+
+        return $this->send(
+            (string) $user->getEmail(),
+            'Vos autres sessions ont été fermées',
+            'Sessions fermées',
+            'Toutes vos autres sessions MediSecours+ viennent d’être fermées.',
+            'Vous recevez cet email parce que vous avez demandé la fermeture de vos autres sessions MediSecours+.',
+            $body,
+        );
+    }
+
     /** Code de vérification pour l'email de récupération. */
     public function sendRecoveryEmailCode(string $address, ?User $user, string $code): bool
     {

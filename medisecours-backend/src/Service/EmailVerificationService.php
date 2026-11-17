@@ -260,4 +260,340 @@ class EmailVerificationService
             throw $e;
         }
     }
+
+    // ── Modération et validation des comptes (personnels, affiliations, admins) ──
+
+    /** Le compte du personnel vient d'être validé par un manager. */
+    public function sendPersonnelValidatedEmail(User $user, string $centreNom): bool
+    {
+        if (!$this->isEnabled() || !$user->getEmail()) {
+            return false;
+        }
+
+        $appUrl = rtrim($this->appUrl, '/');
+
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($user) . '</p>'
+            . '<p style="margin:0 0 12px 0">' . EmailBrand::strong('Bonne nouvelle :') . ' votre compte vient d’être validé par ' . EmailBrand::strong(EmailBrand::escape($centreNom)) . '.</p>'
+            . '<p style="margin:0 0 12px 0">Vous pouvez dès maintenant accéder à vos outils de travail et prendre votre poste.</p>'
+            . EmailBrand::ctaButton($appUrl . '/personnel/tableau-de-bord', 'Ouvrir mon espace');
+
+        $html = EmailBrand::layout(
+            'Votre compte est validé',
+            'Votre compte personnel MediSecours+ est validé.',
+            $body,
+            'Vous recevez cet email parce que votre compte personnel vient d’être validé.',
+            $appUrl,
+        );
+
+        return $this->sendRaw((string) $user->getEmail(), 'Votre compte est validé', $html,
+            'Votre compte personnel MediSecours+ est validé.\nVous pouvez désormais accéder à vos outils : ' . $appUrl . '/personnel/tableau-de-bord\n\nMediSecours+ · support@medisecours.batirlepays.com');
+    }
+
+    /** Le compte du personnel vient d'être refusé par un manager (avec motif). */
+    public function sendPersonnelRejectedEmail(User $user, string $centreNom, string $motif): bool
+    {
+        if (!$this->isEnabled() || !$user->getEmail()) {
+            return false;
+        }
+
+        $appUrl = rtrim($this->appUrl, '/');
+        $motifHtml = nl2br(EmailBrand::escape($motif));
+
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($user) . '</p>'
+            . '<p style="margin:0 0 12px 0">Après examen de votre candidature, ' . EmailBrand::strong(EmailBrand::escape($centreNom)) . ' ne peut pas valider votre compte pour le motif suivant :</p>'
+            . EmailBrand::callout($motifHtml, 'warning')
+            . '<p style="margin:0 0 12px 0">Vous pouvez compléter votre dossier, corriger les pièces manquantes et déposer à nouveau votre demande.</p>'
+            . EmailBrand::ctaButton($appUrl . '/personnel', 'Déposer un nouveau dossier');
+
+        $html = EmailBrand::layout(
+            'Votre candidature n’a pas été retenue',
+            'Votre demande de rattachement n’a pas été retenue. Voici le motif retenu.',
+            $body,
+            'Vous recevez cet email parce que votre candidature auprès d’un établissement a été examinée.',
+            $appUrl,
+        );
+
+        $text = "Bonjour,\n\nAprès examen de votre candidature auprès de {$centreNom}, nous ne pouvons pas valider votre compte.\n\nMotif : {$motif}\n\nVous pouvez redéposer un dossier depuis {$appUrl}/personnel\n\nMediSecours+ · support@medisecours.batirlepays.com";
+
+        return $this->sendRaw((string) $user->getEmail(), 'Votre candidature n’a pas été retenue', $html, $text);
+    }
+
+    /** Le compte de l'utilisateur a été banni (admin ou règle automatique). */
+    public function sendAccountBannedEmail(User $user, string $motif, bool $automated): bool
+    {
+        if (!$this->isEnabled() || !$user->getEmail()) {
+            return false;
+        }
+
+        $intro = $automated
+            ? 'Votre compte a été ' . EmailBrand::strong('suspendu automatiquement') . ' suite aux évaluations reçues sur la plateforme.'
+            : 'Votre compte a été ' . EmailBrand::strong('suspendu par un administrateur') . ' de la plateforme.';
+
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($user) . '</p>'
+            . '<p style="margin:0 0 12px 0">' . $intro . '</p>'
+            . EmailBrand::callout('Motif : ' . EmailBrand::escape($motif), 'warning')
+            . '<p style="margin:0 0 12px 0">Vos accès sont désactivés et vos sessions fermées. Si vous pensez qu’il s’agit d’une erreur, écrivez à ' . EmailBrand::strong('support@medisecours.batirlepays.com') . '.</p>';
+
+        $html = EmailBrand::layout(
+            'Votre compte a été suspendu',
+            'Votre compte MediSecours+ a été suspendu.',
+            $body,
+            'Vous recevez cet email parce que votre compte MediSecours+ a été suspendu.',
+            rtrim($this->appUrl, '/'),
+        );
+
+        $text = "Bonjour,\n\nVotre compte MediSecours+ a été suspendu.\n\nMotif : {$motif}\n\nSi vous pensez qu'il s'agit d'une erreur, écrivez à support@medisecours.batirlepays.com\n\nMediSecours+ · Cameroun";
+
+        return $this->sendRaw((string) $user->getEmail(), 'Votre compte a été suspendu', $html, $text);
+    }
+
+    /** Le compte de l'utilisateur a été réactivé après suspension. */
+    public function sendAccountUnbannedEmail(User $user): bool
+    {
+        if (!$this->isEnabled() || !$user->getEmail()) {
+            return false;
+        }
+
+        $appUrl = rtrim($this->appUrl, '/');
+
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($user) . '</p>'
+            . '<p style="margin:0 0 12px 0">Bonne nouvelle : votre compte a été ' . EmailBrand::strong('réactivé') . '. Vous pouvez à nouveau accéder à la plateforme normalement.</p>'
+            . EmailBrand::ctaButton($appUrl, 'Se reconnecter');
+
+        $html = EmailBrand::layout(
+            'Votre compte a été réactivé',
+            'Votre compte MediSecours+ est de nouveau actif.',
+            $body,
+            'Vous recevez cet email parce que votre compte MediSecours+ vient d’être réactivé.',
+            $appUrl,
+        );
+
+        return $this->sendRaw((string) $user->getEmail(), 'Votre compte a été réactivé', $html,
+            'Votre compte MediSecours+ est de nouveau actif. Vous pouvez vous reconnecter sur ' . $appUrl . '\n\nMediSecours+ · support@medisecours.batirlepays.com');
+    }
+
+    /** Le compte a été désactivé par un administrateur (sans bannissement). */
+    public function sendAccountDeactivatedEmail(User $user): bool
+    {
+        if (!$this->isEnabled() || !$user->getEmail()) {
+            return false;
+        }
+
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($user) . '</p>'
+            . '<p style="margin:0 0 12px 0">Votre compte a été ' . EmailBrand::strong('désactivé par un administrateur') . '. Vos accès sont suspendus et vos sessions fermées.</p>'
+            . '<p style="margin:0 0 12px 0">Si vous pensez qu’il s’agit d’une erreur, écrivez à ' . EmailBrand::strong('support@medisecours.batirlepays.com') . '.</p>';
+
+        $html = EmailBrand::layout(
+            'Votre compte a été désactivé',
+            'Votre compte MediSecours+ a été désactivé par un administrateur.',
+            $body,
+            'Vous recevez cet email parce que votre compte MediSecours+ a été désactivé.',
+            rtrim($this->appUrl, '/'),
+        );
+
+        return $this->sendRaw((string) $user->getEmail(), 'Votre compte a été désactivé', $html,
+            'Votre compte MediSecours+ a été désactivé par un administrateur.\nPour toute question : support@medisecours.batirlepays.com\n\nMediSecours+ · Cameroun');
+    }
+
+    /** Notification aux admins : un compte attend une validation (ou un signalement à modérer). */
+    public function notifyAdminsPendingValidationEmail(string $kind, string $fullName, string $email, string $linkPath = '/admin/utilisateurs'): void
+    {
+        if (!$this->isEnabled()) {
+            return;
+        }
+
+        $kindLabel = match ($kind) {
+            'medecin' => 'médecin',
+            'personnel' => 'membre du personnel',
+            'signalement' => 'signalement d’un médecin',
+            default => 'utilisateur',
+        };
+        $cta = $kind === 'signalement' ? 'Examiner le signalement' : 'Examiner le compte';
+        $appUrl = rtrim($this->appUrl, '/');
+
+        foreach ($this->adminRecipients() as $admin) {
+            $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($admin) . '</p>'
+                . '<p style="margin:0 0 12px 0">' . EmailBrand::strong('Un compte est en attente de validation :') . '</p>'
+                . EmailBrand::callout('Type : ' . EmailBrand::escape($kindLabel) . '<br>Nom : ' . EmailBrand::strong(EmailBrand::escape($fullName)) . '<br>Email : ' . EmailBrand::escape($email))
+                . EmailBrand::ctaButton($appUrl . $linkPath, $cta);
+
+            $html = EmailBrand::layout(
+                'Nouveau compte en attente de validation',
+                'Un compte ' . $kindLabel . ' attend une validation sur MediSecours+.',
+                $body,
+                'Vous recevez cet email parce que vous êtes administrateur de la plateforme MediSecours+.',
+                $appUrl,
+            );
+
+            $text = "Bonjour,\n\nÉlément en attente de modération :\nType : {$kindLabel}\nNom : {$fullName}\nEmail : {$email}\n\nExaminer : {$appUrl}{$linkPath}\n\nMediSecours+ · Cameroun";
+
+            $this->sendRaw((string) $admin->getEmail(), 'Nouveau compte en attente de validation', $html, $text);
+        }
+    }
+
+    /** Demande d'affiliation médecin → établissement : le dirigeant est notifié. */
+    public function notifyAffiliationRequestEmail(User $manager, string $medecinName, string $specialite, string $centreNom): bool
+    {
+        if (!$this->isEnabled() || !$manager->getEmail()) {
+            return false;
+        }
+
+        $appUrl = rtrim($this->appUrl, '/');
+
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($manager) . '</p>'
+            . '<p style="margin:0 0 12px 0">' . EmailBrand::strong(EmailBrand::escape($medecinName)) . ' (' . EmailBrand::escape($specialite) . ') demande à s’affilier à ' . EmailBrand::strong(EmailBrand::escape($centreNom)) . '.</p>'
+            . EmailBrand::ctaButton($appUrl . '/espace-etablissement', 'Examiner la demande');
+
+        $html = EmailBrand::layout(
+            'Nouvelle demande d’affiliation médecin',
+            'Dr ' . $medecinName . ' demande une affiliation à votre établissement.',
+            $body,
+            'Vous recevez cet email parce que vous gérez un établissement sur MediSecours+.',
+            $appUrl,
+        );
+
+        $text = "Bonjour,\n\n{$medecinName} ({$specialite}) demande à s'affilier à {$centreNom}.\n\nExaminer la demande : {$appUrl}/espace-etablissement\n\nMediSecours+ · Cameroun";
+
+        return $this->sendRaw((string) $manager->getEmail(), 'Nouvelle demande d’affiliation médecin', $html, $text);
+    }
+
+    /** Décision d'affiliation → le médecin est notifié. */
+    public function sendAffiliationDecisionEmail(User $medecin, string $centreNom, string $statut, ?string $motif = null): bool
+    {
+        if (!$this->isEnabled() || !$medecin->getEmail()) {
+            return false;
+        }
+
+        $appUrl = rtrim($this->appUrl, '/');
+        $accepted = strtoupper($statut) === 'ACCEPTEE';
+
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($medecin) . '</p>'
+            . '<p style="margin:0 0 12px 0">' . ($accepted
+                ? EmailBrand::strong('Bonne nouvelle :') . ' votre affiliation à ' . EmailBrand::strong(EmailBrand::escape($centreNom)) . ' a été acceptée.'
+                : 'Votre demande d’affiliation à ' . EmailBrand::strong(EmailBrand::escape($centreNom)) . ' n’a pas été retenue.') . '</p>'
+            . ($accepted
+                ? EmailBrand::ctaButton($appUrl . '/medecin', 'Ouvrir mon espace')
+                : ($motif !== null && trim($motif) !== '' ? EmailBrand::callout('Motif : ' . EmailBrand::escape($motif), 'warning') : ''));
+
+        $html = EmailBrand::layout(
+            $accepted ? 'Votre affiliation est acceptée' : 'Votre affiliation n’a pas été retenue',
+            $accepted
+                ? 'Votre affiliation à ' . $centreNom . ' est acceptée.'
+                : 'Votre affiliation à ' . $centreNom . ' n’a pas été retenue.',
+            $body,
+            'Vous recevez cet email parce que vous avez demandé une affiliation à un établissement.',
+            $appUrl,
+        );
+
+        $text = $accepted
+            ? "Bonjour,\n\nVotre affiliation à {$centreNom} est acceptée.\nOuvrir votre espace : {$appUrl}/medecin\n\nMediSecours+ · Cameroun"
+            : "Bonjour,\n\nVotre demande d'affiliation à {$centreNom} n'a pas été retenue.\nMotif : " . ($motif ?? '') . "\n\nMediSecours+ · Cameroun";
+
+        return $this->sendRaw((string) $medecin->getEmail(),
+            $accepted ? 'Votre affiliation est acceptée' : 'Votre affiliation n’a pas été retenue',
+            $html,
+            $text);
+    }
+
+    /** Email libre à un manager : une demande nécessite une décision. */
+    public function sendManagerNotificationEmail(User $manager, string $title, string $body, string $linkPath, string $ctaLabel = 'Examiner la demande'): bool
+    {
+        if (!$this->isEnabled() || !$manager->getEmail()) {
+            return false;
+        }
+
+        $appUrl = rtrim($this->appUrl, '/');
+        $safeTitle = EmailBrand::strong(EmailBrand::escape($title));
+        $safeBody = EmailBrand::escape($body);
+
+        $bodyHtml = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($manager) . '</p>'
+            . '<p style="margin:0 0 12px 0">' . $safeTitle . '</p>'
+            . '<p style="margin:0 0 12px 0">' . $safeBody . '</p>'
+            . EmailBrand::ctaButton($appUrl . $linkPath, $ctaLabel);
+
+        $html = EmailBrand::layout(
+            $title,
+            $title . ' : une décision est attendue sur votre espace de gestion.',
+            $bodyHtml,
+            'Vous recevez cet email parce que vous gérez un établissement sur MediSecours+.',
+            $appUrl,
+        );
+
+        return $this->sendRaw((string) $manager->getEmail(), $title, $html,
+            "Bonjour,\n\n{$title}\n{$body}\n\nExaminer : {$appUrl}{$linkPath}\n\nMediSecours+ · Cameroun");
+    }
+
+    /** Notification aux managers : une nouvelle candidature attend une décision. */
+    public function notifyManagersPersonnelRequestEmail(User $manager, string $fullName, string $typePersonnel, string $centreNom): bool
+    {
+        if (!$this->isEnabled() || !$manager->getEmail()) {
+            return false;
+        }
+
+        $appUrl = rtrim($this->appUrl, '/');
+
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($manager) . '</p>'
+            . '<p style="margin:0 0 12px 0">' . EmailBrand::strong('Nouvelle candidature') . ' attend une décision pour ' . EmailBrand::strong(EmailBrand::escape($centreNom)) . ' :</p>'
+            . EmailBrand::callout('Nom : ' . EmailBrand::strong(EmailBrand::escape($fullName)) . '<br>Poste : ' . EmailBrand::escape($typePersonnel))
+            . EmailBrand::ctaButton($appUrl . '/espace-etablissement', 'Examiner le dossier');
+
+        $html = EmailBrand::layout(
+            'Nouvelle candidature à examiner',
+            'Nouvelle candidature de personnel pour ' . $centreNom . '.',
+            $body,
+            'Vous recevez cet email parce que vous gérez un établissement sur MediSecours+.',
+            $appUrl,
+        );
+
+        $text = "Bonjour,\n\nNouvelle candidature pour {$centreNom} :\nNom : {$fullName}\nPoste : {$typePersonnel}\n\nExaminer : {$appUrl}/espace-etablissement\n\nMediSecours+ · Cameroun";
+
+        return $this->sendRaw((string) $manager->getEmail(), 'Nouvelle candidature à examiner', $html, $text);
+    }
+
+    /** @return list<User> Administrateurs destinataires des notifications de modération. */
+    private function adminRecipients(): array
+    {
+        try {
+            $rows = $this->entityManager->getConnection()->executeQuery(
+                'SELECT id, email, prenom, nom FROM "user" WHERE roles::text LIKE :role AND actif = true AND banni = false',
+                ['role' => '%ROLE_ADMIN%'],
+            )->fetchAllAssociative();
+        } catch (\Throwable) {
+            return [];
+        }
+
+        $admins = [];
+        foreach ($rows as $row) {
+            $admin = new User();
+            $admin->setEmail((string) $row['email']);
+            $admin->setPrenom($row['prenom'] !== null ? (string) $row['prenom'] : null);
+            $admin->setNom($row['nom'] !== null ? (string) $row['nom'] : null);
+            $admins[] = $admin;
+        }
+
+        return $admins;
+    }
+
+    /** Envoi brut partagé par les emails de modération (jamais bloquant). */
+    private function sendRaw(string $to, string $subject, string $html, string $text): bool
+    {
+        if ($to === '') {
+            return false;
+        }
+        try {
+            $email = (new Email())
+                ->from(sprintf('%s <%s>', $this->senderName, $this->senderEmail))
+                ->to($to)
+                ->subject($subject)
+                ->html($html)
+                ->text($text);
+            $this->mailer->send($email);
+
+            return true;
+        } catch (\Throwable $e) {
+            $this->logger->warning('Envoi de l’email de modération impossible : ' . $e->getMessage());
+
+            return false;
+        }
+    }
 }

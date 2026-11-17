@@ -76,7 +76,7 @@ export default function ErrorShell({
 
   return (
     <div className="relative isolate flex min-h-dvh w-full bg-sable text-primary-600 dark:bg-primary-900 dark:text-primary-100">
-      <div className="grid w-full lg:grid-cols-[1.08fr_1fr]">
+      <div className="grid w-full lg:grid-cols-[0.92fr_1.08fr]">
         {/* Panneau photo : l'établissement au travail, voile navy */}
         <aside className="relative isolate flex min-h-[240px] flex-col overflow-hidden bg-[#0d2340] text-white sm:min-h-[280px] lg:min-h-dvh">
           {/* Image par balise img, volontairement : la page de secours doit s'afficher même si l'optimiseur next/image est cassé */}
@@ -99,11 +99,11 @@ export default function ErrorShell({
             >
               {code.replace(/\D/g, '') || '!'}
             </motion.p>
-            <motion.p {...fade(0.14)} className="mt-6 max-w-[24rem] text-[15px] font-medium leading-7 text-white/80">
+            <motion.p {...fade(0.14)} className="mt-6 whitespace-nowrap text-[11px] font-medium text-white/80 sm:text-[13px] lg:text-[15px]">
               {t('common.errors.photoLine')}
             </motion.p>
-            <p className="mt-7 text-[10px] leading-4 text-white/40">
-              {t('common.errors.photoCaption')} · {t('common.errors.photoCredit')}
+            <p className="mt-7 whitespace-nowrap text-[9px] leading-4 text-white/40 sm:text-[10px]">
+              {t('common.errors.photoCaption')}
             </p>
           </div>
         </aside>
@@ -114,19 +114,19 @@ export default function ErrorShell({
             aria-hidden="true"
             className="pointer-events-none absolute -right-10 top-10 h-64 w-64 rounded-full bg-mint-100/50 blur-3xl dark:bg-mint-500/10"
           />
-          <div className="relative mx-auto w-full max-w-[500px]">
+          <div className="relative mx-auto w-full max-w-[640px]">
             <motion.h1
               {...fade(0.12)}
-              className="font-display text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.025em] text-primary-500 sm:text-5xl dark:text-white"
+              className="error-display text-center text-primary-500 dark:text-white"
             >
               {title}
             </motion.h1>
 
-            <motion.p {...fade(0.18)} className="mt-5 max-w-[50ch] text-base leading-7 text-primary-400 dark:text-primary-200">
+            <motion.p {...fade(0.18)} className="mt-5 text-center text-base leading-7 text-primary-400 dark:text-primary-200">
               {description}
             </motion.p>
 
-            <motion.div {...fade(0.24)} className="mt-8 flex flex-wrap items-center gap-3">
+            <motion.div {...fade(0.24)} className="mt-8 flex flex-wrap items-center justify-center gap-3">
               {kind === 'unauthorized' ? (
                 <>
                   <Link
@@ -186,7 +186,7 @@ export default function ErrorShell({
 
             {/* Détail technique : visible uniquement quand une erreur est transmise */}
             {showLog ? (
-              <div className="mt-7">
+              <div className="mt-7 flex flex-col items-center">
                 <button
                   type="button"
                   onClick={() => setDetailsOpen((value) => !value)}
@@ -198,7 +198,7 @@ export default function ErrorShell({
                 </button>
 
                 {detailsOpen ? (
-                  <div className="mt-3 overflow-hidden rounded-2xl bg-[#0B1220] shadow-lg shadow-[#0B1220]/20">
+                  <div className="mt-3 w-full overflow-hidden rounded-2xl bg-[#0B1220] shadow-lg shadow-[#0B1220]/20">
                     <div className="flex items-center justify-between gap-3 px-4 py-3">
                       <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-mint-300/90">
                         {t('common.errors.detailsTitle')}
@@ -220,41 +220,42 @@ export default function ErrorShell({
 
             {/* Support : bloc d'aide pleinement visible */}
             <div className="mt-8 flex flex-col gap-5 rounded-2xl bg-[#EEF4EC] p-5 sm:flex-row sm:items-center dark:bg-mint-500/10">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#DCEBDD] text-[#0E7A5F] dark:bg-mint-500/20 dark:text-mint-300">
+              <span className="mx-auto flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#DCEBDD] text-[#0E7A5F] sm:mx-0 dark:bg-mint-500/20 dark:text-mint-300">
                 <LifeBuoy className="h-6 w-6" aria-hidden="true" />
               </span>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 text-center sm:text-left">
                 <p className="text-[15px] font-semibold text-[#0F2C52] dark:text-white">{t('common.errors.supportTitle')}</p>
                 <p className="mt-0.5 text-[13px] leading-5 text-[#3F5245] dark:text-mint-100/80">{t('common.errors.supportBody')}</p>
               </div>
               <a
                 href="mailto:support@medisecours.batirlepays.com"
-                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-primary-900 px-5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-primary-800"
+                className="mx-auto inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-primary-900 px-5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-primary-800 sm:mx-0"
               >
                 <Mail className="h-4 w-4" aria-hidden="true" />
                 {t('common.errors.supportCta')}
               </a>
             </div>
 
-            {/* Signature de la plateforme */}
-            <div className="mt-8 flex items-center gap-4">
-              <svg viewBox="0 0 44 24" width="44" height="24" aria-hidden="true" className="shrink-0">
+            {/* Signature de la plateforme : nom et devise sur la même ligne */}
+            <div className="mt-8 flex items-center justify-center gap-3 whitespace-nowrap">
+              <svg viewBox="0 0 44 24" width="38" height="21" aria-hidden="true" className="shrink-0">
                 <path
                   d="M2 12h9l3.5-8 4.5 16 3.5-10 3 4.5H42"
                   fill="none"
                   stroke="#0E7A5F"
-                  strokeWidth="2"
+                  strokeWidth="2.2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   className="dark:stroke-mint-400"
                 />
               </svg>
-              <div>
-                <p className="font-display text-[16px] font-bold leading-none text-primary-500 dark:text-white">MediSecours+</p>
-                <p className="mt-1.5 max-w-[34ch] text-[12px] leading-5 text-[#51617A] dark:text-primary-200">
+              <p className="flex items-baseline gap-2">
+                <span className="font-display text-[14px] font-extrabold leading-none text-primary-500 sm:text-[15px] dark:text-white">MediSecours+</span>
+                <span aria-hidden="true" className="text-[#B9C4CB]">·</span>
+                <span className="text-[10px] leading-none text-[#51617A] sm:text-[11px] dark:text-primary-200">
                   {t('common.errors.tagline')}
-                </p>
-              </div>
+                </span>
+              </p>
             </div>
           </div>
         </main>

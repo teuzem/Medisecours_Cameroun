@@ -188,11 +188,16 @@ class AdminUserController extends AbstractController
         switch ($action) {
             case 'activer':
                 $user->setActif(true);
+                // Un compte banni reste banni : pas d'email de réactivation trompeur.
+                if (!$user->isBanni()) {
+                    $this->notifyAccountLifecycle($user, 'reactiver');
+                }
                 $message = 'Utilisateur active avec succes.';
                 break;
             case 'desactiver':
                 $user->setActif(false);
                 $this->sessionService->revokeUserSessions($user);
+                $this->notifyAccountLifecycle($user, 'desactiver');
                 $message = 'Utilisateur desactive avec succes.';
                 break;
             case 'bannir':
@@ -202,6 +207,7 @@ class AdminUserController extends AbstractController
                 $user->setBanniMotif($motif !== '' ? $motif : 'Bannissement décidé par un administrateur.');
                 $user->setBanniAt(new \DateTimeImmutable());
                 $this->sessionService->revokeUserSessions($user);
+                $this->notifyAccountLifecycle($user, 'bannir', (string) $user->getBanniMotif());
                 $message = 'Utilisateur banni avec succes.';
                 break;
             case 'debannir':
@@ -209,6 +215,7 @@ class AdminUserController extends AbstractController
                 $user->setActif(true);
                 $user->setBanniMotif(null);
                 $user->setBanniAt(null);
+                $this->notifyAccountLifecycle($user, 'debannir');
                 $message = 'Utilisateur debanni avec succes.';
                 break;
             default:
@@ -221,6 +228,21 @@ class AdminUserController extends AbstractController
             'message' => $message,
             'user' => $this->userSerializer->serialize($user),
         ]);
+    }
+
+    /** Envoie l'email correspondant à la décision de cycle de vie du compte. */
+    private function notifyAccountLifecycle(User $user, string $action, ?string $motif = null): void
+    {
+        try {
+            match ($action) {
+                'bannir' => $this->emailVerificationService->sendAccountBannedEmail($user, $motif ?? 'Bannissement décidé par un administrateur.', false),
+                'debannir', 'reactiver' => $this->emailVerificationService->sendAccountUnbannedEmail($user),
+                'desactiver' => $this->emailVerificationService->sendAccountDeactivatedEmail($user),
+                default => false,
+            };
+        } catch (\Throwable) {
+            // L'email ne bloque pas la décision admin.
+        }
     }
 
     private function findManagedUser(EntityManagerInterface $entityManager, string $id): Patient|Medecin|PersonnelSante|null

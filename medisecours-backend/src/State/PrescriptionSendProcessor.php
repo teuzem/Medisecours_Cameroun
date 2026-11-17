@@ -11,6 +11,8 @@ use App\Entity\Medecin;
 use App\Entity\OrdonnancePharmacie;
 use App\Entity\Prescription;
 use App\Repository\OrdonnancePharmacieRepository;
+use App\Service\ClinicalMailerService;
+use App\Service\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -22,6 +24,8 @@ class PrescriptionSendProcessor implements ProcessorInterface
         private readonly EntityManagerInterface $em,
         private readonly Security $security,
         private readonly OrdonnancePharmacieRepository $ordonnancePharmacieRepository,
+        private readonly NotificationService $notifications,
+        private readonly ClinicalMailerService $clinicalMailer,
     ) {
     }
 
@@ -78,6 +82,32 @@ class PrescriptionSendProcessor implements ProcessorInterface
         }
 
         $this->em->flush();
+
+        $patient = $prescription->getPatient();
+        if ($patient instanceof \App\Entity\Patient) {
+            $doctorName = trim(($user->getPrenom() ?? '') . ' ' . ($user->getNom() ?? ''));
+            try {
+                $this->notifications->create(
+                    $patient,
+                    'ORDONNANCE',
+                    'Nouvelle ordonnance',
+                    sprintf('Le Dr %s vous a transmis une ordonnance.', $doctorName !== '' ? $doctorName : 'votre médecin'),
+                    '/patient/prescriptions'
+                );
+                $this->em->flush();
+            } catch (\Throwable) {
+                // L'email ne bloque pas la transmission.
+            }
+            try {
+                $this->clinicalMailer->sendOrdonnanceTransmittedEmail(
+                    $patient,
+                    $doctorName !== '' ? $doctorName : 'votre médecin',
+                    (string) $prescription->getReference()
+                );
+            } catch (\Throwable) {
+                // L'email ne bloque pas la transmission.
+            }
+        }
 
         return $prescription;
     }

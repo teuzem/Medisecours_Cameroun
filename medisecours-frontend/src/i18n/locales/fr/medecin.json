@@ -411,7 +411,11 @@
       "to": "à",
       "saving": "Enregistrement…",
       "saveChanges": "Enregistrer les modifications",
-      "ordreLabel": "N° Ordre"
+      "ordreLabel": "N° Ordre",
+      "fromHour": "Heure de début du {{day}}",
+      "toHour": "Heure de fin du {{day}}",
+      "removeSlot": "Retirer les horaires du {{day}}",
+      "noReviews": "Pas encore d’avis"
     },
     "rapports": {
       "pageTitle": "Rapports de consultation",

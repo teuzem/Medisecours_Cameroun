@@ -70,6 +70,7 @@ class PersonnelController extends AbstractController
         private readonly MessageBusInterface $messageBus,
         private readonly PdfGeneratorService $pdfGenerator,
         private readonly SchemaSelfHeal $schemaSelfHeal,
+        private readonly \App\Service\EmailVerificationService $emailVerificationService,
         #[Autowire(service: 'limiter.auth_register')]
         private readonly RateLimiterFactory $registerLimiter,
     ) {
@@ -1745,6 +1746,11 @@ class PersonnelController extends AbstractController
             $manager = $membership->getUser();
             if ($manager instanceof User) {
                 $this->notifications->create($manager, 'PERSONNEL', $title, $body, $link);
+                try {
+                    $this->emailVerificationService->sendManagerNotificationEmail($manager, $title, $body, $link);
+                } catch (\Throwable) {
+                    // L'email ne bloque pas la notification.
+                }
             }
         }
         $this->em->flush();

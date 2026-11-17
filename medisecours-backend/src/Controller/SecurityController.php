@@ -162,6 +162,11 @@ class SecurityController extends AbstractController
         $factor->setLastCounter($counter);
         $this->entityManager->flush();
         $this->audit->log($user, 'mfa_enrolled', $request, ['factorId' => $factor->getId()]);
+        try {
+            $this->securityMailer->notifyMfaEnabled($user);
+        } catch (\Throwable) {
+            // L'email ne bloque pas la confirmation.
+        }
 
         return new JsonResponse(['ok' => true, 'enabled' => true]);
     }
@@ -408,6 +413,11 @@ class SecurityController extends AbstractController
         $this->entityManager->persist($key);
         $this->entityManager->flush();
         $this->audit->log($user, 'passkey_registered', $request, ['keyName' => $keyName]);
+        try {
+            $this->securityMailer->notifyPasskeyRegistered($user, $keyName);
+        } catch (\Throwable) {
+            // L'email ne bloque pas l'enregistrement.
+        }
 
         return new JsonResponse([
             'ok' => true,
@@ -449,9 +459,15 @@ class SecurityController extends AbstractController
             return $proofError;
         }
 
+        $keyName = (string) $key->getKeyName();
         $this->entityManager->remove($key);
         $this->entityManager->flush();
-        $this->audit->log($user, 'passkey_removed', $request, ['keyName' => $key->getKeyName()]);
+        $this->audit->log($user, 'passkey_removed', $request, ['keyName' => $keyName]);
+        try {
+            $this->securityMailer->notifyPasskeyRemoved($user, $keyName);
+        } catch (\Throwable) {
+            // L'email ne bloque pas la suppression.
+        }
 
         return $this->afterSecurityChange($user, $request);
     }
@@ -587,6 +603,11 @@ class SecurityController extends AbstractController
         $this->entityManager->persist($settings);
         $this->entityManager->flush();
         $this->audit->log($user, $enable ? 'advanced_protection_enabled' : 'advanced_protection_disabled', $request);
+        try {
+            $this->securityMailer->notifyAdvancedProtectionChanged($user, $enable);
+        } catch (\Throwable) {
+            // L'email ne bloque pas le changement.
+        }
 
         return new JsonResponse([
             'ok' => true,
@@ -853,6 +874,11 @@ class SecurityController extends AbstractController
         $revoked = $this->sessionService->revokeOtherFamilies($user, $currentFamily);
         $this->entityManager->flush();
         $this->audit->log($user, 'sessions_revoked_others', $request, ['count' => $revoked]);
+        try {
+            $this->securityMailer->notifySessionsRevokedOthers($user, $revoked);
+        } catch (\Throwable) {
+            // L'email ne bloque pas la révocation.
+        }
 
         return new JsonResponse(['ok' => true, 'revoked' => $revoked]);
     }

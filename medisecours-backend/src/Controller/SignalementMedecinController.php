@@ -10,6 +10,7 @@ use App\Entity\SignalementMedecin;
 use App\Repository\ConsultationRepository;
 use App\Repository\SignalementMedecinRepository;
 use App\Repository\UserRepository;
+use App\Service\EmailVerificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -27,6 +28,7 @@ final class SignalementMedecinController extends AbstractController
         UserRepository $users,
         ConsultationRepository $consultations,
         EntityManagerInterface $entityManager,
+        EmailVerificationService $emailVerificationService,
     ): JsonResponse {
         $patient = $this->getUser();
         if (!$patient instanceof Patient) {
@@ -70,6 +72,18 @@ final class SignalementMedecinController extends AbstractController
 
         $entityManager->persist($signalement);
         $entityManager->flush();
+
+        try {
+            $fullName = trim(($medecin->getPrenom() ?? '') . ' ' . ($medecin->getNom() ?? ''));
+            $this->emailVerificationService->notifyAdminsPendingValidationEmail(
+                'signalement',
+                $fullName !== '' ? $fullName : 'Un médecin',
+                (string) $medecin->getEmail(),
+                '/admin/signalements',
+            );
+        } catch (\Throwable) {
+            // L'email ne bloque pas le signalement.
+        }
 
         return $this->json([
             'id' => $signalement->getId(),

@@ -99,6 +99,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
       <Link href="/mentions-legales" className="text-primary-500 transition-colors hover:text-mint-600 dark:text-primary-200 dark:hover:text-mint-400">{t('visitor.legal.mentions.title')}</Link>
       <Link href="/confidentialite" className="text-primary-500 transition-colors hover:text-mint-600 dark:text-primary-200 dark:hover:text-mint-400">{t('visitor.legal.privacy.title')}</Link>
       <Link href="/conditions" className="text-primary-500 transition-colors hover:text-mint-600 dark:text-primary-200 dark:hover:text-mint-400">{t('visitor.legal.terms.title')}</Link>
+      <Link href="/donnees-de-sante" className="text-primary-500 transition-colors hover:text-mint-600 dark:text-primary-200 dark:hover:text-mint-400">{t('visitor.legal.healthData.title')}</Link>
       <Link href="/contact" className="text-primary-500 transition-colors hover:text-mint-600 dark:text-primary-200 dark:hover:text-mint-400">{t('visitor.search.pageContact')}</Link>
     </nav>
   )

@@ -59,7 +59,9 @@
       "faq": "Questions fréquentes",
       "blog": "Blog",
       "recherche": "Recherche",
-      "newsletter": "Newsletter"
+      "newsletter": "Newsletter",
+      "medecin": "Espace médecin",
+      "personnel": "Espace personnel de santé"
     },
     "fields": {
       "phoneValid": "Numéro valide.",
@@ -1908,7 +1910,39 @@
       "lastName": "Nom",
       "memberSince": "Membre depuis {{date}}",
       "addFirstName": "Ajouter le prénom",
-      "addLastName": "Ajouter le nom"
+      "addLastName": "Ajouter le nom",
+      "personnelLabel": "Personnel de santé",
+      "titlePersonnel": "Profil personnel",
+      "introStaff": "Vos informations professionnelles, vos disponibilités et vos liens publics. C’est ce que vos patients consultent avant de vous confier leurs soins.",
+      "positionTitle": "Poste et établissement",
+      "postType": "Type de personnel",
+      "postTypeShort": "Poste",
+      "functionNumber": "Fonction",
+      "establishment": "Établissement",
+      "positionManagedByEstablishment": "Le poste, la fonction et l’établissement sont gérés par votre établissement.",
+      "profileLabel": "Mon profil",
+      "completionHintStaff": "Un profil complet rassure vos patients et vos équipes : mise à jour, validée, prête pour la consultation.",
+      "dayCount": "jour",
+      "daysCount": "jours",
+      "loadingStats": "Chargement des statistiques",
+      "publicProfile": "Profil public",
+      "viewPublicProfile": "Voir mon profil public",
+      "personnelTypes": {
+        "RECEPTIONNISTE": "Réceptionniste",
+        "INFIRMIER": "Infirmier",
+        "AIDE_SOIGNANT": "Aide-soignant",
+        "PHARMACIEN": "Pharmacien",
+        "AMBULANCIER": "Ambulancier",
+        "SAGE_FEMME": "Sage-femme",
+        "TECHNICIEN_LABO": "Technicien de laboratoire",
+        "MANIPULATEUR_RADIO": "Manipulateur radio",
+        "ARCHIVISTE": "Archiviste"
+      },
+      "personnelValidation": {
+        "EN_ATTENTE": "En attente de validation",
+        "VALIDE": "Compte validé",
+        "REJETE": "Profil rejeté"
+      }
     },
     "chatPreview": {
       "messages": "MESSAGES",
@@ -2957,7 +2991,94 @@
             "Les présentes conditions sont soumises au droit applicable au Cameroun. À défaut de résolution amiable, les tribunaux compétents de Yaoundé sont seuls habilités."
           ]
         }
-      }
+      },
+      "healthData": {
+        "title": "Protection des données de santé",
+        "intro": "La santé est une donnée sensible. Cette charte explique le cadre juridique qui protège vos données de santé sur MediSecours : quels textes, quels droits, quelles garanties, pour le Cameroun.",
+        "sections": {
+          "cadre": [
+            "La présente charte définit le cadre juridique dans lequel MediSecours, plateforme numérique de santé conçue pour le Cameroun, collecte, traite, conserve et protège les données de santé des personnes qui utilisent ses services.",
+            "MediSecours est soumis aux textes suivants : la Loi n° 2024/017 du 23 décembre 2024 relative à la protection des données à caractère personnel au Cameroun ; la Loi n° 2010/012 du 21 décembre 2010 relative à la cybersécurité et à la cybercriminalité au Cameroun ; la Loi n° 2010/021 du 21 décembre 2010 relative au commerce électronique au Cameroun ; la Loi n° 96/03 du 4 janvier 1996 portant loi-cadre dans le domaine de la santé au Cameroun ; la Loi n° 90/035 du 10 août 1990 relative à l’exercice et à l’organisation de la médecine au Cameroun ; la Loi n° 64/LF/23 du 13 novembre 1964 portant protection de la santé publique ; la Charte africaine des droits de l’homme et des peuples, notamment son article 16 ; la Convention de l’Union africaine sur la cybersécurité et la protection des données personnelles (Malabo, 2014), entrée en vigueur en juin 2023 ; ainsi que le Plan stratégique national de santé numérique (PSNSN 2020-2024, puis 2026-2030) publié par le Ministère de la Santé Publique.",
+            "La Loi n° 2024/017 du 23 décembre 2024 fait des données de santé des données à caractère personnel sensibles. Leur traitement obéit à des formalités préalables et à un contrôle renforcé de l’Autorité de protection des données à caractère personnel (APDP)."
+          ],
+          "donnees": [
+            "Données d’identité et de contact : nom, prénom, date et lieu de naissance, sexe, adresse, quartier, ville, région, numéros de téléphone, adresse électronique, photographie de profil.",
+            "Données de santé au sens de la Loi n° 2024/017 : groupe sanguin, allergies connues, antécédents médicaux et chirurgicaux, traitements en cours, constantes vitales (tension artérielle, température, pouls, saturation en oxygène, glycémie), consultations et motifs, prescriptions et délivrances, résultats d’analyses et d’imagerie, données de grossesse et de vaccination de l’enfant, suivis post-nataux.",
+            "Données générées par l’usage : journaux de connexion, historique des actions tracées au dossier médical (accès, création, modification, échec), notifications envoyées, échanges de messagerie sécurisée avec les professionnels, avis publiés sur les établissements.",
+            "Données techniques et de navigation : type d’appareil, navigateur, adresses IP, préférences de langue et de thème, cookies strictement nécessaires au fonctionnement du service."
+          ],
+          "bases": [
+            "L’exécution du contrat de soins qui unit la personne à l’établissement de santé ou au professionnel qui la prend en charge constitue la base principale du traitement : sans elle, aucun acte de soins ne peut être coordonné.",
+            "Le consentement explicite et révocable de la personne, recueilli lors de la création du compte ou avant un acte spécifique, par exemple le déclenchement d’une alerte SOS ou le partage d’un document médical.",
+            "La sauvegarde des intérêts vitaux de la personne lorsque celle-ci n’est pas en mesure de donner son consentement (urgence médicale, perte de connaissance, mineur en danger).",
+            "Le respect d’une obligation légale à laquelle le responsable de traitement est soumis (déclaration des naissances, veille sanitaire, surveillance épidémiologique, statistiques de santé nationales transmises sous forme agrégée et anonymisée).",
+            "L’intérêt public pour les données agrégées et anonymisées transmises au Ministère de la Santé Publique dans le cadre du Système d’Information Sanitaire National (DHIS2)."
+          ],
+          "principes": [
+            "Finalité déterminée, explicite et légitime : chaque donnée collectée répond à un objectif déclaré (coordination des soins, continuité des soins, sécurité du patient, conformité légale). Aucune donnée n’est traitée pour une finalité incompatible avec la raison de sa collecte.",
+            "Minimisation : seules les données strictement nécessaires au service rendu sont demandées. Les champs non obligatoires sont identifiés comme facultatifs et jamais utilisés pour du profilage commercial.",
+            "Exactitude et mise à jour : les données sont vérifiées à chaque interaction ; la personne peut rectifier elle-même la plupart d’entre elles depuis son profil.",
+            "Transparence : cette charte, la politique de confidentialité et les mentions légales sont accessibles sans compte, dans un langage clair et compréhensible.",
+            "Durée de conservation limitée : les dossiers de santé sont conservés pendant vingt (20) ans à compter de la clôture, puis archivés selon les modalités prévues par la loi avant destruction sécurisée. Les données de compte sont supprimées dans les douze (12) mois suivant la clôture définitive du compte sur demande.",
+            "Intégrité et confidentialité : accès restreint, chiffrement, journalisation des accès et procédures d’élimination documentées."
+          ],
+          "secret": [
+            "Le secret médical est un droit fondamental de la personne et un devoir du professionnel. Il est protégé par le Code pénal camerounais (violation du secret professionnel) et par le Code de déontologie médicale. La plateforme le reprend intégralement à son compte.",
+            "Seuls les professionnels de santé habilités, validés par leur établissement et affectés à la prise en charge de la personne, peuvent accéder à son dossier. Chaque accès est horodaté et journalisé ; la personne peut consulter ce journal dans la mesure permise par la loi.",
+            "Les établissements n’accèdent qu’aux dossiers des patients qu’ils prennent en charge, dans le cadre de leur relation de soins. Aucun établissement, aucun manager et aucune autorité administrative n’accède aux données d’une personne hors ce cadre.",
+            "Le personnel administratif, les pharmaciens et les archivistes n’accèdent qu’aux seuls champs nécessaires à l’exécution de leurs tâches (délivrance, accueil, archivage), jamais à l’intégralité du dossier clinique hors cas dûment justifiés.",
+            "Aucune donnée de santé n’est cédée, vendue, louée ou communiquée à des tiers commerciaux. Toute pression, requête ou décision administrative visant à obtenir un dossier en dehors du cadre légal est refusée et signalée à l’Autorité de protection des données."
+          ],
+          "droits": [
+            "Droit à l’information : vous êtes informé des traitements, de leurs finalités, des destinataires et de la durée de conservation avant tout recueil.",
+            "Droit d’accès : vous pouvez consulter l’intégralité de votre dossier depuis votre espace patient, sans frais ni justification.",
+            "Droit de rectification : vous pouvez corriger vos données d’identité et compléter votre dossier médical à tout moment auprès de l’établissement qui vous suit.",
+            "Droit à l’effacement : vous pouvez demander la suppression de votre compte. Les données strictement nécessaires à la conservation légale du dossier médical sont conservées jusqu’au terme de leur durée légale, puis éliminées.",
+            "Droit à la limitation du traitement et droit d’opposition : vous pouvez demander la suspension d’un traitement déterminé, sauf obligation légale impérieuse ou intérêt vital.",
+            "Droit à la portabilité : sur demande écrite, vos données vous sont restituées dans un format structuré, couramment utilisé et interopérable.",
+            "Droit de réclamation : vous pouvez saisir l’Autorité de protection des données à caractère personnel (APDP) créée par la Loi n° 2024/017, ainsi que le Ministère de la Santé Publique pour tout manquement constaté."
+          ],
+          "securite": [
+            "Hébergement : les données sont hébergées sur des serveurs situés au Cameroun, dans le respect des obligations nationales de protection des données de santé. Aucune donnée de santé n’est transférée hors du pays sans base légale ni autorisation expresse.",
+            "Chiffrement : les échanges entre votre appareil et la plateforme sont chiffrés (TLS). Les mots de passe ne sont jamais stockés en clair : ils sont hachés avec des algorithmes résistants. Les sauvegardes sont elles-mêmes chiffrées.",
+            "Journal d’accès : chaque consultation, création, modification ou export du dossier est enregistré (identité, horodatage, motif). Ce journal est inviolable et conservé conformément à la loi.",
+            "Sécurité physique et organisationnelle : accès restreint aux locaux, procédures de sauvegarde quotidienne, tests de restauration, politique de mots de passe robustes, double authentification pour les comptes sensibles.",
+            "Notification des incidents : tout incident susceptible d’affecter vos données est notifié à l’Autorité de protection des données et aux personnes concernées dans les délais prévus par la Loi n° 2024/017."
+          ],
+          "destinataires": [
+            "Les professionnels de santé habilités de votre établissement de prise en charge, dans le cadre strict de votre relation de soins.",
+            "Les établissements où vous avez ouvert un dossier, chacun pour les seuls patients qu’il suit.",
+            "Le Ministère de la Santé Publique, uniquement sous forme agrégée et anonymisée, dans le cadre du Système d’Information Sanitaire National (DHIS2) et de la Planification Stratégique de la Couverture Santé Universelle.",
+            "Les services d’état civil (BUNEC), pour la déclaration unique des naissances enregistrées dans la plateforme, conformément aux textes en vigueur.",
+            "Les autorités judiciaires et administratives uniquement sur réquisition légale écrite, motivée et proportionnée, et jamais de manière préventive ou exploratoire.",
+            "Aucun tiers commercial, régie publicitaire, plateforme d’analyse comportementale ou fournisseur de services marketing n’est destinataire de données de santé."
+          ],
+          "limites": [
+            "MediSecours est une plateforme de coordination des soins, pas un dispositif médical. Elle ne pose aucun diagnostic et ne délivre aucun certificat d’aptitude physique. Les actes de soins sont accomplis sous la responsabilité exclusive des professionnels habilités qui vous prennent en charge.",
+            "En cas de doute clinique, de symptôme inquiétant ou d’urgence vitale, contactez immédiatement le 119 ou rendez-vous au service d’urgence le plus proche. La plateforme ne remplace pas l’accueil ni la prise en charge hospitalière.",
+            "La plateforme ne peut être tenue responsable des informations inexactes que vous avez vous-même saisies ; elle vous invite à les vérifier régulièrement.",
+            "Les avis et contenus publiés par les utilisateurs n’engagent que leurs auteurs ; ils sont modérés et peuvent être retirés sur signalement fondé."
+          ],
+          "contact": [
+            "Pour toute question relative à cette charte, à vos données de santé ou à l’exercice de vos droits : contact@medisecours.batirlepays.com, ou le formulaire de contact de la plateforme. Réponse sous vingt-quatre (24) heures ouvrées.",
+            "L’Autorité de protection des données à caractère personnel (APDP), créée par la Loi n° 2024/017 du 23 décembre 2024, est compétente pour toute réclamation relative à un traitement de vos données à caractère personnel.",
+            "Le Ministère de la Santé Publique (MINSANTE) est compétent pour tout manquement portant sur la qualité et la sécurité des soins."
+          ]
+        }
+      },
+      "healthDataCadre": "Cadre juridique applicable",
+      "healthDataDonnees": "Nature des données traitées",
+      "healthDataBases": "Base légale et finalités",
+      "healthDataPrincipes": "Principes du traitement",
+      "healthDataSecret": "Secret médical et accès professionnel",
+      "healthDataDroits": "Vos droits",
+      "healthDataSecurite": "Hébergement et sécurité",
+      "healthDataDestinataires": "Destinataires des données",
+      "healthDataLimites": "Limites et responsabilités",
+      "healthDataContact": "Autorités de contrôle et contact",
+      "supportTitle": "Une question sur ce document ?",
+      "supportBody": "Écrivez-nous : nous répondons sous vingt-quatre (24) heures ouvrées.",
+      "supportCta": "Écrire au support"
     },
     "search": {
       "title": "Recherche globale",

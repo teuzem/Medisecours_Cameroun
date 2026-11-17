@@ -11,6 +11,7 @@ use App\Entity\EtablissementEquipe;
 use App\Entity\PersonnelSante;
 use App\Repository\CentreDeSanteRepository;
 use App\Repository\EtablissementEquipeRepository;
+use App\Service\EmailVerificationService;
 use App\Service\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -38,6 +39,7 @@ class PersonnelValidationController extends AbstractController
         private readonly EtablissementEquipeRepository $equipe,
         private readonly CentreDeSanteRepository $centres,
         private readonly NotificationService $notifications,
+        private readonly EmailVerificationService $emailVerificationService,
     ) {
     }
 
@@ -185,6 +187,15 @@ class PersonnelValidationController extends AbstractController
                 : 'Votre demande a été rejetée. Motif : '.$motif,
             '/personnel'
         );
+        try {
+            if ($decision === PersonnelSante::VALIDATION_VALIDE) {
+                $this->emailVerificationService->sendPersonnelValidatedEmail($personnel, $centre->getNom() ?? 'votre établissement');
+            } else {
+                $this->emailVerificationService->sendPersonnelRejectedEmail($personnel, $centre->getNom() ?? 'votre établissement', (string) $motif);
+            }
+        } catch (\Throwable) {
+            // L'email ne bloque pas la décision.
+        }
         $this->em->flush();
 
         return new JsonResponse([

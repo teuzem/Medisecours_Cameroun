@@ -48,6 +48,7 @@ class DemandeSosProcessor implements ProcessorInterface
         private readonly EtablissementEquipeRepository $equipeRepository,
         private readonly MessageBusInterface $messageBus,
         private readonly EntityManagerInterface $em,
+        private readonly \App\Service\ClinicalMailerService $clinicalMailer,
     ) {
     }
 
@@ -208,39 +209,66 @@ class DemandeSosProcessor implements ProcessorInterface
     private function notifyCreation(DemandeSos $sos, ?CentreDeSante $cible): void
     {
         $targets = [];
+        $recipients = [];
         if ($cible) {
             foreach ($this->equipeRepository->findActiveByCentre($cible->getId()) as $membre) {
-                if ($membre->getUser()) {
-                    $targets[] = (string) $membre->getUser()->getId();
+                $user = $membre->getUser();
+                if ($user !== null) {
+                    $targets[] = (string) $user->getId();
+                    $recipients[] = $user;
                 }
             }
         }
         $targets = array_values(array_unique($targets));
-        if ($targets === []) {
-            return;
+
+        $sosSnapshot = [
+            'id' => $sos->getId(),
+            'nom' => $sos->getNom(),
+            'telephone' => $sos->getTelephone(),
+            'description' => $sos->getDescription(),
+            'latitude' => $sos->getLatitude(),
+            'longitude' => $sos->getLongitude(),
+            'gravite' => $sos->getGravite(),
+        ];
+        foreach ($recipients as $recipient) {
+            try {
+                $this->clinicalMailer->sendSosAlertEmail($recipient, $sosSnapshot, 'etablissement', $cible?->getNom() ?? '');
+            } catch (\Throwable) {
+                // L'email ne bloque pas la chaîne d'alerte.
+            }
         }
 
-        $this->messageBus->dispatch(new WebSocketNotification(
-            'sos_creee',
-            [
-                'id' => $sos->getId(),
-                'statut' => $sos->getStatut(),
-                'nom' => $sos->getNom(),
-                'telephone' => $sos->getTelephone(),
-                'description' => mb_substr((string) $sos->getDescription(), 0, 200),
-                'latitude' => $sos->getLatitude(),
-                'longitude' => $sos->getLongitude(),
-                'createdAt' => $sos->getCreatedAt()->format('c'),
-                'preuve' => $sos->getPreuvePhoto() !== null,
-                'etablissement' => $cible ? ['id' => $cible->getId(), 'nom' => $cible->getNom()] : null,
-            ],
-            $targets
-        ));
+        if ($targets !== []) {
+            $this->messageBus->dispatch(new WebSocketNotification(
+                'sos_creee',
+                [
+                    'id' => $sos->getId(),
+                    'statut' => $sos->getStatut(),
+                    'nom' => $sos->getNom(),
+                    'telephone' => $sos->getTelephone(),
+                    'description' => mb_substr((string) $sos->getDescription(), 0, 200),
+                    'latitude' => $sos->getLatitude(),
+                    'longitude' => $sos->getLongitude(),
+                    'createdAt' => $sos->getCreatedAt()->format('c'),
+                    'preuve' => $sos->getPreuvePhoto() !== null,
+                    'etablissement' => $cible ? ['id' => $cible->getId(), 'nom' => $cible->getNom()] : null,
+                ],
+                $targets
+            ));
+        }
 
         // Canal du centre de contrôle national : chaque nouvelle alerte doit
         // remonter jusqu'à l'administration, y compris hors établissement cible.
         $admins = AdminSosController::idsAdministrateurs($this->em);
         if ($admins !== []) {
+            $adminUsers = $this->em->getRepository(\App\Entity\User::class)->findBy(['id' => $admins]);
+            foreach ($adminUsers as $admin) {
+                try {
+                    $this->clinicalMailer->sendSosAlertEmail($admin, $sosSnapshot, 'admin');
+                } catch (\Throwable) {
+                    // L'email ne bloque pas la chaîne d'alerte.
+                }
+            }
             $this->messageBus->dispatch(new WebSocketNotification(
                 'sos_admin',
                 [

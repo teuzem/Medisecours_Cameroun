@@ -74,6 +74,53 @@ final class NewsletterEmailService
         }
     }
 
+    /** Bienvenue après confirmation de la lettre santé (double opt-in validé). */
+    public function sendWelcome(string $email, string $locale = 'fr'): bool
+    {
+        $isEnglish = $locale === 'en';
+        $appUrl = rtrim($this->appUrl, '/');
+
+        $bodyFr = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '"><strong>Bienvenue dans la lettre santé ' . EmailBrand::strong('MediSecours+') . '</strong></p>'
+            . '<p style="margin:0 0 12px 0">Votre inscription est confirmée. Vous recevrez désormais nos conseils pratiques sur la santé au quotidien, la prévention et le bon usage des services de santé.</p>'
+            . '<p style="margin:0 0 12px 0">À très bientôt dans vos boîtes de réception.</p>';
+        $bodyEn = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '"><strong>Welcome to the MediSecours+ health letter</strong></p>'
+            . '<p style="margin:0 0 12px 0">Your subscription is confirmed. You will now receive our practical advice on everyday health, prevention and getting the most out of health services.</p>'
+            . '<p style="margin:0 0 12px 0">See you soon in your inbox.</p>';
+
+        $html = EmailBrand::layout(
+            $isEnglish ? 'Welcome to the MediSecours+ health letter' : 'Bienvenue dans la lettre santé MediSecours+',
+            $isEnglish ? 'Your subscription to the MediSecours+ health letter is confirmed.' : 'Votre inscription à la lettre santé MediSecours+ est confirmée.',
+            $isEnglish ? $bodyEn : $bodyFr,
+            $isEnglish
+                ? 'You are receiving this email because you confirmed your subscription to the MediSecours+ health letter.'
+                : 'Vous recevez cet email parce que vous avez confirmé votre inscription à la lettre santé MediSecours+.',
+            $appUrl,
+        );
+
+        $text = $isEnglish
+            ? "Welcome to the MediSecours+ health letter.\nYour subscription is confirmed. You will now receive practical advice on everyday health.\n\nhttps://medisecours.batirlepays.com/newsletter\n\nMediSecours+"
+            : "Bienvenue dans la lettre santé MediSecours+.\nVotre inscription est confirmée. Vous recevrez nos conseils pratiques sur la santé au quotidien.\n\nhttps://medisecours.batirlepays.com/newsletter\n\nMediSecours+";
+
+        $message = (new Email())
+            ->from(sprintf('%s <%s>', $this->senderName, $this->senderEmail))
+            ->to($email)
+            ->replyTo($this->senderEmail)
+            ->subject($isEnglish ? 'Welcome to the MediSecours+ health letter' : 'Bienvenue dans la lettre santé MediSecours+')
+            ->html($html)
+            ->text($text);
+
+        try {
+            $this->mailer->send($message);
+            $this->logger->info('Email de bienvenue newsletter envoyé.', ['email' => $email]);
+
+            return true;
+        } catch (\Throwable $e) {
+            $this->logger->error('Échec envoi email de bienvenue newsletter.', ['email' => $email, 'message' => $e->getMessage()]);
+
+            return false;
+        }
+    }
+
     /** @return array{0: string, 1: string, 2: string} */
     private function buildFrenchConfirmation(string $confirmUrl, string $unsubscribeUrl, string $email): array
     {

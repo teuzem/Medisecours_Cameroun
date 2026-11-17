@@ -15,6 +15,7 @@ use App\Message\WebSocketNotification;
 use App\Repository\DossierMedicalRepository;
 use App\Repository\EtablissementEquipeRepository;
 use App\Service\LaboratoryDocumentStorage;
+use App\Service\ClinicalMailerService;
 use App\Service\NotificationService;
 use App\Service\SchemaSelfHeal;
 use Doctrine\ORM\EntityManagerInterface;
@@ -54,6 +55,7 @@ class LaboratoireController extends AbstractController
         private readonly NotificationService $notifications,
         private readonly MessageBusInterface $messageBus,
         private readonly LaboratoryDocumentStorage $documentStorage,
+        private readonly ClinicalMailerService $clinicalMailer,
         private readonly SchemaSelfHeal $schemaSelfHeal,
     ) {
     }
@@ -583,6 +585,12 @@ class LaboratoireController extends AbstractController
 
         $patient = $examen->getPatient();
         if ($patient instanceof Patient) {
+            try {
+                $this->clinicalMailer->sendResultsAvailableEmail($patient, (string) $examen->getTypeExamen(), (string) $examen->getNumero(), '/patient/dossier');
+            } catch (\Throwable) {
+                // L'email ne bloque pas la publication.
+            }
+
             $this->notifications->create(
                 $patient,
                 'LABO',

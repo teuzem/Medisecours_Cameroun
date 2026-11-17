@@ -7,9 +7,12 @@ namespace App\Controller;
 use App\Entity\DossierEvenement;
 use App\Entity\OrdonnancePharmacie;
 use App\Entity\PersonnelSante;
+use App\Entity\User;
 use App\Message\WebSocketNotification;
 use App\Repository\EtablissementEquipeRepository;
 use App\Repository\OrdonnancePharmacieRepository;
+use App\Service\ClinicalMailerService;
+use App\Service\EmailVerificationService;
 use App\Service\NotificationService;
 use App\Service\PdfGeneratorService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -52,6 +55,8 @@ class PharmacieController extends AbstractController
         private readonly NotificationService $notifications,
         private readonly MessageBusInterface $messageBus,
         private readonly PdfGeneratorService $pdfGenerator,
+        private readonly ClinicalMailerService $clinicalMailer,
+        private readonly EmailVerificationService $emailVerificationService,
     ) {
     }
 
@@ -199,6 +204,16 @@ class PharmacieController extends AbstractController
                 'Votre ordonnance au '.$ordonnance->getCentre()?->getNom().' est réglée. Vous pouvez demander l\'administration.',
                 '/patient/prescriptions'
             );
+            try {
+                $this->clinicalMailer->sendOrdonnanceReadyEmail(
+                    $patient,
+                    (string) ($ordonnance->getPrescription()?->getReference() ?? ('ORD-' . $ordonnance->getId())),
+                    (string) $ordonnance->getCentre()?->getNom(),
+                    'Payée',
+                );
+            } catch (\Throwable) {
+                // L'email ne bloque pas la confirmation de paiement.
+            }
         }
         $this->notifyManagers($ordonnance, 'Ordonnance payée', sprintf(
             'Ordonnance #%d payée (%s %s).',
@@ -547,8 +562,13 @@ class PharmacieController extends AbstractController
 
         foreach ($managers as $membership) {
             $manager = $membership->getUser();
-            if ($manager) {
+            if ($manager instanceof User) {
                 $this->notifications->create($manager, 'PHARMACIE', $title, $body, '/espace-etablissement');
+                try {
+                    $this->emailVerificationService->sendManagerNotificationEmail($manager, $title, $body, '/espace-etablissement');
+                } catch (\Throwable) {
+                    // L'email ne bloque pas la notification.
+                }
             }
         }
     }

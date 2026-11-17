@@ -218,9 +218,8 @@
       "messageFallback": "Message"
     },
     "errors": {
-      "photoCaption": "Médecin et infirmière en salle",
-      "photoCredit": "Photo : Happi Raphael (CC BY-SA 4.0)",
-      "photoLine": "Des équipes soignantes et des établissements vérifiés, à portée de main.",
+      "photoCaption": "Médecin et infirmière · Happi Raphael, CC BY-SA 4.0",
+      "photoLine": "Des équipes soignantes, à portée de main.",
       "copyReport": "Copier le rapport",
       "copied": "Rapport copié",
       "detailsShow": "Afficher le détail technique",
@@ -231,34 +230,34 @@
       "retry": "Réessayer",
       "notFound": {
         "code": "HTTP 404",
-        "title": "Cette page n’existe pas.",
-        "description": "Le lien est peut-être ancien, ou l’adresse a changé après une mise à jour. Rien n’est perdu : votre dossier, vos messages et les établissements vous attendent à l’accueil."
+        "title": "Cette page n’existe pas",
+        "description": "Le lien a peut-être changé. Votre dossier et vos établissements vous attendent à l’accueil."
       },
       "serverError": {
         "code": "HTTP 500",
-        "title": "Un incident est survenu.",
-        "description": "La page n’a pas réussi à s’afficher. Vos données sont en sécurité. Relancez le chargement ; si le problème revient, copiez le rapport technique et envoyez-le au support."
+        "title": "Un incident est survenu",
+        "description": "La page n’a pas réussi à s’afficher. Vos données sont en sécurité. Rechargez la page."
       },
       "forbidden": {
         "code": "HTTP 403",
-        "title": "Cet espace est réservé à un autre rôle.",
-        "description": "Votre compte n’a pas les droits nécessaires pour voir cette page. Si vous pensez que c’est une erreur, écrivez au manager de votre établissement ou au support."
+        "title": "Accès réservé à votre rôle",
+        "description": "Droits insuffisants pour cette page. Écrivez au manager de votre établissement ou au support."
       },
       "unauthorized": {
         "code": "HTTP 401",
-        "title": "Il faut être connecté pour voir ça.",
-        "description": "Cette page est réservée aux comptes MediSecours. Connectez-vous, ou créez votre compte en quelques minutes.",
+        "title": "Connexion requise",
+        "description": "Cette page est réservée aux comptes MediSecours. Connectez-vous pour continuer.",
         "primary": "Se connecter",
         "secondary": "Créer un compte"
       },
       "supportTitle": "Un souci persiste ?",
       "supportBody": "L’équipe MediSecours répond par email en moins de 24 h ouvrées.",
       "supportCta": "Écrire au support",
-      "tagline": "La plateforme médicale d’urgence et de proximité du Cameroun.",
+      "tagline": "L’urgence médicale, partout au Cameroun.",
       "unavailable": {
         "code": "HTTP 503",
-        "title": "Le service est momentanément indisponible.",
-        "description": "MediSecours fait l’objet d’une maintenance ou d’un incident côté serveur. Rechargez la page dans quelques minutes ; vos données vous attendent, rien n’est perdu."
+        "title": "Service indisponible",
+        "description": "MediSecours est en maintenance ou rencontre un incident serveur. Rechargez."
       }
     },
     "boundaryPanelTitle": "Cette section n’a pas pu s’afficher",
@@ -794,7 +793,8 @@
     "availability": "Réponse sous 24 h ouvrées",
     "rights": "Tous droits réservés.",
     "designed": "Conçu et développé par",
-    "madeIn": "Conçue et développée à Saint Jean, Etok-Koss, Yaoundé, Cameroun",
-    "baseline": "Votre espace de santé au quotidien : suivis, ordonnances, rappels et urgences."
+    "baseline": "Votre espace de santé au quotidien : suivis, ordonnances, rappels et urgences.",
+    "healthData": "Données de santé",
+    "whatsappAria": "WhatsApp : ouvrir une conversation avec MediSecours au {{phone}}"
   }
 }

@@ -141,6 +141,12 @@ final class NewsletterController extends AbstractController
         $subscriber->confirm();
         $this->em->flush();
 
+        try {
+            $this->emailService->sendWelcome((string) $subscriber->getEmail(), $subscriber->getLocale());
+        } catch (\Throwable) {
+            // Le bienvenue ne bloque pas la confirmation.
+        }
+
         return $this->json(['status' => 'confirmed']);
     }
 

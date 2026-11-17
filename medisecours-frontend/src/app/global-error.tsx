@@ -117,23 +117,25 @@ export default function GlobalError({
             <h1
               style={{
                 margin: 0,
+                textAlign: 'center',
                 fontFamily: '"Archivo", "Arial Narrow", sans-serif',
-                fontSize: 'clamp(1.75rem, 4.5vw, 2.4rem)',
+                fontSize: 'clamp(1.55rem, 0.9rem + 2.6vw, 2.4rem)',
                 fontWeight: 700,
-                lineHeight: 1.06,
+                lineHeight: 1.08,
                 letterSpacing: '-0.025em',
                 color: '#0F2C52',
+                textWrap: 'balance',
               }}
             >
               Un incident est survenu.
             </h1>
-            <p style={{ margin: '18px 0 0', maxWidth: '50ch', fontSize: 16, lineHeight: 1.65, color: '#4D5D72' }}>
+            <p style={{ margin: '18px 0 0', textAlign: 'center', fontSize: 16, lineHeight: 1.65, color: '#4D5D72' }}>
               La page n’a pas réussi à s’afficher. Vos données sont en sécurité.
               Relancez le chargement ; si le problème revient, copiez le rapport
               technique et envoyez-le au support.
             </p>
 
-            <div style={{ marginTop: 28, display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+            <div style={{ marginTop: 28, display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
               <button
                 type="button"
                 onClick={() => retry()}
@@ -177,10 +179,12 @@ export default function GlobalError({
               onClick={() => setDetailsOpen((open) => !open)}
               aria-expanded={detailsOpen}
               style={{
-                marginTop: 24,
-                display: 'inline-flex',
+                marginTop: 26,
+                display: 'flex',
                 alignItems: 'center',
                 gap: 6,
+                marginLeft: 'auto',
+                marginRight: 'auto',
                 background: 'none',
                 border: 'none',
                 padding: 0,
@@ -191,6 +195,7 @@ export default function GlobalError({
                 textDecorationColor: '#D8D2C2',
                 textUnderlineOffset: 4,
                 cursor: 'pointer',
+                textAlign: 'center',
               }}
             >
               {detailsOpen ? 'Masquer le détail technique' : 'Afficher le détail technique'}
@@ -323,25 +328,26 @@ export default function GlobalError({
             </div>
 
             {/* Signature de la plateforme */}
-            <div style={{ marginTop: 30, display: 'flex', alignItems: 'center', gap: 16 }}>
-              <svg viewBox="0 0 44 24" width="44" height="24" aria-hidden="true" style={{ flexShrink: 0 }}>
+            <div style={{ marginTop: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, whiteSpace: 'nowrap' }}>
+              <svg viewBox="0 0 44 24" width="38" height="21" aria-hidden="true" style={{ flexShrink: 0 }}>
                 <path
                   d="M2 12h9l3.5-8 4.5 16 3.5-10 3 4.5H42"
                   fill="none"
                   stroke="#0E7A5F"
-                  strokeWidth="2"
+                  strokeWidth="2.2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               </svg>
-              <div>
-                <p style={{ margin: 0, fontFamily: '"Archivo", "Arial Narrow", sans-serif', fontSize: 16, fontWeight: 800, lineHeight: 1, color: '#0F2C52' }}>
+              <p style={{ margin: 0, display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                <span style={{ fontFamily: '"Archivo", "Arial Narrow", sans-serif', fontSize: 14, fontWeight: 800, lineHeight: 1, color: '#0F2C52' }}>
                   MediSecours+
-                </p>
-                <p style={{ margin: '6px 0 0', maxWidth: '34ch', fontSize: 12, lineHeight: 1.5, color: '#51617A' }}>
-                  La plateforme médicale d’urgence et de proximité du Cameroun.
-                </p>
-              </div>
+                </span>
+                <span style={{ color: '#B9C4CB' }}>·</span>
+                <span style={{ fontSize: 11, lineHeight: 1, color: '#51617A' }}>
+                  L’urgence médicale, partout au Cameroun.
+                </span>
+              </p>
             </div>
           </div>
         </main>

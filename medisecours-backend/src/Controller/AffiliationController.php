@@ -10,6 +10,7 @@ use App\Entity\Medecin;
 use App\Entity\User;
 use App\Repository\AffiliationMedecinRepository;
 use App\Repository\EtablissementEquipeRepository;
+use App\Service\EmailVerificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -38,6 +39,7 @@ class AffiliationController extends AbstractController
         private EntityManagerInterface $em,
         private AffiliationMedecinRepository $affiliationRepository,
         private EtablissementEquipeRepository $equipeRepository,
+        private EmailVerificationService $emailVerificationService,
     ) {
     }
 
@@ -134,6 +136,17 @@ class AffiliationController extends AbstractController
 
         $affiliation->setStatut($statut)->setUpdatedAt(new \DateTimeImmutable());
         $this->em->flush();
+
+        try {
+            $medecin = $affiliation->getMedecin();
+            if ($medecin instanceof \App\Entity\Medecin && $medecin->getEmail()) {
+                $centreNom = $centre?->getNom() ?? 'votre établissement';
+                $motif = isset($data['motif']) && is_string($data['motif']) ? trim($data['motif']) : null;
+                $this->emailVerificationService->sendAffiliationDecisionEmail($medecin, $centreNom, $statut, $motif);
+            }
+        } catch (\Throwable) {
+            // L'email ne bloque pas la décision.
+        }
 
         return new JsonResponse(['affiliation' => self::serializeAffiliation($affiliation)]);
     }

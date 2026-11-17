@@ -10,6 +10,7 @@ use App\Entity\PersonnelSante;
 use App\Entity\VaccinationEnfant;
 use App\Message\WebSocketNotification;
 use App\Repository\EtablissementEquipeRepository;
+use App\Service\ClinicalMailerService;
 use App\Service\NotificationService;
 use App\Service\ReminderService;
 use DateTimeImmutable;
@@ -46,6 +47,7 @@ class VaccinationController extends AbstractController
         private readonly EtablissementEquipeRepository $equipe,
         private readonly NotificationService $notifications,
         private readonly MessageBusInterface $messageBus,
+        private readonly ClinicalMailerService $clinicalMailer,
     ) {
     }
 
@@ -303,6 +305,16 @@ class VaccinationController extends AbstractController
                 sprintf('Le vaccin « %s » pour %s a été enregistré le %s.', $dose->getVaccinLabel(), $nomEnfant, $dateAdministration->format('d/m/Y')),
                 '/patient/vaccination-enfant',
             );
+            try {
+                $this->clinicalMailer->sendDoseAdministeredEmail(
+                    $mother,
+                    $nomEnfant,
+                    (string) $dose->getVaccinLabel(),
+                    $dateAdministration->format('d/m/Y'),
+                );
+            } catch (\Throwable) {
+                // L'email ne bloque pas l'enregistrement.
+            }
         }
 
         $this->em->flush();

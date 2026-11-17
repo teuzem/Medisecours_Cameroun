@@ -18,6 +18,7 @@ use App\Service\EmailVerificationService;
 use App\Service\NewsletterEmailService;
 use App\Service\RappelEmailService;
 use App\Service\SecurityMailerService;
+use App\Service\ClinicalMailerService;
 use App\Service\Mailer\PlatformMailer;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -62,6 +63,7 @@ final class TestMailWorkflowCommand extends Command
         private readonly NewsletterEmailService $newsletterEmailService,
         private readonly ContactEmailService $contactEmailService,
         private readonly ConsultationEmailService $consultationEmailService,
+        private readonly ClinicalMailerService $clinicalMailer,
         private readonly CacheItemPoolInterface $cache,
     ) {
         parent::__construct();
@@ -73,7 +75,7 @@ final class TestMailWorkflowCommand extends Command
             ->addArgument('to', InputArgument::OPTIONAL, 'Destinataire de tous les emails de test', 'support@medisecours.batirlepays.com')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Construit et valide les emails sans les envoyer')
             ->addOption('force-resend', null, InputOption::VALUE_NONE, 'Force le coupe-circuit Brevo (simule un quota épuisé) pour vérifier le basculement sur Resend')
-            ->addOption('only', null, InputOption::VALUE_REQUIRED, 'Ne lance qu’une famille de tests (verification, securite, rappel, newsletter, contact, consultation, failover)');
+            ->addOption('only', null, InputOption::VALUE_REQUIRED, 'Ne lance qu’une famille de tests (verification, securite, rappel, newsletter, contact, consultation, moderation, clinique)');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -243,6 +245,31 @@ final class TestMailWorkflowCommand extends Command
                 'group' => 'securite',
                 'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->securityMailer->notifyRecoveryEmailVerified($patient)),
             ],
+            'security-mfa-enabled' => [
+                'label' => 'Sécurité : double authentification activée',
+                'group' => 'securite',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->securityMailer->notifyMfaEnabled($patient)),
+            ],
+            'security-passkey-added' => [
+                'label' => 'Sécurité : clé d’accès enregistrée',
+                'group' => 'securite',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->securityMailer->notifyPasskeyRegistered($patient, 'Pixel de Aïssatou')),
+            ],
+            'security-passkey-removed' => [
+                'label' => 'Sécurité : clé d’accès retirée',
+                'group' => 'securite',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->securityMailer->notifyPasskeyRemoved($patient, 'Pixel de Aïssatou')),
+            ],
+            'security-advanced-protection' => [
+                'label' => 'Sécurité : protection avancée activée',
+                'group' => 'securite',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->securityMailer->notifyAdvancedProtectionChanged($patient, true)),
+            ],
+            'security-sessions-closed' => [
+                'label' => 'Sécurité : autres sessions fermées',
+                'group' => 'securite',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->securityMailer->notifySessionsRevokedOthers($patient, 3)),
+            ],
             'rappel-anc' => [
                 'label' => 'Rappel : CPN (consultation prénatale)',
                 'group' => 'rappel',
@@ -278,10 +305,120 @@ final class TestMailWorkflowCommand extends Command
                 'group' => 'newsletter',
                 'runner' => fn () => $dryRun ? 'construit (dry-run)' : ($this->newsletterEmailService->sendConfirmation($this->fictionalSubscriber($to, 'en'), bin2hex(random_bytes(12)), bin2hex(random_bytes(12))) ? 'envoyé' : throw new \RuntimeException('sendConfirmation() a retourné false')),
             ],
+            'newsletter-welcome-fr' => [
+                'label' => 'Newsletter : bienvenue (FR)',
+                'group' => 'newsletter',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : ($this->newsletterEmailService->sendWelcome($to, 'fr') ? 'envoyé' : throw new \RuntimeException('sendWelcome() a retourné false')),
+            ],
+            'newsletter-welcome-en' => [
+                'label' => 'Newsletter : bienvenue (EN)',
+                'group' => 'newsletter',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : ($this->newsletterEmailService->sendWelcome($to, 'en') ? 'envoyé' : throw new \RuntimeException('sendWelcome() a retourné false')),
+            ],
             'contact-support' => [
                 'label' => 'Contact : notification support',
                 'group' => 'contact',
                 'runner' => fn () => $dryRun ? 'construit (dry-run)' : ($this->contactEmailService->notifySupport($this->fictionalContact($to)) ? 'envoyé' : throw new \RuntimeException('notifySupport() a retourné false')),
+            ],
+            'personnel-validated' => [
+                'label' => 'Personnel : compte validé',
+                'group' => 'moderation',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->verificationService->sendPersonnelValidatedEmail($patient, 'Hôpital Laquintinie de Douala')),
+            ],
+            'personnel-rejected' => [
+                'label' => 'Personnel : candidature refusée',
+                'group' => 'moderation',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->verificationService->sendPersonnelRejectedEmail($patient, 'Hôpital Laquintinie de Douala', "Numéro d’ordre invalide sur la copie fournie. Merci de téléverser un document lisible.")),
+            ],
+            'account-banned' => [
+                'label' => 'Compte : suspendu (manuel, motif admin)',
+                'group' => 'moderation',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->verificationService->sendAccountBannedEmail($patient, 'Violation des conditions d’utilisation.', false)),
+            ],
+            'account-banned-auto' => [
+                'label' => 'Compte : suspendu (automatique, note moyenne)',
+                'group' => 'moderation',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->verificationService->sendAccountBannedEmail($patient, 'Note moyenne de 1.80/5 inférieure au seuil de 2.0/5 sur 12 avis.', true)),
+            ],
+            'account-unbanned' => [
+                'label' => 'Compte : réactivé',
+                'group' => 'moderation',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->verificationService->sendAccountUnbannedEmail($patient)),
+            ],
+            'account-deactivated' => [
+                'label' => 'Compte : désactivé par un admin',
+                'group' => 'moderation',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->verificationService->sendAccountDeactivatedEmail($patient)),
+            ],
+            'admin-pending' => [
+                'label' => 'Admins : médecin en attente de validation',
+                'group' => 'moderation',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardThrowable(fn () => $this->verificationService->notifyAdminsPendingValidationEmail('medecin', 'Dr Albert Ngaba', $to)),
+            ],
+            'affiliation-request' => [
+                'label' => 'Affiliation : demande médecin → établissement',
+                'group' => 'moderation',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->verificationService->notifyAffiliationRequestEmail($patient, 'Dr Albert Ngaba', 'Cardiologie', 'Hôpital Laquintinie de Douala')),
+            ],
+            'affiliation-accepted' => [
+                'label' => 'Affiliation : acceptée',
+                'group' => 'moderation',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->verificationService->sendAffiliationDecisionEmail($medecin, 'Hôpital Laquintinie de Douala', 'ACCEPTEE')),
+            ],
+            'affiliation-refused' => [
+                'label' => 'Affiliation : refusée (avec motif)',
+                'group' => 'moderation',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->verificationService->sendAffiliationDecisionEmail($medecin, 'Hôpital Laquintinie de Douala', 'REFUSEE', 'Il manque votre numéro d’ordre sur le formulaire.')),
+            ],
+            'manager-personnel-request' => [
+                'label' => 'Managers : nouvelle candidature personnel',
+                'group' => 'moderation',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->verificationService->notifyManagersPersonnelRequestEmail($patient, 'Aïssatou Bello', 'INFIRMIER', 'Hôpital Laquintinie de Douala')),
+            ],
+            'manager-notification' => [
+                'label' => 'Managers : notification libre',
+                'group' => 'moderation',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->verificationService->sendManagerNotificationEmail($patient, 'Nouvelle candidature à examiner', 'Aïssatou Bello (INFIRMIER) demande à rejoindre Hôpital Laquintinie de Douala.', '/espace-etablissement')),
+            ],
+            'convocation' => [
+                'label' => 'Clinique : convocation examen programmé',
+                'group' => 'clinique',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->clinicalMailer->sendAppointmentScheduledEmail($patient, 'Échographie obstétricale', '24/12/2026 à 09:30', 'Salle 2', '/patient/dossier')),
+            ],
+            'lab-result' => [
+                'label' => 'Clinique : résultats de laboratoire publiés',
+                'group' => 'clinique',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->clinicalMailer->sendResultsAvailableEmail($patient, 'NFS (hémogramme complet)', 'LAB-2026-0042', '/patient/dossier')),
+            ],
+            'imaging-result' => [
+                'label' => 'Clinique : compte rendu d’imagerie publié',
+                'group' => 'clinique',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->clinicalMailer->sendResultsAvailableEmail($patient, 'Échographie pelvienne', 'RAD-2026-0017', '/patient/dossier')),
+            ],
+            'ordonnance-ready' => [
+                'label' => 'Clinique : ordonnance payée et prête',
+                'group' => 'clinique',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->clinicalMailer->sendOrdonnanceReadyEmail($patient, 'RX-2026-00042', 'Hôpital Laquintinie de Douala', 'Payée')),
+            ],
+            'birth-registered' => [
+                'label' => 'Clinique : accouchement enregistré + calendrier vaccinal',
+                'group' => 'clinique',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->clinicalMailer->sendBirthRegisteredEmail($patient, '14/12/2026', 9)),
+            ],
+            'dose-administered' => [
+                'label' => 'Clinique : dose EPI administrée (pentavalent)',
+                'group' => 'clinique',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->clinicalMailer->sendDoseAdministeredEmail($patient, 'Aïssatou Bello (fille, 9 mois)', 'Pentavalent (DTP-HepB-Hib)', '14/12/2026')),
+            ],
+            'sos-alert' => [
+                'label' => 'Urgences : alerte SOS reçue par l’établissement',
+                'group' => 'clinique',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->clinicalMailer->sendSosAlertEmail($patient, ['id' => 42, 'nom' => 'Aïssatou Bello', 'telephone' => '+237 6 55 42 18 90', 'description' => 'Douleurs abdominales intenses, malaise', 'latitude' => 4.0511, 'longitude' => 9.7679, 'gravite' => 'URGENTE'], 'etablissement', 'Hôpital Laquintinie de Douala')),
+            ],
+            'sos-admin' => [
+                'label' => 'Urgences : alerte SOS au canal national (admins)',
+                'group' => 'clinique',
+                'runner' => fn () => $dryRun ? 'construit (dry-run)' : $this->guardBool($this->clinicalMailer->sendSosAlertEmail($patient, ['id' => 43, 'nom' => 'Aïssatou Bello', 'telephone' => '+237 6 55 42 18 90', 'description' => 'Douleurs abdominales intenses, malaise', 'latitude' => 4.0511, 'longitude' => 9.7679, 'gravite' => 'URGENTE'], 'admin')),
             ],
             'consultation-close' => [
                 'label' => 'Clôture de consultation + ordonnance PDF',

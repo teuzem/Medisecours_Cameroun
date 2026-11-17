@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Entity\Avis;
 use App\Entity\Medecin;
 use App\Repository\AvisRepository;
+use App\Service\EmailVerificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,6 +28,7 @@ class AvisSignalementController
         private readonly Security $security,
         private readonly AvisRepository $avisRepository,
         private readonly EntityManagerInterface $entityManager,
+        private readonly EmailVerificationService $emailVerificationService,
     ) {
     }
 
@@ -58,6 +60,18 @@ class AvisSignalementController
         $avis->setRaisonSignalement(mb_substr($raison, 0, 2000));
         $avis->setUpdatedAt(new \DateTimeImmutable());
         $this->entityManager->flush();
+
+        try {
+            $fullName = trim(($user->getPrenom() ?? '') . ' ' . ($user->getNom() ?? ''));
+            $this->emailVerificationService->notifyAdminsPendingValidationEmail(
+                'signalement',
+                'Avis signalé' . ($fullName !== '' ? ' : ' . $fullName : ''),
+                (string) $user->getEmail(),
+                '/admin/avis',
+            );
+        } catch (\Throwable) {
+            // L'email ne bloque pas le signalement.
+        }
 
         return new JsonResponse(['status' => 'ok', 'avis' => [
             'id' => $avis->getId(),

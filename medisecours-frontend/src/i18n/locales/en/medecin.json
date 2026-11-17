@@ -411,7 +411,11 @@
       "to": "to",
       "saving": "Saving…",
       "saveChanges": "Save changes",
-      "ordreLabel": "Order No."
+      "ordreLabel": "Order No.",
+      "fromHour": "Start time for {{day}}",
+      "toHour": "End time for {{day}}",
+      "removeSlot": "Remove {{day}} slot",
+      "noReviews": "No reviews yet"
     },
     "rapports": {
       "pageTitle": "Consultation reports",

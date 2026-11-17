@@ -10,6 +10,7 @@ use App\Entity\PersonnelSante;
 use App\Repository\AvisPersonnelRepository;
 use App\Repository\ConsultationRepository;
 use App\Repository\DossierMedicalRepository;
+use App\Service\EmailVerificationService;
 use App\Service\NotificationService;
 use App\Service\SessionService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -46,6 +47,7 @@ class AvisPersonnelController extends AbstractController
         private readonly DossierMedicalRepository $dossiers,
         private readonly NotificationService $notifications,
         private readonly SessionService $sessions,
+        private readonly EmailVerificationService $emailVerificationService,
     ) {
     }
 
@@ -309,6 +311,13 @@ class AvisPersonnelController extends AbstractController
             ),
             '/personnel/tableau-de-bord'
         );
+
+        try {
+            $motif = (string) $personnel->getBanniMotif();
+            $this->emailVerificationService->sendAccountBannedEmail($personnel, $motif !== '' ? $motif : 'Note moyenne inférieure au seuil.', true);
+        } catch (\Throwable) {
+            // L'email ne bloque pas le bannissement automatique.
+        }
 
         return true;
     }

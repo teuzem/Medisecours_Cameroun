@@ -82,6 +82,11 @@ USER nextjs
 
 EXPOSE 3000
 ENV PORT=3000
+# Backend de production par défaut : le proxy runtime (/api/* → backend) lit
+# API_BASE_URL À CHAQUE REQUÊTE. Sans cette valeur (ni Coolify ni compose), le
+# repli serait http://127.0.0.1:8000 → API morte en prod. Docker compose
+# surcharge avec http://backend:10000 (réseau interne).
+ENV API_BASE_URL=https://api.medisecours.batirlepays.com
 # Bind explicite IPv4-any : sans lui, certaines résolutions de `localhost`
 # (musl → ::1 en premier) ratent le healthcheck alors que le serveur tourne.
 ENV HOSTNAME=0.0.0.0

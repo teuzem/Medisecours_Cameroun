@@ -16,6 +16,7 @@ use App\Entity\VisitePostnatale;
 use App\Message\WebSocketNotification;
 use App\Repository\DossierMedicalRepository;
 use App\Repository\EtablissementEquipeRepository;
+use App\Service\ClinicalMailerService;
 use App\Service\MaterniteAlerteService;
 use App\Service\NotificationService;
 use App\Service\SchemaSelfHeal;
@@ -56,6 +57,7 @@ class MaterniteController extends AbstractController
         private readonly DossierMedicalRepository $dossiers,
         private readonly NotificationService $notifications,
         private readonly MessageBusInterface $messageBus,
+        private readonly ClinicalMailerService $clinicalMailer,
         private readonly SchemaSelfHeal $schemaSelfHeal,
         private readonly MaterniteAlerteService $alertes,
         private readonly VaccinationScheduleService $vaccinations,
@@ -588,6 +590,12 @@ class MaterniteController extends AbstractController
                 'Votre accouchement a été enregistré dans votre dossier médical.',
                 '/patient/dossier',
             );
+            try {
+                $dateAccouchement = $grossesse->getDateAccouchement()?->format('d/m/Y') ?? (new \DateTimeImmutable())->format('d/m/Y');
+                $this->clinicalMailer->sendBirthRegisteredEmail($patient, $dateAccouchement, $dosesCreees);
+            } catch (\Throwable) {
+                // L'email ne bloque pas l'enregistrement.
+            }
             if ($dosesCreees > 0) {
                 $this->notifications->create(
                     $patient,

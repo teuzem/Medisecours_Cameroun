@@ -26,6 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/conditions', changeFrequency: 'yearly', priority: 0.2 },
     { path: '/confidentialite', changeFrequency: 'yearly', priority: 0.2 },
     { path: '/mentions-legales', changeFrequency: 'yearly', priority: 0.2 },
+    { path: '/donnees-de-sante', changeFrequency: 'yearly', priority: 0.2 },
   ]
 
   return staticPaths.map(({ path, changeFrequency, priority }) => ({

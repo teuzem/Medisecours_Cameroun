@@ -15,6 +15,7 @@ use App\Message\WebSocketNotification;
 use App\Repository\DossierMedicalRepository;
 use App\Repository\EtablissementEquipeRepository;
 use App\Service\ImagingDocumentStorage;
+use App\Service\ClinicalMailerService;
 use App\Service\NotificationService;
 use App\Service\SchemaSelfHeal;
 use Doctrine\ORM\EntityManagerInterface;
@@ -55,6 +56,7 @@ class ImagerieController extends AbstractController
         private readonly NotificationService $notifications,
         private readonly MessageBusInterface $messageBus,
         private readonly ImagingDocumentStorage $documentStorage,
+        private readonly ClinicalMailerService $clinicalMailer,
         private readonly SchemaSelfHeal $schemaSelfHeal,
     ) {
     }
@@ -343,6 +345,17 @@ class ImagerieController extends AbstractController
                 ),
                 '/patient/dossier',
             );
+            try {
+                $this->clinicalMailer->sendAppointmentScheduledEmail(
+                    $patient,
+                    (string) $examen->getLibelle(),
+                    $scheduledAt->format('d/m/Y à H:i'),
+                    $examen->getSalle(),
+                    '/patient/dossier',
+                );
+            } catch (\Throwable) {
+                // L'email ne bloque pas la programmation.
+            }
             $this->em->flush();
         }
 
@@ -556,6 +569,11 @@ class ImagerieController extends AbstractController
                 'Le compte rendu de votre examen '.$examen->getNumero().' est disponible dans votre dossier.',
                 '/patient/dossier',
             );
+            try {
+                $this->clinicalMailer->sendResultsAvailableEmail($patient, (string) $examen->getLibelle(), (string) $examen->getNumero(), '/patient/dossier');
+            } catch (\Throwable) {
+                // L'email ne bloque pas la publication.
+            }
         }
 
         $this->em->flush();

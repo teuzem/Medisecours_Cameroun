@@ -1747,6 +1747,16 @@ table th {
   line-height: 1.05;
 }
 
+/* Titre de la page d'erreur : tient sur une ligne de mobile à desktop. */
+.error-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  font-size: clamp(1.4rem, 0.85rem + 2.6vw, 2.35rem);
+  white-space: nowrap;
+}
+
 .ms-lede {
   font-size: 1.1875rem;
   line-height: 1.6;

@@ -403,7 +403,13 @@ NEXT_PUBLIC_WS_URL=wss://ws.medisecours.batirlepays.com/ws
 NEXT_PUBLIC_GOOGLE_CLIENT_ID=<your OAuth client id - optional>
 ```
 
-5. **Environment** (runtime): `NODE_ENV=production`
+5. **Environment** (runtime) : `NODE_ENV=production` **et**
+   `API_BASE_URL=https://api.medisecours.batirlepays.com`
+   (le proxy `/api/*` lit `API_BASE_URL` **à chaque requête** ; l'image embarque
+   ce défaut en dur, mais l'injecter ici garantit le bon backend même si le
+   conteneur est recréé ailleurs, ex. un nouveau projet Coolify).
+   Le WS à mettre : `NEXT_PUBLIC_WS_URL=wss://ws.medisecours.batirlepays.com/ws`
+   (déjà au build — c'est une variable `NEXT_PUBLIC_*`, figée à la compilation).
 6. **Save & Deploy**.
 
 Done - `https://medisecours.batirlepays.com` serves the app. Browser API calls

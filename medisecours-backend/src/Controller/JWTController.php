@@ -636,6 +636,39 @@ class JWTController extends AbstractController
         } catch (\Throwable) {
             // L'email ne bloque pas l'inscription - sera renvoyé sur demande
         }
+        if ($user instanceof Medecin) {
+            try {
+                $emailVerificationService->notifyAdminsPendingValidationEmail('medecin', trim(($user->getPrenom() ?? '') . ' ' . ($user->getNom() ?? '')), (string) $user->getEmail());
+            } catch (\Throwable) {
+                // L'email ne bloque pas l'inscription.
+            }
+        }
+        if ($user instanceof Medecin && $affiliationRequest instanceof CentreDeSante) {
+            try {
+                $managers = $entityManager->getRepository(EtablissementEquipe::class)->createQueryBuilder('e')
+                    ->join('e.user', 'u')
+                    ->addSelect('u')
+                    ->where('e.etablissement = :centre')
+                    ->setParameter('centre', $affiliationRequest)
+                    ->andWhere('e.statut = :statut')
+                    ->setParameter('statut', 'ACTIF')
+                    ->andWhere('e.role IN (:roles)')
+                    ->setParameter('roles', ['DIRECTEUR', 'GESTIONNAIRE'])
+                    ->setMaxResults(20)
+                    ->getQuery()
+                    ->getResult();
+                $fullName = trim(($user->getPrenom() ?? '') . ' ' . ($user->getNom() ?? ''));
+                $specialite = trim((string) ($user->getSpecialite() ?? 'Médecine générale'));
+                foreach ($managers as $membership) {
+                    $manager = $membership->getUser();
+                    if ($manager instanceof User) {
+                        $emailVerificationService->notifyAffiliationRequestEmail($manager, $fullName !== '' ? $fullName : 'Un médecin', $specialite, (string) $affiliationRequest->getNom());
+                    }
+                }
+            } catch (\Throwable) {
+                // L'email ne bloque pas l'inscription.
+            }
+        }
         $entityManager->flush();
         try {
             $passwordHistory->record($user, (string) $user->getPassword());
