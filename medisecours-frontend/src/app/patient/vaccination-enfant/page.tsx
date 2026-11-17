@@ -323,15 +323,15 @@ export default function PatientVaccinationEnfantPage() {
             <div key={`print-${enfant.grossesseId}`} className="print-carnet">
               <PrintableEstablishmentHeader
                 seal={enfant.centre ?? null}
-                overline="EPI Cameroun - MediSecours+"
+                overline={t('patient.vaccination.printSubtitle')}
                 reference={`VAC-${String(enfant.grossesseId).padStart(6, '0')}`}
               />
-              <h1 style={{ fontSize: 18, margin: '4px 0 8px' }}>Carnet de vaccination de l’enfant</h1>
-              <p><strong>Enfant :</strong> {enfant.sexe === 'M' ? 'Garçon' : enfant.sexe === 'F' ? 'Fille' : 'Enfant'} · <strong>Né(e) le :</strong> {formatDate(enfant.naissance, locale)} · <strong>Poids à la naissance :</strong> {enfant.poidsNaissanceGrams ? `${enfant.poidsNaissanceGrams} g` : '-'} · <strong>Apgar à 5 min :</strong> {enfant.apgarCinq ?? '-'}/10</p>
+              <h1 style={{ fontSize: 18, margin: '4px 0 8px' }}>{t('patient.vaccination.printTitle')}</h1>
+              <p><strong>{t('patient.vaccination.printEnfant')} :</strong> {enfant.sexe === 'M' ? t('patient.vaccination.boy') : enfant.sexe === 'F' ? t('patient.vaccination.girl') : t('patient.vaccination.childLabel')} · <strong>{t('patient.vaccination.printNeLe')} :</strong> {formatDate(enfant.naissance, locale)} · <strong>{t('patient.vaccination.printPoids')} :</strong> {enfant.poidsNaissanceGrams ? `${enfant.poidsNaissanceGrams} g` : '-'} · <strong>{t('patient.vaccination.printApgar')} :</strong> {enfant.apgarCinq ?? '-'}/10</p>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10 }}>
                 <thead>
                   <tr>
-                    {['Dose', 'Âge', 'Date prévue', 'Date d’administration', 'Lot', 'Signature du vaccinateur'].map((h) => (
+                    {[t('patient.vaccination.printDose'), t('patient.vaccination.printAge'), t('patient.vaccination.printDatePrevue'), t('patient.vaccination.printDateAdmin'), t('patient.vaccination.printLot'), t('patient.vaccination.printVisa')].map((h) => (
                       <th key={h} style={{ border: '1px solid #999', padding: '4px 6px', background: '#EDEFF3', textAlign: 'left' }}>{h}</th>
                     ))}
                   </tr>
@@ -349,7 +349,7 @@ export default function PatientVaccinationEnfantPage() {
                   ))}
                 </tbody>
               </table>
-              <p style={{ marginTop: 16, fontSize: 9, color: '#555' }}>Document généré par MediSecours+ le {new Date().toLocaleDateString(locale)}. Les dates d’administration sont saisies par l’établissement. Ce carnet ne remplace pas le carnet officiel MINSANTE.</p>
+              <p style={{ marginTop: 16, fontSize: 9, color: '#555' }}>{t('patient.vaccination.printFooter', { date: new Date().toLocaleDateString(locale) })}</p>
               <PrintableLegalFooter reference={`VAC-${String(enfant.grossesseId).padStart(6, '0')}`} />
             </div>
           ))}

@@ -533,17 +533,17 @@ export default function PersonnelVaccinationsPage() {
           <style>{'@media print { body * { visibility: hidden !important; } .print-carnet, .print-carnet * { visibility: visible !important; } .print-carnet { position: absolute; inset: 0; display: block !important; padding: 8mm; font-family: Georgia, "Times New Roman", serif; font-size: 10px; color: #111; } @page { size: A4; margin: 8mm; } } @media screen { .print-carnet { display: none !important; } }'}</style>
           <div className="print-carnet">
             <PrintableEstablishmentHeader
-              overline="EPI Cameroun - MediSecours+"
+              overline={t('personnel.vaccinations.printSubtitle')}
               reference={`VAC-${String(carnet.grossesseId).padStart(6, '0')}`}
               lieu="Cameroun"
             />
-            <h1 style={{ fontSize: 17, margin: '10px 0 0 0' }}>Carnet de vaccination de l’enfant</h1>
-            <p><strong>Enfant :</strong> {carnet.sexe === 'M' ? 'Garçon' : carnet.sexe === 'F' ? 'Fille' : 'Enfant'} · <strong>Né(e) le :</strong> {formatDate(carnet.naissance)} · <strong>Poids :</strong> {carnet.poidsNaissanceGrams ?? '-'} g · <strong>Apgar 5min :</strong> {carnet.apgarCinq ?? '-'}/10</p>
-            <p><strong>Mère :</strong> {carnet.mere}</p>
+            <h1 style={{ fontSize: 17, margin: '10px 0 0 0' }}>{t('personnel.vaccinations.printTitle')}</h1>
+            <p><strong>{t('personnel.vaccinations.printEnfant')} :</strong> {carnet.sexe === 'M' ? 'Garçon' : carnet.sexe === 'F' ? 'Fille' : t('personnel.vaccinations.printEnfant')} · <strong>{t('personnel.vaccinations.printNeLe')} :</strong> {formatDate(carnet.naissance)} · <strong>{t('personnel.vaccinations.printPoids')} :</strong> {t('personnel.vaccinations.birthGrams', { count: carnet.poidsNaissanceGrams ?? 0 })} · <strong>{t('personnel.vaccinations.printApgar')} :</strong> {carnet.apgarCinq ?? '-'}/10</p>
+            <p><strong>{t('personnel.vaccinations.printMere')} :</strong> {carnet.mere}</p>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 9.5 }}>
               <thead>
                 <tr>
-                  {['Dose', 'Âge', 'Date prévue', 'Date d’administration', 'Lot', 'Visa'].map((h) => (
+                  {[t('personnel.vaccinations.printDose'), t('personnel.vaccinations.printAge'), t('personnel.vaccinations.printDatePrevue'), t('personnel.vaccinations.printDateAdmin'), t('personnel.vaccinations.printLot'), t('personnel.vaccinations.printVisa')].map((h) => (
                     <th key={h} style={{ border: '1px solid #999', padding: '4px 5px', background: '#EDEFF3', textAlign: 'left' }}>{h}</th>
                   ))}
                 </tr>
@@ -561,7 +561,7 @@ export default function PersonnelVaccinationsPage() {
                 ))}
               </tbody>
             </table>
-            <p style={{ marginTop: 12, fontSize: 8.5, color: '#555' }}>Document établi le {new Date().toLocaleDateString(locale)}. Ce carnet est tracé au dossier. Il ne remplace pas le carnet officiel MINSANTE.</p>
+            <p style={{ marginTop: 12, fontSize: 8.5, color: '#555' }}>{t('personnel.vaccinations.printFooter', { date: new Date().toLocaleDateString(locale) })}</p>
             <PrintableLegalFooter reference={`VAC-${String(carnet.grossesseId).padStart(6, '0')}`} />
           </div>
         </>

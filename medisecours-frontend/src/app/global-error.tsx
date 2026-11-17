@@ -1,9 +1,13 @@
 'use client'
 
+import { useState } from 'react'
+
 /**
  * Limite d'erreur globale : remplace le layout racine quand même celui-ci
- * plante. Aucune dépendance aux providers (ni i18n, ni thème), uniquement
- * des styles inline. La référence digest est affichée pour le support.
+ * plante. Aucune dépendance aux providers (ni i18n, ni thème) : uniquement
+ * des styles inline. Le geste "détail technique" affiche et copie le
+ * rapport d'incident prêt pour le support. Aucun numéro d'aide non
+ * opérationnel n'est affiché ; le support lit chaque message.
  */
 export default function GlobalError({
   error,
@@ -12,8 +16,32 @@ export default function GlobalError({
   error: Error & { digest?: string }
   retry: () => void
 }) {
-  const digest = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('digest') : null
-  const code = error?.digest ?? digest ?? null
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const [copied, setCopied] = useState(false)
+
+  const buildReport = () => {
+    const lines = [
+      'MediSecours+ - Rapport technique',
+      `Date : ${new Date().toISOString()}`,
+      `URL : ${typeof window !== 'undefined' ? window.location.href : 'serveur'}`,
+      `Incident : ${error?.name ?? 'Error'}${error?.message ? ` - ${error.message}` : ''}`,
+      error?.digest ? `Digest : ${error.digest}` : null,
+      typeof navigator !== 'undefined' ? `Navigateur : ${navigator.userAgent}` : null,
+      error?.stack ? `\nPile :\n${error.stack.slice(0, 2000)}` : null,
+    ].filter((line): line is string => Boolean(line))
+
+    return lines.join('\n')
+  }
+
+  const copyReport = async () => {
+    try {
+      await navigator.clipboard.writeText(buildReport())
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1600)
+    } catch {
+      setCopied(false)
+    }
+  }
 
   return (
     <html lang="fr">
@@ -43,7 +71,7 @@ export default function GlobalError({
             alignItems: 'flex-end',
             padding: '48px',
             backgroundImage:
-              'linear-gradient(180deg, rgba(13,35,64,0.88) 0%, rgba(30,58,95,0.55) 55%, rgba(13,35,64,0.92) 100%), url(/images/landing/hero-consultation.jpg)',
+              'linear-gradient(180deg, rgba(12,31,56,0.85) 0%, rgba(18,41,74,0.5) 55%, rgba(12,31,56,0.92) 100%), url(/images/landing/hero-consultation.jpg)',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
           }}
@@ -55,17 +83,18 @@ export default function GlobalError({
               style={{
                 margin: 0,
                 fontFamily: '"Archivo", "Arial Narrow", sans-serif',
-                fontSize: 'clamp(6rem, 12vw, 10rem)',
+                fontSize: 'clamp(6rem, 12vw, 9.5rem)',
                 fontWeight: 800,
-                lineHeight: 0.85,
-                color: 'rgba(255,255,255,0.92)',
-                letterSpacing: '-0.03em',
+                lineHeight: 0.82,
+                letterSpacing: '-0.05em',
+                color: 'rgba(255,255,255,0.95)',
               }}
             >
               500
             </p>
-            <p style={{ margin: '18px 0 0', fontSize: 12, color: 'rgba(255,255,255,0.6)', lineHeight: 1.6 }}>
-              Médecin et infirmière en salle · Photo : Happi Raphael (CC BY-SA 4.0)
+            <p style={{ margin: '20px 0 0', fontSize: 14, fontWeight: 500, lineHeight: 1.6, color: 'rgba(255,255,255,0.8)' }}>
+              Médecin et infirmière en salle.<br />
+              <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.42)' }}>Photo : Happi Raphael (CC BY-SA 4.0)</span>
             </p>
           </div>
           <style>{'@media (min-width: 1024px) { .ge-photo { display: flex !important; } }'}</style>
@@ -80,66 +109,38 @@ export default function GlobalError({
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
-            padding: '40px 24px',
+            padding: '48px 24px',
             background: '#FFFFFF',
           }}
         >
-          <div style={{ margin: '0 auto', width: '100%', maxWidth: 480 }}>
-            <span
-              style={{
-                display: 'inline-block',
-                border: '1px solid #E4DED0',
-                background: '#FBFAF6',
-                padding: '6px 12px',
-                fontFamily: 'Consolas, monospace',
-                fontSize: 11,
-                fontWeight: 700,
-                letterSpacing: '0.08em',
-                color: '#51617A',
-              }}
-            >
-              INCIDENT TECHNIQUE
-            </span>
+          <div style={{ margin: '0 auto', width: '100%', maxWidth: 500 }}>
             <h1
               style={{
-                margin: '18px 0 0',
+                margin: 0,
                 fontFamily: '"Archivo", "Arial Narrow", sans-serif',
-                fontSize: 'clamp(1.6rem, 4vw, 2.3rem)',
+                fontSize: 'clamp(1.75rem, 4.5vw, 2.4rem)',
                 fontWeight: 700,
-                lineHeight: 1.15,
-                letterSpacing: '-0.015em',
+                lineHeight: 1.06,
+                letterSpacing: '-0.025em',
                 color: '#0F2C52',
               }}
             >
-              Un incident est survenu
+              Un incident est survenu.
             </h1>
-            <p style={{ margin: '14px 0 0', fontSize: 16, lineHeight: 1.65, color: '#4D5D72' }}>
+            <p style={{ margin: '18px 0 0', maxWidth: '50ch', fontSize: 16, lineHeight: 1.65, color: '#4D5D72' }}>
               La page n’a pas réussi à s’afficher. Vos données sont en sécurité.
-              Relancez le chargement ; si l’erreur revient, transmettez la référence
-              ci-dessous au support.
+              Relancez le chargement ; si le problème revient, copiez le rapport
+              technique et envoyez-le au support.
             </p>
 
-            {code ? (
-              <p
-                style={{
-                  margin: '16px 0 0',
-                  fontFamily: 'Consolas, monospace',
-                  fontSize: 12,
-                  color: '#8A97A8',
-                }}
-              >
-                Référence : <span style={{ color: '#0F2C52', fontWeight: 700 }}>{code}</span>
-              </p>
-            ) : null}
-
-            <div style={{ marginTop: 26, display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+            <div style={{ marginTop: 28, display: 'flex', flexWrap: 'wrap', gap: 12 }}>
               <button
                 type="button"
                 onClick={() => retry()}
                 style={{
                   minHeight: 48,
-                  padding: '0 22px',
-                  borderRadius: 9,
+                  padding: '0 24px',
+                  borderRadius: 12,
                   border: 'none',
                   background: '#0F2C52',
                   color: '#FFFFFF',
@@ -157,10 +158,9 @@ export default function GlobalError({
                   display: 'inline-flex',
                   alignItems: 'center',
                   minHeight: 48,
-                  padding: '0 22px',
-                  borderRadius: 9,
-                  border: '1px solid #E4DED0',
-                  background: '#FFFFFF',
+                  padding: '0 24px',
+                  borderRadius: 12,
+                  background: '#F5F2EA',
                   color: '#0F2C52',
                   fontSize: 14,
                   fontWeight: 700,
@@ -171,15 +171,177 @@ export default function GlobalError({
               </a>
             </div>
 
-            <div style={{ marginTop: 30, borderTop: '1px solid #EDE9DF', paddingTop: 20 }}>
-              <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: '#0F2C52' }}>
-                Ça ne va toujours pas ?
-              </p>
-              <p style={{ margin: '10px 0 0', fontSize: 14, lineHeight: 1.8 }}>
-                <a href="mailto:contact@medisecours.batirlepays.com" style={{ color: '#1E3A5F', fontWeight: 700 }}>
-                  contact@medisecours.batirlepays.com
-                </a>
-              </p>
+            {/* Détail technique */}
+            <button
+              type="button"
+              onClick={() => setDetailsOpen((open) => !open)}
+              aria-expanded={detailsOpen}
+              style={{
+                marginTop: 24,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                fontSize: 13,
+                fontWeight: 700,
+                color: '#51617A',
+                textDecoration: 'underline',
+                textDecorationColor: '#D8D2C2',
+                textUnderlineOffset: 4,
+                cursor: 'pointer',
+              }}
+            >
+              {detailsOpen ? 'Masquer le détail technique' : 'Afficher le détail technique'}
+            </button>
+            {detailsOpen ? (
+              <div
+                style={{
+                  marginTop: 12,
+                  borderRadius: 16,
+                  overflow: 'hidden',
+                  background: '#0B1220',
+                  boxShadow: '0 12px 32px rgba(11,18,32,0.22)',
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: '12px 16px',
+                  }}
+                >
+                  <span style={{ fontFamily: 'Consolas, monospace', fontSize: 10, fontWeight: 700, letterSpacing: '0.18em', color: '#7DE0C3' }}>
+                    RAPPORT TECHNIQUE
+                  </span>
+                  <button
+                    type="button"
+                    onClick={copyReport}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: 'rgba(255,255,255,0.7)',
+                      fontFamily: 'Consolas, monospace',
+                      fontSize: 10,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      padding: '6px 10px',
+                      borderRadius: 8,
+                    }}
+                  >
+                    {copied ? 'COPIÉ' : 'COPIER LE RAPPORT'}
+                  </button>
+                </div>
+                <pre
+                  style={{
+                    margin: 0,
+                    padding: '0 16px 16px',
+                    maxHeight: 224,
+                    overflow: 'auto',
+                    fontFamily: 'Consolas, monospace',
+                    fontSize: 11,
+                    lineHeight: 1.55,
+                    color: '#C9D6F2',
+                    whiteSpace: 'pre-wrap',
+                    wordBreak: 'break-word',
+                  }}
+                >
+                  {buildReport()}
+                </pre>
+              </div>
+            ) : null}
+
+            {/* Support */}
+            <div
+              style={{
+                marginTop: 30,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 16,
+                flexWrap: 'wrap',
+                borderRadius: 16,
+                background: '#EEF4EC',
+                padding: 20,
+              }}
+            >
+              <span
+                style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: 14,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: '#DCEBDD',
+                  color: '#0E7A5F',
+                  flexShrink: 0,
+                }}
+              >
+                <svg
+                  width="26"
+                  height="26"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="12" cy="12" r="3.6" />
+                  <path d="m5.5 5.5 4.2 4.2M14.3 14.3l4.2 4.2M18.5 5.5l-4.2 4.2M9.7 14.3l-4.2 4.2" />
+                </svg>
+              </span>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: '#0F2C52' }}>
+                  Un souci persiste ?
+                </p>
+                <p style={{ margin: '2px 0 0', fontSize: 13, lineHeight: 1.5, color: '#3F5245' }}>
+                  L’équipe MediSecours répond par email en moins de 24 h ouvrées.
+                </p>
+              </div>
+              <a
+                href="mailto:support@medisecours.batirlepays.com"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  minHeight: 44,
+                  padding: '0 18px',
+                  borderRadius: 12,
+                  background: '#0F2C52',
+                  color: '#FFFFFF',
+                  fontSize: 13,
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                }}
+              >
+                Écrire au support
+              </a>
+            </div>
+
+            {/* Signature de la plateforme */}
+            <div style={{ marginTop: 30, display: 'flex', alignItems: 'center', gap: 16 }}>
+              <svg viewBox="0 0 44 24" width="44" height="24" aria-hidden="true" style={{ flexShrink: 0 }}>
+                <path
+                  d="M2 12h9l3.5-8 4.5 16 3.5-10 3 4.5H42"
+                  fill="none"
+                  stroke="#0E7A5F"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <div>
+                <p style={{ margin: 0, fontFamily: '"Archivo", "Arial Narrow", sans-serif', fontSize: 16, fontWeight: 800, lineHeight: 1, color: '#0F2C52' }}>
+                  MediSecours+
+                </p>
+                <p style={{ margin: '6px 0 0', maxWidth: '34ch', fontSize: 12, lineHeight: 1.5, color: '#51617A' }}>
+                  La plateforme médicale d’urgence et de proximité du Cameroun.
+                </p>
+              </div>
             </div>
           </div>
         </main>

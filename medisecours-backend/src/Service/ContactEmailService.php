@@ -70,7 +70,7 @@ final class ContactEmailService
             'Message reçu via le formulaire de contact',
             'Nouveau message de contact : ' . $subjectLabel,
             '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '"><strong>Nouveau message via le formulaire de contact</strong></p>'
-            . EmailBrand::callout('<strong>Motif :</strong> ' . EmailBrand::escape($motifLabel) . '<br><strong>De :</strong> ' . $safeName . ' (' . $safeEmail . ')<br><strong>Objet :</strong> ' . $safeSubject)
+            . EmailBrand::callout('<strong>Motif :</strong> ' . EmailBrand::escape($motifLabel) . '<br><strong>De :</strong> ' . EmailBrand::strong($safeName) . ' (' . EmailBrand::strong($safeEmail) . ')<br><strong>Objet :</strong> ' . EmailBrand::strong($safeSubject))
             . '<div style="margin:0;padding:14px 16px;background:' . EmailBrand::PANEL . ';border:1px solid ' . EmailBrand::PANEL_BORDER . ';border-radius:8px;font-size:14px;line-height:1.65;color:' . EmailBrand::TEXT . '">' . $safeMessage . '</div>',
             'Notification interne : un visiteur a écrit via le formulaire de contact du site MediSecours+.',
         );

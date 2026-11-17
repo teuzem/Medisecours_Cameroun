@@ -746,28 +746,28 @@ export default function PatientMaternitePage() {
           <div className="print-synthese" aria-hidden="true">
             <PrintableEstablishmentHeader
               seal={current.centre ?? null}
-              overline="Suivi de grossesse - Synthèse"
+              overline={t('patient.maternite.printOverline')}
               reference={current.numero}
             />
-            <h1 style={{ fontSize: 20, margin: '4px 0 2px' }}>Synthèse de suivi de grossesse</h1>
+            <h1 style={{ fontSize: 20, margin: '4px 0 2px' }}>{t('patient.maternite.printSyntheseTitle')}</h1>
             <p style={{ fontSize: 10, color: '#5D6C80', margin: 0 }}>
-              Dossier n° <strong>{current.numero}</strong> · Édité le {formatDate(new Date().toISOString(), locale)}
+              {t('patient.maternite.printDossier')} <strong>{current.numero}</strong> · {t('patient.maternite.printEdited')} {formatDate(new Date().toISOString(), locale)}
             </p>
 
             <div style={{ borderTop: '1px solid #D8D3C8', margin: '10px 0' }} />
-            <h2 style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#0F2C52', margin: '0 0 6px' }}>Informations générales</h2>
+            <h2 style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#0F2C52', margin: '0 0 6px' }}>{t('patient.maternite.printGeneral')}</h2>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10.5 }}>
               <tbody>
                 {[
-                  ['Date des dernières règles (DDR)', formatDate(current.ddr, locale)],
-                  ['Date prévue d’accouchement (DPA)', formatDate(current.dpa, locale)],
-                  ['Terme actuel', `${current.sa} SA`],
-                  ['Avancement', `${current.progression} %`],
-                  ['Parité', String(current.parite)],
-                  ['Niveau de risque', current.risque === 'AUCUN' ? 'Aucun' : current.risque === 'MODERE' ? 'Modéré' : 'Élevé'],
-                  ['Antécédents', current.antecedents.length ? current.antecedents.join(', ') : 'Aucun'],
-                  ['CPN réalisées', String(current.cpnCount)],
-                  ['Dernière CPN', current.derniereCpnDate ? formatDate(current.derniereCpnDate, locale) : '-'],
+                  [t('patient.maternite.printDdr'), formatDate(current.ddr, locale)],
+                  [t('patient.maternite.printDpa'), formatDate(current.dpa, locale)],
+                  [t('patient.maternite.printTerm'), `${current.sa} SA`],
+                  [t('patient.maternite.printProgress'), `${current.progression} %`],
+                  [t('patient.maternite.printParite'), String(current.parite)],
+                  [t('patient.maternite.printRisk'), current.risque === 'AUCUN' ? t('patient.maternite.riskNone') : current.risque === 'MODERE' ? t('patient.maternite.riskModerate') : t('patient.maternite.riskHigh')],
+                  [t('patient.maternite.printAntecedents'), current.antecedents.length ? current.antecedents.join(', ') : t('patient.maternite.printNone')],
+                  [t('patient.maternite.printCpn'), String(current.cpnCount)],
+                  [t('patient.maternite.printLastCpn'), current.derniereCpnDate ? formatDate(current.derniereCpnDate, locale) : '-'],
                 ].map(([label, value]) => (
                   <tr key={label as string}>
                     <td style={{ padding: '3px 8px 3px 0', color: '#5D6C80', borderBottom: '1px solid #EEECE6' }}>{label}</td>
@@ -779,16 +779,16 @@ export default function PatientMaternitePage() {
 
             {current.statut === 'ACCOUCHEE' ? (
               <>
-                <h2 style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#0F2C52', margin: '14px 0 6px' }}>Accouchement</h2>
+                <h2 style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#0F2C52', margin: '14px 0 6px' }}>{t('patient.maternite.printAccouchement')}</h2>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10.5 }}>
                   <tbody>
                     {[
-                      ['Date d’accouchement', current.dateAccouchement ? formatDate(current.dateAccouchement, locale) : '-'],
-                      ['Voie', current.voieAccouchement ?? '-'],
-                      ['Sexe du nouveau-né', current.sexeNouveauNe === 'M' ? 'Garçon' : current.sexeNouveauNe === 'F' ? 'Fille' : '-'],
-                      ['Poids à la naissance', current.poidsNouveauNeGrams ? `${current.poidsNouveauNeGrams} g` : '-'],
-                      ['Apgar à 5 minutes', current.apgarCinq != null ? `${current.apgarCinq}/10` : '-'],
-                      ['Allaitement immédiat', current.allaitementImmediat == null ? '-' : current.allaitementImmediat ? 'Oui' : 'Non'],
+                      [t('patient.maternite.printAccouchementDate'), current.dateAccouchement ? formatDate(current.dateAccouchement, locale) : '-'],
+                      [t('patient.maternite.printVoie'), current.voieAccouchement ?? '-'],
+                      [t('patient.maternite.printNewbornSex'), current.sexeNouveauNe === 'M' ? t('patient.maternite.sexMale') : current.sexeNouveauNe === 'F' ? t('patient.maternite.sexFemale') : '-'],
+                      [t('patient.maternite.printNewbornWeight'), current.poidsNouveauNeGrams ? `${current.poidsNouveauNeGrams} g` : '-'],
+                      [t('patient.maternite.printApgar'), current.apgarCinq != null ? `${current.apgarCinq}/10` : '-'],
+                      [t('patient.maternite.printBreastfeeding'), current.allaitementImmediat == null ? '-' : current.allaitementImmediat ? t('patient.maternite.yes') : t('patient.maternite.no')],
                     ].map(([label, value]) => (
                       <tr key={label as string}>
                         <td style={{ padding: '3px 8px 3px 0', color: '#5D6C80', borderBottom: '1px solid #EEECE6' }}>{label}</td>
@@ -802,11 +802,11 @@ export default function PatientMaternitePage() {
 
             {current.postnatales.length ? (
               <>
-                <h2 style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#0F2C52', margin: '14px 0 6px' }}>Consultations postnatales (CPON)</h2>
+                <h2 style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#0F2C52', margin: '14px 0 6px' }}>{t('patient.maternite.printCpon')}</h2>
                 <ul style={{ margin: 0, padding: 0, listStyle: 'none', fontSize: 10.5 }}>
                   {current.postnatales.map((visite) => (
                     <li key={visite.type} style={{ padding: '3px 0', borderBottom: '1px solid #EEECE6' }}>
-                      <strong>{visite.label}</strong> · {visite.statut === 'done' ? `effectuée le ${visite.date ? formatDate(visite.date, locale) : ''}` : visite.statut === 'a_venir' ? 'à venir' : 'en retard'}
+                      <strong>{visite.label}</strong> · {visite.statut === 'done' ? t('patient.maternite.printDoneOn', { date: visite.date ? formatDate(visite.date, locale) : '' }) : visite.statut === 'a_venir' ? t('patient.maternite.printTodo') : t('patient.maternite.printOverdue')}
                     </li>
                   ))}
                 </ul>
@@ -815,10 +815,10 @@ export default function PatientMaternitePage() {
 
             {current.vaccination ? (
               <>
-                <h2 style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#0F2C52', margin: '14px 0 6px' }}>Vaccination (EPI)</h2>
+                <h2 style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#0F2C52', margin: '14px 0 6px' }}>{t('patient.maternite.printVaccination')}</h2>
                 <p style={{ margin: 0, fontSize: 10.5 }}>
-                  {current.vaccination.administrees} / {current.vaccination.total} doses administrées
-                  {current.vaccination.retards > 0 ? ` · ${current.vaccination.retards} en retard` : ''}
+                  {t('patient.maternite.printDosesDone', { done: current.vaccination.administrees, total: current.vaccination.total })}
+                  {current.vaccination.retards > 0 ? ` · ${t('patient.maternite.printLate', { count: current.vaccination.retards })}` : ''}
                 </p>
               </>
             ) : null}

@@ -6,7 +6,7 @@ import ErrorShell from './ErrorShell'
 /**
  * Limite d'erreur partagée par les segments de l'application. L'erreur est
  * journalisée en console (visible dans les outils de développement) et la
- * référence digest est affichée copiable pour le support.
+ * référence est transmise à l'écran d'erreur pour affichage en un clic.
  */
 export default function RouteErrorFallback({
   error,
@@ -21,5 +21,5 @@ export default function RouteErrorFallback({
     console.error(error)
   }, [error])
 
-  return <ErrorShell kind="serverError" digest={error?.digest} retry={retry} homeHref={homeHref} />
+  return <ErrorShell kind="serverError" digest={error?.digest} error={error} retry={retry} homeHref={homeHref} />
 }

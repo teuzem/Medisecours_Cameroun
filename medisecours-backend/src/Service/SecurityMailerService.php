@@ -6,6 +6,7 @@ namespace App\Service;
 
 use App\Entity\User;
 use App\Service\Mailer\EmailBrand;
+use App\Service\Mailer\Greeting;
 use App\Service\Mailer\MailEnabled;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Mailer\MailerInterface;
@@ -30,6 +31,7 @@ final class SecurityMailerService
         private readonly string $mailEnabledFlag = '',
         private readonly string $brevoApiKey = '',
         private readonly string $resendApiKey = '',
+        private readonly string $appUrl = '',
     ) {
     }
 
@@ -41,15 +43,13 @@ final class SecurityMailerService
     /** Code de vérification à 6 chiffres (MFA, email de récupération, opérations sensibles). */
     public function sendEmailOtp(User $user, string $code): bool
     {
-        $name = $this->greetingName($user);
-
         return $this->send(
             (string) $user->getEmail(),
             'Votre code de vérification MediSecours+',
             'Votre code de vérification MediSecours+',
             'Code de vérification MediSecours+ (valable 5 minutes).',
             'Vous recevez cet email parce qu’un code vous a été demandé pour votre compte MediSecours+.',
-            $this->otpBody($name, $code, '5 minutes', 'MediSecours+ ne vous demandera jamais ce code par téléphone, par SMS ni en retour d’email.'),
+            $this->otpBody($user, $code, '5 minutes', 'MediSecours+ ne vous demandera jamais ce code par téléphone, par SMS ni en retour d’email.'),
         );
     }
 
@@ -58,20 +58,21 @@ final class SecurityMailerService
     {
         $when = $context['at']->format('d/m/Y à H:i');
         $where = sprintf('%s sur %s', $context['browser'], $context['os']);
-        $ipLine = $context['ip'] ? ' · adresse IP : ' . EmailBrand::escape($context['ip']) : '';
-        $greeting = $this->greetingName($user);
+        $ipPart = $context['ip'] ? ' · adresse IP : ' . EmailBrand::strong(EmailBrand::escape((string) $context['ip'])) : '';
+        $whereHtml = EmailBrand::strong(EmailBrand::escape($where));
+        $whenHtml = EmailBrand::strong(EmailBrand::escape($when));
 
         if ($onlyNewDevice) {
             $subject = 'Connexion depuis un nouvel appareil';
-            $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '"><strong>' . $greeting . '</strong></p>'
-                . '<p style="margin:0 0 12px 0">Une connexion à votre compte a été enregistrée depuis un appareil que nous ne connaissions pas.</p>'
-                . EmailBrand::callout('Appareil : ' . EmailBrand::escape($where) . '<br>Date : ' . EmailBrand::escape($when) . $ipLine, 'warning')
-                . '<p style="margin:0">Si c’était bien vous, vous pouvez ignorer ce message. Sinon, changez votre mot de passe depuis votre espace Sécurité et fermez les sessions que vous ne reconnaissez pas.</p>';
+            $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($user) . '</p>'
+                . '<p style="margin:0 0 12px 0">Une connexion à votre compte a été enregistrée depuis ' . EmailBrand::strong('un appareil que nous ne connaissions pas') . '.</p>'
+                . EmailBrand::callout('Appareil : ' . $whereHtml . '<br>Date : ' . $whenHtml . $ipPart, 'warning')
+                . '<p style="margin:0">Si c’était bien vous, vous pouvez ignorer ce message. Sinon, ' . EmailBrand::strong('changez votre mot de passe') . ' depuis votre espace Sécurité et fermez les sessions que vous ne reconnaissez pas.</p>';
         } else {
             $subject = 'Connexion à votre compte';
-            $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '"><strong>' . $greeting . '</strong></p>'
+            $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($user) . '</p>'
                 . '<p style="margin:0 0 12px 0">Votre compte vient d’être utilisé pour une connexion.</p>'
-                . EmailBrand::callout('Appareil : ' . EmailBrand::escape($where) . '<br>Date : ' . EmailBrand::escape($when) . $ipLine)
+                . EmailBrand::callout('Appareil : ' . $whereHtml . '<br>Date : ' . $whenHtml . $ipPart)
                 . '<p style="margin:0">Si cette connexion ne vient pas de vous, changez votre mot de passe et vérifiez vos sessions actives depuis votre espace Sécurité.</p>';
         }
 
@@ -87,9 +88,9 @@ final class SecurityMailerService
 
     public function notifyPasswordChanged(User $user): bool
     {
-        $body = $this->simpleBody($this->greetingName($user), [
-            'Le mot de passe de votre compte vient d’être modifié.',
-            'Toutes vos sessions ont été fermées par précaution. Si vous n’êtes pas à l’origine de ce changement, contactez le support immédiatement à support@medisecours.batirlepays.com.',
+        $body = $this->simpleBody($user, [
+            'Le mot de passe de votre compte vient d’être ' . EmailBrand::strong('modifié') . '.',
+            'Toutes vos sessions ont été fermées par précaution. Si vous n’êtes pas à l’origine de ce changement, contactez le support immédiatement à ' . EmailBrand::strong('support@medisecours.batirlepays.com') . '.',
         ]);
 
         return $this->send(
@@ -104,8 +105,8 @@ final class SecurityMailerService
 
     public function notifyMfaDisabled(User $user): bool
     {
-        $body = $this->simpleBody($this->greetingName($user), [
-            'La double authentification vient d’être désactivée sur votre compte.',
+        $body = $this->simpleBody($user, [
+            'La ' . EmailBrand::strong('double authentification') . ' vient d’être ' . EmailBrand::strong('désactivée') . ' sur votre compte.',
             'Votre compte est moins protégé qu’auparavant. Si vous n’êtes pas à l’origine de ce changement, réactivez la double authentification depuis votre espace Sécurité et changez votre mot de passe.',
         ]);
 
@@ -121,8 +122,8 @@ final class SecurityMailerService
 
     public function notifyRecoveryCodesGenerated(User $user): bool
     {
-        $body = $this->simpleBody($this->greetingName($user), [
-            'De nouveaux codes de récupération ont été générés pour votre compte.',
+        $body = $this->simpleBody($user, [
+            'De ' . EmailBrand::strong('nouveaux codes de récupération') . ' ont été générés pour votre compte.',
             'Les anciens codes ne fonctionnent plus. Conservez ces nouveaux codes dans un endroit sûr. Si vous n’êtes pas à l’origine de cette génération, changez votre mot de passe et vérifiez vos sessions actives.',
         ]);
 
@@ -138,8 +139,8 @@ final class SecurityMailerService
 
     public function notifyAccountLocked(User $user, int $lockMinutes): bool
     {
-        $body = $this->simpleBody($this->greetingName($user), [
-            sprintf('Votre compte a été verrouillé pendant %d minutes après plusieurs échecs de connexion.', $lockMinutes),
+        $body = $this->simpleBody($user, [
+            'Votre compte a été ' . EmailBrand::strong('verrouillé') . ' pendant ' . EmailBrand::strong($lockMinutes . ' minutes') . ' après plusieurs échecs de connexion.',
             'Si vous n’êtes pas à l’origine de ces tentatives, changez votre mot de passe dès la levée du verrouillage.',
         ]);
 
@@ -156,8 +157,6 @@ final class SecurityMailerService
     /** Code de vérification pour l'email de récupération. */
     public function sendRecoveryEmailCode(string $address, ?User $user, string $code): bool
     {
-        $name = $this->greetingName($user);
-
         return $this->send(
             $address,
             'Vérifiez votre email de récupération',
@@ -165,11 +164,11 @@ final class SecurityMailerService
             'Code de vérification de votre email de récupération MediSecours+.',
             'Vous recevez cet email parce que cette adresse a été enregistrée comme email de récupération d’un compte MediSecours+.',
             $this->otpBody(
-                $name,
+                $user,
                 $code,
                 '10 minutes',
                 'Si vous n’êtes pas à l’origine de cette demande, ignorez cet email : l’adresse ne sera pas prise en compte.',
-                "Vous avez enregistré cette adresse comme email de récupération. Pour confirmer qu’elle vous appartient, saisissez le code ci-dessous dans votre espace Sécurité :",
+                'Vous avez enregistré cette adresse comme email de récupération. Pour confirmer qu’elle vous appartient, saisissez le code ci-dessous dans votre espace Sécurité :',
             ),
         );
     }
@@ -178,9 +177,9 @@ final class SecurityMailerService
     public function notifyRecoveryEmailChanged(User $user, ?string $recoveryEmail): bool
     {
         $detail = $recoveryEmail !== null
-            ? 'L’email de récupération de votre compte vient d’être défini sur ' . $recoveryEmail . '.'
-            : 'L’email de récupération de votre compte vient d’être retiré.';
-        $body = $this->simpleBody($this->greetingName($user), [
+            ? 'L’email de récupération de votre compte vient d’être défini sur ' . EmailBrand::strong(EmailBrand::escape($recoveryEmail)) . '.'
+            : 'L’email de récupération de votre compte vient d’être ' . EmailBrand::strong('retiré') . '.';
+        $body = $this->simpleBody($user, [
             $detail,
             'Si vous n’êtes pas à l’origine de ce changement, changez votre mot de passe immédiatement et contactez le support.',
         ]);
@@ -198,8 +197,8 @@ final class SecurityMailerService
     /** Confirmation quand l'email de récupération est vérifié. */
     public function notifyRecoveryEmailVerified(User $user): bool
     {
-        $body = $this->simpleBody($this->greetingName($user), [
-            'Votre email de récupération est désormais vérifié.',
+        $body = $this->simpleBody($user, [
+            'Votre email de récupération est désormais ' . EmailBrand::strong('vérifié') . '.',
             'Il pourra servir à restaurer l’accès à votre compte si vous perdez l’accès à vos appareils habituels.',
             'Si vous n’êtes pas à l’origine de cette vérification, changez votre mot de passe immédiatement.',
         ]);
@@ -214,34 +213,24 @@ final class SecurityMailerService
         );
     }
 
-    private function greetingName(?User $user): string
-    {
-        if (!$user instanceof User) {
-            return 'Bonjour';
-        }
-        $name = trim(($user->getPrenom() ?? '') . ' ' . ($user->getNom() ?? ''));
-
-        return $name !== '' ? 'Bonjour ' . EmailBrand::escape($name) : 'Bonjour';
-    }
-
     /** @param list<string> $paragraphs */
-    private function simpleBody(string $greeting, array $paragraphs): string
+    private function simpleBody(?User $user, array $paragraphs): string
     {
-        $html = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '"><strong>' . $greeting . '</strong></p>';
+        $html = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($user) . '</p>';
         foreach ($paragraphs as $paragraph) {
-            $html .= '<p style="margin:0 0 10px 0">' . EmailBrand::escape($paragraph) . '</p>';
+            $html .= '<p style="margin:0 0 10px 0">' . $paragraph . '</p>';
         }
 
         return $html;
     }
 
-    private function otpBody(string $greeting, string $code, string $ttl, string $never, ?string $intro = null): string
+    private function otpBody(?User $user, string $code, string $ttl, string $never, ?string $intro = null): string
     {
         $introLine = $intro !== null
             ? '<p style="margin:0 0 12px 0">' . EmailBrand::escape($intro) . '</p>'
-            : '<p style="margin:0 0 12px 0">Voici votre code de vérification. Il reste valable ' . EmailBrand::escape($ttl) . '.</p>';
+            : '<p style="margin:0 0 12px 0">Voici votre code de vérification. Il reste valable ' . EmailBrand::strong(EmailBrand::escape($ttl)) . '.</p>';
 
-        return '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '"><strong>' . $greeting . '</strong></p>'
+        return '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($user) . '</p>'
             . $introLine
             . EmailBrand::codePanel($code)
             . EmailBrand::callout(EmailBrand::escape($never) . '<br>Si vous n’êtes pas à l’origine de cette demande, ignorez cet email.', 'warning');
@@ -253,7 +242,8 @@ final class SecurityMailerService
             return false;
         }
 
-        $html = EmailBrand::layout($title, $preheader, $body, $footerReason);
+        $appUrl = rtrim($this->appUrl, '/');
+        $html = EmailBrand::layout($title, $preheader, $body, $footerReason, $appUrl !== '' ? $appUrl : '');
         $text = $this->toPlainText($body, $preheader);
 
         try {

@@ -220,39 +220,45 @@
     "errors": {
       "photoCaption": "Doctor and nurse in the ward",
       "photoCredit": "Photo: Happi Raphael (CC BY-SA 4.0)",
-      "emergencyLink": "Life-threatening emergency: SOS",
-      "supportPrompt": "Still not working?",
-      "supportEmail": "Write to support",
-      "reference": "Incident reference:",
-      "copyReference": "Copy the reference",
+      "photoLine": "Care teams and verified facilities, within reach.",
+      "copyReport": "Copy the report",
+      "copied": "Report copied",
+      "detailsShow": "Show technical details",
+      "detailsHide": "Hide technical details",
+      "detailsTitle": "Technical report",
       "home": "Back to home",
+      "back": "Go back",
+      "retry": "Try again",
       "notFound": {
         "code": "HTTP 404",
-        "chip": "PAGE NOT FOUND",
-        "title": "This page doesn’t exist (anymore)",
-        "description": "The link may be old, or the address changed after an update. Your records, messages and facilities remain accessible from the home page."
+        "title": "This page does not exist.",
+        "description": "The link may be old, or the address changed after an update. Nothing is lost: your records, messages and facilities are waiting at the home page."
       },
       "serverError": {
         "code": "HTTP 500",
-        "chip": "INCIDENT",
-        "title": "Something went wrong",
-        "description": "The page could not be displayed. Your data is safe. Reload; if the error comes back, pass the reference below to support.",
-        "retry": "Try again",
-        "back": "Go back"
+        "title": "Something went wrong.",
+        "description": "The page could not be displayed. Your data is safe. Reload; if the problem comes back, copy the technical report and send it to support."
       },
       "forbidden": {
         "code": "HTTP 403",
-        "chip": "ACCESS DENIED",
-        "title": "This page is reserved for your role",
-        "description": "Your account does not have the rights for this page. If you think this is a mistake, write to your facility manager or to support."
+        "title": "This space is reserved for another role.",
+        "description": "Your account does not have the rights required to view this page. If you think this is a mistake, write to your facility manager or to support."
       },
       "unauthorized": {
         "code": "HTTP 401",
-        "chip": "SIGN-IN REQUIRED",
-        "title": "You need to be signed in",
+        "title": "You need to be signed in to see this.",
         "description": "This page is reserved for MediSecours accounts. Sign in, or create your account in a few minutes.",
         "primary": "Sign in",
         "secondary": "Create an account"
+      },
+      "supportTitle": "Still stuck?",
+      "supportBody": "The MediSecours team answers by email within one business day.",
+      "supportCta": "Write to support",
+      "tagline": "Cameroon’s emergency and community medical platform.",
+      "unavailable": {
+        "code": "HTTP 503",
+        "title": "The service is temporarily unavailable.",
+        "description": "MediSecours is under maintenance or facing a server incident. Reload in a few minutes; your data is waiting, nothing is lost."
       }
     },
     "boundaryPanelTitle": "This section could not be displayed",

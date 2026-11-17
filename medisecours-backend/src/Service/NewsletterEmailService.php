@@ -84,9 +84,9 @@ final class NewsletterEmailService
             . '<p style="margin:0 0 12px 0">Pour finaliser votre inscription, confirmez votre adresse email en cliquant sur le bouton ci-dessous.</p>'
             . EmailBrand::ctaButton($confirmUrl, 'Confirmer mon inscription')
             . EmailBrand::rawLinkFallback($confirmUrl)
-            . '<p style="margin:16px 0 0 0;font-size:13px;color:' . EmailBrand::MUTED . '">Ce lien reste valable 7 jours. Si vous n’êtes pas à l’origine de cette demande, ignorez cet email : aucune inscription ne sera activée.</p>';
+            . '<p style="margin:16px 0 0 0;font-size:13px;color:' . EmailBrand::MUTED . '">Ce lien reste valable ' . EmailBrand::strong('7 jours') . '. Si vous n’êtes pas à l’origine de cette demande, ignorez cet email : aucune inscription ne sera activée.</p>';
 
-        $footer = 'Vous recevez cet email parce que l’adresse ' . $safeEmail . ' a été renseignée sur le site MediSecours+. '
+        $footer = 'Vous recevez cet email parce que l’adresse ' . EmailBrand::strong($safeEmail) . ' a été renseignée sur le site ' . EmailBrand::strong('MediSecours+') . '. '
             . '<a href="' . $safeUnsubscribe . '" style="color:' . EmailBrand::MUTED . '">Se désinscrire en un clic</a>.';
 
         $html = EmailBrand::layout(
@@ -94,6 +94,7 @@ final class NewsletterEmailService
             'Confirmez votre inscription à la lettre santé MediSecours+ (lien valable 7 jours).',
             $body,
             $footer,
+            rtrim($this->appUrl, '/'),
         );
 
         $text = "Confirmez votre inscription à la lettre santé MediSecours+ :\n{$confirmUrl}\n\nLien valable 7 jours. Si vous n'êtes pas à l'origine de cette demande, ignorez cet email.\n\nSe désinscrire : {$unsubscribeUrl}\n\nMediSecours+ · support@medisecours.batirlepays.com";
@@ -111,9 +112,9 @@ final class NewsletterEmailService
             . '<p style="margin:0 0 12px 0">To complete your subscription, confirm your email address with the button below.</p>'
             . EmailBrand::ctaButton($confirmUrl, 'Confirm my subscription')
             . EmailBrand::rawLinkFallback($confirmUrl)
-            . '<p style="margin:16px 0 0 0;font-size:13px;color:' . EmailBrand::MUTED . '">This link is valid for 7 days. If you did not ask for this, you can ignore this email: no subscription will be activated.</p>';
+            . '<p style="margin:16px 0 0 0;font-size:13px;color:' . EmailBrand::MUTED . '">This link is valid for ' . EmailBrand::strong('7 days') . '. If you did not ask for this, you can ignore this email: no subscription will be activated.</p>';
 
-        $footer = 'You are receiving this email because ' . $safeEmail . ' was entered on the MediSecours+ website. '
+        $footer = 'You are receiving this email because ' . EmailBrand::strong($safeEmail) . ' was entered on the ' . EmailBrand::strong('MediSecours+') . ' website. '
             . '<a href="' . $safeUnsubscribe . '" style="color:' . EmailBrand::MUTED . '">Unsubscribe in one click</a>.';
 
         $html = EmailBrand::layout(
@@ -121,6 +122,7 @@ final class NewsletterEmailService
             'Confirm your subscription to the MediSecours+ health letter (valid for 7 days).',
             $body,
             $footer,
+            rtrim($this->appUrl, '/'),
         );
 
         $text = "Confirm your subscription to the MediSecours+ health letter:\n{$confirmUrl}\n\nLink valid for 7 days. If you did not request this, ignore this email.\n\nUnsubscribe: {$unsubscribeUrl}\n\nMediSecours+ · support@medisecours.batirlepays.com";

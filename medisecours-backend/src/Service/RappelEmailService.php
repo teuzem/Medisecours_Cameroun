@@ -6,6 +6,7 @@ namespace App\Service;
 
 use App\Entity\User;
 use App\Service\Mailer\EmailBrand;
+use App\Service\Mailer\Greeting;
 use App\Service\Mailer\MailEnabled;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Mailer\MailerInterface;
@@ -72,16 +73,14 @@ class RappelEmailService
 
         $appUrl = rtrim($this->appUrl, '/');
         $prenom = trim((string) ($user->getPrenom() ?? ''));
-        $greeting = $prenom !== '' ? EmailBrand::escape($prenom) : 'Bonjour';
-        $nom = EmailBrand::escape(trim((string) ($user->getNom() ?? '')));
-        $fullName = $nom !== '' ? $greeting . ' ' . $nom : $greeting;
         $titre = EmailBrand::escape($reminder['titre']);
         $detail = nl2br(EmailBrand::escape($reminder['detail']));
         $dateFr = $reminder['date']->setTimezone(new \DateTimeZone('Africa/Douala'))->format('d/m/Y à H:i');
+        $dateHtml = EmailBrand::strong(EmailBrand::escape($dateFr));
         $ctaUrl = $appUrl . $reminder['linkPath'];
         $location = $reminder['location'] ?? null;
         $locationLine = $location
-            ? '<p style="margin:6px 0 0 0;font-size:13px;color:' . EmailBrand::MUTED . '">Lieu : ' . EmailBrand::escape($location) . '</p>'
+            ? '<p style="margin:6px 0 0 0;font-size:13px;color:' . EmailBrand::MUTED . '">Lieu : ' . EmailBrand::strong(EmailBrand::escape($location)) . '</p>'
             : '';
 
         $googleCalendarUrl = \App\Service\IcsService::googleCalendarUrl(
@@ -92,22 +91,23 @@ class RappelEmailService
             $location ?? '',
         );
 
-        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '"><strong>' . $fullName . '</strong></p>'
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($user) . '</p>'
             . '<p style="margin:0 0 14px 0">Voici un rappel concernant votre suivi ou celui de votre enfant.</p>'
             . '<div style="margin:0 0 16px 0;padding:16px 18px;background:' . EmailBrand::PANEL . ';border:1px solid ' . EmailBrand::PANEL_BORDER . ';border-left:3px solid ' . EmailBrand::EMERALD . ';border-radius:8px">'
-            . '<p style="margin:0 0 8px 0;font-size:16px;font-weight:600;color:' . EmailBrand::NAVY . '">' . $titre . '</p>'
+            . '<p style="margin:0 0 8px 0;font-size:16px;font-weight:700;color:' . EmailBrand::NAVY . '">' . $titre . '</p>'
             . '<p style="margin:0 0 10px 0;font-size:14px;line-height:1.6;color:' . EmailBrand::TEXT . '">' . $detail . '</p>'
-            . '<p style="margin:0;font-size:14px;color:' . EmailBrand::NAVY . '"><strong>Quand :</strong> ' . EmailBrand::escape($dateFr) . '</p>'
+            . '<p style="margin:0;font-size:14px;color:' . EmailBrand::NAVY . '"><strong>Quand :</strong> ' . $dateHtml . '</p>'
             . $locationLine
             . '</div>'
             . EmailBrand::ctaButton($ctaUrl, 'Voir mon suivi sur MediSecours+')
-            . '<p style="margin:14px 0 0 0;font-size:13px"><a href="' . EmailBrand::escape($googleCalendarUrl) . '" style="color:' . EmailBrand::NAVY . ';text-decoration:none">Ajouter le rappel à Google Agenda</a></p>';
+            . '<p style="margin:14px 0 0 0;font-size:13px;text-align:center"><a href="' . EmailBrand::escape($googleCalendarUrl) . '" style="color:' . EmailBrand::NAVY . ';font-weight:700;text-decoration:none">Ajouter le rappel à Google Agenda</a></p>';
 
         $html = EmailBrand::layout(
             'Rappel de suivi MediSecours+',
             'Rappel : ' . $reminder['titre'] . ', prévu le ' . $dateFr . '.',
             $body,
             'Vous recevez cet email parce que ce rappel concerne votre compte MediSecours+ ou celui de votre enfant.',
+            $appUrl,
         );
 
         $text = "Bonjour " . ($prenom !== '' ? $prenom : '') . ",\n\n{$reminder['titre']}\n{$reminder['detail']}\nQuand : {$dateFr}\n\nOuvrir mon suivi : {$ctaUrl}\nAjouter au calendrier : le fichier .ics est joint à cet email.\n\nMediSecours+ · support@medisecours.batirlepays.com";

@@ -220,39 +220,45 @@
     "errors": {
       "photoCaption": "Médecin et infirmière en salle",
       "photoCredit": "Photo : Happi Raphael (CC BY-SA 4.0)",
-      "emergencyLink": "Urgence vitale : alerte SOS",
-      "supportPrompt": "Ça ne va toujours pas ?",
-      "supportEmail": "Écrire au support",
-      "reference": "Référence de l’incident :",
-      "copyReference": "Copier la référence",
+      "photoLine": "Des équipes soignantes et des établissements vérifiés, à portée de main.",
+      "copyReport": "Copier le rapport",
+      "copied": "Rapport copié",
+      "detailsShow": "Afficher le détail technique",
+      "detailsHide": "Masquer le détail technique",
+      "detailsTitle": "Rapport technique",
       "home": "Retour à l’accueil",
+      "back": "Revenir en arrière",
+      "retry": "Réessayer",
       "notFound": {
         "code": "HTTP 404",
-        "chip": "PAGE INTROUVABLE",
-        "title": "Cette page n’existe pas (ou plus)",
-        "description": "Le lien est peut-être ancien, ou l’adresse a changé après une mise à jour. Votre dossier, vos messages et les établissements restent accessibles depuis l’accueil."
+        "title": "Cette page n’existe pas.",
+        "description": "Le lien est peut-être ancien, ou l’adresse a changé après une mise à jour. Rien n’est perdu : votre dossier, vos messages et les établissements vous attendent à l’accueil."
       },
       "serverError": {
         "code": "HTTP 500",
-        "chip": "INCIDENT",
-        "title": "Un incident est survenu",
-        "description": "La page n’a pas réussi à s’afficher. Vos données sont en sécurité. Relancez le chargement ; si l’erreur revient, transmettez la référence ci-dessous au support.",
-        "retry": "Réessayer",
-        "back": "Revenir en arrière"
+        "title": "Un incident est survenu.",
+        "description": "La page n’a pas réussi à s’afficher. Vos données sont en sécurité. Relancez le chargement ; si le problème revient, copiez le rapport technique et envoyez-le au support."
       },
       "forbidden": {
         "code": "HTTP 403",
-        "chip": "ACCÈS REFUSÉ",
-        "title": "Accès réservé à votre rôle",
-        "description": "Votre compte n’a pas les droits nécessaires pour cette page. Si vous pensez que c’est une erreur, écrivez au manager de votre établissement ou au support."
+        "title": "Cet espace est réservé à un autre rôle.",
+        "description": "Votre compte n’a pas les droits nécessaires pour voir cette page. Si vous pensez que c’est une erreur, écrivez au manager de votre établissement ou au support."
       },
       "unauthorized": {
         "code": "HTTP 401",
-        "chip": "CONNEXION REQUISE",
-        "title": "Il faut être connecté",
+        "title": "Il faut être connecté pour voir ça.",
         "description": "Cette page est réservée aux comptes MediSecours. Connectez-vous, ou créez votre compte en quelques minutes.",
         "primary": "Se connecter",
         "secondary": "Créer un compte"
+      },
+      "supportTitle": "Un souci persiste ?",
+      "supportBody": "L’équipe MediSecours répond par email en moins de 24 h ouvrées.",
+      "supportCta": "Écrire au support",
+      "tagline": "La plateforme médicale d’urgence et de proximité du Cameroun.",
+      "unavailable": {
+        "code": "HTTP 503",
+        "title": "Le service est momentanément indisponible.",
+        "description": "MediSecours fait l’objet d’une maintenance ou d’un incident côté serveur. Rechargez la page dans quelques minutes ; vos données vous attendent, rien n’est perdu."
       }
     },
     "boundaryPanelTitle": "Cette section n’a pas pu s’afficher",

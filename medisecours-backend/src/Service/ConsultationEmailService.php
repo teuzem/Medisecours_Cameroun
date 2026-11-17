@@ -7,6 +7,7 @@ namespace App\Service;
 use App\Entity\Consultation;
 use App\Entity\Prescription;
 use App\Service\Mailer\EmailBrand;
+use App\Service\Mailer\Greeting;
 use App\Repository\AffiliationMedecinRepository;
 use App\Repository\SignatureNumeriqueRepository;
 use Psr\Log\LoggerInterface;
@@ -39,25 +40,28 @@ class ConsultationEmailService
             return;
         }
 
-        $prenom = htmlspecialchars($patient->getPrenom() ?? '', ENT_QUOTES);
-        $nom = htmlspecialchars($patient->getNom() ?? '', ENT_QUOTES);
-        $medPrenom = htmlspecialchars($medecin->getPrenom() ?? '', ENT_QUOTES);
-        $medNom = htmlspecialchars($medecin->getNom() ?? '', ENT_QUOTES);
+        $medPrenom = EmailBrand::escape($medecin->getPrenom() ?? '');
+        $medNom = EmailBrand::escape($medecin->getNom() ?? '');
         $appUrl = rtrim($this->appUrl, '/');
+        $doctorName = trim('Dr ' . trim($medPrenom . ' ' . $medNom));
 
-        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '"><strong>' . $prenom . ' ' . $nom . '</strong></p>'
-            . '<p style="margin:0 0 12px 0">Votre consultation avec le Dr ' . $medPrenom . ' ' . $medNom . ' est terminée.</p>'
-            . EmailBrand::callout('Votre ordonnance est jointe à cet email au format PDF signé.', 'success')
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($patient) . '</p>'
+            . '<p style="margin:0 0 12px 0">Votre consultation avec le ' . EmailBrand::strong($doctorName) . ' est terminée.</p>'
+            . EmailBrand::callout('Votre ordonnance est jointe à cet email au format ' . EmailBrand::strong('PDF signé') . '.', 'success')
             . EmailBrand::ctaButton($appUrl . '/patient/consultations', 'Voir mes consultations');
 
         $html = EmailBrand::layout(
             'Votre consultation est terminée',
-            'Votre consultation avec le Dr ' . trim(strip_tags($medPrenom . ' ' . $medNom)) . ' est terminée. Ordonnance en pièce jointe.',
+            'Votre consultation avec le ' . $doctorName . ' est terminée. Ordonnance en pièce jointe.',
             $body,
             'Vous recevez cet email parce qu’une consultation vous concernant vient d’être clôturée sur MediSecours+.',
+            $appUrl,
         );
 
-        $text = "Bonjour {$prenom} {$nom},\n\nVotre consultation avec le Dr {$medPrenom} {$medNom} est terminée.\n\nVotre ordonnance est jointe à cet email.\n\nVoir mes consultations : {$appUrl}/patient/consultations\n\nMediSecours+ · support@medisecours.batirlepays.com";
+        $prenomText = trim((string) ($patient->getPrenom() ?? ''));
+        $nomText = trim((string) ($patient->getNom() ?? ''));
+        $fullNameText = trim($prenomText . ' ' . $nomText) ?: 'vous';
+        $text = "Bonjour {$fullNameText},\n\nVotre consultation avec le {$doctorName} est terminée.\n\nVotre ordonnance est jointe à cet email.\n\nVoir mes consultations : {$appUrl}/patient/consultations\n\nMediSecours+ · support@medisecours.batirlepays.com";
 
         try {
             $email = (new Email())

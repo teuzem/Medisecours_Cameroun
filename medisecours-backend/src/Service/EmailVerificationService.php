@@ -6,6 +6,7 @@ namespace App\Service;
 
 use App\Entity\User;
 use App\Service\Mailer\EmailBrand;
+use App\Service\Mailer\Greeting;
 use App\Service\Mailer\MailEnabled;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Mailer\MailerInterface;
@@ -61,25 +62,24 @@ class EmailVerificationService
         $user->setEmailVerificationTokenExpiresAt(new \DateTimeImmutable('+24 hours'));
         $user->setEmailVerified(false);
 
-        $verificationUrl = sprintf('%s/verify-email?token=%s', rtrim($this->appUrl, '/'), $token);
-        $prenom = trim((string) ($user->getPrenom() ?? ''));
-        $greeting = $prenom !== '' ? EmailBrand::escape($prenom) : 'Bonjour';
+        $appUrl = rtrim($this->appUrl, '/');
+        $verificationUrl = sprintf('%s/verify-email?token=%s', $appUrl, $token);
 
-        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '"><strong>' . $greeting . '</strong></p>'
-            . '<p style="margin:0 0 12px 0">Bienvenue sur MediSecours+. Votre compte a bien été créé, il ne reste qu’à confirmer votre adresse email pour l’activer.</p>'
-            . '<p style="margin:0">Cliquez sur le bouton ci-dessous :</p>'
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($user) . '</p>'
+            . '<p style="margin:0 0 12px 0">' . EmailBrand::strong('Bienvenue sur MediSecours+.') . ' Votre compte a bien été créé, il ne reste qu’à confirmer votre adresse email pour l’activer.</p>'
             . EmailBrand::ctaButton($verificationUrl, 'Activer mon compte')
             . EmailBrand::rawLinkFallback($verificationUrl)
-            . '<p style="margin:16px 0 0 0;font-size:13px;color:' . EmailBrand::MUTED . '">Ce lien reste valable 24 heures. Si vous n’êtes pas à l’origine de la création de ce compte, ignorez simplement cet email : aucune activation n’aura lieu.</p>';
+            . '<p style="margin:16px 0 0 0;font-size:13px;color:' . EmailBrand::MUTED . '">Ce lien reste valable ' . EmailBrand::strong('24 heures') . '. Si vous n’êtes pas à l’origine de la création de ce compte, ignorez simplement cet email : aucune activation n’aura lieu.</p>';
 
         $html = EmailBrand::layout(
             'Activez votre compte MediSecours+',
             'Confirmez votre adresse email pour activer votre compte MediSecours+.',
             $body,
             'Vous recevez cet email parce qu’un compte MediSecours+ a été créé avec cette adresse.',
+            $appUrl,
         );
 
-        $prenomText = $prenom !== '' ? $prenom : 'utilisateur';
+        $prenomText = trim((string) ($user->getPrenom() ?? '')) ?: 'utilisateur';
         $text = "Bonjour {$prenomText},\n\nBienvenue sur MediSecours+. Votre compte a bien été créé.\nPour l'activer, confirmez votre adresse email ici (lien valable 24 h) :\n{$verificationUrl}\n\nSi vous n'êtes pas à l'origine de la création de ce compte, ignorez cet email.\n\nMediSecours+ · support@medisecours.batirlepays.com";
 
         $email = (new Email())
@@ -119,24 +119,24 @@ class EmailVerificationService
             return;
         }
 
-        $prenom = EmailBrand::escape(trim((string) ($user->getPrenom() ?? '')) ?: 'Docteur');
-        $nom = EmailBrand::escape(trim((string) ($user->getNom() ?? '')));
-        $fullName = $nom !== '' ? $prenom . ' ' . $nom : $prenom;
         $appUrl = rtrim($this->appUrl, '/');
 
-        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '"><strong>Dr ' . $fullName . '</strong></p>'
-            . '<p style="margin:0 0 12px 0">Bonne nouvelle : votre compte médecin MediSecours+ vient d’être validé par notre équipe.</p>'
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($user) . '</p>'
+            . '<p style="margin:0 0 12px 0">' . EmailBrand::strong('Bonne nouvelle :') . ' votre compte médecin ' . EmailBrand::strong('MediSecours+') . ' vient d’être validé par notre équipe.</p>'
             . '<p style="margin:0 0 12px 0">Vous pouvez dès maintenant recevoir des messages de patients, gérer vos consultations et apparaître dans l’annuaire des médecins de la plateforme.</p>'
             . EmailBrand::ctaButton($appUrl . '/medecin', 'Ouvrir mon espace médecin')
-            . EmailBrand::callout('Pensez à compléter votre profil public : photo, spécialité, langues parlées et établissement. Un profil complet inspire confiance aux patients qui cherchent un médecin.', 'success');
+            . EmailBrand::callout('Pensez à compléter votre profil public : photo, spécialité, langues parlées et établissement. ' . EmailBrand::strong('Un profil complet inspire confiance') . ' aux patients qui cherchent un médecin.', 'success');
 
         $html = EmailBrand::layout(
             'Votre compte médecin est validé',
             'Votre compte médecin MediSecours+ est validé. Vous pouvez ouvrir votre espace.',
             $body,
             'Vous recevez cet email parce que votre compte médecin MediSecours+ vient d’être validé.',
+            $appUrl,
         );
 
+        $fullName = trim(($user->getPrenom() ?? '') . ' ' . ($user->getNom() ?? ''));
+        $fullName = $fullName !== '' ? $fullName : 'Docteur';
         $text = "Bonjour Dr {$fullName},\n\nBonne nouvelle : votre compte médecin MediSecours+ vient d'être validé par notre équipe.\nVous pouvez dès maintenant recevoir des messages de patients, gérer vos consultations et apparaître dans l'annuaire des médecins.\n\nOuvrir votre espace : {$appUrl}/medecin\n\nMediSecours+ · support@medisecours.batirlepays.com";
 
         $email = (new Email())
@@ -168,17 +168,14 @@ class EmailVerificationService
             return;
         }
 
-        $prenom = EmailBrand::escape(trim((string) ($user->getPrenom() ?? '')) ?: 'Docteur');
-        $nom = EmailBrand::escape(trim((string) ($user->getNom() ?? '')));
-        $fullName = $nom !== '' ? $prenom . ' ' . $nom : $prenom;
         $motifHtml = nl2br(EmailBrand::escape($motif));
         $appUrl = rtrim($this->appUrl, '/');
 
-        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '"><strong>Dr ' . $fullName . '</strong></p>'
-            . '<p style="margin:0 0 12px 0">Après examen de votre dossier, nous ne sommes pas en mesure de valider votre compte médecin pour le motif suivant :</p>'
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($user) . '</p>'
+            . '<p style="margin:0 0 12px 0">Après examen de votre dossier, nous ne sommes pas en mesure de ' . EmailBrand::strong('valider votre compte médecin') . ' pour le motif suivant :</p>'
             . EmailBrand::callout($motifHtml, 'warning')
             . '<p style="margin:0 0 12px 0">Si vous pensez qu’il s’agit d’une erreur, ou si vous souhaitez fournir des informations complémentaires, vous pouvez :</p>'
-            . '<ul style="margin:0 0 6px 0;padding-left:20px"><li>compléter votre dossier depuis votre profil (diplômes, numéro d’ordre) ;</li><li>ou nous écrire à <a href="mailto:support@medisecours.batirlepays.com" style="color:' . EmailBrand::NAVY . '">support@medisecours.batirlepays.com</a>.</li></ul>'
+            . '<ul style="margin:0 0 6px 0;padding-left:20px"><li>compléter votre dossier depuis votre profil (diplômes, numéro d’ordre) ;</li><li>ou nous écrire à <a href="mailto:support@medisecours.batirlepays.com" style="color:' . EmailBrand::NAVY . ';font-weight:700">support@medisecours.batirlepays.com</a>.</li></ul>'
             . EmailBrand::ctaButton($appUrl . '/medecin/profil', 'Compléter mon dossier');
 
         $html = EmailBrand::layout(
@@ -186,8 +183,11 @@ class EmailVerificationService
             'Votre demande de validation n’a pas été accordée. Voici le motif retenu.',
             $body,
             'Vous recevez cet email parce que votre demande de validation médecin a été examinée par notre équipe.',
+            $appUrl,
         );
 
+        $fullName = trim(($user->getPrenom() ?? '') . ' ' . ($user->getNom() ?? ''));
+        $fullName = $fullName !== '' ? $fullName : 'Docteur';
         $text = "Bonjour Dr {$fullName},\n\nAprès examen de votre dossier, nous ne sommes pas en mesure de valider votre compte médecin.\n\nMotif : {$motif}\n\nVous pouvez compléter votre dossier depuis votre profil sur {$appUrl}, ou écrire à support@medisecours.batirlepays.com.\n\nMediSecours+ · Cameroun";
 
         $email = (new Email())
@@ -222,24 +222,24 @@ class EmailVerificationService
         $user->setPasswordResetToken(hash('sha256', $token));
         $user->setPasswordResetTokenExpiresAt(new \DateTimeImmutable('+1 hour'));
 
-        $resetUrl = sprintf('%s/reset-password?token=%s', rtrim($this->appUrl, '/'), $token);
-        $prenom = trim((string) ($user->getPrenom() ?? ''));
-        $greeting = $prenom !== '' ? EmailBrand::escape($prenom) : 'Bonjour';
+        $appUrl = rtrim($this->appUrl, '/');
+        $resetUrl = sprintf('%s/reset-password?token=%s', $appUrl, $token);
 
-        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '"><strong>' . $greeting . '</strong></p>'
-            . '<p style="margin:0 0 12px 0">Vous avez demandé la réinitialisation de votre mot de passe MediSecours+. Cliquez sur le bouton ci-dessous pour en choisir un nouveau.</p>'
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($user) . '</p>'
+            . '<p style="margin:0 0 12px 0">Vous avez demandé la ' . EmailBrand::strong('réinitialisation de votre mot de passe') . ' ' . EmailBrand::strong('MediSecours+') . '. Cliquez sur le bouton ci-dessous pour en choisir un nouveau.</p>'
             . EmailBrand::ctaButton($resetUrl, 'Choisir un nouveau mot de passe')
             . EmailBrand::rawLinkFallback($resetUrl)
-            . '<p style="margin:16px 0 0 0;font-size:13px;color:' . EmailBrand::MUTED . '">Ce lien reste valable 1 heure. Si vous n’êtes pas à l’origine de cette demande, ne cliquez pas sur le lien : votre mot de passe actuel reste inchangé.</p>';
+            . '<p style="margin:16px 0 0 0;font-size:13px;color:' . EmailBrand::MUTED . '">Ce lien reste valable ' . EmailBrand::strong('1 heure') . '. Si vous n’êtes pas à l’origine de cette demande, ne cliquez pas sur le lien : votre mot de passe actuel reste inchangé.</p>';
 
         $html = EmailBrand::layout(
             'Réinitialisez votre mot de passe MediSecours+',
             'Réinitialisez votre mot de passe MediSecours+ (lien valable 1 heure).',
             $body,
             'Vous recevez cet email parce qu’une demande de réinitialisation de mot de passe a été effectuée pour ce compte.',
+            $appUrl,
         );
 
-        $prenomText = $prenom !== '' ? $prenom : 'utilisateur';
+        $prenomText = trim((string) ($user->getPrenom() ?? '')) ?: 'utilisateur';
         $text = "Bonjour {$prenomText},\n\nVous avez demandé la réinitialisation de votre mot de passe MediSecours+.\nChoisissez un nouveau mot de passe ici (lien valable 1 heure) :\n{$resetUrl}\n\nSi vous n'êtes pas à l'origine de cette demande, votre mot de passe reste inchangé.\n\nMediSecours+ · support@medisecours.batirlepays.com";
 
         $email = (new Email())

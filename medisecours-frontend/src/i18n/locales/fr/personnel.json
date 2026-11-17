@@ -2117,7 +2117,23 @@
       "printCarnet": "Imprimer le carnet",
       "statusDone": "Administrée",
       "statusLate": "En retard",
-      "statusUpcoming": "Prévue"
+      "statusUpcoming": "Prévue",
+      "printTitle": "Carnet de vaccination de l’enfant",
+      "printSubtitle": "EPI Cameroun - MediSecours+",
+      "printEnfant": "Enfant",
+      "printNeLe": "Né(e) le",
+      "printPoids": "Poids",
+      "printApgar": "Apgar 5 min",
+      "printMere": "Mère",
+      "printDose": "Dose",
+      "printAge": "Âge",
+      "printDatePrevue": "Date prévue",
+      "printDateAdmin": "Date d’administration",
+      "printLot": "Lot",
+      "printVisa": "Visa",
+      "printFooter": "Document MediSecours+ établi le {{date}}. Ce carnet est tracé au dossier. Il ne remplace pas le carnet officiel MINSANTE.",
+      "birthGrams": "{{count}} g à la naissance",
+      "neLeFull": "né(e) le {{date}}"
     },
     "posteIndicateurs": {
       "erreur": "Impossible de charger les indicateurs du poste."

@@ -2117,7 +2117,23 @@
       "printCarnet": "Print the booklet",
       "statusDone": "Given",
       "statusLate": "Overdue",
-      "statusUpcoming": "Due"
+      "statusUpcoming": "Due",
+      "printTitle": "Child's vaccination booklet",
+      "printSubtitle": "Cameroon EPI - MediSecours+",
+      "printEnfant": "Child",
+      "printNeLe": "Born on",
+      "printPoids": "Weight",
+      "printApgar": "Apgar 5 min",
+      "printMere": "Mother",
+      "printDose": "Dose",
+      "printAge": "Age",
+      "printDatePrevue": "Due date",
+      "printDateAdmin": "Date given",
+      "printLot": "Lot",
+      "printVisa": "Signature",
+      "printFooter": "MediSecours+ document issued on {{date}}. This booklet is recorded in the file. It does not replace the official MINSANTE record.",
+      "birthGrams": "{{count}} g at birth",
+      "neLeFull": "born {{date}}"
     },
     "posteIndicateurs": {
       "erreur": "Unable to load the station indicators."
