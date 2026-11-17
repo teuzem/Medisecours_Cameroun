@@ -123,7 +123,7 @@ export default function DashboardFooter() {
                 </span>
               ))}
             </p>
-            {/* WhatsApp, icône de la marque (Font Awesome Free, CC-BY 4.0) */}
+            {/* WhatsApp, conversation directe sans icône */}
             <a
               href={`https://wa.me/${WHATSAPP_NUMBER}`}
               target="_blank"
@@ -131,16 +131,7 @@ export default function DashboardFooter() {
               aria-label={t('dashboardFooter.whatsappAria', { phone: WHATSAPP_LABEL })}
               className="mt-2 inline-flex items-center gap-2 text-[14px] leading-6 text-white/85 underline-offset-4 transition hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint-300"
             >
-              <svg
-                viewBox="0 0 448 512"
-                width="16"
-                height="16"
-                fill="#25D366"
-                aria-hidden="true"
-              >
-                <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-73.5 0-134.3 59.2-135.3 132.8 0 23.4 6.1 46.4 17.6 66.8L32 480l152.1-39.8c21 11.4 44.3 17.4 68.2 17.4h.1c73.4 0 134.1-59.2 135.1-133.5 0-35.4-13.8-68.6-38.6-93.3zM223.9 432c-21.1 0-41.8-5.7-60-16.5l-4.3-2.6-89.7 23.4 24.1-88.3-2.8-4.5c-11.7-18.8-17.9-40.4-17.9-62.5.8-52.9 44.6-96.1 97.2-96.1 25.9 0 50.4 10.1 68.8 28.5 18.4 18.3 28.8 42.7 28.7 67.9-.8 53-44.6 96.2-97.8 96.2zm53.8-73.4c-2.9-1.4-17.2-8.5-19.9-9.5-2.7-1-4.6-1.4-6.6 1.4-2 2.9-7.6 9.5-9.3 11.4-1.7 2-3.4 2.1-6.3.7-2.9-1.4-12.2-4.5-23.2-14.3-8.6-7.6-14.4-17-16.1-19.8-1.7-2.9 0-4.5 1.3-5.9 1.3-1.3 2.9-3.4 4.3-5.1 1.4-1.7 1.9-2.9 2.9-4.8.9-2-.5-3.7-1.3-6.6-.8-2.9-6.6-15.7-9-21.5-2.4-5.7-4.8-4.9-6.6-5-1.7-.1-3.7-.1-5.6-.1-2 0-5.2.7-8 3.7-2.7 2.9-10.4 10.2-10.4 24.8 0 14.6 10.6 28.8 12.1 30.8 1.4 2 20.9 32 50.7 44.8 29.8 12.8 29.8 8.5 35.2 8 5.3-.5 17.2-7 19.6-13.8 2.4-6.8 2.4-12.6 1.7-13.8-.7-1.2-2.6-2-5.6-3.4z" />
-              </svg>
-              {WHATSAPP_LABEL}
+              WhatsApp : {WHATSAPP_LABEL}
             </a>
             <p className="mt-2 text-[14px] leading-6 text-white/85">
               Saint Jean, Etok-Koss, Yaoundé
