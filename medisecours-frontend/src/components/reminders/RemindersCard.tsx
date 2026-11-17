@@ -44,7 +44,7 @@ type GoogleStatus = {
  *   rendez-vous avec date et heure précises.
  *
  * Toute erreur reste confinée à la section concernée (message + bouton
- * réessayer) et journalisée dans la console — jamais de crash de page.
+ * réessayer) et journalisée dans la console. Jamais de crash de page.
  */
 export default function RemindersCard({ className = '' }: { className?: string }) {
   const { t } = useTranslation()
@@ -198,7 +198,7 @@ export default function RemindersCard({ className = '' }: { className?: string }
       }))
     } catch (caught) {
       const status = (caught as { response?: { status?: number } })?.response?.status
-      if (status === 412) {
+      if (status === 412 || status === 428) {
         toast.error(t('remindersCard.googleSyncReconnect'))
         setGoogle((current) => (current ? { ...current, connected: false } : current))
       } else {
@@ -358,7 +358,7 @@ export default function RemindersCard({ className = '' }: { className?: string }
           <div className="mt-2">
             <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300">
               <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">{t('remindersCard.googleConnectedAs')}{google.googleEmail ? ` — ${google.googleEmail}` : ''}</span>
+              <span className="truncate">{t('remindersCard.googleConnectedAs')}{google.googleEmail ? ` : ${google.googleEmail}` : ''}</span>
             </span>
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
               <button

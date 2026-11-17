@@ -115,12 +115,12 @@
       "newsletterPendingDesc": "Un email de confirmation vient d’être envoyé. Cliquez sur le lien qu’il contient pour activer votre inscription.",
       "newsletterConfirmedDesc": "Inscription confirmée, bienvenue dans la lettre santé MediSecours.",
       "newsletterAlreadyDesc": "Cette adresse est déjà inscrite à la lettre santé.",
-      "editorLine": "Plateforme de santé du Cameroun, éditée à Douala.",
+      "editorLine": "Plateforme de santé du Cameroun, conçue et développée à Saint Jean, Etok-Koss, Yaoundé.",
       "legalAria": "Liens légaux",
       "faqItem": "Questions fréquentes",
       "aboutItem": "À propos",
       "joinUs": "Créer un compte",
-      "addressLine": "Douala, Cameroun"
+      "addressLine": "Saint Jean, Etok-Koss, Yaoundé, Cameroun"
     },
     "floatingHelp": {
       "guide": "Guide d'utilisation"
@@ -410,7 +410,7 @@
         "successDesc": "Les établissements les plus proches ont été notifiés.",
         "nearestTitle": "Établissements à proximité",
         "callTitle": "Appeler l'établissement",
-        "callNumber": "Ou appelez le {{emergency}} (SAMU) pour une urgence vitale.",
+        "callNumber": "Si la vie du patient est en danger, rendez-vous directement à la structure la plus proche, sans attendre.",
         "newAlerte": "Nouvelle alerte",
         "close": "Fermer",
         "importTitle": "Importer une preuve",
@@ -581,11 +581,6 @@
       "likeCount_one": "{{count}} J’aime",
       "likeCount_other": "{{count}} J’aime",
       "reviewsShareUnavailable": "Le partage est indisponible."
-    },
-    "notFound": {
-      "title": "Diagnostic : page introuvable",
-      "description": "Aucun premier soin ne répare ce lien cassé. Retournons à un endroit plus sûr.",
-      "backHome": "Retour à l'accueil"
     },
     "landing": {
       "ariaLabel": "Présentation de la plateforme MediSecours",
@@ -1789,7 +1784,7 @@
       "space": "Espace personnel",
       "titleDoctor": "Profil médecin",
       "titlePatient": "Profil patient",
-      "intro": "Gérez les informations utilisées pour votre suivi, vos contacts et votre dossier médical numérique.",
+      "intro": "Vos informations personnelles, médicales et de contact, réunies ici. C’est ce que les soignants consultent pour votre prise en charge.",
       "cancel": "Annuler",
       "saving": "Enregistrement...",
       "save": "Enregistrer",
@@ -1800,14 +1795,13 @@
       "protectedData": "Données protégées",
       "mainContact": "Contact principal",
       "phoneNotProvided": "Téléphone non renseigné",
-      "medicalMarker": "Repère médical",
       "specialityNotProvided": "Spécialité non renseignée",
       "locationNotProvided": "Localisation non renseignée",
       "medicalRecord": "Dossier médical",
-      "completion": "Complétude",
+      "completion": "Profil complété",
       "group": "Groupe",
       "allergies": "Allergies",
-      "completionHint": "Un profil complet aide les professionnels de santé à mieux comprendre votre situation lors d'une consultation.",
+      "completionHint": "Un profil complet aide les soignants à bien préparer votre consultation.",
       "identity": "Identité et coordonnées",
       "phone": "Téléphone",
       "phoneExample": "Ex : {{example}}",
@@ -1816,7 +1810,7 @@
       "phoneValid": "Format valide",
       "phoneInvalid": "Format invalide. Exemple : {{example}}",
       "neighborhood": "Quartier / Localisation",
-      "neighborhoodExample": "Ex : Gombe, Kinshasa",
+      "neighborhoodExample": "Ex : Akwa, Douala",
       "addNeighborhood": "Ajouter votre quartier",
       "bloodGroup": "Groupe sanguin",
       "notSpecified": "Non spécifié",
@@ -1873,12 +1867,12 @@
       "addAvailability": "Ajouter vos disponibilités",
       "appearance": "Apparence",
       "darkTheme": "Thème sombre",
-      "darkThemeDesc": "Adaptez l'affichage de votre espace patient à votre préférence.",
+      "darkThemeDesc": "Interface sombre, pensée pour les consultations du soir.",
       "enableDarkTheme": "Activer le thème sombre",
       "disableDarkTheme": "Désactiver le thème sombre",
       "privacy": "Confidentialité",
       "privacyData": "Vos données médicales restent protégées et utilisées uniquement pour votre prise en charge.",
-      "privacyFields": "Les champs sensibles sont séparés pour être lisibles rapidement en consultation.",
+      "privacyFields": "Vos informations sensibles sont présentées à part pour être lues en quelques secondes en consultation.",
       "securityTitle": "Sécurité du compte",
       "securityDesc": "Mot de passe et adresse e-mail. Toute modification sensible déconnecte vos appareils.",
       "securityCurrentPassword": "Mot de passe actuel",
@@ -1897,7 +1891,7 @@
       "securityOauthNotice": "Compte connecté via Google : le mot de passe, l’adresse e-mail et la validation en deux étapes se gèrent dans votre compte Google.",
       "securityOauthManage": "Gérer mon compte Google",
       "tip": "Conseil",
-      "tipText": "Ajoutez au minimum un contact d'urgence, votre groupe sanguin et vos allergies connues pour faciliter la prise en charge rapide.",
+      "tipText": "Un groupe sanguin, vos allergies connues et un contact d’urgence : c’est ce qui permet à toute équipe de soin de réagir vite le jour où vous ne pouvez pas parler.",
       "addTag": "Ajouter",
       "remove": "Retirer",
       "phoneFormatError": "Format camerounais attendu : +237 6XXXXXXXX ou +237 2XXXXXXXX",
@@ -1957,11 +1951,11 @@
       },
       "medicalDisclaimer": {
         "bannerGeneral": "MediSecours+ fournit des informations médicales générales.",
-        "bannerEmergency": "En cas d'urgence, appelez le 119 (SAMU Cameroun).",
+        "bannerEmergency": "En cas d'urgence vitale, utilisez l'alerte SOS de la plateforme.",
         "bannerReplacement": "Cette application ne remplace pas un avis médical professionnel.",
         "warningTitle": "Avertissement médical",
         "warningText1": "Les informations présentées sont indicatives et ne remplacent pas un diagnostic ou un avis médical professionnel.",
-        "warningText2": "En cas de doute ou d'urgence, consultez immédiatement un médecin ou appelez le 119."
+        "warningText2": "En cas de doute ou d'urgence, consultez immédiatement un médecin ou utilisez l'alerte SOS de la plateforme."
       },
       "categoryCard": {
         "explore": "Explorer la catégorie",
@@ -2830,7 +2824,7 @@
         "intro": "Les présentes mentions identifient l’éditeur, l’hébergeur et les modalités d’utilisation de la plateforme MediSecours, service numérique de santé destiné au Cameroun.",
         "sections": {
           "editeur": [
-            "MediSecours est une plateforme numérique de santé editée et exploitée par MediSecours, société de droit camerounais dont le siège est situé à Douala, Cameroun.",
+            "MediSecours est une plateforme numérique de santé editée et exploitée par MediSecours, société de droit camerounais dont le siège est situé à Saint Jean, Etok-Koss, Yaoundé, Cameroun.",
             "La plateforme permet aux patients, aux médecins, aux personnels de santé et aux établissements de santé de gérer le parcours de soins : recherche de structures, demandes de soins, urgences SOS, dossiers médicaux, ordonnances et messagerie sécurisée.",
             "La direction de la publication est assurée par la personne morale éditrice du service. Les coordonnées complètes et le numéro d’immatriculation figurent sur les factures et dans les échanges officiels."
           ],
@@ -2952,7 +2946,7 @@
           ],
           "disputes": [
             "Toute réclamation relative à l’utilisation de la plateforme est adressée à notre service client, qui s’efforce d’y répondre dans les meilleurs délais.",
-            "Les présentes conditions sont soumises au droit applicable au Cameroun. À défaut de résolution amiable, les tribunaux compétents de Douala sont seuls habilités."
+            "Les présentes conditions sont soumises au droit applicable au Cameroun. À défaut de résolution amiable, les tribunaux compétents de Yaoundé sont seuls habilités."
           ]
         }
       }
@@ -3004,7 +2998,7 @@
       "webUnavailable": "Les résultats du web sont temporairement indisponibles.",
       "webEmpty": "Aucun article Wikipédia correspondant.",
       "webAttribution": "Résultats fournis par",
-      "disclaimer": "La recherche affiche des contenus d’information (catalogues, protocoles, annuaires). Elle ne pose pas de diagnostic et ne remplace pas l’avis d’un médecin ni les services d’urgence (119).",
+      "disclaimer": "La recherche affiche des contenus d’information (catalogues, protocoles, annuaires). Elle ne pose pas de diagnostic et ne remplace pas l’avis d’un médecin ni les services d’urgence.",
       "linkDiseases": "Catalogue des maladies",
       "linkMap": "Carte des établissements",
       "linkFirstAid": "Protocoles de premiers soins"
@@ -3057,11 +3051,11 @@
       "coversProTitle": "Circuit professionnel",
       "coversProDesc": "Comptes validés (médecins, personnels, établissements), messagerie sécurisée, ordonnances et actes signés.",
       "notMedicalTitle": "Ce que la plateforme n’est pas",
-      "notMedicalText": "MediSecours est un outil d’information et de coordination des soins. Il ne pose aucun diagnostic, ne prescrit aucun traitement et ne remplace ni la consultation médicale ni le 119. En cas de danger immédiat, appelez les urgences d’abord.",
+      "notMedicalText": "MediSecours est un outil d’information et de coordination des soins. Il ne pose aucun diagnostic, ne prescrit aucun traitement et ne remplace ni la consultation médicale ni l’alerte SOS. En cas de danger immédiat, utilisez l’alerte SOS d’abord.",
       "verifiedTitle": "Des contenus relus, pas générés",
       "verifiedText": "Les protocoles et le catalogue de maladies sont relus par des professionnels de santé avant publication. Les photos et références utilisées sous licence sont attribuées dans les crédits des pages concernées. Les avis publiés sur la plateforme sont modérés.",
       "legalTitle": "Éditeur",
-      "legalText": "MediSecours est une plateforme numérique de santé éditée et exploitée par MediSecours, société de droit camerounais dont le siège est situé à Douala, Cameroun. Les mentions légales, la politique de confidentialité et les conditions d’utilisation sont consultables sur ce site.",
+      "legalText": "MediSecours est une plateforme numérique de santé éditée et exploitée par MediSecours, société de droit camerounais dont le siège est situé à Saint Jean, Etok-Koss, Yaoundé, Cameroun. Les mentions légales, la politique de confidentialité et les conditions d’utilisation sont consultables sur ce site.",
       "ctaRegister": "Créer un compte patient",
       "ctaContact": "Nous contacter"
     },
@@ -3080,7 +3074,7 @@
       "qData": "Que faites-vous de mes données de santé ?",
       "aData": "Vos données de santé sont accessibles uniquement à vous et à l’équipe soignante habilitée. Elles ne sont jamais vendues ni utilisées à des fins publicitaires. La politique de confidentialité détaille les finalités, les durées de conservation et vos droits (accès, rectification, suppression).",
       "qContact": "Comment joindre MediSecours ?",
-      "aContact": "Utilisez la page contact (réponse sous quelques jours ouvrés) ou écrivez à support@medisecours.batirlepays.com. En cas d’urgence vitale, n’écrivez pas : appelez le 119.",
+      "aContact": "Utilisez la page contact (réponse sous quelques jours ouvrés) ou écrivez à contact@medisecours.batirlepays.com. En cas d’urgence vitale, n’écrivez pas : utilisez l’alerte SOS de la plateforme.",
       "stillQuestions": "Une autre question ? Écrivez-nous",
       "readGuide": "Consulter le guide d’utilisation"
     },

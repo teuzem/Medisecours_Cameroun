@@ -6,6 +6,7 @@ namespace App\Service;
 
 use App\Entity\Consultation;
 use App\Entity\Prescription;
+use App\Service\Mailer\EmailBrand;
 use App\Repository\AffiliationMedecinRepository;
 use App\Repository\SignatureNumeriqueRepository;
 use Psr\Log\LoggerInterface;
@@ -44,39 +45,25 @@ class ConsultationEmailService
         $medNom = htmlspecialchars($medecin->getNom() ?? '', ENT_QUOTES);
         $appUrl = rtrim($this->appUrl, '/');
 
-        $html = <<<HTML
-<!DOCTYPE html>
-<html lang="fr">
-<head><meta charset="UTF-8"><title>Consultation terminée - MediSecours+</title></head>
-<body style="font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px;">
-  <div style="max-width: 600px; margin: auto; background: #fff; border-radius: 12px; padding: 32px;">
-    <h2 style="color: #1E3A5F;">MediSecours+ 🏥</h2>
-    <div style="background: #D1FAE5; border-radius: 8px; padding: 16px; margin-bottom: 24px;">
-      <p style="color: #065F46; font-weight: bold; font-size: 18px; margin: 0;">✅ Consultation terminée</p>
-    </div>
-    <p>Bonjour <strong>{$prenom} {$nom}</strong>,</p>
-    <p>Votre consultation avec le <strong>Dr {$medPrenom} {$medNom}</strong> est terminée.</p>
-    <p>Votre ordonnance est jointe à cet email.</p>
-    <a href="{$appUrl}/patient/consultations" style="display:inline-block; margin: 20px 0; padding: 14px 28px; background: #1E3A5F; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold;">
-      Voir mes consultations
-    </a>
-    <hr style="border: none; border-top: 1px solid #eee; margin: 24px 0;">
-    <p style="color: #9CA3AF; font-size: 12px;">
-      Cet email a été envoyé à {$patientEmail}.<br>
-      MediSecours+ - Plateforme médicale d'urgence - Cameroun
-    </p>
-  </div>
-</body>
-</html>
-HTML;
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '"><strong>' . $prenom . ' ' . $nom . '</strong></p>'
+            . '<p style="margin:0 0 12px 0">Votre consultation avec le Dr ' . $medPrenom . ' ' . $medNom . ' est terminée.</p>'
+            . EmailBrand::callout('Votre ordonnance est jointe à cet email au format PDF signé.', 'success')
+            . EmailBrand::ctaButton($appUrl . '/patient/consultations', 'Voir mes consultations');
 
-        $text = "Bonjour {$prenom} {$nom},\n\nVotre consultation avec le Dr {$medPrenom} {$medNom} est terminée.\n\nVotre ordonnance est jointe à cet email.\n\nMediSecours+ - Cameroun";
+        $html = EmailBrand::layout(
+            'Votre consultation est terminée',
+            'Votre consultation avec le Dr ' . trim(strip_tags($medPrenom . ' ' . $medNom)) . ' est terminée. Ordonnance en pièce jointe.',
+            $body,
+            'Vous recevez cet email parce qu’une consultation vous concernant vient d’être clôturée sur MediSecours+.',
+        );
+
+        $text = "Bonjour {$prenom} {$nom},\n\nVotre consultation avec le Dr {$medPrenom} {$medNom} est terminée.\n\nVotre ordonnance est jointe à cet email.\n\nVoir mes consultations : {$appUrl}/patient/consultations\n\nMediSecours+ · support@medisecours.batirlepays.com";
 
         try {
             $email = (new Email())
                 ->from(sprintf('%s <%s>', $this->senderName, $this->senderEmail))
                 ->to($patientEmail)
-                ->subject('MediSecours+ - Consultation terminée')
+                ->subject('Votre consultation MediSecours+ est terminée')
                 ->html($html)
                 ->text($text)
                 ->priority(Email::PRIORITY_HIGH);
@@ -92,6 +79,9 @@ HTML;
                 'consultation' => $consultation->getId(),
                 'message' => $e->getMessage(),
             ]);
+            // L'appelant encaisse (processus métier non bloqué) ; la levée
+            // permet aux appelants et aux tests de détecter l'échec.
+            throw $e;
         }
     }
 
@@ -101,13 +91,17 @@ HTML;
         $patient = $prescription->getPatient();
         $medecin = $prescription->getMedecin();
 
-        $medicaments = array_map(function (array $med) {
-            return [
-                'nom' => $med['nom'] ?? '',
-                'posologie' => $med['posologie'] ?? '',
-                'duree' => $med['duree'] ?? '',
+        $medicaments = [];
+        foreach ($prescription->getMedicaments() as $item) {
+            if (!$item instanceof \App\Entity\PrescriptionItem) {
+                continue;
+            }
+            $medicaments[] = [
+                'nom' => $item->getNom(),
+                'posologie' => $item->getPosologie(),
+                'duree' => $item->getDuree() ?? '',
             ];
-        }, $prescription->getMedicaments());
+        }
 
         $centre = $consultation?->getEtablissement() ?? ($medecin ? $this->findFirstAffiliatedCentre($medecin) : null);
         $medecinSignature = $medecin ? $this->signatureRepository->findOneActiveByUser($medecin) : null;

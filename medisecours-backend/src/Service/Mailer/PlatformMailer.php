@@ -1,0 +1,394 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Service\Mailer;
+
+use Composer\CaBundle\CaBundle;
+use Psr\Cache\CacheItemPoolInterface;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\Mailer\Envelope;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\RawMessage;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+
+/**
+ * Transporteur email de production MediSecours+.
+ *
+ * Ordre de tentative, par message :
+ *   1. Brevo (API HTTP v3, 300 emails/jour sur le plan gratuit)
+ *   2. Resend (API HTTP, relais automatique)
+ *
+ * Si Brevo répond avec un quota épuisé (HTTP 402, 429 ou message explicite),
+ * un coupe-circuit mémorise l'indisponibilité jusqu'à minuit UTC : les
+ * envois suivants partent directement par Resend, sans délai ni erreur
+ * visible pour l'utilisateur. Toute autre erreur Brevo (réseau, 5xx, 4xx)
+ * bascule également sur Resend pour ce message précis.
+ *
+ * L'expéditeur est toujours forcé à celui configuré en variable
+ * d'environnement (support@medisecours.batirlepays.com par défaut),
+ * Brevo et Resend n'acceptant que des expéditeurs validés côté compte.
+ *
+ * Implémente Symfony\Component\Mailer\MailerInterface : tous les services
+ * de la plateforme utilisent MailerInterface sans changement.
+ */
+final class PlatformMailer implements MailerInterface
+{
+    private const BREVO_ENDPOINT = 'https://api.brevo.com/v3/smtp/email';
+    private const RESEND_ENDPOINT = 'https://api.resend.com/emails';
+    private const QUOTA_CACHE_KEY = 'medisecours.mailer.brevo.quota_blocked_until';
+    private const AUTH_CACHE_KEY = 'medisecours.mailer.brevo.auth_blocked_until';
+    private const AUTH_BLOCK_MINUTES = 30;
+    private const MAX_SUBJECT_LENGTH = 180;
+    private const MAX_PAYLOAD_BYTES = 4 * 1024 * 1024; // 4 Mo, pièces jointes incluses
+
+    /** @var array{senderName: string, senderEmail: string, brevoBlockedUntil: int|null} */
+    private array $runtime = ['senderName' => '', 'senderEmail' => '', 'brevoBlockedUntil' => null];
+
+    public function __construct(
+        private readonly HttpClientInterface $httpClient,
+        private readonly LoggerInterface $logger,
+        private readonly CacheItemPoolInterface $cache,
+        private readonly string $senderEmail,
+        private readonly string $senderName,
+        private readonly string $brevoApiKey = '',
+        private readonly string $resendApiKey = '',
+    ) {
+        $this->runtime['senderEmail'] = trim($senderEmail) !== '' ? trim($senderEmail) : 'support@medisecours.batirlepays.com';
+        $this->runtime['senderName'] = trim($senderName) !== '' ? trim($senderName) : 'MediSecours+';
+    }
+
+    public function isEnabled(): bool
+    {
+        return $this->usable($this->brevoApiKey) || $this->usable($this->resendApiKey);
+    }
+
+    /** Le quota quotidien Brevo est-il épuisé jusqu'à minuit UTC ? */
+    public function isBrevoQuotaBlocked(): bool
+    {
+        return $this->blockedUntilTimestamp(self::QUOTA_CACHE_KEY) > time();
+    }
+
+    public function isBrevoAuthBlocked(): bool
+    {
+        return $this->blockedUntilTimestamp(self::AUTH_CACHE_KEY) > time();
+    }
+
+    /** Horodatage (UTC) de la levée du blocage quota Brevo, ou null. */
+    public function brevoBlockedUntil(): ?\DateTimeImmutable
+    {
+        $ts = $this->blockedUntilTimestamp();
+        if ($ts <= time()) {
+            return null;
+        }
+
+        return (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->setTimestamp($ts);
+    }
+
+    public function send(RawMessage $message, ?Envelope $envelope = null): void
+    {
+        if (!$message instanceof Email) {
+            throw new TransportException('PlatformMailer n’accepte que les instances Mime\\Email.');
+        }
+
+        [$brevoPayload, $resendPayload, $sizeEstimate] = $this->buildPayloads($message);
+        if ($sizeEstimate > self::MAX_PAYLOAD_BYTES) {
+            throw new TransportException('Email trop lourd : pièce(s) jointe(s) au-delà de 4 Mo.');
+        }
+
+        $brevoUsable = $this->usable($this->brevoApiKey);
+        $resendUsable = $this->usable($this->resendApiKey);
+
+        $errors = [];
+
+        if ($brevoUsable && !$this->isBrevoQuotaBlocked() && !$this->isBrevoAuthBlocked()) {
+            try {
+                $this->postJson(self::BREVO_ENDPOINT, ['api-key' => $this->brevoApiKey], $brevoPayload);
+                $this->logger->info('Email envoyé via Brevo', ['to' => $this->recipientsForLog($message), 'subject' => $message->getSubject()]);
+
+                return;
+            } catch (\Throwable $e) {
+                $errors[] = 'Brevo : ' . $e->getMessage();
+                if ($this->isQuotaError($e->getMessage(), $e)) {
+                    $this->blockBrevoUntilTomorrow();
+                    $this->logger->warning('Quota quotidien Brevo épuisé : bascule automatique sur Resend jusqu’à minuit UTC.');
+                } elseif ($this->isAuthError($e->getMessage(), $e)) {
+                    $this->blockBrevoForMinutes(self::AUTH_BLOCK_MINUTES);
+                    $this->logger->warning('Brevo refuse la clé (401/403 ou IP non autorisée) : bascule automatique sur Resend pendant 30 minutes. Vérifiez la clé et la liste des IP autorisées dans Brevo.');
+                } else {
+                    $this->logger->warning('Brevo indisponible pour ce message, tentative via Resend.', ['error' => $e->getMessage()]);
+                }
+            }
+        } elseif ($brevoUsable && ($this->isBrevoQuotaBlocked() || $this->isBrevoAuthBlocked())) {
+            $this->logger->info('Brevo ignoré (coupe-circuit actif), envoi via Resend.');
+        }
+
+        if ($resendUsable) {
+            try {
+                $this->postJson(self::RESEND_ENDPOINT, ['Authorization' => 'Bearer ' . $this->resendApiKey], $resendPayload);
+                $this->logger->info('Email envoyé via Resend', ['to' => $this->recipientsForLog($message), 'subject' => $message->getSubject()]);
+
+                return;
+            } catch (\Throwable $e) {
+                $errors[] = 'Resend : ' . $e->getMessage();
+                $this->logger->error('Resend : échec d’envoi.', ['error' => $e->getMessage()]);
+            }
+        }
+
+        throw new TransportException('Aucun service email disponible. ' . ($errors !== [] ? implode(' | ', $errors) : 'Brevo et Resend ne sont pas configurés.'));
+    }
+
+    /** @return array{0: array<string, mixed>, 1: array<string, mixed>, 2: int} */
+    private function buildPayloads(Email $email): array
+    {
+        $senderEmail = $this->runtime['senderEmail'];
+        $senderName = $this->runtime['senderName'];
+
+        $subject = trim((string) $email->getSubject());
+        $subject = mb_substr($subject, 0, self::MAX_SUBJECT_LENGTH);
+        if ($subject === '') {
+            $subject = 'MediSecours+';
+        }
+
+        $to = [];
+        foreach ($email->getTo() as $address) {
+            $row = ['email' => $address->getAddress()];
+            if ($address->getName() !== '') {
+                $row['name'] = $address->getName();
+            }
+            $to[] = $row;
+        }
+
+        $replyTo = null;
+        $replyToAddresses = $email->getReplyTo();
+        if ($replyToAddresses !== []) {
+            /** @var Address $firstReplyTo */
+            $firstReplyTo = $replyToAddresses[0];
+            $replyTo = ['email' => $firstReplyTo->getAddress()];
+            if ($firstReplyTo->getName() !== '') {
+                $replyTo['name'] = $firstReplyTo->getName();
+            }
+        }
+
+        $html = $email->getHtmlBody();
+        if ($html instanceof \Stringable) {
+            $html = (string) $html;
+        }
+        $text = $email->getTextBody();
+        if ($text instanceof \Stringable) {
+            $text = (string) $text;
+        }
+
+        $attachments = [];
+        $size = strlen((string) $html) + strlen((string) $text);
+        foreach ($email->getAttachments() as $attachment) {
+            if (!$attachment instanceof \Symfony\Component\Mime\Part\TextPart) {
+                continue;
+            }
+            $content = (string) $attachment->getBody();
+            $size += strlen($content);
+            $attachments[] = [
+                'name' => $attachment->getFilename() ?? 'piece-jointe',
+                'content' => base64_encode($content),
+            ];
+        }
+
+        $brevo = [
+            'sender' => ['name' => $senderName, 'email' => $senderEmail],
+            'to' => $to,
+            'subject' => $subject,
+        ];
+        if (is_string($html) && $html !== '') {
+            $brevo['htmlContent'] = $html;
+        }
+        if (is_string($text) && $text !== '') {
+            $brevo['textContent'] = $text;
+        }
+        if ($replyTo !== null) {
+            $brevo['replyTo'] = $replyTo;
+        }
+        if ($attachments !== []) {
+            $brevo['attachment'] = $attachments;
+        }
+
+        $resend = [
+            'from' => $senderName . ' <' . $senderEmail . '>',
+            'to' => array_values(array_filter(array_map(static fn (array $row): ?string => $row['email'], $to))),
+            'subject' => $subject,
+        ];
+        if (is_string($html) && $html !== '') {
+            $resend['html'] = $html;
+        }
+        if (is_string($text) && $text !== '') {
+            $resend['text'] = $text;
+        }
+        if ($replyTo !== null) {
+            $resend['reply_to'] = [$replyTo['email']];
+        }
+        if ($attachments !== []) {
+            $resend['attachments'] = array_map(static fn (array $attachment): array => [
+                'filename' => $attachment['name'],
+                'content' => $attachment['content'],
+            ], $attachments);
+        }
+
+        return [$brevo, $resend, $size];
+    }
+
+    /** @param array<string, mixed> $payload */
+    private function postJson(string $endpoint, array $headers, array $payload): void
+    {
+        $response = $this->httpClient->request('POST', $endpoint, [
+            'headers' => ['Accept' => 'application/json'] + $headers,
+            'json' => $payload,
+            'timeout' => 20,
+            'cafile' => CaBundle::getBundledCaBundlePath(),
+        ]);
+
+        $status = $response->getStatusCode();
+        if ($status >= 200 && $status < 300) {
+            return;
+        }
+
+        $body = '';
+        try {
+            $body = $response->getContent(false);
+        } catch (\Throwable) {
+            // Corps illisible : on conservera le seul code de statut.
+        }
+
+        $detail = $this->extractErrorMessage($body) ?? ('HTTP ' . $status);
+        throw new TransportException($detail, $status);
+    }
+
+    private function extractErrorMessage(string $body): ?string
+    {
+        $decoded = json_decode($body, true);
+        if (!is_array($decoded)) {
+            $trimmed = trim($body);
+
+            return $trimmed !== '' ? mb_substr($trimmed, 0, 200) : null;
+        }
+        foreach (['message', 'error', 'errorResponse', 'code', 'detail'] as $key) {
+            $value = $decoded[$key] ?? null;
+            if (is_string($value) && $value !== '') {
+                return mb_substr($value, 0, 300);
+            }
+            if (is_array($value)) {
+                foreach (['message', 'detail', 'code'] as $nested) {
+                    $nestedValue = $value[$nested] ?? null;
+                    if (is_string($nestedValue) && $nestedValue !== '') {
+                        return mb_substr($nestedValue, 0, 300);
+                    }
+                }
+            }
+        }
+
+        return mb_substr((string) json_encode($decoded, JSON_UNESCAPED_UNICODE), 0, 300);
+    }
+
+    /** Détecte un rejet pour quota épuisé (quotidien) côté Brevo. */
+    private function isQuotaError(string $message, ?\Throwable $exception = null): bool
+    {
+        $status = null;
+        if ($exception instanceof TransportException) {
+            $status = (int) $exception->getCode();
+            if ($status === 0) {
+                $status = null;
+            }
+        }
+        $lower = mb_strtolower($message);
+        foreach (['quota', 'daily limit', 'daily quota', 'too many requests', 'rate limit', 'limit exceeded', 'exceeded'] as $needle) {
+            if (str_contains($lower, $needle)) {
+                return true;
+            }
+        }
+
+        return $status !== null && in_array($status, [402, 429], true);
+    }
+
+    /** Détecte un rejet d'authentification ou d'IP non autorisée côté Brevo. */
+    private function isAuthError(string $message, ?\Throwable $exception = null): bool
+    {
+        $status = null;
+        if ($exception instanceof TransportException) {
+            $status = (int) $exception->getCode();
+            if ($status === 0) {
+                $status = null;
+            }
+        }
+        $lower = mb_strtolower($message);
+        foreach (['unrecognised ip', 'unauthorized', 'forbidden', 'invalid api key', 'invalid key', 'not recognised', 'authorised_ips', 'authorised ips', 'authentication'] as $needle) {
+            if (str_contains($lower, $needle)) {
+                return true;
+            }
+        }
+
+        return $status !== null && in_array($status, [401, 403], true);
+    }
+
+    private function blockedUntilTimestamp(string $key = self::QUOTA_CACHE_KEY): int
+    {
+        try {
+            $item = $this->cache->getItem($key);
+            if (!$item->isHit()) {
+                return 0;
+            }
+            $value = $item->get();
+
+            return is_numeric($value) ? (int) $value : 0;
+        } catch (\Throwable) {
+            return 0;
+        }
+    }
+
+    private function blockBrevoUntilTomorrow(): void
+    {
+        $until = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->setTime(0, 0, 0)->modify('+1 day');
+        $this->blockBrevo(self::QUOTA_CACHE_KEY, $until);
+    }
+
+    private function blockBrevoForMinutes(int $minutes): void
+    {
+        $until = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->modify(sprintf('+%d minutes', max(1, $minutes)));
+        $this->blockBrevo(self::AUTH_CACHE_KEY, $until);
+    }
+
+    private function blockBrevo(string $key, \DateTimeImmutable $until): void
+    {
+        try {
+            $item = $this->cache->getItem($key);
+            $item->set($until->getTimestamp());
+            $item->expiresAt($until);
+            $this->cache->save($item);
+        } catch (\Throwable $e) {
+            // Le coupe-circuit est un confort, jamais un point de rupture.
+            $this->logger->warning('Impossible de mémoriser le blocage Brevo : ' . $e->getMessage());
+        }
+    }
+
+    /** Une clé est-elle réellement configurée (pas un placeholder) ? */
+    private function usable(string $key): bool
+    {
+        $candidate = strtolower(trim($key));
+        if ($candidate === '' || strlen($candidate) < 16) {
+            return false;
+        }
+        foreach (['<', '>', 'your-', 'changeme', 'example', 'placeholder'] as $needle) {
+            if (str_contains($candidate, $needle)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** @return list<string> */
+    private function recipientsForLog(Email $email): array
+    {
+        return array_values(array_map(static fn (Address $address): string => $address->getAddress(), $email->getTo()));
+    }
+}

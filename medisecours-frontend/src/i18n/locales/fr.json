@@ -181,12 +181,6 @@
     "no": "Non",
     "success": "Action effectuée avec succès.",
     "error": "Échec de l'opération.",
-    "boundaryPanelTitle": "Cette section n'a pas pu s'afficher",
-    "boundaryPanelDesc": "Le reste de votre espace reste disponible. Relancez l'affichage de cette section.",
-    "boundaryPageTitle": "Votre espace n'a pas pu s'afficher",
-    "boundaryPageDesc": "Une erreur inattendue a interrompu le chargement. Vos données ne sont pas perdues.",
-    "boundaryRetry": "Réessayer",
-    "boundaryHome": "Retour à l'accueil",
     "severity": {
       "leger": "Légère",
       "moderee": "Modérée",
@@ -222,7 +216,49 @@
       "fallbackTitle": "Notification",
       "fallbackBody": "Une nouvelle information est disponible.",
       "messageFallback": "Message"
-    }
+    },
+    "errors": {
+      "photoCaption": "Médecin et infirmière en salle",
+      "photoCredit": "Photo : Happi Raphael (CC BY-SA 4.0)",
+      "emergencyLink": "Urgence vitale : alerte SOS",
+      "supportPrompt": "Ça ne va toujours pas ?",
+      "supportEmail": "Écrire au support",
+      "reference": "Référence de l’incident :",
+      "copyReference": "Copier la référence",
+      "home": "Retour à l’accueil",
+      "notFound": {
+        "code": "HTTP 404",
+        "chip": "PAGE INTROUVABLE",
+        "title": "Cette page n’existe pas (ou plus)",
+        "description": "Le lien est peut-être ancien, ou l’adresse a changé après une mise à jour. Votre dossier, vos messages et les établissements restent accessibles depuis l’accueil."
+      },
+      "serverError": {
+        "code": "HTTP 500",
+        "chip": "INCIDENT",
+        "title": "Un incident est survenu",
+        "description": "La page n’a pas réussi à s’afficher. Vos données sont en sécurité. Relancez le chargement ; si l’erreur revient, transmettez la référence ci-dessous au support.",
+        "retry": "Réessayer",
+        "back": "Revenir en arrière"
+      },
+      "forbidden": {
+        "code": "HTTP 403",
+        "chip": "ACCÈS REFUSÉ",
+        "title": "Accès réservé à votre rôle",
+        "description": "Votre compte n’a pas les droits nécessaires pour cette page. Si vous pensez que c’est une erreur, écrivez au manager de votre établissement ou au support."
+      },
+      "unauthorized": {
+        "code": "HTTP 401",
+        "chip": "CONNEXION REQUISE",
+        "title": "Il faut être connecté",
+        "description": "Cette page est réservée aux comptes MediSecours. Connectez-vous, ou créez votre compte en quelques minutes.",
+        "primary": "Se connecter",
+        "secondary": "Créer un compte"
+      }
+    },
+    "boundaryPanelTitle": "Cette section n’a pas pu s’afficher",
+    "boundaryPanelDesc": "Le reste de votre espace reste disponible. Relancez seulement cette section.",
+    "boundaryPageTitle": "Votre espace n’a pas pu s’afficher",
+    "boundaryRetry": "Réessayer"
   },
   "layout": {
     "overview": "Vue d'ensemble",
@@ -402,7 +438,7 @@
     "title": "Rappels et agenda",
     "subtitle": "Notifications persistantes sur cet appareil et synchronisation de vos rappels et rendez-vous (date et heure précises) avec Google Agenda, Apple Calendar et Outlook.",
     "pushLabel": "Notifications push persistantes",
-    "pushStateOn": "Activées sur cet appareil — la notification reste affichée jusqu’à son ouverture.",
+    "pushStateOn": "Activées sur cet appareil. La notification reste affichée jusqu'à son ouverture.",
     "pushStateOff": "Désactivées sur cet appareil.",
     "pushStateDenied": "Refusées par le navigateur. Autorisez les notifications dans les réglages du site.",
     "pushStateUnsupported": "Non prises en charge par ce navigateur.",
@@ -416,7 +452,7 @@
     "pushUnconfigured": "Notifications non configurées côté plateforme (VAPID).",
     "pushError": "Échec de l’activation des notifications.",
     "pushHintDenied": "Cliquez sur l’icône cadenas de la barre d’adresse → Notifications → Autoriser, puis réessayez.",
-    "googleLabel": "Google Agenda — synchronisation automatique",
+    "googleLabel": "Google Agenda : synchronisation automatique",
     "googleHint": "Vos rappels et rendez-vous (date et heure précises) sont ajoutés comme événements dans votre Google Agenda, avec une alerte la veille et 2 heures avant. La synchronisation est aussi relancée automatiquement par la planification serveur.",
     "googleConnect": "Connecter Google Agenda",
     "googleConnecting": "Redirection vers Google…",
@@ -430,7 +466,7 @@
     "googleSyncing": "Synchronisation…",
     "googleSyncSuccess": "Agenda synchronisé : {{created}} créé(s), {{updated}} mis à jour, {{deleted}} retiré(s).",
     "googleSyncError": "La synchronisation a échoué.",
-    "googleSyncReconnect": "Votre session Google a expiré — reconnectez-vous puis relancez la synchronisation.",
+    "googleSyncReconnect": "Votre session Google a expiré. Reconnectez-vous, puis relancez la synchronisation.",
     "googleConnectedToast": "Google Agenda connecté. Vos rappels et rendez-vous y sont ajoutés automatiquement.",
     "googleErrorToast": "Google Agenda : la connexion a échoué. Réessayez.",
     "googleCancelledToast": "Connexion Google Agenda annulée.",
@@ -736,5 +772,23 @@
       "passkeyCancelled": "La demande a été annulée ou a expiré."
     },
     "manageAccount": "Gérer le compte"
+  },
+  "dashboardFooter": {
+    "platform": "Plateforme",
+    "guide": "Guide d'utilisation",
+    "carte": "Carte santé",
+    "annuaire": "Centres de santé",
+    "legal": "Légal",
+    "mentionsLegales": "Mentions légales",
+    "confidentialite": "Confidentialité",
+    "conditions": "Conditions",
+    "faq": "Questions fréquentes",
+    "contact": "Contact",
+    "supportLabel": "Assistance plateforme",
+    "availability": "Réponse sous 24 h ouvrées",
+    "rights": "Tous droits réservés.",
+    "designed": "Conçu et développé par",
+    "madeIn": "Conçue et développée à Saint Jean, Etok-Koss, Yaoundé, Cameroun",
+    "baseline": "Votre espace de santé au quotidien : suivis, ordonnances, rappels et urgences."
   }
 }

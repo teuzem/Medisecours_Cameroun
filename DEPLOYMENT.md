@@ -165,7 +165,54 @@ openssl rand -hex 32        # APP_SECRET
 openssl rand -base64 48     # WS_PUBLISH_SECRET (shared backend <-> ws, >= 32 chars)
 ```
 
-### 6.3 VAPID keypair (Web Push, optional but recommended)
+### 6.3 Brevo + Resend (emails transactionnels, activation complète)
+
+All platform emails (inscription, vérification, mot de passe, MFA, alertes
+connexion, rappels santé, newsletter, contact, clôture de consultation avec
+ordonnance PDF) are sent through **Brevo (primary)** and **Resend (automatic
+fallback)**.
+
+- **Primary: Brevo API HTTP v3** (300 emails/day on the free plan). When
+  Brevo rejects a message (quota exhausted, HTTP 402/429, auth or unrecognised
+  IP, HTTP 401/403), the message is immediately sent via **Resend**. Quota
+  errors arm a circuit breaker until midnight UTC; auth/IP errors arm a
+  30-minute breaker, then Brevo is retried automatically.
+- Sender is forced to **support@medisecours.batirlepays.com** on both
+  providers (must be validated on both accounts). Brevo sends from
+  `support@medisecours.batirlepays.com` after domain/sender validation.
+- All mail transports go through `Symfony\Component\Mailer\MailerInterface`,
+  so no service changes are needed. Implementation: `src/Service/Mailer/PlatformMailer.php`.
+
+```env
+BREVO_API_KEY=<brevo v3 api key (xkeysib-...)>
+RESEND_API_KEY=<resend api key (re_...)>
+MAILER_SENDER_EMAIL=support@medisecours.batirlepays.com
+MAILER_SENDER_NAME=MediSecours+
+SUPPORT_EMAIL=support@medisecours.batirlepays.com
+MAILER_DSN=null://null   # legacy, unused (kept for compatibility)
+MAIL_ENABLED=1
+```
+
+**Brevo Authorised IPs**: Brevo blocks API calls from unrecognised IPs.
+Add the production server's public IP in <https://app.brevo.com/security/authorised_ips>
+(Brevo does not accept API calls from other IPs, and neither does SMTP from
+that account). If you don't whitelist the IP, every email falls back to
+Resend automatically (see above) - it still works, but you lose your Brevo
+quota and deliverability.
+
+**End-to-end tests** (run after deploy, from the backend container):
+
+```bash
+php bin/console app:test-mails support@medisecours.batirlepays.com
+php bin/console app:test-mails --dry-run        # builds every template, no network
+php bin/console app:test-mails --force-resend   # proves the failover to Resend
+php bin/console app:test-mails --only=rappel    # one family only (verification, securite, rappel, newsletter, contact, consultation)
+```
+
+The suite sends ~23 real emails (all templates) and prints a per-template
+OK/ÉCHEC table.
+
+### 6.3b VAPID keypair (Web Push, optional but recommended)
 
 Used by the health reminder module (CPN, due date, postnatal visits, EPI
 childhood vaccines). Without a keypair the reminder command still creates
@@ -191,8 +238,8 @@ browser fetches it from `GET /api/push/vapid-key`.
 
 ### 6.4 Google Calendar (automatic reminders in users' calendars)
 
-Used so that health reminder events — and every appointment with its exact
-date and time — are written directly into each user's Google Calendar (real
+Used so that health reminder events - and every appointment with its exact
+date and time - are written directly into each user's Google Calendar (real
 VEVENTs, idempotent sync on `app:send-rappels` and via the "Sync now"
 button). Synced for each user, with stable UIDs (reschedule = update, never
 duplicate):

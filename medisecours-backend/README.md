@@ -419,10 +419,14 @@ GOOGLE_CLIENT_ID=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.apps.googleusercontent.com
 
 CORS_ALLOW_ORIGIN='^https?://(localhost|127\.0\.0\.1)(:[0-9]+)?$'
 
-# Mailer
-MAILER_DSN=smtp://localhost:1025
-MAILER_SENDER_EMAIL=noreply@medisecours.cm
+# Mailer (Brevo primaire, Resend en secours automatique)
+# Transport réel : App\Service\Mailer\PlatformMailer (API HTTP), pas besoin de Mailpit.
+# Renseignez les clés pour activer l'envoi réel, sinon laissez MAIL_ENABLED=0.
+BREVO_API_KEY=
+RESEND_API_KEY=
+MAILER_SENDER_EMAIL=support@medisecours.batirlepays.com
 MAILER_SENDER_NAME="MediSecours+"
+MAIL_ENABLED=0
 FRONTEND_URL=http://localhost:3000
 
 # WebSocket temps réel

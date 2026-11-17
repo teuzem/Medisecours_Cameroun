@@ -23,7 +23,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * entrée de calendrier (flux ICS / Google Agenda) :
  *
  *  - rappels de suivi (ANC, DPA, CPON, vaccins EPI, pharmacie) via
- *    ReminderService — sans changement ;
+ *    ReminderService - sans changement ;
  *  - rendez-vous (Consultation::dateConsultation, présentiel ou
  *    téléconsultation) avec la date et l'heure exactes ;
  *  - prochains rendez-vous prénatal (CPN) et postnatal (CPON) saisis par la
@@ -96,7 +96,7 @@ final class CalendarEventsService
         }
 
         // 3. Prochains rendez-vous enregistrés par la sage-femme (suivi
-        //    prénatal CPN et postnatal CPON) — heure 09:00 par défaut.
+        //    prénatal CPN et postnatal CPON) - heure 09:00 par défaut.
         foreach ($this->materniteRdvForUser($user, $since, $until, $today) as $event) {
             $events[$event['uid']] = $event;
         }
@@ -417,7 +417,7 @@ final class CalendarEventsService
         return $this->calendarEntry([
             'type' => self::TYPE_RDV,
             'referenceId' => (int) $consultation->getId(),
-            'titre' => $motif !== '' ? sprintf('%s — %s', $titre, $motif) : $titre,
+            'titre' => $motif !== '' ? sprintf('%s - %s', $titre, $motif) : $titre,
             'detail' => implode("\n", $lignes),
             'debut' => $debut,
             'dureeMinutes' => 30,
@@ -456,13 +456,13 @@ final class CalendarEventsService
 
         $location = $centreNom ?? '';
         if ($salle !== '') {
-            $location = $location !== '' ? sprintf('%s — salle %s', $location, $salle) : sprintf('Salle %s', $salle);
+            $location = $location !== '' ? sprintf('%s - salle %s', $location, $salle) : sprintf('Salle %s', $salle);
         }
 
         return $this->calendarEntry([
             'type' => self::TYPE_IMAGERIE,
             'referenceId' => (int) $examen->getId(),
-            'titre' => sprintf('Examen d’imagerie — %s', $examen->getLibelle()),
+            'titre' => sprintf('Examen d’imagerie - %s', $examen->getLibelle()),
             'detail' => implode("\n", $lignes),
             'debut' => $debut,
             'dureeMinutes' => 60,
@@ -495,7 +495,7 @@ final class CalendarEventsService
         return $this->calendarEntry([
             'type' => self::TYPE_LABO,
             'referenceId' => (int) $examen->getId(),
-            'titre' => sprintf('Prélèvement laboratoire — %s', $examen->getLibelle()),
+            'titre' => sprintf('Prélèvement laboratoire - %s', $examen->getLibelle()),
             'detail' => implode("\n", $lignes),
             'debut' => $debut,
             'dureeMinutes' => 30,

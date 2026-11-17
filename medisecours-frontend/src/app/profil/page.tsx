@@ -879,10 +879,10 @@ export default function ProfilPage() {
         </div>
       </Modal>
 
-      <div className="w-full py-6 sm:py-8 lg:py-10">
+      <div className="mx-auto w-full max-w-[1200px] py-6 sm:py-8 lg:py-10 px-4 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 className="mt-2 font-display text-2xl sm:text-3xl font-semibold text-slate-950 dark:text-white">{isMedecin ? t('visitor.profil.titleDoctor') : t('visitor.profil.titlePatient')}</h1>
+            <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-3xl">{isMedecin ? t('visitor.profil.titleDoctor') : t('visitor.profil.titlePatient')}</h1>
             <p className="mt-2 max-w-2xl text-sm text-slate-500 dark:text-slate-300">
               {t('visitor.profil.intro')}
             </p>
@@ -908,61 +908,86 @@ export default function ProfilPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.75fr)]">
-          <section className="rounded-lg border border-slate-200/80 bg-white p-5 dark:border-white/10 dark:bg-primary-800/80 sm:p-6">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-              <div className="relative shrink-0">
-                <div className="h-28 w-28 overflow-hidden rounded-3xl bg-primary-500 text-3xl font-semibold text-white ring-4 ring-mint-50 dark:ring-white/10 flex items-center justify-center">
-                  {user.photoProfil ? (
-                    <img src={resolveImgPath(user.photoProfil)} alt="" className="h-full w-full object-cover" onError={(e) => { const img = e.target as HTMLImageElement; img.style.display = 'none'; const fb = img.nextSibling as HTMLElement | null; if (fb) fb.style.display = 'flex' }} />
-                  ) : null}
-                  <span style={user.photoProfil ? { display: 'none' } : undefined} className="flex h-full w-full items-center justify-center">{initials}</span>
-                </div>
-                <button
-                  onClick={() => fileRef.current?.click()}
-                  disabled={uploading}
-                  className="absolute -bottom-2 -right-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-950 text-white ring-4 ring-white transition-colors hover:bg-primary-600 disabled:opacity-60 dark:ring-primary-800"
-                  title={t('visitor.profil.changePhoto')}
-                >
-                  <Camera className="h-4 w-4" />
-                </button>
-                <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={handleUpload} />
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-mint-100 bg-mint-50 px-3 py-1 text-xs font-semibold text-primary-600 dark:border-primary-500/20 dark:bg-primary-500/10 dark:text-mint-200">
-                    <BadgeCheck className="h-3.5 w-3.5" /> {roleLabel}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-200">
-                    <Lock className="h-3.5 w-3.5" /> {t('visitor.profil.protectedData')}
-                  </span>
-                </div>
-                <h2 className="mt-3 truncate font-display text-2xl font-semibold text-slate-950 dark:text-white">{user.prenom} {user.nom}</h2>
-                <p className="mt-1 truncate text-sm font-medium text-slate-500 dark:text-slate-300">{user.email}</p>
-                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-primary-900/40">
-                    <p className="text-[11px] font-semibold text-slate-400">{t('visitor.profil.mainContact')}</p>
-                    <p className="mt-1 truncate text-sm font-semibold text-slate-800 dark:text-sable">{form.telephone || t('visitor.profil.phoneNotProvided')}</p>
+          <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:border-white/10 dark:bg-primary-800/80">
+            <div className="relative h-24 sm:h-28 bg-gradient-to-br from-[#0F2C52] via-[#163C57] to-[#0E5B4C]">
+              <div aria-hidden="true" className="absolute inset-0 opacity-30" style={{ backgroundImage: 'radial-gradient(circle at 15% 50%, #34d399 0, transparent 45%), radial-gradient(circle at 85% 15%, #38bdf8 0, transparent 45%)' }} />
+            </div>
+            <div className="-mt-12 px-5 pb-5 sm:-mt-14 sm:px-6 sm:pb-6">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-6">
+                <div className="relative shrink-0">
+                  <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-[2rem] bg-primary-500 text-3xl font-semibold text-white ring-4 ring-white dark:ring-primary-800 sm:h-32 sm:w-32">
+                    {user.photoProfil ? (
+                      <img src={resolveImgPath(user.photoProfil)} alt="" className="h-full w-full object-cover" onError={(e) => { const img = e.target as HTMLImageElement; img.style.display = 'none'; const fb = img.nextSibling as HTMLElement | null; if (fb) fb.style.display = 'flex' }} />
+                    ) : null}
+                    <span style={user.photoProfil ? { display: 'none' } : undefined} className="flex h-full w-full items-center justify-center">{initials}</span>
                   </div>
-                  <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-primary-900/40">
-                    <p className="text-[11px] font-semibold text-slate-400">{t('visitor.profil.medicalMarker')}</p>
-                    <p className="mt-1 truncate text-sm font-semibold text-slate-800 dark:text-sable">{primaryLocation}</p>
+                  <button
+                    onClick={() => fileRef.current?.click()}
+                    disabled={uploading}
+                    className="absolute -bottom-2 -right-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-950 text-white ring-4 ring-white transition-colors hover:bg-primary-600 disabled:opacity-60 dark:ring-primary-800"
+                    title={t('visitor.profil.changePhoto')}
+                    aria-label={t('visitor.profil.changePhoto')}
+                  >
+                    <Camera className="h-4 w-4" />
+                  </button>
+                  <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={handleUpload} />
+                </div>
+
+                <div className="min-w-0 flex-1 sm:pb-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-mint-100 bg-mint-50 px-3 py-1 text-xs font-semibold text-primary-600 dark:border-primary-500/20 dark:bg-primary-500/10 dark:text-mint-200">
+                      <BadgeCheck className="h-3.5 w-3.5" /> {roleLabel}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-200">
+                      <Lock className="h-3.5 w-3.5" /> {t('visitor.profil.protectedData')}
+                    </span>
+                  </div>
+                  <h2 className="mt-3 truncate font-display text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">{user.prenom} {user.nom}</h2>
+                  <p className="mt-1 truncate text-sm font-medium text-slate-500 dark:text-slate-300">{user.email}</p>
+                  <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-primary-900/40">
+                      <p className="text-[11px] font-semibold text-slate-400">{t('visitor.profil.mainContact')}</p>
+                      <p className="mt-1 truncate text-sm font-semibold text-slate-800 dark:text-sable">{form.telephone || t('visitor.profil.phoneNotProvided')}</p>
+                    </div>
+                    <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-primary-900/40">
+                      <p className="text-[11px] font-semibold text-slate-400">{isMedecin ? t('visitor.profil.speciality') : t('visitor.profil.neighborhood')}</p>
+                      <p className="mt-1 truncate text-sm font-semibold text-slate-800 dark:text-sable">{primaryLocation}</p>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </section>
 
-          <aside className="rounded-lg border border-slate-200/80 bg-white p-5 dark:border-white/10 dark:bg-primary-800/80 sm:p-6">
-            <div className="flex items-start justify-between gap-4">
-              <div>
+          <aside className="rounded-2xl border border-slate-200/80 bg-white p-5 dark:border-white/10 dark:bg-primary-800/80 sm:p-6">
+            <div className="flex items-center gap-5">
+              {(() => {
+                const radius = 34
+                const circumference = 2 * Math.PI * radius
+                const offset = circumference * (1 - completion / 100)
+                return (
+                  <div className="relative h-[88px] w-[88px] shrink-0" role="img" aria-label={`${t('visitor.profil.completion')} : ${completion}%`}>
+                    <svg viewBox="0 0 88 88" className="h-full w-full -rotate-90">
+                      <circle cx="44" cy="44" r={radius} fill="none" strokeWidth="9" className="stroke-slate-100 dark:stroke-white/10" />
+                      <circle cx="44" cy="44" r={radius} fill="none" strokeWidth="9" strokeLinecap="round" stroke="url(#completionGradient)" strokeDasharray={circumference} strokeDashoffset={offset} style={{ transition: 'stroke-dashoffset 1.1s cubic-bezier(0.22, 1, 0.36, 1)' }} />
+                      <defs>
+                        <linearGradient id="completionGradient" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stopColor="#14b8a6" />
+                          <stop offset="100%" stopColor="#0e7490" />
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                      <span className="text-xl font-semibold tabular-nums text-slate-900 dark:text-white">{completion}</span>
+                      <span className="text-[10px] font-semibold text-slate-400">%</span>
+                    </div>
+                  </div>
+                )
+              })()}
+              <div className="min-w-0">
                 <p className="text-xs font-semibold text-slate-400">{t('visitor.profil.medicalRecord')}</p>
-                <h2 className="mt-2 font-display text-xl font-semibold text-slate-950 dark:text-white">{t('visitor.profil.completion')}</h2>
+                <h2 className="mt-1.5 font-display text-lg font-semibold leading-snug text-slate-950 dark:text-white">{t('visitor.profil.completion')}</h2>
               </div>
-              <span className="rounded-2xl bg-primary-500 px-3 py-1.5 text-sm font-semibold text-white">{completion}%</span>
-            </div>
-            <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-primary-900">
-              <div className="h-full rounded-full bg-primary-500 transition" style={{ width: `${completion}%` }} />
             </div>
             <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
               <div className="rounded-2xl border border-slate-100 bg-slate-50 p-3 dark:border-white/10 dark:bg-primary-900/40">

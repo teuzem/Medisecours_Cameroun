@@ -22,7 +22,7 @@ function ConversationAware({ children }: { children: (inConversation: boolean) =
   return children(Boolean(searchParams.get('conversation')))
 }
 
-export default function Navbar({ breadcrumb = true }: { breadcrumb?: boolean }) {
+export default function Navbar({ breadcrumb = true, showMobileBar = true }: { breadcrumb?: boolean; showMobileBar?: boolean }) {
   const { dark, toggleTheme } = useTheme()
   const { mounted, isAuthenticated, user, isAdmin, isMedecin, logout } = useAuth()
   const { t } = useTranslation()
@@ -124,7 +124,7 @@ export default function Navbar({ breadcrumb = true }: { breadcrumb?: boolean }) 
       </header>
       <div className={styles.spacer} />
       {breadcrumb && <BreadcrumbBar />}
-      <Suspense fallback={null}><ConversationAware>{(inConversation) => !inConversation && <div className={styles.mobileBar}>{navigation(true)}</div>}</ConversationAware></Suspense>
+      {showMobileBar ? <Suspense fallback={null}><ConversationAware>{(inConversation) => !inConversation && <div className={styles.mobileBar}>{navigation(true)}</div>}</ConversationAware></Suspense> : null}
     </>
   )
 }

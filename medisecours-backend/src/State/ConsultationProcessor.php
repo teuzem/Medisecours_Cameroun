@@ -221,7 +221,12 @@ class ConsultationProcessor implements ProcessorInterface
             $this->rattacherAuDossier($consultation);
             $this->em->flush();
             $prescription = $consultation->getPrescriptions()->last() ?: null;
-            $this->emailService->sendClosingEmail($consultation, $prescription);
+            try {
+                $this->emailService->sendClosingEmail($consultation, $prescription);
+            } catch (\Throwable $emailException) {
+                // L'email ne bloque pas la clôture : l'ordonnance reste disponible dans l'app.
+                $this->logger->error('Échec envoi email de clôture.', ['exception' => $emailException]);
+            }
         }
     }
 

@@ -5,21 +5,23 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Entity\User;
+use App\Service\Mailer\EmailBrand;
+use App\Service\Mailer\MailEnabled;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 
 /**
- * Emails transactionnels de rappel santé (CPN, CPON, vaccinations).
+ * Emails transactionnels de rappel santé (CPN, CPON, vaccinations, ordonnances).
  *
  * Chaque rappel envoyé par app:send-rappels joint un fichier .ics afin que
- * la messagerie (Gmail, Apple Mail, Outlook) propose « Ajouter au
- * calendrier » en un clic. Un lien « Ajouter à Google Agenda » est aussi
- * intégré dans le corps du message pour les consultations assistées.
+ * la messagerie (Gmail, Apple Mail, Outlook) propose d'ajouter le rendez-vous
+ * au calendrier en un clic. Un lien d'ajout à Google Agenda est aussi proposé
+ * dans le corps du message.
  *
- * Sans transport SMTP (MAIL_ENABLED=0 ou DSN factice), l'envoi est ignoré
- * proprement : le rappel reste journalisé côté notification in-app et push.
+ * Quand l'envoi est désactivé, le rappel reste journalisé côté notification
+ * in-app et push.
  */
 class RappelEmailService
 {
@@ -27,46 +29,30 @@ class RappelEmailService
     private readonly string $senderEmail;
     private readonly string $senderName;
     private readonly string $mailEnabledFlag;
-    private readonly string $mailerDsn;
+    private readonly string $brevoApiKey;
+    private readonly string $resendApiKey;
 
     public function __construct(
         private readonly MailerInterface $mailer,
         private readonly LoggerInterface $logger,
         string $appUrl = '',
-        string $senderEmail = 'no-reply@medisecours.batirlepays.com',
+        string $senderEmail = 'support@medisecours.batirlepays.com',
         string $senderName = 'MediSecours+',
         string $mailEnabledFlag = '',
-        string $mailerDsn = '',
+        string $brevoApiKey = '',
+        string $resendApiKey = '',
     ) {
         $this->appUrl = trim((string) $appUrl) !== '' ? trim((string) $appUrl) : '';
-        $this->senderEmail = trim((string) $senderEmail) !== '' ? trim((string) $senderEmail) : 'no-reply@medisecours.batirlepays.com';
+        $this->senderEmail = trim((string) $senderEmail) !== '' ? trim((string) $senderEmail) : 'support@medisecours.batirlepays.com';
         $this->senderName = trim((string) $senderName) !== '' ? trim((string) $senderName) : 'MediSecours+';
         $this->mailEnabledFlag = (string) $mailEnabledFlag;
-        $this->mailerDsn = (string) $mailerDsn;
+        $this->brevoApiKey = (string) $brevoApiKey;
+        $this->resendApiKey = (string) $resendApiKey;
     }
 
     public function isEnabled(): bool
     {
-        $flag = strtolower(trim($this->mailEnabledFlag));
-        if (in_array($flag, ['1', 'true', 'yes', 'on'], true)) {
-            return true;
-        }
-        if (in_array($flag, ['0', 'false', 'no', 'off'], true)) {
-            return false;
-        }
-
-        $dsn = trim($this->mailerDsn);
-        if ($dsn === '' || str_starts_with(strtolower($dsn), 'null://')) {
-            return false;
-        }
-        $lower = strtolower($dsn);
-        foreach (['<', '>', 'example', 'smtp_login', 'url_encoded_smtp_key', 'changeme'] as $needle) {
-            if (str_contains($lower, $needle)) {
-                return false;
-            }
-        }
-
-        return true;
+        return MailEnabled::isEnabled($this->mailEnabledFlag, $this->brevoApiKey, $this->resendApiKey);
     }
 
     /**
@@ -85,64 +71,62 @@ class RappelEmailService
         }
 
         $appUrl = rtrim($this->appUrl, '/');
-        $prenom = htmlspecialchars((string) ($user->getPrenom() ?? ''), ENT_QUOTES);
-        $nom = htmlspecialchars((string) ($user->getNom() ?? ''), ENT_QUOTES);
-        $titre = htmlspecialchars($reminder['titre'], ENT_QUOTES);
-        $detail = nl2br(htmlspecialchars($reminder['detail'], ENT_QUOTES));
+        $prenom = trim((string) ($user->getPrenom() ?? ''));
+        $greeting = $prenom !== '' ? EmailBrand::escape($prenom) : 'Bonjour';
+        $nom = EmailBrand::escape(trim((string) ($user->getNom() ?? '')));
+        $fullName = $nom !== '' ? $greeting . ' ' . $nom : $greeting;
+        $titre = EmailBrand::escape($reminder['titre']);
+        $detail = nl2br(EmailBrand::escape($reminder['detail']));
         $dateFr = $reminder['date']->setTimezone(new \DateTimeZone('Africa/Douala'))->format('d/m/Y à H:i');
         $ctaUrl = $appUrl . $reminder['linkPath'];
         $location = $reminder['location'] ?? null;
         $locationLine = $location
-            ? '<p style="color: #14532D; font-size: 13px; margin: 6px 0 0 0;">Lieu : ' . htmlspecialchars($location, ENT_QUOTES) . '</p>'
+            ? '<p style="margin:6px 0 0 0;font-size:13px;color:' . EmailBrand::MUTED . '">Lieu : ' . EmailBrand::escape($location) . '</p>'
             : '';
 
-        $ics = IcsService::calendar([[
+        $googleCalendarUrl = \App\Service\IcsService::googleCalendarUrl(
+            $reminder['titre'],
+            $reminder['date'],
+            $reminder['date']->modify('+1 hour'),
+            $reminder['detail'] . "\n\nMediSecours+",
+            $location ?? '',
+        );
+
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '"><strong>' . $fullName . '</strong></p>'
+            . '<p style="margin:0 0 14px 0">Voici un rappel concernant votre suivi ou celui de votre enfant.</p>'
+            . '<div style="margin:0 0 16px 0;padding:16px 18px;background:' . EmailBrand::PANEL . ';border:1px solid ' . EmailBrand::PANEL_BORDER . ';border-left:3px solid ' . EmailBrand::EMERALD . ';border-radius:8px">'
+            . '<p style="margin:0 0 8px 0;font-size:16px;font-weight:600;color:' . EmailBrand::NAVY . '">' . $titre . '</p>'
+            . '<p style="margin:0 0 10px 0;font-size:14px;line-height:1.6;color:' . EmailBrand::TEXT . '">' . $detail . '</p>'
+            . '<p style="margin:0;font-size:14px;color:' . EmailBrand::NAVY . '"><strong>Quand :</strong> ' . EmailBrand::escape($dateFr) . '</p>'
+            . $locationLine
+            . '</div>'
+            . EmailBrand::ctaButton($ctaUrl, 'Voir mon suivi sur MediSecours+')
+            . '<p style="margin:14px 0 0 0;font-size:13px"><a href="' . EmailBrand::escape($googleCalendarUrl) . '" style="color:' . EmailBrand::NAVY . ';text-decoration:none">Ajouter le rappel à Google Agenda</a></p>';
+
+        $html = EmailBrand::layout(
+            'Rappel de suivi MediSecours+',
+            'Rappel : ' . $reminder['titre'] . ', prévu le ' . $dateFr . '.',
+            $body,
+            'Vous recevez cet email parce que ce rappel concerne votre compte MediSecours+ ou celui de votre enfant.',
+        );
+
+        $text = "Bonjour " . ($prenom !== '' ? $prenom : '') . ",\n\n{$reminder['titre']}\n{$reminder['detail']}\nQuand : {$dateFr}\n\nOuvrir mon suivi : {$ctaUrl}\nAjouter au calendrier : le fichier .ics est joint à cet email.\n\nMediSecours+ · support@medisecours.batirlepays.com";
+
+        $ics = \App\Service\IcsService::calendar([[
             'uid' => $reminder['uid'],
             'summary' => $reminder['titre'],
-            'description' => $reminder['detail'] . "\n\nMediSecours+ - " . $appUrl . $reminder['linkPath'],
+            'description' => $reminder['detail'] . "\n\n" . $appUrl . $reminder['linkPath'],
             'start' => $reminder['date'],
             'end' => $reminder['date']->modify('+1 hour'),
             'location' => $location,
-            'url' => $appUrl . $reminder['linkPath'],
-        ]], 'MediSecours - Rappels santé');
-
-        $html = <<<HTML
-<!DOCTYPE html>
-<html lang="fr">
-<head><meta charset="UTF-8"><title>Rappel MediSecours+</title></head>
-<body style="font-family: Arial, Helvetica, sans-serif; background: #F4F1EA; padding: 24px 12px; margin: 0;">
-  <div style="max-width: 600px; margin: auto; background: #FFFFFF; border-radius: 16px; overflow: hidden; border: 1px solid #E5E0D5;">
-    <div style="background: #0B1A33; padding: 20px 28px;">
-      <p style="color: #7DE0C3; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; margin: 0;">MediSecours+</p>
-      <p style="color: #FFFFFF; font-size: 17px; font-weight: bold; margin: 6px 0 0 0;">Rappel santé</p>
-    </div>
-    <div style="padding: 28px;">
-      <p style="color: #132B45; font-size: 15px; margin: 0 0 4px 0;">Bonjour {$prenom} {$nom},</p>
-      <p style="color: #4A5568; font-size: 14px; margin: 0 0 18px 0;">Voici un rappel important concernant votre suivi ou celui de votre enfant.</p>
-      <div style="background: #F0F7F4; border-left: 4px solid #0E7A5F; border-radius: 10px; padding: 16px 18px; margin-bottom: 18px;">
-        <p style="color: #0B3B2E; font-size: 16px; font-weight: bold; margin: 0 0 6px 0;">{$titre}</p>
-        <p style="color: #14532D; font-size: 13px; margin: 0 0 6px 0;">{$detail}</p>
-        <p style="color: #0B3B2E; font-size: 13px; font-weight: bold; margin: 0;">Date prévue : {$dateFr}</p>
-        {$locationLine}
-      </div>
-      <a href="{$ctaUrl}" style="display: inline-block; padding: 13px 26px; background: #0B1A33; color: #FFFFFF; text-decoration: none; border-radius: 10px; font-weight: bold; font-size: 14px;">Ouvrir mon espace</a>
-      <p style="color: #6B7280; font-size: 12px; margin: 18px 0 0 0;">Un fichier calendrier (.ics) est joint à cet email pour l'ajouter en un clic à Google Agenda, Apple Calendar ou Outlook. Vous pouvez aussi vous abonner au flux MediSecours depuis votre application de calendrier : chaque nouveau rappel y apparaîtra automatiquement.</p>
-    </div>
-    <div style="background: #FAFAF7; border-top: 1px solid #EDE9DF; padding: 16px 28px;">
-      <p style="color: #9CA3AF; font-size: 11px; margin: 0;">Cet email vous est envoyé parce que votre compte MediSecours est associé à ce rappel. MediSecours+, plateforme médicale d'urgence, Cameroun.</p>
-    </div>
-  </div>
-</body>
-</html>
-HTML;
-
-        $text = "Bonjour {$prenom} {$nom},\n\n{$reminder['titre']}\n{$reminder['detail']}\nDate prévue : {$dateFr}\nEspace : {$ctaUrl}\n\nMediSecours+ - Cameroun";
+            'url' => $ctaUrl,
+        ]], 'MediSecours+ · Rappels santé');
 
         try {
             $email = (new Email())
                 ->from(new Address($this->senderEmail, $this->senderName))
                 ->to($emailAddress)
-                ->subject('MediSecours+ : ' . $reminder['titre'])
+                ->subject('Rappel MediSecours+ : ' . $reminder['titre'])
                 ->html($html)
                 ->text($text)
                 ->attach($ics, 'medisecours-rappel.ics', 'text/calendar; charset=utf-8; method=PUBLISH');

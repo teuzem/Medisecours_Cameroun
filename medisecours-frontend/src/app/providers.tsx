@@ -26,6 +26,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   const isAdminRoute = pathname?.startsWith('/admin')
   const isMedecinRoute = pathname === '/medecin' || pathname?.startsWith('/medecin/')
   const isPersonnelRoute = pathname === '/personnel' || pathname?.startsWith('/personnel/')
+  // L'espace patient conserve le header global (au dessus) : on retire seulement
+  // le footer public et la barre mobile globale (l'espace a sa propre barre).
+  const isPatientRoute = pathname === '/patient' || pathname?.startsWith('/patient/')
   const isEtablissementProfileRoute = pathname?.startsWith('/etablissements/')
   // Les pages d'authentification plein écran (connexion, inscription, récupération
   // de compte) ne portent pas la coque publique : elles partagent AuthLayout.
@@ -55,9 +58,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     children
   ) : (
     <>
-      <Navbar />
+      <Navbar showMobileBar={!isPatientRoute} />
       <main className="flex-1 flex flex-col min-h-0">{children}</main>
-      {!isMessagingRoute && !isCentresRoute && <Footer compact={pathname.startsWith('/medecins/')} />}
+      {!isMessagingRoute && !isCentresRoute && !isPatientRoute && <Footer compact={pathname.startsWith('/medecins/')} />}
     </>
   )
 

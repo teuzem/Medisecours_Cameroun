@@ -181,12 +181,6 @@
     "no": "No",
     "success": "Action completed successfully.",
     "error": "Operation failed.",
-    "boundaryPanelTitle": "This section could not be displayed",
-    "boundaryPanelDesc": "The rest of your workspace is still available. Reload this section.",
-    "boundaryPageTitle": "Your workspace could not be displayed",
-    "boundaryPageDesc": "An unexpected error interrupted loading. Your data is safe.",
-    "boundaryRetry": "Try again",
-    "boundaryHome": "Back to home",
     "severity": {
       "leger": "Mild",
       "moderee": "Moderate",
@@ -222,7 +216,49 @@
       "fallbackTitle": "Notification",
       "fallbackBody": "A new update is available.",
       "messageFallback": "Message"
-    }
+    },
+    "errors": {
+      "photoCaption": "Doctor and nurse in the ward",
+      "photoCredit": "Photo: Happi Raphael (CC BY-SA 4.0)",
+      "emergencyLink": "Life-threatening emergency: SOS",
+      "supportPrompt": "Still not working?",
+      "supportEmail": "Write to support",
+      "reference": "Incident reference:",
+      "copyReference": "Copy the reference",
+      "home": "Back to home",
+      "notFound": {
+        "code": "HTTP 404",
+        "chip": "PAGE NOT FOUND",
+        "title": "This page doesn’t exist (anymore)",
+        "description": "The link may be old, or the address changed after an update. Your records, messages and facilities remain accessible from the home page."
+      },
+      "serverError": {
+        "code": "HTTP 500",
+        "chip": "INCIDENT",
+        "title": "Something went wrong",
+        "description": "The page could not be displayed. Your data is safe. Reload; if the error comes back, pass the reference below to support.",
+        "retry": "Try again",
+        "back": "Go back"
+      },
+      "forbidden": {
+        "code": "HTTP 403",
+        "chip": "ACCESS DENIED",
+        "title": "This page is reserved for your role",
+        "description": "Your account does not have the rights for this page. If you think this is a mistake, write to your facility manager or to support."
+      },
+      "unauthorized": {
+        "code": "HTTP 401",
+        "chip": "SIGN-IN REQUIRED",
+        "title": "You need to be signed in",
+        "description": "This page is reserved for MediSecours accounts. Sign in, or create your account in a few minutes.",
+        "primary": "Sign in",
+        "secondary": "Create an account"
+      }
+    },
+    "boundaryPanelTitle": "This section could not be displayed",
+    "boundaryPanelDesc": "The rest of your workspace is still available. Reload just this section.",
+    "boundaryPageTitle": "Your workspace could not be displayed",
+    "boundaryRetry": "Try again"
   },
   "layout": {
     "overview": "Overview",
@@ -402,7 +438,7 @@
     "title": "Reminders & calendar",
     "subtitle": "Persistent notifications on this device, plus sync of your reminders and appointments (exact date and time) with Google Calendar, Apple Calendar and Outlook.",
     "pushLabel": "Persistent push notifications",
-    "pushStateOn": "Enabled on this device — the notification stays visible until opened.",
+    "pushStateOn": "Enabled on this device. The notification stays visible until opened.",
     "pushStateOff": "Disabled on this device.",
     "pushStateDenied": "Blocked by the browser. Allow notifications in the site settings.",
     "pushStateUnsupported": "Not supported by this browser.",
@@ -416,7 +452,7 @@
     "pushUnconfigured": "Notifications not configured on the platform (VAPID).",
     "pushError": "Could not enable notifications.",
     "pushHintDenied": "Click the padlock icon in the address bar → Notifications → Allow, then try again.",
-    "googleLabel": "Google Calendar — automatic sync",
+    "googleLabel": "Google Calendar: automatic sync",
     "googleHint": "Your reminders and appointments (exact date and time) are added as events in your Google Calendar, with an alert the day before and 2 hours before. Sync also runs automatically from the server schedule.",
     "googleConnect": "Connect Google Calendar",
     "googleConnecting": "Redirecting to Google…",
@@ -430,14 +466,14 @@
     "googleSyncing": "Syncing…",
     "googleSyncSuccess": "Calendar synced: {{created}} created, {{updated}} updated, {{deleted}} removed.",
     "googleSyncError": "Sync failed.",
-    "googleSyncReconnect": "Your Google session expired — reconnect and sync again.",
+    "googleSyncReconnect": "Your Google session expired. Reconnect, then sync again.",
     "googleConnectedToast": "Google Calendar connected. Your reminders and appointments are added automatically.",
     "googleErrorToast": "Google Calendar: connection failed. Please try again.",
     "googleCancelledToast": "Google Calendar connection cancelled.",
     "googleLoading": "Loading Google Calendar status…",
     "googleLoadError": "Could not load the Google Calendar status.",
     "icsLabel": "Calendar subscription (ICS)",
-    "icsHint": "No OAuth needed — for Google Calendar (Other calendars → From URL), Apple Calendar or Outlook: your reminders and appointments appear with exact date and time, and update on their own (usually within the hour).",
+    "icsHint": "No OAuth needed. For Google Calendar (Other calendars → From URL), Apple Calendar or Outlook: your reminders and appointments appear with exact date and time, and update on their own (usually within the hour).",
     "icsGoogle": "Add to Google Calendar",
     "icsApple": "Apple Calendar",
     "icsOutlook": "Outlook / ICS",
@@ -736,5 +772,23 @@
       "passkeyCancelled": "The request was cancelled or timed out."
     },
     "manageAccount": "Manage account"
+  },
+  "dashboardFooter": {
+    "platform": "Platform",
+    "guide": "User guide",
+    "carte": "Health map",
+    "annuaire": "Health facilities",
+    "legal": "Legal",
+    "mentionsLegales": "Legal notice",
+    "confidentialite": "Privacy",
+    "conditions": "Terms of use",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "supportLabel": "Platform support",
+    "availability": "Reply within one business day",
+    "rights": "All rights reserved.",
+    "designed": "Designed and built by",
+    "madeIn": "Designed and built in Saint Jean, Etok-Koss, Yaoundé, Cameroon",
+    "baseline": "Your everyday health space: follow-ups, prescriptions, reminders and emergencies."
   }
 }

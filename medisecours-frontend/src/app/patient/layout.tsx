@@ -32,7 +32,6 @@ import useSWR from 'swr'
 
 import BrandLogo from '@/components/layout/BrandLogo'
 import DashboardFooter from '@/components/layout/DashboardFooter'
-import DashboardProfileMenu from '@/components/layout/DashboardProfileMenu'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import UserAvatar from '@/components/ui/UserAvatar'
 import { useAuth } from '@/hooks/useAuth'
@@ -296,7 +295,7 @@ function PatientShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="dashboard-theme dashboard-shell flex min-h-dvh">
-      <aside className="sticky top-0 hidden h-dvh w-[276px] shrink-0 flex-col overflow-hidden bg-[#0B1A33] lg:flex">
+      <aside className="sticky top-[65px] hidden h-[calc(100dvh-65px)] w-[276px] shrink-0 flex-col overflow-hidden bg-[#0B1A33] lg:flex">
         <div className="relative border-b border-white/10 px-4 py-5">
           <PatientBrand />
           <p className="mt-4 text-[11px] font-medium text-white/45">{t('patient.layout.espace')}</p>
@@ -329,7 +328,7 @@ function PatientShell({ children }: { children: React.ReactNode }) {
               animate={{ x: 0 }}
               exit={{ x: -300 }}
               transition={{ type: 'spring', stiffness: 320, damping: 34 }}
-              className="fixed inset-y-0 left-0 z-50 flex w-[300px] flex-col bg-[#0B1A33] lg:hidden"
+              className="fixed bottom-0 left-0 top-[117px] z-50 flex w-[300px] flex-col bg-[#0B1A33] lg:hidden"
             >
               <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
                 <PatientBrand compact />
@@ -359,61 +358,31 @@ function PatientShell({ children }: { children: React.ReactNode }) {
       </AnimatePresence>
 
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-[#E5E0D5] bg-[#FBFAF6]/92 px-4 sm:px-6 lg:px-8">
+        {/* Barre compacte mobile : ouverture du menu + titre courant + notifications.
+            Sur desktop, le header global au dessus est l'unique header. */}
+        <div className="sticky top-[65px] z-30 flex h-[52px] items-center gap-2 border-b border-white/10 bg-[#0B1A33] px-2.5 text-white lg:hidden">
           <button
             type="button"
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[#51617A] transition hover:bg-[#EDE9DF] lg:hidden"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-white/80 transition hover:bg-white/10"
             onClick={() => setMobileOpen(true)}
             aria-label={t('patient.layout.ouvrirMenu')}
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
-
-          <div className="min-w-0">
-            <p className="text-[11px] font-medium text-[#8A97A8]">{t('patient.layout.espace')}</p>
-            <h1 className="truncate text-[15px] font-semibold text-[#132B45]">{title}</h1>
-          </div>
-
-          <div className="ml-auto flex items-center gap-2.5">
-            <Link
-              href="/patient/messages"
-              className="relative grid h-9 w-9 place-items-center rounded-full border border-[#E3DED2] bg-white text-[#51617A] transition hover:border-[#C9D2DE] hover:text-[#1E3A5F]"
-              aria-label={t('patient.layout.messages')}
-            >
-              <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              {unreadMessages > 0 ? (
-                <span className="absolute -right-1 -top-1 inline-flex min-w-[20px] items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-semibold leading-[18px] text-white">
-                  {unreadMessages > 99 ? '99+' : unreadMessages}
-                </span>
-              ) : null}
-            </Link>
-            <Link
-              href="/patient/notifications"
-              className="relative grid h-9 w-9 place-items-center rounded-full border border-[#E3DED2] bg-white text-[#51617A] transition hover:border-[#C9D2DE] hover:text-[#1E3A5F]"
-              aria-label={t('patient.layout.notifications')}
-            >
-              <Bell className="h-4 w-4" aria-hidden="true" />
-              {unreadNotifCount > 0 ? (
-                <span className="absolute -right-1 -top-1 inline-flex min-w-[20px] items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-semibold leading-[18px] text-white">
-                  {unreadNotifCount > 99 ? '99+' : unreadNotifCount}
-                </span>
-              ) : null}
-            </Link>
-            <DashboardProfileMenu
-              name={fullName}
-              avatarName={fullName}
-              email={user?.email}
-              photo={user?.photoProfil}
-              roleLabel={t('patient.layout.comptePatient')}
-              profileHref="/profil"
-              settingsHref="/patient/parametres"
-              securityHref="/patient/securite"
-              guideHref="/guide-utilisation"
-              onLogout={handleLogout}
-              tone="sand"
-            />
-          </div>
-        </header>
+          <h1 className="min-w-0 flex-1 truncate text-[13px] font-semibold tracking-tight">{title}</h1>
+          <Link
+            href="/patient/notifications"
+            className="relative grid h-10 w-10 shrink-0 place-items-center rounded-lg text-white/80 transition hover:bg-white/10"
+            aria-label={t('patient.layout.notifications')}
+          >
+            <Bell className="h-5 w-5" aria-hidden="true" />
+            {unreadNotifCount > 0 ? (
+              <span className="absolute right-1.5 top-1.5 inline-flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold leading-none text-white">
+                {unreadNotifCount > 99 ? '99+' : unreadNotifCount}
+              </span>
+            ) : null}
+          </Link>
+        </div>
 
         <main className="min-w-0 flex-1">{children}</main>
         <DashboardFooter />

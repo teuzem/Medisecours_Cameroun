@@ -1,6 +1,6 @@
 # Systèmes de santé avancés au monde - approfondissement et feuille de route MediSecours
 
-Date : 20 novembre 2026 · Auteur : équipe MediSecours · Périmètre : plateforme MediSecours
+Date : 23 novembre 2026 · Auteur : équipe MediSecours · Périmètre : plateforme MediSecours
 (`medisecours-frontend` / `medisecours-backend`, déploiement production)
 
 Ce document synthétise les recherches menées sur les systèmes de santé les plus
@@ -99,7 +99,9 @@ atelier de Kribi (oct. 2026).
 | Prévention du paludisme chez la femme enceinte | **IPTp-SP** (sulfadoxine-pyriméthamine, ≥13 SA, 3 doses en zone endémique - Cameroun) | `spDose` (0-3) sur chaque CPN. |
 | Supplémentation | Fer + acide folique quotidien (OMS) | `ferFolate` sur chaque CPN. |
 | Postnatal | **CPON** : J2 (48h), J7, J28-42, J180 (OMS) | Nouvelle entité `VisitePostnatale` (`visite_postnatale`) : allaitement (exclusif/mixte/artificiel), involution utérine, température, pertes sanguines, état des seins, prochain RDV. Alertes : fièvre ≥38 °C, pertes abondantes (hémorragie), atonie. |
-| Accouchement | OMS intrapartum care | `Grossesse` : Apgar 1/5/10 min, sexe, taille, périmètre crânien, poids, voie (voie basse/instrumentale/césarienne), épisiotomie, allaitement immédiat (<1h), **vaccination EPI à la naissance (BCG, Polio 0, Hépatite B)**. |
+| Accouchement | OMS intrapartum care | `Grossesse` : Apgar 1/5/10 min, sexe, taille, périmètre crânien, poids, voie (voie basse/instrumentale/césarienne), épisiotomie, allaitement immédiat (<1h), **vaccination EPI à la naissance (BCG, Polio 0, Hépatite B)**. Le calendrier complet EPI Cameroun (21 doses) est généré automatiquement à l'enregistrement de l'accouchement. |
+| Calendrier vaccinal EPI | **PEV Cameroun / OMS** (naissance ; 6, 10 et 14 semaines ; vitamine A ; rougeole VAR-1 9 mois, VAR-2 18 mois ; fièvre jaune VAA 9 mois) | Entité `VaccinationEnfant` (`vaccination_enfant`) : une ligne par dose attendue, date prévue calculée depuis la naissance, statut PREVUE/ADMINISTREE, numéro de lot, site d'injection, tracé au dossier (VACCINATION). File de travail `/personnel/vaccinations` + carnet imprimable côté personnel et côté patient. |
+| Rappels de santé | ANC OMS 2016 + postnatal OMS (CPON 48h, J7, J42, J180) | `ReminderService` : paliers J-7, J-3, J-1, J-0 (DPA : J-14 en plus), relance quotidienne des doses en retard. Canaux : notification in-app, email (avec .ics joint), push Web persistant (VAPID, RFC 8291/8292), flux iCalendar `/api/agenda/feed.ics?token=` suivi depuis Google Agenda / Apple Calendar / Outlook. Idempotence via `reminder_send_log`. |
 | Aide-soignant | **Transmissions ciblées** (MEN-DAR, France) - cible → données → actions → résultats ; interdits : diagnostic médical, jugement de valeur | Nouvelle entité `ActeNursing` (`acte_nursing`) : 14 types d'actes groupés (soins d'accompagnement, surveillances, transmission ciblée), séance tracée au dossier, annulation possible 15 min par l'auteur. |
 | Imagerie | **PACS/RIS** (DICOM) ; traçabilité consentement/grossesse | Circuit DEMANDE→PROGRAMME→REALISE→A_VALIDER→VALIDE (signature SHA-256)→PUBLIE + **visualiseur PACS client** (`ImageViewer` : zoom/rotation/contraste/luminosité/inversion N/B) + **modèles de compte rendu** (5 clichés courants, fr/en). |
 | Archives médicales | CNIL/loi française : **conservation 20 ans après la clôture** (dossiers adultes) ; élimination sur décision et **procès-verbal** | `ArchiveDossier` : cote unique, rangement (rayon/étage/boîte), journal des sorties (motif, sortie, restitution), numérisation, élimination (motif + horodatage), échéance `conservationJusquA`. Nouveau : **emprunts en retard** (+15 j sans restitution, KPI dédié) et **procès-verbal d'élimination imprimable** (bordereau). |
@@ -113,7 +115,7 @@ atelier de Kribi (oct. 2026).
 
 | Rôle | Circuit numérique | Garantie « monde avancé » |
 |---|---|---|
-| Sage-femme | Grossesse → CPN n°1..8 (VAT/SP/ferfolique) → accouchement (Apgar, EPI) → **CPON** J2/J7/J42/J180 → alertes | Modèle ANC OMS 2016 complet |
+| Sage-femme | Grossesse → CPN n°1..8 (VAT/SP/ferfolique) → accouchement (Apgar, EPI) → **CPON** J2/J7/J42/J180 → **calendrier vaccinal EPI de l'enfant** (21 doses) → **rappels** (in-app, email .ics, push, flux iCal) → alertes | Modèle ANC OMS 2016 complet + PEV Cameroun |
 | Aide-soignant | Feuille de nursing → acte horodaté au dossier → transmission ciblée lue par l'équipe | Méthodologie MEN-DAR |
 | Manipulateur radio | Demande → programmation → réalisation (consentement tracé, grossesse écartée, contraste) → compte rendu (modèles) → signature SHA-256 → publication patient | Architecture RIS/PACS-lite |
 | Archiviste | Versement (cote + complétude vérifiée) → rangement → journal des sorties → restitution → **retards +15 j** → échéance 20 ans → **élimination (PV)** | CNIL + normes de destruction |
@@ -173,14 +175,30 @@ atelier de Kribi (oct. 2026).
 
 ### 5.1 Maternité (sage-femme)
 - Entités : `Grossesse` (+ 11 champs nouveau-né/naissance), `ConsultationPrenatale`
-  (+ VAT, SP, fer/folate, `numeroCPN` chronologique), `VisitePostnatale` (CPON).
+  (+ VAT, SP, fer/folate, `numeroCPN` chronologique), `VisitePostnatale` (CPON),
+  `VaccinationEnfant` (doses EPI), `ReminderSendLog` (idempotence des rappels),
+  `AgendaFeed` (flux iCal personnel), `PushSubscription` (VAPID).
 - API : `GET/POST /api/personnel/maternite/grossesses/{id}/postnatales`,
   numérotation CPN en réponse, alertes cliniques servies par
   `MaterniteAlerteService` (service pur, testé unitairement).
+  - `GET /api/patient/maternite` : suivi complet côté patient (contacts ANC
+    OMS 2016 avec dates et statuts, progression, alertes, CPON, vaccins).
+  - `GET /api/patient/vaccinations` : carnet EPI complet de l'enfant.
+  - `GET /api/patient/rappels` : rappels à venir et en retard (liens Google
+    Agenda, .ics unique, flux).
+  - `GET /api/agenda/feed.ics?token=` (public, jeton non devinable) : flux
+    d'abonnement iCalendar.
+  - `POST /api/agenda/token[/regenerate]` : gestion du flux.
+  - `GET /api/push/vapid-key`, `POST|DELETE /api/push/subscriptions` :
+    abonnements Web Push.
+  - `GET /api/personnel/vaccinations/{tableau,planning,grossesse/{id}}`,
+    `POST …/{id}/administrer`, `PATCH …/{id}/reporter` : file du service de
+    vaccination (sage-femme, infirmier, aide-soignant).
 - Alertes : prééclampsie, RCIU, BCF, MAF, albuminurie (CPN) + **terme dépassé
   (≥42 SA)**, **RDV non honoré** + CPON (fièvre/hémorragie/atonie).
 - UI : CPN n°1..8, courbes poids/HU vs SA, carnet de maternité
-  imprimable (A4, mention générée par MediSecours), KPIs tableau de bord.
+  imprimable (A4, mention générée par MediSecours), KPIs tableau de bord,
+  carnet vaccinal A4, rappels in-app/email/push/calendrier.
 
 ### 5.2 Nursing (aide-soignant)
 - Entité : `ActeNursing` (14 types, feuille + transmissions ciblées).
@@ -207,16 +225,31 @@ atelier de Kribi (oct. 2026).
 
 1. **PACS client** - `ImageViewer` traite images (JPEG/PNG/WebP/DICOM
    converti) ; un vrai PACS DICOM multitrame reste roadmap 2027.
-2. **CPON** - pas encore de suivi vaccinal de l'enfant dans ce circuit
-   (pris en charge par le module enfant roadmap 2028).
-3. **VAT/SP** - pas d'alerte automatique de rappel VAT/SP manquantes ;
-   planification proactive roadmap 2027.
-4. **Tests backend** - les tests unitaires `MaterniteAlerteServiceTest` et
-   `NursingAndPostnatalTest` couvrent les seuils cliniques ; l'intégration
-   API nécessite `phpunit` + PostgreSQL (CI) - non exécutée localement ici.
-5. **SchemaSelfHeal/Migrations** - migration `Version20261122000000` +
+2. **Vaccinations EPI** - le calendrier 0-18 mois couvre les antigènes du PEV
+   Cameroun en vigueur (BCG, OPV, pentavalent DTC-HepB-Hib, pneumocoque 13,
+   rotavirus, IPV, vitamine A, rougeole VAR-1/VAR-2, fièvre jaune). Les
+   rappels (J-7, J-3, J-1, J-0, relance quotidienne) sont en place ; la
+   déclaration des vaccinations hors établissement reste à la charge du
+   carnet officiel MINSANTE.
+3. **VAT/SP** - VAT/SP sont tracés par CPN ; la planification proactive
+   (proposition automatique VAT si le statut VAT est incomplet) reste
+   roadmap 2027. Les rappels couvrent déjà les jalons CPN/DPA/CPON/EPI.
+4. **Calendrier externe** - le flux iCalendar `/api/agenda/feed.ics?token=`
+   exige que l'établissement publie l'URL backend en HTTPS accessible depuis
+   les serveurs de Google Agenda ; en interne, un accès même privé suffit
+   pour Apple Calendar sur le même réseau.
+5. **Tests backend** - les tests unitaires `MaterniteAlerteServiceTest`,
+   `NursingAndPostnatalTest` et `CalendrierVaccinalEtRappelsTest` couvrent les
+   seuils cliniques et les calendriers ; l'intégration API nécessite
+   `phpunit` + PostgreSQL (CI) - non exécutée localement ici.
+6. **SchemaSelfHeal/Migrations** - migration `Version20261123000000` +
    réparation DDL idempotente livrées ; toute restauration partielle de
-   base est re-jouée au boot par `app:repair-schema`.
+   base est re-jouée au boot par `app:repair-schema`. Le schéma requis est
+   également sondé par `/api/health` (vaccination_enfant, reminder_send_log,
+   agenda_feed, push_subscription).
+7. **Web Push (VAPID)** - sans clés configurées, les rappels partent en
+   notification in-app et email uniquement ; push activé dès que
+   `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` sont définies (voir DEPLOYMENT §6.3).
 
 ---
 

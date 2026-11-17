@@ -5,14 +5,20 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Entity\User;
+use App\Service\Mailer\EmailBrand;
+use App\Service\Mailer\MailEnabled;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 
 /**
- * Alertes et codes liés à la sécurité du compte (connexion, nouvel appareil,
- * changement de mot de passe, double authentification, codes de récupération).
- * Silencieux si le service email est désactivé (MAIL_ENABLED=0 ou DSN factice).
+ * Emails de sécurité : codes OTP, alertes de nouvelle connexion ou de
+ * nouvel appareil, mot de passe modifié, MFA désactivée, codes de
+ * récupération générés, verrouillage de compte.
+ *
+ * Silencieux si l'envoi est désactivé (MAIL_ENABLED=0), sans jamais
+ * bloquer l'action métier : chaque appel est entouré de son propre
+ * filet de sécurité chez l'appelant.
  */
 final class SecurityMailerService
 {
@@ -22,199 +28,259 @@ final class SecurityMailerService
         private readonly string $senderEmail,
         private readonly string $senderName,
         private readonly string $mailEnabledFlag = '',
-        private readonly string $mailerDsn = '',
+        private readonly string $brevoApiKey = '',
+        private readonly string $resendApiKey = '',
     ) {
     }
 
     public function isEnabled(): bool
     {
-        $flag = strtolower(trim($this->mailEnabledFlag));
-        if (in_array($flag, ['1', 'true', 'yes', 'on'], true)) {
-            return true;
-        }
-        if (in_array($flag, ['0', 'false', 'no', 'off'], true)) {
-            return false;
-        }
-
-        $dsn = trim($this->mailerDsn);
-        if ($dsn === '' || str_starts_with(strtolower($dsn), 'null://')) {
-            return false;
-        }
-        $lower = strtolower($dsn);
-        foreach (['<', '>', 'example', 'smtp_login', 'url_encoded_smtp_key', 'changeme'] as $needle) {
-            if (str_contains($lower, $needle)) {
-                return false;
-            }
-        }
-
-        return true;
+        return MailEnabled::isEnabled($this->mailEnabledFlag, $this->brevoApiKey, $this->resendApiKey);
     }
 
+    /** Code de vérification à 6 chiffres (MFA, email de récupération, opérations sensibles). */
     public function sendEmailOtp(User $user, string $code): bool
     {
-        $name = trim(($user->getPrenom() ?? '') . ' ' . ($user->getNom() ?? ''));
-        $greeting = $name !== '' ? $name : $user->getEmail();
+        $name = $this->greetingName($user);
 
         return $this->send(
-            $user->getEmail(),
+            (string) $user->getEmail(),
             'Votre code de vérification MediSecours+',
-            $this->layout(
-                'Code de vérification',
-                sprintf(
-                    '<p>Bonjour %s,</p>'
-                    . '<p>Voici votre code de vérification MediSecours+. Il expire dans 5 minutes.</p>'
-                    . '<p style="margin:24px 0;text-align:center"><span style="display:inline-block;padding:14px 28px;background:#1E3A5F;color:#ffffff;font-size:28px;letter-spacing:8px;font-weight:700;border-radius:6px">%s</span></p>'
-                    . '<p>Si vous n\'êtes pas à l\'origine de cette demande, ignorez cet email et vérifiez la sécurité de votre compte.</p>',
-                    htmlspecialchars($greeting, ENT_QUOTES, 'UTF-8'),
-                    htmlspecialchars($code, ENT_QUOTES, 'UTF-8')
-                )
-            )
+            'Votre code de vérification MediSecours+',
+            'Code de vérification MediSecours+ (valable 5 minutes).',
+            'Vous recevez cet email parce qu’un code vous a été demandé pour votre compte MediSecours+.',
+            $this->otpBody($name, $code, '5 minutes', 'MediSecours+ ne vous demandera jamais ce code par téléphone, par SMS ni en retour d’email.'),
         );
     }
 
-    /** @param array{browser: string, os: string, ip: ?string, at: \DateTimeImmutable} $context */
+    /** Alerte de connexion / nouvel appareil. */
     public function alertNewDevice(User $user, array $context, bool $onlyNewDevice): bool
     {
         $when = $context['at']->format('d/m/Y à H:i');
-        $where = sprintf('%s · %s', $context['browser'], $context['os']);
-        $ip = $context['ip'] ? sprintf('<p>Adresse IP : %s</p>', htmlspecialchars($context['ip'], ENT_QUOTES, 'UTF-8')) : '';
+        $where = sprintf('%s sur %s', $context['browser'], $context['os']);
+        $ipLine = $context['ip'] ? ' · adresse IP : ' . EmailBrand::escape($context['ip']) : '';
+        $greeting = $this->greetingName($user);
 
         if ($onlyNewDevice) {
-            $subject = 'Nouvelle connexion à votre compte MediSecours+';
-            $body = sprintf(
-                '<p>Bonjour,</p><p>Une connexion à votre compte MediSecours+ a été détectée depuis un appareil que nous ne connaissons pas.</p>'
-                . '<p>Appareil : %s<br>Date : %s</p>%s'
-                . '<p>Si c\'était bien vous, vous pouvez ignorer cet email. Sinon, changez immédiatement votre mot de passe depuis votre espace Sécurité et fermez les sessions que vous ne reconnaissez pas.</p>',
-                htmlspecialchars($where, ENT_QUOTES, 'UTF-8'),
-                htmlspecialchars($when, ENT_QUOTES, 'UTF-8'),
-                $ip
-            );
+            $subject = 'Connexion depuis un nouvel appareil';
+            $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '"><strong>' . $greeting . '</strong></p>'
+                . '<p style="margin:0 0 12px 0">Une connexion à votre compte a été enregistrée depuis un appareil que nous ne connaissions pas.</p>'
+                . EmailBrand::callout('Appareil : ' . EmailBrand::escape($where) . '<br>Date : ' . EmailBrand::escape($when) . $ipLine, 'warning')
+                . '<p style="margin:0">Si c’était bien vous, vous pouvez ignorer ce message. Sinon, changez votre mot de passe depuis votre espace Sécurité et fermez les sessions que vous ne reconnaissez pas.</p>';
         } else {
-            $subject = 'Connexion à votre compte MediSecours+';
-            $body = sprintf(
-                '<p>Bonjour,</p><p>Votre compte MediSecours+ vient d\'être utilisé pour une connexion.</p>'
-                . '<p>Appareil : %s<br>Date : %s</p>%s'
-                . '<p>Si cette connexion ne vient pas de vous, changez votre mot de passe et vérifiez vos sessions actives depuis votre espace Sécurité.</p>',
-                htmlspecialchars($where, ENT_QUOTES, 'UTF-8'),
-                htmlspecialchars($when, ENT_QUOTES, 'UTF-8'),
-                $ip
-            );
+            $subject = 'Connexion à votre compte';
+            $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '"><strong>' . $greeting . '</strong></p>'
+                . '<p style="margin:0 0 12px 0">Votre compte vient d’être utilisé pour une connexion.</p>'
+                . EmailBrand::callout('Appareil : ' . EmailBrand::escape($where) . '<br>Date : ' . EmailBrand::escape($when) . $ipLine)
+                . '<p style="margin:0">Si cette connexion ne vient pas de vous, changez votre mot de passe et vérifiez vos sessions actives depuis votre espace Sécurité.</p>';
         }
 
-        return $this->send($user->getEmail(), $subject, $this->layout($subject, $body));
+        return $this->send(
+            (string) $user->getEmail(),
+            'MediSecours+ : ' . $subject,
+            $subject,
+            'Une connexion a été détectée sur votre compte MediSecours+ le ' . $when . '.',
+            'Vous recevez cet email parce qu’une connexion a été détectée sur votre compte MediSecours+.',
+            $body,
+        );
     }
 
     public function notifyPasswordChanged(User $user): bool
     {
-        $body = '<p>Bonjour,</p><p>Le mot de passe de votre compte MediSecours+ vient d\'être modifié.</p>'
-            . '<p>Toutes vos sessions ont été fermées par mesure de sécurité. Si vous n\'êtes pas à l\'origine de ce changement, contactez le support immédiatement.</p>';
+        $body = $this->simpleBody($this->greetingName($user), [
+            'Le mot de passe de votre compte vient d’être modifié.',
+            'Toutes vos sessions ont été fermées par précaution. Si vous n’êtes pas à l’origine de ce changement, contactez le support immédiatement à support@medisecours.batirlepays.com.',
+        ]);
 
-        return $this->send($user->getEmail(), 'Mot de passe modifié', $this->layout('Mot de passe modifié', $body));
+        return $this->send(
+            (string) $user->getEmail(),
+            'Mot de passe modifié',
+            'Mot de passe modifié',
+            'Le mot de passe de votre compte MediSecours+ a été modifié.',
+            'Vous recevez cet email parce que le mot de passe de votre compte MediSecours+ vient d’être modifié.',
+            $body,
+        );
     }
 
     public function notifyMfaDisabled(User $user): bool
     {
-        $body = '<p>Bonjour,</p><p>La double authentification vient d\'être désactivée sur votre compte MediSecours+.</p>'
-            . '<p>Votre compte est désormais moins protégé. Si vous n\'êtes pas à l\'origine de ce changement, réactivez la double authentification depuis votre espace Sécurité et changez votre mot de passe.</p>';
+        $body = $this->simpleBody($this->greetingName($user), [
+            'La double authentification vient d’être désactivée sur votre compte.',
+            'Votre compte est moins protégé qu’auparavant. Si vous n’êtes pas à l’origine de ce changement, réactivez la double authentification depuis votre espace Sécurité et changez votre mot de passe.',
+        ]);
 
-        return $this->send($user->getEmail(), 'Double authentification désactivée', $this->layout('Double authentification désactivée', $body));
+        return $this->send(
+            (string) $user->getEmail(),
+            'Double authentification désactivée',
+            'Double authentification désactivée',
+            'La double authentification de votre compte MediSecours+ a été désactivée.',
+            'Vous recevez cet email parce que la double authentification de votre compte a été désactivée.',
+            $body,
+        );
     }
 
     public function notifyRecoveryCodesGenerated(User $user): bool
     {
-        $body = '<p>Bonjour,</p><p>De nouveaux codes de récupération viennent d\'être générés pour votre compte MediSecours+.</p>'
-            . '<p>Les anciens codes ne fonctionnent plus. Si vous n\'êtes pas à l\'origine de cette génération, changez votre mot de passe et vérifiez vos sessions actives.</p>';
+        $body = $this->simpleBody($this->greetingName($user), [
+            'De nouveaux codes de récupération ont été générés pour votre compte.',
+            'Les anciens codes ne fonctionnent plus. Conservez ces nouveaux codes dans un endroit sûr. Si vous n’êtes pas à l’origine de cette génération, changez votre mot de passe et vérifiez vos sessions actives.',
+        ]);
 
-        return $this->send($user->getEmail(), 'Nouveaux codes de récupération', $this->layout('Nouveaux codes de récupération', $body));
+        return $this->send(
+            (string) $user->getEmail(),
+            'Nouveaux codes de récupération',
+            'Nouveaux codes de récupération',
+            'De nouveaux codes de récupération ont été générés pour votre compte MediSecours+.',
+            'Vous recevez cet email parce que de nouveaux codes de récupération viennent d’être générés pour votre compte.',
+            $body,
+        );
     }
 
     public function notifyAccountLocked(User $user, int $lockMinutes): bool
     {
-        $body = sprintf(
-            '<p>Bonjour,</p><p>Votre compte MediSecours+ a été verrouillé pendant %d minutes après plusieurs échecs de connexion.</p>'
-            . '<p>Si vous n\'êtes pas à l\'origine de ces tentatives, changez votre mot de passe dès que le verrouillage expire.</p>',
-            $lockMinutes
-        );
+        $body = $this->simpleBody($this->greetingName($user), [
+            sprintf('Votre compte a été verrouillé pendant %d minutes après plusieurs échecs de connexion.', $lockMinutes),
+            'Si vous n’êtes pas à l’origine de ces tentatives, changez votre mot de passe dès la levée du verrouillage.',
+        ]);
 
-        return $this->send($user->getEmail(), 'Compte temporairement verrouillé', $this->layout('Compte temporairement verrouillé', $body));
+        return $this->send(
+            (string) $user->getEmail(),
+            'Compte temporairement verrouillé',
+            'Compte temporairement verrouillé',
+            'Votre compte MediSecours+ est temporairement verrouillé après plusieurs échecs de connexion.',
+            'Vous recevez cet email parce que votre compte a été verrouillé après plusieurs échecs de connexion.',
+            $body,
+        );
     }
 
-    /** Envoie le code de vérification à l'adresse de récupération choisie. */
+    /** Code de vérification pour l'email de récupération. */
     public function sendRecoveryEmailCode(string $address, ?User $user, string $code): bool
     {
-        $name = trim((($user?->getPrenom() ?? '') . ' ' . ($user?->getNom() ?? '')));
-        $greeting = $name !== '' ? $name : $address;
+        $name = $this->greetingName($user);
 
         return $this->send(
             $address,
-            'Vérification de votre email de récupération',
-            $this->layout(
-                'Email de récupération',
-                sprintf(
-                    '<p>Bonjour %s,</p>'
-                    . '<p>Vous avez enregistré cette adresse comme email de récupération de votre compte MediSecours+. Voici votre code de vérification. Il expire dans 10 minutes.</p>'
-                    . '<p style="margin:24px 0;text-align:center"><span style="display:inline-block;padding:14px 28px;background:#1E3A5F;color:#ffffff;font-size:28px;letter-spacing:8px;font-weight:700;border-radius:6px">%s</span></p>'
-                    . '<p>Si vous n\'êtes pas à l\'origine de cette demande, ignorez cet email et vérifiez la sécurité de votre compte (changez votre mot de passe et fermez les sessions que vous ne reconnaissez pas).</p>',
-                    htmlspecialchars($greeting, ENT_QUOTES, 'UTF-8'),
-                    htmlspecialchars($code, ENT_QUOTES, 'UTF-8')
-                )
-            )
+            'Vérifiez votre email de récupération',
+            'Email de récupération',
+            'Code de vérification de votre email de récupération MediSecours+.',
+            'Vous recevez cet email parce que cette adresse a été enregistrée comme email de récupération d’un compte MediSecours+.',
+            $this->otpBody(
+                $name,
+                $code,
+                '10 minutes',
+                'Si vous n’êtes pas à l’origine de cette demande, ignorez cet email : l’adresse ne sera pas prise en compte.',
+                "Vous avez enregistré cette adresse comme email de récupération. Pour confirmer qu’elle vous appartient, saisissez le code ci-dessous dans votre espace Sécurité :",
+            ),
         );
     }
 
-    /** Alerte le titulaire du compte quand son email de récupération change. */
+    /** Alerte quand l'email de récupération du compte change. */
     public function notifyRecoveryEmailChanged(User $user, ?string $recoveryEmail): bool
     {
-        $body = $recoveryEmail !== null
-            ? sprintf('<p>Bonjour,</p><p>L\'email de récupération du compte MediSecours+ vient d\'être défini sur %s.</p>', htmlspecialchars($recoveryEmail, ENT_QUOTES, 'UTF-8'))
-            : '<p>Bonjour,</p><p>L\'email de récupération du compte MediSecours+ vient d\'être retiré.</p>';
-        $body .= '<p>Si vous n\'êtes pas à l\'origine de ce changement, changez votre mot de passe immédiatement et contactez le support.</p>';
+        $detail = $recoveryEmail !== null
+            ? 'L’email de récupération de votre compte vient d’être défini sur ' . $recoveryEmail . '.'
+            : 'L’email de récupération de votre compte vient d’être retiré.';
+        $body = $this->simpleBody($this->greetingName($user), [
+            $detail,
+            'Si vous n’êtes pas à l’origine de ce changement, changez votre mot de passe immédiatement et contactez le support.',
+        ]);
 
-        return $this->send($user->getEmail(), 'Email de récupération modifié', $this->layout('Email de récupération', $body));
+        return $this->send(
+            (string) $user->getEmail(),
+            'Email de récupération modifié',
+            'Email de récupération modifié',
+            'L’email de récupération de votre compte MediSecours+ vient d’être modifié.',
+            'Vous recevez cet email parce que l’email de récupération de votre compte MediSecours+ vient d’être modifié.',
+            $body,
+        );
     }
 
-    /** Confirmation au titulaire quand son email de récupération est vérifié. */
+    /** Confirmation quand l'email de récupération est vérifié. */
     public function notifyRecoveryEmailVerified(User $user): bool
     {
-        $body = '<p>Bonjour,</p><p>Votre email de récupération est désormais vérifié. Il sera utilisé pour vous aider à retrouver l\'accès à votre compte si vous perdez l\'accès à vos appareils.</p>'
-            . '<p>Si vous n\'êtes pas à l\'origine de cette vérification, changez votre mot de passe immédiatement.</p>';
+        $body = $this->simpleBody($this->greetingName($user), [
+            'Votre email de récupération est désormais vérifié.',
+            'Il pourra servir à restaurer l’accès à votre compte si vous perdez l’accès à vos appareils habituels.',
+            'Si vous n’êtes pas à l’origine de cette vérification, changez votre mot de passe immédiatement.',
+        ]);
 
-        return $this->send($user->getEmail(), 'Email de récupération vérifié', $this->layout('Email de récupération vérifié', $body));
+        return $this->send(
+            (string) $user->getEmail(),
+            'Email de récupération vérifié',
+            'Email de récupération vérifié',
+            'Votre email de récupération MediSecours+ est vérifié.',
+            'Vous recevez cet email parce que votre email de récupération MediSecours+ vient d’être vérifié.',
+            $body,
+        );
     }
 
-    private function layout(string $title, string $body): string
+    private function greetingName(?User $user): string
     {
-        $brand = htmlspecialchars($this->senderName !== '' ? $this->senderName : 'MediSecours+', ENT_QUOTES, 'UTF-8');
+        if (!$user instanceof User) {
+            return 'Bonjour';
+        }
+        $name = trim(($user->getPrenom() ?? '') . ' ' . ($user->getNom() ?? ''));
 
-        return '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</title></head>'
-            . '<body style="margin:0;padding:0;background:#F4F2EE;font-family:Segoe UI,Arial,sans-serif;color:#18181b">'
-            . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F2EE;padding:32px 16px"><tr><td align="center">'
-            . '<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #E4E4E7;border-radius:8px;overflow:hidden">'
-            . '<tr><td style="background:#1E3A5F;padding:20px 28px"><span style="color:#ffffff;font-size:18px;font-weight:700;letter-spacing:0.4px">' . $brand . '</span></td></tr>'
-            . '<tr><td style="padding:28px;font-size:14px;line-height:1.65">' . $body . '</td></tr>'
-            . '<tr><td style="padding:16px 28px;border-top:1px solid #E4E4E7;font-size:12px;color:#71717a">Cet email vous est envoyé automatiquement suite à un événement sur votre compte. Vous pouvez ajuster vos alertes dans votre espace Sécurité.</td></tr>'
-            . '</table></td></tr></table></body></html>';
+        return $name !== '' ? 'Bonjour ' . EmailBrand::escape($name) : 'Bonjour';
     }
 
-    private function send(?string $to, string $subject, string $html): bool
+    /** @param list<string> $paragraphs */
+    private function simpleBody(string $greeting, array $paragraphs): string
     {
-        if (!$this->isEnabled() || !$to) {
+        $html = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '"><strong>' . $greeting . '</strong></p>';
+        foreach ($paragraphs as $paragraph) {
+            $html .= '<p style="margin:0 0 10px 0">' . EmailBrand::escape($paragraph) . '</p>';
+        }
+
+        return $html;
+    }
+
+    private function otpBody(string $greeting, string $code, string $ttl, string $never, ?string $intro = null): string
+    {
+        $introLine = $intro !== null
+            ? '<p style="margin:0 0 12px 0">' . EmailBrand::escape($intro) . '</p>'
+            : '<p style="margin:0 0 12px 0">Voici votre code de vérification. Il reste valable ' . EmailBrand::escape($ttl) . '.</p>';
+
+        return '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '"><strong>' . $greeting . '</strong></p>'
+            . $introLine
+            . EmailBrand::codePanel($code)
+            . EmailBrand::callout(EmailBrand::escape($never) . '<br>Si vous n’êtes pas à l’origine de cette demande, ignorez cet email.', 'warning');
+    }
+
+    private function send(string $to, string $subjectLine, string $title, string $preheader, string $footerReason, string $body): bool
+    {
+        if ($to === '' || !$this->isEnabled()) {
             return false;
         }
+
+        $html = EmailBrand::layout($title, $preheader, $body, $footerReason);
+        $text = $this->toPlainText($body, $preheader);
 
         try {
             $email = (new Email())
                 ->from(sprintf('%s <%s>', $this->senderName, $this->senderEmail))
                 ->to($to)
-                ->subject($subject)
-                ->html($html);
+                ->subject($subjectLine)
+                ->html($html)
+                ->text($text);
             $this->mailer->send($email);
 
             return true;
         } catch (\Throwable $exception) {
-            $this->logger->warning('Envoi de l\'email de sécurité impossible : ' . $exception->getMessage());
+            // L'appelant journalise déjà le contexte ; on absorbe ici.
+            $this->logger->warning('Envoi de l’email de sécurité impossible : ' . $exception->getMessage());
 
             return false;
         }
+    }
+
+    /** Version texte du message HTML, grossière mais lisible. */
+    private function toPlainText(string $body, string $preheader): string
+    {
+        $withBreaks = preg_replace(['/<br\s*\/?>/i', '/<\/(p|div|li|tr|td)>/i'], "\n", $body) ?? $body;
+        $flat = trim((string) preg_replace('/[ \t]+/', ' ', strip_tags($withBreaks)));
+        $flat = trim((string) preg_replace('/\n{3,}/', "\n\n", $flat));
+
+        return trim($preheader . "\n\n" . $flat) . "\n\nMediSecours+ · support@medisecours.batirlepays.com";
     }
 }

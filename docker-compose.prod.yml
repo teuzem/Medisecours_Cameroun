@@ -81,10 +81,15 @@ services:
       # Données réelles : sync Google Places au démarrage puis toutes les N min.
       SYNC_STRUCTURES_INTERVAL_MIN: ${SYNC_STRUCTURES_INTERVAL_MIN:-0}
       SYNC_STRUCTURES_CAP: ${SYNC_STRUCTURES_CAP:-400}
-      MAILER_DSN: ${MAILER_DSN:?set in .env}
-      MAILER_SENDER_EMAIL: ${MAILER_SENDER_EMAIL:-no-reply@medisecours.batirlepays.com}
-      MAILER_SENDER_NAME: ${MAILER_SENDER_NAME:-MediSecours}
-      MAIL_ENABLED: ${MAIL_ENABLED:-0}
+      MAILER_DSN: ${MAILER_DSN:-null://null}
+      # Expéditeur unique validé côté Brevo et Resend
+      MAILER_SENDER_EMAIL: ${MAILER_SENDER_EMAIL:-support@medisecours.batirlepays.com}
+      MAILER_SENDER_NAME: ${MAILER_SENDER_NAME:-MediSecours+}
+      SUPPORT_EMAIL: ${SUPPORT_EMAIL:-support@medisecours.batirlepays.com}
+      MAIL_ENABLED: ${MAIL_ENABLED:-1}
+      # Brevo (primaire) + Resend (secours automatique sur quota épuisé)
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
       # Rappels sante : app:send-rappels tourne au boot puis toutes les N minutes (0 = off).
       REMINDERS_INTERVAL_MIN: ${REMINDERS_INTERVAL_MIN:-360}
       # Web Push (VAPID) : sans ces cles les rappels partent en in-app/email uniquement.

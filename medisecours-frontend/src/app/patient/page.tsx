@@ -39,7 +39,6 @@ import {
 } from '../../lib/keys'
 import GlassCard from '../../components/ui/GlassCard'
 import RemindersCard from '../../components/reminders/RemindersCard'
-import SectionHeader from '../../components/ui/SectionHeader'
 import StatCard from '../../components/ui/StatCard'
 import EstablishmentCard from '../../components/patient/EstablishmentCard'
 import PatientAnalytics from '../../components/patient/PatientAnalytics'
@@ -148,6 +147,13 @@ export default function PatientHomePage() {
     void mutateVaccinations()
   }
 
+  const hour = new Date().getHours()
+  const greeting = firstName
+    ? t(hour < 18 ? 'patient.home.welcome' : 'patient.home.greetingEvening', { name: firstName })
+    : t('patient.home.title')
+  const dateLine = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
+  const rappelsSemaine = (rappelsData?.rappels ?? []).filter((r) => r.joursAvant >= 0 && r.joursAvant <= 7).length
+
   const rappels = useMemo(() => {
     const list = rappelsData?.rappels ?? []
     return [...list].sort((a, b) => a.dateDay.localeCompare(b.dateDay)).slice(0, 4)
@@ -204,31 +210,47 @@ export default function PatientHomePage() {
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8">
-      <SectionHeader
-        title={firstName ? t('patient.home.welcome', { name: firstName }) : t('patient.home.title')}
-        description={t('patient.home.subtitle')}
-        large
-      />
-
-      {/* SOS banner */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-500/25 dark:bg-red-500/10">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-600 text-white">
-            <Siren className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-sm font-semibold text-red-900 dark:text-red-100">{t('patient.home.sosBanner')}</p>
-            <p className="text-xs text-red-700 dark:text-red-300">{t('patient.home.sosBannerDesc')}</p>
-          </div>
+      {/* Héro : salutation + date + statut du jour + déclencheur SOS */}
+      <section className="relative overflow-hidden rounded-2xl bg-[#0B1A33] text-white">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="absolute -right-20 -top-28 h-80 w-80 rounded-full bg-[#14735A]/25 blur-3xl" />
+          <div className="absolute -bottom-28 right-1/3 h-64 w-64 rounded-full bg-[#1E3A5F]/60 blur-3xl" />
+          <div className="absolute inset-0 opacity-[0.1]" style={{ backgroundImage: 'radial-gradient(circle, #ffffff 1px, transparent 1px)', backgroundSize: '22px 22px' }} />
         </div>
-        <Link
-          href="/carte#sos"
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-red-600 px-3 text-xs font-semibold text-white transition hover:bg-red-700"
-        >
-          <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-          {t('patient.home.sosTrigger')}
-        </Link>
-      </div>
+        <div className="relative flex flex-col gap-6 p-6 sm:p-7 md:flex-row md:items-center md:justify-between">
+          {/* Courbe ECG décorative */}
+          <svg aria-hidden="true" viewBox="0 0 220 64" className="pointer-events-none absolute bottom-6 right-6 hidden h-16 w-56 opacity-80 md:block" fill="none">
+            <path d="M2 34h38l8-16 9 26 10-38 10 46 9-18h46l8-13 9 22 10-33 9 33h56" stroke="#34d399" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="420" strokeDashoffset="420">
+              <animate attributeName="stroke-dashoffset" from="420" to="0" dur="1.6s" begin="0.15s" fill="freeze" />
+            </path>
+            <circle cx="206" cy="34" r="3.5" fill="#34d399">
+              <animate attributeName="opacity" values="1;0.2;1" dur="1.2s" repeatCount="indefinite" />
+            </circle>
+          </svg>
+          <div className="max-w-xl">
+            <p className="text-[12px] font-medium capitalize text-mint-300/90">{dateLine}</p>
+            <h1 className="mt-1.5 font-display text-[1.65rem] font-semibold leading-[1.15] tracking-tight sm:text-4xl">
+              {greeting}
+            </h1>
+            <p className="mt-2 max-w-md text-[13px] leading-6 text-white/75">{t('patient.home.heroSub')}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-mint-400/25 bg-mint-400/10 px-3 py-1.5 font-medium text-mint-200">
+                <BellRing className="h-3.5 w-3.5" aria-hidden="true" />
+                {rappelsSemaine > 0 ? t('patient.home.rappelsChip', { count: rappelsSemaine }) : t('patient.home.rappelsNone')}
+              </span>
+            </div>
+          </div>
+          <Link
+            href="/carte#sos"
+            className="group relative mx-auto flex h-28 w-28 shrink-0 flex-col items-center justify-center rounded-full bg-red-600 text-white shadow-[0_0_60px_rgba(220,38,38,0.35)] transition hover:bg-red-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-300 sm:h-32 sm:w-32 md:mx-0"
+            aria-label={t('patient.home.sosTrigger')}
+          >
+            <span className="absolute inset-0 animate-ping rounded-full bg-red-600/30" aria-hidden="true" />
+            <Siren className="relative h-9 w-9 sm:h-10 sm:w-10" aria-hidden="true" strokeWidth={1.8} />
+            <span className="relative mt-1 text-[10px] font-bold uppercase tracking-[0.22em] text-white/90">SOS</span>
+          </Link>
+        </div>
+      </section>
 
       {/* KPI band */}
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">

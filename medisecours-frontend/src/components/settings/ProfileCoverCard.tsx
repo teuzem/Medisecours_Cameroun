@@ -40,7 +40,7 @@ const MAX_BYTES = 5 * 1024 * 1024
 /**
  * Section « Photo de couverture » des profils professionnels (personnel de
  * santé, médecins). Aperçu panoramique soigné, avatar superposé, état vide
- * élégant et actions claires — dimensions et formats guidés.
+ * élégant et actions claires, dimensions et formats guidés.
  */
 export default function ProfileCoverCard({
   name,

@@ -6,6 +6,7 @@ namespace App\Service;
 
 use App\Entity\Grossesse;
 use App\Entity\Patient;
+use App\Entity\PersonnelSante;
 use App\Entity\ReminderSendLog;
 use App\Entity\User;
 use App\Entity\VaccinationEnfant;
@@ -227,6 +228,75 @@ final class ReminderService
     }
 
     /**
+     * Rappels vus par le personnel soignant (sage-femme, infirmier,
+     * aide-soignant, pharmacien) à l'échelle de son établissement.
+     *
+     * Alimente deux usages : la synchronisation du calendrier du soignant
+     * (Google Agenda via OAuth ou flux ICS) et la file des relances patient
+     * depuis le tableau de bord. Un membre ne voit QUE les suivis rattachés
+     * à SON établissement - jamais ceux des autres.
+     *
+     * Périmètre par poste : sage-femme, infirmier et aide-soignant voient
+     * grossesses et vaccinations ; le pharmacien ne voit que ses ordonnances
+     * en attente.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function computeForPersonnel(PersonnelSante $personnel, ?\DateTimeImmutable $today = null, int $horizonDays = 180, int $retardDays = 250): array
+    {
+        $today = self::doualaToday($today);
+        $centre = $personnel->getEtablissement();
+        if ($centre === null) {
+            return [];
+        }
+        $poste = $personnel->getTypePersonnel();
+        $rappels = [];
+
+        if (in_array($poste, [PersonnelSante::TYPE_SAGE_FEMME, PersonnelSante::TYPE_INFIRMIER, PersonnelSante::TYPE_AIDE_SOIGNANT], true)) {
+            $grossesses = $this->em->getRepository(Grossesse::class)
+                ->createQueryBuilder('g')
+                ->andWhere('g.centre = :centre')
+                ->andWhere('g.statut IN (:statuts)')
+                ->setParameter('centre', $centre)
+                ->setParameter('statuts', [Grossesse::STATUT_SUIVI, Grossesse::STATUT_ACCOUCHEE])
+                ->orderBy('g.dpa', 'ASC')
+                ->setMaxResults(150)
+                ->getQuery()
+                ->getResult();
+
+            foreach ($grossesses as $grossesse) {
+                if ($grossesse->getStatut() === Grossesse::STATUT_SUIVI) {
+                    $rappels = array_merge($rappels, $this->rappelsPrenatals($grossesse, $today, $horizonDays, $retardDays, 'staff'));
+                    $dpa = $this->rappelDpa($grossesse, $today, 'staff');
+                    if ($dpa['joursAvant'] <= $horizonDays) {
+                        $rappels[] = $dpa;
+                    }
+                }
+
+                if ($grossesse->getStatut() === Grossesse::STATUT_ACCOUCHEE && $grossesse->getDateAccouchement()) {
+                    $rappels = array_merge($rappels, $this->rappelsPostnatals($grossesse, $today, $horizonDays, $retardDays, 'staff'));
+                    $rappels = array_merge($rappels, $this->rappelsVaccins($grossesse, $today, $horizonDays, $retardDays, 'staff'));
+                }
+            }
+        }
+
+        if ($poste === PersonnelSante::TYPE_PHARMACIEN) {
+            $rappels = array_merge($rappels, $this->rappelsPharmacieDuCentre($centre, $today, $horizonDays, $retardDays));
+        }
+
+        // Tri par date croissante.
+        usort($rappels, static function (array $a, array $b): int {
+            if ($a['dateDay'] === $b['dateDay']) {
+                return $a['referenceId'] <=> $b['referenceId'];
+            }
+
+            return $a['dateDay'] <=> $b['dateDay'];
+        });
+
+        return array_slice($rappels, 0, 250);
+    }
+
+    /**
      * Envoie les rappels dont le palier correspond à aujourd'hui (ou les
      * relances quotidiennes de retard). Retourne les compteurs par canal.
      *
@@ -326,7 +396,7 @@ final class ReminderService
     // ------------------------------------------------------------------
 
     /** @return array<int, array<string, mixed>> */
-    private function rappelsPrenatals(Grossesse $grossesse, \DateTimeImmutable $today, int $horizonDays, int $retardDays): array
+    private function rappelsPrenatals(Grossesse $grossesse, \DateTimeImmutable $today, int $horizonDays, int $retardDays, string $actor = 'patient'): array
     {
         $cpns = (int) $this->em->getRepository(\App\Entity\ConsultationPrenatale::class)
             ->createQueryBuilder('c')
@@ -338,6 +408,9 @@ final class ReminderService
 
         $centre = $grossesse->getCentre();
         $location = $centre?->getNom();
+        $patient = $grossesse->getPatient();
+        $nom = trim(((string) $patient?->getPrenom()) . ' ' . ((string) $patient?->getNom()));
+        $staff = $actor === 'staff';
         $rappels = [];
 
         foreach (CalendrierPrenatal::contacts($grossesse->getDdr()) as $contact) {
@@ -351,21 +424,34 @@ final class ReminderService
             if ($joursAvant > $horizonDays || $joursAvant < -$retardDays) {
                 continue;
             }
-            $rappels[] = $this->baseRappel($grossesse, [
-                'type' => self::TYPE_ANC,
-                'referenceId' => $contact['sa'],
-                'titre' => sprintf('CPN n°%d : consultation prénatale', $numero),
-                'detail' => sprintf(
+            $titre = $staff
+                ? sprintf('CPN n°%d : %s (%d SA)', $numero, $nom, $contact['sa'])
+                : sprintf('CPN n°%d : consultation prénatale', $numero);
+            $detail = $staff
+                ? sprintf(
+                    'Contact prénatal n°%d (%d semaines d’aménorrhée) attendu le %s pour la patiente %s. Vérifier le carnet (VAT, IPTp-SP, fer+folique).',
+                    $numero,
+                    $contact['sa'],
+                    $jour->format('d/m/Y'),
+                    $nom
+                )
+                : sprintf(
                     'Votre consultation prénatale n°%d (%d semaines d’aménorrhée) est prévue le %s. Présentez-vous à votre établissement avec votre carnet de maternité.',
                     $numero,
                     $contact['sa'],
                     $jour->format('d/m/Y')
-                ),
+                );
+            $rappels[] = $this->baseRappel($grossesse, [
+                'type' => self::TYPE_ANC,
+                'referenceId' => $contact['sa'],
+                'titre' => $titre,
+                'detail' => $detail,
                 'jour' => $jour,
                 'joursAvant' => $joursAvant,
-                'linkPath' => '/patient/maternite',
+                'linkPath' => $staff ? '/personnel/maternite' : '/patient/maternite',
                 'location' => $location,
                 'enRetard' => $joursAvant < 0,
+                'actor' => $actor,
             ]);
         }
 
@@ -373,30 +459,37 @@ final class ReminderService
     }
 
     /** @return array<string, mixed> */
-    private function rappelDpa(Grossesse $grossesse, \DateTimeImmutable $today): array
+    private function rappelDpa(Grossesse $grossesse, \DateTimeImmutable $today, string $actor = 'patient'): array
     {
         $jour = $grossesse->getDpa();
         $joursAvant = (int) $today->diff($jour)->format('%r%a');
         $centre = $grossesse->getCentre();
 
+        $patient = $grossesse->getPatient();
+        $nom = trim(((string) $patient?->getPrenom()) . ' ' . ((string) $patient?->getNom()));
+        $staff = $actor === 'staff';
+
         return $this->baseRappel($grossesse, [
             'type' => self::TYPE_DPA,
             'referenceId' => 0,
-            'titre' => 'Date prévue d’accouchement',
-            'detail' => sprintf(
-                'Votre date prévue d’accouchement (DPA) est le %s. Préparez votre valise de maternité, votre carnet de maternité et les documents du père si possible, et restez joignable pour l’équipe soignante.',
-                $jour->format('d/m/Y')
-            ),
+            'titre' => $staff ? sprintf('DPA attendue : %s', $nom) : 'Date prévue d’accouchement',
+            'detail' => $staff
+                ? sprintf('Accouchement prévu le %s pour la patiente %s. Prévoir la salle, le matériel de réanimation néonatale et l’équipe de garde.', $jour->format('d/m/Y'), $nom)
+                : sprintf(
+                    'Votre date prévue d’accouchement (DPA) est le %s. Préparez votre valise de maternité, votre carnet de maternité et les documents du père si possible, et restez joignable pour l’équipe soignante.',
+                    $jour->format('d/m/Y')
+                ),
             'jour' => $jour,
             'joursAvant' => $joursAvant,
-            'linkPath' => '/patient/maternite',
+            'linkPath' => $staff ? '/personnel/maternite' : '/patient/maternite',
             'location' => $centre?->getNom(),
             'enRetard' => $joursAvant < 0,
+            'actor' => $actor,
         ]);
     }
 
     /** @return array<int, array<string, mixed>> */
-    private function rappelsPostnatals(Grossesse $grossesse, \DateTimeImmutable $today, int $horizonDays, int $retardDays): array
+    private function rappelsPostnatals(Grossesse $grossesse, \DateTimeImmutable $today, int $horizonDays, int $retardDays, string $actor = 'patient'): array
     {
         $naissance = $grossesse->getDateAccouchement();
         if (!$naissance) {
@@ -414,6 +507,9 @@ final class ReminderService
         $typesRealises = array_map(static fn (VisitePostnatale $v): string => $v->getTypeEcheance(), $realisees);
 
         $centre = $grossesse->getCentre();
+        $patient = $grossesse->getPatient();
+        $nom = trim(((string) $patient?->getPrenom()) . ' ' . ((string) $patient?->getNom()));
+        $staff = $actor === 'staff';
         $rappels = [];
 
         foreach ($echeances as $echeance) {
@@ -425,22 +521,35 @@ final class ReminderService
             if ($joursAvant > $horizonDays || $joursAvant < -$retardDays) {
                 continue;
             }
-            $rappels[] = $this->baseRappel($grossesse, [
-                'type' => self::TYPE_CPON,
-                'referenceId' => $echeance['jours'],
-                'titre' => sprintf('Consultation postnatale (%s après accouchement)', $echeance['label']),
-                'detail' => sprintf(
+            $titre = $staff
+                ? sprintf('CPON %s : %s', $echeance['label'], $nom)
+                : sprintf('Consultation postnatale (%s après accouchement)', $echeance['label']);
+            $detail = $staff
+                ? sprintf(
+                    'Consultation postnatale %s attendue le %s pour la patiente %s (accouchement du %s). Contrôler rétablissement, allaitement, involution, pertes et état des seins.',
+                    $echeance['label'],
+                    $jour->format('d/m/Y'),
+                    $nom,
+                    $naissance->format('d/m/Y')
+                )
+                : sprintf(
                     'Votre consultation postnatale %s (à %d jours de votre accouchement du %s) est prévue le %s. Cette visite contrôle votre rétablissement, l’allaitement et la santé du nouveau-né.',
                     $echeance['label'],
                     $echeance['jours'],
                     $naissance->format('d/m/Y'),
                     $jour->format('d/m/Y')
-                ),
+                );
+            $rappels[] = $this->baseRappel($grossesse, [
+                'type' => self::TYPE_CPON,
+                'referenceId' => $echeance['jours'],
+                'titre' => $titre,
+                'detail' => $detail,
                 'jour' => $jour,
                 'joursAvant' => $joursAvant,
-                'linkPath' => '/patient/maternite',
+                'linkPath' => $staff ? '/personnel/maternite' : '/patient/maternite',
                 'location' => $centre?->getNom(),
                 'enRetard' => $joursAvant < 0,
+                'actor' => $actor,
             ]);
         }
 
@@ -448,7 +557,7 @@ final class ReminderService
     }
 
     /** @return array<int, array<string, mixed>> */
-    private function rappelsVaccins(Grossesse $grossesse, \DateTimeImmutable $today, int $horizonDays, int $retardDays): array
+    private function rappelsVaccins(Grossesse $grossesse, \DateTimeImmutable $today, int $horizonDays, int $retardDays, string $actor = 'patient'): array
     {
         $doses = $this->em->getRepository(VaccinationEnfant::class)
             ->createQueryBuilder('v')
@@ -461,6 +570,9 @@ final class ReminderService
             ->getResult();
 
         $centre = $grossesse->getCentre();
+        $patient = $grossesse->getPatient();
+        $nom = trim(((string) $patient?->getPrenom()) . ' ' . ((string) $patient?->getNom()));
+        $staff = $actor === 'staff';
         $nomEnfant = $this->nomEnfant($grossesse);
         $rappels = [];
 
@@ -470,23 +582,36 @@ final class ReminderService
             if ($joursAvant > $horizonDays || $joursAvant < -$retardDays) {
                 continue;
             }
-            $rappels[] = $this->baseRappel($grossesse, [
-                'type' => self::TYPE_VACCIN,
-                'referenceId' => $dose->getId() ?? 0,
-                'titre' => sprintf('Vaccin : %s', $dose->getVaccinLabel()),
-                'detail' => sprintf(
+            $titre = $staff
+                ? sprintf('Vaccin %s : %s', $dose->getVaccinCode(), $nom)
+                : sprintf('Vaccin : %s', $dose->getVaccinLabel());
+            $detail = $staff
+                ? sprintf(
+                    'Dose « %s » (%s) pour l’enfant de %s attendue le %s. Vérifier le carnet EPI (lot, site, date).',
+                    $dose->getVaccinLabel(),
+                    $dose->getAgeLabel(),
+                    $nom,
+                    $jour->format('d/m/Y')
+                )
+                : sprintf(
                     'Le vaccin « %s » pour %s est prévu le %s (%s). Présentez le carnet de vaccination de l’enfant à votre établissement.',
                     $dose->getVaccinLabel(),
                     $nomEnfant,
                     $jour->format('d/m/Y'),
                     $dose->getAgeLabel()
-                ),
+                );
+            $rappels[] = $this->baseRappel($grossesse, [
+                'type' => self::TYPE_VACCIN,
+                'referenceId' => $dose->getId() ?? 0,
+                'titre' => $titre,
+                'detail' => $detail,
                 'jour' => $jour,
                 'joursAvant' => $joursAvant,
-                'linkPath' => '/patient/vaccination-enfant',
+                'linkPath' => $staff ? '/personnel/vaccinations' : '/patient/vaccination-enfant',
                 'location' => $centre?->getNom(),
                 'enRetard' => $joursAvant < 0,
                 'vaccinCode' => $dose->getVaccinCode(),
+                'actor' => $actor,
             ]);
         }
 
@@ -494,14 +619,15 @@ final class ReminderService
     }
 
     /**
-     * @param array{type:string, referenceId:int, titre:string, detail:string, jour:\DateTimeImmutable, joursAvant:int, linkPath:string, location?:?string, enRetard:bool, vaccinCode?:string} $input
+     * @param array{type:string, referenceId:int, titre:string, detail:string, jour:\DateTimeImmutable, joursAvant:int, linkPath:string, location?:?string, enRetard:bool, vaccinCode?:string, actor?:string} $input
      * @return array<string, mixed>
      */
     private function baseRappel(?Grossesse $grossesse, array $input): array
     {
         $jour = $input['jour'];
         $grossesseId = (int) ($grossesse?->getId() ?? 0);
-        $uid = sprintf('medisecours-%s-%d-%d-%s@medisecours.cm', $input['type'], $grossesseId, $input['referenceId'], $jour->format('Ymd'));
+        $prefix = ($input['actor'] ?? 'patient') === 'staff' ? 'medisecours-personnel' : 'medisecours';
+        $uid = sprintf('%s-%s-%d-%d-%s@medisecours.cm', $prefix, $input['type'], $grossesseId, $input['referenceId'], $jour->format('Ymd'));
 
         return [
             'type' => $input['type'],
@@ -593,6 +719,61 @@ final class ReminderService
         return $rappels;
     }
 
+    /** @return array<int, array<string, mixed>> */
+    private function rappelsPharmacieDuCentre(\App\Entity\CentreDeSante $centre, \DateTimeImmutable $today, int $horizonDays, int $retardDays): array
+    {
+        $depuis = $today->modify('-'.max(1, $retardDays).' days');
+        $ordonnances = $this->em->getRepository(\App\Entity\OrdonnancePharmacie::class)->createQueryBuilder('o')
+            ->andWhere('o.centre = :centre')
+            ->andWhere('o.statut IN (:statuts)')
+            ->andWhere('o.createdAt >= :depuis')
+            ->setParameter('centre', $centre)
+            ->setParameter('statuts', [
+                \App\Entity\OrdonnancePharmacie::STATUT_RECUE,
+                \App\Entity\OrdonnancePharmacie::STATUT_FACTUREE,
+                \App\Entity\OrdonnancePharmacie::STATUT_PAYEE,
+                \App\Entity\OrdonnancePharmacie::STATUT_A_ADMINISTRER,
+            ])
+            ->setParameter('depuis', $depuis)
+            ->orderBy('o.createdAt', 'ASC')
+            ->setMaxResults(100)
+            ->getQuery()
+            ->getResult();
+
+        $rappels = [];
+        foreach ($ordonnances as $ordonnance) {
+            $patient = $ordonnance->getPatient();
+            if (!$patient instanceof Patient) {
+                continue;
+            }
+            $nom = trim(((string) $patient->getPrenom()) . ' ' . ((string) $patient->getNom()));
+            $jour = $ordonnance->getCreatedAt()->setTime(0, 0, 0)->modify('+3 days');
+            $joursAvant = (int) $today->diff($jour)->format('%r%a');
+            if ($joursAvant > $horizonDays || $joursAvant < -$retardDays) {
+                continue;
+            }
+            $reference = $ordonnance->getPrescription()?->getReference() ?? ('ORD-'.($ordonnance->getId() ?? 0));
+            $rappels[] = $this->baseRappel(null, [
+                'type' => self::TYPE_PHARMACIE,
+                'referenceId' => (int) ($ordonnance->getId() ?? 0),
+                'titre' => sprintf('Ordonnance %s : %s', $reference, $nom),
+                'detail' => sprintf(
+                    'Ordonnance %s de %s en attente de retrait ou d’administration à la pharmacie. Vérifier le règlement et l’état de préparation.',
+                    $reference,
+                    $nom
+                ),
+                'jour' => $jour,
+                'joursAvant' => $joursAvant,
+                'linkPath' => '/personnel/pharmacie',
+                'location' => $centre->getNom(),
+                'enRetard' => $joursAvant < 0,
+                'actor' => 'staff',
+            ]);
+        }
+
+        return $rappels;
+    }
+
     private function nomEnfant(Grossesse $grossesse): string
     {
         $sexe = $grossesse->getSexeNouveauNe();
@@ -617,11 +798,14 @@ final class ReminderService
     private function envoyerRappel(User $patient, array $rappel, string $leadTime, \DateTimeImmutable $today, array $stats): array
     {
         foreach ([ReminderSendLog::CANAL_NOTIFICATION, ReminderSendLog::CANAL_EMAIL, ReminderSendLog::CANAL_PUSH] as $canal) {
-            $cle = sprintf('%s|%d|%s|%s', $rappel['type'], $rappel['referenceId'], $leadTime, $today->format('Y-m-d'));
+            // La clé d'idempotence inclut le canal : un rappel peut réussir
+            // sur un canal et échouer sur un autre (push refusée, SMTP coupé),
+            // chacun doit avoir sa propre ligne dans reminder_send_log.
+            $cle = sprintf('%s|%d|%s|%s|%s', $rappel['type'], $rappel['referenceId'], $leadTime, $today->format('Y-m-d'), $canal);
             // Pour les paliers datés (J-7...J-0), la clé ne doit pas inclure la date :
-            // un seul envoi par cible et par palier.
+            // un seul envoi par cible, par palier et par canal.
             if (!str_starts_with($leadTime, 'RETARD-')) {
-                $cle = sprintf('%s|%d|%s', $rappel['type'], $rappel['referenceId'], $leadTime);
+                $cle = sprintf('%s|%d|%s|%s', $rappel['type'], $rappel['referenceId'], $leadTime, $canal);
             }
 
             $existant = $this->em->getRepository(ReminderSendLog::class)->findOneBy(['cle' => $cle]);

@@ -260,7 +260,7 @@ final class SendRappelsCommand extends Command
         try {
             $rows = $this->em->getConnection()->fetchAllAssociative('SELECT user_id FROM google_calendar_connection');
         } catch (\Throwable $exception) {
-            $io->warning('Google Agenda : table de connexion indisponible — synchronisation ignorée.');
+            $io->warning('Google Agenda : table de connexion indisponible - synchronisation ignorée.');
 
             return;
         }

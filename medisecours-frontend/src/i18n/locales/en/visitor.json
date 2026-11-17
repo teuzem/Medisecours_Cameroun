@@ -115,12 +115,12 @@
       "newsletterPendingDesc": "A confirmation email has just been sent. Click the link inside it to activate your subscription.",
       "newsletterConfirmedDesc": "Subscription confirmed - welcome to the MediSecours health letter.",
       "newsletterAlreadyDesc": "This address is already subscribed to the health letter.",
-      "editorLine": "Healthcare platform for Cameroon, published in Douala.",
+      "editorLine": "Healthcare platform for Cameroon, designed and built in Saint Jean, Etok-Koss, Yaoundé.",
       "legalAria": "Legal links",
       "faqItem": "FAQ",
       "aboutItem": "About",
       "joinUs": "Create an account",
-      "addressLine": "Douala, Cameroon"
+      "addressLine": "Saint Jean, Etok-Koss, Yaoundé, Cameroon"
     },
     "floatingHelp": {
       "guide": "User guide"
@@ -409,7 +409,7 @@
         "successDesc": "The nearest facilities have been notified.",
         "nearestTitle": "Nearby facilities",
         "callTitle": "Call the facility",
-        "callNumber": "Or call {{emergency}} (SAMU) for a life-threatening emergency.",
+        "callNumber": "If the patient's life is in danger, go straight to the nearest health facility without delay.",
         "newAlerte": "New alert",
         "close": "Close",
         "importTitle": "Import a proof",
@@ -581,11 +581,6 @@
       "likeCount_one": "{{count}} like",
       "likeCount_other": "{{count}} likes",
       "reviewsShareUnavailable": "Sharing is unavailable."
-    },
-    "notFound": {
-      "title": "Diagnosis: page not found",
-      "description": "No first aid can fix this broken link. Let's get back to somewhere safer.",
-      "backHome": "Back to home"
     },
     "landing": {
       "ariaLabel": "MediSecours platform overview",
@@ -1789,7 +1784,7 @@
       "space": "Personal space",
       "titleDoctor": "Doctor profile",
       "titlePatient": "Patient profile",
-      "intro": "Manage the information used for your follow-up, your contacts and your digital medical record.",
+      "intro": "Your personal, medical and contact details, gathered here. This is what care teams look at when they treat you.",
       "cancel": "Cancel",
       "saving": "Saving...",
       "save": "Save",
@@ -1800,14 +1795,13 @@
       "protectedData": "Protected data",
       "mainContact": "Main contact",
       "phoneNotProvided": "Phone not provided",
-      "medicalMarker": "Medical marker",
       "specialityNotProvided": "Speciality not provided",
       "locationNotProvided": "Location not provided",
       "medicalRecord": "Medical record",
-      "completion": "Completion",
+      "completion": "Profile completeness",
       "group": "Group",
       "allergies": "Allergies",
-      "completionHint": "A complete profile helps healthcare professionals better understand your situation during a consultation.",
+      "completionHint": "A complete profile helps care teams prepare your visit.",
       "identity": "Identity and contact details",
       "phone": "Phone",
       "phoneExample": "E.g. {{example}}",
@@ -1816,7 +1810,7 @@
       "phoneValid": "Valid format",
       "phoneInvalid": "Invalid format. Example: {{example}}",
       "neighborhood": "Neighbourhood / Location",
-      "neighborhoodExample": "E.g. Gombe, Kinshasa",
+      "neighborhoodExample": "E.g. Akwa, Douala",
       "addNeighborhood": "Add your neighbourhood",
       "bloodGroup": "Blood group",
       "notSpecified": "Not specified",
@@ -1873,12 +1867,12 @@
       "addAvailability": "Add your availability",
       "appearance": "Appearance",
       "darkTheme": "Dark theme",
-      "darkThemeDesc": "Adapt the display of your patient space to your preference.",
+      "darkThemeDesc": "Dark interface, built for evening consultations.",
       "enableDarkTheme": "Enable dark theme",
       "disableDarkTheme": "Disable dark theme",
       "privacy": "Privacy",
       "privacyData": "Your medical data remains protected and is used only for your care.",
-      "privacyFields": "Sensitive fields are separated so they can be read quickly during a consultation.",
+      "privacyFields": "Sensitive details are shown separately so they can be read in seconds during a consultation.",
       "securityTitle": "Account security",
       "securityDesc": "Password and email address. Any sensitive change signs out your devices.",
       "securityCurrentPassword": "Current password",
@@ -1897,7 +1891,7 @@
       "securityOauthNotice": "Signed in with Google: password, email address and 2-step verification are managed in your Google account.",
       "securityOauthManage": "Manage my Google account",
       "tip": "Tip",
-      "tipText": "Add at least an emergency contact, your blood group and your known allergies to facilitate rapid care.",
+      "tipText": "A blood type, known allergies and an emergency contact: what lets any care team act fast when you cannot speak for yourself.",
       "addTag": "Add",
       "remove": "Remove",
       "phoneFormatError": "Cameroonian format expected: +237 6XXXXXXXX or +237 2XXXXXXXX",
@@ -1957,11 +1951,11 @@
       },
       "medicalDisclaimer": {
         "bannerGeneral": "MediSecours+ provides general medical information.",
-        "bannerEmergency": "In case of emergency, call 119 (Cameroon SAMU).",
+        "bannerEmergency": "In a life-threatening emergency, use the platform's SOS alert.",
         "bannerReplacement": "This application does not replace professional medical advice.",
         "warningTitle": "Medical disclaimer",
         "warningText1": "The information provided is indicative and does not replace a diagnosis or professional medical advice.",
-        "warningText2": "If in doubt or in an emergency, consult a doctor immediately or call 119."
+        "warningText2": "If in doubt or in an emergency, consult a doctor immediately or use the platform's SOS alert."
       },
       "categoryCard": {
         "explore": "Explore category",
@@ -2830,7 +2824,7 @@
         "intro": "This notice identifies the publisher, the host and the terms of use of MediSecours, a digital health platform built for Cameroon.",
         "sections": {
           "editeur": [
-            "MediSecours is a digital health platform published and operated by MediSecours, a Cameroonian company registered in Douala, Cameroon.",
+            "MediSecours is a digital health platform published and operated by MediSecours, a Cameroonian company registered in Saint Jean, Etok-Koss, Yaoundé, Cameroon.",
             "The platform allows patients, doctors, healthcare staff and healthcare facilities to manage the care pathway: finding facilities, care requests, SOS emergencies, medical records, prescriptions and secure messaging.",
             "Editorial management is the responsibility of the publishing entity. Full registration details appear on invoices and in official correspondence."
           ],
@@ -2952,7 +2946,7 @@
           ],
           "disputes": [
             "Any complaint about the use of the platform is addressed to our customer service, which aims to respond as soon as possible.",
-            "These terms are subject to the law applicable in Cameroon. Failing an amicable resolution, the competent courts of Douala alone are empowered."
+            "These terms are subject to the law applicable in Cameroon. Failing an amicable resolution, the competent courts of Yaoundé alone are empowered."
           ]
         }
       }
@@ -3004,7 +2998,7 @@
       "webUnavailable": "Web results are temporarily unavailable.",
       "webEmpty": "No matching Wikipedia article.",
       "webAttribution": "Results provided by",
-      "disclaimer": "Search returns informational content (catalogues, protocols, directories). It does not provide a diagnosis and does not replace a doctor’s advice or the emergency services (119).",
+      "disclaimer": "Search returns informational content (catalogues, protocols, directories). It does not provide a diagnosis and does not replace a doctor’s advice or the emergency services.",
       "linkDiseases": "Conditions catalogue",
       "linkMap": "Facilities map",
       "linkFirstAid": "First-aid protocols"
@@ -3057,11 +3051,11 @@
       "coversProTitle": "Professional pathway",
       "coversProDesc": "Validated accounts (doctors, staff, facilities), secure messaging, prescriptions and signed acts.",
       "notMedicalTitle": "What the platform is not",
-      "notMedicalText": "MediSecours is an information and care-coordination tool. It does not diagnose, prescribe, or replace medical consultation or the 119. In case of immediate danger, call emergency services first.",
+      "notMedicalText": "MediSecours is an information and care-coordination tool. It does not diagnose, prescribe, or replace medical consultation or the SOS alert. In case of immediate danger, use the SOS alert first.",
       "verifiedTitle": "Reviewed content, not generated",
       "verifiedText": "First-aid protocols and the conditions catalogue are reviewed by health professionals before publication. Licensed photos and references are credited on the relevant pages. Reviews published on the platform are moderated.",
       "legalTitle": "Publisher",
-      "legalText": "MediSecours is a digital health platform published and operated by MediSecours, a company incorporated in Cameroon with its registered office in Douala, Cameroon. Legal notices, privacy policy and terms of use are available on this site.",
+      "legalText": "MediSecours is a digital health platform published and operated by MediSecours, a company incorporated in Cameroon with its registered office in Saint Jean, Etok-Koss, Yaoundé, Cameroon. Legal notices, privacy policy and terms of use are available on this site.",
       "ctaRegister": "Create a patient account",
       "ctaContact": "Contact us"
     },
@@ -3080,7 +3074,7 @@
       "qData": "What do you do with my health data?",
       "aData": "Your health data is accessible only to you and the authorised care team. It is never sold or used for advertising. The privacy policy details purposes, retention periods and your rights (access, rectification, erasure).",
       "qContact": "How do I reach MediSecours?",
-      "aContact": "Use the contact page (we reply within a few business days) or write to support@medisecours.batirlepays.com. In a life-threatening emergency, do not write: call 119.",
+      "aContact": "Use the contact page (we reply within a few business days) or write to contact@medisecours.batirlepays.com. In a life-threatening emergency, do not write: use the platform's SOS alert.",
       "stillQuestions": "Another question? Write to us",
       "readGuide": "Read the user guide"
     },

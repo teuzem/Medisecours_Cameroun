@@ -16,11 +16,10 @@ import { useTranslation } from 'react-i18next'
 import api from '@/api/axios'
 import { emergencyCallHref, EMERGENCY_NUMBER } from '@/config/firstAid'
 
-const SUPPORT_EMAIL = 'support@medisecours.batirlepays.com'
+const SUPPORT_EMAIL = 'contact@medisecours.batirlepays.com'
 const MIN_MESSAGE = 10
 const MAX_MESSAGE = 5000
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-
 const MOTIFS = ['general', 'compte', 'donnees', 'signalement', 'etablissement', 'presse'] as const
 type Motif = (typeof MOTIFS)[number]
 
@@ -104,14 +103,16 @@ export default function ContactContent() {
 
   const inputClass =
     'h-11 w-full border border-primary-500/30 bg-white px-3 text-sm text-primary-900 outline-none transition-colors placeholder:text-primary-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 disabled:opacity-60 dark:border-white/15 dark:bg-white/5 dark:text-white dark:placeholder:text-primary-300'
-
   const labelClass = 'mb-1.5 block text-xs font-bold uppercase tracking-[0.04em] text-primary-500 dark:text-primary-100'
 
   if (status === 'success') {
     return (
       <div className="ms-page">
         <div className="mx-auto flex w-full max-w-2xl flex-col items-center px-5 py-20 text-center">
-          <span className="grid h-16 w-16 place-items-center rounded-md bg-mint-100 text-mint-700 dark:bg-mint-500/15 dark:text-mint-300" aria-hidden="true">
+          <span
+            className="grid h-16 w-16 place-items-center rounded-md bg-mint-100 text-mint-700 dark:bg-mint-500/15 dark:text-mint-300"
+            aria-hidden="true"
+          >
             <CheckCircle2 size={34} strokeWidth={1.8} />
           </span>
           <h1 className="ms-display mt-6 text-3xl sm:text-4xl">{t('visitor.contact.successTitle')}</h1>
@@ -124,8 +125,11 @@ export default function ContactContent() {
             >
               {t('visitor.contact.sendAnother')}
             </button>
-            <Link href="/" className="inline-flex h-11 items-center gap-2 text-sm font-semibold text-mint-700 underline underline-offset-4 hover:text-mint-600 dark:text-mint-400">
-              {t('visitor.notFound.backHome')}
+            <Link
+              href="/"
+              className="inline-flex h-11 items-center gap-2 text-sm font-semibold text-mint-700 underline underline-offset-4 hover:text-mint-600 dark:text-mint-400"
+            >
+              {t('common.errors.home')}
               <ChevronRight size={16} aria-hidden="true" />
             </Link>
           </div>
@@ -143,35 +147,58 @@ export default function ContactContent() {
         </header>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
-          {/* ─── Coordonnées ─────────────────────────────────────────── */}
+          {/* ── Coordonnées ─────────────────────────────────────── */}
           <div className="space-y-5">
             <ul className="divide-y divide-primary-500/10 border border-primary-500/15 bg-white dark:divide-white/10 dark:border-white/10 dark:bg-white/5">
               <li className="flex items-start gap-4 p-5">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-[var(--color-ms-100)] text-primary-500 dark:bg-white/10 dark:text-primary-100" aria-hidden="true">
+                <span
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-[var(--color-ms-100)] text-primary-500 dark:bg-white/10 dark:text-primary-100"
+                  aria-hidden="true"
+                >
                   <Mail size={20} strokeWidth={1.8} />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-bold text-primary-500 dark:text-white">{t('visitor.contact.supportEmailLabel')}</span>
-                  <a href={`mailto:${SUPPORT_EMAIL}`} className="mt-1 block break-all text-sm font-semibold text-primary-900 underline underline-offset-2 hover:text-mint-700 dark:text-white dark:hover:text-mint-400">
+                  <span className="block text-sm font-bold text-primary-500 dark:text-white">
+                    {t('visitor.contact.supportEmailLabel')}
+                  </span>
+                  <a
+                    href={`mailto:${SUPPORT_EMAIL}`}
+                    className="mt-1 block break-all text-sm font-semibold text-primary-900 underline underline-offset-2 hover:text-mint-700 dark:text-white dark:hover:text-mint-400"
+                  >
                     {SUPPORT_EMAIL}
                   </a>
-                  <span className="mt-1 block text-xs text-primary-400 dark:text-primary-300">{t('visitor.contact.supportEmailNote')}</span>
+                  <span className="mt-1 block text-xs text-primary-400 dark:text-primary-300">
+                    {t('visitor.contact.supportEmailNote')}
+                  </span>
                 </span>
               </li>
               <li className="flex items-start gap-4 p-5">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-[var(--color-ms-100)] text-primary-500 dark:bg-white/10 dark:text-primary-100" aria-hidden="true">
+                <span
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-[var(--color-ms-100)] text-primary-500 dark:bg-white/10 dark:text-primary-100"
+                  aria-hidden="true"
+                >
                   <MapPin size={20} strokeWidth={1.8} />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-bold text-primary-500 dark:text-white">{t('visitor.legal.mentions.title')}</span>
-                  <span className="mt-1 block text-sm text-primary-900 dark:text-primary-100">{t('visitor.footer.addressLine')}</span>
+                  <span className="block text-sm font-bold text-primary-500 dark:text-white">
+                    {t('visitor.legal.mentions.title')}
+                  </span>
+                  <span className="mt-1 block text-sm text-primary-900 dark:text-primary-100">
+                    {t('visitor.footer.addressLine')}
+                  </span>
                 </span>
               </li>
             </ul>
 
             {/* Bandeau urgence - le rouge est réservé à ça, sur ce site. */}
-            <div className="flex items-start gap-3 border border-urgence-200 bg-urgence-50 p-4 dark:border-urgence-500/30 dark:bg-urgence-500/10" role="note">
-              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-urgence-600 dark:text-urgence-400" aria-hidden="true" />
+            <div
+              className="flex items-start gap-3 border border-urgence-200 bg-urgence-50 p-4 dark:border-urgence-500/30 dark:bg-urgence-500/10"
+              role="note"
+            >
+              <ShieldAlert
+                className="mt-0.5 h-5 w-5 shrink-0 text-urgence-600 dark:text-urgence-400"
+                aria-hidden="true"
+              />
               <p className="text-xs leading-6 text-urgence-900 dark:text-urgence-200">
                 {t('visitor.contact.emergencyNote', { number: EMERGENCY_NUMBER })}{' '}
                 <a href={emergencyCallHref()} className="font-bold underline underline-offset-2">
@@ -181,18 +208,34 @@ export default function ContactContent() {
             </div>
           </div>
 
-          {/* ─── Formulaire ─────────────────────────────────────────── */}
-          <form className="border border-primary-500/15 bg-white p-6 shadow-[var(--shadow-card)] sm:p-8 dark:border-white/10 dark:bg-white/5" onSubmit={submit} noValidate>
-            <h2 className="font-display text-lg font-semibold text-primary-500 dark:text-white">{t('visitor.contact.formTitle')}</h2>
+          {/* ── Formulaire ─────────────────────────────────────── */}
+          <form
+            className="border border-primary-500/15 bg-white p-6 shadow-[var(--shadow-card)] sm:p-8 dark:border-white/10 dark:bg-white/5"
+            onSubmit={submit}
+            noValidate
+          >
+            <h2 className="font-display text-lg font-semibold text-primary-500 dark:text-white">
+              {t('visitor.contact.formTitle')}
+            </h2>
 
             {/* Honeypot */}
             <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
               <label htmlFor="contact-website">Website</label>
-              <input id="contact-website" type="text" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" />
+              <input
+                id="contact-website"
+                type="text"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+              />
             </div>
 
             {status === 'error' && errorMessage && (
-              <p className="mt-4 flex items-start gap-2 border border-urgence-200 bg-urgence-50 p-3 text-xs font-medium leading-5 text-urgence-900 dark:border-urgence-500/30 dark:bg-urgence-500/10 dark:text-urgence-200" role="alert">
+              <p
+                className="mt-4 flex items-start gap-2 border border-urgence-200 bg-urgence-50 p-3 text-xs font-medium leading-5 text-urgence-900 dark:border-urgence-500/30 dark:bg-urgence-500/10 dark:text-urgence-200"
+                role="alert"
+              >
                 <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 {errorMessage}
               </p>
@@ -200,7 +243,9 @@ export default function ContactContent() {
 
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               <div>
-                <label htmlFor="contact-name" className={labelClass}>{t('visitor.contact.nameLabel')}</label>
+                <label htmlFor="contact-name" className={labelClass}>
+                  {t('visitor.contact.nameLabel')}
+                </label>
                 <input
                   id="contact-name"
                   type="text"
@@ -216,7 +261,9 @@ export default function ContactContent() {
                 />
               </div>
               <div>
-                <label htmlFor="contact-email" className={labelClass}>{t('visitor.contact.emailLabel')}</label>
+                <label htmlFor="contact-email" className={labelClass}>
+                  {t('visitor.contact.emailLabel')}
+                </label>
                 <input
                   id="contact-email"
                   type="email"
@@ -235,7 +282,9 @@ export default function ContactContent() {
 
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               <div>
-                <label htmlFor="contact-motif" className={labelClass}>{t('visitor.contact.motifLabel')}</label>
+                <label htmlFor="contact-motif" className={labelClass}>
+                  {t('visitor.contact.motifLabel')}
+                </label>
                 <select
                   id="contact-motif"
                   value={motif}
@@ -251,7 +300,9 @@ export default function ContactContent() {
                 </select>
               </div>
               <div>
-                <label htmlFor="contact-subject" className={labelClass}>{t('visitor.contact.subjectLabel')}</label>
+                <label htmlFor="contact-subject" className={labelClass}>
+                  {t('visitor.contact.subjectLabel')}
+                </label>
                 <input
                   id="contact-subject"
                   type="text"
@@ -266,7 +317,9 @@ export default function ContactContent() {
             </div>
 
             <div className="mt-5">
-              <label htmlFor="contact-message" className={labelClass}>{t('visitor.contact.messageLabel')}</label>
+              <label htmlFor="contact-message" className={labelClass}>
+                {t('visitor.contact.messageLabel')}
+              </label>
               <textarea
                 id="contact-message"
                 required
@@ -301,7 +354,10 @@ export default function ContactContent() {
               />
               <label htmlFor="contact-consent" className="text-xs leading-6 text-primary-500 dark:text-primary-200">
                 {t('visitor.contact.consent')}{' '}
-                <Link href="/confidentialite" className="font-semibold underline underline-offset-2 hover:text-mint-700 dark:hover:text-mint-400">
+                <Link
+                  href="/confidentialite"
+                  className="font-semibold underline underline-offset-2 hover:text-mint-700 dark:hover:text-mint-400"
+                >
                   {t('visitor.legal.privacy.title')}
                 </Link>
               </label>

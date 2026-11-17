@@ -700,7 +700,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                   ))}
                 </div>
                 <p className="mt-3 text-xs leading-5 text-slate-500 dark:text-slate-400">
-                  {t('visitor.carte.sos.callNumber', { emergency: '119' })}
+                  {t('visitor.carte.sos.callNumber')}
                 </p>
               </div>
               <button
@@ -825,7 +825,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
               )}
 
               <p className="text-center text-xs text-slate-400 dark:text-slate-500">
-                {t('visitor.carte.sos.callNumber', { emergency: '119' })}
+                {t('visitor.carte.sos.callNumber')}
               </p>
 
               <button

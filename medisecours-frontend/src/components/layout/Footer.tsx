@@ -2,15 +2,14 @@
 
 import { FormEvent, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, CheckCircle2, Loader2, Mail, MapPin, Phone, Send, TriangleAlert } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Loader2, Mail, MapPin, Send, Siren, TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuthContext } from '../../contexts/AuthContext'
-import { emergencyCallHref, EMERGENCY_NUMBER } from '../../config/firstAid'
 import api from '@/api/axios'
 import BrandLogo from './BrandLogo'
 import { destinationForUser } from '@/lib/auth-routing'
 
-const SUPPORT_EMAIL = 'support@medisecours.batirlepays.com'
+const SUPPORT_EMAIL = 'contact@medisecours.batirlepays.com'
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 type NewsletterStatus = 'idle' | 'submitting' | 'pending' | 'already_subscribed' | 'confirmed' | 'error'
@@ -310,13 +309,13 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
                      </a>
                    </li>
                    <li>
-                     <a
-                       href={emergencyCallHref()}
+                     <Link
+                       href="/sos"
                        className="inline-flex items-center gap-2 font-semibold text-urgence-600 transition-colors hover:text-urgence-700 dark:text-urgence-400 dark:hover:text-urgence-300"
                      >
-                       <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
-                       {t('visitor.footer.emergencyItem', { number: EMERGENCY_NUMBER })}
-                     </a>
+                       <Siren className="h-4 w-4 shrink-0" aria-hidden="true" />
+                       {t('visitor.footer.sosItem')}
+                     </Link>
                    </li>
                  </ul>
                </div>

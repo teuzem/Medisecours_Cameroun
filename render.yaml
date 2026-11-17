@@ -86,12 +86,18 @@ services:
         sync: false
       - key: MAILER_DSN
         sync: false
-      - key: MAILER_SENDER_EMAIL
-        sync: false
-      - key: MAILER_SENDER_NAME
-        value: MediSecours
       - key: MAIL_ENABLED
-        value: "0"
+        value: "1"
+      - key: MAILER_SENDER_EMAIL
+        value: support@medisecours.batirlepays.com
+      - key: MAILER_SENDER_NAME
+        value: MediSecours+
+      - key: SUPPORT_EMAIL
+        value: support@medisecours.batirlepays.com
+      - key: BREVO_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
       - key: REMINDERS_INTERVAL_MIN
         value: "360"
       - key: VAPID_PUBLIC_KEY
