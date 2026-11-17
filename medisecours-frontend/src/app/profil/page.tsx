@@ -6,7 +6,7 @@ import {
   Camera, Edit3, Save, X, Phone, MapPin, Droplet,
   HeartPulse, Siren, Plus, Stethoscope, BadgeCheck, CalendarClock, Lock, AlertTriangle,
   CheckCircle2, AlertCircle, Info, Flag, Clock3, MessageSquareText, XCircle, Eye,
-  ChevronRight, Moon, Sun, ShieldCheck,
+  ChevronRight, Moon, Sun, ShieldCheck, UserRound,
 } from 'lucide-react'
 import useSWR from 'swr'
 import api from '../../api/axios'
@@ -98,6 +98,8 @@ function isFilled(v: unknown): boolean {
 
 function formFromUser(user: any) {
   return {
+    prenom: typeof user?.prenom === 'string' ? user.prenom : '',
+    nom: typeof user?.nom === 'string' ? user.nom : '',
     telephone: typeof user?.telephone === 'string' ? user.telephone : '',
     quartier: typeof user?.quartier === 'string' ? user.quartier : '',
     groupeSanguin: typeof user?.groupeSanguin === 'string' ? user.groupeSanguin : '',
@@ -170,7 +172,7 @@ function FieldRow({ icon, label, value, placeholder, emptyLabel, editing, onChan
         {icon}
       </span>
       <div className="flex-1 min-w-0">
-        <p className="text-xs font-semibold text-slate-400 ">{label}</p>
+        <p className="text-xs font-semibold text-slate-500 dark:text-slate-300">{label}</p>
         {editing ? (
           phoneCountry && onValueChange ? (
             <div className="mt-1">
@@ -270,7 +272,7 @@ function ContactsEditor({ contacts, onChange }: {
       {contacts.map((c, i) => (
         <div key={i} className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-primary-900/40 p-3 space-y-2">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-slate-400 ">{t('visitor.profil.contactNumber', { number: i + 1 })}</p>
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-300 ">{t('visitor.profil.contactNumber', { number: i + 1 })}</p>
             <button type="button" onClick={() => remove(i)} className="p-1 text-red-400 hover:text-red-600" title={t('visitor.profil.delete')}>
               <X className="w-4 h-4" />
             </button>
@@ -499,12 +501,12 @@ function MfaStatusBlock() {
   const enabled = mfa?.enabled ?? false
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary-100 bg-primary-50/60 px-4 py-3 dark:border-white/10 dark:bg-primary-900/30">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-white/10">
       <div className="flex min-w-0 items-start gap-3">
         <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary-500 dark:text-mint-400" aria-hidden="true" />
         <div className="min-w-0">
-          <p className="text-xs font-semibold text-slate-800 dark:text-sable">{t('security.twoFactor.title')}</p>
-          <p className="mt-0.5 text-[11px] leading-4 text-slate-500 dark:text-slate-300">
+          <p className="text-sm font-semibold text-slate-800 dark:text-sable">{t('security.twoFactor.title')}</p>
+          <p className="mt-0.5 text-xs leading-5 text-slate-500 dark:text-slate-300">
             {enabled ? t('security.twoFactor.enabled') : t('security.twoFactor.disabled')}
             {mfa?.requireMfaForSensitive ? ` · ${t('security.settingsCard.requireMfa')}` : ''}
           </p>
@@ -513,7 +515,7 @@ function MfaStatusBlock() {
       <button
         type="button"
         onClick={() => router.push(securityPath)}
-        className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-primary-200 bg-white px-3 text-[11px] font-semibold text-primary-700 transition hover:bg-primary-50 dark:border-white/10 dark:bg-primary-800 dark:text-mint-300 dark:hover:bg-primary-700"
+        className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 px-4 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-white/10 dark:text-sable dark:hover:bg-white/5"
       >
         {t('security.pageTitle')}
         <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -622,7 +624,7 @@ function AccountSecurityCard() {
     }
   }
 
-  const inputClass = 'w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-primary-900/40 text-sm text-slate-800 dark:text-sable focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-shadow'
+  const inputClass = 'w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-primary-900/30 text-sm text-slate-800 dark:text-sable focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-shadow'
 
   // Comptes connectés via Google : pas de mot de passe local - la sécurité
   // (mot de passe, e-mail, 2FA) se gère dans le compte Google lui-même.
@@ -652,13 +654,13 @@ function AccountSecurityCard() {
   return (
     <Card className="rounded-lg p-5 sm:p-6">
       <CardHeading icon={<Lock className="w-4 h-4" />} title={t('visitor.profil.securityTitle')} />
-      <p className="mb-4 text-xs leading-5 text-slate-500 dark:text-slate-300">
+      <p className="mb-4 text-sm leading-6 text-slate-500 dark:text-slate-300">
         {t('visitor.profil.securityDesc')}
       </p>
       <MfaStatusBlock />
       {mfaRequired && (
         <div className="mt-3">
-          <label htmlFor="sec-mfa-code" className="text-xs font-semibold text-slate-400">
+          <label htmlFor="sec-mfa-code" className="text-xs font-semibold text-slate-500 dark:text-slate-300">
             {t('security.proof.codeTotp')}
           </label>
           <input
@@ -676,20 +678,20 @@ function AccountSecurityCard() {
       )}
       <form onSubmit={submitPassword} className="mt-4 space-y-3">
         <div>
-          <label htmlFor="sec-current" className="text-xs font-semibold text-slate-400">
+          <label htmlFor="sec-current" className="text-xs font-semibold text-slate-500 dark:text-slate-300">
             {t('visitor.profil.securityCurrentPassword')}
           </label>
           <input id="sec-current" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required className={inputClass} />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label htmlFor="sec-new" className="text-xs font-semibold text-slate-400">
+            <label htmlFor="sec-new" className="text-xs font-semibold text-slate-500 dark:text-slate-300">
               {t('visitor.profil.securityNewPassword')}
             </label>
             <input id="sec-new" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required className={inputClass} />
           </div>
           <div>
-            <label htmlFor="sec-confirm" className="text-xs font-semibold text-slate-400">
+            <label htmlFor="sec-confirm" className="text-xs font-semibold text-slate-500 dark:text-slate-300">
               {t('visitor.profil.securityConfirmPassword')}
             </label>
             <input id="sec-confirm" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required className={inputClass} />
@@ -705,7 +707,7 @@ function AccountSecurityCard() {
       </form>
       <form onSubmit={submitEmail} className="mt-5 space-y-3 border-t border-slate-100 pt-5 dark:border-white/10">
         <div>
-          <label htmlFor="sec-email" className="text-xs font-semibold text-slate-400">
+          <label htmlFor="sec-email" className="text-xs font-semibold text-slate-500 dark:text-slate-300">
             {t('visitor.profil.securityNewEmail')}
           </label>
           <input id="sec-email" type="email" autoComplete="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} required className={inputClass} />
@@ -723,7 +725,7 @@ function AccountSecurityCard() {
 }
 
 export default function ProfilPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { user, updateUser } = useAuth()
   const { dark, toggleTheme } = useTheme()
   const toast = useToast()
@@ -774,6 +776,8 @@ export default function ProfilPage() {
     setSaving(true)
     try {
       const payload: any = {}
+      if (form.prenom.trim() !== '') payload.prenom = form.prenom.trim()
+      if (form.nom.trim() !== '') payload.nom = form.nom.trim()
       if (isMedecin) {
         if (form.specialite.trim() !== '') payload.specialite = form.specialite.trim()
         if (form.disponibilitesTexte.trim() !== '') payload.disponibilitesTexte = form.disponibilitesTexte.trim()
@@ -912,8 +916,8 @@ export default function ProfilPage() {
             <div className="relative h-24 sm:h-28 bg-gradient-to-br from-[#0F2C52] via-[#163C57] to-[#0E5B4C]">
               <div aria-hidden="true" className="absolute inset-0 opacity-30" style={{ backgroundImage: 'radial-gradient(circle at 15% 50%, #34d399 0, transparent 45%), radial-gradient(circle at 85% 15%, #38bdf8 0, transparent 45%)' }} />
             </div>
-            <div className="-mt-12 px-5 pb-5 sm:-mt-14 sm:px-6 sm:pb-6">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-6">
+            <div className="px-5 pb-5 sm:px-6 sm:pb-6">
+              <div className="-mt-12 flex items-end justify-between gap-4 sm:-mt-14">
                 <div className="relative shrink-0">
                   <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-[2rem] bg-primary-500 text-3xl font-semibold text-white ring-4 ring-white dark:ring-primary-800 sm:h-32 sm:w-32">
                     {user.photoProfil ? (
@@ -932,27 +936,31 @@ export default function ProfilPage() {
                   </button>
                   <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={handleUpload} />
                 </div>
-
-                <div className="min-w-0 flex-1 sm:pb-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-mint-100 bg-mint-50 px-3 py-1 text-xs font-semibold text-primary-600 dark:border-primary-500/20 dark:bg-primary-500/10 dark:text-mint-200">
-                      <BadgeCheck className="h-3.5 w-3.5" /> {roleLabel}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-200">
-                      <Lock className="h-3.5 w-3.5" /> {t('visitor.profil.protectedData')}
-                    </span>
+              </div>
+              <div className="mt-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-mint-100 bg-mint-50 px-3 py-1 text-xs font-semibold text-primary-600 dark:border-primary-500/20 dark:bg-primary-500/10 dark:text-mint-200">
+                    <BadgeCheck className="h-3.5 w-3.5" /> {roleLabel}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-200">
+                    <Lock className="h-3.5 w-3.5" /> {t('visitor.profil.protectedData')}
+                  </span>
+                </div>
+                <h2 className="mt-3 break-words font-display text-2xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-3xl">{user.prenom} {user.nom}</h2>
+                <p className="mt-1 break-all text-sm font-medium text-slate-500 dark:text-slate-300">{user.email}</p>
+                {user.createdAt && (
+                  <p className="mt-1.5 text-xs font-medium text-slate-400">
+                    {t('visitor.profil.memberSince', { date: new Intl.DateTimeFormat(i18n.language.startsWith('fr') ? 'fr-FR' : 'en-GB', { month: 'long', year: 'numeric' }).format(new Date(user.createdAt)) })}
+                  </p>
+                )}
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-primary-900/40">
+                    <p className="text-[11px] font-semibold text-slate-400">{t('visitor.profil.mainContact')}</p>
+                    <p className="mt-1 truncate text-sm font-semibold text-slate-800 dark:text-sable">{form.telephone || t('visitor.profil.phoneNotProvided')}</p>
                   </div>
-                  <h2 className="mt-3 truncate font-display text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">{user.prenom} {user.nom}</h2>
-                  <p className="mt-1 truncate text-sm font-medium text-slate-500 dark:text-slate-300">{user.email}</p>
-                  <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-primary-900/40">
-                      <p className="text-[11px] font-semibold text-slate-400">{t('visitor.profil.mainContact')}</p>
-                      <p className="mt-1 truncate text-sm font-semibold text-slate-800 dark:text-sable">{form.telephone || t('visitor.profil.phoneNotProvided')}</p>
-                    </div>
-                    <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-primary-900/40">
-                      <p className="text-[11px] font-semibold text-slate-400">{isMedecin ? t('visitor.profil.speciality') : t('visitor.profil.neighborhood')}</p>
-                      <p className="mt-1 truncate text-sm font-semibold text-slate-800 dark:text-sable">{primaryLocation}</p>
-                    </div>
+                  <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-primary-900/40">
+                    <p className="text-[11px] font-semibold text-slate-400">{isMedecin ? t('visitor.profil.speciality') : t('visitor.profil.neighborhood')}</p>
+                    <p className="mt-1 truncate text-sm font-semibold text-slate-800 dark:text-sable">{primaryLocation}</p>
                   </div>
                 </div>
               </div>
@@ -985,7 +993,7 @@ export default function ProfilPage() {
                 )
               })()}
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-slate-400">{t('visitor.profil.medicalRecord')}</p>
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-300">{t('visitor.profil.medicalRecord')}</p>
                 <h2 className="mt-1.5 font-display text-lg font-semibold leading-snug text-slate-950 dark:text-white">{t('visitor.profil.completion')}</h2>
               </div>
             </div>
@@ -1012,6 +1020,28 @@ export default function ProfilPage() {
                 <Card className="rounded-lg p-5 sm:p-6">
                   <CardHeading icon={<Phone className="w-4 h-4" />} title={t('visitor.profil.identity')} />
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <FieldRow
+                      icon={<UserRound className="w-4 h-4" />}
+                      label={t('visitor.profil.firstName')}
+                      value={form.prenom}
+                      placeholder={t('visitor.profil.firstName')}
+                      emptyLabel={t('visitor.profil.addFirstName')}
+                      editing={editing}
+                      onChange={set('prenom')}
+                      onRequestEdit={() => setEditing(true)}
+                      iconBg="bg-mint-50 dark:bg-emerald-500/10 text-primary-500"
+                    />
+                    <FieldRow
+                      icon={<UserRound className="w-4 h-4" />}
+                      label={t('visitor.profil.lastName')}
+                      value={form.nom}
+                      placeholder={t('visitor.profil.lastName')}
+                      emptyLabel={t('visitor.profil.addLastName')}
+                      editing={editing}
+                      onChange={set('nom')}
+                      onRequestEdit={() => setEditing(true)}
+                      iconBg="bg-mint-50 dark:bg-emerald-500/10 text-primary-500"
+                    />
                     <FieldRow
                       icon={<Phone className="w-4 h-4" />}
                       label={t('visitor.profil.phone')}
@@ -1201,7 +1231,6 @@ export default function ProfilPage() {
               <CardHeading
                 icon={dark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
                 title={t('visitor.profil.appearance')}
-                badgeClass="bg-primary-50 dark:bg-primary-500/10 text-primary-600 dark:text-primary-300"
               />
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">

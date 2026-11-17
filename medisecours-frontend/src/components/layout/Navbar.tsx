@@ -36,11 +36,17 @@ export default function Navbar({ breadcrumb = true, showMobileBar = true }: { br
   const signedIn = mounted && isAuthenticated
   const staffHome = user ? destinationForUser(user) : '/'
   const isStaff = staffHome !== '/' && staffHome !== '/patient'
-  const accountHref = isStaff ? staffHome : '/profil'
-  const accountLabel = isStaff ? t('visitor.nav.myDashboard') : t('visitor.nav.myProfile')
+  // Le compte patient a aussi droit à son tableau de bord rapide dans le menu.
+  const isPatientAccount = staffHome === '/patient'
+  const accountHref = isStaff || isPatientAccount ? staffHome : '/profil'
+  const accountLabel = isStaff || isPatientAccount ? t('visitor.nav.myDashboard') : t('visitor.nav.myProfile')
   const messagesHref = isMedecin ? '/medecin/messages' : '/messages'
   const notificationsHref = isMedecin ? '/medecin/notifications' : '/notifications'
   const fullName = [user?.prenom, user?.nom].filter(Boolean).join(' ')
+  // Salutation adaptée à l'heure locale, affichée dans le menu compte — jamais de retour à la ligne, même pour un nom très long.
+  const hours = new Date().getHours()
+  const greeting = hours >= 18 || hours < 5 ? t('visitor.nav.greetEvening') : hours >= 12 ? t('visitor.nav.greetAfternoon') : t('visitor.nav.greetMorning')
+  const greetingLine = signedIn ? `${greeting}, ${fullName || accountLabel}` : ''
   const active = (href: string) => href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
 
   useEffect(() => {
@@ -107,8 +113,9 @@ export default function Navbar({ breadcrumb = true, showMobileBar = true }: { br
             </button>
             {menuOpen && <div id="account-navigation" className={styles.dropdown}>
               {signedIn ? <>
-                <strong>{fullName || accountLabel}</strong>
+                <strong title={greetingLine}>{greetingLine}</strong>
                 <Link href={accountHref} onClick={() => setMenuOpen(false)}><LayoutDashboard size={17} aria-hidden="true" />{accountLabel}</Link>
+                {isPatientAccount && <Link href="/profil" onClick={() => setMenuOpen(false)}><UserCircle size={17} aria-hidden="true" />{t('visitor.nav.myProfile')}</Link>}
                 {!isAdmin && <Link href={messagesHref} onClick={() => setMenuOpen(false)}><MessageCircle size={17} aria-hidden="true" />{t('visitor.nav.messaging')}</Link>}
               </> : <Link href="/login" onClick={() => setMenuOpen(false)}><UserCircle size={17} aria-hidden="true" />{t('visitor.nav.login')}</Link>}
               <Link href="/medecins" onClick={() => setMenuOpen(false)}><Stethoscope size={17} aria-hidden="true" />{t('visitor.nav.doctors')}</Link>

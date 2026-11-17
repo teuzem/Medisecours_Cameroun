@@ -33,7 +33,10 @@
       "professionnels": "Professionnels",
       "tabFirstAid": "Soins",
       "tabOrientation": "Maladies",
-      "tabAppointments": "Agenda"
+      "tabAppointments": "Agenda",
+      "greetMorning": "Bonjour",
+      "greetAfternoon": "Bon après-midi",
+      "greetEvening": "Bonsoir"
     },
     "breadcrumb": {
       "aria": "Fil d'Ariane",
@@ -1900,7 +1903,12 @@
       "photoFormatError": "Format non autorisé. Utilisez une image JPEG, PNG ou WebP.",
       "photoTooBig": "La photo ne doit pas dépasser 5 Mo.",
       "photoSuccess": "Photo de profil mise à jour.",
-      "photoFailed": "Échec de l'envoi de la photo."
+      "photoFailed": "Échec de l'envoi de la photo.",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "memberSince": "Membre depuis {{date}}",
+      "addFirstName": "Ajouter le prénom",
+      "addLastName": "Ajouter le nom"
     },
     "chatPreview": {
       "messages": "MESSAGES",

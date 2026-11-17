@@ -33,7 +33,10 @@
       "professionnels": "Professionals",
       "tabFirstAid": "First aid",
       "tabOrientation": "Conditions",
-      "tabAppointments": "Agenda"
+      "tabAppointments": "Agenda",
+      "greetMorning": "Good morning",
+      "greetAfternoon": "Good afternoon",
+      "greetEvening": "Good evening"
     },
     "breadcrumb": {
       "aria": "Breadcrumb",
@@ -1900,7 +1903,12 @@
       "photoFormatError": "Format not allowed. Use a JPEG, PNG or WebP image.",
       "photoTooBig": "The photo must not exceed 5 MB.",
       "photoSuccess": "Profile photo updated.",
-      "photoFailed": "Failed to upload the photo."
+      "photoFailed": "Failed to upload the photo.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "memberSince": "Member since {{date}}",
+      "addFirstName": "Add first name",
+      "addLastName": "Add last name"
     },
     "chatPreview": {
       "messages": "MESSAGES",
