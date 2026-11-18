@@ -111,7 +111,6 @@
       "maladiesItem": "Maladies & symptômes",
       "contactTitle": "Contact",
       "contactLine": "Plateforme médicale d'urgence au Cameroun",
-      "emergencyItem": "Urgences : {{number}}",
       "rightsReserved": "Tous droits réservés.",
       "newsletterSending": "Envoi…",
       "newsletterErrorGeneric": "Le service est momentanément indisponible. Réessayez dans quelques minutes.",
@@ -125,7 +124,16 @@
       "faqItem": "Questions fréquentes",
       "aboutItem": "À propos",
       "joinUs": "Créer un compte",
-      "addressLine": "Saint Jean, Etok-Koss, Yaoundé, Cameroun"
+      "addressLine": "Saint Jean, Etok-Koss, Yaoundé, Cameroun",
+      "sosKicker": "Urgence",
+      "sosTitle": "Un danger immédiat ?",
+      "sosText": "Le bon geste, la structure la plus proche — ou l’alerte SOS directement depuis la plateforme.",
+      "sosCta": "Déclencher une alerte SOS",
+      "platformTitle": "La plateforme",
+      "legalTitle": "Légal",
+      "socialTitle": "Suivez MediSecours+",
+      "socialHandle": "Medisecours_cmr_237",
+      "phoneAria": "Appeler MediSecours+"
     },
     "floatingHelp": {
       "guide": "Guide d'utilisation"
@@ -627,7 +635,7 @@
         "primaryCta": "Créer mon compte",
         "secondaryCta": "Explorer la carte",
         "point1": "Dossier médical signé et traçable",
-        "point2": "Données hébergées au Cameroun",
+        "point2": "Données hébergées sur VPS cloud européen",
         "point3": "Personnel de santé et établissements",
         "mock": {
           "label": "Dossier patient en cours",
@@ -644,8 +652,8 @@
       },
       "emergency": {
         "title": "Danger immédiat ?",
-        "desc": "Une consultation en ligne ne remplace jamais les urgences. Appelez le service national.",
-        "call": "Appeler le {{number}}"
+        "desc": "Une consultation en ligne ne remplace jamais les urgences. Déclenchez une alerte SOS.",
+        "call": "Déclencher une alerte SOS"
       },
       "sosHome": {
         "title": "Alerte SOS : secours déclenché en 30 secondes",
@@ -873,7 +881,7 @@
         "title": "MediSecours vous aide à choisir la prochaine action.",
         "subtitle": "Premiers gestes, orientation par symptômes, recherche d'un centre ou consultation médicale : commencez par la situation réelle de la personne.",
         "emergencyCta": "Urgence : que dois-je faire ?",
-        "callEmergency": "Appeler le {{number}}",
+        "callEmergency": "Déclencher une alerte SOS",
         "disclaimer": "Si la personne ne répond pas, ne respire pas normalement ou saigne abondamment, appelez immédiatement les urgences. Ne perdez pas de temps à remplir un formulaire."
       },
       "situations": {
@@ -1001,7 +1009,7 @@
       "firstAid": "Premiers gestes",
       "consultDoctor": "Consulter un médecin",
       "findCentre": "Trouver un centre",
-      "callEmergency": "Appeler le {{number}}",
+      "callEmergency": "Déclencher une alerte SOS",
       "observedSigns": "Signes observés",
       "observedSignsDesc": "Décrivez ce que vous voyez ou ressentez, sans essayer de nommer une maladie.",
       "reset": "Réinitialiser",
@@ -1094,7 +1102,7 @@
       "intro": "Recherchez un professionnel par nom, spécialité ou disponibilité. Consultez son profil avant d'ouvrir une conversation pour demander un avis ou organiser une consultation.",
       "dangerTitle": "Danger immédiat",
       "dangerDesc": "Ne perdez pas de temps à chercher une consultation en ligne. Contactez les urgences.",
-      "callEmergency": "{{label}} : {{number}}",
+      "callEmergency": "Déclencher une alerte SOS",
       "searchSrOnly": "Rechercher un médecin",
       "searchPlaceholder": "Nom du médecin ou spécialité",
       "filterSpecialitySrOnly": "Filtrer par spécialité",
@@ -1281,7 +1289,7 @@
       "googleSignupFailed": "L'inscription avec Google a échoué.",
       "eyebrow": "Créer votre espace",
       "title": "Créer un compte",
-      "description": "Choisissez votre profil puis renseignez uniquement les informations nécessaires à votre prise en charge.",
+      "description": "Choisissez votre profil, puis renseignez uniquement les informations nécessaires à la création de votre compte.",
       "patientCardTitle": "Patient",
       "patientCardDesc": "Premiers soins, centres, consultations et messagerie.",
       "doctorCardTitle": "Médecin",
@@ -1650,7 +1658,7 @@
       "backHome": "Revenir à l'accueil",
       "stepPrefix": "Étape {{number}}",
       "faq6": {
-        "a": "Appelez le {{number}} (ou les services d’urgence) sans attendre une réponse dans la messagerie ou une consultation en ligne.",
+        "a": "Utilisez l’alerte SOS de la plateforme ou rejoignez les urgences les plus proches, sans attendre une réponse dans la messagerie.",
         "q": "Que faire en cas de danger immédiat ?"
       }
     },
@@ -1658,7 +1666,7 @@
       "eyebrow": "Bibliothèque de premiers secours",
       "title": "Premiers soins",
       "intro": "Recherchez une situation observable. En présence d'un danger immédiat, contactez les urgences ou rendez-vous dans le centre de santé le plus proche.",
-      "callEmergency": "{{label}} : {{number}}",
+      "callEmergency": "Déclencher une alerte SOS",
       "orientationButton": "Orientation par symptômes",
       "searchSrOnly": "Rechercher un premier soin",
       "searchPlaceholder": "Ex. brûlure, étouffement, convulsion, plaie...",
@@ -1779,6 +1787,7 @@
       "fallbackDesc": "Une nouvelle information est disponible.",
       "viewConversation": "Voir la conversation",
       "viewDetails": "Voir les détails",
+      "viewEmail": "Ouvrir dans ma boîte",
       "justNow": "À l'instant",
       "minutesAgo": "Il y a {{count}} min",
       "hoursAgo": "Il y a {{count}}h",
@@ -1965,7 +1974,21 @@
       "photoRegisterCaption": "Hôpital Général de Yaoundé",
       "photoRegisterCredit": "Photo : Kondah (CC BY-SA 4.0)",
       "photoAccountCaption": "Médecin et infirmière en salle",
-      "photoAccountCredit": "Photo : Happi Raphael (CC BY-SA 4.0)"
+      "photoAccountCredit": "Photo : Happi Raphael (CC BY-SA 4.0)",
+      "photoAdminCaption": "Équipe soignante, Hôpital Laquintinie (Douala)",
+      "photoAdminCredit": "Photo : Destiny Deffo (CC BY-SA 4.0)",
+      "adminHeadline": "La console d'administration de MediSecours+.",
+      "adminSubtitle": "Validation des médecins et du personnel, gestion des établissements, signalements et promotion des administrateurs — au même endroit.",
+      "assuranceAdminValidation": "Médecins et soignants vérifiés avant mise en ligne",
+      "assuranceAdminModeration": "Signalements et avis relus chaque jour",
+      "assuranceAdminPromotion": "Accès d'administrateur attribués ou retirés",
+      "photoPersonnelCaption": "Technicienne de laboratoire, hôpital de Douala",
+      "photoPersonnelCredit": "Photo : Happi Raphael (CC BY-SA 4.0)",
+      "personnelHeadline": "Votre service, à portée de main.",
+      "personnelSubtitle": "Accueil, soins, laboratoire, pharmacie et dossiers : l'équipe suit le patient sans se perdre.",
+      "assurancePersonnelValidation": "Votre établissement valide votre compte avant accès",
+      "assurancePersonnelTeam": "Dossiers, actes et signatures suivis en équipe",
+      "assurancePersonnelAccess": "Accès chiffré, réservé à votre service"
     },
     "components": {
       "emptyState": {
@@ -2866,14 +2889,14 @@
         "intro": "Les présentes mentions identifient l’éditeur, l’hébergeur et les modalités d’utilisation de la plateforme MediSecours, service numérique de santé destiné au Cameroun.",
         "sections": {
           "editeur": [
-            "MediSecours est une plateforme numérique de santé editée et exploitée par MediSecours, société de droit camerounais dont le siège est situé à Saint Jean, Etok-Koss, Yaoundé, Cameroun.",
+            "MediSecours est une plateforme numérique de santé éditée par l’équipe MediSecours, basée à Yaoundé, Cameroun.",
             "La plateforme permet aux patients, aux médecins, aux personnels de santé et aux établissements de santé de gérer le parcours de soins : recherche de structures, demandes de soins, urgences SOS, dossiers médicaux, ordonnances et messagerie sécurisée.",
-            "La direction de la publication est assurée par la personne morale éditrice du service. Les coordonnées complètes et le numéro d’immatriculation figurent sur les factures et dans les échanges officiels."
+            "La publication est assurée par l’équipe éditrice de la plateforme. Les coordonnées de contact sont publiées en pied de page et sur la page Contact."
           ],
           "hosting": [
-            "Les données de la plateforme sont hébergées sur des serveurs situés au Cameroun, dans le respect des obligations locales de protection des données de santé.",
-            "L’infrastructure est Dimensionnée pour la haute disponibilité : réplicas, sauvegardes quotidiennes chiffrées et supervision continue des services.",
-            "Les noms de domaine et certificats de sécurité sont directement vérifiables par l’utilisateur depuis son navigateur."
+            "Les données de la plateforme sont opérées sur un serveur privé virtuel (VPS) cloud de l’hébergeur allemand Contabo, dont les centres de données se trouvent en Europe, hors du Cameroun. Le serveur tourne sous Ubuntu 24.04 et est administré avec Coolify, la plateforme open source d’orchestration auto-hébergée.",
+            "La base PostgreSQL est auto-hébergée dans ce même VPS, en ressource gérée par Coolify : aucune base cloud externe n’est utilisée. Le nom de domaine medisecours.batirlepays.com a été acheté auprès du registrar international Hostinger, qui gère la zone DNS ; le trafic HTTPS est terminé chez le reverse proxy Traefik de Coolify, qui obtient et renouvelle automatiquement des certificats Let’s Encrypt.",
+            "La disponibilité repose sur des sondes de santé Coolify, des sauvegardes quotidiennes de la base (pg_dump, conservées sur le VPS sous accès restreint), l’authentification renforcée des comptes sensibles (MFA, clés d’accès) et la journalisation de chaque accès au dossier médical."
           ],
           "contact": [
             "Toute demande relative à la plateforme, aux données personnelles ou à la propriété intellectuelle peut être adressée via le formulaire de contact de la plateforme ou à l’adresse e-mail publiée dans le pied de page.",
@@ -2881,7 +2904,7 @@
           ],
           "property": [
             "Les éléments de la plateforme (structure, textes, composants graphiques, marque et code) sont la propriété de l’éditeur ou font l’objet d’une licence d’utilisation.",
-            "Les photographies illustrant les structures de santé et les Illustrations médicales sont diffusées sous licence compatible avec une attribution à la plateforme.",
+            "Les photographies illustrant les structures de santé et les illustrations médicales sont diffusées sous licence ouverte compatible (Creative Commons) avec attribution des auteurs ; chaque visuel porte le crédit de sa source.",
             "Toute reproduction, représentation ou adaptation, totale ou partielle, sans autorisation écrite préalable, est interdite."
           ],
           "liability": [
@@ -2912,21 +2935,21 @@
           "purposes": [
             "Fournir les services de la plateforme : dossier médical, consultations, urgences SOS, ordonnances, messagerie et annuaires.",
             "Sécuriser la plateforme, prévenir la fraude et tracer les accès aux dossiers médicaux, conformément aux obligations de traçabilité des données de santé.",
-            "Établir des indicateurs d’activité anonymisés et non nominatifs, dans l’intérêt de l’amélioration du service et de la planification sanitaire.",
+            "Établir des indicateurs d’activité agrégés et non nominatifs, dans l’intérêt de l’amélioration du service et de la planification sanitaire.",
             "La base légale est votre consentement pour les services optionnels, l’exécution du contrat pour les services demandés, et l’intérêt légitime de la plateforme pour la sécurité et l’amélioration du service."
           ],
           "recipients": [
             "Les professionnels de santé qui prennent en charge le patient, dans le cadre strict de leur relation de soins, et les établissements d’exercice du patient.",
             "Les équipes de régulation des urgences SOS, lorsqu’une intervention est déclenchée par le patient.",
             "Les autorités administratives et judiciaires, uniquement sur réquisition légale ou obligation légale applicable.",
-            "Nos sous-traitants techniques (hébergement, sauvegarde, envoi de notifications) agissent sur instruction, avec des engagements de confidentialité et de localisation.",
+            "Les prestataires techniques de la plateforme sont Contabo (infrastructure VPS), Hostinger (enregistrement du domaine et des DNS), Brevo (acheminement principal des emails transactionnels) et Resend (relais automatique si le quota Brevo est épuisé) ; ils ne traitent que les données strictement nécessaires à ces services, sous contrat, et n’accèdent pas au contenu clinique : les emails ne contiennent aucun dossier, aucun diagnostic, aucune constante vitale.",
             "Aucune donnée de santé n’est vendue, louée ou cédée à des tiers à des fins commerciales."
           ],
           "retention": [
-            "Dossier médical : conservé pendant la durée légale de conservation des dossiers de santé, puis archivé ou supprimé selon les obligations applicables.",
+            "Dossier médical : conservé aussi longtemps que l’exigent les obligations légales applicables aux dossiers de santé, puis archivé ou détruit selon les procédures documentées.",
             "Compte et données d’identification : conservés pendant la durée du compte, puis supprimés sous réserve des obligations de preuve et de facturation.",
             "Pièces justificatives d’exercice : conservées pendant la durée de l’exercice, puis purgées sauf obligation de contrôle.",
-            "Journaux de connexion et de traçabilité : conservés pendant la durée recommandée par les référentiels de sécurité des données de santé."
+            "Journaux de connexion et de consultation des dossiers : conservés aussi longtemps que nécessaire à la sécurité et à la traçabilité des accès, puis supprimés."
           ],
           "rights": [
             "Vous pouvez à tout moment consulter et rectifier vos données depuis votre profil, demander leur effacement, demander la limitation du traitement ou la portabilité de vos données.",
@@ -2937,12 +2960,12 @@
           "security": [
             "Les échanges sont chiffrés (TLS) entre votre navigateur et nos serveurs, et entre nos serveurs et la base de données.",
             "Les mots de passe sont hachés avec un algorithme lent et salé ; ils ne sont jamais stockés en clair ni récupérables.",
-            "Les documents médicaux et les pièces justificatives sont chiffrés au repos, et les accès sont journalisés, nominatifs et horodatés.",
-            "Les sauvegarde sont chiffrées, testées régulièrement et conservées hors du site de production."
+            "Les documents médicaux et les pièces justificatives sont stockés sur le disque du VPS en accès privé contrôlé côté serveur (aucun accès direct par URL), et chaque accès y est journalisé, nominatif et horodaté.",
+            "Les sauvegardes quotidiennes de la base (pg_dump) sont conservées sur le VPS selon la procédure documentée ; des tests de restauration sont pratiqués avant toute réparation structurelle du schéma."
           ],
           "cookies": [
             "Les cookies techniques strictement nécessaires au fonctionnement (session authentifiée, préférence de langue et de thème) ne nécessitent aucun consentement.",
-            "Les mesure d’audience sont agrégées et anonymisées : elles ne permettent pas de vous réidentifier.",
+            "Aucune mesure d’audience tierce n’est déposée : seuls des indicateurs internes agrégés et non nominatifs sont produits, sans possibilité de réidentification.",
             "Aucun cookie publicitaire tiers n’est déposé sur l’accueil, et aucun traceur ne transmet vos données de santé à un tiers.",
             "Vous pouvez à tout moment supprimer les cookies depuis les réglages de votre navigateur, au prix d’un déconnexion sur les sessions en cours."
           ]
@@ -2972,19 +2995,19 @@
           ],
           "medical": [
             "Les actes de soins sont réalisés par des professionnels habilités, dans le cadre de leurs fonctions et selon les règles de l’art.",
-            "La plateforme ne constitue ni un avis médical, ni une prescription, ni un diagnostic. En cas d’urgence vitale, appelez immédiatement le numéro d’urgence.",
+            "La plateforme ne constitue ni un avis médical, ni une prescription, ni un diagnostic. En cas d’urgence, rendez-vous immédiatement au service d’urgence le plus proche.",
             "Les informations de santé publiées sur la plateforme (avis, notes, signalements) sont des retours d’expérience et n’ont pas de valeur médicale.",
             "La responsabilité de l’acte de soin demeure celle du professionnel qui l’a réalisé ; la plateforme en assure la traçabilité et la non-répudiation."
           ],
           "suspension": [
             "Un compte peut être suspendu en cas de manquement grave, de fraude, de faux avis ou de comportement portant atteinte à la sécurité d’autrui.",
             "Sauf urgence médico-légale, la suspension est notifiée avec son motif et reste susceptible de recours.",
-            "Les personnels de santé dont la note moyenne des avis publiés descend sous le seuil défini par la plateforme sont suspendus : le motif et la date sont conservés et la réactivation est possible après examen du dossier."
+            "Les personnels de santé dont la note moyenne des avis publiés descend sous le seuil défini par la plateforme peuvent être suspendus : le motif et la date sont conservés et la réactivation est possible après examen du dossier."
           ],
           "userData": [
             "Vous restez propriétaire des contenus que vous publiez et des données que vous saisissez dans votre dossier.",
             "En publiant un avis, vous nous concédez une licence non exclusive et gratuite pour l’afficher sur la plateforme et le partager sur les réseaux de la plateforme.",
-            "Vous pouvez demander le retrait d’un avis ; les obligations de sécurité et de traçabilité alors échues sont alors respectées."
+            "Vous pouvez demander le retrait d’un avis ; la demande est traitée dans un délai raisonnable et la traçabilité légale des accès est maintenue."
           ],
           "disputes": [
             "Toute réclamation relative à l’utilisation de la plateforme est adressée à notre service client, qui s’efforce d’y répondre dans les meilleurs délais.",
@@ -2998,7 +3021,7 @@
         "sections": {
           "cadre": [
             "La présente charte définit le cadre juridique dans lequel MediSecours, plateforme numérique de santé conçue pour le Cameroun, collecte, traite, conserve et protège les données de santé des personnes qui utilisent ses services.",
-            "MediSecours est soumis aux textes suivants : la Loi n° 2024/017 du 23 décembre 2024 relative à la protection des données à caractère personnel au Cameroun ; la Loi n° 2010/012 du 21 décembre 2010 relative à la cybersécurité et à la cybercriminalité au Cameroun ; la Loi n° 2010/021 du 21 décembre 2010 relative au commerce électronique au Cameroun ; la Loi n° 96/03 du 4 janvier 1996 portant loi-cadre dans le domaine de la santé au Cameroun ; la Loi n° 90/035 du 10 août 1990 relative à l’exercice et à l’organisation de la médecine au Cameroun ; la Loi n° 64/LF/23 du 13 novembre 1964 portant protection de la santé publique ; la Charte africaine des droits de l’homme et des peuples, notamment son article 16 ; la Convention de l’Union africaine sur la cybersécurité et la protection des données personnelles (Malabo, 2014), entrée en vigueur en juin 2023 ; ainsi que le Plan stratégique national de santé numérique (PSNSN 2020-2024, puis 2026-2030) publié par le Ministère de la Santé Publique.",
+            "MediSecours est soumis aux textes suivants : la Loi n° 2024/017 du 23 décembre 2024 relative à la protection des données à caractère personnel au Cameroun ; la Loi n° 2010/012 du 21 décembre 2010 relative à la cybersécurité et à la cybercriminalité au Cameroun ; la Loi n° 2010/021 du 21 décembre 2010 relative au commerce électronique au Cameroun ; la Loi n° 96/03 du 4 janvier 1996 portant loi-cadre dans le domaine de la santé au Cameroun ; la Loi n° 90/035 du 10 août 1990 relative à l’exercice et à l’organisation de la médecine au Cameroun ; la Loi n° 64/LF/23 du 13 novembre 1964 portant protection de la santé publique ; la Charte africaine des droits de l’homme et des peuples, notamment son article 16 ; la Convention de l’Union africaine sur la cybersécurité et la protection des données personnelles (Malabo, 2014), entrée en vigueur en juin 2023 ; ainsi que le Plan stratégique national de santé numérique publié par le Ministère de la Santé Publique.",
             "La Loi n° 2024/017 du 23 décembre 2024 fait des données de santé des données à caractère personnel sensibles. Leur traitement obéit à des formalités préalables et à un contrôle renforcé de l’Autorité de protection des données à caractère personnel (APDP)."
           ],
           "donnees": [
@@ -3011,15 +3034,15 @@
             "L’exécution du contrat de soins qui unit la personne à l’établissement de santé ou au professionnel qui la prend en charge constitue la base principale du traitement : sans elle, aucun acte de soins ne peut être coordonné.",
             "Le consentement explicite et révocable de la personne, recueilli lors de la création du compte ou avant un acte spécifique, par exemple le déclenchement d’une alerte SOS ou le partage d’un document médical.",
             "La sauvegarde des intérêts vitaux de la personne lorsque celle-ci n’est pas en mesure de donner son consentement (urgence médicale, perte de connaissance, mineur en danger).",
-            "Le respect d’une obligation légale à laquelle le responsable de traitement est soumis (déclaration des naissances, veille sanitaire, surveillance épidémiologique, statistiques de santé nationales transmises sous forme agrégée et anonymisée).",
-            "L’intérêt public pour les données agrégées et anonymisées transmises au Ministère de la Santé Publique dans le cadre du Système d’Information Sanitaire National (DHIS2)."
+            "Le respect d’une obligation légale à laquelle le responsable de traitement est soumis (par exemple, transmission d’informations aux autorités compétentes, uniquement sur réquisition légale écrite et proportionnée).",
+            "L’intérêt public : tout partage de données avec le Ministère de la Santé Publique n’aurait lieu que sous forme agrégée et anonymisée, dans le cadre du Système d’Information Sanitaire National (DHIS2), sans aucune donnée identifiable ni transmission individuelle."
           ],
           "principes": [
             "Finalité déterminée, explicite et légitime : chaque donnée collectée répond à un objectif déclaré (coordination des soins, continuité des soins, sécurité du patient, conformité légale). Aucune donnée n’est traitée pour une finalité incompatible avec la raison de sa collecte.",
             "Minimisation : seules les données strictement nécessaires au service rendu sont demandées. Les champs non obligatoires sont identifiés comme facultatifs et jamais utilisés pour du profilage commercial.",
             "Exactitude et mise à jour : les données sont vérifiées à chaque interaction ; la personne peut rectifier elle-même la plupart d’entre elles depuis son profil.",
             "Transparence : cette charte, la politique de confidentialité et les mentions légales sont accessibles sans compte, dans un langage clair et compréhensible.",
-            "Durée de conservation limitée : les dossiers de santé sont conservés pendant vingt (20) ans à compter de la clôture, puis archivés selon les modalités prévues par la loi avant destruction sécurisée. Les données de compte sont supprimées dans les douze (12) mois suivant la clôture définitive du compte sur demande.",
+            "Durée de conservation limitée : les dossiers de santé sont conservés aussi longtemps que nécessaire aux finalités déclarées et aux obligations légales applicables aux dossiers médicaux, puis archivés ou détruits selon les procédures documentées. Les données de compte sont supprimées dans les douze (12) mois suivant la clôture définitive du compte sur demande.",
             "Intégrité et confidentialité : accès restreint, chiffrement, journalisation des accès et procédures d’élimination documentées."
           ],
           "secret": [
@@ -3039,28 +3062,29 @@
             "Droit de réclamation : vous pouvez saisir l’Autorité de protection des données à caractère personnel (APDP) créée par la Loi n° 2024/017, ainsi que le Ministère de la Santé Publique pour tout manquement constaté."
           ],
           "securite": [
-            "Hébergement : les données sont hébergées sur des serveurs situés au Cameroun, dans le respect des obligations nationales de protection des données de santé. Aucune donnée de santé n’est transférée hors du pays sans base légale ni autorisation expresse.",
-            "Chiffrement : les échanges entre votre appareil et la plateforme sont chiffrés (TLS). Les mots de passe ne sont jamais stockés en clair : ils sont hachés avec des algorithmes résistants. Les sauvegardes sont elles-mêmes chiffrées.",
-            "Journal d’accès : chaque consultation, création, modification ou export du dossier est enregistré (identité, horodatage, motif). Ce journal est inviolable et conservé conformément à la loi.",
-            "Sécurité physique et organisationnelle : accès restreint aux locaux, procédures de sauvegarde quotidienne, tests de restauration, politique de mots de passe robustes, double authentification pour les comptes sensibles.",
+            "Hébergement : les données sont hébergées sur un serveur privé virtuel (VPS) cloud de l’hébergeur allemand Contabo, dont les centres de données se trouvent en Europe, hors du Cameroun. Le serveur tourne sous Ubuntu 24.04 et est administré avec Coolify, la plateforme open source d’orchestration auto-hébergée. La base PostgreSQL est auto-hébergée dans ce même VPS, en ressource Coolify ; aucune base cloud externe n’est utilisée. Le nom de domaine medisecours.batirlepays.com a été acheté auprès du registrar international Hostinger, qui gère la zone DNS ; le trafic HTTPS est terminé chez le reverse proxy Traefik de Coolify, qui obtient et renouvelle automatiquement des certificats Let’s Encrypt.",
+            "Chiffrement : les échanges entre votre appareil et la plateforme sont chiffrés (TLS). Les mots de passe ne sont jamais stockés en clair : ils sont hachés avec des algorithmes résistants. Les sauvegardes sont produites quotidiennement via pg_dump selon la procédure documentée.",
+            "Journal d’accès : chaque consultation, création, modification ou export du dossier est enregistré (identité, horodatage, motif). Ce journal est protégé contre les modifications et conservé conformément à la loi.",
+            "Sécurité physique et organisationnelle : accès au VPS restreint par SSH à clé et pare-feu ; secrets d’infrastructure hors dépôt git ; politique de mots de passe robustes ; double authentification (MFA) pour les comptes sensibles ; sessions révocables ; journal d’audit de sécurité.",
+            "Protection des données hors du pays : le VPS étant situé en Europe, hors du Cameroun, vos données y sont stockées sous le contrat d’hébergement et des garanties techniques (TLS, accès nominatif journalisé, SSH à clé, sauvegardes quotidiennes pg_dump sous accès restreint sur le VPS). Aucune donnée de santé n’est transférée à un tiers hors ce cadre ; aucun transfert commercial n’a lieu. Vous pouvez à tout moment demander l’export ou l’effacement de vos données selon les modalités décrites dans la section « Vos droits ».",
             "Notification des incidents : tout incident susceptible d’affecter vos données est notifié à l’Autorité de protection des données et aux personnes concernées dans les délais prévus par la Loi n° 2024/017."
           ],
           "destinataires": [
             "Les professionnels de santé habilités de votre établissement de prise en charge, dans le cadre strict de votre relation de soins.",
             "Les établissements où vous avez ouvert un dossier, chacun pour les seuls patients qu’il suit.",
-            "Le Ministère de la Santé Publique, uniquement sous forme agrégée et anonymisée, dans le cadre du Système d’Information Sanitaire National (DHIS2) et de la Planification Stratégique de la Couverture Santé Universelle.",
-            "Les services d’état civil (BUNEC), pour la déclaration unique des naissances enregistrées dans la plateforme, conformément aux textes en vigueur.",
+            "Le Ministère de la Santé Publique : uniquement sous forme agrégée et anonymisée, si une transmission est requise par la réglementation dans le cadre du Système d’Information Sanitaire National (DHIS2) — aucune donnée individuelle n’est transmise.",
+            "Les services d’état civil ne reçoivent aucune donnée de santé de la plateforme.",
             "Les autorités judiciaires et administratives uniquement sur réquisition légale écrite, motivée et proportionnée, et jamais de manière préventive ou exploratoire.",
             "Aucun tiers commercial, régie publicitaire, plateforme d’analyse comportementale ou fournisseur de services marketing n’est destinataire de données de santé."
           ],
           "limites": [
             "MediSecours est une plateforme de coordination des soins, pas un dispositif médical. Elle ne pose aucun diagnostic et ne délivre aucun certificat d’aptitude physique. Les actes de soins sont accomplis sous la responsabilité exclusive des professionnels habilités qui vous prennent en charge.",
-            "En cas de doute clinique, de symptôme inquiétant ou d’urgence vitale, contactez immédiatement le 119 ou rendez-vous au service d’urgence le plus proche. La plateforme ne remplace pas l’accueil ni la prise en charge hospitalière.",
+            "En cas de doute clinique, de symptôme inquiétant ou d’urgence vitale, rendez-vous immédiatement au service d’urgence le plus proche : la plateforme ne remplace pas l’accueil ni la prise en charge hospitalière.",
             "La plateforme ne peut être tenue responsable des informations inexactes que vous avez vous-même saisies ; elle vous invite à les vérifier régulièrement.",
             "Les avis et contenus publiés par les utilisateurs n’engagent que leurs auteurs ; ils sont modérés et peuvent être retirés sur signalement fondé."
           ],
           "contact": [
-            "Pour toute question relative à cette charte, à vos données de santé ou à l’exercice de vos droits : contact@medisecours.batirlepays.com, ou le formulaire de contact de la plateforme. Réponse sous vingt-quatre (24) heures ouvrées.",
+            "Pour toute question relative à cette charte, à vos données de santé ou à l’exercice de vos droits : contact@medisecours.batirlepays.com, ou le formulaire de contact de la plateforme. Nous vous répondons dans les meilleurs délais.",
             "L’Autorité de protection des données à caractère personnel (APDP), créée par la Loi n° 2024/017 du 23 décembre 2024, est compétente pour toute réclamation relative à un traitement de vos données à caractère personnel.",
             "Le Ministère de la Santé Publique (MINSANTE) est compétent pour tout manquement portant sur la qualité et la sécurité des soins."
           ]
@@ -3077,7 +3101,7 @@
       "healthDataLimites": "Limites et responsabilités",
       "healthDataContact": "Autorités de contrôle et contact",
       "supportTitle": "Une question sur ce document ?",
-      "supportBody": "Écrivez-nous : nous répondons sous vingt-quatre (24) heures ouvrées.",
+      "supportBody": "Écrivez-nous : nous répondons dans les meilleurs délais.",
       "supportCta": "Écrire au support"
     },
     "search": {
@@ -3134,10 +3158,10 @@
     },
     "contact": {
       "title": "Nous contacter",
-      "intro": "Une question sur votre compte, un signalement, une demande de partenariat ou une donnée personnelle ? Écrivez-nous : chaque message est lu par une personne, pas par un robot.",
+      "intro": "Une question sur votre compte, un signalement, une demande de partenariat, vos données personnelles ? Écrivez-nous — l’équipe vous lit et vous répond.",
       "supportEmailLabel": "Support",
       "supportEmailNote": "Réponse sous quelques jours ouvrés.",
-      "emergencyNote": "En cas de danger immédiat, n’utilisez pas ce formulaire : appelez le {{number}} ou ouvrez la carte Santé et déclenchez une alerte SOS.",
+      "emergencyNote": "En cas de danger immédiat, n’utilisez pas ce formulaire : ouvrez la carte Santé et déclenchez une alerte SOS, ou rendez-vous au service d’urgence le plus proche.",
       "formTitle": "Votre message",
       "nameLabel": "Nom",
       "namePlaceholder": "Votre nom complet",
@@ -3161,7 +3185,120 @@
       "errorGeneric": "L’envoi a échoué. Réessayez dans quelques minutes.",
       "messageTooShort": "Votre message doit contenir au moins 10 caractères.",
       "consentRequired": "Cochez la case de consentement pour envoyer le formulaire.",
-      "sendAnother": "Envoyer un autre message"
+      "sendAnother": "Envoyer un autre message",
+      "identityOutro": "Pouvez-vous me recontacter et m’indiquer la marche à suivre ?",
+      "mailSubject": "Contact MediSecours+ — {{space}}",
+      "heroEyebrow": "CONTACT · SUPPORT MEDISECOURS+",
+      "heroTitle": "Écrivez-nous, on vous lit.",
+      "heroLede": "Un bug, une question sur votre compte, un signalement, un partenariat, la presse, ou juste une chose à nous dire : votre message est lu par l’équipe MediSecours+, et on vous répond.",
+      "heroCtaMessage": "Écrire un message",
+      "heroCtaWhatsapp": "WhatsApp : +237 686 487 271",
+      "heroMetaAddress": "Saint Jean Ingénieur, Etok-Koss — Simbock, Yaoundé",
+      "heroMetaPhones": "+237 671 766 621 · +237 692 752 517",
+      "heroVisualTitle": "Nouvelle demande reçue",
+      "heroVisualBody": "Bonjour, je souhaite faire valider ma fiche établissement…",
+      "heroVisualSupport": "Transmise au support",
+      "heroVisualMotif": "Motif : établissement de santé",
+      "heroVisualAdmin": "Support notifié",
+      "heroVisualAdminText": "Push + email officiels envoyés au responsable",
+      "heroVisualCaption": "Chaque message crée une notification interne au support — aucune demande ne reste sans suite.",
+      "channelsTitle": "Tous nos canaux",
+      "channelsLede": "Vous préférez écrire, appeler ou venir nous voir ? Choisissez — la conversation démarre avec vos informations déjà identifiées.",
+      "channelsEmailKicker": "E-MAIL",
+      "channelsEmailText": "Pour les sujets de fond — dossier, établissement, presse.",
+      "channelsWhatsappKicker": "WHATSAPP",
+      "channelsWhatsappText": "On vous reconnaît à l’ouverture — la discussion part de votre espace.",
+      "channelsPhoneKicker": "TÉLÉPHONE",
+      "channelsPhoneText": "Touchez un numéro — on décroche.",
+      "channelsAddressKicker": "L’ÉQUIPE",
+      "channelsAddressText": "Saint Jean Ingénieur, Etok-Koss — Simbock, Yaoundé",
+      "channelsAddressCta": "Itinéraire",
+      "socialOpenAria": "MediSecours+ sur {{network}}",
+      "mapTitle": "Saint Jean Ingénieur, Etok-Koss",
+      "mapText": "C’est ici que tout est conçu et développé : produit, ingénierie, support — à Simbock, Yaoundé.",
+      "mapCta": "Itinéraire dans Google Maps",
+      "mapEmbedTitle": "Carte — Saint Jean Ingénieur, Etok-Koss, Simbock, Yaoundé",
+      "faqTitle": "Les questions qu’on nous pose le plus",
+      "faqLede": "Des réponses courtes, écrites par l’équipe — sans jargon ni petites lignes.",
+      "faqGroupAccount": "Le compte",
+      "faqGroupPros": "Médecins & établissements",
+      "faqGroupData": "Données & hébergement",
+      "faqGroupContact": "Nous joindre",
+      "faqAccount": [
+        {
+          "q": "Créer mon compte est-il vraiment gratuit ?",
+          "a": "Oui. Patient, médecin validé, personnel de santé, établissement : la création du compte et l’essentiel des services n’exigent aucun paiement. Si un service devient payant un jour, ce sera affiché clairement avant paiement — jamais sournoisement."
+        },
+        {
+          "q": "Pourquoi mon compte médecin attend-il une validation ?",
+          "a": "Chaque compte médecin est vérifié avant publication (numéro d’ordre, pièces justificatives, photo). C’est ce qui rend l’annuaire fiable pour les patients. Si la validation tarde, écrivez-nous via ce formulaire en précisant « Espace médecin » : nous pouvons accélérer la vérification."
+        },
+        {
+          "q": "J’ai oublié mon mot de passe.",
+          "a": "Sur la page de connexion, « Mot de passe oublié » envoie un lien de réinitialisation valable une heure. S’il n’arrive pas, vérifiez vos indésirables, puis écrivez-nous — on débloque la situation."
+        },
+        {
+          "q": "Puis-je modifier mon adresse email ou mon numéro ?",
+          "a": "Oui, depuis votre profil. Pour un compte médecin ou personnel, certaines modifications déclenchent une revalidation des pièces avant réactivation complète — c’est volontaire, pour garder l’annuaire exact."
+        }
+      ],
+      "faqPros": [
+        {
+          "q": "Comment faire valider mon établissement ?",
+          "a": "Créez votre compte établissement, puis déposez les pièces demandées (agrément de la structure, identité du dirigeant). L’équipe vérifie, et vous avez accès au tableau de bord de gestion."
+        },
+        {
+          "q": "Je suis médecin : comment apparaître dans l’annuaire ?",
+          "a": "Après validation de votre numéro d’ordre, complétez votre fiche : spécialité, disponibilités, photo professionnelle. Vous devenez visible des patients et pouvez recevoir leurs messages."
+        },
+        {
+          "q": "Comment signaler une fiche erronée ou un faux avis ?",
+          "a": "Depuis la fiche concernée, utilisez « Signaler ». Chaque signalement est lu, vérifié, puis corrigé ou rejeté avec motif. Les fausses déclarations répétées mènent à la suspension — c’est assumé."
+        },
+        {
+          "q": "Je quitte l’établissement : que devient mon accès ?",
+          "a": "Votre compte personnel est désactivé et vos sessions fermées. Les dossiers suivent le protocole de continuité des soins de la structure — pas votre téléphone personnel."
+        }
+      ],
+      "faqData": [
+        {
+          "q": "Où sont réellement hébergées mes données ?",
+          "a": "Sur un serveur privé virtuel (VPS) Contabo, en Allemagne (Europe), administré avec Coolify. La base PostgreSQL vit dans ce même serveur ; le domaine est enregistré chez Hostinger. Rien n’est confié à une base cloud externe."
+        },
+        {
+          "q": "Qui peut voir mon dossier médical ?",
+          "a": "Uniquement les professionnels habilités qui vous prennent en charge — et vous. Chaque accès est enregistré. Aucun tiers (assureur, annonceur, gestionnaire) n’y accède."
+        },
+        {
+          "q": "Comment supprimer mon compte ?",
+          "a": "Depuis votre espace, section Sécurité. La suppression est traitée dans les meilleurs délais ; les données que la loi impose de conserver le sont le temps requis, puis elles sont effacées."
+        }
+      ],
+      "faqContact": [
+        {
+          "q": "En combien de temps répondez-vous ?",
+          "a": "Dans les meilleurs délais — on est une équipe, pas un centre d’appels. En semaine, la plupart des demandes ont une réponse le jour même ; le week-end, dès la reprise."
+        },
+        {
+          "q": "Ce formulaire est-il le bon canal pour une urgence médicale ?",
+          "a": "Jamais. En cas d’urgence vitale, déclenchez une alerte SOS depuis la plateforme ou rendez-vous au service d’urgence le plus proche. Pour tout le reste — oui, ce formulaire est le bon endroit."
+        },
+        {
+          "q": "Le WhatsApp +237 686 487 271 est-il vraiment ouvert ?",
+          "a": "Oui. Touchez le bouton : la conversation s’ouvre avec un message pré-rempli identifiant votre espace (nom, rôle, numéro d’ordre le cas échéant). Complétez et envoyez."
+        }
+      ],
+      "formAutofill": "Connecté en tant que {{name}} — votre demande sera liée à ce compte.",
+      "motifMedecin": "Espace médecin",
+      "motifPersonnel": "Personnel de santé",
+      "motifPartenariat": "Partenariat",
+      "motifTech": "Bug ou idée technique",
+      "mailDemandIntro": "Ma demande :",
+      "mailMotif": "Motif : {{motif}}",
+      "mailSubjectLine": "Objet : {{subject}}",
+      "mailDetails": "Détails :",
+      "mailDetailsEmpty": "(à compléter)",
+      "socialCardTitle": "Suivez-nous sur les réseaux sociaux (@Medisecours_cmr_237)"
     },
     "apropos": {
       "title": "À propos de MediSecours",
@@ -3184,7 +3321,7 @@
       "verifiedTitle": "Des contenus relus, pas générés",
       "verifiedText": "Les protocoles et le catalogue de maladies sont relus par des professionnels de santé avant publication. Les photos et références utilisées sous licence sont attribuées dans les crédits des pages concernées. Les avis publiés sur la plateforme sont modérés.",
       "legalTitle": "Éditeur",
-      "legalText": "MediSecours est une plateforme numérique de santé éditée et exploitée par MediSecours, société de droit camerounais dont le siège est situé à Saint Jean, Etok-Koss, Yaoundé, Cameroun. Les mentions légales, la politique de confidentialité et les conditions d’utilisation sont consultables sur ce site.",
+      "legalText": "MediSecours est une plateforme numérique de santé éditée par l’équipe MediSecours, basée à Saint Jean, Etok-Koss, Yaoundé, Cameroun. Les mentions légales, la politique de confidentialité et les conditions d’utilisation sont consultables sur ce site.",
       "ctaRegister": "Créer un compte patient",
       "ctaContact": "Nous contacter"
     },
@@ -3203,7 +3340,7 @@
       "qData": "Que faites-vous de mes données de santé ?",
       "aData": "Vos données de santé sont accessibles uniquement à vous et à l’équipe soignante habilitée. Elles ne sont jamais vendues ni utilisées à des fins publicitaires. La politique de confidentialité détaille les finalités, les durées de conservation et vos droits (accès, rectification, suppression).",
       "qContact": "Comment joindre MediSecours ?",
-      "aContact": "Utilisez la page contact (réponse sous quelques jours ouvrés) ou écrivez à contact@medisecours.batirlepays.com. En cas d’urgence vitale, n’écrivez pas : utilisez l’alerte SOS de la plateforme.",
+      "aContact": "Utilisez la page contact ou écrivez à contact@medisecours.batirlepays.com — on répond dans les meilleurs délais. En cas d’urgence vitale, n’écrivez pas : utilisez l’alerte SOS de la plateforme.",
       "stillQuestions": "Une autre question ? Écrivez-nous",
       "readGuide": "Consulter le guide d’utilisation"
     },
@@ -3221,6 +3358,29 @@
       "errorTitle": "Service momentanément indisponible",
       "retry": "Réessayer",
       "noActionDesc": "Cette page reçoit la confirmation et la désinscription de la lettre santé MediSecours, via les liens de nos emails. Pour vous inscrire, utilisez le champ Newsletter du pied de page du site."
+    },
+    "adminLogin": {
+      "welcomeBannerTitle": "Portail d'administration",
+      "welcomeBannerDesc": "Cet espace est réservé aux administrateurs de la plateforme disposant d'une adresse du domaine interne.",
+      "restrictionNote": "Connexion restreinte aux administrateurs du domaine interne. Tout autre compte est refusé.",
+      "domainHint": "Adresse du domaine interne, par exemple admin@medisecours.batirlepays.com",
+      "title": "Connexion administrateur",
+      "description": "Saisissez vos identifiants pour accéder à la console d'administration.",
+      "emailLabel": "Adresse email interne",
+      "emailPlaceholder": "admin@medisecours.batirlepays.com",
+      "passwordLabel": "Mot de passe",
+      "passwordPlaceholder": "Votre mot de passe",
+      "submit": "Se connecter",
+      "submitting": "Connexion…",
+      "forgotPassword": "Mot de passe oublié ?",
+      "success": "Bienvenue.",
+      "badCredentials": "Identifiants invalides.",
+      "accountLocked": "Compte verrouillé temporairement après trop d'échecs. Réessayez plus tard.",
+      "accountBanned": "Ce compte a été banni.",
+      "accountDisabled": "Ce compte est désactivé.",
+      "emailNotVerified": "Confirmez votre adresse email avant de vous connecter.",
+      "tooManyAttempts": "Trop de tentatives de connexion. Réessayez dans une minute.",
+      "backToSite": "Retour au site"
     }
   }
 }

@@ -1592,6 +1592,11 @@ table th {
   font-feature-settings: 'ss01' on, 'cv11' on;
 }
 
+.dark .ms-page {
+  background: var(--color-primary-900);
+  color: var(--color-sable);
+}
+
 /* Conteneur commun des sections vitrine : marges latérales humaines. */
 .ms-container {
   width: 100%;
@@ -2352,4 +2357,27 @@ body.chat-open #app-topbar {
   body.chat-open #app-topbar {
     display: block;
   }
+}
+
+/* Page contact - trace ECG et flottement discret du visuel hero. */
+@keyframes ecgDraw {
+  0% { stroke-dashoffset: 1200; opacity: 0; }
+  12% { opacity: 1; }
+  55% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: -1200; opacity: 0; }
+}
+
+.ecg-line {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: ecgDraw 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0) rotate(var(--float-rotate, 0deg)); }
+  50% { transform: translateY(-10px) rotate(var(--float-rotate, 0deg)); }
+}
+
+.float-slow {
+  animation: floatSlow 7s ease-in-out infinite;
 }

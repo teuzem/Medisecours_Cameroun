@@ -111,7 +111,6 @@
       "maladiesItem": "Conditions & symptoms",
       "contactTitle": "Contact",
       "contactLine": "Emergency medical platform in Cameroon",
-      "emergencyItem": "Emergencies: {{number}}",
       "rightsReserved": "All rights reserved.",
       "newsletterSending": "Sending…",
       "newsletterErrorGeneric": "The service is temporarily unavailable. Please try again in a few minutes.",
@@ -125,7 +124,16 @@
       "faqItem": "FAQ",
       "aboutItem": "About",
       "joinUs": "Create an account",
-      "addressLine": "Saint Jean, Etok-Koss, Yaoundé, Cameroon"
+      "addressLine": "Saint Jean, Etok-Koss, Yaoundé, Cameroon",
+      "sosKicker": "Emergency",
+      "sosTitle": "Immediate danger?",
+      "sosText": "The right gesture, the nearest facility — or an SOS alert directly from the platform.",
+      "sosCta": "Trigger an SOS alert",
+      "platformTitle": "The platform",
+      "legalTitle": "Legal",
+      "socialTitle": "Follow MediSecours+",
+      "socialHandle": "Medisecours_cmr_237",
+      "phoneAria": "Call MediSecours+"
     },
     "floatingHelp": {
       "guide": "User guide"
@@ -627,7 +635,7 @@
         "primaryCta": "Create my account",
         "secondaryCta": "Explore the map",
         "point1": "Signed and traceable medical record",
-        "point2": "Data hosted in Cameroon",
+        "point2": "Data hosted on a European cloud VPS",
         "point3": "Healthcare staff and facilities",
         "mock": {
           "label": "Patient record in progress",
@@ -644,8 +652,8 @@
       },
       "emergency": {
         "title": "Immediate danger?",
-        "desc": "An online consultation never replaces emergency services. Call the national number.",
-        "call": "Call {{number}}"
+        "desc": "An online consultation never replaces emergency services. Trigger an SOS alert.",
+        "call": "Trigger an SOS alert"
       },
       "sosHome": {
         "title": "SOS alert: responders dispatched in 30 seconds",
@@ -873,7 +881,7 @@
         "title": "MediSecours helps you choose your next step.",
         "subtitle": "First aid steps, symptom guidance, finding a centre or a medical consultation: start from the person's actual situation.",
         "emergencyCta": "Emergency: what should I do?",
-        "callEmergency": "Call {{number}}",
+        "callEmergency": "Trigger an SOS alert",
         "disclaimer": "If the person is unresponsive, not breathing normally or bleeding heavily, call the emergency services immediately. Do not waste time filling in a form."
       },
       "situations": {
@@ -1001,7 +1009,7 @@
       "firstAid": "First aid steps",
       "consultDoctor": "See a doctor",
       "findCentre": "Find a centre",
-      "callEmergency": "Call {{number}}",
+      "callEmergency": "Trigger an SOS alert",
       "observedSigns": "Observed signs",
       "observedSignsDesc": "Describe what you see or feel, without trying to name a disease.",
       "reset": "Reset",
@@ -1094,7 +1102,7 @@
       "intro": "Search for a professional by name, speciality or availability. Check their profile before opening a conversation to ask for advice or arrange a consultation.",
       "dangerTitle": "Immediate danger",
       "dangerDesc": "Do not waste time looking for an online consultation. Contact the emergency services.",
-      "callEmergency": "{{label}}: {{number}}",
+      "callEmergency": "Trigger an SOS alert",
       "searchSrOnly": "Search for a doctor",
       "searchPlaceholder": "Doctor name or speciality",
       "filterSpecialitySrOnly": "Filter by speciality",
@@ -1281,7 +1289,7 @@
       "googleSignupFailed": "Sign-up with Google failed.",
       "eyebrow": "Create your space",
       "title": "Create an account",
-      "description": "Choose your profile, then enter only the information needed for your care.",
+      "description": "Choose your profile, then enter only the information needed to create your account.",
       "patientCardTitle": "Patient",
       "patientCardDesc": "First aid, centres, consultations and messaging.",
       "doctorCardTitle": "Doctor",
@@ -1650,7 +1658,7 @@
       "backHome": "Back to home",
       "stepPrefix": "Step {{number}}",
       "faq6": {
-        "a": "Call the emergency services on {{number}} without waiting for a reply in messaging or an online consultation.",
+        "a": "Use the platform’s SOS alert or reach the nearest emergency service — don’t wait for a reply in messaging.",
         "q": "What to do in case of immediate danger?"
       }
     },
@@ -1658,7 +1666,7 @@
       "eyebrow": "First aid library",
       "title": "First aid",
       "intro": "Search for an observable situation. In case of immediate danger, contact the emergency services or go to the nearest health centre.",
-      "callEmergency": "{{label}}: {{number}}",
+      "callEmergency": "Trigger an SOS alert",
       "orientationButton": "Orientation by symptoms",
       "searchSrOnly": "Search for a first aid guide",
       "searchPlaceholder": "E.g. burn, choking, seizure, wound...",
@@ -1779,6 +1787,7 @@
       "fallbackDesc": "New information is available.",
       "viewConversation": "View the conversation",
       "viewDetails": "View details",
+      "viewEmail": "Open in my inbox",
       "justNow": "Just now",
       "minutesAgo": "{{count}} min ago",
       "hoursAgo": "{{count}}h ago",
@@ -1965,7 +1974,21 @@
       "photoRegisterCaption": "Yaoundé General Hospital",
       "photoRegisterCredit": "Photo: Kondah (CC BY-SA 4.0)",
       "photoAccountCaption": "Doctor and nurse in the ward",
-      "photoAccountCredit": "Photo: Happi Raphael (CC BY-SA 4.0)"
+      "photoAccountCredit": "Photo: Happi Raphael (CC BY-SA 4.0)",
+      "photoAdminCaption": "Care team, Laquintinie Hospital (Douala)",
+      "photoAdminCredit": "Photo: Destiny Deffo (CC BY-SA 4.0)",
+      "adminHeadline": "The MediSecours+ admin console.",
+      "adminSubtitle": "Validating doctors and staff, managing facilities, reports and administrator promotions — in one place.",
+      "assuranceAdminValidation": "Doctors and health workers verified before going live",
+      "assuranceAdminModeration": "Reports and reviews read over every day",
+      "assuranceAdminPromotion": "Admin access granted or revoked",
+      "photoPersonnelCaption": "Laboratory technician, Douala hospital",
+      "photoPersonnelCredit": "Photo: Happi Raphael (CC BY-SA 4.0)",
+      "personnelHeadline": "Your ward, within reach.",
+      "personnelSubtitle": "Admission, care, lab, pharmacy and records: the team follows the patient without losing track.",
+      "assurancePersonnelValidation": "Your facility validates your account before access",
+      "assurancePersonnelTeam": "Files, acts and signatures followed as a team",
+      "assurancePersonnelAccess": "Encrypted access, reserved for your unit"
     },
     "components": {
       "emptyState": {
@@ -2866,14 +2889,14 @@
         "intro": "This notice identifies the publisher, the host and the terms of use of MediSecours, a digital health platform built for Cameroon.",
         "sections": {
           "editeur": [
-            "MediSecours is a digital health platform published and operated by MediSecours, a Cameroonian company registered in Saint Jean, Etok-Koss, Yaoundé, Cameroon.",
-            "The platform allows patients, doctors, healthcare staff and healthcare facilities to manage the care pathway: finding facilities, care requests, SOS emergencies, medical records, prescriptions and secure messaging.",
-            "Editorial management is the responsibility of the publishing entity. Full registration details appear on invoices and in official correspondence."
+            "MediSecours is a digital health platform published by the MediSecours team, based in Yaoundé, Cameroon.",
+            "The platform helps patients, doctors, health staff and facilities manage the care pathway: finding facilities, care requests, SOS emergencies, medical records, prescriptions and secure messaging.",
+            "Publication is handled by the platform’s editorial team. Contact details are published in the footer and on the Contact page."
           ],
           "hosting": [
-            "Platform data is hosted on servers located in Cameroon, in line with local data protection requirements for health data.",
-            "The infrastructure is built for high availability: replicas, daily encrypted backups and continuous service monitoring.",
-            "Domain names and security certificates can be verified directly by the user from their browser."
+            "Platform data is operated on a virtual private server (VPS) in the cloud of the German host Contabo, whose data centres are located in Europe, outside Cameroon. The server runs Ubuntu 24.04 and is administered with Coolify, the self-hosted open source orchestration platform.",
+            "The PostgreSQL database is self-hosted on this same VPS, as a Coolify-managed resource: no external cloud database is used. The domain medisecours.batirlepays.com was purchased from the international registrar Hostinger, which manages the DNS zone; HTTPS traffic is terminated at Coolify’s Traefik reverse proxy, which automatically obtains and renews Let’s Encrypt certificates.",
+            "Availability relies on Coolify health checks, daily database backups (pg_dump, kept on the VPS under restricted access), strengthened authentication for sensitive accounts (MFA, access keys) and logging of every access to the medical record."
           ],
           "contact": [
             "Any request regarding the platform, personal data or intellectual property can be sent through the platform contact form or to the email address published in the footer.",
@@ -2881,7 +2904,7 @@
           ],
           "property": [
             "The platform elements (structure, texts, graphics, brand and code) belong to the publisher or are used under licence.",
-            "Photographs of healthcare facilities and medical illustrations are distributed under licences compatible with attribution to the platform.",
+            "Photographs illustrating care facilities and medical illustrations are used under compatible open licences (Creative Commons) with attribution of their authors; each visual credits its source.",
             "Any reproduction, representation or adaptation, in whole or in part, without prior written authorisation, is prohibited."
           ],
           "liability": [
@@ -2912,21 +2935,21 @@
           "purposes": [
             "Providing the platform services: medical record, consultations, SOS emergencies, prescriptions, messaging and directories.",
             "Securing the platform, preventing fraud and tracing access to medical records, as required for health data traceability.",
-            "Producing aggregated, non-identifying activity indicators, to improve the service and support health planning.",
+            "Build aggregated, non-identifying activity indicators, to improve the service and support health planning.",
             "The legal basis is your consent for optional services, performance of the contract for requested services, and the platform legitimate interest for security and service improvement."
           ],
           "recipients": [
             "The healthcare professionals caring for the patient, strictly within their care relationship, and the patient practising facilities.",
             "Emergency dispatch teams, when an intervention is triggered by the patient.",
             "Administrative and judicial authorities, solely on legal requisition or applicable legal obligation.",
-            "Our technical subcontractors (hosting, backup, notifications) act on instruction, with confidentiality and location commitments.",
+            "The platform’s technical providers are Contabo (VPS infrastructure), Hostinger (domain registration and DNS), Brevo (primary carrier of transactional email) and Resend (automatic fallback if the Brevo quota is exhausted); they process only the data strictly necessary for those services, under contract, and do not access clinical content: emails contain no record, no diagnosis, no vital signs.",
             "No health data is sold, rented or transferred to third parties for commercial purposes."
           ],
           "retention": [
-            "Medical record: kept for the statutory retention period of health records, then archived or deleted according to applicable obligations.",
-            "Account and identification data: kept for the life of the account, then deleted subject to evidence and invoicing obligations.",
-            "Professional supporting documents: kept for the duration of practice, then purged unless a control obligation applies.",
-            "Connection and traceability logs: kept for the period recommended by health data security frameworks."
+            "Medical record: kept for as long as the legal obligations applicable to health records require, then archived or destroyed per the documented procedures.",
+            "Account and identification data: kept for the duration of the account, then deleted subject to evidence and billing obligations.",
+            "Proof of practice documents: kept for the duration of practice, then purged except for audit obligations.",
+            "Connection and record-access logs: kept for as long as needed for security and traceability, then deleted."
           ],
           "rights": [
             "You can at any time view and correct your data from your profile, request deletion, request restriction of processing or exercise your right to portability.",
@@ -2936,13 +2959,13 @@
           ],
           "security": [
             "Exchanges are encrypted (TLS) between your browser and our servers, and between our servers and the database.",
-            "Passwords are hashed with a slow salted algorithm; they are never stored in clear and cannot be recovered.",
-            "Medical documents and supporting files are encrypted at rest, and access is logged, nominative and timestamped.",
-            "Backups are encrypted, regularly tested and kept outside the production site."
+            "Passwords are hashed with a slow, salted algorithm; they are never stored in clear text nor retrievable.",
+            "Medical documents and supporting documents are stored on the VPS disk with server-side private access control (no direct URL access), and every access is logged, nominative and timestamped.",
+            "Daily database backups (pg_dump) are kept on the VPS per the documented procedure; restore tests are run before any structural schema repair."
           ],
           "cookies": [
             "Strictly necessary technical cookies (authenticated session, language and theme preferences) require no consent.",
-            "Audience measurement is aggregated and anonymised: it cannot be used to re-identify you.",
+            "No third-party audience measurement is dropped: only internal aggregated, non-identifying indicators are produced, without any possibility of re-identification.",
             "No third-party advertising cookie is set on the home page, and no tracker transfers your health data to a third party.",
             "You can delete cookies at any time from your browser settings, at the cost of being logged out of current sessions."
           ]
@@ -2972,19 +2995,19 @@
           ],
           "medical": [
             "Care acts are performed by duly authorised professionals, within their duties and according to professional standards.",
-            "The platform is neither medical advice, nor a prescription, nor a diagnosis. In a life-threatening emergency, call the emergency number immediately.",
+            "The platform is neither medical advice, nor a prescription, nor a diagnosis. In an emergency, go immediately to the nearest emergency service.",
             "Health information published on the platform (reviews, ratings, reports) is experiential feedback and carries no medical value.",
             "Liability for a care act remains that of the professional who performed it; the platform ensures traceability and non-repudiation."
           ],
           "suspension": [
             "An account may be suspended for serious breach, fraud, fake reviews or behaviour harming others.",
             "Except in medical or legal emergency, suspension is notified with its reasons and remains open to appeal.",
-            "Healthcare staff whose average published review rating falls below the platform threshold are suspended: the reason and date are kept, and reactivation is possible after review of the file."
+            "Health staff whose average rating from published reviews falls below the platform’s defined threshold may be suspended: the reason and date are kept and reactivation is possible after a review of the case."
           ],
           "userData": [
             "You remain the owner of the content you publish and of the data you enter in your record.",
             "By publishing a review, you grant us a non-exclusive, free licence to display it on the platform and share it across the platform channels.",
-            "You may request the removal of a review; applicable security and traceability obligations are then respected."
+            "You may request the removal of a review; the request is handled within a reasonable time and the legal access traceability is maintained."
           ],
           "disputes": [
             "Any complaint about the use of the platform is addressed to our customer service, which aims to respond as soon as possible.",
@@ -2998,7 +3021,7 @@
         "sections": {
           "cadre": [
             "This charter sets out the legal framework under which MediSecours, a digital health platform built for Cameroon, collects, processes, stores and protects the health data of people who use its services.",
-            "MediSecours is subject to the following instruments: Law No. 2024/017 of 23 December 2024 on the protection of personal data in Cameroon; Law No. 2010/012 of 21 December 2010 on cybersecurity and cybercrime in Cameroon; Law No. 2010/021 of 21 December 2010 on electronic commerce in Cameroon; Law No. 96/03 of 4 January 1996, the health sector framework law of Cameroon; Law No. 90/035 of 10 August 1990 on the practice and organisation of medicine in Cameroon; Law No. 64/LF/23 of 13 November 1964 on the protection of public health; the African Charter on Human and Peoples’ Rights, in particular Article 16; the African Union Convention on Cyber Security and Personal Data Protection (Malabo, 2014), which entered into force in June 2023; as well as the National Digital Health Strategic Plan (PSNSN 2020-2024, then 2026-2030) published by the Ministry of Public Health.",
+            "MediSecours is subject to the following instruments: Law No. 2024/017 of 23 December 2024 on the protection of personal data in Cameroon; Law No. 2010/012 of 21 December 2010 on cybersecurity and cybercrime in Cameroon; Law No. 2010/021 of 21 December 2010 on electronic commerce in Cameroon; Law No. 96/03 of 4 January 1996 establishing the framework law on health in Cameroon; Law No. 90/035 of 10 August 1990 on the practice and organisation of medicine in Cameroon; Law No. 64/LF/23 of 13 November 1964 on the protection of public health; the African Charter on Human and Peoples’ Rights, in particular Article 16; the African Union Convention on Cyber Security and Personal Data Protection (Malabo, 2014), which entered into force in June 2023; as well as the national digital health strategic plan published by the Ministry of Public Health.",
             "Law No. 2024/017 of 23 December 2024 treats health data as sensitive personal data. Its processing is subject to prior formalities and to strengthened oversight by the Personal Data Protection Authority (APDP)."
           ],
           "donnees": [
@@ -3011,15 +3034,15 @@
             "The performance of the care contract that binds the person to the health facility or professional looking after them constitutes the primary basis of processing: without it, no act of care can be coordinated.",
             "The person’s explicit and revocable consent, collected when the account is created or before a specific act, for example triggering a SOS alert or sharing a medical document.",
             "The vital interests of the person when they are unable to give consent (medical emergency, unconsciousness, a child at risk).",
-            "Compliance with a legal obligation to which the controller is subject (birth registration, health surveillance, epidemiological monitoring, national health statistics transmitted in aggregated and anonymised form).",
-            "Public interest for aggregated and anonymised data transmitted to the Ministry of Public Health under the National Health Information System (DHIS2)."
+            "Compliance with a legal obligation to which the controller is subject (for example, transmission of information to the competent authorities, solely upon written and proportionate legal requisition).",
+            "Public interest: any sharing of data with the Ministry of Public Health would take place only in aggregated and anonymised form, within the National Health Information System (DHIS2), with no identifiable data and no individual transmission."
           ],
           "principes": [
             "Specified, explicit and legitimate purpose: every item collected serves a declared objective (care coordination, continuity of care, patient safety, legal compliance). No data is processed for a purpose incompatible with the reason it was collected.",
             "Data minimisation: only the data strictly necessary for the service is requested. Optional fields are identified as optional and never used for commercial profiling.",
             "Accuracy and currency: data is verified at every interaction; the person can correct most of it themselves from their profile.",
             "Transparency: this charter, the privacy policy and the legal notices are accessible without an account, in clear and understandable language.",
-            "Limited retention: health records are kept for twenty (20) years from closure, then archived as provided by law before secure destruction. Account data is deleted within twelve (12) months of definitive account closure upon request.",
+            "Limited retention: health records are kept for as long as needed for the declared purposes and for the legal obligations applicable to medical records, then archived or destroyed per the documented procedures. Account data is deleted within twelve (12) months of definitive account closure upon request.",
             "Integrity and confidentiality: restricted access, encryption, access journaling and documented disposal procedures."
           ],
           "secret": [
@@ -3039,28 +3062,29 @@
             "Right to lodge a complaint: you can refer the matter to the Personal Data Protection Authority (APDP) created by Law No. 2024/017, as well as to the Ministry of Public Health for any observed breach."
           ],
           "securite": [
-            "Hosting: data is hosted on servers located in Cameroon, in line with national health data protection obligations. No health data is transferred outside the country without a legal basis or express authorisation.",
-            "Encryption: exchanges between your device and the platform are encrypted (TLS). Passwords are never stored in clear text: they are hashed with resistant algorithms. Backups are themselves encrypted.",
-            "Access journal: every access, creation, modification or export of the record is recorded (identity, timestamp, reason). This journal cannot be altered and is retained as required by law.",
-            "Physical and organisational security: restricted access to premises, daily backup procedures, restore testing, strong password policy, two-factor authentication for sensitive accounts.",
+            "Hosting: data is hosted on a virtual private server (VPS) in the cloud of the German host Contabo, whose data centres are located in Europe, outside Cameroon. The server runs Ubuntu 24.04 and is administered with Coolify, the self-hosted open source orchestration platform. The PostgreSQL database is self-hosted on this same VPS, as a Coolify-managed resource; no external cloud database is used. The domain medisecours.batirlepays.com was purchased from the international registrar Hostinger, which manages the DNS zone; HTTPS traffic is terminated at Coolify’s Traefik reverse proxy, which automatically obtains and renews Let’s Encrypt certificates.",
+            "Encryption: exchanges between your device and the platform are encrypted (TLS). Passwords are never stored in clear text: they are hashed with resistant algorithms. Backups are produced daily via pg_dump per the documented procedure.",
+            "Access journal: every access, creation, modification or export of the record is recorded (identity, timestamp, reason). This journal is protected against tampering and retained as required by law.",
+            "Physical and organisational security: VPS access restricted to SSH key and firewall; infrastructure secrets outside the git repository; strong password policy; two-factor authentication (MFA) for sensitive accounts; revocable sessions; security audit log.",
+            "Protecting data outside the country: because the VPS is located in Europe, outside Cameroon, your data is stored there under the hosting contract and technical safeguards (TLS, nominative journaled access, SSH key, daily pg_dump backups under restricted access on the VPS). No health data is transferred to any third party outside this framework; no commercial transfer takes place. You may request export or erasure of your data at any time as described in the “Your rights” section.",
             "Incident notification: any incident likely to affect your data is notified to the Personal Data Protection Authority and to the persons concerned within the timeframes provided by Law No. 2024/017."
           ],
           "destinataires": [
             "The qualified health professionals at your facility, strictly within your care relationship.",
             "The facilities where you have opened a record, each only for the patients they follow.",
-            "The Ministry of Public Health, only in aggregated and anonymised form, under the National Health Information System (DHIS2) and the Strategic Planning of Universal Health Coverage.",
-            "Civil status services (BUNEC), for the single declaration of births registered on the platform, as provided by the applicable texts.",
+            "The Ministry of Public Health: only in aggregated and anonymised form, if a transmission is required by regulation under the National Health Information System (DHIS2) — no individual data is transmitted.",
+            "Civil registry services receive no health data from the platform.",
             "Judicial and administrative authorities only upon a written, reasoned and proportionate legal requisition, and never on a preventive or exploratory basis.",
             "No commercial third party, advertising network, behavioural analytics platform or marketing service provider ever receives health data."
           ],
           "limites": [
             "MediSecours is a care coordination platform, not a medical device. It makes no diagnosis and issues no fitness certificate. Care acts are carried out under the sole responsibility of the qualified professionals looking after you.",
-            "In case of clinical doubt, worrying symptom or vital emergency, contact 119 immediately or go to the nearest emergency service. The platform does not replace hospital reception or care.",
+            "In case of clinical doubt, worrying symptoms or vital emergency, go immediately to the nearest emergency service: the platform does not replace hospital reception or care.",
             "The platform cannot be held liable for inaccurate information you entered yourself; it invites you to review it regularly.",
             "Opinions and content published by users are the sole responsibility of their authors; they are moderated and can be removed upon substantiated report."
           ],
           "contact": [
-            "For any question about this charter, your health data or the exercise of your rights: contact@medisecours.batirlepays.com, or the platform’s contact form. We reply within one (1) business day.",
+            "For any question about this charter, your health data or exercising your rights: contact@medisecours.batirlepays.com, or the platform’s contact form. We will get back to you as soon as possible.",
             "The Personal Data Protection Authority (APDP), created by Law No. 2024/017 of 23 December 2024, is competent for any complaint relating to processing of your personal data.",
             "The Ministry of Public Health (MINSANTE) is competent for any breach relating to the quality and safety of care."
           ]
@@ -3077,7 +3101,7 @@
       "healthDataLimites": "Limitations and responsibilities",
       "healthDataContact": "Supervisory authorities and contact",
       "supportTitle": "A question about this document?",
-      "supportBody": "Write to us: we answer within one (1) business day.",
+      "supportBody": "Write to us: we will get back to you as soon as possible.",
       "supportCta": "Write to support"
     },
     "search": {
@@ -3134,10 +3158,10 @@
     },
     "contact": {
       "title": "Contact us",
-      "intro": "A question about your account, a report, a partnership request or a data concern? Write to us: every message is read by a person, not a robot.",
+      "intro": "A question about your account, a report, a partnership or your personal data? Write to us — the team reads and replies.",
       "supportEmailLabel": "Support",
       "supportEmailNote": "We reply within a few business days.",
-      "emergencyNote": "In case of immediate danger, do not use this form: call {{number}} or open the health map and trigger an SOS alert.",
+      "emergencyNote": "In case of immediate danger, do not use this form: open the health map and trigger an SOS alert, or go to the nearest emergency service.",
       "formTitle": "Your message",
       "nameLabel": "Name",
       "namePlaceholder": "Your full name",
@@ -3161,7 +3185,120 @@
       "errorGeneric": "Sending failed. Please try again in a few minutes.",
       "messageTooShort": "Your message must be at least 10 characters long.",
       "consentRequired": "Tick the consent box to send the form.",
-      "sendAnother": "Send another message"
+      "sendAnother": "Send another message",
+      "identityOutro": "Could you get back to me and let me know the next step?",
+      "mailSubject": "MediSecours+ contact — {{space}}",
+      "heroEyebrow": "CONTACT · MEDISECOURS+ SUPPORT",
+      "heroTitle": "Write to us. We read every word.",
+      "heroLede": "A bug, a question about your account, a report, a partnership, press, or just something to tell us: your message is read by the MediSecours+ team, and we answer.",
+      "heroCtaMessage": "Write a message",
+      "heroCtaWhatsapp": "WhatsApp: +237 686 487 271",
+      "heroMetaAddress": "Saint Jean Ingénieur, Etok-Koss — Simbock, Yaoundé",
+      "heroMetaPhones": "+237 671 766 621 · +237 692 752 517",
+      "heroVisualTitle": "New request received",
+      "heroVisualBody": "Hello, I’d like my facility listing verified…",
+      "heroVisualSupport": "Sent to support",
+      "heroVisualMotif": "Reason: health facility",
+      "heroVisualAdmin": "Support notified",
+      "heroVisualAdminText": "Push + official email sent to the manager",
+      "heroVisualCaption": "Each message creates an internal support notification — nothing gets missed.",
+      "channelsTitle": "All our channels",
+      "channelsLede": "Prefer to write, call or come see us? Choose — the conversation starts with your details already in place.",
+      "channelsEmailKicker": "EMAIL",
+      "channelsEmailText": "For the things that need depth — records, facilities, press.",
+      "channelsWhatsappKicker": "WHATSAPP",
+      "channelsWhatsappText": "We recognise you from the first message — the conversation starts from your workspace.",
+      "channelsPhoneKicker": "PHONE",
+      "channelsPhoneText": "Tap a number — we pick up.",
+      "channelsAddressKicker": "THE TEAM",
+      "channelsAddressText": "Saint Jean Ingénieur, Etok-Koss — Simbock, Yaoundé",
+      "channelsAddressCta": "Directions",
+      "socialOpenAria": "MediSecours+ on {{network}}",
+      "mapTitle": "Saint Jean Ingénieur, Etok-Koss",
+      "mapText": "This is where everything is designed and built: product, engineering, support — in Simbock, Yaoundé.",
+      "mapCta": "Directions in Google Maps",
+      "mapEmbedTitle": "Map — Saint Jean Ingénieur, Etok-Koss, Simbock, Yaoundé",
+      "faqTitle": "The questions we’re asked most",
+      "faqLede": "Short answers, written by the team — no jargon, no fine print.",
+      "faqGroupAccount": "The account",
+      "faqGroupPros": "Doctors & facilities",
+      "faqGroupData": "Data & hosting",
+      "faqGroupContact": "Reaching us",
+      "faqAccount": [
+        {
+          "q": "Is creating my account really free?",
+          "a": "Yes. Patient, verified doctor, health staff, facility: creating an account and most services cost nothing. If a service becomes paid one day, it will be clearly announced before payment — never quietly."
+        },
+        {
+          "q": "Why is my doctor account waiting for validation?",
+          "a": "Every doctor account is verified before publication (practice number, supporting documents, photo). That is what makes the directory reliable for patients. If validation takes too long, write to us through this form with “Doctor workspace” — we can speed up the review."
+        },
+        {
+          "q": "I forgot my password.",
+          "a": "On the sign-in page, “Forgot password” sends a reset link valid for one hour. If it doesn’t arrive, check your junk mail, then write to us — we’ll sort it out."
+        },
+        {
+          "q": "Can I change my email address or number?",
+          "a": "Yes, from your profile. For doctor or staff accounts, some changes trigger a re-validation of documents before full reactivation — deliberately, to keep the directory accurate."
+        }
+      ],
+      "faqPros": [
+        {
+          "q": "How do I get my facility validated?",
+          "a": "Create your facility account, then upload the requested documents (facility accreditation, director’s identity). The team verifies them, and you get access to the management dashboard."
+        },
+        {
+          "q": "I’m a doctor: how do I appear in the directory?",
+          "a": "After your practice number is validated, complete your profile: specialty, availability, professional photo. You become visible to patients and can receive their messages."
+        },
+        {
+          "q": "How do I report an incorrect listing or a fake review?",
+          "a": "From the listing in question, use “Report”. Every report is read, verified, then corrected or rejected with a reason. Repeated false reports lead to suspension — that’s deliberate."
+        },
+        {
+          "q": "I’m leaving the facility: what happens to my access?",
+          "a": "Your personal account is deactivated and your sessions closed. Records follow the facility’s continuity-of-care protocol — not your personal phone."
+        }
+      ],
+      "faqData": [
+        {
+          "q": "Where is my data actually hosted?",
+          "a": "On a virtual private server (VPS) at Contabo, in Germany (Europe), administered with Coolify. The PostgreSQL database lives on that same server; the domain is registered with Hostinger. Nothing is handed to an external cloud database."
+        },
+        {
+          "q": "Who can see my medical record?",
+          "a": "Only the qualified professionals caring for you — and you. Every access is logged. No third party (insurer, advertiser, manager) can access it."
+        },
+        {
+          "q": "How do I delete my account?",
+          "a": "From your space, in Security. Deletion is processed as soon as possible; data the law requires us to keep is kept for the required period, then erased."
+        }
+      ],
+      "faqContact": [
+        {
+          "q": "How fast do you reply?",
+          "a": "As soon as possible — we’re a team, not a call centre. On weekdays most requests get an answer the same day; on weekends, as soon as we’re back."
+        },
+        {
+          "q": "Is this form the right channel for a medical emergency?",
+          "a": "Never. In a life-threatening emergency, trigger an SOS alert from the platform or go to the nearest emergency service. For everything else — yes, this form is the right place."
+        },
+        {
+          "q": "Is the WhatsApp +237 686 487 271 actually open?",
+          "a": "Yes. Tap the button: the chat opens with a pre-filled message identifying your workspace (name, role, practice number if any). Complete it and send."
+        }
+      ],
+      "formAutofill": "Signed in as {{name}} — your request will be linked to this account.",
+      "motifMedecin": "Doctor workspace",
+      "motifPersonnel": "Health staff",
+      "motifPartenariat": "Partnership",
+      "motifTech": "Bug or technical idea",
+      "mailDemandIntro": "My request:",
+      "mailMotif": "Reason: {{motif}}",
+      "mailSubjectLine": "Subject: {{subject}}",
+      "mailDetails": "Details:",
+      "mailDetailsEmpty": "(to fill in)",
+      "socialCardTitle": "Follow us on social networks (@Medisecours_cmr_237)"
     },
     "apropos": {
       "title": "About MediSecours",
@@ -3184,7 +3321,7 @@
       "verifiedTitle": "Reviewed content, not generated",
       "verifiedText": "First-aid protocols and the conditions catalogue are reviewed by health professionals before publication. Licensed photos and references are credited on the relevant pages. Reviews published on the platform are moderated.",
       "legalTitle": "Publisher",
-      "legalText": "MediSecours is a digital health platform published and operated by MediSecours, a company incorporated in Cameroon with its registered office in Saint Jean, Etok-Koss, Yaoundé, Cameroon. Legal notices, privacy policy and terms of use are available on this site.",
+      "legalText": "MediSecours is a digital health platform published by the MediSecours team, based in Saint Jean, Etok-Koss, Yaoundé, Cameroon. The legal notice, privacy policy and terms of use are available on this site.",
       "ctaRegister": "Create a patient account",
       "ctaContact": "Contact us"
     },
@@ -3203,7 +3340,7 @@
       "qData": "What do you do with my health data?",
       "aData": "Your health data is accessible only to you and the authorised care team. It is never sold or used for advertising. The privacy policy details purposes, retention periods and your rights (access, rectification, erasure).",
       "qContact": "How do I reach MediSecours?",
-      "aContact": "Use the contact page (we reply within a few business days) or write to contact@medisecours.batirlepays.com. In a life-threatening emergency, do not write: use the platform's SOS alert.",
+      "aContact": "Use the contact page or write to contact@medisecours.batirlepays.com — we reply as soon as possible. In a life-threatening emergency, do not write: use the platform’s SOS alert.",
       "stillQuestions": "Another question? Write to us",
       "readGuide": "Read the user guide"
     },
@@ -3221,6 +3358,29 @@
       "errorTitle": "Service temporarily unavailable",
       "retry": "Try again",
       "noActionDesc": "This page handles confirmation and unsubscribe requests for the MediSecours health letter, via the links in our emails. To subscribe, use the Newsletter field in the site footer."
+    },
+    "adminLogin": {
+      "welcomeBannerTitle": "Administration portal",
+      "welcomeBannerDesc": "This space is reserved for platform administrators holding an address on the internal domain.",
+      "restrictionNote": "Restricted to administrators on the internal domain. Any other account is refused.",
+      "domainHint": "Internal domain address, e.g. admin@medisecours.batirlepays.com",
+      "title": "Administrator sign-in",
+      "description": "Enter your credentials to access the administration console.",
+      "emailLabel": "Internal email address",
+      "emailPlaceholder": "admin@medisecours.batirlepays.com",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Your password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "forgotPassword": "Forgot password?",
+      "success": "Welcome.",
+      "badCredentials": "Invalid credentials.",
+      "accountLocked": "Account temporarily locked after too many attempts. Try again later.",
+      "accountBanned": "This account has been banned.",
+      "accountDisabled": "This account is disabled.",
+      "emailNotVerified": "Verify your email address before signing in.",
+      "tooManyAttempts": "Too many sign-in attempts. Try again in a minute.",
+      "backToSite": "Back to website"
     }
   }
 }
