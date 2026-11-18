@@ -47,7 +47,7 @@ function SidebarBlock({ children, className = '' }: { children: React.ReactNode;
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { t, i18n } = useTranslation()
-  const { user, isAuthenticated, isAdmin, mounted, logout } = useAuth()
+  const { user, isAuthenticated, isAdmin, isSuperAdmin, mounted, logout } = useAuth()
   const pathname = usePathname()
   const router = useRouter()
 
@@ -62,6 +62,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         { href: '/admin/utilisateurs', label: t('admin.layout.navUtilisateurs'), icon: Users },
         { href: '/admin/medecins', label: t('admin.layout.navMedecins'), icon: Stethoscope, badge: 'pending' },
         { href: '/admin/centres', label: t('admin.layout.navCentres'), icon: Building2 },
+        ...(isSuperAdmin ? [{ href: '/admin/promotions', label: t('admin.layout.navPromotions'), icon: ShieldCheck }] : []),
       ],
     },
     {
@@ -76,6 +77,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         { href: '/admin/catalogue', label: t('admin.layout.navCatalogue'), icon: BookOpen },
         { href: '/admin/protocoles', label: t('admin.layout.navProtocoles'), icon: ClipboardCheck },
         { href: '/admin/signalements', label: t('admin.layout.navSignalements'), icon: Flag, badge: 'reports' },
+        { href: '/admin/demandes-contact', label: t('admin.layout.navDemandes'), icon: LifeBuoy },
         { href: '/admin/avis-etablissements', label: t('admin.layout.navAvisEtablissements'), icon: Star },
         { href: '/admin/parametres', label: t('admin.layout.navParametres'), icon: Settings },
         { href: '/admin/securite', label: t('admin.layout.navSecurite'), icon: ShieldCheck },
@@ -100,6 +102,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       title: t('admin.layout.pageMeta.centresTitle'),
       subtitle: t('admin.layout.pageMeta.centresSubtitle'),
     },
+    '/admin/promotions': {
+      title: t('admin.layout.pageMeta.promotionsTitle'),
+      subtitle: t('admin.layout.pageMeta.promotionsSubtitle'),
+    },
     '/admin/catalogue': {
       title: t('admin.layout.pageMeta.catalogueTitle'),
       subtitle: t('admin.layout.pageMeta.catalogueSubtitle'),
@@ -111,6 +117,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     '/admin/signalements': {
       title: t('admin.layout.pageMeta.signalementsTitle'),
       subtitle: t('admin.layout.pageMeta.signalementsSubtitle'),
+    },
+    '/admin/demandes-contact': {
+      title: t('admin.layout.pageMeta.demandesTitle'),
+      subtitle: t('admin.layout.pageMeta.demandesSubtitle'),
     },
     '/admin/avis-etablissements': {
       title: t('admin.layout.pageMeta.avisEtablissementsTitle'),

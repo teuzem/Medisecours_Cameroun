@@ -21,7 +21,7 @@ class ContactMessage
     public const STATUS_NEW = 'new';
     public const STATUS_ARCHIVED = 'archived';
 
-    public const MOTIFS = ['general', 'compte', 'donnees', 'signalement', 'etablissement', 'presse'];
+    public const MOTIFS = ['general', 'compte', 'medecin', 'personnel', 'etablissement', 'donnees', 'signalement', 'partenariat', 'presse', 'tech'];
 
     private const MOTIF_LENGTH = 40;
     private const NAME_LENGTH = 120;

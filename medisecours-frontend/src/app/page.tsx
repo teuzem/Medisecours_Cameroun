@@ -32,7 +32,7 @@ import api from '../api/axios'
 import { extractArray } from '../lib/api'
 import type { CarteCentre } from '../lib/carte'
 import EstablishmentLogo from '../components/ui/EstablishmentLogo'
-import { emergencyCallHref, EMERGENCY_NUMBER } from '@/config/firstAid'
+
 
 const SOLUTION_ITEMS = [
   { key: 'sos', icon: Siren },
@@ -48,7 +48,7 @@ const SOLUTION_ITEMS = [
 const ROLE_ITEMS = [
   { key: 'patient', icon: User, href: '/register' },
   { key: 'medecin', icon: Stethoscope, href: '/register' },
-  { key: 'personnel', icon: ClipboardCheck, href: '/personnel' },
+  { key: 'personnel', icon: ClipboardCheck, href: '/personnel/inscription' },
   { key: 'etablissement', icon: Building2, href: '/espace-etablissement' },
 ] as const
 
@@ -380,12 +380,13 @@ export default function LandingPage() {
             <Siren className="h-5 w-5" aria-hidden="true" />
             {t('visitor.landing.emergency.title')}
           </p>
-          <a
-            href={emergencyCallHref()}
+          <Link
+            href="/sos"
             className="inline-flex min-h-10 items-center gap-2 rounded-md bg-white px-4 text-sm font-semibold text-[var(--color-urgence-600)] transition hover:bg-white/90"
           >
-            {EMERGENCY_NUMBER}
-          </a>
+            <Siren className="h-4 w-4" aria-hidden="true" />
+            {t('visitor.landing.emergency.call')}
+          </Link>
         </div>
       </section>
 

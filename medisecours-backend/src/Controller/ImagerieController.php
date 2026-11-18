@@ -352,6 +352,7 @@ class ImagerieController extends AbstractController
                     $scheduledAt->format('d/m/Y à H:i'),
                     $examen->getSalle(),
                     '/patient/dossier',
+                    $examen->getCentre(),
                 );
             } catch (\Throwable) {
                 // L'email ne bloque pas la programmation.
@@ -570,7 +571,7 @@ class ImagerieController extends AbstractController
                 '/patient/dossier',
             );
             try {
-                $this->clinicalMailer->sendResultsAvailableEmail($patient, (string) $examen->getLibelle(), (string) $examen->getNumero(), '/patient/dossier');
+                $this->clinicalMailer->sendResultsAvailableEmail($patient, (string) $examen->getLibelle(), (string) $examen->getNumero(), '/patient/dossier', $examen->getCentre());
             } catch (\Throwable) {
                 // L'email ne bloque pas la publication.
             }

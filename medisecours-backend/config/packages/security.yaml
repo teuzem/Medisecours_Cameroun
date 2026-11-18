@@ -26,6 +26,7 @@ security:
 
         # ── Authentification ──────────────────────────────────────────────────
         - { path: ^/api/auth/login,            methods: [POST], roles: PUBLIC_ACCESS }
+        - { path: ^/api/auth/admin-login,      methods: [POST], roles: PUBLIC_ACCESS }
         - { path: ^/api/auth/register,         methods: [POST], roles: PUBLIC_ACCESS }
         - { path: ^/api/auth/google,           methods: [POST], roles: PUBLIC_ACCESS }
         - { path: ^/api/auth/verify-email,     methods: [GET],  roles: PUBLIC_ACCESS }
@@ -88,6 +89,9 @@ security:
 
         # Santé API (monitoring)
         - { path: ^/api/health, methods: [GET], roles: PUBLIC_ACCESS }
+        # Actifs publics des emails officiels (cachet établissement, signature du représentant).
+        - { path: ^/api/public/assets/cachet/, methods: [GET], roles: PUBLIC_ACCESS }
+        - { path: ^/api/public/assets/signature/, methods: [GET], roles: PUBLIC_ACCESS }
         # Flux iCalendar des rappels santé : public mais protégé par un jeton
         # non devinable (abonnement Google Agenda / Apple Calendar / Outlook).
         - { path: ^/api/agenda/feed\.ics$, methods: [GET], roles: PUBLIC_ACCESS }

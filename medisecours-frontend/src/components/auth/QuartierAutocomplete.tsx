@@ -197,7 +197,7 @@ export default function QuartierAutocomplete({
   return (
     <div ref={wrapRef} className="relative">
       <div className="relative">
-        <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
         <input
           value={value}
           onChange={(event) => {
@@ -248,7 +248,7 @@ export default function QuartierAutocomplete({
                     {item.label}
                   </span>
                   {item.detail && (
-                    <span className="block truncate text-xs text-slate-400">{item.detail}</span>
+                    <span className="block truncate text-xs text-slate-500">{item.detail}</span>
                   )}
                 </span>
               </button>

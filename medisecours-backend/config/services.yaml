@@ -7,6 +7,10 @@
 parameters:
   app.frontend_url_default: 'https://medisecours.batirlepays.com'
   app.frontend_url: '%env(default:app.frontend_url_default:FRONTEND_URL)%'
+  # Domaine e-mail interne réservé au portail d'administration (/brenyayel-admin).
+  # Tout autre domaine (gmail, microsoft, yahoo...) est refusé.
+  app.admin_email_domain_default: 'medisecours.batirlepays.com'
+  app.admin_email_domain: '%env(default:app.admin_email_domain_default:ADMIN_EMAIL_DOMAIN)%'
   app.mailer_dsn_default: 'null://null'
   app.sender_email_default: 'support@medisecours.batirlepays.com'
   app.sender_email: '%env(default:app.sender_email_default:MAILER_SENDER_EMAIL)%'
@@ -83,6 +87,7 @@ services:
       string $brevoApiKey: '%app.brevo_api_key%'
       string $resendApiKey: '%app.resend_api_key%'
       string $frontendUrl: '%app.frontend_url%'
+      string $adminEmailDomain: '%app.admin_email_domain%'
       string $googleCalendarClientId: '%app.google_calendar_client_id%'
       string $googleCalendarClientSecret: '%app.google_calendar_client_secret%'
       string $googleCalendarRedirectUri: '%app.google_calendar_redirect_uri%'

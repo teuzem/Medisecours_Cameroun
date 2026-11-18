@@ -59,7 +59,7 @@ class RappelEmailService
     /**
      * @param array{type:string, titre:string, detail:string, date:\DateTimeImmutable, linkPath:string, location?:?string, uid:string} $reminder
      */
-    public function sendReminder(User $user, array $reminder): bool
+    public function sendReminder(User $user, array $reminder, ?\App\Entity\CentreDeSante $establishment = null): bool
     {
         $emailAddress = $user->getEmail();
         if (!$emailAddress) {
@@ -108,6 +108,7 @@ class RappelEmailService
             $body,
             'Vous recevez cet email parce que ce rappel concerne votre compte MediSecours+ ou celui de votre enfant.',
             $appUrl,
+            $establishment,
         );
 
         $text = "Bonjour " . ($prenom !== '' ? $prenom : '') . ",\n\n{$reminder['titre']}\n{$reminder['detail']}\nQuand : {$dateFr}\n\nOuvrir mon suivi : {$ctaUrl}\nAjouter au calendrier : le fichier .ics est joint à cet email.\n\nMediSecours+ · support@medisecours.batirlepays.com";

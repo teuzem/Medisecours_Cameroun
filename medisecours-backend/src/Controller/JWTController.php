@@ -662,7 +662,7 @@ class JWTController extends AbstractController
                 foreach ($managers as $membership) {
                     $manager = $membership->getUser();
                     if ($manager instanceof User) {
-                        $emailVerificationService->notifyAffiliationRequestEmail($manager, $fullName !== '' ? $fullName : 'Un médecin', $specialite, (string) $affiliationRequest->getNom());
+                        $emailVerificationService->notifyAffiliationRequestEmail($manager, $fullName !== '' ? $fullName : 'Un médecin', $specialite, (string) $affiliationRequest->getNom(), $affiliationRequest);
                     }
                 }
             } catch (\Throwable) {

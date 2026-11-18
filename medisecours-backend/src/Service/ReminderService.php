@@ -545,6 +545,7 @@ final class ReminderService
             'enRetard' => $input['enRetard'],
             'linkPath' => $input['linkPath'],
             'location' => $input['location'] ?? null,
+            'centre' => $input['centre'] ?? $grossesse?->getCentre(),
             'uid' => $uid,
             'googleCalendarUrl' => IcsService::googleCalendarUrl(
                 $input['titre'],
@@ -616,6 +617,7 @@ final class ReminderService
                 'linkPath' => '/patient/prescriptions',
                 'location' => $centre?->getNom(),
                 'enRetard' => $joursAvant < 0,
+                'centre' => $centre,
             ]);
         }
 
@@ -671,6 +673,7 @@ final class ReminderService
                 'location' => $centre->getNom(),
                 'enRetard' => $joursAvant < 0,
                 'actor' => 'staff',
+                'centre' => $centre,
             ]);
         }
 
@@ -720,7 +723,7 @@ final class ReminderService
 
             $success = match ($canal) {
                 ReminderSendLog::CANAL_NOTIFICATION => $this->envoyerInApp($patient, $rappel),
-                ReminderSendLog::CANAL_EMAIL => $this->emailService->sendReminder($patient, $rappel),
+                ReminderSendLog::CANAL_EMAIL => $this->emailService->sendReminder($patient, $rappel, isset($rappel['centre']) && $rappel['centre'] instanceof \App\Entity\CentreDeSante ? $rappel['centre'] : null),
                 ReminderSendLog::CANAL_PUSH => $this->envoyerPush($patient, $rappel),
                 default => false,
             };

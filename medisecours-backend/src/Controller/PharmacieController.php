@@ -210,6 +210,7 @@ class PharmacieController extends AbstractController
                     (string) ($ordonnance->getPrescription()?->getReference() ?? ('ORD-' . $ordonnance->getId())),
                     (string) $ordonnance->getCentre()?->getNom(),
                     'Payée',
+                    $ordonnance->getCentre(),
                 );
             } catch (\Throwable) {
                 // L'email ne bloque pas la confirmation de paiement.
@@ -565,7 +566,7 @@ class PharmacieController extends AbstractController
             if ($manager instanceof User) {
                 $this->notifications->create($manager, 'PHARMACIE', $title, $body, '/espace-etablissement');
                 try {
-                    $this->emailVerificationService->sendManagerNotificationEmail($manager, $title, $body, '/espace-etablissement');
+                    $this->emailVerificationService->sendManagerNotificationEmail($manager, $title, $body, '/espace-etablissement', 'Examiner la demande', $centre);
                 } catch (\Throwable) {
                     // L'email ne bloque pas la notification.
                 }

@@ -20,9 +20,11 @@ function decodeRoles(token: string) {
 
 export function proxy(request: any) {
   const { pathname } = request.nextUrl
-  // La racine /personnel et les profils publics sont accessibles sans session.
+  // La racine /personnel et les profils publics sont accessibles sans session,
+  // de même que les pages d'authentification du personnel (AuthLayout).
   const isPublicPersonnelProfile = /^\/personnel\/[0-9a-fA-F-]{36}$/.test(pathname)
-  if (pathname === '/personnel' || isPublicPersonnelProfile) return NextResponse.next()
+  const isPersonnelAuth = pathname === '/personnel/connexion' || pathname === '/personnel/inscription'
+  if (pathname === '/personnel' || isPublicPersonnelProfile || isPersonnelAuth) return NextResponse.next()
 
   const isProtected = PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))
   if (!isProtected) return NextResponse.next()

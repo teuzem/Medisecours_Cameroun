@@ -162,7 +162,7 @@ $PASS                                                                     # JWT_
 
 ```bash
 openssl rand -hex 32        # APP_SECRET
-openssl rand -base64 48     # WS_PUBLISH_SECRET (shared backend <-> ws, >= 32 chars)
+openssl rand -hex 32        # WS_PUBLISH_SECRET (shared backend <-> ws, 64 chars)
 ```
 
 ### 6.3 Brevo + Resend (emails transactionnels, activation complète)
@@ -177,9 +177,9 @@ fallback)**.
   IP, HTTP 401/403), the message is immediately sent via **Resend**. Quota
   errors arm a circuit breaker until midnight UTC; auth/IP errors arm a
   30-minute breaker, then Brevo is retried automatically.
-- Sender is forced to **support@medisecours.batirlepays.com** on both
+- Sender is forced to **contact@medisecours.batirlepays.com** on both
   providers (must be validated on both accounts). Brevo sends from
-  `support@medisecours.batirlepays.com` after domain/sender validation.
+  `contact@medisecours.batirlepays.com` after domain/sender validation.
 - All mail transports go through `Symfony\Component\Mailer\MailerInterface`,
   so no service changes are needed. Implementation: `src/Service/Mailer/PlatformMailer.php`.
 
@@ -203,7 +203,7 @@ quota and deliverability.
 **End-to-end tests** (run after deploy, from the backend container):
 
 ```bash
-php bin/console app:test-mails support@medisecours.batirlepays.com
+php bin/console app:test-mails contact@medisecours.batirlepays.com
 php bin/console app:test-mails --dry-run        # builds every template, no network
 php bin/console app:test-mails --force-resend   # proves the failover to Resend
 php bin/console app:test-mails --only=rappel    # one family only (verification, securite, rappel, newsletter, contact, consultation)
@@ -314,6 +314,9 @@ BOOTSTRAP_REFERENCE_DATA=1
 REFERENCE_DATA_VERSION=2026-08-07.1
 CORS_ALLOW_ORIGIN=^https://medisecours\.batirlepays\.com$
 FRONTEND_URL=https://medisecours.batirlepays.com
+# Domaine e-mail interne réservé aux comptes administrateurs de la plateforme
+# (défaut admin: medisecours.batirlepays.com) : les autres domaines sont refusés.
+# ADMIN_EMAIL_DOMAIN=medisecours.batirlepays.com
 JWT_SECRET_KEY=/app/config/jwt/private.pem
 JWT_PUBLIC_KEY=/app/config/jwt/public.pem
 JWT_PRIVATE_KEY_BASE64=<from step 6>
@@ -321,11 +324,14 @@ JWT_PUBLIC_KEY_BASE64=<from step 6>
 JWT_PASSPHRASE=<from step 6>
 JWT_TTL=7200
 WS_PUBLISH_URL=https://ws.medisecours.batirlepays.com/publish
-WS_PUBLISH_SECRET=<32+ random>
-MAILER_DSN=smtp://LOGIN:URLENCODED_KEY@smtp-relay.brevo.com:587
-MAILER_SENDER_EMAIL=no-reply@medisecours.batirlepays.com
-MAILER_SENDER_NAME=MediSecours
+WS_PUBLISH_SECRET=<openssl rand -hex 32>
+MAILER_DSN=null://null
+MAILER_SENDER_EMAIL=support@medisecours.batirlepays.com
+MAILER_SENDER_NAME=MediSecours+
 MAIL_ENABLED=1
+BREVO_API_KEY=<from step 6.3>
+RESEND_API_KEY=<from step 6.3>
+SUPPORT_EMAIL=support@medisecours.batirlepays.com
 VAPID_PUBLIC_KEY=<from step 6.3 - optional>
 VAPID_PRIVATE_KEY="-----BEGIN EC PRIVATE KEY-----\n...\n-----END EC PRIVATE KEY-----\n"
 VAPID_SUBJECT=mailto:support@medisecours.batirlepays.com
@@ -601,4 +607,4 @@ shared PHP must be 8.3+ with the PostgreSQL extension enabled.
 | `WS_PUBLISH_SECRET` | backend → WS publisher auth |
 | Postgres `POSTGRES_PASSWORD` | Coolify DB resource |
 | Coolify admin password | generated during install |
-| Brevo SMTP login/key | email verification & resets |
+| `BREVO_API_KEY` (+ `RESEND_API_KEY` fallback) | transactional emails (verification, resets, alerts) |

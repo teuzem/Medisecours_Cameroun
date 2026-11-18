@@ -82,6 +82,8 @@ export function useWebSocket(userId: string, token: string | null, handlers: {
   onSoinUpdated?: (data: any) => void
   onPharmacieUpdated?: (data: any) => void
   onRappelSante?: (data: any) => void
+  /** Email miroir enregistré dans la boîte de l'utilisateur : met à jour le compteur sans attendre le polling. */
+  onNotificationReceived?: (data: { id?: string; type?: string; title?: string; body?: string }) => void
 }, role?: string) {
   const [connectedSession, setConnectedSession] = useState<string | null>(null)
   const session = JSON.stringify([userId, token])
@@ -200,6 +202,7 @@ export function useWebSocket(userId: string, token: string | null, handlers: {
           if (evt === 'soin_mis_a_jour' && h.onSoinUpdated) h.onSoinUpdated(payload)
           if (evt === 'pharmacie_mise_a_jour' && h.onPharmacieUpdated) h.onPharmacieUpdated(payload)
           if (evt === 'rappel_sante' && h.onRappelSante) h.onRappelSante(payload)
+          if (evt === 'notification' && h.onNotificationReceived) h.onNotificationReceived(payload)
           if (evt === 'language_changed') {
             const locale = payload?.locale
             if (locale === 'fr' || locale === 'en') {

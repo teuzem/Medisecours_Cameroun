@@ -378,7 +378,7 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
 
   const handleLogout = async () => {
     await logout()
-    router.replace('/personnel')
+    router.replace('/personnel/connexion')
   }
 
   const previousPath = useRef(pathname)
@@ -652,12 +652,16 @@ export default function PersonnelLayout({ children }: { children: React.ReactNod
   const router = useRouter()
 
   const isPublicProfile = /^\/personnel\/[0-9a-fA-F-]{36}$/.test(pathname)
-  const isPublicRoot = pathname === '/personnel' || isPublicProfile
+  // Pages d'authentification du personnel : connexion et inscription sont
+  // publiques (elles utilisent AuthLayout), comme la racine du portail.
+  const isAuthPage =
+    pathname === '/personnel/connexion' || pathname === '/personnel/inscription'
+  const isPublicRoot = pathname === '/personnel' || isPublicProfile || isAuthPage
 
   useEffect(() => {
     if (isPublicRoot || !mounted) return
     if (!isAuthenticated) {
-      router.replace('/personnel')
+      router.replace('/personnel/connexion')
       return
     }
     if (!isPersonnel) {

@@ -26,6 +26,7 @@ import {
 } from '@/lib/security'
 import { registerPasskey } from '@/lib/webauthn'
 import { useWebAuthnSupported } from '@/hooks/useWebAuthnSupported'
+import PushNotificationsSettings from '@/components/settings/PushNotificationsSettings'
 
 type Locale = 'fr' | 'en'
 
@@ -1617,6 +1618,8 @@ export default function SecurityCenter({ backHref }: { backHref: string }) {
         <RecoveryCodesCard overview={overview} onRefresh={load} />
         <SecuritySettingsCard settings={overview.settings} onUpdated={updateSettingsLocally} />
       </div>
+
+      <PushNotificationsSettings />
 
       <SessionsCard />
       <AuditLogCard />

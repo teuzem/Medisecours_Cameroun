@@ -1,14 +1,14 @@
 # Emails transactionnels MediSecours+ : cartographie complète
 
-Tous les emails partent de `support@medisecours.batirlepays.com` via
+Tous les emails partent de `support@medisecours.batirlepays.com` (expéditeur validé Brevo) via
 `App\Service\Mailer\PlatformMailer` (Brevo en primaire, Resend en secours
 automatique sur quota épuisé). Les gabarits utilisent le design system
 `App\Service\Mailer\EmailBrand` (en-tête bleu nuit avec logo officiel,
 pas de pied de page décoratif, salutation adaptée au moment de la journée,
 informations clés en gras).
 
-Salutations (Africa/Douala) : **05:00–11:59** « Bonjour », **12:00–17:59**
-« Bon après-midi », **18:00–04:59** « Bonsoir », suivies de « Madame » /
+Salutations (Africa/Douala) : **05:00-11:59** « Bonjour », **12:00-17:59**
+« Bon après-midi », **18:00-04:59** « Bonsoir », suivies de « Madame » /
 « Monsieur » et du nom lorsque le sexe est renseigné sur le compte.
 
 ## Compte et vérification (EmailVerificationService)
@@ -74,13 +74,65 @@ Salutations (Africa/Douala) : **05:00–11:59** « Bonjour », **12:00–17:59**
 ## Rappels de suivi (RappelEmailService)
 
 CPN prénatals, date prévue d'accouchement, visite postnatale, vaccins EPI,
-ornonnances en attente en pharmacie. Envoi par `app:send-rappels`
+ordonnances en attente en pharmacie. Envoi par `app:send-rappels`
 (idempotent, une fois par palier), avec fichier `.ics` et lien Google Agenda.
 
 ## Contact et support
 
 Formulaire de contact du site : notification immédiate au support
 `support@medisecours.batirlepays.com` (`ContactEmailService`).
+
+## Identité établissement et signature officielle
+
+Tous les emails envoyés **au nom d'un établissement** portent dans l'en-tête
+le logo officiel MediSecours+ à gauche et le logo de l'établissement à
+droite, et en pied de page l'identité juridique et institutionnelle complète
+(nom, statut public/privé, adresse, quartier, ville, région, téléphone,
+email, site web, RCCM, NIU, agrément, « Dirigé par … »). Cela concerne :
+rappels de suivi, convocation d'examen, résultats labo/imagerie, ordonnances
+(transmise / prête en pharmacie), accouchement enregistré, dose de vaccin
+enregistrée, alertes SOS vers l'établissement, clôture de consultation avec
+ordonnance PDF, notifications aux managers (candidatures, pharmacie,
+réclamations), nouvelles demandes d'affiliation, demande de rattachement
+personnel.
+
+Les emails les plus officiels affichent en bas à droite, juste avant le pied
+de page, le **cachet officiel de l'établissement** et la **signature du
+responsable** (bureau du dirigeant, ou l'auteur de la décision s'il a signé) :
+
+| Email | Référence |
+| --- | --- |
+| Compte personnel validé | `VAL-<id>-<YYYYMMDD>` |
+| Candidature refusée | `REJ-<id>-<YYYYMMDD>` |
+| Décision d'affiliation médecin (acceptée / refusée) | `AFF-<id>-<YYYYMMDD>` |
+
+Les images (cachet, signature) sont servies par
+`/api/public/assets/cachet/{centreId}.png` et
+`/api/public/assets/signature/{hashSha256}.png`, protégées par un jeton
+HMAC-SHA256 déterministe lié à l'actif (stables dans les anciens emails,
+non énumérables). Sans cachet ni signature enregistrés, le bloc est omis.
+Les documents officiels PDF (arrêt de travail, certificat, attestation…)
+embarquent eux-mêmes cachet et signatures via `PdfGeneratorService`.
+
+## Miroir in-app et notification push (à la manière de Gmail)
+
+Chaque email envoyé par la plateforme (`PlatformMailer`) est également :
+
+1. enregistré dans la boîte de notifications in-app de chaque destinataire
+   (`/api/notifications`, type `email`, lien `/notifications`, le titre
+   reprend l'objet du mail) ;
+2. poussé sur les appareils abonnés via Web Push (notification persistante,
+   `requireInteraction`, `renotify`, tag `medisecours-email-<md5(objet)>`) ;
+   un appui ouvre directement le centre de notifications ;
+3. diffusé en temps réel sur le canal WebSocket ciblé (`notification`), ce
+   qui met à jour instantanément le compteur global et le centre de
+   notifications, sans attendre le rafraîchissement périodique.
+
+L'abonnement push est demandé lors de la première visite (composant
+`PushPermissionGate`) et persiste jusqu'à désabonnement explicite depuis le
+profil Sécurité (carte « Notifications push sur cet appareil », partagée par
+tous les rôles). Après un désabonnement, la prochaine visite re-propose
+l'activation.
 
 ## Vérification de bout en bout
 

@@ -19,7 +19,7 @@ import {
   UserRound,
 } from 'lucide-react'
 import api from '@/api/axios'
-import { emergencyCallHref, EMERGENCY_NUMBER } from '@/config/firstAid'
+
 import { useAuth } from '@/hooks/useAuth'
 import { resolveImgPath } from '@/lib/config'
 import CertifiedBadge from '@/components/ui/CertifiedBadge'
@@ -423,7 +423,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
             <PhoneCall className="h-5 w-5 shrink-0 text-red-700" aria-hidden="true" />
             <p className="text-xs leading-5 text-slate-600 dark:text-slate-300">
               {t('visitor.medecinDetail.emergencyHint')}{' '}
-              <a href={emergencyCallHref()} className="font-semibold text-red-700 underline">{EMERGENCY_NUMBER}</a>.
+              <Link href="/sos" className="font-semibold text-red-700 underline">{t('visitor.doctors.callEmergency')}</Link>.
             </p>
           </div>
         </div>

@@ -102,7 +102,9 @@ class PrescriptionSendProcessor implements ProcessorInterface
                 $this->clinicalMailer->sendOrdonnanceTransmittedEmail(
                     $patient,
                     $doctorName !== '' ? $doctorName : 'votre médecin',
-                    (string) $prescription->getReference()
+                    (string) $prescription->getReference(),
+                    '/patient/prescriptions',
+                    $etablissement,
                 );
             } catch (\Throwable) {
                 // L'email ne bloque pas la transmission.

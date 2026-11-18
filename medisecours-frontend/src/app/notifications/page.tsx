@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import useSWR, { mutate as globalMutate } from 'swr'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Bell, MessageSquare, ArrowRight, CheckCheck, Clock, LoaderCircle, Trash2, Baby, CalendarClock, Syringe } from 'lucide-react'
+import { Bell, MessageSquare, ArrowRight, CheckCheck, Clock, LoaderCircle, Trash2, Baby, CalendarClock, Syringe, Mail } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../components/ui/Toast'
 import LoadingSpinner from '../../components/ui/LoadingSpinner'
@@ -38,6 +38,8 @@ function iconForType(type: string) {
       return CalendarClock
     case 'message_received':
       return MessageSquare
+    case 'email':
+      return Mail
     default:
       return Bell
   }
@@ -252,7 +254,11 @@ export default function NotificationsPage() {
                       {n.description || t('visitor.notifications.fallbackDesc')}
                     </p>
                     <span className="mt-2 inline-flex text-xs font-semibold text-[#315FD6] dark:text-mint-300">
-                      {n.type === 'message_received' ? t('visitor.notifications.viewConversation') : t('visitor.notifications.viewDetails')}
+                      {n.type === 'message_received'
+                        ? t('visitor.notifications.viewConversation')
+                        : n.type === 'email'
+                          ? t('visitor.notifications.viewEmail')
+                          : t('visitor.notifications.viewDetails')}
                     </span>
                   </div>
                   <ArrowRight className="mt-2 h-4 w-4 shrink-0 text-[#D1D5DB] transition group-hover:text-primary-500 dark:group-hover:text-mint-400 group-hover:translate-x-0.5" style={{ transition: 'color 0.2s, transform 0.2s' }} />

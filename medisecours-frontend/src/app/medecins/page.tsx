@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useMemo, useState } from 'react'
 import Image from 'next/image'
@@ -14,7 +14,7 @@ import {
   Clock3,
   LoaderCircle,
   MessageSquareText,
-  PhoneCall,
+  Siren,
   RotateCcw,
   Search,
   Star,
@@ -22,7 +22,6 @@ import {
   UserRoundSearch,
 } from 'lucide-react'
 import api from '@/api/axios'
-import { emergencyCallHref, EMERGENCY_NUMBER, EMERGENCY_NUMBER_LABEL } from '@/config/firstAid'
 import { useAuth } from '@/hooks/useAuth'
 import { useDebounce } from '@/hooks/useDebounce'
 import { resolveImgPath } from '@/lib/config'
@@ -246,13 +245,13 @@ export default function MedecinsPage() {
                 <p className="mt-1 text-xs leading-5">
                   {t('visitor.doctors.dangerDesc')}
                 </p>
-                <a
-                  href={emergencyCallHref()}
+                <Link
+                  href="/sos"
                   className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-ms-md)] bg-red-600 px-3 text-xs font-semibold text-white hover:bg-red-500"
                 >
-                  <PhoneCall className="h-4 w-4" aria-hidden="true" />
-                  {t('visitor.doctors.callEmergency', { label: EMERGENCY_NUMBER_LABEL, number: EMERGENCY_NUMBER })}
-                </a>
+                  <Siren className="h-4 w-4" aria-hidden="true" />
+                  {t('visitor.doctors.callEmergency')}
+                </Link>
               </div>
             </div>
           </div>

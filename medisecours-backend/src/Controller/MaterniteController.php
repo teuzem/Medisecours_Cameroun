@@ -592,7 +592,7 @@ class MaterniteController extends AbstractController
             );
             try {
                 $dateAccouchement = $grossesse->getDateAccouchement()?->format('d/m/Y') ?? (new \DateTimeImmutable())->format('d/m/Y');
-                $this->clinicalMailer->sendBirthRegisteredEmail($patient, $dateAccouchement, $dosesCreees);
+                $this->clinicalMailer->sendBirthRegisteredEmail($patient, $dateAccouchement, $dosesCreees, $grossesse->getCentre());
             } catch (\Throwable) {
                 // L'email ne bloque pas l'enregistrement.
             }

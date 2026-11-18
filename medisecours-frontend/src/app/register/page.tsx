@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { GoogleLogin } from '@react-oauth/google'
 import {
   ArrowLeft,
@@ -29,6 +29,8 @@ import {
   WifiOff,
 } from 'lucide-react'
 import AuthLayout from '../../components/auth/AuthLayout'
+
+const GOOGLE_ENABLED = Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID)
 import EstablishmentSelector, {
   type EstablishmentChoice,
 } from '../../components/auth/EstablishmentSelector'
@@ -112,7 +114,7 @@ const steps = ['visitor.register.stepProfile', 'visitor.register.stepIdentity', 
 const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/
 const maxIdentityFileSize = 5 * 1024 * 1024
 const inputClass =
-  'auth-field min-h-12 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-primary-500 focus:bg-white focus:ring-4 focus:ring-primary-500/10 aria-invalid:border-red-500 aria-invalid:ring-4 aria-invalid:ring-red-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-mint-400 dark:focus:bg-slate-900 dark:aria-invalid:border-red-400'
+  'auth-field min-h-12 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-500 focus:border-primary-500 focus:bg-white focus:ring-4 focus:ring-primary-500/10 aria-invalid:border-red-500 aria-invalid:ring-4 aria-invalid:ring-red-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-mint-400 dark:focus:bg-slate-900 dark:aria-invalid:border-red-400'
 
 function isValidPhone(value: string, country: CountryCode) {
   return checkPhone(value, country).state !== 'invalid'
@@ -159,6 +161,7 @@ export default function RegisterPage() {
   const { t } = useTranslation()
   const toast = useToast()
   const router = useRouter()
+  const reducedMotion = useReducedMotion()
   // Sonde de disponibilité du backend : un backend injoignable est la cause
   // n°1 du toast « service indisponible ». On l'affiche comme une bannière
   // explicite avec nouvel essai au lieu d'un échec muet à l'envoi.
@@ -584,14 +587,14 @@ export default function RegisterPage() {
                   className={`flex h-8 w-8 items-center justify-center rounded-full border text-xs font-semibold transition-colors ${
                     completed || active
                       ? 'border-primary-500 bg-primary-500 text-white'
-                      : 'border-slate-200 bg-white text-slate-400 dark:border-slate-700 dark:bg-slate-900'
+                      : 'border-slate-200 bg-white text-slate-500 dark:border-slate-700 dark:bg-slate-900'
                   }`}
                 >
                   {completed ? <Check className="h-4 w-4" /> : index + 1}
                 </div>
                 <span
                   className={`mt-1.5 text-[11px] font-semibold sm:text-xs ${
-                    active ? 'text-primary-600 dark:text-mint-400' : 'text-slate-400'
+                    active ? 'text-primary-600 dark:text-mint-400' : 'text-slate-500'
                   }`}
                 >
                   {t(label)}
@@ -613,7 +616,7 @@ export default function RegisterPage() {
           <WifiOff className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-300" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-red-900 dark:text-red-100">{t('visitor.register.backendDownTitle')}</p>
-            <p className="mt-1 text-xs leading-5 text-red-700 dark:text-red-300">{t('visitor.register.backendDownDesc')}</p>
+            <p className="mt-1 text-justify text-xs leading-5 text-red-700 dark:text-red-300 lg:text-left">{t('visitor.register.backendDownDesc')}</p>
           </div>
           <button
             type="button"
@@ -630,9 +633,10 @@ export default function RegisterPage() {
         {step === 0 && (
           <motion.div
             key="profile"
-            initial={{ opacity: 0, x: 18 }}
+            initial={reducedMotion ? false : { opacity: 0, x: 18 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -18 }}
+            exit={reducedMotion ? undefined : { opacity: 0, x: -18 }}
+            transition={reducedMotion ? { duration: 0 } : { duration: 0.2 }}
             className="space-y-5"
           >
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -645,7 +649,7 @@ export default function RegisterPage() {
                   <User className="h-5 w-5" />
                 </div>
                 <span className="block font-display text-base font-semibold text-slate-950 dark:text-white">{t('visitor.register.patientCardTitle')}</span>
-                <span className="mt-1 block text-xs leading-5 text-slate-500 dark:text-slate-400">
+                <span className="mt-1 block text-xs leading-5 text-slate-600 dark:text-slate-400">
                   {t('visitor.register.patientCardDesc')}
                 </span>
               </button>
@@ -659,7 +663,7 @@ export default function RegisterPage() {
                   <Stethoscope className="h-5 w-5" />
                 </div>
                 <span className="block font-display text-base font-semibold text-slate-950 dark:text-white">{t('visitor.register.doctorCardTitle')}</span>
-                <span className="mt-1 block text-xs leading-5 text-slate-500 dark:text-slate-400">
+                <span className="mt-1 block text-xs leading-5 text-slate-600 dark:text-slate-400">
                   {t('visitor.register.doctorCardDesc')}
                 </span>
               </button>
@@ -673,47 +677,53 @@ export default function RegisterPage() {
                   <Hospital className="h-5 w-5" />
                 </div>
                 <span className="block font-display text-base font-semibold text-slate-950 dark:text-white">{t('visitor.register.establishmentCardTitle')}</span>
-                <span className="mt-1 block text-xs leading-5 text-slate-500 dark:text-slate-400">
+                <span className="mt-1 block text-xs leading-5 text-slate-600 dark:text-slate-400">
                   {t('visitor.register.establishmentCardDesc')}
                 </span>
               </button>
             </div>
 
-            <div className="flex items-center gap-3">
-              <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-              <span className="text-xs font-medium text-slate-400">{t('visitor.register.or')}</span>
-              <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-            </div>
+            {GOOGLE_ENABLED && (
+              <>
+                <div className="flex items-center gap-3">
+                  <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('visitor.register.or')}</span>
+                  <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+                </div>
 
-            <div className={`flex flex-col items-center gap-2 ${loading ? 'pointer-events-none opacity-60' : ''}`}>
-              <GoogleLogin
-                onSuccess={handleGoogle}
-                onError={() => toast.error(t('visitor.register.googleSignupFailed'))}
-                text="signup_with"
-                shape="rectangular"
-              />
-              <p className="text-center text-[11px] text-slate-400">
-                {t('visitor.register.googlePatientNote')}
-              </p>
-            </div>
+                <div className={`flex flex-col items-center gap-2 ${loading ? 'pointer-events-none opacity-60' : ''}`}>
+                  <GoogleLogin
+                    onSuccess={handleGoogle}
+                    onError={() => toast.error(t('visitor.register.googleSignupFailed'))}
+                    text="signup_with"
+                    shape="rectangular"
+                    width={280}
+                  />
+                  <p className="text-center text-[11px] text-slate-500 dark:text-slate-400">
+                    {t('visitor.register.googlePatientNote')}
+                  </p>
+                </div>
+              </>
+            )}
           </motion.div>
         )}
 
         {step === 1 && (
           <motion.div
             key="identity"
-            initial={{ opacity: 0, x: 18 }}
+            initial={reducedMotion ? false : { opacity: 0, x: 18 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -18 }}
+            exit={reducedMotion ? undefined : { opacity: 0, x: -18 }}
+            transition={reducedMotion ? { duration: 0 } : { duration: 0.2 }}
             className="space-y-4"
           >
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-justify text-xs text-slate-600 dark:text-slate-400 lg:text-left">
               {t('visitor.register.requiredFieldsNote')} <span className="font-semibold text-red-500">*</span> {t('visitor.register.requiredFieldsNoteEnd')}
             </p>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label={t('visitor.register.firstNameLabel')} error={errors.prenom} hint={t('visitor.register.firstNameHint')} required>
                 <div className="relative">
-                  <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                   <input
                     value={form.prenom}
                     onChange={setField('prenom')}
@@ -745,7 +755,7 @@ export default function RegisterPage() {
               required
             >
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <input
                   type="email"
                   value={form.email}
@@ -763,7 +773,7 @@ export default function RegisterPage() {
             <Field label={t('visitor.register.passwordLabel')} error={errors.password} required>
               <>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     value={form.password}
@@ -777,7 +787,7 @@ export default function RegisterPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((visible) => !visible)}
-                    className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-white"
+                    className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200 hover:text-slate-800 dark:hover:bg-slate-800 dark:hover:text-white"
                     aria-label={showPassword ? t('visitor.register.hidePasswordAria') : t('visitor.register.showPasswordAria')}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -788,7 +798,7 @@ export default function RegisterPage() {
                     <div
                       key={check.label}
                       className={`flex items-center gap-1.5 text-[11px] ${
-                        check.valid ? 'font-medium text-emerald-600 dark:text-emerald-400' : 'text-slate-400'
+                        check.valid ? 'font-medium text-emerald-600 dark:text-emerald-400' : 'text-slate-500'
                       }`}
                     >
                       {check.valid ? <Check className="h-3.5 w-3.5 shrink-0" /> : <Circle className="h-3 w-3 shrink-0" />}
@@ -817,7 +827,7 @@ export default function RegisterPage() {
               />
             </Field>
 
-            <label className="flex cursor-pointer items-start gap-3 text-xs leading-5 text-slate-500 dark:text-slate-400">
+            <label className="flex cursor-pointer items-start gap-3 text-xs leading-5 text-slate-600 dark:text-slate-400">
               <input
                 type="checkbox"
                 checked={acceptedTerms}
@@ -831,21 +841,22 @@ export default function RegisterPage() {
                 {t('visitor.register.termsLabel')}
               </span>
             </label>
-            {errors.terms && <p className="text-xs font-medium text-red-600 dark:text-red-400">{errors.terms}</p>}
+            {errors.terms && <p className="text-xs font-medium text-red-700 dark:text-red-300">{errors.terms}</p>}
           </motion.div>
         )}
 
         {step === 2 && (
           <motion.div
             key="details"
-            initial={{ opacity: 0, x: 18 }}
+            initial={reducedMotion ? false : { opacity: 0, x: 18 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -18 }}
+            exit={reducedMotion ? undefined : { opacity: 0, x: -18 }}
+            transition={reducedMotion ? { duration: 0 } : { duration: 0.2 }}
             className="space-y-4"
           >
             {type === 'patient' ? (
               <>
-                <div className="flex items-start gap-3 rounded-lg border border-mint-100 bg-mint-50 px-4 py-3 text-xs leading-5 text-primary-800 dark:border-primary-800/50 dark:bg-primary-900/30 dark:text-mint-200">
+                <div className="text-justify flex items-start gap-3 rounded-lg border border-mint-100 bg-mint-50 px-4 py-3 text-xs leading-5 text-primary-800 dark:border-primary-800/50 dark:bg-primary-900/30 dark:text-mint-200 lg:text-left">
                   <HeartPulse className="mt-0.5 h-4 w-4 shrink-0" />
                   {t('visitor.register.patientInfoNote')}
                 </div>
@@ -932,7 +943,7 @@ export default function RegisterPage() {
                       <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">
                         {t('visitor.register.enceinteLabel')}
                       </span>
-                      <span className="mt-0.5 block text-xs leading-5 text-slate-500 dark:text-slate-400">
+                      <span className="mt-0.5 block text-xs leading-5 text-slate-600 dark:text-slate-400">
                         {t('visitor.register.enceinteHint')}
                       </span>
                     </span>
@@ -1018,7 +1029,7 @@ export default function RegisterPage() {
                         <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                           {t('visitor.register.logoLabel')}
                         </p>
-                        <p className="mt-0.5 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                        <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-400">
                           {t('visitor.register.logoHint')}
                         </p>
                         <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -1060,7 +1071,7 @@ export default function RegisterPage() {
                           )}
                         </div>
                         {logoError && (
-                          <p className="mt-2 text-[11px] font-medium text-red-600 dark:text-red-400">{logoError}</p>
+                          <p className="mt-2 text-[11px] font-medium text-red-700 dark:text-red-300">{logoError}</p>
                         )}
                       </div>
                     </div>
@@ -1100,14 +1111,14 @@ export default function RegisterPage() {
                     onBlur={() => validateField('telephone')}
                   />
                 </Field>
-                <p className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-[11px] leading-5 text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
+                <p className="flex items-start gap-2 text-justify rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-[11px] leading-5 text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 lg:text-left">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   {t('visitor.register.establishmentRegistrationNote')}
                 </p>
               </>
             ) : (
               <>
-                <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+                <div className="text-justify flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200 lg:text-left">
                   <Clock3 className="mt-0.5 h-4 w-4 shrink-0" />
                   {t('visitor.register.doctorPendingNote')}
                 </div>
@@ -1118,7 +1129,7 @@ export default function RegisterPage() {
                   required
                 >
                   <div className="relative">
-                    <Stethoscope className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Stethoscope className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                     <input
                       value={form.specialite}
                       onChange={setField('specialite')}
@@ -1178,7 +1189,7 @@ export default function RegisterPage() {
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                       {t('visitor.register.identityVerificationTitle')}
                     </h3>
-                    <p className="mt-1 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
+                    <p className="mt-1 text-[11px] leading-4 text-slate-600 dark:text-slate-400">
                       {t('visitor.register.identityVerificationNote')}
                     </p>
                   </div>
@@ -1277,7 +1288,7 @@ export default function RegisterPage() {
         </div>
       )}
 
-      <p className="mt-7 text-center text-sm text-slate-500 dark:text-slate-400">
+      <p className="mt-7 text-center text-sm text-slate-600 dark:text-slate-400">
         {t('visitor.register.alreadyRegistered')}{' '}
         <Link href="/login" className="font-semibold text-primary-500 hover:text-primary-700 dark:text-mint-400">
           {t('visitor.register.login')}
@@ -1329,13 +1340,13 @@ function IdentityFileField({
         <span className="max-w-full break-all text-xs font-semibold text-slate-800 dark:text-slate-100">
           {file?.name || t('visitor.register.chooseFile')}
         </span>
-        <span className="mt-1 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
+        <span className="mt-1 text-[11px] leading-4 text-slate-600 dark:text-slate-400">
           {file ? `${(file.size / 1024 / 1024).toFixed(2)} ${t('visitor.register.megabytes')}` : description}
         </span>
-        {!file && <UploadCloud className="mt-2 h-4 w-4 text-slate-400" />}
+        {!file && <UploadCloud className="mt-2 h-4 w-4 text-slate-500" />}
       </label>
       {error && (
-        <p className="mt-1.5 flex gap-1.5 text-xs font-medium text-red-600 dark:text-red-400">
+        <p className="mt-1.5 flex gap-1.5 text-xs font-medium text-red-700 dark:text-red-300">
           <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" />
           {error}
         </p>
@@ -1371,12 +1382,12 @@ function Field({
       </label>
       {children}
       {error ? (
-        <p className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-red-600 dark:text-red-400" role="alert">
+        <p className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-red-700 dark:text-red-300" role="alert">
           <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" />
           <span>{error}</span>
         </p>
       ) : (
-        hint && <p className="mt-1.5 text-[11px] leading-4 text-slate-400 dark:text-slate-500">{hint}</p>
+        hint && <p className="mt-1.5 text-[11px] leading-4 text-slate-600 dark:text-slate-400">{hint}</p>
       )}
     </div>
   )

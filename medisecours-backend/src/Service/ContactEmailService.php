@@ -23,10 +23,14 @@ final class ContactEmailService
     private const MOTIF_LABELS = [
         'general' => 'Demande générale',
         'compte' => 'Compte et accès',
+        'medecin' => 'Espace médecin (validation, profil)',
+        'personnel' => 'Personnel de santé',
+        'etablissement' => 'Établissement de santé',
         'donnees' => 'Données personnelles',
         'signalement' => 'Signalement',
-        'etablissement' => 'Établissement de santé',
-        'presse' => 'Presse et partenariats',
+        'partenariat' => 'Partenariat',
+        'presse' => 'Presse et médias',
+        'tech' => 'Bug ou idée technique',
     ];
 
     public function __construct(

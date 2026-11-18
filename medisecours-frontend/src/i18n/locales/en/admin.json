@@ -37,7 +37,11 @@
         "sosTitle": "SOS control centre",
         "sosSubtitle": "Real-time alerts and interventions across the network",
         "securiteTitle": "Security",
-        "securiteSubtitle": "Two-factor authentication, sessions, recovery codes, advanced protection and your account activity"
+        "securiteSubtitle": "Two-factor authentication, sessions, recovery codes, advanced protection and your account activity",
+        "demandesTitle": "Contact requests",
+        "demandesSubtitle": "Messages received through the public form.",
+        "promotionsTitle": "Administrator promotions",
+        "promotionsSubtitle": "Grant or revoke the administrator role for team members."
       },
       "fallbackTitle": "Administration",
       "fallbackSubtitle": "Global platform management",
@@ -53,7 +57,9 @@
       "dateFormat": "{{date}}",
       "navPilotage": "Monitoring",
       "navSos": "SOS centre",
-      "navSecurite": "Security"
+      "navSecurite": "Security",
+      "navDemandes": "Requests",
+      "navPromotions": "Promotions"
     },
     "avisEtablissements": {
       "statTotal": "Total reviews",
@@ -916,6 +922,45 @@
       "equipeMedecin": "Doctor interventions",
       "proofVideo": "Video evidence",
       "connectes": "Connected callers"
+    },
+    "demandesContact": {
+      "tabNew": "New",
+      "tabArchived": "Archived",
+      "emptyNew": "No new requests.",
+      "emptyArchived": "No archived requests yet.",
+      "selectTitle": "Select a request",
+      "selectText": "Pick a message from the list to read the full request.",
+      "fromLabel": "From",
+      "subjectLabel": "Subject",
+      "motifLabel": "Reason",
+      "receivedLabel": "Received",
+      "replyEmail": "Reply by email",
+      "archive": "Archive",
+      "archiveConfirm": "Archive this request? It leaves the queue but remains available.",
+      "archived": "Archived",
+      "refresh": "Refresh",
+      "errorGeneric": "Something went wrong. Please try again."
+    },
+    "promotions": {
+      "title": "Administrator promotions",
+      "subtitle": "Promote an existing user to the administrator role, or revoke a promotion already granted.",
+      "listTitle": "Administrator accounts",
+      "empty": "No administrators yet.",
+      "promoteTitle": "Promote a user",
+      "promoteHint": "The user must hold an account on the internal domain.",
+      "emailLabel": "Internal email address",
+      "emailPlaceholder": "firstname.lastname@medisecours.batirlepays.com",
+      "promoteButton": "Promote",
+      "promoteConfirm": "Promote this user to the administrator role?",
+      "revokeButton": "Revoke",
+      "revokeConfirm": "Revoke the administrator role of {{email}}?",
+      "promoteSuccess": "Account promoted to administrator.",
+      "revokeSuccess": "The promotion has been revoked.",
+      "superBadge": "Super admin",
+      "adminBadge": "Administrator",
+      "selfHint": "You cannot revoke your own role.",
+      "superRevokeHint": "The super administrator role cannot be revoked here.",
+      "error": "The action failed."
     }
   }
 }

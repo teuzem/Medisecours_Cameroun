@@ -20,6 +20,10 @@ import { apiErrorMessage } from '../../lib/apiError'
 import { authenticateWithPasskey } from '@/lib/webauthn'
 import { useWebAuthnSupported } from '@/hooks/useWebAuthnSupported'
 import { fetchLoginPasskeyOptions, verifyLoginPasskey } from '@/lib/security'
+
+const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || ''
+const GOOGLE_ENABLED = Boolean(GOOGLE_CLIENT_ID)
+
 type FieldErrors = {
   email?: string
   password?: string
@@ -269,7 +273,7 @@ function LoginForm() {
           <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-300" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-red-900 dark:text-red-100">{t('visitor.login.backendDownTitle')}</p>
-            <p className="mt-1 text-xs leading-5 text-red-700 dark:text-red-300">{t('visitor.login.backendDownDesc')}</p>
+            <p className="mt-1 text-justify text-xs leading-5 text-red-700 dark:text-red-300 lg:text-left">{t('visitor.login.backendDownDesc')}</p>
           </div>
           <button
             type="button"
@@ -288,7 +292,7 @@ function LoginForm() {
           className="mb-5 flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-          <p>
+          <p className="text-justify lg:text-left">
             {t('visitor.login.accountCreated')}
           </p>
         </div>
@@ -296,7 +300,7 @@ function LoginForm() {
 
       {needsVerification && (
         <div className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/35 dark:text-amber-100">
-          <p>{t('visitor.login.emailMustConfirm')}</p>
+          <p className="text-justify lg:text-left">{t('visitor.login.emailMustConfirm')}</p>
           <button
             type="button"
             onClick={handleResendVerification}
@@ -332,21 +336,21 @@ function LoginForm() {
               inputMode="email"
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? 'login-email-error' : 'login-email-hint'}
-              className="auth-field min-h-12 w-full rounded-lg border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-primary-500 focus:bg-white focus:ring-4 focus:ring-primary-500/10 aria-invalid:border-red-500 aria-invalid:ring-4 aria-invalid:ring-red-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-mint-400 dark:focus:bg-slate-900 dark:aria-invalid:border-red-400"
+              className="auth-field min-h-12 w-full rounded-lg border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-sm text-slate-950 outline-none transition placeholder:text-slate-500 focus:border-primary-500 focus:bg-white focus:ring-4 focus:ring-primary-500/10 aria-invalid:border-red-500 aria-invalid:ring-4 aria-invalid:ring-red-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-mint-400 dark:focus:bg-slate-900 dark:aria-invalid:border-red-400"
               placeholder={t('visitor.login.emailPlaceholder')}
             />
           </div>
           {errors.email ? (
             <p
               id="login-email-error"
-              className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-red-600 dark:text-red-400"
+              className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-red-700 dark:text-red-300"
               role="alert"
             >
               <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" />
               <span>{errors.email}</span>
             </p>
           ) : (
-            <p id="login-email-hint" className="mt-1.5 text-[11px] leading-4 text-slate-400 dark:text-slate-500">
+            <p id="login-email-hint" className="mt-1.5 text-justify text-[11px] leading-4 text-slate-500 dark:text-slate-400 lg:text-left">
               {t('visitor.login.emailHint')}
             </p>
           )}
@@ -379,7 +383,7 @@ function LoginForm() {
               autoComplete="current-password"
               aria-invalid={Boolean(errors.password)}
               aria-describedby={errors.password ? 'login-password-error' : 'login-password-hint'}
-              className="auth-field min-h-12 w-full rounded-lg border border-slate-200 bg-slate-50 py-3 pl-10 pr-12 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-primary-500 focus:bg-white focus:ring-4 focus:ring-primary-500/10 aria-invalid:border-red-500 aria-invalid:ring-4 aria-invalid:ring-red-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-mint-400 dark:focus:bg-slate-900 dark:aria-invalid:border-red-400"
+              className="auth-field min-h-12 w-full rounded-lg border border-slate-200 bg-slate-50 py-3 pl-10 pr-12 text-sm text-slate-950 outline-none transition placeholder:text-slate-500 focus:border-primary-500 focus:bg-white focus:ring-4 focus:ring-primary-500/10 aria-invalid:border-red-500 aria-invalid:ring-4 aria-invalid:ring-red-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-mint-400 dark:focus:bg-slate-900 dark:aria-invalid:border-red-400"
               placeholder={t('visitor.login.passwordPlaceholder')}
             />
             <button
@@ -394,14 +398,14 @@ function LoginForm() {
           {errors.password ? (
             <p
               id="login-password-error"
-              className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-red-600 dark:text-red-400"
+              className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-red-700 dark:text-red-300"
               role="alert"
             >
               <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" />
               <span>{errors.password}</span>
             </p>
           ) : (
-            <p id="login-password-hint" className="mt-1.5 text-[11px] leading-4 text-slate-400 dark:text-slate-500">
+            <p id="login-password-hint" className="mt-1.5 text-justify text-[11px] leading-4 text-slate-500 dark:text-slate-400 lg:text-left">
               {t('visitor.login.passwordHint')}
             </p>
           )}
@@ -429,20 +433,25 @@ function LoginForm() {
         </button>
       )}
 
-      <div className="my-6 flex items-center gap-3">
-        <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-        <span className="text-xs font-medium text-slate-400">{t('visitor.login.orContinueWith')}</span>
-        <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-      </div>
+      {GOOGLE_ENABLED && (
+        <>
+          <div className="my-6 flex items-center gap-3">
+            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('visitor.login.orContinueWith')}</span>
+            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+          </div>
 
-      <div className={`flex min-h-10 justify-center ${loading ? 'pointer-events-none opacity-60' : ''}`}>
-        <GoogleLogin
-          onSuccess={handleGoogle}
-          onError={() => toast.error(t('visitor.login.googleFailed'))}
-          text="signin_with"
-          shape="rectangular"
-        />
-      </div>
+          <div className={`flex min-h-10 justify-center ${loading ? 'pointer-events-none opacity-60' : ''}`}>
+            <GoogleLogin
+              onSuccess={handleGoogle}
+              onError={() => toast.error(t('visitor.login.googleFailed'))}
+              text="signin_with"
+              shape="rectangular"
+              width={280}
+            />
+          </div>
+        </>
+      )}
 
       <div className="mt-6 flex items-center justify-center gap-2 text-xs text-slate-400">
         <LockKeyhole className="h-4 w-4" aria-hidden="true" />

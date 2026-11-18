@@ -159,10 +159,10 @@ class AppFixtures extends Fixture
             [2, 'Réhydratation d\'urgence', 'Préparer SRO: 1L eau + 6 càc sucre + 1/2 càc sel. Faire boire par petites gorgées. Consulter immédiatement.', 'Diarrhée sévère, déshydratation', 'CRITIQUE'],
             [11, 'Immobilisation du membre', 'Ne PAS remettre l\'os en place. Immobiliser avec attelle improvisée. Ne pas serrer trop fort.', 'Déformation, douleur intense', 'ÉLEVÉ'],
             [12, 'Refroidissement immédiat', 'Passer sous l\'eau tiède (15-25°C) pendant 15-20 min. Ne pas appliquer dentifrice ou beurre.', 'Rougeur, cloques', 'ÉLEVÉ'],
-            [16, 'Immobiliser et appeler les secours', 'Immobiliser le membre mordu. Ne pas sucer le venin. Appeler immédiatement le 119.', 'Morsure de serpent', 'CRITIQUE'],
+            [16, 'Immobiliser et appeler les secours', 'Immobiliser le membre mordu. Ne pas sucer le venin. Déclencher immédiatement une alerte SOS depuis la plateforme ou rejoindre le service d’urgence le plus proche.', 'Morsure de serpent', 'CRITIQUE'],
             [17, 'Refroidissement de la victime', 'Mettre à l\'ombre. Retirer les vêtements excédentaires. Appliquer des compresses fraîches. Faire boire de l\'eau.', 'Fièvre élevée, confusion', 'CRITIQUE'],
             [1, 'Surveiller la tension', 'Mesurer régulièrement. Réduire le sel. Consulter si tension > 14/9.', 'Maux de tête, vertiges', 'MODÉRÉ'],
-            [5, 'Appeler les secours immédiatement', 'Appeler le 119. Noter l\'heure des symptômes. Ne rien donner à manger.', 'Douleur thoracique, essoufflement', 'CRITIQUE'],
+            [5, 'Appeler les secours immédiatement', 'Déclencher une alerte SOS depuis la plateforme ou rejoindre le service d’urgence le plus proche. Noter l\'heure des symptômes. Ne rien donner à manger.', 'Douleur thoracique, essoufflement', 'CRITIQUE'],
             [18, 'Isolement et vaccination', 'Isoler l\'enfant. Administrer vitamine A. Consulter pour vaccination.', 'Fièvre, éruption cutanée', 'MODÉRÉ'],
         ];
 

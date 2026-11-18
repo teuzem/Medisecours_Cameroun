@@ -14,8 +14,14 @@ import i18n, { getStoredLocale, changeLanguage } from '../i18n'
 import { useLocale } from '../hooks/useLocale'
 
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || ''
+const GOOGLE_ENABLED = Boolean(GOOGLE_CLIENT_ID)
 
+// Sans client ID (poste local), on ne charge pas le script GSI : les boutons
+// « Se connecter avec Google » ne sont pas rendus non plus.
 const StableGoogleProvider = memo(function StableGoogleProvider({ children }: { children: React.ReactNode }) {
+  if (!GOOGLE_ENABLED) {
+    return <>{children}</>
+  }
   return <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>{children}</GoogleOAuthProvider>
 })
 
@@ -31,13 +37,15 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   const isPatientRoute = pathname === '/patient' || pathname?.startsWith('/patient/')
   const isEtablissementProfileRoute = pathname?.startsWith('/etablissements/')
   // Les pages d'authentification plein écran (connexion, inscription, récupération
-  // de compte) ne portent pas la coque publique : elles partagent AuthLayout.
+  // de compte, portail d'administration) ne portent pas la coque publique : elles
+  // partagent AuthLayout, sans header ni footer.
   const isFocusedAuthRoute =
     pathname === '/login' ||
     pathname === '/register' ||
     pathname === '/forgot-password' ||
     pathname === '/reset-password' ||
-    pathname === '/verify-email'
+    pathname === '/verify-email' ||
+    pathname === '/brenyayel-admin'
   const isMapRoute = pathname === '/carte'
   // L'espace personnel possède sa propre coque : portail d'authentification,
   // profil public et tableau de bord plein écran. Le header et le footer du

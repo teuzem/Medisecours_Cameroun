@@ -16,7 +16,7 @@ import {
   Users,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { emergencyCallHref, EMERGENCY_NUMBER, EMERGENCY_NUMBER_LABEL } from '@/config/firstAid'
+
 import type { FirstAidProtocol, FirstAidStep, FirstAidUrgency } from '@/types/firstAid'
 
 const urgencyStyle: Record<FirstAidUrgency, string> = {
@@ -90,12 +90,12 @@ export default function FirstAidDetailContent({ protocol }: { protocol: FirstAid
           <PhoneCall className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
           <p className="min-w-0 break-words">
             {t('visitor.firstAidDetail.emergencyDesc1')}{' '}
-            <a
-              href={emergencyCallHref()}
+            <Link
+              href="/sos"
               className="font-semibold underline decoration-current underline-offset-2"
             >
-              {t('visitor.firstAid.callEmergency', { label: EMERGENCY_NUMBER_LABEL, number: EMERGENCY_NUMBER })}
-            </a>{' '}
+              {t('visitor.firstAid.callEmergency')}
+            </Link>{' '}
             {t('visitor.firstAidDetail.emergencyDesc2')}
           </p>
         </div>

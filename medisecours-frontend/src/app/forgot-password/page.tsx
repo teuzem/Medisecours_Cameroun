@@ -96,7 +96,7 @@ export default function ForgotPasswordPage() {
           <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-300" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-red-900 dark:text-red-100">{t('visitor.login.backendDownTitle')}</p>
-            <p className="mt-1 text-xs leading-5 text-red-700 dark:text-red-300">{t('visitor.login.backendDownDesc')}</p>
+            <p className="mt-1 text-justify text-xs leading-5 text-red-700 dark:text-red-300 lg:text-left">{t('visitor.login.backendDownDesc')}</p>
           </div>
           <button
             type="button"
@@ -136,7 +136,7 @@ export default function ForgotPasswordPage() {
                   autoFocus
                   aria-invalid={Boolean(errors.email)}
                   aria-describedby={errors.email ? 'forgot-email-error' : 'forgot-email-hint'}
-                  className="auth-field min-h-12 w-full rounded-lg border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-primary-500 focus:bg-white focus:ring-4 focus:ring-primary-500/10 aria-invalid:border-red-500 aria-invalid:ring-4 aria-invalid:ring-red-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-mint-400 dark:focus:bg-slate-900 dark:aria-invalid:border-red-400"
+                  className="auth-field min-h-12 w-full rounded-lg border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-sm text-slate-950 outline-none transition placeholder:text-slate-500 focus:border-primary-500 focus:bg-white focus:ring-4 focus:ring-primary-500/10 aria-invalid:border-red-500 aria-invalid:ring-4 aria-invalid:ring-red-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-mint-400 dark:focus:bg-slate-900 dark:aria-invalid:border-red-400"
                   placeholder={t('visitor.forgotPassword.emailPlaceholder')}
                 />
               </div>
@@ -144,13 +144,13 @@ export default function ForgotPasswordPage() {
                 <p
                   id="forgot-email-error"
                   role="alert"
-                  className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-red-600 dark:text-red-400"
+                  className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-red-700 dark:text-red-300"
                 >
                   <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>{errors.email}</span>
                 </p>
               ) : (
-                <p id="forgot-email-hint" className="mt-1.5 text-[11px] leading-4 text-slate-400 dark:text-slate-500">
+                <p id="forgot-email-hint" className="mt-1.5 text-justify text-[11px] leading-4 text-slate-500 dark:text-slate-400 lg:text-left">
                   {t('visitor.forgotPassword.emailHint')}
                 </p>
               )}
@@ -183,7 +183,7 @@ export default function ForgotPasswordPage() {
             className="flex items-start gap-3 rounded-lg border border-mint-200 bg-mint-50 px-4 py-4 text-sm leading-6 text-primary-800 dark:border-mint-500/20 dark:bg-mint-500/10 dark:text-mint-100"
           >
             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-mint-600 dark:text-mint-300" aria-hidden="true" />
-            <p>{t('visitor.forgotPassword.validityNote')}</p>
+            <p className="text-justify lg:text-left">{t('visitor.forgotPassword.validityNote')}</p>
           </div>
 
           <div className="mt-6 space-y-3">

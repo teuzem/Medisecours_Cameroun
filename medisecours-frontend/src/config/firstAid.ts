@@ -1,9 +1,9 @@
-export const EMERGENCY_NUMBER = process.env.NEXT_PUBLIC_EMERGENCY_NUMBER || '119'
-export const EMERGENCY_NUMBER_LABEL = process.env.NEXT_PUBLIC_EMERGENCY_NUMBER_LABEL || 'Numéro d\u2019urgence'
+/**
+ * Constantes communes aux écrans de premiers secours.
+ *
+ * Le numéro d’urgence "fictif" a été retiré : toutes les actions d’urgence
+ * déclenchent désormais le système SOS réel de la plateforme (/sos).
+ */
 
 /** Durée de validité du cache hors-ligne des premiers soins (en ms). */
 export const FIRST_AID_OFFLINE_TTL = 1000 * 60 * 60 * 24 // 24 h
-
-export function emergencyCallHref(number: string = EMERGENCY_NUMBER): string {
-  return `tel:${number.replace(/[^0-9+]/g, '')}`
-}

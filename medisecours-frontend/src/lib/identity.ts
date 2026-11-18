@@ -16,35 +16,46 @@ const trim = (value: unknown): string | null =>
   typeof value === 'string' && value.trim() !== '' ? value.trim() : null
 
 /**
- * Corps d'identification bilingue (clés dashboardFooter.whatsapp*) :
- * nom, rôle, spécialité, n° d'ordre, établissement, email, téléphone, ID compte.
- * Les champs absents du profil affichent « non renseigné ».
+ * En-tête d'un message WhatsApp, propre et sans contenu imposé :
+ * uniquement les informations réellement connues sont affichées.
+ *
+ * @param overrides valeurs du formulaire (prioritaires) : nom, email saisis par le visiteur.
  */
-export function buildIdentityLines(t: TFunction, user: any): string[] {
+export function buildIdentityLines(
+  t: TFunction,
+  user: any,
+  overrides?: { fullName?: string; email?: string },
+): string[] {
   const space = resolveIdentitySpace(user?.roles)
   const suffix = space.charAt(0).toUpperCase() + space.slice(1)
   const spaceLabel = t(`dashboardFooter.whatsappSpace${suffix}`)
-  const roleLabel = t(`dashboardFooter.whatsappRole${suffix}`)
-  const unknown = t('dashboardFooter.whatsappUnknown')
 
-  const fullName = [trim(user?.prenom), trim(user?.nom)].filter(Boolean).join(' ') || unknown
+  const lines = [t('dashboardFooter.whatsappGreeting'), '', t('dashboardFooter.whatsappIntro', { space: spaceLabel })]
+
+  const fullName = trim(overrides?.fullName) ?? [trim(user?.prenom), trim(user?.nom)].filter(Boolean).join(' ')
+  if (fullName) lines.push(t('dashboardFooter.whatsappIdentityLine', { fullName }))
+
+  if (user) {
+    const roleLabel = t(`dashboardFooter.whatsappRole${suffix}`)
+    lines.push(t('dashboardFooter.whatsappRoleLine', { role: roleLabel }))
+  }
+
   const specialite = trim(user?.specialite)
-  const numeroOrdre = trim(user?.numeroOrdre)
-  const etablissement =
-    trim(user?.etablissementNom) ?? trim(user?.etablissement?.nom)
-
-  const lines = [
-    t('dashboardFooter.whatsappGreeting'),
-    '',
-    t('dashboardFooter.whatsappIntro', { space: spaceLabel }),
-    t('dashboardFooter.whatsappIdentityLine', { fullName }),
-    t('dashboardFooter.whatsappRoleLine', { role: roleLabel }),
-  ]
   if (specialite) lines.push(t('dashboardFooter.whatsappSpecialiteLine', { specialite }))
+
+  const numeroOrdre = trim(user?.numeroOrdre)
   if (numeroOrdre) lines.push(t('dashboardFooter.whatsappOrdreLine', { numeroOrdre }))
-  lines.push(t('dashboardFooter.whatsappEtablissementLine', { etablissement: etablissement ?? unknown }))
-  lines.push(t('dashboardFooter.whatsappEmailLine', { email: trim(user?.email) ?? unknown }))
-  lines.push(t('dashboardFooter.whatsappTelephoneLine', { telephone: trim(user?.telephone) ?? unknown }))
-  lines.push(t('dashboardFooter.whatsappAccountLine', { id: user?.id ?? unknown }))
+
+  const etablissement = trim(user?.etablissementNom) ?? trim(user?.etablissement?.nom)
+  if (etablissement) lines.push(t('dashboardFooter.whatsappEtablissementLine', { etablissement }))
+
+  const email = trim(overrides?.email) ?? trim(user?.email)
+  if (email) lines.push(t('dashboardFooter.whatsappEmailLine', { email }))
+
+  const telephone = trim(user?.telephone)
+  if (telephone) lines.push(t('dashboardFooter.whatsappTelephoneLine', { telephone }))
+
+  if (user?.id) lines.push(t('dashboardFooter.whatsappAccountLine', { id: user.id }))
+
   return lines
 }

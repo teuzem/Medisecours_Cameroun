@@ -838,7 +838,7 @@
     "whatsappRoleAdmin": "Platform administrator",
     "whatsappRoleVisiteur": "Visitor (signed out)",
     "whatsappGreeting": "Hello MediSecours+,",
-    "whatsappIntro": "I'm writing from {{space}}. Here are my details:",
+    "whatsappIntro": "I am writing from {{space}}.",
     "whatsappIdentityLine": "• Name: {{fullName}}",
     "whatsappRoleLine": "• Role: {{role}}",
     "whatsappSpecialiteLine": "• Specialty: {{specialite}}",
@@ -847,7 +847,6 @@
     "whatsappEmailLine": "• Email: {{email}}",
     "whatsappTelephoneLine": "• Phone: {{telephone}}",
     "whatsappAccountLine": "• Account ID: {{id}}",
-    "whatsappOutro": "I need help with my account. Could you get back to me?",
-    "whatsappUnknown": "Not provided"
+    "whatsappOutro": "Could you get back to me?"
   }
 }

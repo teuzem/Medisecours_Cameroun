@@ -40,7 +40,7 @@ final class ClinicalMailerService
     }
 
     /** Convocation à un examen (imagerie ou autre rendez-vous planifié). */
-    public function sendAppointmentScheduledEmail(User $patient, string $label, string $when, ?string $salle, string $linkPath = '/patient/dossier'): bool
+    public function sendAppointmentScheduledEmail(User $patient, string $label, string $when, ?string $salle, string $linkPath = '/patient/dossier', ?\App\Entity\CentreDeSante $establishment = null): bool
     {
         if (!$this->isEnabled() || !$patient->getEmail()) {
             return false;
@@ -63,6 +63,7 @@ final class ClinicalMailerService
             $body,
             'Vous recevez cet email parce qu’un examen vous concernant vient d’être programmé sur MediSecours+.',
             $appUrl,
+            $establishment,
         );
 
         $salleText = $salle !== null && $salle !== '' ? "\nSalle : " . $salle : '';
@@ -72,7 +73,7 @@ final class ClinicalMailerService
     }
 
     /** Résultats d'analyses ou d'imagerie publiés : le patient est notifié. */
-    public function sendResultsAvailableEmail(User $patient, string $documentLabel, string $numero, string $linkPath = '/patient/dossier'): bool
+    public function sendResultsAvailableEmail(User $patient, string $documentLabel, string $numero, string $linkPath = '/patient/dossier', ?\App\Entity\CentreDeSante $establishment = null): bool
     {
         if (!$this->isEnabled() || !$patient->getEmail()) {
             return false;
@@ -92,6 +93,7 @@ final class ClinicalMailerService
             $body,
             'Vous recevez cet email parce que des résultats vous concernant viennent d’être publiés sur MediSecours+.',
             $appUrl,
+            $establishment,
         );
 
         return $this->sendRaw((string) $patient->getEmail(), 'Vos résultats sont disponibles', $html,
@@ -99,7 +101,7 @@ final class ClinicalMailerService
     }
 
     /** Ordonnance transmise par un médecin au patient : il est notifié. */
-    public function sendOrdonnanceTransmittedEmail(User $patient, string $doctorName, string $reference, string $linkPath = '/patient/prescriptions'): bool
+    public function sendOrdonnanceTransmittedEmail(User $patient, string $doctorName, string $reference, string $linkPath = '/patient/prescriptions', ?\App\Entity\CentreDeSante $establishment = null): bool
     {
         if (!$this->isEnabled() || !$patient->getEmail()) {
             return false;
@@ -119,6 +121,7 @@ final class ClinicalMailerService
             $body,
             'Vous recevez cet email parce que votre médecin vient de vous transmettre une ordonnance.',
             $appUrl,
+            $establishment,
         );
 
         return $this->sendRaw((string) $patient->getEmail(), 'Nouvelle ordonnance reçue', $html,
@@ -126,7 +129,7 @@ final class ClinicalMailerService
     }
 
     /** Ordonnance arrivée à la pharmacie : le patient peut se présenter. */
-    public function sendOrdonnanceReadyEmail(User $patient, string $reference, string $centreNom, string $statutLabel): bool
+    public function sendOrdonnanceReadyEmail(User $patient, string $reference, string $centreNom, string $statutLabel, ?\App\Entity\CentreDeSante $establishment = null): bool
     {
         if (!$this->isEnabled() || !$patient->getEmail()) {
             return false;
@@ -146,6 +149,7 @@ final class ClinicalMailerService
             $body,
             'Vous recevez cet email parce qu’une ordonnance vous concernant est disponible en pharmacie.',
             $appUrl,
+            $establishment,
         );
 
         return $this->sendRaw((string) $patient->getEmail(), 'Votre ordonnance est prête', $html,
@@ -153,7 +157,7 @@ final class ClinicalMailerService
     }
 
     /** Accouchement enregistré : la maman est notifiée avec le calendrier vaccinal. */
-    public function sendBirthRegisteredEmail(User $patient, string $dateAccouchement, int $dosesCreees): bool
+    public function sendBirthRegisteredEmail(User $patient, string $dateAccouchement, int $dosesCreees, ?\App\Entity\CentreDeSante $establishment = null): bool
     {
         if (!$this->isEnabled() || !$patient->getEmail()) {
             return false;
@@ -175,6 +179,7 @@ final class ClinicalMailerService
             $body,
             'Vous recevez cet email parce que votre accouchement vient d’être enregistré dans votre dossier médical.',
             $appUrl,
+            $establishment,
         );
 
         return $this->sendRaw((string) $patient->getEmail(), 'Votre accouchement a été enregistré', $html,
@@ -182,7 +187,7 @@ final class ClinicalMailerService
     }
 
     /** Dose de vaccin administrée : le parent reçoit la confirmation. */
-    public function sendDoseAdministeredEmail(User $parent, string $enfantLabel, string $vaccinLabel, string $dateAdministration): bool
+    public function sendDoseAdministeredEmail(User $parent, string $enfantLabel, string $vaccinLabel, string $dateAdministration, ?\App\Entity\CentreDeSante $establishment = null): bool
     {
         if (!$this->isEnabled() || !$parent->getEmail()) {
             return false;
@@ -201,6 +206,7 @@ final class ClinicalMailerService
             $body,
             'Vous recevez cet email parce qu’une dose de vaccin vient d’être administrée à votre enfant.',
             $appUrl,
+            $establishment,
         );
 
         return $this->sendRaw((string) $parent->getEmail(), 'Vaccin enregistré au carnet', $html,
@@ -213,7 +219,7 @@ final class ClinicalMailerService
      *
      * @param array{id: int, nom: ?string, telephone: ?string, description: ?string, latitude: ?float, longitude: ?float, gravite: ?string} $sos
      */
-    public function sendSosAlertEmail(User $recipient, array $sos, string $recipientKind = 'etablissement', string $centreNom = ''): bool
+    public function sendSosAlertEmail(User $recipient, array $sos, string $recipientKind = 'etablissement', string $centreNom = '', ?\App\Entity\CentreDeSante $establishment = null): bool
     {
         if (!$this->isEnabled() || !$recipient->getEmail()) {
             return false;
@@ -244,6 +250,7 @@ final class ClinicalMailerService
             $body,
             'Vous recevez cet email parce que vous faites partie du dispositif d’alerte SOS de MediSecours+.',
             $appUrl,
+            $establishment,
         );
 
         $positionText = isset($sos['latitude'], $sos['longitude']) && $sos['latitude'] !== null && $sos['longitude'] !== null

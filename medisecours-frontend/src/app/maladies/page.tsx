@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { FormEvent, Suspense, useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -14,7 +14,7 @@ import {
   Clock3,
   HeartPulse,
   MessageSquareText,
-  PhoneCall,
+  Siren,
   Search,
   Stethoscope,
   TriangleAlert,
@@ -26,7 +26,6 @@ import EmptyState from '@/components/ui/EmptyState'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import { useToast } from '@/components/ui/Toast'
 import { useTranslation } from 'react-i18next'
-import { emergencyCallHref, EMERGENCY_NUMBER, EMERGENCY_NUMBER_LABEL } from '@/config/firstAid'
 
 const ITEMS_PER_PAGE = 12
 
@@ -158,16 +157,16 @@ function OrientationContent() {
         <ActionLink href="/premiers-soins" icon={HeartPulse} label={t('visitor.orientation.firstAid')} tone="red" />
         <ActionLink href="/medecins" icon={MessageSquareText} label={t('visitor.orientation.consultDoctor')} tone="emerald" />
         <ActionLink href="/centres" icon={Building2} label={t('visitor.orientation.findCentre')} tone="blue" />
-        <a
-          href={emergencyCallHref()}
+        <Link
+          href="/sos"
           className="flex min-h-20 items-center gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-900 transition hover:bg-red-100"
         >
-          <PhoneCall className="h-6 w-6 shrink-0" />
+          <Siren className="h-6 w-6 shrink-0" />
           <span>
-            <strong className="block text-sm">{EMERGENCY_NUMBER_LABEL}</strong>
-            <span className="text-xs">{t('visitor.orientation.callEmergency', { number: EMERGENCY_NUMBER })}</span>
+            <strong className="block text-sm">{t('visitor.doctors.dangerTitle')}</strong>
+            <span className="text-xs">{t('visitor.orientation.callEmergency')}</span>
           </span>
-        </a>
+        </Link>
       </section>
 
       <form onSubmit={submit} className="mt-6 rounded-2xl border border-[var(--color-line)] bg-white p-5 sm:p-6">
@@ -372,9 +371,9 @@ function OrientationResult({ data }: { data: any }) {
 
       <div className="mt-5 flex flex-wrap gap-2 border-t border-current/15 pt-5">
         {(isCritical || isHigh) && (
-          <a href={emergencyCallHref()} className="inline-flex h-11 items-center gap-2 bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-600">
-            <PhoneCall className="h-4 w-4" /> {t('visitor.orientation.callEmergency', { number: EMERGENCY_NUMBER })}
-          </a>
+          <Link href="/sos" className="inline-flex h-11 items-center gap-2 bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-600">
+            <Siren className="h-4 w-4" /> {t('visitor.orientation.callEmergency')}
+          </Link>
         )}
         <Link href="/medecins" className="inline-flex h-11 items-center gap-2 bg-slate-950 px-4 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500">
           <MessageSquareText className="h-4 w-4" /> {t('visitor.orientation.consultDoctor')}

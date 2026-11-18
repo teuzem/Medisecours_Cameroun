@@ -189,9 +189,9 @@ class PersonnelValidationController extends AbstractController
         );
         try {
             if ($decision === PersonnelSante::VALIDATION_VALIDE) {
-                $this->emailVerificationService->sendPersonnelValidatedEmail($personnel, $centre->getNom() ?? 'votre établissement');
+                $this->emailVerificationService->sendPersonnelValidatedEmail($personnel, $centre->getNom() ?? 'votre établissement', $centre, $user, 'VAL-' . $personnel->getId() . '-' . (new \DateTimeImmutable())->format('Ymd'));
             } else {
-                $this->emailVerificationService->sendPersonnelRejectedEmail($personnel, $centre->getNom() ?? 'votre établissement', (string) $motif);
+                $this->emailVerificationService->sendPersonnelRejectedEmail($personnel, $centre->getNom() ?? 'votre établissement', (string) $motif, $centre, $user, 'REJ-' . $personnel->getId() . '-' . (new \DateTimeImmutable())->format('Ymd'));
             }
         } catch (\Throwable) {
             // L'email ne bloque pas la décision.

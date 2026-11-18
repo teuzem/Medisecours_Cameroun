@@ -227,7 +227,7 @@ $trauma = [
 
 foreach ($trauma as $t) {
     $diseases[] = ['nom' => $t[0], 'categorie' => $cat, 'description' => $t[1], 'symptomes' => $t[2], 'causes' => $t[3], 'precautions' => $t[4], 'traitement' => $t[5], 'niveauGravite' => $t[6], 'contagieux' => $t[7], 'urgence' => $t[8], 'isAccident' => true, 'imageUrl' => '', 'premiersSoins' => [
-        $ps('Premiers gestes d\'urgence', 'Évaluer la sécurité du lieu. Appeler les secours (119). Ne pas déplacer le blessé sauf danger imminent. Arrêter les hémorragies par compression directe.', 'Traumatisme', 'CRITIQUE'),
+        $ps('Premiers gestes d\'urgence', 'Évaluer la sécurité du lieu. Déclencher une alerte SOS depuis la plateforme. Ne pas déplacer le blessé sauf danger imminent. Arrêter les hémorragies par compression directe.', 'Traumatisme', 'CRITIQUE'),
         $ps('Immobilisation et transport', 'Immobiliser le membre fracturé (attelle). Maintenir la tête et la colonne en position neutre. Transporter vers un centre hospitalier adapté.', 'Fracture ou luxation', 'ELEVE'),
     ]];
 }
@@ -297,7 +297,7 @@ $urgences = [
 
 foreach ($urgences as $t) {
     $diseases[] = ['nom' => $t[0], 'categorie' => $cat, 'description' => $t[1], 'symptomes' => $t[2], 'causes' => $t[3], 'precautions' => $t[4], 'traitement' => $t[5], 'niveauGravite' => $t[6], 'contagieux' => $t[7], 'urgence' => $t[8], 'isAccident' => false, 'imageUrl' => '', 'premiersSoins' => [
-        $ps('APPELER LE 119', 'Composer immédiatement le 119. Ne pas déplacer la victime sauf danger. Pratiquer les gestes de premiers secours si formé.', 'Toute situation d\'urgence vitale', 'CRITIQUE'),
+        $ps('DÉCLENCHER L’ALERTE SOS', 'Déclencher immédiatement une alerte SOS depuis la plateforme ou rejoindre le service d’urgence le plus proche. Ne pas déplacer la victime sauf danger. Pratiquer les gestes de premiers secours si formé.', 'Toute situation d\'urgence vitale', 'CRITIQUE'),
         $ps('Gestes immédiats', 'Vérifier conscience et ventilation. Position latérale de sécurité si inconscient. Arrêter les hémorragies. Rassurer la victime et attendre les secours.', 'En attendant les secours', 'CRITIQUE'),
     ]];
 }

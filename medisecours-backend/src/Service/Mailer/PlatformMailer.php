@@ -10,6 +10,12 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\MailerInterface;
+use App\Entity\Notification;
+use App\Entity\PushSubscription;
+use App\Entity\User;
+use App\Service\WebPushService;
+use App\Service\WebSocketNotifier;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\RawMessage;
@@ -52,6 +58,9 @@ final class PlatformMailer implements MailerInterface
         private readonly HttpClientInterface $httpClient,
         private readonly LoggerInterface $logger,
         private readonly CacheItemPoolInterface $cache,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly WebSocketNotifier $wsNotifier,
+        private readonly WebPushService $webPush,
         private readonly string $senderEmail,
         private readonly string $senderName,
         private readonly string $brevoApiKey = '',
@@ -94,6 +103,7 @@ final class PlatformMailer implements MailerInterface
             throw new TransportException('PlatformMailer n’accepte que les instances Mime\\Email.');
         }
 
+        $subject = trim((string) $message->getSubject());
         [$brevoPayload, $resendPayload, $sizeEstimate] = $this->buildPayloads($message);
         if ($sizeEstimate > self::MAX_PAYLOAD_BYTES) {
             throw new TransportException('Email trop lourd : pièce(s) jointe(s) au-delà de 4 Mo.');
@@ -108,6 +118,7 @@ final class PlatformMailer implements MailerInterface
             try {
                 $this->postJson(self::BREVO_ENDPOINT, ['api-key' => $this->brevoApiKey], $brevoPayload);
                 $this->logger->info('Email envoyé via Brevo', ['to' => $this->recipientsForLog($message), 'subject' => $message->getSubject()]);
+                $this->mirrorToInbox($message, $subject);
 
                 return;
             } catch (\Throwable $e) {
@@ -130,6 +141,7 @@ final class PlatformMailer implements MailerInterface
             try {
                 $this->postJson(self::RESEND_ENDPOINT, ['Authorization' => 'Bearer ' . $this->resendApiKey], $resendPayload);
                 $this->logger->info('Email envoyé via Resend', ['to' => $this->recipientsForLog($message), 'subject' => $message->getSubject()]);
+                $this->mirrorToInbox($message, $subject);
 
                 return;
             } catch (\Throwable $e) {
@@ -139,6 +151,119 @@ final class PlatformMailer implements MailerInterface
         }
 
         throw new TransportException('Aucun service email disponible. ' . ($errors !== [] ? implode(' | ', $errors) : 'Brevo et Resend ne sont pas configurés.'));
+    }
+
+    /**
+     * Miroir dans la boîte de réception de l'utilisateur : chaque email est
+     * aussi enregistré dans /api/notifications (in-app) et une notification
+     * Web Push persistante est envoyée aux appareils abonnés — le tap
+     * ouvre directement le centre de notification, à la manière de Gmail.
+     */
+    private function mirrorToInbox(Email $email, string $subject): void
+    {
+        if ($subject === '') {
+            return;
+        }
+        try {
+            foreach ($email->getTo() as $address) {
+                $user = $this->entityManager->getRepository(User::class)->findOneBy(['email' => $address->getAddress()]);
+                if (!$user instanceof User) {
+                    // Adresse externe (support, prestataires) : rien à faire côté in-app.
+                    continue;
+                }
+
+                $bodyText = $this->extractPlainSnippet($email);
+                $notification = (new Notification())
+                    ->setRecipient($user)
+                    ->setType('email')
+                    ->setTitle(mb_substr('MediSecours+ : ' . $subject, 0, 160))
+                    ->setBody(mb_substr($bodyText, 0, 500))
+                    ->setLink('/notifications');
+                $this->entityManager->persist($notification);
+                $this->entityManager->flush();
+
+                $this->pushForRecipient($user, $subject, $bodyText);
+
+                try {
+                    $this->wsNotifier->notifyConversation('', 'notification', [
+                        'id' => (string) $notification->getId(),
+                        'type' => 'email',
+                        'title' => mb_substr($subject, 0, 140),
+                        'body' => mb_substr($bodyText, 0, 180),
+                    ], [(string) $user->getId()]);
+                } catch (\Throwable) {
+                    // Le WebSocket est un bonus : le compteur SWR suffit.
+                }
+            }
+        } catch (\Throwable $e) {
+            $this->logger->warning('Miroir email impossible : ' . $e->getMessage());
+        }
+    }
+
+    /** Notification Web Push persistante (visible jusqu'à interaction) pour chaque email envoyé. */
+    private function pushForRecipient(User $user, string $subject, string $bodyText): void
+    {
+        $subscriptions = $this->entityManager->getRepository(PushSubscription::class)->findBy(['user' => $user]);
+        if ($subscriptions === []) {
+            return;
+        }
+
+        $payload = [
+            'title' => 'MediSecours+',
+            'body' => mb_substr($subject, 0, 240),
+            'detail' => mb_substr($bodyText, 0, 240),
+            'url' => '/notifications',
+            'tag' => 'medisecours-email-' . md5($subject),
+            'requireInteraction' => true,
+            'renotify' => true,
+        ];
+
+        $dirty = false;
+        foreach ($subscriptions as $subscription) {
+            $result = $this->webPush->send(
+                $subscription->getEndpoint(),
+                $subscription->getPublicKey(),
+                $subscription->getAuthSecret(),
+                $payload,
+            );
+            if ($result['ok']) {
+                $subscription->setLastSuccessAt(new \DateTimeImmutable());
+                $dirty = true;
+                continue;
+            }
+            if ($result['gone']) {
+                $this->entityManager->remove($subscription);
+                $dirty = true;
+            }
+        }
+
+        if ($dirty) {
+            try {
+                $this->entityManager->flush();
+            } catch (\Throwable) {
+                // Le push est un bonus, jamais bloquant.
+            }
+        }
+    }
+
+    private function extractPlainSnippet(Email $email): string
+    {
+        $text = $email->getTextBody();
+        if (is_string($text) && trim($text) !== '') {
+            $flat = trim((string) preg_replace('/[ \t]+/', ' ', $text));
+            $flat = trim((string) preg_replace('/\n{3,}/', "\n\n", $flat));
+
+            return mb_substr($flat, 0, 600);
+        }
+        $html = $email->getHtmlBody();
+        if (is_string($html) && $html !== '') {
+            $stripped = strip_tags($html);
+            $flat = trim((string) preg_replace('/\s+/u', ' ', $stripped));
+
+            return mb_substr($flat, 0, 600);
+        }
+
+        return 'MediSecours+';
     }
 
     /** @return array{0: array<string, mixed>, 1: array<string, mixed>, 2: int} */

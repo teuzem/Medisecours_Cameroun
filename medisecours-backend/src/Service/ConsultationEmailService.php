@@ -44,6 +44,7 @@ class ConsultationEmailService
         $medNom = EmailBrand::escape($medecin->getNom() ?? '');
         $appUrl = rtrim($this->appUrl, '/');
         $doctorName = trim('Dr ' . trim($medPrenom . ' ' . $medNom));
+        $centre = $consultation->getEtablissement() ?? $this->findFirstAffiliatedCentre($medecin);
 
         $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($patient) . '</p>'
             . '<p style="margin:0 0 12px 0">Votre consultation avec le ' . EmailBrand::strong($doctorName) . ' est terminée.</p>'
@@ -56,6 +57,7 @@ class ConsultationEmailService
             $body,
             'Vous recevez cet email parce qu’une consultation vous concernant vient d’être clôturée sur MediSecours+.',
             $appUrl,
+            $centre,
         );
 
         $prenomText = trim((string) ($patient->getPrenom() ?? ''));

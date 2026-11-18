@@ -586,7 +586,7 @@ class LaboratoireController extends AbstractController
         $patient = $examen->getPatient();
         if ($patient instanceof Patient) {
             try {
-                $this->clinicalMailer->sendResultsAvailableEmail($patient, (string) $examen->getTypeExamen(), (string) $examen->getNumero(), '/patient/dossier');
+                $this->clinicalMailer->sendResultsAvailableEmail($patient, (string) $examen->getTypeExamen(), (string) $examen->getNumero(), '/patient/dossier', $examen->getCentre());
             } catch (\Throwable) {
                 // L'email ne bloque pas la publication.
             }

@@ -838,7 +838,7 @@
     "whatsappRoleAdmin": "Administrateur de la plateforme",
     "whatsappRoleVisiteur": "Visiteur non connecté",
     "whatsappGreeting": "Bonjour MediSecours+,",
-    "whatsappIntro": "Je vous écris depuis {{space}}. Voici mes informations :",
+    "whatsappIntro": "Je vous écris depuis {{space}}.",
     "whatsappIdentityLine": "• Nom : {{fullName}}",
     "whatsappRoleLine": "• Rôle : {{role}}",
     "whatsappSpecialiteLine": "• Spécialité : {{specialite}}",
@@ -847,7 +847,6 @@
     "whatsappEmailLine": "• Email : {{email}}",
     "whatsappTelephoneLine": "• Téléphone : {{telephone}}",
     "whatsappAccountLine": "• ID compte : {{id}}",
-    "whatsappOutro": "J’aurais besoin de votre aide concernant mon espace. Pouvez-vous me rappeler ?",
-    "whatsappUnknown": "Non renseigné"
+    "whatsappOutro": "Pouvez-vous me recontacter ?"
   }
 }

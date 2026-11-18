@@ -214,7 +214,7 @@ function ResetPasswordForm() {
           <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-300" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-red-900 dark:text-red-100">{t('visitor.login.backendDownTitle')}</p>
-            <p className="mt-1 text-xs leading-5 text-red-700 dark:text-red-300">{t('visitor.login.backendDownDesc')}</p>
+            <p className="mt-1 text-justify text-xs leading-5 text-red-700 dark:text-red-300 lg:text-left">{t('visitor.login.backendDownDesc')}</p>
           </div>
           <button
             type="button"
@@ -245,7 +245,7 @@ function ResetPasswordForm() {
               autoComplete="new-password"
               aria-invalid={Boolean(errors.password)}
               aria-describedby={errors.password ? 'reset-password-error' : undefined}
-              className="auth-field min-h-12 w-full rounded-lg border border-slate-200 bg-slate-50 py-3 pl-10 pr-12 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-primary-500 focus:bg-white focus:ring-4 focus:ring-primary-500/10 aria-invalid:border-red-500 aria-invalid:ring-4 aria-invalid:ring-red-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-mint-400 dark:focus:bg-slate-900 dark:aria-invalid:border-red-400"
+              className="auth-field min-h-12 w-full rounded-lg border border-slate-200 bg-slate-50 py-3 pl-10 pr-12 text-sm text-slate-950 outline-none transition placeholder:text-slate-500 focus:border-primary-500 focus:bg-white focus:ring-4 focus:ring-primary-500/10 aria-invalid:border-red-500 aria-invalid:ring-4 aria-invalid:ring-red-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-mint-400 dark:focus:bg-slate-900 dark:aria-invalid:border-red-400"
               placeholder="••••••••"
             />
             <button
@@ -262,7 +262,7 @@ function ResetPasswordForm() {
             <p
               id="reset-password-error"
               role="alert"
-              className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-red-600 dark:text-red-400"
+              className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-red-700 dark:text-red-300"
             >
               <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{errors.password}</span>
@@ -273,7 +273,7 @@ function ResetPasswordForm() {
               <div
                 key={check.label}
                 className={`flex items-center gap-1.5 text-[11px] ${
-                  check.valid ? 'font-medium text-emerald-600 dark:text-emerald-400' : 'text-slate-400'
+                  check.valid ? 'font-medium text-emerald-600 dark:text-emerald-400' : 'text-slate-500'
                 }`}
               >
                 {check.valid ? (
@@ -309,7 +309,7 @@ function ResetPasswordForm() {
               autoComplete="new-password"
               aria-invalid={Boolean(errors.confirm)}
               aria-describedby={errors.confirm ? 'reset-confirm-error' : 'reset-confirm-hint'}
-              className="auth-field min-h-12 w-full rounded-lg border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-primary-500 focus:bg-white focus:ring-4 focus:ring-primary-500/10 aria-invalid:border-red-500 aria-invalid:ring-4 aria-invalid:ring-red-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-mint-400 dark:focus:bg-slate-900 dark:aria-invalid:border-red-400"
+              className="auth-field min-h-12 w-full rounded-lg border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-sm text-slate-950 outline-none transition placeholder:text-slate-500 focus:border-primary-500 focus:bg-white focus:ring-4 focus:ring-primary-500/10 aria-invalid:border-red-500 aria-invalid:ring-4 aria-invalid:ring-red-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-mint-400 dark:focus:bg-slate-900 dark:aria-invalid:border-red-400"
               placeholder="••••••••"
             />
           </div>
@@ -317,13 +317,13 @@ function ResetPasswordForm() {
             <p
               id="reset-confirm-error"
               role="alert"
-              className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-red-600 dark:text-red-400"
+              className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-red-700 dark:text-red-300"
             >
               <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{errors.confirm}</span>
             </p>
           ) : (
-            <p id="reset-confirm-hint" className="mt-1.5 text-[11px] leading-4 text-slate-400 dark:text-slate-500">
+            <p id="reset-confirm-hint" className="mt-1.5 text-justify text-[11px] leading-4 text-slate-500 dark:text-slate-400 lg:text-left">
               {t('visitor.resetPassword.confirmHint')}
             </p>
           )}

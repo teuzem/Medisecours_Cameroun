@@ -66,6 +66,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const loginWithAdminPortal = useCallback(async (email: string, password: string) => {
+    const { data } = await api.post('/api/auth/admin-login', { email, password })
+    if (isMfaChallenge(data)) {
+      persistPendingChallenge(data, 'password')
+      return { status: 'mfa' as const, challenge: data }
+    }
+    persist(data.token, data.user)
+    return { status: 'ok' as const, user: data.user }
+  }, [persist, persistPendingChallenge])
+
   const login = useCallback(async (email: string, password: string) => {
     const { data } = await api.post('/api/auth/login', { email, password })
     if (isMfaChallenge(data)) {
@@ -112,13 +122,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const isAuthenticated = Boolean(token)
   const isAdmin = Boolean(user?.roles?.includes('ROLE_ADMIN'))
+  const isSuperAdmin = Boolean(user?.roles?.includes('ROLE_SUPER_ADMIN'))
   const isMedecin = Boolean(user?.roles?.includes('ROLE_MEDECIN'))
   const isEtablissement = Boolean(user?.roles?.includes('ROLE_ETABLISSEMENT'))
   const isPersonnel = Boolean(user?.roles?.includes('ROLE_PERSONNEL'))
 
   return (
     <AuthContext.Provider
-      value={{ user, token, isAuthenticated, isAdmin, isMedecin, isEtablissement, isPersonnel, mounted, login, loginWithGoogle, completeMfaLogin, register, logout, updateUser }}
+      value={{ user, token, isAuthenticated, isAdmin, isSuperAdmin, isMedecin, isEtablissement, isPersonnel, mounted, login, loginWithGoogle, loginWithAdminPortal, completeMfaLogin, register, logout, updateUser }}
     >
       {children}
     </AuthContext.Provider>

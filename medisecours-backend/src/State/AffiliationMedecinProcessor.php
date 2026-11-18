@@ -88,7 +88,7 @@ class AffiliationMedecinProcessor implements ProcessorInterface
                 foreach ($managers as $membership) {
                     $manager = $membership->getUser();
                     if ($manager instanceof User) {
-                        $this->emailVerificationService->notifyAffiliationRequestEmail($manager, $fullName !== '' ? $fullName : 'Un médecin', $specialite, (string) $etablissement->getNom());
+                        $this->emailVerificationService->notifyAffiliationRequestEmail($manager, $fullName !== '' ? $fullName : 'Un médecin', $specialite, (string) $etablissement->getNom(), $etablissement);
                     }
                 }
             } catch (\Throwable) {

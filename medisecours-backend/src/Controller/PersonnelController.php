@@ -1747,7 +1747,7 @@ class PersonnelController extends AbstractController
             if ($manager instanceof User) {
                 $this->notifications->create($manager, 'PERSONNEL', $title, $body, $link);
                 try {
-                    $this->emailVerificationService->sendManagerNotificationEmail($manager, $title, $body, $link);
+                    $this->emailVerificationService->sendManagerNotificationEmail($manager, $title, $body, $link, 'Examiner la demande', $centre);
                 } catch (\Throwable) {
                     // L'email ne bloque pas la notification.
                 }

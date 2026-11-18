@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\ContactMessage;
+use App\Entity\User;
 use App\Service\ContactEmailService;
+use App\Service\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -35,11 +38,43 @@ final class ContactController extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly ContactEmailService $contactEmailService,
+        private readonly NotificationService $notifications,
+        private readonly LoggerInterface $logger,
         #[Autowire(service: 'limiter.api_contact')]
         private readonly RateLimiterFactory $formLimiter,
         #[Autowire(service: 'limiter.api_public')]
         private readonly RateLimiterFactory $publicLimiter,
     ) {
+    }
+
+    /**
+     * Notifie chaque administrateur actif : notification persistée + Web Push
+     * ouvrant la fiche de la demande dans la console.
+     */
+    private function notifyAdmins(ContactMessage $contactMessage): void
+    {
+        $rows = $this->em->getConnection()->fetchAllAssociative(
+            'SELECT id FROM "user" WHERE roles::text LIKE :role AND actif = true AND banni = false',
+            ['role' => '%ROLE_ADMIN%'],
+        );
+        $adminIds = array_map(static fn (array $row): int => (int) $row['id'], $rows);
+
+        if ($adminIds === []) {
+            return;
+        }
+
+        $admins = $this->em->getRepository(User::class)->findBy(['id' => $adminIds]);
+        $motifLabel = $this->contactEmailService->motifLabel($contactMessage->getMotif());
+        $subject = $contactMessage->getSubject() !== '' ? $contactMessage->getSubject() : $motifLabel;
+        $title = 'Nouvelle demande de contact';
+        $body = sprintf('%s · %s', $contactMessage->getName(), mb_substr($subject, 0, 120));
+        $link = '/admin/demandes-contact?message=' . $contactMessage->getId();
+
+        foreach ($admins as $admin) {
+            $this->notifications->create($admin, 'contact_message', $title, $body, $link);
+        }
+
+        $this->em->flush();
     }
 
     #[Route('/contact', name: 'submit', methods: ['POST'])]
@@ -96,6 +131,14 @@ final class ContactController extends AbstractController
 
         // La notification est best-effort : le message est conservé même si l'envoi échoue.
         $this->contactEmailService->notifySupport($contactMessage);
+
+        // Push + notification in-app aux administrateurs : la demande s'ouvre
+        // directement sur la fiche (/admin/demandes-contact). Best-effort.
+        try {
+            $this->notifyAdmins($contactMessage);
+        } catch (\Throwable $e) {
+            $this->logger->warning('Notification admin de contact échouée.', ['id' => $contactMessage->getId(), 'message' => $e->getMessage()]);
+        }
 
         return $this->json(['status' => 'received']);
     }

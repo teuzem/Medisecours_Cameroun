@@ -232,7 +232,7 @@ class DemandeSosProcessor implements ProcessorInterface
         ];
         foreach ($recipients as $recipient) {
             try {
-                $this->clinicalMailer->sendSosAlertEmail($recipient, $sosSnapshot, 'etablissement', $cible?->getNom() ?? '');
+                $this->clinicalMailer->sendSosAlertEmail($recipient, $sosSnapshot, 'etablissement', $cible?->getNom() ?? '', $cible);
             } catch (\Throwable) {
                 // L'email ne bloque pas la chaîne d'alerte.
             }

@@ -933,7 +933,7 @@ $templates['Neurologie'] = [
     'treat' => $templates['_default']['treat'],
     'ps' => [
         ['Reconnaissance des signes d\'alerte neurologique', 'Appliquer le test FAST : Face (paralysie faciale), Arm (faiblesse membre), Speech (trouble parole), Time (appeler immédiatement). Ne pas attendre pour consulter.', 'Signes AVC', 'C'],
-        ['Conduite en cas de crise convulsive', 'Protéger la tête du patient. Ne pas rien mettre dans la bouche. Ne pas maintenir de force. Noter la durée de la crise. Appeler le 119 si > 5 minutes ou récidive.', 'Crise épileptique', 'C'],
+        ['Conduite en cas de crise convulsive', 'Protéger la tête du patient. Ne pas rien mettre dans la bouche. Ne pas maintenir de force. Noter la durée de la crise. Déclencher une alerte SOS depuis la plateforme si la crise dure plus de 5 minutes ou récidive.', 'Crise épileptique', 'C'],
         ['Surveillance neurologique', 'Évaluer le score de Glasgow. Surveiller la conscience, la motricité, la sensibilité et la parole. Prendre la tension artérielle et la fréquence cardiaque.', 'Surveillance neuro', 'E'],
         ['Prévention des chutes', 'Sécuriser l\'environnement : tapis antidérapants, barres d\'appui, éclairage nocturne. Utiliser une canne ou un déambulateur si troubles de l\'équilibre. Chaussures adaptées.', 'Risque chute', 'M'],
         ['Rééducation fonctionnelle', 'Kinésithérapie motrice quotidienne. Ergothérapie pour les activités de la vie quotidienne. Orthophonie si troubles de la déglutition ou du langage.', 'Rééducation', 'M'],
@@ -950,7 +950,7 @@ $templates['Cardiologie'] = [
     'prec' => $templates['_default']['prec'],
     'treat' => $templates['_default']['treat'],
     'ps' => [
-        ['Conduite en cas de douleur thoracique', 'Arrêter immédiatement tout effort. Position semi-assise. Appeler le 119. Si aspirine prescrite, faire croquer 250-500 mg. Ne pas se rendre seul à l\'hôpital.', 'Douleur thoracique', 'C'],
+        ['Conduite en cas de douleur thoracique', 'Arrêter immédiatement tout effort. Position semi-assise. Déclencher une alerte SOS depuis la plateforme. Si aspirine prescrite, faire croquer 250-500 mg. Ne pas se rendre seul à l\'hôpital.', 'Douleur thoracique', 'C'],
         ['Surveillance de la tension artérielle', 'Mesurer la TA matin et soir au repos (assis, 5 min de calme). Noter les valeurs dans un carnet. Consulter si TA > 140/90 mmHg persistante.', 'Hypertension', 'E'],
         ['Gestion de l\'insuffisance cardiaque', 'Pesée quotidienne au réveil. Consulter si prise de poids > 2 kg en 3 jours ou apparition d\'œdèmes. Respecter la restriction hydrosodée prescrite.', 'Insuffisance cardiaque', 'M'],
         ['Observance du traitement cardiovasculaire', 'Prendre les médicaments à heure fixe (antiagrégants, statines, bêtabloquants, IEC). Ne jamais arrêter brutalement. Signaler tout effet secondaire (saignement, bradycardie).', 'Traitement cardio', 'M'],
@@ -968,7 +968,7 @@ $templates['Pneumologie'] = [
     'prec' => $templates['_default']['prec'],
     'treat' => $templates['_default']['treat'],
     'ps' => [
-        ['Gestion de la détresse respiratoire', 'Mettre le patient en position assise ou semi-assise. Oxygénothérapie si sat < 92%. Administrer les bronchodilatateurs en aérosol. Appeler le 119 si détresse sévère.', 'Détresse respiratoire', 'C'],
+        ['Gestion de la détresse respiratoire', 'Mettre le patient en position assise ou semi-assise. Oxygénothérapie si sat < 92%. Administrer les bronchodilatateurs en aérosol. Déclencher une alerte SOS depuis la plateforme si la détresse est sévère.', 'Détresse respiratoire', 'C'],
         ['Technique d\'inhalation des bronchodilatateurs', 'Utiliser correctement l\'aérosol-doseur avec chambre d\'inhalation. Agiter avant chaque bouffée. Inspirer lentement et profondément. Bloquer la respiration 10 secondes.', 'Traitement inhalé', 'M'],
         ['Surveillance de la saturation', 'Contrôler la SpO2 au repos et à l\'effort. Surveiller la fréquence respiratoire. Consulter si SpO2 < 90% ou aggravation de la dyspnée.', 'Surveillance oxygène', 'M'],
         ['Kinésithérapie respiratoire', 'Drainage bronchique quotidien. Technique d\'expectoration dirigée. Spirométrie incitative. Réhabilitation respiratoire à l\'effort adaptée au stade de la maladie.', 'Désencombrement', 'M'],
@@ -1094,7 +1094,7 @@ $templates['Urgences et intoxications'] = [
     'prec' => $templates['_default']['prec'],
     'treat' => $templates['_default']['treat'],
     'ps' => [
-        ['Alerte immédiate des secours', 'Composer le 119 (SAMU) ou le 118 (pompiers). Répondre précisément aux questions : lieu, nature de l\'urgence, nombre de victimes, état conscient, respiration.', 'Urgence vitale', 'C'],
+        ['Alerte immédiate des secours', 'Déclencher une alerte SOS depuis la plateforme ou rejoindre le service d\'urgence le plus proche. Répondre précisément : lieu, nature de l\'urgence, nombre de victimes, état conscient, respiration.', 'Urgence vitale', 'C'],
         ['Prise en charge de l\'arrêt cardiorespiratoire', 'Vérifier conscience et respiration. Appeler à l\'aide. Débuter le massage cardiaque (30 compressions/2 insufflations). Utiliser un DAE si disponible. Ne pas interrompre.', 'Arrêt cardiaque', 'C'],
         ['Position latérale de sécurité', 'Si victime inconsciente qui respire : mettre en PLS. Dégager les voies aériennes. Surveiller la respiration jusqu\'à l\'arrivée des secours. Couvrir sans surchauffer.', 'Inconscience', 'C'],
         ['Gestion des hémorragies externes', 'Compression manuelle directe sur la plaie avec un linge propre. Surélévation du membre. Pansement compressif. Garrot en dernier recours si hémorragie massive non contrôlable.', 'Hémorragie', 'C'],
@@ -1186,7 +1186,7 @@ $generatePs = function($templates, $catName, $catTpl, $diseaseGravity) use ($ps,
         $code = $step[3];
         $desc .= ' Si les symptômes persistent après 48 heures de traitement, consulter un médecin.';
         if ($code === 'C') {
-            $desc .= ' ATTENTION : Situation d\'urgence vitale. Prodiquer les premiers soins décrits, appeler immédiatement les secours (119 SAMU / 118 Pompiers) ou se rendre sans délai au service des urgences le plus proche.';
+            $desc .= ' ATTENTION : Situation d\'urgence vitale. Prodiquer les premiers soins décrits, déclencher immédiatement une alerte SOS depuis la plateforme ou se rendre sans délai au service des urgences le plus proche.';
         } elseif ($code === 'E') {
             $desc .= ' Urgence relative : si la détérioration s\'accélère, ne pas hésiter à se rendre aux urgences.';
         }

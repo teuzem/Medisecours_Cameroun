@@ -103,7 +103,7 @@ function FaqItem({ q, a, open, onToggle }: { q: string; a: string; open: boolean
         }`}
       >
         <div className="overflow-hidden">
-          <p className="max-w-[72ch] pb-5 pr-2 text-[14px] leading-7 text-primary-800/90 dark:text-primary-100/85">
+          <p className="max-w-[72ch] pb-5 pr-2 text-[14px] leading-7 text-justify text-primary-800/90 dark:text-primary-100">
             {a}
           </p>
         </div>
@@ -141,8 +141,8 @@ export default function ContactContent() {
     [user?.prenom, user?.nom],
   )
 
-  const identityLines = useMemo(() => buildIdentityLines(t, user), [t, user])
-  // Corps complet de la demande : identification + motif + objet + message saisi.
+  const identityLines = useMemo(() => buildIdentityLines(t, user, { fullName: name, email }), [t, user, name, email])
+  // Corps complet de la demande : identification connue + motif + objet + message saisi.
   const identityText = useMemo(() => {
     const motifLabel = t(MOTIF_KEYS[motif])
     const demand = [
@@ -153,7 +153,7 @@ export default function ContactContent() {
       t('visitor.contact.mailDetails'),
       message.trim() !== '' ? message.trim() : t('visitor.contact.mailDetailsEmpty'),
     ]
-    return [...identityLines, '', t('visitor.contact.identityOutro'), '', ...demand].join('\n')
+    return [...identityLines, '', ...demand].join('\n')
   }, [t, identityLines, motif, subject, message])
   const spaceLabel = t(`dashboardFooter.whatsappSpace${(() => { const s = resolveIdentitySpace(user?.roles); return s.charAt(0).toUpperCase() + s.slice(1) })()}`)
   const mailHref = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t('visitor.contact.mailSubject', { space: spaceLabel }))}&body=${encodeURIComponent(identityText)}`
@@ -238,7 +238,7 @@ export default function ContactContent() {
           <h1 className="ms-display mt-7 text-3xl text-primary-900 sm:text-4xl dark:text-white">
             {t('visitor.contact.successTitle')}
           </h1>
-          <p className="mt-4 max-w-md text-base leading-7 text-primary-700 dark:text-primary-100/85">
+          <p className="mt-4 max-w-md text-justify text-base leading-7 text-primary-700 dark:text-primary-100">
             {t('visitor.contact.successDesc')}
           </p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-5">
@@ -288,40 +288,18 @@ export default function ContactContent() {
             maskImage: 'radial-gradient(ellipse 90% 80% at 50% 20%, black 55%, transparent 100%)',
           }}
         />
-        {/* Tréfrile ECG en bas */}
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-0 h-20 w-full"
-          viewBox="0 0 1440 80"
-          preserveAspectRatio="none"
-        >
-          <path
-            className="ecg-line"
-            d="M0 44 H340 L362 20 L386 64 L410 8 L436 44 H560 L578 30 L596 52 L612 44 H760 L784 16 L806 66 L830 28 L852 44 H1000 L1018 34 L1036 54 L1052 44 H1210 L1234 22 L1256 62 L1280 36 L1300 44 H1440"
-            fill="none"
-            stroke="#34D399"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            opacity="0.85"
-          />
-        </svg>
-
-        <div className="relative mx-auto grid w-full max-w-[1180px] gap-14 px-5 pb-24 pt-14 sm:px-8 sm:pb-28 sm:pt-16 lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:items-center lg:pb-32 lg:pt-20">
+                <div className="relative mx-auto grid w-full max-w-[1180px] gap-14 px-5 pb-6 pt-14 sm:px-8 sm:pb-8 sm:pt-16 md:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] md:items-center lg:pb-6 lg:pt-20">
           {/* ── Texte hero ── */}
           <div>
-            <p className="inline-flex items-center gap-2.5 text-[11px] font-extrabold uppercase tracking-[0.22em] text-mint-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-mint-400" aria-hidden="true" />
-              {t('visitor.contact.heroEyebrow')}
-            </p>
-            <h1 className="ms-display mt-5 max-w-[13ch] text-4xl font-semibold leading-[1.06] text-white sm:text-6xl sm:leading-[1.02]">
+
+            <h1 className="ms-display mx-auto mt-5 max-w-[13ch] text-center text-4xl font-semibold leading-[1.06] text-white sm:mx-0 sm:text-left sm:text-6xl sm:leading-[1.02]">
               {t('visitor.contact.heroTitle')}
             </h1>
-            <p className="mt-6 max-w-[54ch] text-[17px] leading-8 text-white/80">
+            <p className="mx-auto mt-6 max-w-[54ch] text-center text-[17px] leading-8 text-white/80 sm:mx-0 sm:text-justify sm:text-left">
               {t('visitor.contact.heroLede')}
             </p>
 
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+            <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:items-center sm:gap-4">
               <a
                 href="#formulaire"
                 className="group inline-flex h-13 min-h-[52px] items-center justify-center gap-2.5 bg-mint-400 px-7 text-[15px] font-bold text-[#0B1A33] transition-colors hover:bg-mint-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint-200"
@@ -341,16 +319,16 @@ export default function ContactContent() {
             </div>
 
             {/* Coordonnées brutes — aucun cadre, aucun pilule */}
-            <div className="mt-10 space-y-2.5 text-[13px] leading-6 text-white/75">
-              <p className="flex items-start gap-2.5">
+            <div className="mt-10 space-y-2.5 text-center text-[13px] leading-6 text-white/75 sm:text-left">
+              <p className="flex items-start justify-center gap-2.5 sm:justify-start">
                 <MapPin size={16} className="mt-0.5 shrink-0 text-mint-300" aria-hidden="true" />
                 {t('visitor.contact.heroMetaAddress')}
               </p>
-              <p className="flex items-center gap-2.5">
+              <p className="flex items-center justify-center gap-2.5 sm:justify-start">
                 <Phone size={16} className="shrink-0 text-mint-300" aria-hidden="true" />
                 <span className="tabular-nums">{t('visitor.contact.heroMetaPhones')}</span>
               </p>
-              <p className="flex items-center gap-2.5">
+              <p className="flex items-center justify-center gap-2.5 sm:justify-start">
                 <Mail size={16} className="shrink-0 text-mint-300" aria-hidden="true" />
                 <a href={`mailto:${SUPPORT_EMAIL}`} className="underline-offset-4 transition-colors hover:text-white hover:underline">
                   {SUPPORT_EMAIL}
@@ -360,7 +338,7 @@ export default function ContactContent() {
           </div>
 
           {/* ── Visuel « dispatch » : une vraie demande qui arrive ── */}
-          <div aria-hidden="true" className="relative mx-auto hidden h-[400px] w-full max-w-[440px] select-none lg:block">
+          <div aria-hidden="true" className="relative mx-auto hidden h-[400px] w-full max-w-[440px] select-none md:block">
             {/* carte demande entrante */}
             <div
               className="float-slow absolute left-0 top-0 w-[330px] rounded-2xl border border-white/10 bg-white p-5 text-primary-900 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.55)]"
@@ -413,19 +391,33 @@ export default function ContactContent() {
           </div>
         </div>
 
-        {/* Légende sous le hero */}
-        <p className="relative mx-auto flex w-full max-w-[1180px] items-center justify-center gap-3 border-t border-white/10 bg-[#0B1A33]/80 px-5 py-4 text-[12px] leading-6 text-white/55 backdrop-blur-sm sm:px-8 sm:text-center">
-          {t('visitor.contact.heroVisualCaption')}
-        </p>
+        {/* Tréffile ECG pleine largeur */}
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none block h-16 w-full sm:h-20"
+          viewBox="0 0 1440 80"
+          preserveAspectRatio="none"
+        >
+          <path
+            className="ecg-line"
+            d="M0 44 H340 L362 20 L386 64 L410 8 L436 44 H560 L578 30 L596 52 L612 44 H760 L784 16 L806 66 L830 28 L852 44 H1000 L1018 34 L1036 54 L1052 44 H1210 L1234 22 L1256 62 L1280 36 L1300 44 H1440"
+            fill="none"
+            stroke="#34D399"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            opacity="0.85"
+          />
+        </svg>
       </header>
 
       {/* ══════════════ CANAUX ══════════════ */}
       <section aria-labelledby="contact-channels-title" className="mx-auto w-full max-w-none px-3 pt-14 sm:px-4 sm:pt-16">
         <div className="w-full">
-          <h2 id="contact-channels-title" className="ms-display text-2xl font-semibold text-primary-900 sm:text-3xl dark:text-white">
+          <h2 id="contact-channels-title" className="ms-display text-center text-2xl font-semibold text-primary-900 sm:text-left sm:text-3xl dark:text-white">
             {t('visitor.contact.channelsTitle')}
           </h2>
-          <p className="mt-2 w-full whitespace-nowrap overflow-x-auto text-[15px] leading-7 text-primary-600 dark:text-primary-100/80">{t('visitor.contact.channelsLede')}</p>
+          <p className="mt-2 w-full text-center text-[15px] leading-7 text-primary-600 sm:text-left sm:text-justify dark:text-primary-100">{t('visitor.contact.channelsLede')}</p>
         </div>
 
         <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -442,7 +434,7 @@ export default function ContactContent() {
             <span className="mt-1 break-all text-[13px] font-bold leading-6 text-primary-900 underline-offset-4 group-hover:underline dark:text-white">
               {SUPPORT_EMAIL}
             </span>
-            <span className="mt-2 text-[12px] leading-5 text-primary-500 dark:text-primary-200">{t('visitor.contact.channelsEmailText')}</span>
+            <span className="mt-2 text-[12px] leading-5 text-justify text-primary-500 dark:text-primary-200">{t('visitor.contact.channelsEmailText')}</span>
           </a>
 
           {/* WhatsApp pré-identifié */}
@@ -460,7 +452,7 @@ export default function ContactContent() {
             <span className="mt-1 text-[14px] font-bold leading-6 text-primary-900 tabular-nums underline-offset-4 group-hover:underline dark:text-white">
               {WHATSAPP_LABEL}
             </span>
-            <span className="mt-2 text-[12px] leading-5 text-primary-500 dark:text-primary-200">{t('visitor.contact.channelsWhatsappText')}</span>
+            <span className="mt-2 text-[12px] leading-5 text-justify text-primary-500 dark:text-primary-200">{t('visitor.contact.channelsWhatsappText')}</span>
           </a>
 
           {/* Téléphones cliquables */}
@@ -480,7 +472,7 @@ export default function ContactContent() {
                 </a>
               ))}
             </span>
-            <span className="mt-2 text-[12px] leading-5 text-primary-500 dark:text-primary-200">{t('visitor.contact.channelsPhoneText')}</span>
+            <span className="mt-2 text-[12px] leading-5 text-justify text-primary-500 dark:text-primary-200">{t('visitor.contact.channelsPhoneText')}</span>
           </div>
 
           {/* Adresse + itinéraire */}
@@ -512,7 +504,7 @@ export default function ContactContent() {
           noValidate
         >
           <div className="flex items-center justify-between gap-4">
-            <h2 className="font-display text-xl font-bold text-primary-900 sm:text-2xl dark:text-white">{t('visitor.contact.formTitle')}</h2>
+            <h2 className="font-display text-center text-xl font-bold text-primary-900 sm:text-left sm:text-2xl dark:text-white">{t('visitor.contact.formTitle')}</h2>
             {displayName ? (
               <span className="hidden shrink-0 items-center gap-1.5 text-[11px] font-semibold text-mint-700 sm:inline-flex dark:text-mint-300">
                 <Check size={13} strokeWidth={3} aria-hidden="true" />
@@ -676,19 +668,19 @@ export default function ContactContent() {
             <iframe
               src={MAP_EMBED_SRC}
               title={t('visitor.contact.mapEmbedTitle')}
-              className="h-96 w-full border-0"
+              className="h-64 w-full border-0 sm:h-72 lg:h-96"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               allowFullScreen
             />
             <div className="p-5 sm:p-6">
-              <h3 className="text-[15px] font-bold leading-6 text-primary-900 dark:text-white">{t('visitor.contact.mapTitle')}</h3>
-              <p className="mt-1.5 text-[13px] leading-6 text-primary-600 dark:text-primary-100/80">{t('visitor.contact.mapText')}</p>
+              <h3 className="text-center text-[15px] font-bold leading-6 text-primary-900 sm:text-left dark:text-white">{t('visitor.contact.mapTitle')}</h3>
+              <p className="mt-1.5 text-center text-[13px] leading-6 text-primary-600 sm:text-justify sm:text-left dark:text-primary-100">{t('visitor.contact.mapText')}</p>
               <a
                 href={MAPS_LINK}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-bold text-mint-700 underline-offset-4 hover:text-mint-600 hover:underline dark:text-mint-300 dark:hover:text-mint-200"
+                className="mt-3 inline-flex items-center justify-center gap-1.5 text-[13px] font-bold text-mint-700 underline-offset-4 hover:text-mint-600 hover:underline sm:justify-start dark:text-mint-300 dark:hover:text-mint-200"
               >
                 {t('visitor.contact.mapCta')}
                 <ArrowUpRight size={14} aria-hidden="true" />
@@ -724,10 +716,10 @@ export default function ContactContent() {
       <section aria-labelledby="contact-faq-title" className="border-t border-primary-500/10 bg-[#EDEFF3] dark:border-white/5 dark:bg-primary-900/60">
         <div className="mx-auto w-full max-w-[1180px] px-5 py-14 sm:px-8 sm:py-16">
           <div className="max-w-2xl">
-            <h2 id="contact-faq-title" className="ms-display text-2xl font-semibold text-primary-900 sm:text-3xl dark:text-white">
+            <h2 id="contact-faq-title" className="ms-display text-center text-2xl font-semibold text-primary-900 sm:text-left sm:text-3xl dark:text-white">
               {t('visitor.contact.faqTitle')}
             </h2>
-            <p className="mt-2 text-[15px] leading-7 text-primary-600 dark:text-primary-100/80">{t('visitor.contact.faqLede')}</p>
+            <p className="mt-2 text-center text-[15px] leading-7 text-primary-600 sm:text-justify sm:text-left dark:text-primary-100">{t('visitor.contact.faqLede')}</p>
           </div>
 
           <div className="mt-9 grid gap-x-10 gap-y-10 md:grid-cols-2">

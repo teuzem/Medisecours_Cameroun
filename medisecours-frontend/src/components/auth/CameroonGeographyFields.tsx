@@ -260,7 +260,7 @@ export default function CameroonGeographyFields({ value, onChange, inputClass, e
         <label className="block text-sm font-semibold text-slate-600 dark:text-slate-200">
           {t('visitor.register.geographySearchLabel')}
           <div className="relative mt-1.5">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <input
               value={localityQuery}
               onChange={(event) => setLocalityQuery(event.target.value)}
@@ -308,7 +308,7 @@ export default function CameroonGeographyFields({ value, onChange, inputClass, e
       )}
       {locationMessage && <p role="status" className="text-xs text-slate-600 sm:text-[13px] dark:text-slate-300">{locationMessage}</p>}
       {error && <p className="text-sm font-medium text-red-600 dark:text-red-400">{error}</p>}
-      <p className="text-xs leading-5 text-slate-400 sm:text-[13px] dark:text-slate-400">{t('visitor.register.geographySource')}</p>
+      <p className="text-xs leading-5 text-slate-500 sm:text-[13px] dark:text-slate-400">{t('visitor.register.geographySource')}</p>
     </div>
   )
 }
@@ -357,7 +357,7 @@ function SearchableSelect<T extends { id: string; nameLocal: string; nameEn: str
       <label className="block text-sm font-semibold text-slate-600 dark:text-slate-200">
         {label}
         <div className="relative mt-1.5">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
           <input
             disabled={disabled}
             value={query || value}

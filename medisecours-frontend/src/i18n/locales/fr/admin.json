@@ -37,7 +37,11 @@
         "sosTitle": "Centre de contrôle SOS",
         "sosSubtitle": "Alertes et interventions en temps réel sur tout le réseau",
         "securiteTitle": "Sécurité",
-        "securiteSubtitle": "Double authentification, sessions, codes de récupération, protection avancée et activité de votre compte"
+        "securiteSubtitle": "Double authentification, sessions, codes de récupération, protection avancée et activité de votre compte",
+        "demandesTitle": "Demandes de contact",
+        "demandesSubtitle": "Les messages reçus via le formulaire public.",
+        "promotionsTitle": "Promotions administrateur",
+        "promotionsSubtitle": "Autoriser ou révoquer le rôle administrateur des membres de l'équipe."
       },
       "fallbackTitle": "Administration",
       "fallbackSubtitle": "Pilotage global de la plateforme",
@@ -53,7 +57,9 @@
       "dateFormat": "{{date}}",
       "navPilotage": "Pilotage",
       "navSos": "Centre SOS",
-      "navSecurite": "Sécurité"
+      "navSecurite": "Sécurité",
+      "navDemandes": "Demandes",
+      "navPromotions": "Promotions"
     },
     "avisEtablissements": {
       "statTotal": "Avis totaux",
@@ -916,6 +922,45 @@
       "equipeMedecin": "Interventions médecin",
       "proofVideo": "Preuves vidéo",
       "connectes": "Demandeurs connectés"
+    },
+    "demandesContact": {
+      "tabNew": "Nouvelles",
+      "tabArchived": "Archivées",
+      "emptyNew": "Aucune nouvelle demande.",
+      "emptyArchived": "Aucune demande archivée pour l’instant.",
+      "selectTitle": "Sélectionnez une demande",
+      "selectText": "Choisissez un message dans la liste pour lire la demande complète.",
+      "fromLabel": "De",
+      "subjectLabel": "Objet",
+      "motifLabel": "Motif",
+      "receivedLabel": "Reçue",
+      "replyEmail": "Répondre par email",
+      "archive": "Archiver",
+      "archiveConfirm": "Archiver cette demande ? Elle quitte la file d’attente mais reste consultable.",
+      "archived": "Archivée",
+      "refresh": "Actualiser",
+      "errorGeneric": "Une erreur est survenue. Réessayez."
+    },
+    "promotions": {
+      "title": "Promotions administrateur",
+      "subtitle": "Promouvoir un utilisateur existant au rôle administrateur, ou révoquer une promotion déjà accordée.",
+      "listTitle": "Comptes administrateurs",
+      "empty": "Aucun administrateur pour le moment.",
+      "promoteTitle": "Promouvoir un utilisateur",
+      "promoteHint": "L'utilisateur doit posséder un compte et une adresse du domaine interne.",
+      "emailLabel": "Adresse email interne",
+      "emailPlaceholder": "prenom.nom@medisecours.batirlepays.com",
+      "promoteButton": "Promouvoir",
+      "promoteConfirm": "Promouvoir cet utilisateur au rôle administrateur ?",
+      "revokeButton": "Révoquer",
+      "revokeConfirm": "Révoquer le rôle administrateur de {{email}} ?",
+      "promoteSuccess": "Compte promu administrateur.",
+      "revokeSuccess": "La promotion a été révoquée.",
+      "superBadge": "Super admin",
+      "adminBadge": "Administrateur",
+      "selfHint": "Vous ne pouvez pas révoquer votre propre rôle.",
+      "superRevokeHint": "Le rôle super administrateur ne peut pas être révoqué ici.",
+      "error": "L'action a échoué."
     }
   }
 }

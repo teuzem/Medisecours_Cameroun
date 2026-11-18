@@ -8,6 +8,7 @@ use App\Entity\User;
 use App\Service\Mailer\EmailBrand;
 use App\Service\Mailer\Greeting;
 use App\Service\Mailer\MailEnabled;
+use App\Service\Mailer\OfficialSignatureFactory;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
@@ -29,6 +30,7 @@ class EmailVerificationService
         private readonly string $appUrl,
         private readonly string $senderEmail,
         private readonly string $senderName,
+        private readonly OfficialSignatureFactory $officialSignatures,
         private readonly string $mailEnabledFlag = '',
         private readonly string $brevoApiKey = '',
         private readonly string $resendApiKey = '',
@@ -264,13 +266,14 @@ class EmailVerificationService
     // ── Modération et validation des comptes (personnels, affiliations, admins) ──
 
     /** Le compte du personnel vient d'être validé par un manager. */
-    public function sendPersonnelValidatedEmail(User $user, string $centreNom): bool
+    public function sendPersonnelValidatedEmail(User $user, string $centreNom, ?\App\Entity\CentreDeSante $establishment = null, ?User $approver = null, ?string $reference = null): bool
     {
         if (!$this->isEnabled() || !$user->getEmail()) {
             return false;
         }
 
         $appUrl = rtrim($this->appUrl, '/');
+        $officialSignature = $this->officialSignatures->forEstablishment($establishment, $approver, $reference);
 
         $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($user) . '</p>'
             . '<p style="margin:0 0 12px 0">' . EmailBrand::strong('Bonne nouvelle :') . ' votre compte vient d’être validé par ' . EmailBrand::strong(EmailBrand::escape($centreNom)) . '.</p>'
@@ -283,6 +286,8 @@ class EmailVerificationService
             $body,
             'Vous recevez cet email parce que votre compte personnel vient d’être validé.',
             $appUrl,
+            $establishment,
+            $officialSignature,
         );
 
         return $this->sendRaw((string) $user->getEmail(), 'Votre compte est validé', $html,
@@ -290,7 +295,7 @@ class EmailVerificationService
     }
 
     /** Le compte du personnel vient d'être refusé par un manager (avec motif). */
-    public function sendPersonnelRejectedEmail(User $user, string $centreNom, string $motif): bool
+    public function sendPersonnelRejectedEmail(User $user, string $centreNom, string $motif, ?\App\Entity\CentreDeSante $establishment = null, ?User $approver = null, ?string $reference = null): bool
     {
         if (!$this->isEnabled() || !$user->getEmail()) {
             return false;
@@ -298,6 +303,7 @@ class EmailVerificationService
 
         $appUrl = rtrim($this->appUrl, '/');
         $motifHtml = nl2br(EmailBrand::escape($motif));
+        $officialSignature = $this->officialSignatures->forEstablishment($establishment, $approver, $reference);
 
         $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($user) . '</p>'
             . '<p style="margin:0 0 12px 0">Après examen de votre candidature, ' . EmailBrand::strong(EmailBrand::escape($centreNom)) . ' ne peut pas valider votre compte pour le motif suivant :</p>'
@@ -311,6 +317,8 @@ class EmailVerificationService
             $body,
             'Vous recevez cet email parce que votre candidature auprès d’un établissement a été examinée.',
             $appUrl,
+            $establishment,
+            $officialSignature,
         );
 
         $text = "Bonjour,\n\nAprès examen de votre candidature auprès de {$centreNom}, nous ne pouvons pas valider votre compte.\n\nMotif : {$motif}\n\nVous pouvez redéposer un dossier depuis {$appUrl}/personnel\n\nMediSecours+ · support@medisecours.batirlepays.com";
@@ -432,7 +440,7 @@ class EmailVerificationService
     }
 
     /** Demande d'affiliation médecin → établissement : le dirigeant est notifié. */
-    public function notifyAffiliationRequestEmail(User $manager, string $medecinName, string $specialite, string $centreNom): bool
+    public function notifyAffiliationRequestEmail(User $manager, string $medecinName, string $specialite, string $centreNom, ?\App\Entity\CentreDeSante $establishment = null): bool
     {
         if (!$this->isEnabled() || !$manager->getEmail()) {
             return false;
@@ -450,6 +458,7 @@ class EmailVerificationService
             $body,
             'Vous recevez cet email parce que vous gérez un établissement sur MediSecours+.',
             $appUrl,
+            $establishment,
         );
 
         $text = "Bonjour,\n\n{$medecinName} ({$specialite}) demande à s'affilier à {$centreNom}.\n\nExaminer la demande : {$appUrl}/espace-etablissement\n\nMediSecours+ · Cameroun";
@@ -458,7 +467,7 @@ class EmailVerificationService
     }
 
     /** Décision d'affiliation → le médecin est notifié. */
-    public function sendAffiliationDecisionEmail(User $medecin, string $centreNom, string $statut, ?string $motif = null): bool
+    public function sendAffiliationDecisionEmail(User $medecin, string $centreNom, string $statut, ?string $motif = null, ?\App\Entity\CentreDeSante $establishment = null, ?User $approver = null, ?string $reference = null): bool
     {
         if (!$this->isEnabled() || !$medecin->getEmail()) {
             return false;
@@ -466,6 +475,7 @@ class EmailVerificationService
 
         $appUrl = rtrim($this->appUrl, '/');
         $accepted = strtoupper($statut) === 'ACCEPTEE';
+        $officialSignature = $this->officialSignatures->forEstablishment($establishment, $approver, $reference);
 
         $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($medecin) . '</p>'
             . '<p style="margin:0 0 12px 0">' . ($accepted
@@ -483,6 +493,8 @@ class EmailVerificationService
             $body,
             'Vous recevez cet email parce que vous avez demandé une affiliation à un établissement.',
             $appUrl,
+            $establishment,
+            $officialSignature,
         );
 
         $text = $accepted
@@ -496,7 +508,7 @@ class EmailVerificationService
     }
 
     /** Email libre à un manager : une demande nécessite une décision. */
-    public function sendManagerNotificationEmail(User $manager, string $title, string $body, string $linkPath, string $ctaLabel = 'Examiner la demande'): bool
+    public function sendManagerNotificationEmail(User $manager, string $title, string $body, string $linkPath, string $ctaLabel = 'Examiner la demande', ?\App\Entity\CentreDeSante $establishment = null): bool
     {
         if (!$this->isEnabled() || !$manager->getEmail()) {
             return false;
@@ -517,6 +529,7 @@ class EmailVerificationService
             $bodyHtml,
             'Vous recevez cet email parce que vous gérez un établissement sur MediSecours+.',
             $appUrl,
+            $establishment,
         );
 
         return $this->sendRaw((string) $manager->getEmail(), $title, $html,
@@ -524,7 +537,7 @@ class EmailVerificationService
     }
 
     /** Notification aux managers : une nouvelle candidature attend une décision. */
-    public function notifyManagersPersonnelRequestEmail(User $manager, string $fullName, string $typePersonnel, string $centreNom): bool
+    public function notifyManagersPersonnelRequestEmail(User $manager, string $fullName, string $typePersonnel, string $centreNom, ?\App\Entity\CentreDeSante $establishment = null): bool
     {
         if (!$this->isEnabled() || !$manager->getEmail()) {
             return false;
@@ -543,6 +556,7 @@ class EmailVerificationService
             $body,
             'Vous recevez cet email parce que vous gérez un établissement sur MediSecours+.',
             $appUrl,
+            $establishment,
         );
 
         $text = "Bonjour,\n\nNouvelle candidature pour {$centreNom} :\nNom : {$fullName}\nPoste : {$typePersonnel}\n\nExaminer : {$appUrl}/espace-etablissement\n\nMediSecours+ · Cameroun";

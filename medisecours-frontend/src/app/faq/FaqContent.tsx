@@ -1,17 +1,16 @@
-'use client'
+﻿'use client'
 
 import { useId, useState } from 'react'
 import Link from 'next/link'
 import { ChevronDown, ArrowRight, Mail } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { EMERGENCY_NUMBER } from '@/config/firstAid'
+
 
 interface FaqItem {
   id: string
   questionKey: string
   answerKey: string
   /** Interpole {{number}} pour les réponses qui citent le numéro d'urgence. */
-  emergencyNumber?: boolean
 }
 
 interface FaqSection {
@@ -26,7 +25,7 @@ const SECTIONS: FaqSection[] = [
     titleKey: 'visitor.faq.sectionBasics',
     items: [
       { id: 'basics-1', questionKey: 'visitor.guide.faq1.q', answerKey: 'visitor.guide.faq1.a' },
-      { id: 'basics-6', questionKey: 'visitor.guide.faq6.q', answerKey: 'visitor.guide.faq6.a', emergencyNumber: true },
+      { id: 'basics-6', questionKey: 'visitor.guide.faq6.q', answerKey: 'visitor.guide.faq6.a' },
     ],
   },
   {
@@ -47,7 +46,7 @@ const SECTIONS: FaqSection[] = [
       { id: 'platform-newsletter', questionKey: 'visitor.faq.qNewsletter', answerKey: 'visitor.faq.aNewsletter' },
       { id: 'platform-establishment', questionKey: 'visitor.faq.qEstablishment', answerKey: 'visitor.faq.aEstablishment' },
       { id: 'platform-data', questionKey: 'visitor.faq.qData', answerKey: 'visitor.faq.aData' },
-      { id: 'platform-contact', questionKey: 'visitor.faq.qContact', answerKey: 'visitor.faq.aContact', emergencyNumber: true },
+      { id: 'platform-contact', questionKey: 'visitor.faq.qContact', answerKey: 'visitor.faq.aContact' },
     ],
   },
 ]
@@ -57,9 +56,7 @@ function FaqAccordion({ item, open, onToggle }: { item: FaqItem; open: boolean; 
   const panelId = useId()
   const buttonId = useId()
 
-  const answer = item.emergencyNumber
-    ? t(item.answerKey, { number: EMERGENCY_NUMBER })
-    : t(item.answerKey)
+  const answer = t(item.answerKey)
 
   return (
     <div className="border-b border-primary-500/10 last:border-b-0 dark:border-white/10">

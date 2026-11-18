@@ -142,7 +142,7 @@ class AffiliationController extends AbstractController
             if ($medecin instanceof \App\Entity\Medecin && $medecin->getEmail()) {
                 $centreNom = $centre?->getNom() ?? 'votre établissement';
                 $motif = isset($data['motif']) && is_string($data['motif']) ? trim($data['motif']) : null;
-                $this->emailVerificationService->sendAffiliationDecisionEmail($medecin, $centreNom, $statut, $motif);
+                $this->emailVerificationService->sendAffiliationDecisionEmail($medecin, $centreNom, $statut, $motif, $centre, $user, 'AFF-' . $affiliation->getId() . '-' . (new \DateTimeImmutable())->format('Ymd'));
             }
         } catch (\Throwable) {
             // L'email ne bloque pas la décision.

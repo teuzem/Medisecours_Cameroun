@@ -19,6 +19,7 @@ import { useWebSocket } from '../hooks/useWebSocket'
 import useSWR, { mutate as globalMutate } from 'swr'
 import api from '../api/axios'
 import SosSireneBanner from '../components/ui/SosSireneBanner'
+import PushPermissionGate from '../components/settings/PushPermissionGate'
 import i18n, { changeLanguage } from '../i18n'
 import {
   CONVERSATIONS_KEY,
@@ -34,7 +35,7 @@ const rawFetcher = async (url: string) => {
 
 export interface NotifItem {
   id: string
-  type: 'message' | 'consultation_open' | 'consultation_closed' | 'consultation_accepted' | 'notification'
+  type: 'message' | 'consultation_open' | 'consultation_closed' | 'consultation_accepted' | 'notification' | 'email'
   title: string
   description: string
   time: string
@@ -108,11 +109,13 @@ function conversationIdFromHref(href: string | null | undefined): string | null 
 function notificationToItem(notification: any, user: any): NotifItem {
   const type = notification.type === 'message_received'
     ? 'message'
-    : notification.type === 'consultation_accepted'
-      ? 'consultation_accepted'
-      : notification.type === 'consultation_closed'
-        ? 'consultation_closed'
-        : 'notification'
+    : notification.type === 'email'
+      ? 'email'
+      : notification.type === 'consultation_accepted'
+        ? 'consultation_accepted'
+        : notification.type === 'consultation_closed'
+          ? 'consultation_closed'
+          : 'notification'
 
   return {
     id: `notif-${notification.id}`,
@@ -616,6 +619,14 @@ useEffect(() => {
       globalMutate((key: string) => typeof key === 'string'
         && (key.startsWith('/api/patient/rappels') || key.startsWith('/api/patient/vaccinations') || key.startsWith('/api/patient/maternite')))
     },
+    // Chaque email envoyé par MediSecours+ est aussi enregistré dans la boîte
+    // in-app (miroir) : on carillonne, le compteur et la liste se rafraîchissent
+    // immédiatement, sans attendre le polling.
+    onNotificationReceived: (_payload: { id?: string; type?: string; title?: string; body?: string }) => {
+      playChime()
+      globalMutate(UNREAD_NOTIFICATIONS_KEY)
+      globalMutate(NOTIFICATIONS_KEY)
+    },
   })
 
   // Dropdown notifications : fetch ON DEMAND au clic
@@ -748,6 +759,7 @@ useEffect(() => {
   return (
     <NotificationCtx.Provider value={ctxValue}>
       {children}
+      {user ? <PushPermissionGate /> : null}
       <SosSireneBanner
         alerte={sosAlerte}
         sireneActivee={sireneActivee}

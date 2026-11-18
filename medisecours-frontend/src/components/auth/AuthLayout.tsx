@@ -12,9 +12,11 @@ type AuthLayoutProps = {
   children: React.ReactNode
   /**
    * Panneau photo : urgences Laquintinie (connexion), HG Yaoundé (inscription),
-   * consultation en salle (réinitialisation & vérification de compte).
+   * consultation en salle (réinitialisation & vérification de compte),
+   * équipe soignante (portail d'administration), technicienne de laboratoire
+   * (espace du personnel de santé).
    */
-  variant?: 'login' | 'register' | 'account'
+  variant?: 'login' | 'register' | 'account' | 'admin' | 'personnel'
 }
 
 const VISUALS = {
@@ -33,20 +35,55 @@ const VISUALS = {
     altKey: 'visitor.authLayout.photoAccountCaption',
     creditKey: 'visitor.authLayout.photoAccountCredit',
   },
+  admin: {
+    src: '/images/landing/hero-equipes.jpg',
+    altKey: 'visitor.authLayout.photoAdminCaption',
+    creditKey: 'visitor.authLayout.photoAdminCredit',
+  },
+  personnel: {
+    src: '/images/landing/soins-laboratoire.jpg',
+    altKey: 'visitor.authLayout.photoPersonnelCaption',
+    creditKey: 'visitor.authLayout.photoPersonnelCredit',
+  },
 } as const
 
 export default function AuthLayout({ title, description, children, variant = 'login' }: AuthLayoutProps) {
   const { t } = useTranslation()
   const visual = VISUALS[variant]
-  const assurances = [
-    { icon: LockKeyhole, label: t('visitor.authLayout.assuranceData') },
-    { icon: BadgeCheck, label: t('visitor.authLayout.assuranceDoctors') },
-    { icon: HeartHandshake, label: t('visitor.authLayout.assuranceAssistance') },
-  ]
+  const assurances = variant === 'admin'
+    ? [
+        { icon: LockKeyhole, label: t('visitor.authLayout.assuranceAdminValidation') },
+        { icon: BadgeCheck, label: t('visitor.authLayout.assuranceAdminModeration') },
+        { icon: HeartHandshake, label: t('visitor.authLayout.assuranceAdminPromotion') },
+      ]
+    : variant === 'personnel'
+    ? [
+        { icon: LockKeyhole, label: t('visitor.authLayout.assurancePersonnelValidation') },
+        { icon: BadgeCheck, label: t('visitor.authLayout.assurancePersonnelTeam') },
+        { icon: HeartHandshake, label: t('visitor.authLayout.assurancePersonnelAccess') },
+      ]
+    : [
+        { icon: LockKeyhole, label: t('visitor.authLayout.assuranceData') },
+        { icon: BadgeCheck, label: t('visitor.authLayout.assuranceDoctors') },
+        { icon: HeartHandshake, label: t('visitor.authLayout.assuranceAssistance') },
+      ]
+  const headlineKey = variant === 'admin'
+    ? 'visitor.authLayout.adminHeadline'
+    : variant === 'personnel'
+      ? 'visitor.authLayout.personnelHeadline'
+      : 'visitor.authLayout.headline'
+  const subtitleKey = variant === 'admin'
+    ? 'visitor.authLayout.adminSubtitle'
+    : variant === 'personnel'
+      ? 'visitor.authLayout.personnelSubtitle'
+      : 'visitor.authLayout.subtitle'
+
   return (
     <div className="flex min-h-dvh items-center justify-center bg-sable px-3 py-3 text-primary-600 sm:px-6 sm:py-6 dark:bg-primary-900 dark:text-primary-100">
-      <section className="grid w-full max-w-[1180px] overflow-hidden border border-primary-500/20 bg-white lg:min-h-[720px] lg:grid-cols-[0.86fr_1.14fr] dark:border-white/10 dark:bg-primary-800">
-        <aside className="relative isolate flex min-h-[240px] flex-col overflow-hidden bg-primary-500 text-white sm:min-h-[280px] lg:min-h-full lg:justify-between dark:bg-primary-700">
+      {/* m-auto : sur un contenu plus haut que l'écran, la carte part en haut
+          au lieu d'être coupée par le centrage vertical. */}
+      <section className="m-auto grid w-full max-w-[1180px] overflow-hidden border border-primary-500/20 bg-white lg:min-h-[720px] lg:grid-cols-[0.86fr_1.14fr] dark:border-white/10 dark:bg-primary-800">
+        <aside className="relative isolate flex min-h-[200px] flex-col overflow-hidden bg-primary-500 text-white sm:min-h-[250px] lg:min-h-full lg:justify-between dark:bg-primary-700">
           <Image
             src={visual.src}
             alt={t(visual.altKey)}
@@ -72,19 +109,19 @@ export default function AuthLayout({ title, description, children, variant = 'lo
           </div>
 
           <div className="relative mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center px-5 py-5 text-center sm:px-8 lg:py-10">
-            <div className="mb-4 flex h-[76px] w-[220px] items-center justify-center sm:h-[84px] sm:w-[240px]">
+            <div className="mb-4 flex h-[64px] w-[180px] items-center justify-center sm:h-[76px] sm:w-[220px] lg:h-[84px] lg:w-[240px]">
               <BrandLogo size="lg" priority variant="on-dark" />
             </div>
             <h2 className="mt-2 max-w-[22rem] text-balance font-display text-2xl font-semibold leading-[1.15] tracking-[-0.01em] text-white sm:text-3xl">
-              {t('visitor.authLayout.headline')}
+              {t(headlineKey)}
             </h2>
             <p className="mt-4 hidden text-sm leading-6 text-white/85 sm:block">
-              {t('visitor.authLayout.subtitle')}
+              {t(subtitleKey)}
             </p>
           </div>
 
           <div className="relative px-5 pb-5 sm:px-8 sm:pb-8 lg:px-10 lg:pb-10">
-            <p className="mb-3 flex items-center gap-1.5 text-[11px] font-medium text-white/70">
+            <p className="mb-3 flex items-center justify-center gap-1.5 text-[11px] font-medium text-white/70 sm:justify-start">
               <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="truncate">
                 {t(visual.altKey)} · {t(visual.creditKey)}
@@ -103,11 +140,11 @@ export default function AuthLayout({ title, description, children, variant = 'lo
 
         <div className="flex min-w-0 items-center bg-white px-5 py-8 sm:px-10 sm:py-10 lg:px-14 xl:px-16 dark:bg-primary-800">
           <div className="mx-auto w-full max-w-[540px]">
-            <div className="mb-7">
+            <div className="mb-7 text-center lg:text-left">
               <h1 className="font-display text-2xl font-semibold text-primary-500 sm:text-3xl dark:text-white">
                 {title}
               </h1>
-              <p className="mt-2 text-sm leading-6 text-primary-400 dark:text-primary-200">{description}</p>
+              <p className="mt-2 text-justify text-sm leading-6 text-primary-400 dark:text-primary-200 lg:text-left">{description}</p>
             </div>
             {children}
           </div>

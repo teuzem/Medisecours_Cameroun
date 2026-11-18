@@ -12,7 +12,6 @@ import {
   Flame,
   HeartPulse,
   Loader2,
-  PhoneCall,
   Biohazard,
   Search,
   SearchX,
@@ -22,7 +21,7 @@ import {
 } from 'lucide-react'
 import api from '@/api/axios'
 import { useTranslation } from 'react-i18next'
-import { emergencyCallHref, EMERGENCY_NUMBER, EMERGENCY_NUMBER_LABEL } from '@/config/firstAid'
+
 import { readOfflineProtocols, writeOfflineProtocols } from '@/lib/firstAidOffline'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import type {
@@ -247,13 +246,13 @@ export default function FirstAidPage() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <a
-              href={emergencyCallHref()}
+            <Link
+              href="/sos"
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-ms-md)] bg-red-600 px-4 text-sm font-semibold text-white transition hover:bg-red-500"
             >
-              <PhoneCall className="h-4 w-4" aria-hidden="true" />
-              {t('visitor.firstAid.callEmergency', { label: EMERGENCY_NUMBER_LABEL, number: EMERGENCY_NUMBER })}
-            </a>
+              <Siren className="h-4 w-4" aria-hidden="true" />
+              {t('visitor.firstAid.callEmergency')}
+            </Link>
             <Link
               href="/maladies"
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-ms-md)] bg-[var(--color-ms-900)] px-4 text-sm font-semibold text-white transition hover:bg-[var(--color-ms-800)]"

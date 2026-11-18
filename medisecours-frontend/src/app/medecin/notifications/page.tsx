@@ -13,6 +13,7 @@ import {
   CheckCheck,
   Clock,
   MessageSquare,
+  Mail,
   Stethoscope,
   Trash2,
 } from 'lucide-react'
@@ -50,6 +51,11 @@ const iconByType = {
     icon: MessageSquare,
     color: 'var(--dashboard-accent, #1E3A5F)',
     background: 'rgba(30,58,95,0.10)',
+  },
+  email: {
+    icon: Mail,
+    color: '#0F2C52',
+    background: 'rgba(15,44,82,0.10)',
   },
   consultation_accepted: {
     icon: Stethoscope,

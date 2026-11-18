@@ -311,6 +311,7 @@ class VaccinationController extends AbstractController
                     $nomEnfant,
                     (string) $dose->getVaccinLabel(),
                     $dateAdministration->format('d/m/Y'),
+                    $grossesse->getCentre(),
                 );
             } catch (\Throwable) {
                 // L'email ne bloque pas l'enregistrement.

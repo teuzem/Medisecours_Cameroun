@@ -5,7 +5,7 @@ import { useRouter, usePathname } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { severityLabelKey } from '../../lib/domainLabels'
 import type { TFunction } from 'i18next'
-import { Search, User, Loader2, Stethoscope, Building2, Activity, MessageCircle, Bell, MessageSquare, Clock } from 'lucide-react'
+import { Search, User, Loader2, Stethoscope, Building2, Activity, MessageCircle, Bell, MessageSquare, Clock, Mail } from 'lucide-react'
 import Avatar from '../ui/Avatar'
 import { useAuth } from '../../hooks/useAuth'
 import api from '../../api/axios'
@@ -321,8 +321,16 @@ export default function MedecinHeader() {
                       onClick={() => dismissNotif(n.id, n.href)}
                       className={`flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-[#F9FAFB] ${n.unread ? 'bg-[#F0F4FF]/50' : ''}`}
                     >
-                      <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${n.type === 'message' ? 'bg-primary-500/10' : 'bg-[rgba(245,158,11,0.12)]'}`}>
-                        <MessageSquare className={`h-4 w-4 ${n.type === 'message' ? 'text-primary-500' : 'text-[#D97706]'}`} />
+                      <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                        n.type === 'message'
+                          ? 'bg-primary-500/10'
+                          : n.type === 'email'
+                            ? 'bg-[#0F2C52]/10'
+                            : 'bg-[rgba(245,158,11,0.12)]'
+                      }`}>
+                        {n.type === 'email'
+                          ? <Mail className="h-4 w-4 text-[#0F2C52] dark:text-mint-300" />
+                          : <MessageSquare className={`h-4 w-4 ${n.type === 'message' ? 'text-primary-500' : 'text-[#D97706]'}`} />}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">

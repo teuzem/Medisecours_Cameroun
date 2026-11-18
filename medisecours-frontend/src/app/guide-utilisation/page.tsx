@@ -21,7 +21,7 @@ import {
   UserRound,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { EMERGENCY_NUMBER } from '@/config/firstAid'
+
 
 const visitorSteps = [
   {
@@ -243,7 +243,7 @@ export default function GuideUtilisationPage() {
                 className="border-b border-slate-200 py-5 last:border-b-0 dark:border-white/10 md:[&:nth-last-child(-n+2)]:border-b-0"
               >
                 <h3 className="text-sm font-semibold text-slate-950 dark:text-white">{t(item.questionKey)}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{t(item.answerKey, { number: EMERGENCY_NUMBER })}</p>
+                <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{t(item.answerKey)}</p>
               </article>
             ))}
           </div>

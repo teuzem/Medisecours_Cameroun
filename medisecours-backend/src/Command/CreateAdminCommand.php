@@ -35,7 +35,8 @@ class CreateAdminCommand extends Command
             ->addOption('nom', null, InputOption::VALUE_REQUIRED, 'Nom de l\'admin', 'Admin')
             ->addOption('prenom', null, InputOption::VALUE_REQUIRED, 'Prenom de l\'admin', 'MediSecours')
             ->addOption('telephone', null, InputOption::VALUE_REQUIRED, 'Telephone de l\'admin')
-            ->addOption('quartier', null, InputOption::VALUE_REQUIRED, 'Quartier de l\'admin');
+            ->addOption('quartier', null, InputOption::VALUE_REQUIRED, 'Quartier de l\'admin')
+            ->addOption('super', null, InputOption::VALUE_NONE, 'Promouvoir l\'admin au rang de super administrateur');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -68,6 +69,9 @@ class CreateAdminCommand extends Command
 
         $roles = $user->getRoles();
         $roles[] = 'ROLE_ADMIN';
+        if ($input->getOption('super')) {
+            $roles[] = 'ROLE_SUPER_ADMIN';
+        }
         $user->setRoles(array_values(array_unique($roles)));
         $user->setPassword($this->passwordHasher->hashPassword($user, $password));
         $user->setNom((string) $input->getOption('nom'));
@@ -84,8 +88,9 @@ class CreateAdminCommand extends Command
         $this->entityManager->flush();
 
         $io->success(sprintf(
-            $created ? 'Administrateur cree : %s' : 'Administrateur mis a jour : %s',
-            $email
+            '%s : %s',
+            $created ? 'Administrateur créé' : 'Administrateur mis à jour',
+            $email . ($input->getOption('super') ? ' (super administrateur)' : '')
         ));
 
         return Command::SUCCESS;

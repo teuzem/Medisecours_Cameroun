@@ -18,12 +18,16 @@ class WebSocketNotifier
         string $wsPublishUrl = 'http://127.0.0.1:8082',
         string $wsPublishSecret = '',
     ) {
-        $normalizedUrl = trim((string) $wsPublishUrl);
+        $normalizedUrl = rtrim(trim((string) $wsPublishUrl), '/');
         if (!str_contains($normalizedUrl, '://')) {
             $normalizedUrl = 'http://' . $normalizedUrl;
         }
 
-        $this->publishUrl = rtrim($normalizedUrl, '/') . '/publish';
+        // Accepte aussi bien l'URL de base (http://ws:8081) que l'URL complete
+        // avec le chemin /publish : l'endpoint est toujours /publish.
+        $this->publishUrl = str_ends_with($normalizedUrl, '/publish')
+            ? $normalizedUrl
+            : $normalizedUrl . '/publish';
         $this->wsPublishSecret = (string) $wsPublishSecret;
     }
 
