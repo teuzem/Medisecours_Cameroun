@@ -42,7 +42,7 @@ const bandD = (a: Pt, b: Pt): string => {
     'Z',
   ].join(' ')
 }
-const STEP = pt(84, 79)
+const STEP = pt(108, 98)
 const stepAt = (i: number): Pt => mul(STEP, i)
 const SILHOUETTE_D = `${spineD(stepAt(0))} L ${(P3.x + 170).toFixed(1)} ${(P3.y + 260).toFixed(1)} L ${(P3.x + 170).toFixed(1)} -160 Z`
 const ECG_D = spineD(stepAt(3.35))

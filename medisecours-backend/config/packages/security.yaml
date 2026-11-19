@@ -68,6 +68,10 @@ security:
         - { path: ^/api/medecins-publics, methods: [GET], roles: PUBLIC_ACCESS }
         # Annuaire public des personnels de santé validés (sans coordonnées privées)
         - { path: ^/api/personnels-publics, methods: [GET], roles: PUBLIC_ACCESS }
+        # Partenaires publics de la plateforme : établissements rattachés à un
+        # compte manager validé (rôle DIRECTEUR, équipe ACTIF). Uniquement
+        # nom, ville, type et logo pour l'annonce des partenaires.
+        - { path: ^/api/public/partenaires, methods: [GET], roles: PUBLIC_ACCESS }
         # Commentaires du fil d'activité : lecture publique, écriture authentifiée.
         - { path: ^/api/publications/[0-9]+/commentaires$, methods: [GET], roles: PUBLIC_ACCESS }
         # Le controleur autorise les medias publics et protege lui-meme les fichiers prives.

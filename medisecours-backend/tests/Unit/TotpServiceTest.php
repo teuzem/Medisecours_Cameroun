@@ -80,7 +80,7 @@ class TotpServiceTest extends TestCase
     {
         $uri = $this->totp->provisioningUri('MediSecours+', 'patient@example.com', 'ABC123');
 
-        $this->assertStringStartsWith('otpauth://totp/MediSecours+%3Apatient%40example.com', $uri);
+        $this->assertStringStartsWith('otpauth://totp/MediSecours%2B%3Apatient%40example.com', $uri);
         $this->assertStringContainsString('secret=ABC123', $uri);
         $this->assertStringContainsString('issuer=MediSecours%2B', $uri);
         $this->assertStringContainsString('algorithm=SHA1', $uri);
