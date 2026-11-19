@@ -2381,3 +2381,180 @@ body.chat-open #app-topbar {
 .float-slow {
   animation: floatSlow 7s ease-in-out infinite;
 }
+
+
+/* Marquee partenaires : scroll infini, pause au survol, off si reduced motion. */
+@keyframes ms-marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ms-marquee__track {
+  animation: ms-marquee-scroll 42s linear infinite;
+}
+.ms-marquee:hover .ms-marquee__track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ms-marquee__track {
+    animation: none;
+  }
+}
+
+/* Reseaux sociaux : monochrome par defaut, couleurs de marque au survol. */
+:root {
+  --ms-social-tile: #18181B;
+  --ms-social-glyph: #F4F2EE;
+}
+.dark {
+  --ms-social-tile: #EDEDED;
+  --ms-social-glyph: #141415;
+}
+
+
+/* Radar sweep de la demo SOS du hero (pure CSS, reduced-motion safe). */
+@keyframes ms-radar-sweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.ms-radar-sweep {
+  animation: ms-radar-sweep 3.4s linear infinite;
+}
+
+/* Wave art MediSecours+ : derive lente + trace ECG (currentColor -> OFF reduced motion). */
+@keyframes ms-wave-drift {
+  from { transform: translate3d(0, -1.2%, 0) scale(1.02); }
+  to { transform: translate3d(-1.6%, 1.2%, 0) scale(1.05); }
+}
+.ms-wave-drift {
+  animation: ms-wave-drift 16s ease-in-out infinite alternate;
+  transform-origin: 70% 45%;
+  will-change: transform;
+}
+@keyframes ms-ecg-dash {
+  0% { stroke-dashoffset: 1040; }
+  55% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -520; }
+}
+.ms-ecg-trace {
+  animation: ms-ecg-dash 3.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ms-wave-drift, .ms-ecg-trace { animation: none !important; }
+}
+
+/* Bandeau logos partenaires (hero, style Stripe) : defile infini, bords fondu. */
+/* Les logos sont TOUJOURS affiches dans les couleurs originales de l'image, */
+/* sans filtre ni fusion : lisibles tels quels sur fond clair, et poses sur */
+/* une pastille blanche douce sur fond sombre. */
+.marquee-mask {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+}
+
+.marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  width: max-content;
+  padding: 16px 0 18px;
+  animation: marqueeScroll 46s linear infinite;
+}
+
+.marquee-mask:hover .marquee-track,
+.marquee-mask:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marqueeScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 68px;
+  padding: 0 30px;
+  border-radius: 14px;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+/* Aucun cadre autour des logos ; le survol se limite a une legere opacité. */
+.marquee-item:focus-visible {
+  outline: 2px solid var(--color-mint-400);
+  outline-offset: 2px;
+}
+
+/* Logos en couleurs originales de l'image — aucun filtre, aucune fusion. */
+.marquee-logo {
+  height: 42px;
+  width: auto;
+  max-width: 158px;
+  object-fit: contain;
+  opacity: 0.88;
+  transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+  mix-blend-mode: normal;
+}
+
+.marquee-item:hover .marquee-logo,
+.marquee-item:focus-visible .marquee-logo {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+.dark .marquee-logo {
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 12px;
+  padding: 7px 12px;
+  opacity: 1;
+}
+
+/* Nom d'etablissement en lettres (Coinbase-like), combinaison bicolore/tricolor */
+/* uniforme issue des couleurs du logotype : marine -> teal -> rouge. */
+.marquee-wordmark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.02rem;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  max-width: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: linear-gradient(115deg, #0F2C52 0%, #0E7A5F 48%, #DC2626 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  opacity: 0.88;
+  transition: opacity 0.3s var(--ease-out);
+}
+
+.marquee-item:hover .marquee-wordmark,
+.marquee-item:focus-visible .marquee-wordmark {
+  opacity: 1;
+}
+
+.dark .marquee-wordmark {
+  background: linear-gradient(115deg, #6EE7B7 0%, #E9FFF6 55%, #6EE7B7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.dark .marquee-item:hover .marquee-wordmark,
+.dark .marquee-item:focus-visible .marquee-wordmark {
+  opacity: 1;
+}
+
+@media (max-width: 640px) {
+  .marquee-item { height: 52px; padding: 0 16px; border-radius: 10px; }
+  .marquee-logo { height: 30px; max-width: 120px; }
+  .marquee-wordmark { font-size: 0.82rem; max-width: 150px; }
+  .marquee-track { padding: 12px 0 14px; animation-duration: 34s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; width: auto; flex-wrap: wrap; justify-content: center; }
+}

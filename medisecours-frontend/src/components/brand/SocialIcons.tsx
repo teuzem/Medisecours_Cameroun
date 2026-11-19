@@ -1,18 +1,22 @@
-import type { SVGProps } from 'react'
+import type { ReactElement } from 'react'
 
 /**
  * Icônes officielles des six réseaux MediSecours+
  * (pseudo unique : Medisecours_cmr_237).
  *
- * Formes officielles des plateformes (glyphes Simple Icons, CC0),
- * couleurs de marque officielles. Chaque lien est construit selon la
- * nomenclature de l'URL de la plateforme :
+ * Formes officielles des plateformes (glyphes Simple Icons, CC0).
+ * Chaque lien est construit selon la nomenclature de l'URL de la plateforme :
  *   LinkedIn  https://www.linkedin.com/company/<pseudo>
  *   YouTube   https://www.youtube.com/@<pseudo>
  *   TikTok    https://www.tiktok.com/@<pseudo>
  *   Instagram https://www.instagram.com/<pseudo>
  *   Facebook  https://www.facebook.com/<pseudo>
  *   X         https://x.com/<pseudo>
+ *
+ * Par défaut, chaque icône est rendue en monochrome (tuile sombre, glyphe
+ * clair — inversé en mode sombre via les variables CSS --ms-social-tile /
+ * --ms-social-glyph). Au survol (conteneur `group`), la couche couleur
+ * officielles apparaît avec une transition en fondu.
  */
 export type SocialNetwork = 'linkedin' | 'youtube' | 'tiktok' | 'instagram' | 'facebook' | 'x'
 
@@ -47,70 +51,106 @@ const FACEBOOK_GLYPH =
 const X_GLYPH =
   'M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z'
 
-const TILE_RADIUS = 5.2
+const YOUTUBE_GLYPH = 'M10.1 9.35 L16.05 12 L10.1 14.65 Z'
 
-function Tile({ children, className = 'h-10 w-10', ...props }: SVGProps<SVGSVGElement> & { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" role="img" aria-hidden="true" className={className} {...props}>
-      {children}
-    </svg>
-  )
+const TILE_RADIUS = 5.2
+const MONO_TILE = 'var(--ms-social-tile, #18181B)'
+const MONO_GLYPH = 'var(--ms-social-glyph, #F4F2EE)'
+
+const MONO: Record<SocialNetwork, ReactElement> = {
+  linkedin: (
+    <>
+      <rect x="0" y="0" width="24" height="24" rx={TILE_RADIUS} fill={MONO_TILE} />
+      <path fill={MONO_GLYPH} d={LINKEDIN_GLYPH} />
+    </>
+  ),
+  youtube: (
+    <>
+      <rect x="0.9" y="5.2" width="22.2" height="13.6" rx="3.4" fill={MONO_TILE} />
+      <path fill={MONO_GLYPH} d={YOUTUBE_GLYPH} />
+    </>
+  ),
+  tiktok: (
+    <>
+      <rect x="0" y="0" width="24" height="24" rx={TILE_RADIUS} fill={MONO_TILE} />
+      <path fill={MONO_GLYPH} d={TIKTOK_GLYPH} />
+    </>
+  ),
+  instagram: (
+    <>
+      <rect x="0" y="0" width="24" height="24" rx={TILE_RADIUS} fill={MONO_TILE} />
+      <path fill={MONO_GLYPH} fillRule="evenodd" d={INSTAGRAM_GLYPH} />
+    </>
+  ),
+  facebook: (
+    <>
+      <rect x="0" y="0" width="24" height="24" rx={TILE_RADIUS} fill={MONO_TILE} />
+      <path fill={MONO_GLYPH} d={FACEBOOK_GLYPH} />
+    </>
+  ),
+  x: (
+    <>
+      <rect x="0" y="0" width="24" height="24" rx={TILE_RADIUS} fill={MONO_TILE} />
+      <path fill={MONO_GLYPH} d={X_GLYPH} />
+    </>
+  ),
 }
 
-export default function SocialIcon({ network, className = 'h-10 w-10' }: { network: SocialNetwork; className?: string }) {
-  switch (network) {
-    case 'linkedin':
-      return (
-        <Tile className={className}>
-          <rect x="0" y="0" width="24" height="24" rx={TILE_RADIUS} fill="#0A66C2" />
-          <path fill="#FFFFFF" d={LINKEDIN_GLYPH} />
-        </Tile>
-      )
-    case 'youtube':
-      return (
-        <Tile className={className}>
-          <rect x="0.9" y="5.2" width="22.2" height="13.6" rx="3.4" fill="#FF0000" />
-          <path fill="#FFFFFF" d="M10.1 9.35 L16.05 12 L10.1 14.65 Z" />
-        </Tile>
-      )
-    case 'tiktok':
-      return (
-        <Tile className={className}>
-          <rect x="0" y="0" width="24" height="24" rx={TILE_RADIUS} fill="#000000" />
-          <path fill="#25F4EE" d={TIKTOK_GLYPH} transform="translate(-0.7 0.7)" />
-          <path fill="#FE2C55" d={TIKTOK_GLYPH} transform="translate(0.7 -0.7)" />
-          <path fill="#FFFFFF" d={TIKTOK_GLYPH} />
-        </Tile>
-      )
-    case 'instagram':
-      return (
-        <Tile className={className}>
-          <defs>
-            <linearGradient id="ms-instagram-gradient" x1="0.05" y1="1" x2="0.95" y2="0.05">
-              <stop offset="0" stopColor="#FEDA75" />
-              <stop offset="0.3" stopColor="#FA7E1E" />
-              <stop offset="0.5" stopColor="#D62976" />
-              <stop offset="0.72" stopColor="#962FBF" />
-              <stop offset="1" stopColor="#4F5BD5" />
-            </linearGradient>
-          </defs>
-          <rect x="0" y="0" width="24" height="24" rx={TILE_RADIUS} fill="url(#ms-instagram-gradient)" />
-          <path fill="#FFFFFF" fillRule="evenodd" d={INSTAGRAM_GLYPH} />
-        </Tile>
-      )
-    case 'facebook':
-      return (
-        <Tile className={className}>
-          <rect x="0" y="0" width="24" height="24" rx={TILE_RADIUS} fill="#1877F2" />
-          <path fill="#FFFFFF" d={FACEBOOK_GLYPH} />
-        </Tile>
-      )
-    case 'x':
-      return (
-        <Tile className={className}>
-          <rect x="0" y="0" width="24" height="24" rx={TILE_RADIUS} fill="#000000" />
-          <path fill="#FFFFFF" d={X_GLYPH} />
-        </Tile>
-      )
-  }
+const COLOR: Record<SocialNetwork, ReactElement> = {
+  linkedin: (
+    <>
+      <rect x="0" y="0" width="24" height="24" rx={TILE_RADIUS} fill="#0A66C2" />
+      <path fill="#FFFFFF" d={LINKEDIN_GLYPH} />
+    </>
+  ),
+  youtube: (
+    <>
+      <rect x="0.9" y="5.2" width="22.2" height="13.6" rx="3.4" fill="#FF0000" />
+      <path fill="#FFFFFF" d={YOUTUBE_GLYPH} />
+    </>
+  ),
+  tiktok: (
+    <>
+      <rect x="0" y="0" width="24" height="24" rx={TILE_RADIUS} fill="#000000" />
+      <path fill="#25F4EE" d={TIKTOK_GLYPH} transform="translate(-0.7 0.7)" />
+      <path fill="#FE2C55" d={TIKTOK_GLYPH} transform="translate(0.7 -0.7)" />
+      <path fill="#FFFFFF" d={TIKTOK_GLYPH} />
+    </>
+  ),
+  instagram: (
+    <>
+      <defs>
+        <linearGradient id="ms-instagram-gradient" x1="0.05" y1="1" x2="0.95" y2="0.05">
+          <stop offset="0" stopColor="#FEDA75" />
+          <stop offset="0.3" stopColor="#FA7E1E" />
+          <stop offset="0.5" stopColor="#D62976" />
+          <stop offset="0.72" stopColor="#962FBF" />
+          <stop offset="1" stopColor="#4F5BD5" />
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="24" height="24" rx={TILE_RADIUS} fill="url(#ms-instagram-gradient)" />
+      <path fill="#FFFFFF" fillRule="evenodd" d={INSTAGRAM_GLYPH} />
+    </>
+  ),
+  facebook: (
+    <>
+      <rect x="0" y="0" width="24" height="24" rx={TILE_RADIUS} fill="#1877F2" />
+      <path fill="#FFFFFF" d={FACEBOOK_GLYPH} />
+    </>
+  ),
+  x: (
+    <>
+      <rect x="0" y="0" width="24" height="24" rx={TILE_RADIUS} fill="#000000" />
+      <path fill="#FFFFFF" d={X_GLYPH} />
+    </>
+  ),
+}
+
+export default function SocialIcon({ network, className = 'h-7 w-7' }: { network: SocialNetwork; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" role="img" aria-hidden="true" className={className}>
+      <g className="transition-opacity duration-200 ease-out group-hover:opacity-0">{MONO[network]}</g>
+      <g className="opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100">{COLOR[network]}</g>
+    </svg>
+  )
 }

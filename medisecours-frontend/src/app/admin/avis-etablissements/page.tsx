@@ -91,7 +91,7 @@ export default function AdminAvisEtablissementsPage() {
   const {
     data: statsData,
   } = useSWR<{ [key: string]: number } & { distribution: { note: number; count: number }[] }>(
-    '/api/admin/avis-etablissements/stats',
+    '/api/admin/avis/etablissements/stats',
     fetcher,
     { revalidateOnFocus: true },
   )
@@ -101,7 +101,7 @@ export default function AdminAvisEtablissementsPage() {
     isLoading,
     mutate: mutateList,
   } = useSWR<{ items: AvisEtabAdmin[]; total: number; pages: number }>(
-    `/api/admin/avis-etablissements/search?${query.toString()}`,
+    `/api/admin/avis/etablissements/search?${query.toString()}`,
     fetcher,
     { revalidateOnFocus: true },
   )
@@ -112,7 +112,7 @@ export default function AdminAvisEtablissementsPage() {
     publies: Number(statsData?.publies ?? 0),
     enAttente: Number(statsData?.enAttente ?? 0),
     noteMoyenne: Number(statsData?.noteMoyenne ?? 0),
-    tauxSignalement: 0,
+    tauxSignalement: Number(statsData?.tauxSignalement ?? 0),
     distribution: Array.isArray(statsData?.distribution) ? statsData.distribution : [],
   }), [statsData])
 
@@ -140,7 +140,7 @@ export default function AdminAvisEtablissementsPage() {
         <Metric label={t('admin.avisEtablissements.statPublies')} value={stats.publies} tone="green" />
         <Metric label={t('admin.avisEtablissements.statEnAttente')} value={stats.enAttente} tone={stats.enAttente > 0 ? 'navy' : 'default'} />
         <Metric label={t('admin.avisEtablissements.statNote')} value={stats.noteMoyenne.toFixed(1)} />
-        <Metric label={t('admin.avisEtablissements.statTaux')} value={`${Number(statsData?.tauxSignalement ?? 0)} %`} />
+        <Metric label={t('admin.avisEtablissements.statTaux')} value={`${stats.tauxSignalement} %`} />
       </div>
 
       <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-slate-900">

@@ -56,7 +56,10 @@ const EVENT_STYLE: Record<string, string> = {
 function formatDate(value: string | null | undefined, locale: string) {
   if (!value) return '-'
   try {
-    return new Date(value).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
+    // Les dates « date seule » (YYYY-MM-DD) sont interprétées en UTC par le
+    // parseur : on force la lecture locale pour éviter le décalage d'un jour.
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00`) : new Date(value)
+    return date.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
   } catch {
     return value
   }

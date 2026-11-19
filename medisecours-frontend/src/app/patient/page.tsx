@@ -26,7 +26,6 @@ import useSWR from 'swr'
 import { useAuth } from '../../hooks/useAuth'
 import { fetcher, fetcherIds } from '../../lib/fetcher'
 import {
-  AVIS_ETABLISSEMENTS_KEY,
   CONSULTATIONS_KEY,
   ETABLISSEMENTS_KEY,
   FAVORIS_KEY,
@@ -111,10 +110,6 @@ export default function PatientHomePage() {
   const [locating, setLocating] = useState(false)
   const [locError, setLocError] = useState(false)
 
-  const { data: myReviews } = useSWR(AVIS_ETABLISSEMENTS_KEY, (url: string) =>
-    fetcher(`${url}?itemsPerPage=100&statut=PUBLIE`).catch(() => []),
-  )
-
   const consultationList = useMemo(() => {
     if (!recentConsultations) return []
     const raw = (recentConsultations as any)['hydra:member'] ?? recentConsultations
@@ -134,7 +129,6 @@ export default function PatientHomePage() {
   }, [nearby, position])
 
   const favoriteCount = Array.isArray(favoris) ? favoris.length : 0
-  const reviewCount = Array.isArray(myReviews) ? myReviews.length : 0
   const firstName = (user as any)?.prenom || (user as any)?.nom || ''
 
   /* Module santé (rappels / maternité / vaccinations) non encore déployé sur
@@ -319,7 +313,7 @@ export default function PatientHomePage() {
                   <Link href={rappel.linkPath} className="min-w-0 flex-1">
                     <p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">{rappel.titre}</p>
                     <p className="mt-0.5 text-[11px] text-slate-400">
-                      {new Date(rappel.dateDay).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}
+                      {new Date(`${rappel.dateDay}T00:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}
                       {' · '}
                       <span className={rappel.enRetard ? 'font-semibold text-red-700 dark:text-red-300' : ''}>{when}</span>
                     </p>
@@ -474,7 +468,7 @@ export default function PatientHomePage() {
                 <div className="min-w-0">
                   <p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">{c.motif || t('patient.consultations.fallbackTitle')}</p>
                   <p className="mt-0.5 text-[11px] text-slate-400">
-                    {new Date(c.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {new Date(c.createdAt).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}
                     {c.etablissement?.nom ? ` · ${c.etablissement.nom}` : ''}
                   </p>
                 </div>

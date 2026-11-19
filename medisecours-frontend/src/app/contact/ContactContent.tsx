@@ -702,9 +702,9 @@ export default function ContactContent() {
                   rel="noreferrer"
                   aria-label={t('visitor.contact.socialOpenAria', { network: profile.label })}
                   title={profile.label}
-                  className="rounded-2xl transition-transform duration-200 hover:-translate-y-1 hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint-500"
+                  className="group rounded-xl transition-transform duration-200 hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint-500"
                 >
-                  <SocialIcon network={profile.network} className="h-11 w-11 sm:h-12 sm:w-12" />
+                  <SocialIcon network={profile.network} className="h-9 w-9 sm:h-10 sm:w-10" />
                 </a>
               ))}
             </div>

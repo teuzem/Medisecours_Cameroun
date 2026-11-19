@@ -58,7 +58,9 @@ type Enfant = {
 function formatDate(value: string | null | undefined, locale: string) {
   if (!value) return '-'
   try {
-    return new Date(value).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })
+    // Date seule (YYYY-MM-DD) = minuit local, pas minuit UTC (sinon décalage d'un jour).
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00`) : new Date(value)
+    return date.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })
   } catch {
     return value
   }

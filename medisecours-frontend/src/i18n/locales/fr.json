@@ -834,11 +834,9 @@
     "whatsappRolePatient": "Patient",
     "whatsappRoleMedecin": "Médecin",
     "whatsappRolePersonnel": "Personnel de santé",
-    "whatsappRoleGestionnaire": "Gestionnaire établissement",
+    "whatsappRoleGestionnaire": "Gestionnaire",
     "whatsappRoleAdmin": "Administrateur de la plateforme",
     "whatsappRoleVisiteur": "Visiteur non connecté",
-    "whatsappGreeting": "Bonjour MediSecours+,",
-    "whatsappIntro": "Je vous écris depuis {{space}}.",
     "whatsappIdentityLine": "• Nom : {{fullName}}",
     "whatsappRoleLine": "• Rôle : {{role}}",
     "whatsappSpecialiteLine": "• Spécialité : {{specialite}}",
@@ -847,6 +845,12 @@
     "whatsappEmailLine": "• Email : {{email}}",
     "whatsappTelephoneLine": "• Téléphone : {{telephone}}",
     "whatsappAccountLine": "• ID compte : {{id}}",
-    "whatsappOutro": "Pouvez-vous me recontacter ?"
+    "whatsappOutro": "Pouvez-vous me recontacter ?",
+    "whatsappGreetingMorning": "Bonjour MediSecours+,",
+    "whatsappGreetingAfternoon": "Bonjour MediSecours+,",
+    "whatsappGreetingEvening": "Bonsoir MediSecours+,",
+    "whatsappIntroVisiteur": "Je vous écris en tant que Visiteur du site public.",
+    "whatsappIntroRole": "Je vous écris en tant que {{role}}.",
+    "whatsappIntroRoleEtablissement": "Je vous écris en tant que {{role}} de l’établissement {{etablissement}}."
   }
 }

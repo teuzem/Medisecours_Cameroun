@@ -89,7 +89,7 @@
       "guide": "User guide",
       "ctaLine1": "Every second counts.",
       "ctaLine2": "Act now.",
-      "ctaDescription": "Certified doctors, validated protocols and geolocated centres - when every second counts.",
+      "ctaDescription": "Certified doctors, validated protocols and geolocated centres across Cameroon: MediSecours+ turns every critical second into decisive action.",
       "openConsultation": "Open a consultation",
       "createFreeAccount": "Create a free account",
       "findCentre": "Find a centre",
@@ -133,7 +133,8 @@
       "legalTitle": "Legal",
       "socialTitle": "Follow MediSecours+",
       "socialHandle": "Medisecours_cmr_237",
-      "phoneAria": "Call MediSecours+"
+      "phoneAria": "Call MediSecours+",
+      "physicalAddressLabel": "Physical address:"
     },
     "floatingHelp": {
       "guide": "User guide"
@@ -596,283 +597,40 @@
       "reviewsShareUnavailable": "Sharing is unavailable."
     },
     "landing": {
-      "ariaLabel": "MediSecours platform overview",
-      "hero": {
-        "previous": "Previous slide",
-        "next": "Next slide",
-        "goTo": "Show slide {{number}}",
-        "pause": "Pause the carousel",
-        "play": "Resume the carousel",
-        "slides": [
-          {
-            "title": "All of Cameroon's healthcare, united on one platform",
-            "subtitle": "Patients, doctors and facilities finally work through the same circuit: from emergency alert to signed medical file, via the map of health structures.",
-            "ctaPrimary": "Create my free account",
-            "ctaSecondary": "Explore the health map"
-          },
-          {
-            "title": "Emergency? SOS goes out in seconds",
-            "subtitle": "From your phone, alert the health facilities around you, follow the response and keep a trace of every step.",
-            "ctaPrimary": "Discover patient SOS",
-            "ctaSecondary": "Call emergency services"
-          },
-          {
-            "title": "Your facility, run like a command centre",
-            "subtitle": "Verified listing, validated team, media, reviews and real-time analytics: your structure gains the visibility it deserves, with a complete dashboard.",
-            "ctaPrimary": "Open the facility space",
-            "ctaSecondary": "Browse facilities"
-          },
-          {
-            "title": "Life-saving first aid, even offline",
-            "subtitle": "Clear first-aid protocols, illustrated and ranked by danger: bleeding, burns, seizures… knowing what to do before help arrives.",
-            "ctaPrimary": "Learn first aid",
-            "ctaSecondary": "Browse conditions"
-          }
-        ],
-        "badge": "Cameroon · 10 regions covered",
-        "title": "The medical record that follows the patient, from intake to pharmacy",
-        "subtitle": "MediSecours connects patients, doctors, healthcare staff and facilities on a single pathway: intake, consultation, care, dispensing. Every act is signed, tracked and non-repudiable.",
-        "primaryCta": "Create my account",
-        "secondaryCta": "Explore the map",
-        "point1": "Signed and traceable medical record",
-        "point2": "Data hosted on a European cloud VPS",
-        "point3": "Healthcare staff and facilities",
-        "mock": {
-          "label": "Patient record in progress",
-          "title": "Mother and Children Health Centre",
-          "steps": {
-            "accueil": "Intake and vital signs",
-            "consultation": "Signed consultation",
-            "soins": "Nursing care delivered",
-            "pharmacie": "Prescription dispensed"
-          },
-          "signed": "Digital signature + seal",
-          "sealed": "Sealed act"
+      "v3": {
+        "hero": {
+          "ariaLabel": "MediSecours+ home",
+          "titleTop": "MediSecours+ brings",
+          "titleMiddle": "emergency care",
+          "titleAccent": "and everyday care.",
+          "ctaPrimary": "Sign in",
+          "ctaGoogle": "Continue with Google",
+          "ctaGoogleAria": "Continue with Google",
+          "tickerText": "At the heart of your health.",
+          "subA": "Discover lifesaving first aid, ",
+          "subB1": "approved health facilities",
+          "subB2": ", doctors and health workers near you: ",
+          "subC": "MediSecours+ takes charge of you from ",
+          "subD": "SOS",
+          "subE": " to consultation, through recovery — with a ",
+          "subF": "signed medical record",
+          "subG": " wherever you are in Cameroon. As an expectant mother, follow your baby's development, get reminders for your ",
+          "subH": "prenatal consultations",
+          "subI": ", post-partum follow-up and your baby's vaccinations.",
+          "countCentre": "partner facility",
+          "countCentres": "partner facilities",
+          "countMedecin": "verified doctor",
+          "countMedecins": "verified doctors",
+          "countPersonnel": "validated health worker",
+          "countPersonnels": "validated health workers"
+        },
+        "partners": {
+          "ariaLabel": "Partner facilities",
+          "before": "Get care quickly from",
+          "highlight": "approved partner health facilities",
+          "after": ", for quality care.",
+          "emptyCta": "Join the platform"
         }
-      },
-      "emergency": {
-        "title": "Immediate danger?",
-        "desc": "An online consultation never replaces emergency services. Trigger an SOS alert.",
-        "call": "Trigger an SOS alert"
-      },
-      "sosHome": {
-        "title": "SOS alert: responders dispatched in 30 seconds",
-        "subtitle": "From the map, tap SOS: exact location, photo or video evidence, team alerted and followed through to take-over.",
-        "stepsTitle": "Submit an alert",
-        "s1t": "Locate yourself",
-        "s1d": "Exact GPS or hand-placed point on your neighbourhood.",
-        "s2t": "Prove the emergency",
-        "s2d": "Photo or short video of the scene, age and life-threatening flag.",
-        "s3t": "Triage ranks it",
-        "s3d": "Critical, urgent or light: the right responder is alerted.",
-        "s4t": "Follow live",
-        "s4d": "Verification, siren, take-over and closure all tracked.",
-        "regulationTitle": "Regulation and safeguards",
-        "regulationDesc": "Every alert is verified by a manager before any siren; cases are prioritised and relayed to the neighbouring facility when no doctor is free.",
-        "warningTitle": "Fair use required",
-        "warningDesc": "False alerts are flagged and tracked. Alert only in real danger: every call mobilises caregivers.",
-        "ctaMap": "Open the Health Map",
-        "ctaGuide": "SOS center: full guide"
-      },
-      "solution": {
-        "title": "The whole health system, in one interface",
-        "subtitle": "Eight building blocks sharing the same data, the same signatures and the same traceability.",
-        "items": {
-          "sos": {
-            "title": "Emergencies",
-            "description": "Alert, triage, ambulance, intervention timeline."
-          },
-          "carte": {
-            "title": "Health map",
-            "description": "Facilities, on-call, 24h emergency, real distances."
-          },
-          "premiersSoins": {
-            "title": "First aid",
-            "description": "Emergency protocols, step by step, works offline."
-          },
-          "maladies": {
-            "title": "Condition guidance",
-            "description": "Symptoms, causes, when to seek care, what to do."
-          },
-          "medecins": {
-            "title": "Doctor directory",
-            "description": "Specialties, availability, patient reviews."
-          },
-          "messagerie": {
-            "title": "Messaging",
-            "description": "Patient and caregiver exchanges, attachments."
-          },
-          "etablissement": {
-            "title": "Facility workspace",
-            "description": "Team, staff, gallery, seal, indicators."
-          },
-          "personnel": {
-            "title": "Staff workspace",
-            "description": "Work stations, records, signatures, ratings."
-          }
-        }
-      },
-      "roles": {
-        "title": "Four spaces, one care circuit",
-        "subtitle": "Every actor gets their own workstation, but all of them share the same information at the right moment.",
-        "patient": {
-          "title": "I am a patient",
-          "desc": "Consultations, prescriptions, files and reviews: your health followed end to end.",
-          "step1": "Create your account in one minute",
-          "step2": "Find a doctor or facility near you",
-          "step3": "Track consultations, prescriptions and care requests",
-          "cta": "Create a patient account"
-        },
-        "medecin": {
-          "title": "I am a doctor",
-          "desc": "Consultations, digital prescriptions and patient follow-up, wherever you are.",
-          "step1": "Sign up with your credentials",
-          "step2": "Consult in clinic or by teleconsultation",
-          "step3": "Prescribe and sign digitally",
-          "cta": "Become a partner doctor"
-        },
-        "personnel": {
-          "title": "I am care staff",
-          "desc": "Reception, vitals, signed care and pharmacy: the complete nursing circuit.",
-          "step1": "Get your account validated by your facility",
-          "step2": "Welcome patients and open their files",
-          "step3": "Deliver non-repudiable signed care",
-          "cta": "Open the staff space"
-        },
-        "etablissement": {
-          "title": "I manage a facility",
-          "desc": "Hospital, clinic, health centre or pharmacy: run your storefront and your team.",
-          "step1": "Declare your listing and get it verified",
-          "step2": "Validate your team's accounts",
-          "step3": "Track reviews, media and analytics",
-          "cta": "Open the facility space"
-        },
-        "eyebrow": "Four workspaces",
-        "discover": "Discover",
-        "items": {
-          "patient": {
-            "title": "Patient",
-            "description": "Appointments, prescriptions, medical record and reviews: your care journey always visible."
-          },
-          "medecin": {
-            "title": "Doctor",
-            "description": "Digital prescriptions, records, availability and patient follow-up, wherever you are."
-          },
-          "personnel": {
-            "title": "Healthcare staff",
-            "description": "Intake, care, pharmacy, ambulance: every role has its dashboard, signatures and records."
-          },
-          "etablissement": {
-            "title": "Facility",
-            "description": "Team, schedule, gallery, official seal and live activity indicators for the centre."
-          }
-        }
-      },
-      "trust": {
-        "title": "Trust is built trace by trace",
-        "subtitle": "Every act in the pathway is signed, timestamped and attached to its author and facility.",
-        "items": {
-          "signatures": {
-            "title": "Digital signatures",
-            "description": "Staff signature, timestamped fingerprint, non-repudiable act."
-          },
-          "validation": {
-            "title": "Validated staff",
-            "description": "Supporting documents verified, approved by the facility."
-          },
-          "confidentialite": {
-            "title": "Confidentiality",
-            "description": "Record access limited to the patient and their care team."
-          },
-          "reference": {
-            "title": "Trusted references",
-            "description": "Versioned and translated protocols and condition catalogues."
-          }
-        },
-        "imageAlt": "Care delivered at a health centre in Cameroon"
-      },
-      "journey": {
-        "title": "One complete chain, not silos",
-        "subtitle": "Every patient visit leaves a signed trace in the record: the next team knows exactly what was done.",
-        "steps": {
-          "accueil": {
-            "title": "Intake",
-            "description": "Admission, record opened, vital signs taken."
-          },
-          "dossier": {
-            "title": "Record",
-            "description": "A single record per patient and per facility."
-          },
-          "consultation": {
-            "title": "Consultation",
-            "description": "Report, prescription, doctor signature."
-          },
-          "soins": {
-            "title": "Care",
-            "description": "Signed nursing acts, observations, vitals."
-          },
-          "pharmacie": {
-            "title": "Pharmacy",
-            "description": "Dispensing, billing, batch traceability."
-          }
-        }
-      },
-      "coverage": {
-        "title": "On the ground, across Cameroon",
-        "desc": "From Douala emergency rooms to rural health centres, MediSecours maps the country's real facilities: type, city, hours, 24/7 emergency care and directions. Google Maps first, with guaranteed Mapbox and Leaflet fallbacks.",
-        "cta": "Explore the health map",
-        "photoYaounde": "Yaoundé General Hospital",
-        "photoRural": "Rural health centre",
-        "photoSalle": "Hospital ward"
-      },
-      "care": {
-        "title": "Knowing what to do, before it becomes critical",
-        "desc": "The first-aid reference and the disease catalogue explain life-saving gestures and the signs to recognise, ranked by danger, illustrated, and reviewed by health professionals.",
-        "ctaFirstAid": "Read the first-aid protocols",
-        "ctaDiseases": "Browse the disease catalogue",
-        "imageAlt": "Eye examination in a Cameroonian hospital"
-      },
-      "closing": {
-        "title": "Ready to truly take care",
-        "desc": "Patient, care worker or facility manager: your space is waiting, free of charge.",
-        "ctaPatient": "Create my patient account",
-        "ctaPro": "Professional space",
-        "subtitle": "Patients, doctors, healthcare staff and facilities: join the pathway that finally links interventions to the patient record.",
-        "primaryCta": "Create an account",
-        "secondaryCta": "Present my facility"
-      },
-      "credits": {
-        "line": "Photographs of Cameroonian facilities and care: Happi Raphael, Destiny Deffo, Kondah, Serieminou, Fotang (CC BY-SA 4.0, Wikimedia Commons); CDC Global (CC BY 2.0)."
-      },
-      "partners": {
-        "title": "The facilities that trust us",
-        "subtitle": "Healthcare facilities listed on the map, with their details and public reviews.",
-        "empty": "The first facilities are being listed.",
-        "seeAll": "See all facilities"
-      },
-      "liveStats": {
-        "eyebrow": "The network, live",
-        "titre": "A living platform, not a brochure",
-        "sousTitre": "The counters below are read live from the API: listed facilities, verified professionals and registered doctors.",
-        "etablissements": "Listed facilities",
-        "professionnels": "Verified professionals",
-        "medecins": "Registered doctors",
-        "misAJour": "Live data · continuously refreshed"
-      },
-      "postes": {
-        "eyebrow": "Nine roles, one circuit",
-        "titre": "Every professional has their space, their actions and their proofs",
-        "sousTitre": "From reception to laboratory, from midwives to records clerks: every role in a reference hospital works on the same record.",
-        "accueil": "Reception",
-        "infirmier": "Nursing care",
-        "aideSoignant": "Nursing assistant",
-        "pharmacien": "Pharmacy",
-        "ambulancier": "Ambulance & SOS",
-        "sageFemme": "Midwife",
-        "labo": "Laboratory",
-        "radio": "Radiology",
-        "archiviste": "Records & archives",
-        "voirEspace": "Open the personnel space"
       }
     },
     "home": {

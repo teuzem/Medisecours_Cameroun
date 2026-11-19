@@ -28,6 +28,7 @@ import { extractArray } from '../../../lib/api'
 import { PRESCRIPTIONS_KEY } from '../../../lib/keys'
 import { ETABLISSEMENTS_KEY } from '../../../lib/keys'
 import type { Prescription } from '../../../types/api'
+import { idStrFromRelation } from '../../../types/api'
 import type { CarteCentre } from '../../../lib/carte'
 
 import { apiErrorMessage } from '../../../lib/apiError'
@@ -79,7 +80,7 @@ export default function PharmacyPage() {
   const prescriptions = useMemo(() => {
     const list = Array.isArray(prescriptionsData) ? (prescriptionsData as MedecinPrescription[]) : []
     return list
-      .filter((prescription) => String((prescription.medecin as any)?.id ?? prescription.medecin) === String(user?.id))
+      .filter((prescription) => idStrFromRelation(prescription.medecin) === String(user?.id ?? ''))
       .sort((a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime())
   }, [prescriptionsData, user?.id])
 

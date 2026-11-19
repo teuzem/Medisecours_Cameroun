@@ -374,7 +374,7 @@ function PatientMessagesContent() {
   }, [conversations, allUsers])
 
   const mediaCache = useMemo(() => new Map(), [])
-  const [, bumpMediaCacheVersion] = useState(0)
+  const [mediaCacheVersion, bumpMediaCacheVersion] = useState(0)
 
   const activeMessagesRaw = allLoadedMsgs
 
@@ -497,13 +497,17 @@ function PatientMessagesContent() {
     }
   }, [activeId, setActiveConversationId])
 
-  const resolvedMessages = activeMessagesRaw.map(m => {
-    if (m.media && typeof m.media === 'string' && /\/(media_objects|media)\//.test(m.media)) {
-      const cached = mediaCache.get(m.media)
-      if (cached) return { ...m, media: cached }
-    }
-    return m
-  })
+  const resolvedMessages = useMemo(
+    () =>
+      activeMessagesRaw.map((m: any) => {
+        if (m.media && typeof m.media === 'string' && /\/(media_objects|media)\//.test(m.media)) {
+          const cached = mediaCache.get(m.media)
+          if (cached) return { ...m, media: cached }
+        }
+        return m
+      }),
+    [activeMessagesRaw, mediaCache, mediaCacheVersion],
+  )
 
 
   const userInfoMap = useMemo(() => {
@@ -534,7 +538,6 @@ function PatientMessagesContent() {
       map.set(String(c.id), {
         id: String(c.id),
         other: other,
-        messages: [],
         unread,
         dernierMessage: lastMsg,
       })
@@ -676,7 +679,7 @@ function PatientMessagesContent() {
     if (type === 'voice') startRecording()
   }
 
-  function handleFilePick(e, multi) {
+  function handleFilePick(e) {
     const files = Array.from(e.target.files || [])
     e.target.value = ''
     for (const f of files) {

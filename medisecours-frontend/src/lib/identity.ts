@@ -28,15 +28,25 @@ export function buildIdentityLines(
 ): string[] {
   const space = resolveIdentitySpace(user?.roles)
   const suffix = space.charAt(0).toUpperCase() + space.slice(1)
-  const spaceLabel = t(`dashboardFooter.whatsappSpace${suffix}`)
+  const roleLabel = t(`dashboardFooter.whatsappRole${suffix}`)
+  const etablissement = trim(user?.etablissementNom) ?? trim(user?.etablissement?.nom)
 
-  const lines = [t('dashboardFooter.whatsappGreeting'), '', t('dashboardFooter.whatsappIntro', { space: spaceLabel })]
+  const hour = new Date().getHours()
+  const greetingKey = hour < 12 ? 'whatsappGreetingMorning' : hour < 18 ? 'whatsappGreetingAfternoon' : 'whatsappGreetingEvening'
+
+  const intro =
+    space === 'visiteur'
+      ? t('dashboardFooter.whatsappIntroVisiteur')
+      : etablissement
+        ? t('dashboardFooter.whatsappIntroRoleEtablissement', { role: roleLabel, etablissement })
+        : t('dashboardFooter.whatsappIntroRole', { role: roleLabel })
+
+  const lines = [t(`dashboardFooter.${greetingKey}`), '', intro]
 
   const fullName = trim(overrides?.fullName) ?? [trim(user?.prenom), trim(user?.nom)].filter(Boolean).join(' ')
   if (fullName) lines.push(t('dashboardFooter.whatsappIdentityLine', { fullName }))
 
   if (user) {
-    const roleLabel = t(`dashboardFooter.whatsappRole${suffix}`)
     lines.push(t('dashboardFooter.whatsappRoleLine', { role: roleLabel }))
   }
 
@@ -46,7 +56,6 @@ export function buildIdentityLines(
   const numeroOrdre = trim(user?.numeroOrdre)
   if (numeroOrdre) lines.push(t('dashboardFooter.whatsappOrdreLine', { numeroOrdre }))
 
-  const etablissement = trim(user?.etablissementNom) ?? trim(user?.etablissement?.nom)
   if (etablissement) lines.push(t('dashboardFooter.whatsappEtablissementLine', { etablissement }))
 
   const email = trim(overrides?.email) ?? trim(user?.email)

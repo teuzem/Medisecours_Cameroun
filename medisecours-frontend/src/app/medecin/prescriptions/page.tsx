@@ -23,6 +23,7 @@ import PrescriptionDetailModal from '../../../components/admin/PrescriptionDetai
 import PrescriptionFormModal from '../../../components/admin/PrescriptionFormModal'
 import ConfirmModal from '../../../components/ui/ConfirmModal'
 import type { Prescription, StatutPrescription } from '../../../types/api'
+import { idStrFromRelation } from '../../../types/api'
 
 import { apiErrorMessage } from '../../../lib/apiError'
 type TabKey = 'TOUTES' | 'BROUILLON' | 'SIGNEE' | 'TRANSMISE' | 'HISTORIQUE'
@@ -66,7 +67,7 @@ export default function MedecinPrescriptionsPage() {
   const prescriptions = useMemo(() => {
     const list = Array.isArray(data) ? data : []
     return list
-      .filter((p: Prescription) => String((p.medecin as any)?.id ?? p.medecin) === String(user?.id))
+      .filter((p: Prescription) => idStrFromRelation(p.medecin) === String(user?.id ?? ''))
       .sort((a: Prescription, b: Prescription) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
   }, [data, user])
 

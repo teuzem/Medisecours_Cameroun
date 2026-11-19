@@ -21,8 +21,6 @@ import { imgUrl } from '../../../lib/config'
 import {
   STATUT_CONSULTATION_PILL,
   STATUT_BADGE_RING,
-  PRIORITE_BADGE,
-  daysSince,
 } from '../../../lib/consultations'
 import { CONSULTATIONS_KEY, CONSULTATIONS_PENDING_KEY } from '../../../lib/keys'
 import PrescriptionFormModal from '../../../components/admin/PrescriptionFormModal'
@@ -222,7 +220,7 @@ export default function MedecinConsultationsPage() {
               const statut = c.statut as StatutConsultation
               const badgeClass = STATUT_STYLES[statut] || STATUT_STYLES.OUVERTE
               const pill = STATUT_PILLS[statut] || statut
-              const statutLabel = STATUT_PILL_LABELS[statut] || pill
+              const statutLabel = STATUT_PILL_LABELS[statut] ? t(STATUT_PILL_LABELS[statut]) : pill
 
               let priorityCardClass = ''
               if (c.priorite === 'CRITIQUE') priorityCardClass = 'medecin-consultation-card-urgent'

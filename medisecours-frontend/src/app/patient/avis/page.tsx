@@ -12,6 +12,7 @@ import { useAuth } from '../../../hooks/useAuth'
 import { usePhotoSrc } from '../../../hooks/usePhotoSrc'
 import { fetcher } from '../../../lib/fetcher'
 import { AVIS_ETABLISSEMENTS_KEY } from '../../../lib/keys'
+import { idStrFromRelation } from '../../../types/api'
 import type { Avis } from '../../../lib/carte'
 import GlassCard from '../../../components/ui/GlassCard'
 import SectionHeader from '../../../components/ui/SectionHeader'
@@ -137,7 +138,7 @@ export default function PatientAvisPage() {
   const toast = useToast()
 
   const { data, isLoading, error, mutate } = useSWR(
-    isAuthenticated ? `${AVIS_ETABLISSEMENTS_KEY}?order[createdAt]=desc&itemsPerPage=100` : null,
+    isAuthenticated ? AVIS_ETABLISSEMENTS_KEY : null,
     fetcher,
   )
 
@@ -154,11 +155,13 @@ export default function PatientAvisPage() {
 
   const myReviews = useMemo<Avis[]>(() => {
     if (!data) return []
-    const raw = (data as any)['hydra:member'] ?? data
+    const raw = (data as any)?.['hydra:member'] ?? data
     if (!Array.isArray(raw)) return []
-    const uid = (user as any)?.id
+    const uid = (user as any)?.id ? String((user as any).id) : null
     if (!uid) return []
-    return raw.filter((a: any) => a.user?.id === uid || a.userId === uid)
+    // L'API sérialise la relation `user` d'un avis comme IRI ("/api/users/<uuid>") :
+    // ni `user.id` (absent du payload) ni `userId` n'existent.
+    return raw.filter((a: any) => idStrFromRelation(a?.user) === uid)
   }, [data, user])
 
   const removeReview = useCallback(
