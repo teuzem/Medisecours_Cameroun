@@ -231,7 +231,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
           />
         </svg>
         <div className="relative mx-auto w-full max-w-4xl">
-          <h2 className="font-display text-3xl font-semibold leading-[1.08] tracking-[-0.03em] text-white sm:text-4xl lg:text-5xl">
+          <h2 className="mx-auto w-full max-w-max text-balance font-display text-[1.5rem] font-semibold leading-[1.15] tracking-[-0.03em] text-white sm:text-4xl lg:text-5xl">
             {t('visitor.footer.ctaLine1')}
             <br />
             <span className="text-mint-300">{t('visitor.footer.ctaLine2')}</span>

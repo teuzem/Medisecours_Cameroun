@@ -138,19 +138,38 @@ export default function PartnerSection() {
 
   useEffect(() => {
     let annule = false
-    api
-      .get('/api/public/partenaires', { timeout: 20_000 })
-      .then((response) => {
+    let minuteur: ReturnType<typeof setTimeout> | undefined
+
+    /**
+     * Au démarrage à froid, le proxy /api peut renvoyer une erreur pour une
+     * des deux requêtes lancées en parallèle (StrictMode) : on retente avec
+     * un délai croissant au lieu d'afficher silencieusement l'état vide.
+     */
+    const charger = async (tentative: number) => {
+      try {
+        const response = await api.get('/api/public/partenaires', { timeout: 20_000 })
         if (annule) return
         const data = response.data as { total?: number; partenaires?: Partenaire[] }
-        setPartenaires(Array.isArray(data?.partenaires) ? data.partenaires : [])
-      })
-      .catch(() => undefined)
-      .finally(() => {
-        if (!annule) setChargement(false)
-      })
+        const liste = Array.isArray(data?.partenaires) ? data.partenaires : []
+        if (liste.length === 0) throw new Error('réponse partenaires vide')
+        setPartenaires(liste)
+        setChargement(false)
+      } catch (error) {
+        if (annule) return
+        if (tentative < 2) {
+          minuteur = setTimeout(() => void charger(tentative + 1), 1500 * (tentative + 1))
+          return
+        }
+        console.error('[partenaires] chargement impossible après 3 tentatives', error)
+        setPartenaires([])
+        setChargement(false)
+      }
+    }
+
+    void charger(0)
     return () => {
       annule = true
+      if (minuteur) clearTimeout(minuteur)
     }
   }, [])
 
@@ -166,10 +185,10 @@ export default function PartnerSection() {
       aria-label={t('visitor.landing.v3.partners.ariaLabel')}
     >
       {/* Titre des établissements partenaires — au-dessus du carrousel : */}
-      {/* centré sur tous les écrans, plus grand sur desktop, */}
-      {/* structuré en trois lignes sur mobile. */}
+      {/* justifié pleine largeur sur mobile (taille compacte), centré et */}
+      {/* tenu sur une seule ligne sur tablette et desktop. */}
       <div className="w-full px-5 pb-1.5 pt-7 sm:px-8 lg:px-14 xl:pl-20">
-        <h2 className="text-center font-display text-[16.5px] font-semibold leading-[1.32] tracking-[-0.012em] text-[#26405C] dark:text-white/85 sm:text-[20px] xl:text-[22px]">
+        <h2 className="w-full hyphens-auto text-justify font-display text-[13.5px] font-semibold leading-[1.34] tracking-[-0.012em] text-[#26405C] dark:text-white/85 sm:text-center sm:text-[12.5px] sm:leading-[1.35] md:text-[13px] lg:text-[14px] xl:text-[clamp(1.05rem,1.4vw,1.25rem)] xl:hyphens-none">
           {t('visitor.landing.v3.partners.before')}{' '}
           <span className="font-bold text-[#3085A2] [background:linear-gradient(transparent_60%,rgba(48,133,162,0.22)_60%)] dark:text-mint-300">
             {t('visitor.landing.v3.partners.highlight')}

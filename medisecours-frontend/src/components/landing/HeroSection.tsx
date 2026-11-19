@@ -75,7 +75,7 @@ export default function HeroSection() {
         <div className="relative px-5 pb-12 pt-10 sm:px-8 sm:pt-16 lg:px-14 lg:pb-16 lg:pt-20 xl:pl-20">
           <HealthLine />
 
-          <h1 className="ms-display mt-6 text-center text-[1.6rem] font-extrabold leading-[1.02] tracking-[-0.038em] text-[#102237] dark:text-white sm:text-4xl md:text-5xl lg:text-[3.5rem] lg:leading-[0.97] xl:text-left xl:text-[5.2rem]">
+          <h1 className="ms-display mt-6 text-center text-[1.6rem] font-extrabold leading-[1.02] tracking-[-0.038em] text-[#102237] dark:text-white sm:text-4xl md:text-5xl lg:text-[3.5rem] lg:leading-[0.97] xl:text-left xl:text-[clamp(3.5rem,4.4vw,4.3rem)] xl:leading-[0.95]">
             {t('visitor.landing.v3.hero.titleTop')}
             <br />
             <span className="text-[#E33745]">{t('visitor.landing.v3.hero.titleMiddle')}</span>{' '}
