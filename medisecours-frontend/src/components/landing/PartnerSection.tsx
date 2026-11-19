@@ -187,7 +187,7 @@ export default function PartnerSection() {
       {/* Titre des établissements partenaires — au-dessus du carrousel : */}
       {/* justifié pleine largeur sur mobile (taille compacte), centré et */}
       {/* tenu sur une seule ligne sur tablette et desktop. */}
-      <div className="w-full px-5 pb-1.5 pt-7 sm:px-8 lg:px-14 xl:pl-20">
+      <div className="w-full px-5 pb-1.5 pt-3 sm:px-8 lg:px-14 xl:pb-1.5 xl:pl-20 xl:pt-7">
         <h2 className="w-full hyphens-auto text-justify font-display text-[13.5px] font-semibold leading-[1.34] tracking-[-0.012em] text-[#26405C] dark:text-white/85 sm:text-center sm:text-[12.5px] sm:leading-[1.35] md:text-[13px] lg:text-[14px] xl:text-[clamp(1.05rem,1.4vw,1.25rem)] xl:hyphens-none">
           {t('visitor.landing.v3.partners.before')}{' '}
           <span className="font-bold text-[#3085A2] [background:linear-gradient(transparent_60%,rgba(48,133,162,0.22)_60%)] dark:text-mint-300">

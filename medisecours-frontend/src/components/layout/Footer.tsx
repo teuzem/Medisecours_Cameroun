@@ -207,7 +207,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
   return (
     <footer className="w-full">
       {/* ═══ Section 1 · CTA (navy plein écran) ═══ */}
-      <section className="relative isolate overflow-hidden bg-[#0F2C52] px-5 py-9 text-center text-white sm:py-12">
+      <section className="relative isolate overflow-hidden bg-[#0F2C52] px-5 py-7 text-center text-white sm:py-10">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full"
@@ -231,12 +231,12 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
           />
         </svg>
         <div className="relative mx-auto w-full max-w-4xl">
-          <h2 className="mx-auto w-full max-w-max text-balance font-display text-[1.5rem] font-semibold leading-[1.15] tracking-[-0.03em] text-white sm:text-4xl lg:text-5xl">
+          <h2 className="mx-auto w-full max-w-max text-balance font-display text-[1.4rem] font-semibold leading-[1.18] tracking-[-0.03em] text-white sm:text-4xl lg:text-5xl">
             {t('visitor.footer.ctaLine1')}
             <br />
             <span className="text-mint-300">{t('visitor.footer.ctaLine2')}</span>
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-[14px] leading-6 text-white/78 sm:text-[15px] sm:leading-7">
+          <p className="mx-auto mt-2 max-w-xl text-[14px] leading-6 text-white/78 sm:text-[15px] sm:leading-7">
             {t('visitor.footer.ctaDescription')}
           </p>
           <div className="mt-6 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4">

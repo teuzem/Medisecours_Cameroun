@@ -45,18 +45,18 @@ function HealthLine() {
   const fmt = (n: number | null, sk: string, pk: string) => (n === null ? '—' : `${n}\u00A0${n > 1 ? pk : sk}`)
 
   return (
-    <p className="flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm font-medium text-[#35506B] dark:text-white/75 xl:justify-start">
+    <p className="hidden max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm font-medium text-[#35506B] dark:text-white/75 sm:flex xl:justify-start">
       <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-70" />
         <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-600" />
       </span>
       <span>{t('visitor.landing.v3.hero.tickerText')}</span>
       <span className="hidden text-[#9DB1C8] dark:text-white/35 sm:inline" aria-hidden="true">·</span>
-      <span className="tabular-nums">{fmt(compteurs.centres, t('visitor.landing.v3.hero.countCentre'), t('visitor.landing.v3.hero.countCentres'))}</span>
+      <span className="tabular-nums font-extrabold text-[#102237] dark:text-white">{fmt(compteurs.centres, t('visitor.landing.v3.hero.countCentre'), t('visitor.landing.v3.hero.countCentres'))}</span>
       <span className="text-[#9DB1C8] dark:text-white/35" aria-hidden="true">·</span>
-      <span className="tabular-nums">{fmt(compteurs.medecins, t('visitor.landing.v3.hero.countMedecin'), t('visitor.landing.v3.hero.countMedecins'))}</span>
+      <span className="tabular-nums font-extrabold text-[#102237] dark:text-white">{fmt(compteurs.medecins, t('visitor.landing.v3.hero.countMedecin'), t('visitor.landing.v3.hero.countMedecins'))}</span>
       <span className="text-[#9DB1C8] dark:text-white/35" aria-hidden="true">·</span>
-      <span className="tabular-nums">{fmt(compteurs.personnels, t('visitor.landing.v3.hero.countPersonnel'), t('visitor.landing.v3.hero.countPersonnels'))}</span>
+      <span className="tabular-nums font-extrabold text-[#102237] dark:text-white">{fmt(compteurs.personnels, t('visitor.landing.v3.hero.countPersonnel'), t('visitor.landing.v3.hero.countPersonnels'))}</span>
     </p>
   )
 }
@@ -66,13 +66,13 @@ export default function HeroSection() {
 
   return (
     <section
-      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-white text-[#102237] dark:bg-[#08131f] dark:text-white xl:block xl:min-h-0"
+      className="relative flex flex-col overflow-hidden bg-white text-[#102237] dark:bg-[#08131f] dark:text-white xl:block"
       aria-label={t('visitor.landing.v3.hero.ariaLabel')}
     >
       {/* Desktop xl : 70 % texte / 30 % wave — tablette et mobile : pas de wave, */}
       {/* texte pleine largeur, section unique plein écran. */}
       <div className="grid w-full grid-cols-1 xl:grid-cols-[7fr_3fr]">
-        <div className="relative px-5 pb-12 pt-10 sm:px-8 sm:pt-16 lg:px-14 lg:pb-16 lg:pt-20 xl:pl-20">
+        <div className="relative px-5 pb-0 pt-0 sm:px-8 lg:px-14 xl:pb-16 xl:pl-20 xl:pt-20">
           <HealthLine />
 
           <h1 className="ms-display mt-6 text-center text-[1.6rem] font-extrabold leading-[1.02] tracking-[-0.038em] text-[#102237] dark:text-white sm:text-4xl md:text-5xl lg:text-[3.5rem] lg:leading-[0.97] xl:text-left xl:text-[clamp(3.5rem,4.4vw,4.3rem)] xl:leading-[0.95]">
@@ -82,7 +82,7 @@ export default function HeroSection() {
             <span className="text-[#3085A2]">{t('visitor.landing.v3.hero.titleAccent')}</span>
           </h1>
 
-          <p className="mt-6 max-w-[1000px] text-justify text-[1.02rem] leading-7 text-[#35506B] dark:text-white/80 sm:text-[1.12rem] sm:leading-8">
+          <p className="mt-6 max-w-[1000px] hyphens-auto text-left text-[0.95rem] leading-[1.7] text-[#35506B] dark:text-white/80 sm:text-justify sm:text-[1rem] sm:leading-[1.72] xl:text-[1.12rem] xl:leading-8 xl:hyphens-none">
             <strong className="font-semibold text-[#102237] dark:text-white">{t('visitor.landing.v3.hero.subA')}</strong>
             <span className="font-semibold text-[#3085A2] dark:text-mint-300">{t('visitor.landing.v3.hero.subB1')}</span>
             {t('visitor.landing.v3.hero.subB2')}
