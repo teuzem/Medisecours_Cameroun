@@ -646,28 +646,28 @@
                 "text": "simply send an SOS on MediSecours+"
               },
               {
-                "text": ". Health facilities receive the alert and "
+                "text": ". "
               },
               {
                 "tone": "teal",
-                "text": "a siren sounds"
+                "text": "A siren sounds"
               },
               {
                 "text": ", your location is found within seconds and the emergency is checked, then "
               },
               {
                 "tone": "strong",
-                "text": "the available doctor or ambulance worker"
+                "text": "the doctors and ambulance workers available in nearby facilities"
               },
               {
-                "text": " is mobilised from a nearby facility. Moments later, "
+                "text": ", and the one closest to you is selected to be the first to respond to this emergency. Moments later, "
               },
               {
                 "tone": "teal",
                 "text": "an ambulance receives your route"
               },
               {
-                "text": " and comes to pick you up at your location to take you to the health facility. If you are elderly, in a critical emergency or have conditions that may cause complications, "
+                "text": " and comes to pick you up at your location to take you to the health facility. If you are elderly, in a critical emergency or have conditions that may cause complications on the way in an ambulance, "
               },
               {
                 "tone": "red",
@@ -681,21 +681,10 @@
                 "text": "first aid steps and symptom guidance"
               },
               {
-                "text": " help you assist anyone in danger and save your loved ones. Then, "
+                "text": " help you assist anyone in danger and save your loved ones. "
               },
               {
-                "tone": "strong",
-                "text": "the signed record"
-              },
-              {
-                "text": " brings together consultations, prescriptions, pharmacy, lab, imaging, maternity, vaccination and messages. We give you a space to "
-              },
-              {
-                "tone": "strong",
-                "text": "manage every hospital visit and archive your medical data"
-              },
-              {
-                "text": " and follow your health. If you are pregnant, "
+                "text": "If you are pregnant, "
               },
               {
                 "tone": "red",
@@ -771,12 +760,12 @@
               {
                 "label": "Admission",
                 "title": "The hospital team receives the patient",
-                "text": "The emergency file and proof are already with the receiving team."
+                "text": "The patient arrives on a stretcher. The hospital team takes over with the file and the proof."
               },
               {
                 "label": "SOS closed",
                 "title": "The intervention is closed",
-                "text": "The intervention is closed. Every step stays visible in the follow-up and the case journal."
+                "text": "All done. The case file keeps a record of every step."
               }
             ],
             "followUp": [
@@ -800,6 +789,7 @@
               "hospitalReady": "Receiving team ready",
               "dispatch": "Route sent to the ambulance worker",
               "accepted": "Alert taken in charge",
+              "depart": "The vehicle is on its way",
               "onSite": "Arrived on site",
               "firstAid": "First aid given",
               "aboard": "Patient aboard",
@@ -807,30 +797,31 @@
               "gravity": "URGENT"
             },
             "detailTitle": "The SOS journey, step by step",
-            "detailIntro": "An SOS alert does not stop at being sent. It passes through several hands in a set order and stays visible until the intervention ends.",
+            "detailIntro": "You press SOS. Your location and proof go out, the nearest available facility is chosen, then the responder gets the route and comes to you. If the person needs it, the doctor and the team give care on site before the transfer. You follow every step until the hospital.",
             "actorsTitle": "Who is involved",
             "actors": [
-              "The person sending the alert from the map, with their location and proof.",
-              "The facility manager, who checks the emergency and sets the severity.",
-              "The ambulance worker or doctor, who receives the route, travels and gives care on site.",
-              "The hospital team, which welcomes the patient and closes the intervention."
+              "You, on your phone, sending the location and the proof.",
+              "The facility manager, who checks the emergency and decides the severity.",
+              "The closest responder available, who gets the route, arrives and stabilises the person before leaving.",
+              "The doctor and the team, when the person is elderly or in a critical state.",
+              "The hospital team, which takes the stretcher and closes the case."
             ],
-            "stepsTitle": "The journey, step by step",
-            "rulesTitle": "What the platform checks",
+            "stepsTitle": "The steps of the journey",
+            "rulesTitle": "What the platform looks at",
             "rules": [
               "The location sent by the phone and the number to call.",
-              "The photo or video proof, or a declared lack of camera.",
-              "The severity chosen after verification : low, urgent or critical.",
-              "The actual availability of doctors and ambulance workers."
+              "The photo or video proof, or the missing camera reported.",
+              "The severity decided after the check : low, urgent or critical.",
+              "The closest available facility, to send the first responder."
             ],
-            "errorsTitle": "When something goes wrong",
+            "errorsTitle": "When it gets difficult",
             "errors": [
-              "Alert already taken : the first responder stays the only one in charge.",
-              "No responder available : the alert is passed to the next facility.",
+              "Alert already taken : the first responder stays in charge.",
+              "Nobody available : the alert goes to another facility.",
               "False alert : the manager closes the case and turns off the siren."
             ],
             "outcomeTitle": "What you see at the end",
-            "outcome": "The follow-up shows the care, departure, arrival on site, first aid, transport and the end of the intervention. Every action stays in the case journal.",
+            "outcome": "You see the care, the departure, the arrival, the first aid, the transport and the stretcher reaching admission. Every move stays in the case file.",
             "link": "Open the SOS page"
           },
           "geo": {
@@ -898,29 +889,29 @@
               "tabProfile": "Profile"
             },
             "detailTitle": "The facility map, step by step",
-            "detailIntro": "The search starts from your neighbourhood. It shows facilities registered in the platform, with up-to-date information and the route to reach them.",
+            "detailIntro": "You open the map. You see nearby facilities with their logo, address and opening hours. You pick the one that suits you, then follow the route to get there.",
             "actorsTitle": "Who is involved",
             "actors": [
-              "You, choosing how precise your location should be and which facility to call.",
+              "You, sharing your location or typing a neighbourhood.",
               "Partner facilities, keeping their cards up to date.",
-              "The platform, ranking results by distance and availability."
+              "The platform, sorting the facilities by proximity."
             ],
-            "stepsTitle": "The journey, step by step",
-            "rulesTitle": "What the platform checks",
+            "stepsTitle": "The steps of the journey",
+            "rulesTitle": "What the platform looks at",
             "rules": [
-              "The facility status : open, closed or unavailable.",
-              "The services actually offered and the opening hours.",
+              "The facility is open, closed or unavailable.",
+              "The services offered and the opening hours.",
               "The distance and estimated travel time.",
               "Your location, never shared without your consent."
             ],
-            "errorsTitle": "When something goes wrong",
+            "errorsTitle": "When it gets difficult",
             "errors": [
-              "Location denied : search still works with a neighbourhood typed by hand.",
-              "Facility closed : it is left out and another one is suggested.",
+              "Location denied : you type a neighbourhood by hand.",
+              "Facility closed : it leaves the list and another one is suggested.",
               "No nearby result : the search widens to neighbouring towns."
             ],
             "outcomeTitle": "What you see at the end",
-            "outcome": "The chosen facility, its full card, phone number and directions. You can find them again after closing the page.",
+            "outcome": "The facility you chose, its card, its number and the route. You find them again even after closing the page.",
             "link": "Open the facility map"
           }
         },

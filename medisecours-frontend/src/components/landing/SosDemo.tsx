@@ -63,6 +63,76 @@ function Passant({ pulse }: { pulse: boolean }) {
   )
 }
 
+/** Salle d'accueil de l'hôpital : le brancard traverse la pièce avec deux
+ *  soignants qui marchent à ses côtés. Le groupe se déplace d'un bloc. */
+function HospitalRoom({ inside }: { inside: boolean }) {
+  return (
+    <motion.g
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.5 }}
+    >
+      <rect x="378" y="182" width="430" height="298" fill="#F8FBFC" stroke="#DCE8EE" strokeWidth="2" />
+      <rect x="378" y="182" width="430" height="14" fill="#EAF5F8" />
+      <path d="M378 402 H808 V480 H378 Z" fill="#E4EDF2" />
+      <path d="M378 402 H808" stroke="#CBDCE6" strokeWidth="2" />
+
+      {/* Fenêtre et lumière */}
+      <rect x="404" y="214" width="76" height="64" rx="3" fill="#EAF5F8" stroke="#CBDCE6" strokeWidth="2" />
+      <path d="M442 214 V278 M404 246 H480" stroke="#FFFFFF" strokeWidth="3" />
+      <rect x="548" y="188" width="92" height="6" rx="3" fill="#FFFFFF" />
+
+      {/* Rideau et équipement */}
+      <path d="M790 200 V402" stroke="#CBDCE6" strokeWidth="3" strokeDasharray="6 6" />
+      <path d="M792 214 h-14 M792 262 h-14" stroke="#9DB1C8" strokeWidth="2" />
+      <rect x="744" y="300" width="28" height="40" rx="3" fill="#FFFFFF" stroke="#CBDCE6" strokeWidth="1.5" />
+      <path d="M758 300 v-16 M752 284 h12" stroke="#3085A2" strokeWidth="2" />
+      <rect x="736" y="308" width="8" height="12" rx="2" fill="#E33745" />
+
+      {/* Brancard, patient et deux soignants */}
+      <motion.g
+        initial={{ x: 700, y: 330 }}
+        animate={{ x: inside ? 452 : 596, y: 330 }}
+        transition={{ type: 'spring', stiffness: 46, damping: 16 }}
+      >
+        {/* soignant de tête */}
+        <g>
+          <ellipse cx="-34" cy="76" rx="15" ry="4" fill="#102237" opacity="0.08" />
+          <motion.path d="M-44 34 q10 -7 20 0 l5 38 h-30 Z" fill="#FFFFFF" stroke="#CBDCE6" strokeWidth="1.5" />
+          <motion.path d="M-40 72 l-3 8 M-29 72 l3 8" stroke="#6B8199" strokeWidth="4" strokeLinecap="round"
+            animate={{ rotate: [-12, 12, -12] }} transition={{ duration: 0.85, repeat: Infinity }} style={{ transformOrigin: '-34px 72px' }} />
+          <circle cx="-34" cy="24" r="10" fill="#E8BE9E" />
+          <path d="M-44 22 a10 10 0 0 1 20 -2 l-6 -7 -14 3 Z" fill="#27394A" />
+          <path d="M-38 44 h8 v3 h3 v8 h-3 v3 h-8 v-3 h-3 v-8 h3 Z" fill="#E33745" />
+        </g>
+
+        {/* brancard */}
+        <g>
+          <rect x="0" y="44" width="118" height="10" rx="3" fill="#CBDCE6" />
+          <rect x="8" y="36" width="102" height="10" rx="5" fill="#FFFFFF" stroke="#9DB1C8" strokeWidth="1.5" />
+          <circle cx="20" cy="40" r="7" fill="#E8BE9E" />
+          <path d="M30 36 h72 v10 h-72 Z" fill="#EAF5F8" />
+          <path d="M60 38 h8 v3 h3 v4 h-3 v3 h-8 v-3 h-3 v-4 h3 Z" fill="#E33745" />
+          <path d="M14 54 v14 M104 54 v14" stroke="#6B8199" strokeWidth="4" strokeLinecap="round" />
+          <circle cx="14" cy="70" r="5" fill="#27394A" />
+          <circle cx="104" cy="70" r="5" fill="#27394A" />
+        </g>
+
+        {/* soignant de queue */}
+        <g>
+          <ellipse cx="146" cy="76" rx="15" ry="4" fill="#102237" opacity="0.08" />
+          <motion.path d="M136 34 q10 -7 20 0 l5 38 h-30 Z" fill="#FFFFFF" stroke="#CBDCE6" strokeWidth="1.5" />
+          <motion.path d="M140 72 l-3 8 M151 72 l3 8" stroke="#6B8199" strokeWidth="4" strokeLinecap="round"
+            animate={{ rotate: [12, -12, 12] }} transition={{ duration: 0.85, repeat: Infinity }} style={{ transformOrigin: '146px 72px' }} />
+          <circle cx="146" cy="24" r="10" fill="#E8BE9E" />
+          <path d="M136 22 a10 10 0 0 1 20 -2 l-6 -7 -14 3 Z" fill="#27394A" />
+          <path d="M142 44 h8 v3 h3 v8 h-3 v3 h-8 v-3 h-3 v-8 h3 Z" fill="#E33745" />
+        </g>
+      </motion.g>
+    </motion.g>
+  )
+}
+
 /**
  * Scénario SOS complet. La personne envoie position et preuve, le manager
  * confirme la gravité, l'itinéraire part à l'ambulancier, celui-ci arrive,
@@ -83,7 +153,7 @@ export default function SosDemo() {
   const phoneText =
     step === 0
       ? scene('phonePos')
-      : step === 1 || step === 2
+      : step === 1
         ? scene('phoneTriage')
         : step === 5
           ? scene('onSite')
@@ -102,13 +172,15 @@ export default function SosDemo() {
       ? { text: scene('dispatch'), icon: Navigation }
       : step === 3
         ? { text: scene('accepted'), icon: CheckCircle2 }
-        : step === 5
-          ? { text: scene('onSite'), icon: CheckCircle2 }
-          : step === 6
-            ? { text: scene('firstAid'), icon: CheckCircle2 }
-            : step === 7
-              ? { text: scene('aboard'), icon: CheckCircle2 }
-              : null
+        : step === 4
+          ? { text: scene('depart'), icon: Navigation }
+            : step === 5
+            ? { text: scene('onSite'), icon: CheckCircle2 }
+            : step === 6
+              ? { text: scene('firstAid'), icon: CheckCircle2 }
+              : step === 7
+                ? { text: scene('aboard'), icon: CheckCircle2 }
+                : null
   const EventIcon = event?.icon
 
   return (
@@ -236,15 +308,7 @@ export default function SosDemo() {
             <circle cx="64" cy="37" r="2.5" fill="#9DB1C8" />
           </motion.g>
 
-          {step >= 8 && (
-            <g>
-              <rect x="568" y="344" width="94" height="12" rx="3" fill="#CBDCE6" />
-              <rect x="582" y="337" width="46" height="11" rx="5" fill="#FFFFFF" stroke="#9DB1C8" strokeWidth="1.5" />
-              <circle cx="578" cy="341" r="6" fill="#E8BE9E" />
-              <path d="M600 340 h8 v3 h3 v5 h-3 v3 h-8 v-3 h-3 v-5 h3 Z" fill="#E33745" />
-              <path d="M576 356 v10 M654 356 v10" stroke="#6B8199" strokeWidth="3" strokeLinecap="round" />
-            </g>
-          )}
+          {step >= 8 && <HospitalRoom inside={step === 9} />}
 
           <g opacity="0.9">
             <circle cx="204" cy="440" r="8" fill="#E33745" opacity="0.18" />
@@ -327,7 +391,7 @@ export default function SosDemo() {
               </li>
             ))}
           </ul>
-          {step === 2 && (
+          {step === 1 && (
             <p className="mt-2 border-t border-[#EDF2F5] pt-2 text-[9px] font-bold text-[#C62E3B] dark:border-white/10">{scene('gravity')}</p>
           )}
         </div>

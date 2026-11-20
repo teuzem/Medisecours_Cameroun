@@ -1,7 +1,8 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import "./globals.css"
 import Providers from "./providers"
 import ThemeInit from "../components/ui/ThemeInit"
+import InstallBanner from "../components/pwa/InstallBanner"
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://medisecours.batirlepays.com"
 
@@ -64,10 +65,37 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true, "max-image-preview": "large" },
   },
   icons: {
-    icon: "/icon.svg",
-    apple: "/apple-icon.png",
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/favicon-64.png", sizes: "64x64", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon-180.png", sizes: "180x180", type: "image/png" }],
   },
   manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "MediSecours+",
+    statusBarStyle: "black-translucent",
+  },
+  formatDetection: { telephone: true, date: false, address: false, email: false },
+  other: {
+    "theme-color": "#0C1A2C",
+    "apple-mobile-web-app-capable": "yes",
+    "mobile-web-app-capable": "yes",
+    "application-name": "MediSecours+",
+  },
+}
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#0C1A2C" },
+    { media: "(prefers-color-scheme: dark)", color: "#0C1A2C" },
+  ],
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -79,6 +107,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <body className="min-h-dvh flex flex-col">
+        <InstallBanner />
         <ThemeInit />
         <Providers>{children}</Providers>
       </body>

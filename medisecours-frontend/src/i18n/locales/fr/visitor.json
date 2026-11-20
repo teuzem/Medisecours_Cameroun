@@ -646,28 +646,28 @@
                 "text": "lancez simplement un SOS sur MediSecours+"
               },
               {
-                "text": ". Les établissements de santé reçoivent l’alerte et "
+                "text": ". "
               },
               {
                 "tone": "teal",
-                "text": "une sirène retentit"
+                "text": "Une sirène retentit"
               },
               {
                 "text": ", on vous géolocalise en quelques secondes et vérifie l’urgence, puis mobilise "
               },
               {
                 "tone": "strong",
-                "text": "le médecin ou l’ambulancier disponible"
+                "text": "les médecins ou les ambulanciers disponibles dans les établissements de santé proches de vous"
               },
               {
-                "text": " dans un établissement de santé proche de vous. Dans les secondes qui suivent, "
+                "text": ", et celui dont la distance est la plus petite est sélectionné pour être le premier à réagir à cette urgence. Dans les secondes qui suivent, "
               },
               {
                 "tone": "teal",
                 "text": "une ambulance reçoit votre itinéraire"
               },
               {
-                "text": " et vient vous récupérer à votre position pour vous conduire vers la structure de santé. Si vous êtes âgée, en situation d’urgence critique ou si vous avez des problèmes pouvant entraîner des complications, "
+                "text": " et vient vous récupérer à votre position pour vous conduire vers la structure de santé. Si vous êtes âgée, en situation d’urgence critique ou si vous avez des problèmes pouvant entraîner des complications en chemin dans une ambulance, "
               },
               {
                 "tone": "red",
@@ -681,21 +681,10 @@
                 "text": "les premiers gestes de secours et l’orientation par symptômes"
               },
               {
-                "text": " vous aident à prodiguer une assistance à toute personne en danger et à sauver vos proches. Ensuite, "
+                "text": " vous aident à prodiguer une assistance à toute personne en danger et à sauver vos proches. "
               },
               {
-                "tone": "strong",
-                "text": "le dossier signé"
-              },
-              {
-                "text": " réunit consultations, ordonnances, pharmacie, labo, imagerie, maternité, vaccination et messages. Nous vous offrons un espace pour "
-              },
-              {
-                "tone": "strong",
-                "text": "gérer tous vos passages à l’hôpital, archiver vos données médicales"
-              },
-              {
-                "text": " et suivre votre santé. Si vous êtes une femme enceinte, "
+                "text": "Si vous êtes une femme enceinte, "
               },
               {
                 "tone": "red",
@@ -771,12 +760,12 @@
               {
                 "label": "Admission",
                 "title": "L’équipe du CHU reçoit le patient",
-                "text": "Le dossier d’urgence et la preuve sont déjà entre les mains de l’équipe d’accueil."
+                "text": "Le patient arrive sur un brancard. L’équipe du CHU prend le relais avec le dossier et la preuve."
               },
               {
                 "label": "SOS clôture",
                 "title": "L’intervention est terminée",
-                "text": "L’intervention est clôturée. Chaque étape reste visible dans le suivi et le journal du dossier."
+                "text": "Tout est terminé. Le dossier garde la trace de chaque étape."
               }
             ],
             "followUp": [
@@ -800,6 +789,7 @@
               "hospitalReady": "Équipe d’accueil prête",
               "dispatch": "Itinéraire envoyé à l’ambulancier",
               "accepted": "Alerte prise en charge",
+              "depart": "Le véhicule est en route",
               "onSite": "Arrivée sur place",
               "firstAid": "Premiers soins prodigués",
               "aboard": "Patient embarqué",
@@ -807,30 +797,31 @@
               "gravity": "URGENTE"
             },
             "detailTitle": "Le parcours SOS, étape par étape",
-            "detailIntro": "Une alerte SOS ne s’arrête pas à l’envoi. Elle passe entre les mains de plusieurs personnes, dans un ordre précis, et reste visible jusqu’à la fin de l’intervention.",
+            "detailIntro": "Vous appuyez sur SOS. Votre position et votre preuve partent, le centre disponible le plus proche est choisi, puis le répondant reçoit l’itinéraire et vient jusqu’à vous. Quand l’état de la personne le demande, le médecin et l’équipe font les premiers soins sur place avant le transfert. Vous voyez chaque étape, jusqu’à l’arrivée au CHU.",
             "actorsTitle": "Qui intervient",
             "actors": [
-              "La personne qui envoie l’alerte depuis la carte, avec sa position et sa preuve.",
-              "Le manager de l’établissement, qui vérifie l’urgence et choisit la gravité.",
-              "L’ambulancier ou le médecin, qui reçoit l’itinéraire, se déplace et soigne sur place.",
-              "L’équipe du CHU, qui accueille le patient et clôture l’intervention."
+              "Vous, sur votre téléphone, qui envoyez la position et la preuve.",
+              "Le manager de l’établissement, qui vérifie l’urgence et décide de la gravité.",
+              "Le répondant disponible le plus proche, qui reçoit l’itinéraire, arrive et stabilise la personne avant de repartir.",
+              "Le médecin et l’équipe, quand la personne est âgée ou en situation critique.",
+              "L’équipe du CHU, qui reçoit le brancard et clôture le dossier."
             ],
-            "stepsTitle": "Le parcours, étape par étape",
-            "rulesTitle": "Ce que la plateforme vérifie",
+            "stepsTitle": "Les étapes du parcours",
+            "rulesTitle": "Ce que la plateforme regarde",
             "rules": [
               "La position envoyée par le téléphone et le numéro à appeler.",
-              "La preuve photo ou vidéo, ou l’absence de caméra déclarée.",
-              "La gravité retenue après vérification : légère, urgente ou critique.",
-              "La disponibilité réelle des médecins et des ambulanciers."
+              "La preuve photo ou vidéo, ou l’absence de caméra signalée.",
+              "La gravité décidée après vérification : légère, urgente ou critique.",
+              "Le centre disponible le plus proche, pour envoyer le premier répondant."
             ],
-            "errorsTitle": "Quand un imprévu survient",
+            "errorsTitle": "Quand ça se complique",
             "errors": [
-              "Alerte déjà prise en charge : le premier répondant reste le seul intervenant.",
-              "Aucun répondant disponible : l’alerte est relayée à l’établissement suivant.",
+              "Une alerte déjà prise : le premier répondant reste seul en charge.",
+              "Personne de disponible : l’alerte part vers un autre centre.",
               "Fausse alerte : le manager clôture le dossier et coupe la sirène."
             ],
             "outcomeTitle": "Ce que vous voyez à la fin",
-            "outcome": "Le suivi indique la prise en charge, le départ, l’arrivée sur place, les soins, le transport et la fin de l’intervention. Chaque action reste dans le journal du dossier.",
+            "outcome": "Vous voyez la prise en charge, le départ, l’arrivée, les soins, le transport et l’arrivée du brancard à l’accueil. Chaque geste reste noté dans le dossier.",
             "link": "Voir la page SOS"
           },
           "geo": {
@@ -898,29 +889,29 @@
               "tabProfile": "Profil"
             },
             "detailTitle": "La carte des centres, étape par étape",
-            "detailIntro": "La recherche part de votre quartier. Elle affiche les établissements enregistrés dans la plateforme, avec leurs informations à jour et le trajet pour les rejoindre.",
+            "detailIntro": "Vous ouvrez la carte. Vous voyez les centres proches avec leur logo, leur adresse et leurs horaires. Vous choisissez celui qui vous convient, puis vous suivez le trajet pour l’atteindre.",
             "actorsTitle": "Qui intervient",
             "actors": [
-              "Vous, qui choisissez la précision de votre position et le centre à contacter.",
-              "Les établissements partenaires, dont les fiches sont maintenues à jour.",
-              "La plateforme, qui classe les résultats par distance et par disponibilité."
+              "Vous, qui décidez de partager votre position ou de saisir un quartier.",
+              "Les établissements partenaires, dont les fiches restent à jour.",
+              "La plateforme, qui range les centres par proximité."
             ],
-            "stepsTitle": "Le parcours, étape par étape",
-            "rulesTitle": "Ce que la plateforme vérifie",
+            "stepsTitle": "Les étapes du parcours",
+            "rulesTitle": "Ce que la plateforme regarde",
             "rules": [
-              "Le statut du centre : ouvert, fermé ou indisponible.",
-              "Les services réellement proposés et les horaires d’accueil.",
+              "Le centre est ouvert, fermé ou indisponible.",
+              "Les services proposés et les horaires d’accueil.",
               "La distance et le temps de trajet estimé.",
               "Votre position, jamais partagée sans votre accord."
             ],
-            "errorsTitle": "Quand un imprévu survient",
+            "errorsTitle": "Quand ça se complique",
             "errors": [
-              "Position refusée : la recherche fonctionne avec un quartier saisi à la main.",
-              "Centre fermé : il est écarté de la liste et un autre est proposé.",
+              "Position refusée : vous saisissez un quartier à la main.",
+              "Centre fermé : il sort de la liste et un autre est proposé.",
               "Aucun résultat proche : la recherche s’élargit aux villes voisines."
             ],
             "outcomeTitle": "Ce que vous voyez à la fin",
-            "outcome": "Le centre choisi, sa fiche complète, son numéro et son itinéraire. Vous les retrouvez même après avoir fermé la page.",
+            "outcome": "Le centre choisi, sa fiche, son numéro et le trajet. Vous les retrouvez même après avoir fermé la page.",
             "link": "Ouvrir la carte des centres"
           }
         },
