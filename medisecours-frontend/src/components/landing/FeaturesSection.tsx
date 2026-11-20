@@ -7,33 +7,54 @@ import FeatureDetailModal from './FeatureDetailModal'
 import GeoDemo from './GeoDemo'
 import SosDemo from './SosDemo'
 
-/** Section « Fonctionnalités » : en-tête éditorial, puis deux cartes en
- *  démonstration live — le parcours SOS complet à gauche, la géolocalisation
- *  des centres au format mobile à droite. Chaque carte ouvre sa vue détaillée. */
+type Part = { text: string; tone?: 'plain' | 'strong' | 'teal' | 'red' }
+
+const toneClass = (tone?: Part['tone']) => {
+  if (tone === 'strong') return 'font-semibold text-[#102237] dark:text-white'
+  if (tone === 'teal') return 'font-semibold text-[#1E7A93] dark:text-mint-300'
+  if (tone === 'red') return 'font-semibold text-[#C62E3B] dark:text-rose-300'
+  return ''
+}
+
+/** Section « Fonctionnalités ». Titre en trois couleurs tenu sur deux lignes
+ *  à toutes les largeurs, puis trois paragraphes courts et convaincants. */
 export default function FeaturesSection() {
   const { t } = useTranslation()
   const base = 'visitor.landing.v3.features'
   const [detail, setDetail] = useState<'sos' | 'geo' | null>(null)
+  const raw = t(`${base}.descriptionParagraphs`, { returnObjects: true })
+  const paragraphs = (Array.isArray(raw) ? raw : []) as Part[][]
 
   return (
     <section
-      className="relative overflow-hidden bg-[#F8FAFB] px-5 py-12 sm:px-8 sm:py-14 lg:px-14 lg:py-16 dark:bg-[#0a1622]"
+      className="relative overflow-hidden bg-[var(--color-ms-50)] px-3 py-12 dark:bg-[#0a1622] sm:px-4 sm:py-14 lg:px-6 lg:py-16"
       aria-label={t(`${base}.ariaLabel`)}
     >
-      <div className="mx-auto max-w-[1320px]">
-        <p className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#3085A2] dark:text-mint-300 sm:text-[11px]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#E33745]" aria-hidden="true" />
-          {t(`${base}.eyebrow`)}
-        </p>
-        <h2 className="mt-3 text-center font-display text-[1.6rem] font-extrabold leading-[1.1] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-left xl:text-[clamp(2.2rem,3.4vw,3rem)]">
-          {t(`${base}.titleBefore`)} <span className="text-[#3085A2] dark:text-mint-300">{t(`${base}.titleHighlight`)}</span>
+      <div className="mx-auto max-w-[1500px]">
+        <h2 className="ms-display text-center text-[14px] font-extrabold leading-[1.15] tracking-[-0.035em] text-[#102237] dark:text-white sm:text-[1.4rem] md:text-[1.9rem] lg:text-[2.4rem] xl:text-[clamp(2rem,2.8vw,2.7rem)]">
+          {t(`${base}.titleTop`)}
+          <span className="text-[#C62E3B] dark:text-rose-300">{t(`${base}.titleMiddle`)}</span>
+          <br />
+          <span className="text-[#1E7A93] dark:text-mint-300">{t(`${base}.titleAccent`)}</span>
         </h2>
-        <p className="mx-auto mt-4 max-w-[900px] hyphens-auto text-justify text-[0.9rem] leading-[1.7] text-[#35506B] dark:text-white/75 sm:text-[1rem] sm:leading-[1.75] xl:mx-0 xl:max-w-[1000px] xl:text-[1.06rem] xl:hyphens-none">
-          {t(`${base}.description`)}
-        </p>
+
+        <div className="mx-auto mt-5 max-w-[1200px] space-y-2.5">
+          {paragraphs.map((parts, index) => (
+            <p
+              key={index}
+              className="text-justify text-[0.88rem] leading-[1.75] text-[#35506B] dark:text-white/80 sm:text-[0.95rem] xl:text-[1rem]"
+            >
+              {parts.map((part, partIndex) => (
+                <span key={partIndex} className={toneClass(part.tone)}>
+                  {part.text}
+                </span>
+              ))}
+            </p>
+          ))}
+        </div>
       </div>
 
-      <div className="mx-auto mt-8 grid max-w-[1320px] grid-cols-1 gap-5 xl:grid-cols-[1.65fr_1fr]">
+      <div className="mx-auto mt-9 grid max-w-[1500px] grid-cols-1 gap-4 lg:grid-cols-[1.5fr_1fr]">
         <FeatureCard
           title={t(`${base}.sos.cardTitle`)}
           note={t(`${base}.sos.cardNote`)}
@@ -47,6 +68,7 @@ export default function FeaturesSection() {
           title={t(`${base}.geo.cardTitle`)}
           note={t(`${base}.geo.cardNote`)}
           detailsLabel={t(`${base}.details`)}
+          titleClass="text-[16px] sm:text-[18px]"
           onDetails={() => setDetail('geo')}
         >
           <GeoDemo />

@@ -1,144 +1,249 @@
 'use client'
 
+import Image from 'next/image'
+import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CheckCircle2, Clock3, Compass, MapPin, Navigation, Search, ShieldCheck, Stethoscope } from 'lucide-react'
+import {
+  Building2,
+  Home,
+  MapPin,
+  Menu,
+  Navigation,
+  Phone,
+  Search,
+  ShieldCheck,
+  User,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import DemoControls from './DemoControls'
 import { useDemoPlayback } from './useDemoPlayback'
 
 type Step = { label: string; title: string; text: string }
 
-const FACILITIES = [
-  { name: 'CHU de Yaoundé', detail: 'Urgences · 24 h/24', distance: '1,2 km' },
-  { name: 'Hôpital Central', detail: 'Consultations · 07 h – 18 h', distance: '2,8 km' },
-  { name: 'Hôpital de l’Amitié', detail: 'Maternité · 24 h/24', distance: '4,1 km' },
-]
+/** Logo officiel de l'établissement tel qu'enregistré dans notre base,
+ *  avec repli discret si l'hôte externe refuse l'affichage. */
+function FacilityLogo({ src, name }: { src: string; name: string }) {
+  const [failed, setFailed] = useState(false)
+  if (!src || failed) {
+    return (
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#DCE6EE] bg-[#F7FAFB] text-[#1E7A93]">
+        <Building2 className="h-4 w-4" aria-hidden="true" />
+      </span>
+    )
+  }
+  return (
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#DCE6EE] bg-white">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={name}
+        className="h-8 w-8 object-contain"
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+      />
+    </span>
+  )
+}
 
-/** Démonstration verticale : localisation, recherche, comparaison,
- *  puis itinéraire vers le centre de santé choisi. */
+/**
+ * Démonstration de la carte des établissements dans le téléphone. Les écrans
+ * reprennent ceux de la production : barre de recherche, puces de filtres,
+ * carte avec repères, liste de résultats, fiche et itinéraire.
+ */
 export default function GeoDemo() {
   const { t } = useTranslation()
   const base = 'visitor.landing.v3.features'
   const raw = t(`${base}.geo.steps`, { returnObjects: true })
-  const steps = (Array.isArray(raw) ? raw : []) as unknown as Step[]
+  const steps = (Array.isArray(raw) ? raw : []) as Step[]
   const labels = steps.map((s) => s.label)
-  const { step, setStep, playing, toggle, replay } = useDemoPlayback(steps.length || 4, 4200)
+  const { step, selectStep, playing, toggle, replay } = useDemoPlayback(steps.length || 4, 4200)
+  const scene = (suffix: string) => t(`${base}.geo.scene.${suffix}`)
+
+  const facilities = [
+    { name: scene('f1'), type: scene('f1Type'), address: scene('f1Address'), logo: scene('f1Logo'), hours: scene('f1Hours'), detail: scene('f1Extra') },
+    { name: scene('f2'), type: scene('f2Type'), address: scene('f2Address'), logo: scene('f2Logo'), hours: scene('f2Hours'), detail: scene('f2Detail') },
+    { name: scene('f3'), type: scene('f3Type'), address: scene('f3Address'), logo: scene('f3Logo'), hours: scene('f3Hours'), detail: scene('f3Detail') },
+  ]
 
   return (
     <>
-      <div className="relative flex h-[430px] items-center justify-center overflow-hidden bg-[linear-gradient(165deg,#EAF4F8_0%,#F8FAFB_46%,#FDEEEB_100%)] sm:h-[500px] dark:bg-[#0b1a29]">
-        {/* halo doux */}
-        <div className="absolute -right-16 top-10 h-56 w-56 rounded-full bg-[#3085A2]/10 blur-2xl" />
-        <div className="absolute -bottom-16 -left-10 h-56 w-56 rounded-full bg-[#E33745]/10 blur-2xl" />
+      <div className="relative flex min-h-[400px] flex-1 items-center justify-center overflow-hidden bg-[linear-gradient(165deg,#EAF2F5_0%,#F8FAFB_48%,#F7EDE9_100%)] px-3 py-5 dark:bg-[#0b1a29] sm:min-h-[460px] sm:px-5 xl:min-h-[500px]">
+        <div className="absolute -right-14 -top-16 h-56 w-56 rounded-full bg-[#3085A2]/10 blur-2xl" aria-hidden="true" />
+        <div className="absolute -bottom-16 -left-12 h-56 w-56 rounded-full bg-[#E33745]/10 blur-2xl" aria-hidden="true" />
 
-        {/* Téléphone */}
-        <div className="relative w-[228px] rounded-[30px] border-[7px] border-[#102237] bg-white shadow-[0_30px_70px_-30px_rgba(16,34,55,0.75)] sm:w-[244px]">
-          <div className="absolute left-1/2 top-1.5 z-10 h-1.5 w-14 -translate-x-1/2 rounded-full bg-white/25" />
+        <div className="relative z-10 w-[244px] rounded-[30px] border-[7px] border-[#102237] bg-white shadow-[0_30px_70px_-30px_rgba(16,34,55,0.75)] sm:w-[264px] dark:border-[#1b3048]">
+          <div className="absolute left-1/2 top-1.5 z-20 h-1.5 w-12 -translate-x-1/2 rounded-full bg-white/25" aria-hidden="true" />
           <div className="overflow-hidden rounded-[22px] bg-[#F7FAFB]">
-            {/* en-tête */}
-            <div className="flex items-center justify-between px-3 pb-2 pt-4">
-              <div className="flex items-center gap-1.5">
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-[#EAF5F8] text-[#3085A2]"><ShieldCheck className="h-3 w-3" /></span>
-                <span className="text-[10px] font-bold text-[#102237]">MediSecours+</span>
+            <div className="flex items-center justify-between px-3 pb-1 pt-2.5 text-[8px] font-bold text-[#1A3958] dark:text-white/80">
+              <span>09:41</span>
+              <svg width="18" height="8" viewBox="0 0 18 8" fill="currentColor" aria-hidden="true">
+                <rect x="0" y="5" width="3" height="3" rx="0.5" />
+                <rect x="5" y="3" width="3" height="5" rx="0.5" />
+                <rect x="10" y="1" width="3" height="7" rx="0.5" />
+                <rect x="15" y="0" width="3" height="8" rx="0.5" opacity="0.35" />
+              </svg>
+            </div>
+
+            <div className="flex items-center justify-between px-3 pb-2 pt-1">
+              <Image src="/brand/medisecours-logo.png" width={74} height={26} alt="MediSecours+" />
+              <span className="text-[8px] font-semibold text-[#8AA0B4]">{scene('city')}</span>
+            </div>
+
+            <div className="flex items-center gap-1.5 rounded-full border border-[#DCE3E8] bg-white px-2 py-1.5 shadow-sm">
+              <Menu className="h-3 w-3 shrink-0 text-[#5F6B76]" aria-hidden="true" />
+              <span className="min-w-0 flex-1 truncate text-[8.5px] text-[#8AA0B4]">{scene('search')}</span>
+              <Search className="h-3 w-3 shrink-0 text-[#1A3958]" aria-hidden="true" />
+            </div>
+
+            <div className="mt-2 flex gap-1 overflow-hidden px-3">
+              {[scene('filterUrgent'), scene('filterOpen'), 'Hôpital', 'Pharmacie'].map((chip, index) => (
+                <span
+                  key={chip}
+                  className={`shrink-0 rounded-full border px-1.5 py-0.5 text-[7.5px] font-semibold ${
+                    index === 0
+                      ? 'border-[#1E7A93] bg-[#EAF5F8] text-[#1A3958]'
+                      : 'border-[#DCE3E8] bg-white text-[#6B8199]'
+                  }`}
+                >
+                  {chip}
+                </span>
+              ))}
+            </div>
+
+            <div className="relative mx-3 mt-2 h-[126px] overflow-hidden rounded-lg bg-[#EAF2F5] sm:h-[138px]">
+              <svg viewBox="0 0 230 130" className="absolute inset-0 h-full w-full" aria-hidden="true">
+                <rect width="230" height="130" fill="#EAF2F5" />
+                <g stroke="#FFFFFF" strokeWidth="8" fill="none">
+                  <path d="M-10 34 H240 M-10 92 H240 M54 -10 V140 M168 -10 V140" />
+                </g>
+                <g stroke="#D5E2E8" strokeWidth="1" fill="none">
+                  <path d="M-10 34 H240 M-10 92 H240 M54 -10 V140 M168 -10 V140" />
+                </g>
+                <path d="M20 108 Q 90 76 150 38" fill="none" stroke="#DCE9EE" strokeWidth="10" />
+                <AnimatePresence>
+                  {step === 3 && (
+                    <motion.path
+                      d="M60 104 Q 96 70 152 32"
+                      fill="none"
+                      stroke="#E33745"
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                      initial={{ pathLength: 0 }}
+                      animate={{ pathLength: 1 }}
+                      transition={{ duration: 1 }}
+                    />
+                  )}
+                </AnimatePresence>
+              </svg>
+
+              <div className="absolute left-[26%] top-[62%]">
+                <span className="absolute inset-0 animate-ping rounded-full bg-[#1A73E8]/25" />
+                <span className="relative block h-3.5 w-3.5 rounded-full border-2 border-white bg-[#1A73E8] shadow" />
               </div>
-              <span className="rounded-full bg-[#E4F5ED] px-1.5 py-0.5 text-[8px] font-bold text-[#2F8663]">EN LIGNE</span>
+              <div className="absolute left-[62%] top-[22%] flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-[#EA4335] text-white shadow">
+                <MapPin className="h-2.5 w-2.5" aria-hidden="true" />
+              </div>
+              <div className="absolute left-[40%] top-[48%] h-3 w-3 rounded-full border-2 border-white bg-[#00897B] shadow" />
+              <div className="absolute right-2 top-[46%] h-3 w-3 rounded-full border-2 border-white bg-[#34A853] shadow" />
+
+              {step === 0 && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="absolute bottom-2 left-2 right-2 rounded bg-white/95 px-2 py-1 text-[8px] font-semibold text-[#1A3958] shadow-sm"
+                >
+                  {scene('detected')}
+                </motion.div>
+              )}
             </div>
 
-            {/* barre de recherche */}
-            <div className="mx-3 flex items-center gap-2 rounded-lg border border-[#DCE6EE] bg-white px-2 py-1.5 shadow-sm">
-              <Search className="h-3 w-3 text-[#8AA0B4]" aria-hidden="true" />
-              <span className="truncate text-[9px] text-[#35506B]">Centre de santé · Yaoundé</span>
-            </div>
-
-            {/* carte / liste / itinéraire */}
-            <div className="relative h-[286px] overflow-hidden px-3 pb-3 pt-3 sm:h-[306px]">
+            <div className="mt-2 h-[182px] overflow-hidden bg-white sm:h-[196px]">
+              <div className="flex items-center justify-between border-b border-[#EEF1F3] px-3 py-2">
+                <h4 className="text-[9px] font-bold text-[#102237]">{scene('results')}</h4>
+                <span className="text-[8px] font-semibold text-[#8AA0B4]">{facilities.length}</span>
+              </div>
               <AnimatePresence mode="wait">
-                {step === 0 && (
-                  <motion.div key="map" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="relative h-full overflow-hidden rounded-xl bg-[#EAF2F5]">
-                    <svg viewBox="0 0 220 280" className="absolute inset-0 h-full w-full" aria-hidden="true">
-                      <rect width="220" height="280" fill="#EAF2F5" />
-                      <g stroke="#FFFFFF" strokeWidth="9" fill="none">
-                        <path d="M-10 60 H230 M-10 150 H230 M-10 240 H230 M50 -10 V290 M160 -10 V290" />
-                      </g>
-                      <g stroke="#D6E4EA" strokeWidth="1.5" fill="none">
-                        <path d="M-10 60 H230 M-10 150 H230 M-10 240 H230 M50 -10 V290 M160 -10 V290" />
-                      </g>
-                      <path d="M28 196 Q90 150 148 108" fill="none" stroke="#3085A2" strokeWidth="3" strokeDasharray="6 6" opacity="0.55" />
-                    </svg>
-                    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-                      <span className="absolute inset-0 animate-ping rounded-full bg-[#3085A2]/25" />
-                      <span className="relative block h-4 w-4 rounded-full border-[3px] border-white bg-[#3085A2] shadow" />
-                    </div>
-                    <div className="absolute bottom-3 left-3 right-3 rounded-lg bg-white/95 px-2.5 py-2 text-[9px] font-semibold text-[#102237] shadow-sm">
-                      Position détectée · quartier Centre
-                    </div>
-                  </motion.div>
-                )}
-
-                {(step === 1 || step === 2) && (
-                  <motion.div key="list" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="h-full space-y-2 overflow-hidden">
-                    {FACILITIES.map((f, i) => (
-                      <motion.div
-                        key={f.name}
-                        animate={{ opacity: step === 2 && i !== 0 ? 0.45 : 1, scale: step === 2 && i === 0 ? 1.02 : 1 }}
-                        className={`rounded-xl border bg-white p-2.5 shadow-sm ${step === 2 && i === 0 ? 'border-[#3085A2]' : 'border-[#E4EAF0]'}`}
-                      >
-                        <div className="flex items-start gap-2">
-                          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#EAF5F8] text-[#3085A2]"><Stethoscope className="h-3.5 w-3.5" /></span>
+                {step < 3 && (
+                  <motion.div key="liste" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="px-2 py-1.5">
+                    {facilities.map((facility, index) => {
+                      const selected = step === 2 && index === 0
+                      return (
+                        <div
+                          key={facility.name}
+                          className={`mb-1.5 flex items-start gap-2 rounded-lg border px-2 py-1.5 ${
+                            selected ? 'border-[#1E7A93] bg-[#F5FAFB]' : 'border-transparent'
+                          }`}
+                        >
+                          <FacilityLogo src={facility.logo} name={facility.name} />
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-[10px] font-bold text-[#102237]">{f.name}</p>
-                            <p className="text-[8px] text-[#8AA0B4]">{f.detail}</p>
+                            <p className="truncate text-[9px] font-bold text-[#102237]">{facility.name}</p>
+                            <p className="truncate text-[7.5px] font-semibold text-[#1E7A93]">{facility.type}</p>
+                            <p className="truncate text-[7.5px] text-[#8AA0B4]">{facility.address}</p>
+                            {selected && (
+                              <motion.p
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                className="mt-1 text-[7.5px] leading-3 text-[#35506B]"
+                              >
+                                {facility.detail}
+                              </motion.p>
+                            )}
                           </div>
-                          <span className="shrink-0 text-[8px] font-bold text-[#E33745]">{f.distance}</span>
+                          <span className="shrink-0 border border-[#BFE6D2] bg-[#ECF9F2] px-1 py-0.5 text-[7px] font-bold text-[#226B4C]">
+                            {facility.hours}
+                          </span>
                         </div>
-                        {step === 2 && i === 0 && (
-                          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="mt-2 border-t border-[#EDF2F5] pt-2 text-[8px] leading-4 text-[#35506B]">
-                            Urgences · imagerie · laboratoire — ouvert en continu
-                          </motion.div>
-                        )}
-                      </motion.div>
-                    ))}
+                      )
+                    })}
                     {step === 2 && (
-                      <div className="flex items-center gap-1.5 rounded-lg bg-[#E4F5ED] px-2 py-1.5 text-[9px] font-semibold text-[#226B4C]">
-                        <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> Fiche du centre ouverte
+                      <div className="flex items-center justify-between border-t border-[#EEF1F3] px-2 pt-1.5">
+                        <span className="text-[8px] font-semibold text-[#2F8663]">{scene('compared')}</span>
+                        <span className="flex items-center gap-1 text-[8px] font-bold text-[#1A3958]">
+                          <Phone className="h-2.5 w-2.5" aria-hidden="true" />
+                          {scene('call')}
+                        </span>
                       </div>
                     )}
                   </motion.div>
                 )}
 
                 {step === 3 && (
-                  <motion.div key="route" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="relative h-full overflow-hidden rounded-xl bg-[#EAF2F5]">
-                    <svg viewBox="0 0 220 280" className="absolute inset-0 h-full w-full" aria-hidden="true">
-                      <rect width="220" height="280" fill="#EAF2F5" />
-                      <g stroke="#FFFFFF" strokeWidth="9" fill="none">
-                        <path d="M-10 70 H230 M-10 190 H230 M60 -10 V290 M170 -10 V290" />
-                      </g>
-                      <motion.path d="M42 230 Q70 150 148 72" fill="none" stroke="#E33745" strokeWidth="4" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.1 }} />
-                    </svg>
-                    <div className="absolute left-[16%] top-[78%] flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-[#3085A2] shadow" />
-                    <div className="absolute right-[22%] top-[20%] flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#E33745] text-white shadow"><MapPin className="h-3 w-3" /></div>
-                    <div className="absolute bottom-3 left-3 right-3 rounded-lg bg-white/95 p-2.5 shadow-sm">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold text-[#102237]">CHU de Yaoundé</span>
-                        <span className="flex items-center gap-1 text-[10px] font-bold text-[#2F8663]"><Clock3 className="h-3 w-3" /> 8 min</span>
-                      </div>
-                      <div className="mt-1.5 flex items-center gap-1.5 rounded-md bg-[#102237] px-2 py-1.5 text-[9px] font-bold text-white">
-                        <Navigation className="h-3 w-3" aria-hidden="true" /> Ouvrir l’itinéraire
-                      </div>
+                  <motion.div key="trajet" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="px-3 py-2">
+                    <p className="text-[9px] font-bold text-[#102237]">{scene('f1')}</p>
+                    <div className="mt-1 flex items-center gap-1 text-[8px] font-semibold text-[#6B8199]">
+                      <MapPin className="h-2.5 w-2.5" aria-hidden="true" />
+                      {scene('f1Address')}
+                    </div>
+                    <div className="mt-2 flex items-center justify-center gap-1.5 rounded-md bg-[#102237] py-1.5 text-[8px] font-bold text-white">
+                      <Navigation className="h-2.5 w-2.5" aria-hidden="true" />
+                      {scene('routeBtn')}
                     </div>
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
-          </div>
-        </div>
 
-        {/* repères flottants */}
-        <div className="absolute left-[6%] top-[16%] hidden items-center gap-1.5 rounded-lg border border-[#E4EAF0] bg-white/95 px-2.5 py-1.5 text-[10px] font-semibold text-[#1A3958] shadow-sm sm:flex">
-          <Compass className="h-3.5 w-3.5 text-[#3085A2]" aria-hidden="true" /> Position précise
-        </div>
-        <div className="absolute bottom-[14%] right-[5%] hidden items-center gap-1.5 rounded-lg border border-[#E4EAF0] bg-white/95 px-2.5 py-1.5 text-[10px] font-semibold text-[#1A3958] shadow-sm sm:flex">
-          <CheckCircle2 className="h-3.5 w-3.5 text-[#2F8663]" aria-hidden="true" /> Centre vérifié
+            <div className="flex items-center justify-around border-t border-[#E4EAF0] bg-white px-2 py-1.5 dark:border-white/10 dark:bg-white/5">
+              {[
+                { icon: Home, label: scene('tabHome') },
+                { icon: Search, label: scene('tabSearch') },
+                { icon: ShieldCheck, label: scene('tabSos') },
+                { icon: User, label: scene('tabProfile') },
+              ].map((item, index) => {
+                const Icon = item.icon
+                const active = index === 1
+                return (
+                  <div
+                    key={item.label}
+                    className={`flex flex-col items-center gap-0.5 text-[7px] font-semibold ${active ? 'text-[#1E7A93]' : 'text-[#9DB1C8]'}`}
+                  >
+                    <Icon className="h-3 w-3" aria-hidden="true" />
+                    {item.label}
+                  </div>
+                )
+              })}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -148,7 +253,7 @@ export default function GeoDemo() {
         playing={playing}
         onToggle={toggle}
         onReplay={replay}
-        onStep={setStep}
+        onStep={selectStep}
         pauseLabel={t(`${base}.pause`)}
         playLabel={t(`${base}.play`)}
         replayLabel={t(`${base}.replay`)}

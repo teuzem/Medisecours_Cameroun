@@ -626,117 +626,302 @@
         },
         "features": {
           "ariaLabel": "Fonctionnalités MediSecours+ en démonstration",
-          "eyebrow": "La plateforme en action",
-          "titleBefore": "Des fonctionnalités pensées pour",
-          "titleHighlight": "les moments qui comptent.",
-          "description": "Découvrez en direct comment MediSecours+ accompagne chaque étape d'une urgence : du premier signalement jusqu'à l'admission dans un établissement de santé. Lancez une démonstration, suivez-la, mettez-la en pause ou ouvrez le détail : chaque situation, y compris les imprévus, y est expliquée simplement.",
-          "live": "En direct",
+          "titleTop": "Des fonctionnalités pensées ",
+          "titleMiddle": "pour répondre urgemment ",
+          "titleAccent": "à vos détresses de santé.",
+          "descriptionParagraphs": [
+            [
+              {
+                "text": "Une urgence ne prévient pas, mais peut être "
+              },
+              {
+                "tone": "teal",
+                "text": "traitée urgemment pour réduire le risque"
+              },
+              {
+                "text": ". En situation de malaise ou d’urgence médicale chez vous, au travail, à l’école ou où que vous soyez au Cameroun, "
+              },
+              {
+                "tone": "red",
+                "text": "lancez simplement un SOS sur MediSecours+"
+              },
+              {
+                "text": ". Les établissements de santé reçoivent l’alerte et "
+              },
+              {
+                "tone": "teal",
+                "text": "une sirène retentit"
+              },
+              {
+                "text": ", on vous géolocalise en quelques secondes et vérifie l’urgence, puis mobilise "
+              },
+              {
+                "tone": "strong",
+                "text": "le médecin ou l’ambulancier disponible"
+              },
+              {
+                "text": " dans un établissement de santé proche de vous. Dans les secondes qui suivent, "
+              },
+              {
+                "tone": "teal",
+                "text": "une ambulance reçoit votre itinéraire"
+              },
+              {
+                "text": " et vient vous récupérer à votre position pour vous conduire vers la structure de santé. Si vous êtes âgée, en situation d’urgence critique ou si vous avez des problèmes pouvant entraîner des complications, "
+              },
+              {
+                "tone": "red",
+                "text": "c’est le médecin et une équipe médicale qui viennent à vous pour des soins sur place, la stabilisation de votre état"
+              },
+              {
+                "text": " avant le transfert vers l’établissement pour la suite des soins. Avant l’urgence, "
+              },
+              {
+                "tone": "teal",
+                "text": "les premiers gestes de secours et l’orientation par symptômes"
+              },
+              {
+                "text": " vous aident à prodiguer une assistance à toute personne en danger et à sauver vos proches. Ensuite, "
+              },
+              {
+                "tone": "strong",
+                "text": "le dossier signé"
+              },
+              {
+                "text": " réunit consultations, ordonnances, pharmacie, labo, imagerie, maternité, vaccination et messages. Nous vous offrons un espace pour "
+              },
+              {
+                "tone": "strong",
+                "text": "gérer tous vos passages à l’hôpital, archiver vos données médicales"
+              },
+              {
+                "text": " et suivre votre santé. Si vous êtes une femme enceinte, "
+              },
+              {
+                "tone": "red",
+                "text": "nous vous accompagnons depuis le premier jour de grossesse"
+              },
+              {
+                "text": ", nous vous notifions vos rendez-vous pour toutes vos consultations prénatales, le suivi de l’embryon puis du fœtus jusqu’à sa naissance, et nous continuons de vous alerter pour "
+              },
+              {
+                "tone": "teal",
+                "text": "chaque vaccin et le suivi postnatal."
+              }
+            ]
+          ],
+          "details": "Voir le détail",
+          "expandTitle": "Dans cette démonstration",
+          "expandAction": "Ouvrir la vue détaillée",
+          "close": "Fermer",
           "pause": "Mettre en pause",
           "play": "Lancer la démonstration",
-          "replay": "Revoir la démonstration",
-          "details": "Voir le détail",
+          "replay": "Revoir depuis le début",
           "step": "Étape",
           "of": "sur",
           "sos": {
-            "cardTitle": "SOS urgence : de l’alerte à la prise en charge",
-            "cardNote": "Un cas réel, quatre intervenants, un parcours complet.",
+            "cardTitle": "Appuyer sur SOS, être suivi jusqu’à l’hôpital",
+            "cardNote": "Position, preuve, triage, itinéraire, soins et transport, sans rien laisser de côté.",
+            "preview": [
+              "La position et la preuve envoyées depuis le téléphone",
+              "L’itinéraire transmis à l’ambulancier, puis les soins sur place",
+              "Le transport jusqu’au CHU et la clôture de l’intervention"
+            ],
             "steps": [
               {
                 "label": "Alerte",
-                "title": "Le signal part",
-                "text": "Un passant déclenche SOS à Yaoundé. Sa position, son identité et la nature de l’urgence partent immédiatement."
+                "title": "La position et la preuve partent",
+                "text": "La personne envoie sa position et une photo depuis la carte. L’alerte arrive au centre de coordination."
               },
               {
                 "label": "Triage",
-                "title": "La plateforme orchestre",
-                "text": "Le centre de coordination ouvre un dossier d’urgence, évalue la gravité et cherche un établissement disponible."
+                "title": "L’urgence est confirmée",
+                "text": "Le manager vérifie le cas, choisit la gravité et active la sirène sur les postes."
               },
               {
-                "label": "Conflit",
-                "title": "Un imprévu, une solution",
-                "text": "L’Hôpital Central est saturé : aucun lit libre. Le dossier est réorienté vers le CHU de Yaoundé, sans perte d’information."
+                "label": "Itinéraire",
+                "title": "Le trajet part à l’ambulancier",
+                "text": "L’itinéraire vers la personne est envoyé avec les coordonnées exactes et le numéro à appeler."
               },
               {
                 "label": "Prise en charge",
-                "title": "L’équipe est prête",
-                "text": "Le CHU confirme, l’équipe reçoit l’alerte et l’arrivée du patient est enregistrée."
+                "title": "L’ambulancier accepte",
+                "text": "Le répondant disponible prend l’alerte. La sirène s’éteint et le suivi s’ouvre pour la famille."
+              },
+              {
+                "label": "Départ",
+                "title": "L’équipe est en route",
+                "text": "Le véhicule quitte l’établissement et suit l’itinéraire reçu."
+              },
+              {
+                "label": "Sur place",
+                "title": "L’équipe rejoint le patient",
+                "text": "L’ambulancier arrive à l’endroit signalé et vérifie l’état de la personne."
+              },
+              {
+                "label": "Premiers soins",
+                "title": "Les premiers gestes sont faits",
+                "text": "Si la situation le permet, les gestes d’urgence sont appliqués avant le transport."
+              },
+              {
+                "label": "Transfert",
+                "title": "Le patient est embarqué",
+                "text": "La personne est installée dans le véhicule et le trajet vers le CHU de Yaoundé commence."
+              },
+              {
+                "label": "Admission",
+                "title": "L’équipe du CHU reçoit le patient",
+                "text": "Le dossier d’urgence et la preuve sont déjà entre les mains de l’équipe d’accueil."
+              },
+              {
+                "label": "SOS clôture",
+                "title": "L’intervention est terminée",
+                "text": "L’intervention est clôturée. Chaque étape reste visible dans le suivi et le journal du dossier."
               }
             ],
-            "detailTitle": "SOS urgence : comment ça marche, jusqu’au bout",
-            "detailIntro": "Une alerte SOS ne s’arrête pas à l’envoi d’un message. MediSecours+ prend en charge l’ensemble du parcours, avec les bonnes personnes au bon moment, et continue d’agir quand un établissement ne peut pas répondre.",
+            "followUp": [
+              "Alerte envoyée",
+              "Vérification",
+              "Urgence confirmée",
+              "Prise en charge",
+              "Intervention terminée"
+            ],
+            "scene": {
+              "sign": "CHU DE YAOUNDÉ",
+              "phonePos": "Position envoyée",
+              "phoneProof": "Preuve transmise",
+              "phoneTriage": "Urgence confirmée",
+              "phoneTeam": "Ambulancier en route",
+              "phoneDone": "Intervention terminée",
+              "phoneGps": "GPS actif",
+              "coord": "Coordination",
+              "coordFile": "Dossier SOS-2048",
+              "hospital": "CHU de Yaoundé",
+              "hospitalReady": "Équipe d’accueil prête",
+              "dispatch": "Itinéraire envoyé à l’ambulancier",
+              "accepted": "Alerte prise en charge",
+              "onSite": "Arrivée sur place",
+              "firstAid": "Premiers soins prodigués",
+              "aboard": "Patient embarqué",
+              "done": "Patient accueilli au CHU",
+              "gravity": "URGENTE"
+            },
+            "detailTitle": "Le parcours SOS, étape par étape",
+            "detailIntro": "Une alerte SOS ne s’arrête pas à l’envoi. Elle passe entre les mains de plusieurs personnes, dans un ordre précis, et reste visible jusqu’à la fin de l’intervention.",
             "actorsTitle": "Qui intervient",
             "actors": [
-              "La personne en difficulté, qui déclenche l’alerte depuis son téléphone.",
-              "Le centre de coordination MediSecours+, qui qualifie et suit le dossier.",
-              "L’établissement de santé, qui confirme ses disponibilités réelles.",
-              "L’équipe soignante, qui accueille le patient dès son arrivée."
+              "La personne qui envoie l’alerte depuis la carte, avec sa position et sa preuve.",
+              "Le manager de l’établissement, qui vérifie l’urgence et choisit la gravité.",
+              "L’ambulancier ou le médecin, qui reçoit l’itinéraire, se déplace et soigne sur place.",
+              "L’équipe du CHU, qui accueille le patient et clôture l’intervention."
             ],
             "stepsTitle": "Le parcours, étape par étape",
             "rulesTitle": "Ce que la plateforme vérifie",
             "rules": [
-              "La position exacte et le numéro joignable de la personne.",
-              "La gravité déclarée, pour adapter le niveau de réponse.",
-              "La disponibilité réelle des lits et des équipes dans les centres proches.",
-              "La traçabilité de chaque action, du signal jusqu’à l’admission."
+              "La position envoyée par le téléphone et le numéro à appeler.",
+              "La preuve photo ou vidéo, ou l’absence de caméra déclarée.",
+              "La gravité retenue après vérification : légère, urgente ou critique.",
+              "La disponibilité réelle des médecins et des ambulanciers."
             ],
             "errorsTitle": "Quand un imprévu survient",
             "errors": [
-              "Établissement saturé : la plateforme passe au centre disponible suivant sans recommencer à zéro.",
-              "Position approximative : la personne est invitée à confirmer son lieu avant l’envoi.",
-              "Réseau instable : l’alerte est mise en attente et repart dès la reconnexion."
+              "Alerte déjà prise en charge : le premier répondant reste le seul intervenant.",
+              "Aucun répondant disponible : l’alerte est relayée à l’établissement suivant.",
+              "Fausse alerte : le manager clôture le dossier et coupe la sirène."
             ],
             "outcomeTitle": "Ce que vous voyez à la fin",
-            "outcome": "Un dossier d’urgence complet, un établissement confirmé, une équipe prévenue et une arrivée enregistrée — visible à tout moment par les intervenants autorisés."
+            "outcome": "Le suivi indique la prise en charge, le départ, l’arrivée sur place, les soins, le transport et la fin de l’intervention. Chaque action reste dans le journal du dossier.",
+            "link": "Voir la page SOS"
           },
           "geo": {
-            "cardTitle": "Trouver un centre de santé près de chez vous",
-            "cardNote": "La bonne structure, au bon moment, à proximité.",
+            "cardTitle": "Trouver le bon centre de santé, près de chez vous",
+            "cardNote": "Les établissements partenaires, leurs services et le chemin pour les rejoindre.",
+            "preview": [
+              "Votre quartier, les centres proches et leurs horaires",
+              "La fiche du centre avec les services et les avis",
+              "L’itinéraire et le numéro pour appeler"
+            ],
             "steps": [
               {
-                "label": "Localisation",
-                "title": "Votre position",
-                "text": "La carte se centre sur votre quartier à Yaoundé ; vous gardez la main sur le partage de position."
+                "label": "Position",
+                "title": "Votre quartier sur la carte",
+                "text": "La carte s’ouvre sur votre position à Yaoundé. Vous gardez la main sur le partage."
               },
               {
                 "label": "Recherche",
-                "title": "Les centres proches",
-                "text": "Les établissements partenaires apparaissent avec leur distance, leurs horaires et les soins proposés."
+                "title": "Les centres à proximité",
+                "text": "Les établissements enregistrés s’affichent avec leur distance, leurs horaires et leurs soins."
               },
               {
-                "label": "Comparaison",
-                "title": "Le bon choix",
-                "text": "Vous comparez les services disponibles et vous ouvrez la fiche du centre qui vous convient."
+                "label": "Fiche",
+                "title": "Vous ouvrez la bonne fiche",
+                "text": "Les services, les horaires, les avis et le numéro du centre sont réunis au même endroit."
               },
               {
                 "label": "Itinéraire",
-                "title": "En route",
-                "text": "L’itinéraire s’ouvre avec un temps d’arrivée estimé et les coordonnées du centre."
+                "title": "Le trajet est prêt",
+                "text": "L’itinéraire s’ouvre vers le centre choisi, avec le temps de trajet et le numéro à appeler."
               }
             ],
-            "detailTitle": "Géolocalisation : trouver un centre, simplement",
-            "detailIntro": "Aucune liste interminable, aucune recherche compliquée. La carte part de votre quartier, affiche les centres partenaires vérifiés et vous accompagne jusqu’à la porte de l’établissement.",
+            "scene": {
+              "city": "Yaoundé",
+              "search": "Rechercher un centre, un quartier",
+              "filterUrgent": "Urgences",
+              "filterOpen": "Ouvert",
+              "detected": "Position détectée, quartier Centre",
+              "results": "Centres à proximité",
+              "f1": "Centre Hospitalier Universitaire de Yaoundé",
+              "f1Type": "CHU, urgences ouvertes en continu",
+              "f1Address": "Melen, Yaoundé",
+              "f1Logo": "https://chuy.cm/assets/logos/chu-logo.png",
+              "f1Hours": "24 h/24, 7 j/7",
+              "f1Extra": "Urgences, maternité, laboratoire, radiologie et bloc opératoire",
+              "f2": "Hôpital Central de Yaoundé",
+              "f2Type": "CHU, urgences ouvertes en continu",
+              "f2Address": "Rue de l’Hôpital, Centre administratif",
+              "f2Logo": "https://www.hopitalcentralyaounde.cm/vendor/images/logo/logo-hcy.jpeg",
+              "f2Hours": "24 h/24, 7 j/7",
+              "f2Detail": "Urgences, maternité, laboratoire, radiologie et pharmacie",
+              "f3": "Hôpital Général de Yaoundé",
+              "f3Type": "Hôpital général, urgences ouvertes en continu",
+              "f3Address": "Bastos, Yaoundé",
+              "f3Logo": "https://hopitalgeneraldeyaounde.cm/images/logo/logo-hgy.png",
+              "f3Hours": "24 h/24, 7 j/7",
+              "f3Detail": "Consultations, urgences et hospitalisation",
+              "compared": "Fiche ouverte",
+              "call": "Appeler",
+              "eta": "8 min",
+              "routeBtn": "Voir l’itinéraire",
+              "tabHome": "Accueil",
+              "tabSearch": "Recherche",
+              "tabSos": "SOS",
+              "tabProfile": "Profil"
+            },
+            "detailTitle": "La carte des centres, étape par étape",
+            "detailIntro": "La recherche part de votre quartier. Elle affiche les établissements enregistrés dans la plateforme, avec leurs informations à jour et le trajet pour les rejoindre.",
             "actorsTitle": "Qui intervient",
             "actors": [
-              "Vous, qui choisissez le niveau de précision de votre position.",
-              "Les établissements partenaires, dont les informations sont maintenues à jour.",
-              "La plateforme, qui classe les résultats par pertinence et par distance."
+              "Vous, qui choisissez la précision de votre position et le centre à contacter.",
+              "Les établissements partenaires, dont les fiches sont maintenues à jour.",
+              "La plateforme, qui classe les résultats par distance et par disponibilité."
             ],
             "stepsTitle": "Le parcours, étape par étape",
             "rulesTitle": "Ce que la plateforme vérifie",
             "rules": [
               "Le statut du centre : ouvert, fermé ou indisponible.",
               "Les services réellement proposés et les horaires d’accueil.",
-              "La distance et le temps d’arrivée estimé.",
-              "La confidentialité de votre position, jamais partagée sans votre accord."
+              "La distance et le temps de trajet estimé.",
+              "Votre position, jamais partagée sans votre accord."
             ],
             "errorsTitle": "Quand un imprévu survient",
             "errors": [
-              "Position refusée : la recherche fonctionne quand même avec un quartier saisi à la main.",
-              "Centre temporairement fermé : il est écarté de la liste et un autre est proposé.",
+              "Position refusée : la recherche fonctionne avec un quartier saisi à la main.",
+              "Centre fermé : il est écarté de la liste et un autre est proposé.",
               "Aucun résultat proche : la recherche s’élargit aux villes voisines."
             ],
             "outcomeTitle": "Ce que vous voyez à la fin",
-            "outcome": "Le centre choisi, son itinéraire, son numéro et son horaire d’accueil — accessibles même après la fermeture de la page."
+            "outcome": "Le centre choisi, sa fiche complète, son numéro et son itinéraire. Vous les retrouvez même après avoir fermé la page.",
+            "link": "Ouvrir la carte des centres"
           }
         },
         "partners": {

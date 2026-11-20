@@ -1,0 +1,14 @@
+{
+  "name": "MediSecours+",
+  "short_name": "MediSecours+",
+  "description": "Les premiers gestes qui sauvent. Urgences SOS, centres de santé et dossier médical au Cameroun.",
+  "lang": "fr",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F4F2EE",
+  "theme_color": "#102237",
+  "icons": [
+    { "src": "/apple-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

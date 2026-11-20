@@ -1,7 +1,8 @@
 'use client'
 
+import Image from 'next/image'
 import { AnimatePresence, motion } from 'framer-motion'
-import { AlertTriangle, Building2, CheckCircle2, MapPin, Radio, ShieldCheck } from 'lucide-react'
+import { Camera, CheckCircle2, MapPin, Navigation, Radio } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import DemoControls from './DemoControls'
 import { useDemoPlayback } from './useDemoPlayback'
@@ -9,185 +10,395 @@ import { useDemoPlayback } from './useDemoPlayback'
 type Step = { label: string; title: string; text: string }
 
 const POSITIONS = [
-  { x: 292, y: 388 },
-  { x: 356, y: 382 },
-  { x: 548, y: 322 },
-  { x: 688, y: 224 },
+  { x: 600, y: 360, opacity: 0 },
+  { x: 600, y: 360, opacity: 0 },
+  { x: 600, y: 360, opacity: 1 },
+  { x: 558, y: 356, opacity: 1 },
+  { x: 430, y: 350, opacity: 1 },
+  { x: 230, y: 384, opacity: 1 },
+  { x: 230, y: 384, opacity: 1 },
+  { x: 380, y: 356, opacity: 1 },
+  { x: 650, y: 350, opacity: 1 },
+  { x: 650, y: 350, opacity: 1 },
 ]
 
-/** Démonstration live du parcours SOS : un passé à Yaoundé déclenche
- *  l'alerte, la plateforme coordonne, un conflit de disponibilité est
- *  résolu, puis l'équipe du CHU accueille le patient. */
+const SUIVI = [0, 1, 2, 3, 3, 3, 3, 3, 3, 4]
+
+/** Passant dessiné une fois, repositionné sur mobile où la scène recadrée
+ *  laisse le personnage hors champ. */
+function Passant({ pulse }: { pulse: boolean }) {
+  return (
+    <g>
+      {pulse && (
+        <motion.circle
+          cx="204"
+          cy="356"
+          r="40"
+          fill="none"
+          stroke="#E33745"
+          strokeWidth="2"
+          initial={{ opacity: 0.65, scale: 0.7 }}
+          animate={{ opacity: 0, scale: 1.5 }}
+          transition={{ duration: 1.6, repeat: Infinity }}
+          style={{ transformOrigin: '204px 356px' }}
+        />
+      )}
+      <ellipse cx="204" cy="432" rx="34" ry="7" fill="#102237" opacity="0.1" />
+      <path d="M191 382 L188 428 h13 l6 -46 Z" fill="#1A3958" />
+      <path d="M209 382 L214 428 h13 l-8 -46 Z" fill="#1A3958" />
+      <rect x="184" y="426" width="20" height="7" rx="3" fill="#102237" />
+      <rect x="208" y="426" width="20" height="7" rx="3" fill="#102237" />
+      <path d="M186 320 q18 -10 36 0 l8 64 h-52 Z" fill="#3085A2" />
+      <path d="M188 328 q-14 16 -10 42" fill="none" stroke="#3085A2" strokeWidth="11" strokeLinecap="round" />
+      <path d="M220 328 q16 10 14 32" fill="none" stroke="#3085A2" strokeWidth="11" strokeLinecap="round" />
+      <rect x="199" y="308" width="10" height="13" fill="#E8BE9E" />
+      <circle cx="204" cy="296" r="17" fill="#E8BE9E" />
+      <path d="M188 294 a16 16 0 0 1 32 -3 l-7 -10 -22 4 Z" fill="#27394A" />
+      <g transform="rotate(-16 238 358)">
+        <rect x="230" y="342" width="17" height="30" rx="4" fill="#102237" />
+        <rect x="233" y="346" width="11" height="22" rx="2" fill="#EAF5F8" />
+        <circle cx="238.5" cy="357" r="3.2" fill="#E33745" />
+      </g>
+    </g>
+  )
+}
+
+/**
+ * Scénario SOS complet. La personne envoie position et preuve, le manager
+ * confirme la gravité, l'itinéraire part à l'ambulancier, celui-ci arrive,
+ * applique les premiers soins, embarque le patient et le conduit au CHU.
+ */
 export default function SosDemo() {
   const { t } = useTranslation()
   const base = 'visitor.landing.v3.features'
   const raw = t(`${base}.sos.steps`, { returnObjects: true })
-  const steps = (Array.isArray(raw) ? raw : []) as unknown as Step[]
+  const steps = (Array.isArray(raw) ? raw : []) as Step[]
   const labels = steps.map((s) => s.label)
-  const { step, setStep, playing, toggle, replay } = useDemoPlayback(steps.length || 4)
+  const followUp = (t(`${base}.sos.followUp`, { returnObjects: true }) as string[] | string) ?? []
+  const { step, selectStep, playing, toggle, replay } = useDemoPlayback(steps.length || 10)
+  const scene = (suffix: string) => t(`${base}.sos.scene.${suffix}`)
+  const position = POSITIONS[step] ?? POSITIONS[0]
+  const suivi = SUIVI[step] ?? 0
+
+  const phoneText =
+    step === 0
+      ? scene('phonePos')
+      : step === 1 || step === 2
+        ? scene('phoneTriage')
+        : step === 5
+          ? scene('onSite')
+          : step === 6
+            ? scene('firstAid')
+            : step === 7
+              ? scene('aboard')
+              : step === 8
+                ? scene('done')
+                : step === 9
+                  ? scene('phoneDone')
+                  : scene('phoneTeam')
+
+  const event =
+    step === 2
+      ? { text: scene('dispatch'), icon: Navigation }
+      : step === 3
+        ? { text: scene('accepted'), icon: CheckCircle2 }
+        : step === 5
+          ? { text: scene('onSite'), icon: CheckCircle2 }
+          : step === 6
+            ? { text: scene('firstAid'), icon: CheckCircle2 }
+            : step === 7
+              ? { text: scene('aboard'), icon: CheckCircle2 }
+              : null
+  const EventIcon = event?.icon
 
   return (
     <>
-      <div className="relative h-[430px] overflow-hidden bg-[linear-gradient(160deg,#F7FAFC_0%,#EAF4F8_42%,#FDEEEB_100%)] sm:h-[500px] dark:bg-[#0b1a29]">
-        {/* ===== Décor : quartier de Yaoundé, route, établissement ===== */}
-        <svg viewBox="0 0 900 560" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden="true">
+      <div className="relative min-h-[380px] flex-1 overflow-hidden bg-[linear-gradient(160deg,#F7FAFB_0%,#EAF2F5_45%,#F7EDE9_100%)] dark:bg-[#0b1a29] sm:min-h-[440px] xl:min-h-[500px]">
+        <svg
+          viewBox="0 0 900 520"
+          preserveAspectRatio="xMidYMid slice"
+          className="absolute inset-0 h-full w-full"
+          aria-hidden="true"
+        >
           <defs>
-            <linearGradient id="msF-sky" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="sosSky" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor="#F8FBFC" />
-              <stop offset="1" stopColor="#E8F1F5" />
+              <stop offset="0.55" stopColor="#E9F1F5" />
+              <stop offset="1" stopColor="#F7EDE9" />
             </linearGradient>
-            <linearGradient id="msF-road" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor="#DCE8EE" />
-              <stop offset="1" stopColor="#CBDCE5" />
+            <linearGradient id="sosRoad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#D9E6EC" />
+              <stop offset="1" stopColor="#C9DAE4" />
+            </linearGradient>
+            <linearGradient id="sosPane" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#D3E3EB" />
+              <stop offset="1" stopColor="#E4EDF2" />
             </linearGradient>
           </defs>
-          <rect width="900" height="560" fill="url(#msF-sky)" />
 
-          {/* Bâtiments du quartier */}
-          <g fill="#E4EDF2">
-            <rect x="40" y="60" width="130" height="250" rx="10" />
-            <rect x="190" y="20" width="100" height="300" rx="10" opacity="0.8" />
-            <rect x="310" y="80" width="150" height="235" rx="10" opacity="0.7" />
-            <rect x="500" y="40" width="120" height="250" rx="10" opacity="0.75" />
+          <rect width="900" height="520" fill="url(#sosSky)" />
+          <circle cx="790" cy="86" r="52" fill="#FFFFFF" opacity="0.45" />
+          <path d="M0 300 Q 150 268 290 292 T 580 280 T 900 268 V 520 H 0 Z" fill="#E4EEF1" opacity="0.7" />
+
+          <g fill="#E6EEF3">
+            <rect x="24" y="76" width="118" height="244" rx="6" />
+            <rect x="156" y="36" width="98" height="284" rx="6" opacity="0.86" />
+            <rect x="270" y="94" width="132" height="226" rx="6" opacity="0.8" />
+            <rect x="430" y="54" width="110" height="266" rx="6" opacity="0.84" />
+            <rect x="558" y="106" width="94" height="214" rx="6" opacity="0.76" />
           </g>
-          <g fill="#CBDCE6" opacity="0.75">
-            {[70, 110, 150].map((y) => [70, 115, 148].map((x) => <rect key={`a${x}-${y}`} x={x} y={y} width="18" height="22" rx="3" />))}
-            {[70, 120, 170, 220].map((y) => [220, 258].map((x) => <rect key={`b${x}-${y}`} x={x} y={y} width="18" height="22" rx="3" />))}
-          </g>
-
-          {/* Route et marquage */}
-          <path d="M-30 455 C 220 405, 520 420, 930 350" fill="none" stroke="url(#msF-road)" strokeWidth="118" />
-          <path d="M-30 455 C 220 405, 520 420, 930 350" fill="none" stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="3" strokeDasharray="26 26" />
-
-          {/* Arbre */}
-          <circle cx="470" cy="330" r="34" fill="#BFD9D2" opacity="0.7" />
-          <rect x="464" y="345" width="12" height="60" rx="5" fill="#9FB9B2" opacity="0.8" />
-
-          {/* Établissement de santé */}
-          <g>
-            <rect x="688" y="92" width="150" height="190" rx="12" fill="#FFFFFF" stroke="#CBDCE6" strokeWidth="2" />
-            <rect x="704" y="108" width="118" height="40" rx="8" fill="#EAF5F8" />
-            <text x="763" y="134" textAnchor="middle" fontSize="16" fontWeight="700" fill="#1A3958" fontFamily="sans-serif">CHU DE YAOUNDÉ</text>
-            <path d="M756 176 h14 v12 h12 v14 h-12 v12 h-14 v-12 h-12 v-14 h12 Z" fill="#E33745" />
-            <rect x="714" y="232" width="24" height="34" rx="3" fill="#DCE8EE" />
-            <rect x="758" y="232" width="24" height="34" rx="3" fill="#DCE8EE" />
-            <rect x="802" y="232" width="24" height="34" rx="3" fill="#DCE8EE" />
+          <g fill="url(#sosPane)" opacity="0.9">
+            {[104, 148, 192, 236, 280].map((y) =>
+              [46, 84, 116].map((x) => <rect key={`a${x}-${y}`} x={x} y={y} width="16" height="20" rx="2" />),
+            )}
+            {[76, 126, 176, 226, 276].map((y) =>
+              [176, 216].map((x) => <rect key={`b${x}-${y}`} x={x} y={y} width="16" height="20" rx="2" />),
+            )}
+            {[126, 174, 222, 270].map((y) =>
+              [292, 334, 376].map((x) => <rect key={`c${x}-${y}`} x={x} y={y} width="16" height="20" rx="2" />),
+            )}
+            {[90, 142, 194, 246, 298].map((y) =>
+              [450, 494].map((x) => <rect key={`d${x}-${y}`} x={x} y={y} width="16" height="20" rx="2" />),
+            )}
           </g>
 
-          {/* Passé à pied, téléphone en main */}
-          <g>
-            <motion.circle cx="196" cy="330" r="28" fill="#3085A2" opacity="0.16" initial={{ r: 28 }} animate={{ r: step === 0 ? 34 : 28 }} transition={{ duration: 1.2, repeat: Infinity, repeatType: 'reverse' }} />
-            <circle cx="196" cy="312" r="16" fill="#E8BE9E" />
-            <path d="M180 308 a16 16 0 0 1 32 -2 l-6 -9 -20 3 Z" fill="#27394A" />
-            <path d="M180 334 q16 -10 32 0 l8 58 h-48 Z" fill="#3085A2" />
-            <path d="M188 392 l-4 42 h10 l8 -42 Z M212 392 l4 42 h10 l-8 -42 Z" fill="#1A3958" />
-            <rect x="218" y="338" width="15" height="26" rx="3" fill="#102237" transform="rotate(-18 218 338)" />
+          <g opacity="0.8">
+            <path d="M612 330 q-14 -70 4 -128" fill="none" stroke="#A8C0B6" strokeWidth="9" strokeLinecap="round" />
+            <path d="M616 202 q-44 -26 -70 4 M616 202 q42 -30 70 2 M616 202 q-22 -42 -8 -62 M616 202 q22 -38 44 -44 M616 202 q-2 -46 -34 -54" fill="none" stroke="#9DBFB3" strokeWidth="7" strokeLinecap="round" />
+            <path d="M456 350 q-8 -46 2 -86" fill="none" stroke="#A8C0B6" strokeWidth="7" strokeLinecap="round" />
+            <path d="M458 266 q-30 -18 -48 4 M458 266 q30 -20 50 2 M458 266 q-14 -30 -4 -46 M458 266 q16 -26 34 -30" fill="none" stroke="#9DBFB3" strokeWidth="6" strokeLinecap="round" />
           </g>
 
-          {/* Ambulance en mouvement */}
-          <motion.g animate={{ x: POSITIONS[step]?.x ?? 292, y: POSITIONS[step]?.y ?? 388 }} transition={{ type: 'spring', stiffness: 70, damping: 18 }}>
-            <rect x="0" y="0" width="78" height="34" rx="9" fill="#FFFFFF" stroke="#3085A2" strokeWidth="2" />
-            <rect x="46" y="6" width="24" height="16" rx="4" fill="#EAF5F8" />
-            <path d="M18 11 h8 v5 h5 v8 h-5 v5 h-8 v-5 h-5 v-8 h5 Z" fill="#E33745" />
-            <motion.rect x="30" y="-6" width="16" height="6" rx="3" fill="#E33745" animate={{ opacity: [1, 0.25, 1] }} transition={{ duration: 0.8, repeat: Infinity }} />
-            <circle cx="16" cy="35" r="7" fill="#27394A" />
-            <circle cx="62" cy="35" r="7" fill="#27394A" />
+          <path d="M-40 468 C 240 414, 520 434, 940 356" fill="none" stroke="url(#sosRoad)" strokeWidth="112" />
+          <path d="M-40 468 C 240 414, 520 434, 940 356" fill="none" stroke="#FFFFFF" strokeOpacity="0.78" strokeWidth="3" strokeDasharray="24 24" />
+
+          <g transform="translate(-60 100)">
+            <rect x="690" y="98" width="162" height="198" rx="8" fill="#FFFFFF" stroke="#CBDCE6" strokeWidth="2" />
+            <rect x="690" y="98" width="162" height="30" rx="8" fill="#EAF5F8" />
+            <text x="771" y="118" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#1A3958" fontFamily="Archivo, Arial, sans-serif">
+              {scene('sign')}
+            </text>
+            <path d="M765 150 h13 v11 h11 v13 h-11 v11 h-13 v-11 h-11 v-13 h11 Z" fill="#E33745" />
+            {[156, 196, 236].map((y) =>
+              [708, 738, 796, 826].map((x) => <rect key={`h${x}-${y}`} x={x} y={y} width="20" height="22" rx="3" fill="#E4EDF2" />),
+            )}
+            <rect x="740" y="244" width="64" height="52" rx="4" fill="#EAF5F8" />
+            <path d="M732 244 h80 l-10 -12 h-60 Z" fill="#D3E3EB" />
+            <rect x="758" y="258" width="28" height="38" rx="2" fill="#C8DFE9" />
+          </g>
+
+          {step <= 6 && (
+            <>
+              <g className="hidden sm:block"><Passant pulse={step === 0} /></g>
+              <g className="sm:hidden" transform="translate(250 -10)"><Passant pulse={step === 0} /></g>
+            </>
+          )}
+
+          {step === 6 && (
+            <g>
+              <ellipse cx="258" cy="430" rx="16" ry="5" fill="#102237" opacity="0.1" />
+              <path d="M248 372 q10 -7 20 0 l6 54 h-32 Z" fill="#FFFFFF" stroke="#CBDCE6" strokeWidth="1.5" />
+              <circle cx="258" cy="360" r="10" fill="#E8BE9E" />
+              <path d="M249 358 a10 10 0 0 1 20 -2 l-6 -7 -14 3 Z" fill="#27394A" />
+              <path d="M254 390 h8 v4 h4 v8 h-4 v4 h-8 v-4 h-4 v-8 h4 Z" fill="#E33745" />
+            </g>
+          )}
+
+          <motion.path
+            d="M682 350 C 520 360, 360 384, 230 388"
+            fill="none"
+            stroke="#3085A2"
+            strokeWidth="3"
+            strokeDasharray="7 7"
+            strokeLinecap="round"
+            initial={false}
+            animate={{ pathLength: step >= 3 ? 1 : 0, opacity: step >= 3 ? 0.6 : 0 }}
+            transition={{ duration: 1.1, ease: 'easeOut' }}
+          />
+
+          <motion.g
+            initial={false}
+            animate={{ x: position.x, y: position.y, opacity: position.opacity }}
+            transition={{
+              x: { type: 'spring', stiffness: 55, damping: 18 },
+              y: { type: 'spring', stiffness: 55, damping: 18 },
+              opacity: { duration: 0.4 },
+            }}
+          >
+            <rect x="0" y="0" width="82" height="36" rx="9" fill="#FFFFFF" stroke="#3085A2" strokeWidth="2" />
+            <rect x="48" y="7" width="26" height="17" rx="4" fill="#EAF5F8" />
+            {step >= 7 && <circle cx="61" cy="12" r="4.5" fill="#E8BE9E" />}
+            <path d="M18 12 h9 v5 h5 v9 h-5 v5 h-9 v-5 h-5 v-9 h5 Z" fill="#E33745" />
+            <motion.rect x="32" y="-7" width="18" height="7" rx="3" fill="#E33745" animate={{ opacity: [1, 0.2, 1] }} transition={{ duration: 0.75, repeat: Infinity }} />
+            <circle cx="17" cy="37" r="7" fill="#27394A" />
+            <circle cx="64" cy="37" r="7" fill="#27394A" />
+            <circle cx="17" cy="37" r="2.5" fill="#9DB1C8" />
+            <circle cx="64" cy="37" r="2.5" fill="#9DB1C8" />
           </motion.g>
 
-          {/* Repères géographiques */}
-          <g opacity="0.85">
-            <circle cx="763" cy="300" r="8" fill="#E33745" opacity="0.2" />
-            <circle cx="763" cy="300" r="3.5" fill="#E33745" />
-            <circle cx="620" cy="318" r="8" fill="#9DB1C8" opacity="0.3" />
-            <circle cx="620" cy="318" r="3.5" fill="#9DB1C8" />
+          {step >= 8 && (
+            <g>
+              <rect x="568" y="344" width="94" height="12" rx="3" fill="#CBDCE6" />
+              <rect x="582" y="337" width="46" height="11" rx="5" fill="#FFFFFF" stroke="#9DB1C8" strokeWidth="1.5" />
+              <circle cx="578" cy="341" r="6" fill="#E8BE9E" />
+              <path d="M600 340 h8 v3 h3 v5 h-3 v3 h-8 v-3 h-3 v-5 h3 Z" fill="#E33745" />
+              <path d="M576 356 v10 M654 356 v10" stroke="#6B8199" strokeWidth="3" strokeLinecap="round" />
+            </g>
+          )}
+
+          <g opacity="0.9">
+            <circle cx="204" cy="440" r="8" fill="#E33745" opacity="0.18" />
+            <circle cx="204" cy="440" r="3.5" fill="#E33745" />
+            <circle cx="711" cy="400" r="8" fill="#3085A2" opacity="0.18" />
+            <circle cx="711" cy="400" r="3.5" fill="#3085A2" />
           </g>
         </svg>
 
-        {/* ===== Téléphone de la personne ===== */}
-        <div className="absolute left-[4%] top-[6%] w-[150px] rounded-[22px] border-[5px] border-[#102237] bg-white p-2.5 shadow-[0_18px_40px_-18px_rgba(16,34,55,0.6)] sm:w-[184px]">
-          <div className="rounded-[14px] bg-[#F7FAFB] px-2 pb-2 pt-3 text-center">
-            <div className="mx-auto flex h-7 w-7 items-center justify-center rounded-lg bg-[#EAF5F8] text-[#3085A2]">
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+        {/* Téléphone du demandeur */}
+        <div className="absolute left-[3%] top-[19%] w-[126px] border-[5px] border-[#102237] bg-white p-2 shadow-[0_18px_40px_-18px_rgba(16,34,55,0.65)] sm:left-[4%] sm:top-[11%] sm:w-[164px] lg:w-[182px]">
+          <div className="bg-[#F7FAFB] px-2 pb-2 pt-2.5 text-center">
+            <div className="flex items-center justify-center">
+              <Image src="/brand/medisecours-logo.png" width={68} height={24} alt="MediSecours+" />
             </div>
-            <p className="mt-1 text-[9px] font-semibold text-[#6B8199] sm:text-[10px]">MediSecours+</p>
-            <div className="relative mx-auto my-3 flex h-[62px] w-[62px] items-center justify-center sm:h-[74px] sm:w-[74px]">
+            <div className="relative mx-auto my-2.5 flex h-[50px] w-[50px] items-center justify-center sm:h-[62px] sm:w-[62px]">
               {step === 0 && <span className="absolute inset-0 animate-ping rounded-full bg-[#E33745]/25" />}
-              <span className="relative flex h-full w-full items-center justify-center rounded-full bg-[#E33745] text-[15px] font-extrabold tracking-tight text-white shadow-[0_10px_24px_-8px_rgba(227,55,69,0.8)]">SOS</span>
+              <span className="relative flex h-full w-full items-center justify-center rounded-full bg-[#E33745] text-[13px] font-extrabold tracking-tight text-white shadow-[0_10px_24px_-8px_rgba(227,55,69,0.8)]">
+                SOS
+              </span>
             </div>
-            <p className="mx-auto max-w-[130px] text-[9px] leading-4 text-[#35506B] sm:text-[10px]">
-              {step === 0 ? 'Position · Yaoundé, Centre' : step === 3 ? 'Prise en charge confirmée' : 'Dossier transmis en direct'}
-            </p>
-            <div className="mt-2 flex items-center justify-center gap-1 rounded-md bg-[#EAF5F8] py-1 text-[9px] font-semibold text-[#1A3958]">
-              <MapPin className="h-2.5 w-2.5" aria-hidden="true" /> GPS actif
+            <p className="mx-auto max-w-[130px] text-[8px] leading-[1.5] text-[#35506B] sm:text-[9px] sm:leading-4">{phoneText}</p>
+            <div className="mt-2 flex items-center justify-center gap-1 rounded border border-[#DCE6EE] bg-white py-1 text-[8px] font-semibold text-[#1A3958]">
+              <MapPin className="h-2.5 w-2.5" aria-hidden="true" />
+              {scene('phoneGps')}
             </div>
           </div>
         </div>
 
-        {/* ===== Centre de coordination ===== */}
-        <div className="absolute right-[3%] top-[7%] w-[172px] rounded-xl border border-[#E4EAF0] bg-white/95 p-3 shadow-[0_16px_36px_-24px_rgba(16,34,55,0.7)] backdrop-blur-sm sm:w-[216px]">
+        {/* Preuve photo */}
+        <AnimatePresence>
+          {step === 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              className="absolute left-[36%] top-[10%] w-[112px] border border-[#E4EAF0] bg-white p-1.5 shadow-sm sm:left-[38%] sm:w-[132px]"
+            >
+              <div className="flex h-[54px] items-center justify-center bg-[linear-gradient(135deg,#DCE9EF,#EADFD9)] sm:h-[64px]">
+                <Camera className="h-5 w-5 text-[#1A3958]" aria-hidden="true" />
+              </div>
+              <p className="mt-1 text-center text-[8px] font-semibold text-[#35506B]">{scene('phoneProof')}</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Suivi réel de l'alerte */}
+        <div className="absolute right-[3%] top-[20%] w-[150px] border border-[#E4EAF0] bg-white/95 p-2.5 shadow-[0_16px_36px_-24px_rgba(16,34,55,0.7)] backdrop-blur-sm dark:border-white/10 dark:bg-[#102237]/90 sm:top-[12%] sm:w-[206px] sm:p-3">
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[#EAF5F8] text-[#3085A2]">
-              <Radio className="h-3.5 w-3.5" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-[10px] font-bold text-[#102237] sm:text-[11px]">Coordination</p>
-              <p className="text-[9px] text-[#8AA0B4]">Dossier #SOS-2048</p>
+            <Radio className="h-3.5 w-3.5 shrink-0 text-[#3085A2] dark:text-mint-300" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold text-[#102237] dark:text-white sm:text-[11px]">{scene('coord')}</p>
+              <p className="truncate text-[8px] text-[#8AA0B4] dark:text-white/50 sm:text-[9px]">{scene('coordFile')}</p>
             </div>
           </div>
           <ul className="mt-2.5 space-y-1.5">
-            {labels.map((label, i) => (
-              <li key={i} className={`flex items-center gap-1.5 text-[9px] sm:text-[10px] ${i === step ? 'font-bold text-[#102237]' : i < step ? 'text-[#2F8663]' : 'text-[#9DB1C8]'}`}>
-                <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-full text-[8px] ${i < step ? 'bg-[#E4F5ED] text-[#2F8663]' : i === step ? 'bg-[#102237] text-white' : 'bg-[#EEF2F5] text-[#9DB1C8]'}`}>
-                  {i < step ? '✓' : i + 1}
+            {(Array.isArray(followUp) ? followUp : []).map((label, index) => (
+              <li
+                key={label}
+                className={`flex items-center gap-1.5 text-[8px] sm:text-[9px] ${
+                  index === suivi
+                    ? 'font-bold text-[#102237] dark:text-white'
+                    : index < suivi
+                      ? 'text-[#2F8663] dark:text-mint-300'
+                      : 'text-[#9DB1C8] dark:text-white/40'
+                }`}
+              >
+                <span
+                  className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full text-[8px] ${
+                    index < suivi
+                      ? 'bg-[#E4F5ED] text-[#2F8663] dark:bg-mint-400/20 dark:text-mint-300'
+                      : index === suivi
+                        ? 'bg-[#102237] text-white dark:bg-mint-400 dark:text-[#0B1A33]'
+                        : 'bg-[#EEF2F5] text-[#9DB1C8] dark:bg-white/10 dark:text-white/40'
+                  }`}
+                >
+                  {index < suivi ? '✓' : index + 1}
                 </span>
-                {label}
+                <span className="truncate">{label}</span>
               </li>
             ))}
           </ul>
+          {step === 2 && (
+            <p className="mt-2 border-t border-[#EDF2F5] pt-2 text-[9px] font-bold text-[#C62E3B] dark:border-white/10">{scene('gravity')}</p>
+          )}
         </div>
 
-        {/* ===== Conflit résolu / confirmation ===== */}
+        {/* Événements du parcours */}
         <AnimatePresence mode="wait">
-          {step === 2 && (
-            <motion.div key="conflict" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="absolute left-1/2 top-[8%] flex max-w-[86%] -translate-x-1/2 items-center gap-2 rounded-lg border border-[#E8CDA0] bg-[#FFF8EA]/95 px-3 py-2 text-[10px] font-semibold text-[#8A5B12] shadow-sm sm:text-[11px]">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#D9861D]" aria-hidden="true" />
-              Hôpital Central saturé → réacheminement automatique
-            </motion.div>
-          )}
-          {step === 3 && (
-            <motion.div key="success" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="absolute left-1/2 top-[8%] flex max-w-[86%] -translate-x-1/2 items-center gap-2 rounded-lg border border-[#BFE6D2] bg-[#ECF9F2]/95 px-3 py-2 text-[10px] font-semibold text-[#226B4C] shadow-sm sm:text-[11px]">
-              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#2F8663]" aria-hidden="true" />
-              CHU de Yaoundé confirme · équipe alertée
+          {event && EventIcon && (
+            <motion.div
+              key={step}
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              className={`absolute flex items-center gap-1.5 border border-[#E4EAF0] bg-white/95 px-2.5 py-1.5 text-[9px] font-semibold text-[#1A3958] shadow-sm dark:border-white/10 dark:bg-[#102237]/95 dark:text-white sm:text-[10px] ${
+                step === 5 || step === 6 ? 'left-[30%] top-[62%]' : 'left-[46%] top-[30%] sm:left-[52%]'
+              }`}
+            >
+              <EventIcon className="h-3.5 w-3.5 shrink-0 text-[#1E7A93] dark:text-mint-300" aria-hidden="true" />
+              {event.text}
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* ===== Fiche établissement ===== */}
+        {/* Fiche établissement */}
         <AnimatePresence>
-          {step >= 2 && (
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} className="absolute bottom-[22%] right-[3%] w-[150px] rounded-xl border border-[#E4EAF0] bg-white/95 p-2.5 shadow-[0_16px_36px_-24px_rgba(16,34,55,0.7)] sm:w-[196px]">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[#EAF5F8] text-[#3085A2]"><Building2 className="h-3.5 w-3.5" /></span>
-                <div>
-                  <p className="text-[10px] font-bold leading-tight text-[#102237] sm:text-[11px]">CHU de Yaoundé</p>
-                  <p className="text-[9px] text-[#8AA0B4]">{step === 3 ? 'Équipe mobilisée' : 'Lit disponible'}</p>
-                </div>
-              </div>
-              <div className="mt-2 flex items-center gap-1 text-[9px] font-semibold text-[#2F8663]">
+          {step >= 8 && (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 12 }}
+              className="absolute bottom-3 right-3 w-[36%] border border-[#E4EAF0] bg-white/95 p-2.5 shadow-[0_16px_36px_-24px_rgba(16,34,55,0.7)] dark:border-white/10 dark:bg-[#102237]/90 sm:bottom-[18%] sm:right-[3%] sm:w-[196px]"
+            >
+              <p className="text-[10px] font-bold text-[#102237] dark:text-white sm:text-[11px]">{scene('hospital')}</p>
+              <div className="mt-1 flex items-center gap-1 text-[8px] font-semibold text-[#2F8663] dark:text-mint-300 sm:text-[9px]">
                 <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                {step === 3 ? 'Arrivée enregistrée' : 'Disponibilité confirmée'}
+                {step === 9 ? scene('done') : scene('hospitalReady')}
               </div>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* ===== Statut de l'étape (voix off visuelle) ===== */}
-        <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-auto sm:max-w-[56%]" aria-live="polite">
+        {/* Clôture */}
+        <div className="pointer-events-none absolute left-1/2 top-[5%] flex w-full max-w-[92%] -translate-x-1/2 justify-center px-2">
           <AnimatePresence mode="wait">
-            <motion.div key={step} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.28 }} className="rounded-xl border border-[#E4EAF0] bg-white/95 px-3 py-2.5 shadow-[0_16px_36px_-28px_rgba(16,34,55,0.8)] backdrop-blur-sm">
-              <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#E33745]">{steps[step]?.label}</p>
-              <p className="mt-0.5 font-display text-[13px] font-bold text-[#102237] sm:text-[15px]">{steps[step]?.title}</p>
-              <p className="mt-1 text-[10px] leading-4 text-[#35506B] sm:text-[11px] sm:leading-5">{steps[step]?.text}</p>
+            {step === 9 && (
+              <motion.div
+                key="fin"
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                className="flex items-center gap-2 border border-[#BFE6D2] bg-[#ECF9F2]/95 px-3 py-2 text-[9px] font-semibold text-[#226B4C] shadow-sm sm:text-[10px]"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#2F8663]" aria-hidden="true" />
+                <span className="text-center">{scene('phoneDone')}</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div className="absolute bottom-3 left-3 w-[58%] sm:bottom-4 sm:left-4 sm:w-auto sm:max-w-[58%]" aria-live="polite">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={step}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.28 }}
+              className="border border-[#E4EAF0] bg-white/95 px-3 py-2.5 shadow-[0_16px_36px_-28px_rgba(16,34,55,0.8)] backdrop-blur-sm dark:border-white/10 dark:bg-[#102237]/95"
+            >
+              <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#C62E3B] dark:text-rose-300">{steps[step]?.label}</p>
+              <p className="mt-0.5 font-display text-[13px] font-bold text-[#102237] dark:text-white sm:text-[15px]">{steps[step]?.title}</p>
+              <p className="mt-1 text-[10px] leading-4 text-[#35506B] dark:text-white/70 sm:text-[11px] sm:leading-5">{steps[step]?.text}</p>
             </motion.div>
           </AnimatePresence>
         </div>
@@ -199,7 +410,8 @@ export default function SosDemo() {
         playing={playing}
         onToggle={toggle}
         onReplay={replay}
-        onStep={setStep}
+        onStep={selectStep}
+        tone="sos"
         pauseLabel={t(`${base}.pause`)}
         playLabel={t(`${base}.play`)}
         replayLabel={t(`${base}.replay`)}

@@ -2558,3 +2558,15 @@ body.chat-open #app-topbar {
 @media (prefers-reduced-motion: reduce) {
   .marquee-track { animation: none; width: auto; flex-wrap: wrap; justify-content: center; }
 }
+
+/* Intégration de la vraie page /carte dans les démos de la landing :
+   on retire uniquement le chrome global, jamais la carte ni ses outils. */
+html.ms-demo-embed #app-topbar,
+html.ms-demo-embed footer {
+  display: none !important;
+}
+html.ms-demo-embed,
+html.ms-demo-embed body {
+  height: 100%;
+  overflow: hidden;
+}
