@@ -27,11 +27,17 @@ final class SecurityAuditService
 
         $userAgent = $request?->headers->get('User-Agent');
         $parsed = $this->deviceParser->parse(is_string($userAgent) ? $userAgent : null);
+        $ipAddress = $request?->getClientIp();
+        $forwardedFor = $request?->headers->get('X-Forwarded-For');
+        $firstForwarded = is_string($forwardedFor) ? trim(explode(',', $forwardedFor)[0]) : '';
+        if ($firstForwarded !== '' && filter_var($firstForwarded, FILTER_VALIDATE_IP) !== false) {
+            $ipAddress = $firstForwarded;
+        }
 
         $entry = (new SecurityAuditLog())
             ->setUser($user)
             ->setAction($action)
-            ->setIpAddress($request?->getClientIp())
+            ->setIpAddress($ipAddress)
             ->setUserAgent(is_string($userAgent) ? mb_substr($userAgent, 0, 500) : null)
             ->setMetadata(array_merge([
             'device' => $parsed['detailedLabel'] ?? $parsed['label'],

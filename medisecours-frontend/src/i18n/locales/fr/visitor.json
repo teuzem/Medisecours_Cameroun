@@ -624,6 +624,121 @@
           "countPersonnel": "personnel de santé validé",
           "countPersonnels": "personnels de santé validés"
         },
+        "features": {
+          "ariaLabel": "Fonctionnalités MediSecours+ en démonstration",
+          "eyebrow": "La plateforme en action",
+          "titleBefore": "Des fonctionnalités pensées pour",
+          "titleHighlight": "les moments qui comptent.",
+          "description": "Découvrez en direct comment MediSecours+ accompagne chaque étape d'une urgence : du premier signalement jusqu'à l'admission dans un établissement de santé. Lancez une démonstration, suivez-la, mettez-la en pause ou ouvrez le détail : chaque situation, y compris les imprévus, y est expliquée simplement.",
+          "live": "En direct",
+          "pause": "Mettre en pause",
+          "play": "Lancer la démonstration",
+          "replay": "Revoir la démonstration",
+          "details": "Voir le détail",
+          "step": "Étape",
+          "of": "sur",
+          "sos": {
+            "cardTitle": "SOS urgence : de l’alerte à la prise en charge",
+            "cardNote": "Un cas réel, quatre intervenants, un parcours complet.",
+            "steps": [
+              {
+                "label": "Alerte",
+                "title": "Le signal part",
+                "text": "Un passant déclenche SOS à Yaoundé. Sa position, son identité et la nature de l’urgence partent immédiatement."
+              },
+              {
+                "label": "Triage",
+                "title": "La plateforme orchestre",
+                "text": "Le centre de coordination ouvre un dossier d’urgence, évalue la gravité et cherche un établissement disponible."
+              },
+              {
+                "label": "Conflit",
+                "title": "Un imprévu, une solution",
+                "text": "L’Hôpital Central est saturé : aucun lit libre. Le dossier est réorienté vers le CHU de Yaoundé, sans perte d’information."
+              },
+              {
+                "label": "Prise en charge",
+                "title": "L’équipe est prête",
+                "text": "Le CHU confirme, l’équipe reçoit l’alerte et l’arrivée du patient est enregistrée."
+              }
+            ],
+            "detailTitle": "SOS urgence : comment ça marche, jusqu’au bout",
+            "detailIntro": "Une alerte SOS ne s’arrête pas à l’envoi d’un message. MediSecours+ prend en charge l’ensemble du parcours, avec les bonnes personnes au bon moment, et continue d’agir quand un établissement ne peut pas répondre.",
+            "actorsTitle": "Qui intervient",
+            "actors": [
+              "La personne en difficulté, qui déclenche l’alerte depuis son téléphone.",
+              "Le centre de coordination MediSecours+, qui qualifie et suit le dossier.",
+              "L’établissement de santé, qui confirme ses disponibilités réelles.",
+              "L’équipe soignante, qui accueille le patient dès son arrivée."
+            ],
+            "stepsTitle": "Le parcours, étape par étape",
+            "rulesTitle": "Ce que la plateforme vérifie",
+            "rules": [
+              "La position exacte et le numéro joignable de la personne.",
+              "La gravité déclarée, pour adapter le niveau de réponse.",
+              "La disponibilité réelle des lits et des équipes dans les centres proches.",
+              "La traçabilité de chaque action, du signal jusqu’à l’admission."
+            ],
+            "errorsTitle": "Quand un imprévu survient",
+            "errors": [
+              "Établissement saturé : la plateforme passe au centre disponible suivant sans recommencer à zéro.",
+              "Position approximative : la personne est invitée à confirmer son lieu avant l’envoi.",
+              "Réseau instable : l’alerte est mise en attente et repart dès la reconnexion."
+            ],
+            "outcomeTitle": "Ce que vous voyez à la fin",
+            "outcome": "Un dossier d’urgence complet, un établissement confirmé, une équipe prévenue et une arrivée enregistrée — visible à tout moment par les intervenants autorisés."
+          },
+          "geo": {
+            "cardTitle": "Trouver un centre de santé près de chez vous",
+            "cardNote": "La bonne structure, au bon moment, à proximité.",
+            "steps": [
+              {
+                "label": "Localisation",
+                "title": "Votre position",
+                "text": "La carte se centre sur votre quartier à Yaoundé ; vous gardez la main sur le partage de position."
+              },
+              {
+                "label": "Recherche",
+                "title": "Les centres proches",
+                "text": "Les établissements partenaires apparaissent avec leur distance, leurs horaires et les soins proposés."
+              },
+              {
+                "label": "Comparaison",
+                "title": "Le bon choix",
+                "text": "Vous comparez les services disponibles et vous ouvrez la fiche du centre qui vous convient."
+              },
+              {
+                "label": "Itinéraire",
+                "title": "En route",
+                "text": "L’itinéraire s’ouvre avec un temps d’arrivée estimé et les coordonnées du centre."
+              }
+            ],
+            "detailTitle": "Géolocalisation : trouver un centre, simplement",
+            "detailIntro": "Aucune liste interminable, aucune recherche compliquée. La carte part de votre quartier, affiche les centres partenaires vérifiés et vous accompagne jusqu’à la porte de l’établissement.",
+            "actorsTitle": "Qui intervient",
+            "actors": [
+              "Vous, qui choisissez le niveau de précision de votre position.",
+              "Les établissements partenaires, dont les informations sont maintenues à jour.",
+              "La plateforme, qui classe les résultats par pertinence et par distance."
+            ],
+            "stepsTitle": "Le parcours, étape par étape",
+            "rulesTitle": "Ce que la plateforme vérifie",
+            "rules": [
+              "Le statut du centre : ouvert, fermé ou indisponible.",
+              "Les services réellement proposés et les horaires d’accueil.",
+              "La distance et le temps d’arrivée estimé.",
+              "La confidentialité de votre position, jamais partagée sans votre accord."
+            ],
+            "errorsTitle": "Quand un imprévu survient",
+            "errors": [
+              "Position refusée : la recherche fonctionne quand même avec un quartier saisi à la main.",
+              "Centre temporairement fermé : il est écarté de la liste et un autre est proposé.",
+              "Aucun résultat proche : la recherche s’élargit aux villes voisines."
+            ],
+            "outcomeTitle": "Ce que vous voyez à la fin",
+            "outcome": "Le centre choisi, son itinéraire, son numéro et son horaire d’accueil — accessibles même après la fermeture de la page."
+          }
+        },
         "partners": {
           "ariaLabel": "Établissements partenaires",
           "before": "Prenez-vous en charge rapidement par des établissements de santé",

@@ -2,6 +2,7 @@
 
 import HeroSection from '../components/landing/HeroSection'
 import PartnerSection from '../components/landing/PartnerSection'
+import FeaturesSection from '../components/landing/FeaturesSection'
 
 /**
  * Accueil — refonte complète « langage Stripe ».
@@ -12,6 +13,7 @@ export default function LandingPage() {
     <div className="ms-page">
       <HeroSection />
       <PartnerSection />
+      <FeaturesSection />
     </div>
   )
 }

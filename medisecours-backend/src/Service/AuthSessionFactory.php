@@ -26,6 +26,7 @@ final class AuthSessionFactory
         private readonly SecurityChallengeService $challenges,
         private readonly SecurityAuditService $audit,
         private readonly SecurityMailerService $securityMailer,
+        private readonly NotificationService $notifications,
         private readonly DeviceParser $deviceParser,
         private readonly GeoIpService $geoIp,
         private readonly WebSocketNotifier $notifier,
@@ -149,6 +150,27 @@ final class AuthSessionFactory
      */
     private function notifyLogin(User $user, array $device, bool $newDevice): void
     {
+        $what = is_string($device['detailedLabel'] ?? null) && $device['detailedLabel'] !== ''
+            ? $device['detailedLabel']
+            : (($device['browser'] ?? 'Navigateur inconnu') . ' sur ' . ($device['os'] ?? 'système inconnu'));
+
+        // 1) Notification in-app + push : indépendante de la configuration mail.
+        //    Même si Brevo/Resend sont indisponibles, l'utilisateur est prévenu.
+        try {
+            $this->notifications->create(
+                $user,
+                'security_login',
+                $newDevice ? 'Connexion depuis un nouvel appareil' : 'Connexion à votre compte',
+                $what . ' · ' . (new \DateTimeImmutable())->format('d/m/Y à H:i')
+                    . ($device['city'] ?? null ? ' · ' . $device['city'] : ''),
+                '/securite',
+                ['tag' => 'login-' . substr(md5($what), 0, 16), 'requireInteraction' => $newDevice, 'url' => '/securite'],
+            );
+            $this->entityManager->flush();
+        } catch (\Throwable) {
+            // La notification ne doit jamais bloquer la connexion.
+        }
+
         try {
             $settings = $this->mfaVerification->settingsFor($user);
             $context = [

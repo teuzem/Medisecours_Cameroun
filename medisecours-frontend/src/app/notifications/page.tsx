@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import useSWR, { mutate as globalMutate } from 'swr'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Bell, MessageSquare, ArrowRight, CheckCheck, Clock, LoaderCircle, Trash2, Baby, CalendarClock, Syringe, Mail } from 'lucide-react'
+import { Bell, MessageSquare, ArrowRight, CheckCheck, Clock, LoaderCircle, Trash2, Baby, CalendarClock, Syringe, Mail, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../components/ui/Toast'
 import LoadingSpinner from '../../components/ui/LoadingSpinner'
@@ -41,6 +41,8 @@ function iconForType(type: string) {
       return MessageSquare
     case 'email':
       return Mail
+    case 'security_login':
+      return ShieldCheck
     default:
       return Bell
   }

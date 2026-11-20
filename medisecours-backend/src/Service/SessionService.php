@@ -120,9 +120,16 @@ final class SessionService
         $deviceSignal = is_string($rawSignal) && preg_match('~^[a-f0-9]{64}$~i', $rawSignal) === 1 ? strtolower($rawSignal) : null;
         $parsed = $parser->parse(is_string($userAgent) ? $userAgent : null, $deviceSignal);
 
+        $forwardedFor = $request->headers->get('X-Forwarded-For');
+        $clientIp = $request->getClientIp();
+        $firstForwarded = is_string($forwardedFor) ? trim(explode(',', $forwardedFor)[0]) : '';
+        if ($firstForwarded !== '' && filter_var($firstForwarded, FILTER_VALIDATE_IP) !== false) {
+            $clientIp = $firstForwarded; // derrière le proxy Next/Coolify, getClientIp() renvoie l'IP interne
+        }
+
         return [
             'userAgent' => is_string($userAgent) ? $userAgent : null,
-            'ipAddress' => $request->getClientIp(),
+            'ipAddress' => $clientIp,
             'deviceType' => $parsed['deviceType'],
             'browser' => $parsed['browser'],
             'os' => $parsed['os'],

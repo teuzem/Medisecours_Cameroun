@@ -109,7 +109,7 @@ final class PlatformMailer implements MailerInterface
         // addIdHeader remplace tout Message-ID déjà généré par Symfony Mime.
         $message->getHeaders()->addIdHeader('Message-ID', $messageId);
         $this->appendOpenReceipt($message, $messageId);
-        [$brevoPayload, $resendPayload, $sizeEstimate] = $this->buildPayloads($message, $messageId);
+        [$brevoPayload, $resendPayload, $sizeEstimate] = $this->buildPayloads($message);
         if ($sizeEstimate > self::MAX_PAYLOAD_BYTES) {
             throw new TransportException('Email trop lourd : pièce(s) jointe(s) au-delà de 4 Mo.');
         }
@@ -315,7 +315,7 @@ final class PlatformMailer implements MailerInterface
     }
 
     /** @return array{0: array<string, mixed>, 1: array<string, mixed>, 2: int} */
-    private function buildPayloads(Email $email, string $messageId): array
+    private function buildPayloads(Email $email): array
     {
         $senderEmail = $this->runtime['senderEmail'];
         $senderName = $this->runtime['senderName'];
@@ -386,10 +386,9 @@ final class PlatformMailer implements MailerInterface
         if ($attachments !== []) {
             $brevo['attachment'] = $attachments;
         }
-        $brevo['headers'] = [
-            'Message-ID' => $messageId,
-            'X-Mailer' => 'MediSecours-Security/1.0',
-        ];
+        // Remarque : on n'envoie PAS de Message-ID personnalisé aux fournisseurs.
+        // Brevo/Resend peuvent rejeter les en-têtes MIME personnalisés ; l'ID
+        // local sert uniquement au pixel d'ouverture et au lien boîte signé.
 
         $resend = [
             'from' => $senderName . ' <' . $senderEmail . '>',
@@ -411,11 +410,6 @@ final class PlatformMailer implements MailerInterface
                 'content' => $attachment['content'],
             ], $attachments);
         }
-        $resend['headers'] = [
-            ['name' => 'Message-ID', 'value' => $messageId],
-            ['name' => 'X-Mailer', 'value' => 'MediSecours-Security/1.0'],
-        ];
-
         return [$brevo, $resend, $size];
     }
 

@@ -624,6 +624,121 @@
           "countPersonnel": "validated health worker",
           "countPersonnels": "validated health workers"
         },
+        "features": {
+          "ariaLabel": "MediSecours+ features demo",
+          "eyebrow": "The platform in action",
+          "titleBefore": "Features built for",
+          "titleHighlight": "the moments that matter.",
+          "description": "See live how MediSecours+ supports every step of an emergency: from the first alert to admission at a health facility. Start a demo, follow it, pause it, or open the details: every situation, including unexpected ones, is explained clearly.",
+          "live": "Live",
+          "pause": "Pause the demo",
+          "play": "Start the demo",
+          "replay": "Replay the demo",
+          "details": "View details",
+          "step": "Step",
+          "of": "of",
+          "sos": {
+            "cardTitle": "SOS emergency: from alert to care",
+            "cardNote": "A real case, four people, one complete journey.",
+            "steps": [
+              {
+                "label": "Alert",
+                "title": "The signal goes out",
+                "text": "A bystander triggers SOS in Yaoundé. Their location, identity and the nature of the emergency are sent immediately."
+              },
+              {
+                "label": "Triage",
+                "title": "The platform coordinates",
+                "text": "The coordination centre opens an emergency file, assesses the severity and looks for an available facility."
+              },
+              {
+                "label": "Conflict",
+                "title": "A setback, a solution",
+                "text": "The Central Hospital is full: no bed is free. The file is automatically rerouted to Yaoundé University Hospital, with no loss of information."
+              },
+              {
+                "label": "Care",
+                "title": "The team is ready",
+                "text": "The hospital confirms, the team receives the alert and the patient’s arrival is recorded."
+              }
+            ],
+            "detailTitle": "SOS emergency: how it works, end to end",
+            "detailIntro": "An SOS alert does not stop at sending a message. MediSecours+ handles the whole journey, with the right people at the right time, and keeps working when a facility cannot respond.",
+            "actorsTitle": "Who is involved",
+            "actors": [
+              "The person in trouble, who triggers the alert from their phone.",
+              "The MediSecours+ coordination centre, which qualifies and follows the file.",
+              "The health facility, which confirms real-time availability.",
+              "The care team, ready to welcome the patient on arrival."
+            ],
+            "stepsTitle": "The journey, step by step",
+            "rulesTitle": "What the platform checks",
+            "rules": [
+              "The exact location and a reachable phone number.",
+              "The reported severity, to adapt the level of response.",
+              "Actual bed and staff availability in nearby facilities.",
+              "A full trace of every action, from alert to admission."
+            ],
+            "errorsTitle": "When something goes wrong",
+            "errors": [
+              "Facility at capacity: the platform moves to the next available centre without starting over.",
+              "Approximate location: the person is asked to confirm the place before sending.",
+              "Unstable network: the alert waits and resumes as soon as the connection returns."
+            ],
+            "outcomeTitle": "What you see at the end",
+            "outcome": "A complete emergency file, a confirmed facility, an informed team and a recorded arrival — visible at any time to authorised responders."
+          },
+          "geo": {
+            "cardTitle": "Find a health facility near you",
+            "cardNote": "The right place, at the right time, close to home.",
+            "steps": [
+              {
+                "label": "Location",
+                "title": "Your position",
+                "text": "The map centres on your neighbourhood in Yaoundé; you stay in control of location sharing."
+              },
+              {
+                "label": "Search",
+                "title": "Nearby facilities",
+                "text": "Partner facilities appear with distance, opening hours and the services they offer."
+              },
+              {
+                "label": "Compare",
+                "title": "The right choice",
+                "text": "Compare available services and open the facility card that suits you."
+              },
+              {
+                "label": "Directions",
+                "title": "On your way",
+                "text": "Directions open with an estimated arrival time and the facility contact details."
+              }
+            ],
+            "detailTitle": "Location: finding a facility, made simple",
+            "detailIntro": "No endless list, no complicated search. The map starts from your neighbourhood, shows verified partner facilities and guides you to the door.",
+            "actorsTitle": "Who is involved",
+            "actors": [
+              "You, choosing how precise your location should be.",
+              "Partner facilities, keeping their information up to date.",
+              "The platform, ranking results by relevance and distance."
+            ],
+            "stepsTitle": "The journey, step by step",
+            "rulesTitle": "What the platform checks",
+            "rules": [
+              "Facility status: open, closed or temporarily unavailable.",
+              "Services actually offered and opening hours.",
+              "Distance and estimated travel time.",
+              "Your privacy: your location is never shared without your consent."
+            ],
+            "errorsTitle": "When something goes wrong",
+            "errors": [
+              "Location denied: search still works with a neighbourhood typed by hand.",
+              "Facility temporarily closed: it is left out and another one is suggested.",
+              "No nearby result: the search widens to neighbouring towns."
+            ],
+            "outcomeTitle": "What you see at the end",
+            "outcome": "The chosen facility, its directions, phone number and opening hours — still available after you close the page."
+          }
+        },
         "partners": {
           "ariaLabel": "Partner facilities",
           "before": "Get care quickly from",

@@ -828,6 +828,11 @@ class SecurityController extends AbstractController
             $osVersion = $token->getOsVersion() ?? $parsed['osVersion'];
             $deviceModel = $token->getDeviceModel() ?? $parsed['deviceModel'];
             $label = trim($browser . ($browserVersion ? ' ' . $browserVersion : '') . ' · ' . $os . ($osVersion ? ' ' . $osVersion : '') . ($deviceModel ? ' · ' . $deviceModel : ''));
+            if (($browser === 'Inconnu' || $browser === '') && ($os === 'Inconnu' || $os === '')) {
+                // Anciennes sessions créées avant la détection avancée : on ne
+                // peut pas deviner l'appareil, mais on l'affiche honnêtement.
+                $label = $token->getUserAgent() ? $label : 'Appareil non identifié (ancienne session)';
+            }
             $location = array_filter([$token->getCity(), $token->getCountry()]);
             $sessions[] = [
                 'family' => $family,

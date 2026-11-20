@@ -121,13 +121,12 @@ final class NotificationController extends AbstractController
 
         $subject = preg_replace('~^MediSecours\+\s*:\s*~', '', $notification->getTitle()) ?? $notification->getTitle();
         $messageId = $notification->getMessageId();
-        $exactQuery = $messageId !== null && $messageId !== '' ? 'rfc822msgid:' . $messageId : $subject;
         $domain = strtolower((string) substr((string) strrchr((string) $user->getEmail(), '@'), 1));
 
         $webmail = match (true) {
             str_contains($domain, 'gmail') || str_contains($domain, 'googlemail') => [
                 'provider' => 'Gmail',
-                'url' => 'https://mail.google.com/mail/u/0/#search/' . rawurlencode($exactQuery),
+                'url' => 'https://mail.google.com/mail/u/0/#search/' . rawurlencode($subject),
             ],
             str_contains($domain, 'outlook') || str_contains($domain, 'hotmail') || str_contains($domain, 'live.') || str_contains($domain, 'office365') => [
                 'provider' => 'Outlook',

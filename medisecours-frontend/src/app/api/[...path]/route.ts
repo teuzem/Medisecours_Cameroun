@@ -29,6 +29,11 @@ const FORWARDED_REQUEST_HEADERS = [
   'accept-language',
   'authorization',
   'cookie',
+  // Sans these deux en-têtes, le backend voit l'UA de Node et l'IP du proxy :
+  // tous les appareils apparaissent alors comme « Inconnu · Inconnu ».
+  'user-agent',
+  'x-forwarded-for',
+  'x-real-ip',
   'x-device-signal', // signal local de l'appareil (détection avancée des sessions)
 ] as const
 
