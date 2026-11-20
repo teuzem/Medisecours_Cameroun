@@ -13,10 +13,10 @@ export default function OfflinePage() {
           <WifiOff className="h-8 w-8" aria-hidden="true" />
         </div>
         <h1 className="font-display text-xl font-bold text-[#0F2C52] dark:text-white">
-          {t('pwa.offline.title', 'Vous êtes hors ligne')}
+          {t('pwa.offline.title', 'Pas de connexion')}
         </h1>
         <p className="mt-3 text-sm leading-6 text-[#6B7280] dark:text-white/60">
-          {t('pwa.offline.desc', 'Vos données MediSecours+ ne sont pas altérées. Vérifiez votre connexion puis réessayez : les pages déjà consultées restent accessibles hors ligne.')}
+          {t('pwa.offline.desc', 'Vérifiez votre connexion, puis réessayez. Les pages déjà ouvertes restent disponibles hors ligne.')}
         </p>
         <button
           type="button"

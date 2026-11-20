@@ -9,7 +9,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://medisecours.batirl
 
 const title = "MediSecours+ | Les premiers gestes qui sauvent"
 const description =
-  "Plateforme de santé d'urgence au Cameroun : premiers soins, orientation par symptômes, alerte SOS suivie jusqu'à l'hôpital, carte des centres partenaires et dossier médical signé."
+  "Découvrez les premiers gestes qui sauvent, lancez un SOS suivi jusqu'à l'hôpital, trouvez un centre de santé et gardez votre dossier médical au Cameroun."
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -94,7 +94,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   // Une seule balise : les variantes light/dark multipliaient les `theme-color`
   // et pouvaient empêcher les navigateurs de peindre la barre d'installation.
-  themeColor: "#0C1A2C",
+  themeColor: "#102237",
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

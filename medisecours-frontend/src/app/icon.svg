@@ -1,20 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0C1A2C"/><stop offset="1" stop-color="#0A1729"/>
-    </linearGradient>
-    <linearGradient id="mint" x1="0" y1="0" x2="0.8" y2="1">
-      <stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#10B981"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="112.64" fill="url(#bg)"/>
-  <rect x="15.36" y="15.36" width="481.28" height="481.28" rx="101.376" fill="none" stroke="#10B981" stroke-opacity="0.25" stroke-width="2.048"/>
-  <g transform="translate(256 256) scale(1) translate(-256 -256)">
-    <path d="M256 380 C 256 380, 132 302, 132 222 C 132 178, 165 148, 205 148 C 230 148, 248 162, 256 182 C 264 162, 282 148, 307 148 C 347 148, 380 178, 380 222 C 380 302, 256 380, 256 380 Z"
-      fill="none" stroke="#FFFFFF" stroke-opacity="0.92" stroke-width="18" stroke-linejoin="round"/>
-    <rect x="224" y="174" width="64" height="156" rx="14" fill="url(#mint)"/>
-    <rect x="174" y="224" width="164" height="64" rx="14" fill="url(#mint)"/>
-    <path d="M156 300 H206 L226 276 L252 322 L278 284 L298 300 H356" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="256" cy="256" r="12" fill="#EF4444"/>
-  </g>
+  <rect width="512" height="512" rx="113" fill="#102237"/>
+  <svg x="103" y="103" width="307" height="307" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" stroke="#FFFFFF" stroke-width="1.7"/>
+    <path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" stroke="#10B981" stroke-width="1.9"/>
+  </svg>
 </svg>

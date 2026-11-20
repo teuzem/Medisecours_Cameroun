@@ -1,45 +1,49 @@
-# PWA MediSecours+ — installation, APK et vérification
+# PWA MediSecours+, installation et APK
 
 ## Ce qui est en place
-- **Manifeste complet** (`public/manifest.webmanifest`) : `id`, `start_url`, `scope`, `display` + `display_override`, couleurs, catégories, icônes `any` (192/512), `maskable` 512, `monochrome` 512, Apple 180, raccourcis (SOS, premiers soins, carte), captures d'écran pour l'invite Android, `share_target`.
-- **Icônes vectorielles** : maîtrise SVG dans `scripts/generate-pwa-assets.cjs` (croix médicale mint, cœur, pouls, fond navy, zone de sécurité 80 % pour les masques Android). Régénération : `node scripts/generate-pwa-assets.cjs`.
-- **Service worker v3** (`public/sw.js`) : installation avec précache du shell, navigation « réseau d'abord » avec repli `offline`, assets hachés Next.js en « cache d'abord + revalidation », API **jamais** mis en cache (sessions/auth), push avec nom `MediSecours+`, badge, actions Ouvrir/Ignorer, vibration, `notificationclick` avec navigation ou ouverture de fenêtre, message `SKIP_WAITING`.
-- **Bannière d'installation** (`src/components/pwa/InstallBanner.tsx`) : bandeau haut fermable, `beforeinstallprompt` (Chrome/Edge/Samsung), feuille d'instructions iOS (Partager → Sur l'écran d'accueil → Ajouter), report **7 jours**, **2 fois maximum**, puis plus jamais d'affichage ; arrêt définitif dès que l'app est installée (`appinstalled` / `display-mode: standalone`).
-- **Page hors ligne** (`/offline`), métadonnées Apple/mobile (`layout.tsx`), `sitemap.xml` et `robots.txt` existants.
 
-## Tester l'installation
-1. **Android / Desktop (Chrome, Edge)** : ouvrir le site en HTTPS → la bannière apparaît → « Installer » déclenche le dialogue natif. Vérifier aussi l'icône « installer » dans la barre d'adresse.
-2. **iPhone / iPad** : ouvrir dans **Safari** (Chrome iOS ne peut pas installer de PWA) → bannière → « Installer » affiche les 3 étapes. S'assurer que le site est bien ouvert via Safari, pas dans une webview.
-3. **Mode installé** : `display: standalone` masque la bannière, la barre d'adresse disparaît.
-4. **Hors ligne** : installer, couper le réseau, rouvrir l'app → la page d'accueil et les pages déjà visitées s'affichent, `/api` renvoie une erreur propre.
+Le manifeste (`public/manifest.webmanifest`) contient le nom, la couleur, les raccourcis SOS, premiers soins et carte, ainsi que deux captures d'écran réelles de la page d'accueil. Les icônes viennent du tracé `heart-pulse` de Lucide, licence ISC, repris tel quel dans `scripts/generate-pwa-assets.cjs`. Il n'y a ni image générée, ni dégradé, ni motif décoratif.
 
-## Construire l'APK (Trusted Web Activity, Bubblewrap)
+Le service worker (`public/sw.js`) met en cache la page d'accueil et les pages publiques déjà visitées. Il ne met jamais en cache les appels `/api` ni les espaces patient, médecin, personnel et administration. Il affiche aussi les notifications push au nom de MediSecours+, avec les actions Ouvrir et Ignorer.
+
+Le bandeau d'ajout s'affiche au-dessus du header. Sur Android et desktop, le bouton ouvre la fenêtre d'installation du navigateur. Sur iPhone et iPad, il ouvre les trois étapes du menu Partager de Safari. Fermer le bandeau le cache tout de suite. Il revient sept jours plus tard, une seule fois. Après la deuxième fermeture, il ne revient plus. Il disparaît aussi dès que l'application est installée.
+
+La page `/offline` s'affiche quand la connexion est coupée. Les métadonnées de `layout.tsx` couvrent iOS, Android, le titre, la description, OpenGraph, Twitter, le sitemap et robots.txt.
+
+## Vérifier l'installation
+
+1. Android ou desktop, avec Chrome ou Edge : ouvrir le site en HTTPS, puis toucher Ajouter à l'écran d'accueil. Le navigateur affiche sa fenêtre d'installation.
+2. iPhone ou iPad : ouvrir le site dans Safari, toucher Partager, puis Sur l'écran d'accueil, puis Ajouter. Les autres navigateurs iOS n'installent pas les PWA.
+3. Une fois installée, l'application s'ouvre en plein écran et le bandeau disparaît.
+4. Pour tester le mode hors ligne, installer l'application, couper le réseau, puis rouvrir une page déjà visitée.
+
+Les captures du manifeste sont de vraies captures prises avec Playwright et le navigateur Chrome installé :
+
+```bash
+npx playwright screenshot --browser chromium --channel chrome --viewport-size "1280,720" --wait-for-timeout 5000 http://localhost:3000/ public/icons/screenshot-desktop.png
+npx playwright screenshot --browser chromium --channel chrome --viewport-size "390,844" --wait-for-timeout 5000 http://localhost:3000/ public/icons/screenshot-mobile.png
+```
+
+## Construire l'APK
+
+Le fichier `twa-manifest.json` est prêt pour Bubblewrap avec le paquet `cm.medisecours.app`.
+
 ```bash
 npm i -g @bubblewrap/cli
 mkdir -p ~/medisecours-twa && cd ~/medisecours-twa
 bubblewrap init --manifest https://medisecours.batirlepays.com/manifest.webmanifest
-# Remplacer le twa-manifest.json généré par celui du dépôt (package cm.medisecours.app)
+# remplacer le twa-manifest.json généré par celui du dépôt
 bubblewrap build
-# APK : app-release-signed.apk ; AAB : bubblewrap build --aab (mettre "aab": true)
 ```
-1. `bubblewrap build` affiche l'empreinte SHA-256 de la signature.
-2. Écrire le fichier de vérification avec cette empreinte :
-   ```bash
-   node scripts/write-assetlinks.cjs AA:BB:...   # 64 caractères hex, sans espaces
-   ```
-   Le script génère `public/.well-known/assetlinks.json` pour le paquet
-   `cm.medisecours.app`. Le commiter puis redéployer le frontend **avant** de
-   publier l'APK, sinon la TWA s'ouvre avec la barre d'adresse.
-3. Vérifier avec `bubblewrap validate`.
-4. Pour publier sur le Play Store : générer l'AAB et compléter la fiche (captures de `public/icons/`).
 
-## SEO
-- `metadataBase`, OpenGraph, Twitter, canonical, robots, `sitemap.ts`, icônes multidimension déclarées dans `src/app/layout.tsx`.
-- Les espaces authentifiés et `/api` sont `disallow` dans `robots.ts`.
-- PWA installable = signal de qualité supplémentaire pour les moteurs ; le manifeste et le SW sont servis à la racine.
+Bubblewrap affiche une empreinte SHA-256 à la fin du build. La passer au script, puis redéployer le frontend avant de publier l'APK :
 
-## Pièges à éviter
-- Ne **jamais** mettre `/api/*` en cache dans le service worker (sessions, notifications, dossiers).
-- Le `purpose: maskable` doit rester un fichier **séparé** du `any` (sinon l'icône apparaît trop petite).
-- `beforeinstallprompt` ne se déclenche qu'une fois par visite et nécessite un geste utilisateur ; iOS n'a pas cet événement.
-- Après modification du SW, incrémenter `CACHE`/`RUNTIME` et la version du commentaire en tête de `sw.js`.
+```bash
+node scripts/write-assetlinks.cjs AA:BB:...
+```
+
+Le script écrit `public/.well-known/assetlinks.json`. Sans ce fichier, la TWA s'ouvre avec la barre d'adresse. `bubblewrap validate` permet de vérifier la configuration. Pour le Play Store, générer l'AAB avec `bubblewrap build --aab` après avoir mis `"aab": true` dans le manifeste.
+
+## Points à surveiller
+
+Ne jamais mettre les appels `/api` en cache dans le service worker : ils contiennent les sessions et les dossiers médicaux. Garder l'icône `maskable` dans un fichier séparé de l'icône `any`, sinon Android l'affiche trop petite. `beforeinstallprompt` ne se déclenche qu'après un geste de l'utilisateur et n'existe pas sur iOS. Après une modification du service worker, changer la version de `CACHE` et de `RUNTIME` en tête de `sw.js`.

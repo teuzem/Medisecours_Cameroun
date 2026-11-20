@@ -1,6 +1,6 @@
-/* MediSecours+ service worker v3 — PWA complète : offline, cache, push, installation. */
-const CACHE = 'medisecours-v3';
-const RUNTIME = 'medisecours-runtime-v3';
+/* MediSecours+ service worker v4 : offline, cache, push, installation. */
+const CACHE = 'medisecours-v4';
+const RUNTIME = 'medisecours-runtime-v4';
 const SHELL = [
   '/',
   '/offline',
