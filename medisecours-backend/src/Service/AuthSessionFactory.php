@@ -167,7 +167,6 @@ final class AuthSessionFactory
                 $securityHref,
                 ['tag' => 'login-' . substr(md5($what), 0, 16), 'requireInteraction' => $newDevice, 'url' => $securityHref],
             );
-            $this->entityManager->flush();
         } catch (\Throwable) {
             // La notification ne doit jamais bloquer la connexion.
         }

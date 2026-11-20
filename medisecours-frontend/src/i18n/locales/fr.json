@@ -583,20 +583,7 @@
       "title": "Envoi d'emails verrouillé",
       "desc": "Les confirmations par email (code à 6 chiffres) sont désactivées sur la plateforme. Les autres moyens de double authentification (application TOTP, clé d'accès, codes de récupération) restent pleinement opérationnels."
     },
-    "mailTest": {
-      "title": "Diagnostic des emails et notifications",
-      "subtitle": "Vérifiez la configuration et testez l'envoi réel depuis votre compte.",
-      "healthy": "Opérationnel",
-      "blocked": "À vérifier",
-      "configured": "configuré",
-      "missing": "absent",
-      "pushDevices": "{{count}} appareil(s) abonné(s) aux notifications",
-      "send": "Envoyer un email de test",
-      "sending": "Envoi en cours…",
-      "sent": "Email de test envoyé : vérifiez votre boîte.",
-      "failed": "L'envoi a échoué : détail ci-dessous.",
-      "hint": "Les notifications de connexion ouvrent {{href}}."
-    },
+
     "advanced": {
       "title": "Protection avancée",
       "subtitle": "Le niveau de protection le plus strict, inspiré du programme Advanced Protection de Google.",

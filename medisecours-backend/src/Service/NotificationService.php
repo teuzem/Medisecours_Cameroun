@@ -7,6 +7,7 @@ namespace App\Service;
 use App\Entity\Notification;
 use App\Entity\PushSubscription;
 use App\Entity\User;
+use App\Service\Mailer\PlatformName;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -50,6 +51,10 @@ final class NotificationService
             ->setLink($link);
 
         $this->entityManager->persist($notification);
+        // Persist seul ne garantit pas l'enregistrement : chaque appelant ne
+        // flush pas. On flush ici pour que LA NOTIFICATION ne soit jamais
+        // perdue, quel que soit le role ou le controller appele.
+        $this->entityManager->flush();
 
         if ($this->webPush === null || in_array($type, self::PUSHED_ELSEWHERE, true)) {
             return;
@@ -77,7 +82,12 @@ final class NotificationService
             // Comme les applis modernes : le nom de la plateforme est le titre
             // de la notification sur l'appareil, le détail fait le corps.
             'title' => 'MediSecours+',
-            'body' => $this->sanitizePayloadText($type === 'security_login' ? $title : $title . ' — ' . ($body ?? ''), self::BODY_MAX_LENGTH),
+            'body' => $this->sanitizePayloadText(
+                $type === 'security_login'
+                    ? PlatformName::strip($title)
+                    : PlatformName::strip($title . ' — ' . ($body ?? '')),
+                self::BODY_MAX_LENGTH,
+            ),
             'appName' => 'MediSecours+',
             'url' => is_string($options['url'] ?? null) && str_starts_with($options['url'], '/') ? $options['url'] : ($link ?? '/notifications'),
             'tag' => is_string($options['tag'] ?? null) ? $options['tag'] : 'notif-' . substr(hash('sha256', $type . '|' . $title . '|' . ($body ?? '')), 0, 40),

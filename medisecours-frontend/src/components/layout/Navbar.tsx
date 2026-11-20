@@ -117,7 +117,6 @@ export default function Navbar({ breadcrumb = true, showMobileBar = true }: { br
                 <strong title={greetingLine}>{greetingLine}</strong>
                 <Link href={accountHref} onClick={() => setMenuOpen(false)}><LayoutDashboard size={17} aria-hidden="true" />{accountLabel}</Link>
                 <Link href={profileHref} onClick={() => setMenuOpen(false)}><UserRound size={17} aria-hidden="true" />{t('visitor.nav.myProfile')}</Link>
-                {isPatientAccount && <Link href="/profil" onClick={() => setMenuOpen(false)}><UserCircle size={17} aria-hidden="true" />{t('visitor.nav.myProfile')}</Link>}
                 {!isAdmin && <Link href={messagesHref} onClick={() => setMenuOpen(false)}><MessageCircle size={17} aria-hidden="true" />{t('visitor.nav.messaging')}</Link>}
               </> : <Link href="/login" onClick={() => setMenuOpen(false)}><UserCircle size={17} aria-hidden="true" />{t('visitor.nav.login')}</Link>}
               <Link href="/medecins" onClick={() => setMenuOpen(false)}><Stethoscope size={17} aria-hidden="true" />{t('visitor.nav.doctors')}</Link>

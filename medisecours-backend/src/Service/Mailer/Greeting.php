@@ -101,19 +101,31 @@ final class Greeting
         if (!$user instanceof User) {
             return null;
         }
-        $prenom = trim((string) ($user->getPrenom() ?? ''));
-        $nom = trim((string) ($user->getNom() ?? ''));
+        $prenom = self::cleanName($user->getPrenom());
+        $nom = self::cleanName($user->getNom());
 
-        if ($prenom !== '' && $nom !== '') {
+        if ($prenom !== null && $nom !== null) {
             return $prenom . ' ' . $nom;
         }
-        if ($prenom !== '') {
-            return $prenom;
-        }
-        if ($nom !== '') {
-            return $nom;
-        }
+        // Sans nom de famille, on interpelle uniquement par le prénom : jamais
+        // de « Inconnu » dans une salutation.
+        return $prenom ?? $nom;
+    }
 
-        return null;
+    /** Nettoie un champ de nom et ignore les valeurs génériques « Inconnu ». */
+    private static function cleanName(mixed $value): ?string
+    {
+        $name = trim((string) ($value ?? ''));
+        if ($name === '') {
+            return null;
+        }
+        $normalized = mb_strtolower($name);
+        if (in_array($normalized, ['inconnu', 'inconnue', 'unknown', 'n/a', 'na', '-', '--', 'null'], true)) {
+            return null;
+        }
+        // « Cammermarket Inconnu » : on retire le suffixe générique.
+        $name = trim((string) preg_replace('~\s+(?:inconnu|inconnue|unknown)$~iu', '', $name));
+
+        return $name !== '' ? $name : null;
     }
 }

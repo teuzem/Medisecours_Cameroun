@@ -232,7 +232,7 @@ final class PlatformMailer implements MailerInterface
                 $notification = (new Notification())
                     ->setRecipient($user)
                     ->setType('email')
-                    ->setTitle(mb_substr('MediSecours+ : ' . $subject, 0, 160))
+                    ->setTitle(mb_substr(PlatformName::single($subject), 0, 160))
                     ->setBody(mb_substr($bodyText, 0, 500))
                     ->setLink('/notifications')
                     ->setMessageId($messageId);
@@ -267,7 +267,7 @@ final class PlatformMailer implements MailerInterface
 
         $payload = [
             'title' => 'MediSecours+',
-            'body' => mb_substr($subject, 0, 240),
+            'body' => mb_substr(PlatformName::strip($subject), 0, 240),
             'detail' => mb_substr($bodyText, 0, 240),
             'appName' => 'MediSecours+',
             'url' => '/notifications',
