@@ -64,6 +64,8 @@ export async function enablePushReminders(): Promise<{ ok: boolean; reason?: 'de
   try {
     const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' })
     await navigator.serviceWorker.ready
+    // Force la mise a jour du service worker apres un deploiement.
+    await registration.update()
 
     let subscription = await registration.pushManager.getSubscription()
     if (!subscription) {

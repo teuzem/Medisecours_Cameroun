@@ -1,4 +1,4 @@
-/* MediSecours+ service worker : notifications push persistantes (rappels santé). */
+/* MediSecours+ service worker v2 : notifications push (rappels, dossier, securite). */
 
 self.addEventListener('install', (event) => {
   self.skipWaiting()

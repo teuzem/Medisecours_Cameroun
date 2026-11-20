@@ -1810,18 +1810,56 @@ class PersonnelController extends AbstractController
             return;
         }
 
-        $targets = [];
+        $recipients = [];
         foreach ($this->equipe->findActiveByCentre($centre->getId()) as $membre) {
-            if ($membre->getUser()) {
-                $targets[] = (string) $membre->getUser()->getId();
+            $memberUser = $membre->getUser();
+            if ($memberUser instanceof User) {
+                $recipients[(string) $memberUser->getId()] = $memberUser;
             }
         }
-        if ($dossier->getPatient()) {
-            $targets[] = (string) $dossier->getPatient()->getId();
+        $patient = $dossier->getPatient();
+        if ($patient instanceof User) {
+            $recipients[(string) $patient->getId()] = $patient;
         }
-        $targets = array_values(array_unique($targets));
+        $targets = array_keys($recipients);
         if ($targets === []) {
             return;
+        }
+
+        // Notification persistée + Web Push : l'événement WebSocket seul ne
+        // concerne que les onglets ouverts et ne sort jamais sur l'appareil.
+        $labels = [
+            \App\Entity\DossierEvenement::TYPE_ACCUEIL => 'Accueil du patient',
+            \App\Entity\DossierEvenement::TYPE_SIGNE_VITAUX => 'Constantes vitales enregistrées',
+            \App\Entity\DossierEvenement::TYPE_CONSULTATION => 'Consultation ajoutée',
+            \App\Entity\DossierEvenement::TYPE_SOIN => 'Soin ajouté',
+            \App\Entity\DossierEvenement::TYPE_ORDONNANCE => 'Ordonnance émise',
+            \App\Entity\DossierEvenement::TYPE_PHARMACIE => 'Pharmacie mise à jour',
+            \App\Entity\DossierEvenement::TYPE_NOTE => 'Note clinique ajoutée',
+            \App\Entity\DossierEvenement::TYPE_DOCUMENT => 'Document officiel émis',
+            \App\Entity\DossierEvenement::TYPE_LABO => 'Résultat de laboratoire',
+            \App\Entity\DossierEvenement::TYPE_RADIO => 'Compte rendu d’imagerie',
+            \App\Entity\DossierEvenement::TYPE_MATERNITE => 'Suivi de maternité mis à jour',
+            \App\Entity\DossierEvenement::TYPE_NURSING => 'Feuille de nursing mise à jour',
+            \App\Entity\DossierEvenement::TYPE_VACCINATION => 'Vaccination enregistrée',
+        ];
+        $actionLabel = $labels[$type] ?? 'Dossier mis à jour';
+        $patientName = $patient ? trim(($patient->getPrenom() ?? '') . ' ' . ($patient->getNom() ?? '')) : '';
+        foreach ($recipients as $recipient) {
+            $isPatient = $recipient instanceof \App\Entity\Patient;
+            $href = $isPatient
+                ? '/patient/dossier'
+                : '/personnel/dossiers?dossier=' . $dossier->getId();
+            $bodyText = $actionLabel . ' · dossier ' . $dossier->getNumero()
+                . ($patientName !== '' ? ' · ' . $patientName : '');
+            $this->notifications->create(
+                $recipient,
+                'dossier_mis_a_jour',
+                $actionLabel,
+                $bodyText,
+                $href,
+                ['tag' => 'dossier-' . $dossier->getId() . '-' . $type, 'requireInteraction' => false, 'url' => $href],
+            );
         }
 
         $this->messageBus->dispatch(new WebSocketNotification('dossier_mis_a_jour', [
