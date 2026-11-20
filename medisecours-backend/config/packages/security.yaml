@@ -96,9 +96,12 @@ security:
         # Actifs publics des emails officiels (cachet établissement, signature du représentant).
         - { path: ^/api/public/assets/cachet/, methods: [GET], roles: PUBLIC_ACCESS }
         - { path: ^/api/public/assets/signature/, methods: [GET], roles: PUBLIC_ACCESS }
-        # Flux iCalendar des rappels santé : public mais protégé par un jeton
+        # Le flux iCalendar des rappels santé : public mais protégé par un jeton
         # non devinable (abonnement Google Agenda / Apple Calendar / Outlook).
         - { path: ^/api/agenda/feed\.ics$, methods: [GET], roles: PUBLIC_ACCESS }
+        # Accusé d'ouverture des emails : image 1x1 chargée par les clients mail
+        # sans session ; protégée par un token HMAC signé avec APP_SECRET.
+        - { path: ^/api/notifications/track/[A-Za-z0-9._~-]+\.gif$, methods: [GET], roles: PUBLIC_ACCESS }
         # Callback OAuth Google Agenda : ouvert (la requête vient de Google) ;
         # la session utilisateur est portée par le paramètre `state` signé.
         - { path: ^/api/agenda/google/callback$, methods: [GET], roles: PUBLIC_ACCESS }

@@ -1546,6 +1546,7 @@
       "viewConversation": "View the conversation",
       "viewDetails": "View details",
       "viewEmail": "Open in my inbox",
+      "mailboxError": "Could not open your mailbox. Please open it from your mail app.",
       "justNow": "Just now",
       "minutesAgo": "{{count}} min ago",
       "hoursAgo": "{{count}}h ago",

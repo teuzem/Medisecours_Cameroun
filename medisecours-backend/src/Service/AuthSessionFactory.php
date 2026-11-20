@@ -27,6 +27,8 @@ final class AuthSessionFactory
         private readonly SecurityAuditService $audit,
         private readonly SecurityMailerService $securityMailer,
         private readonly DeviceParser $deviceParser,
+        private readonly GeoIpService $geoIp,
+        private readonly WebSocketNotifier $notifier,
         private readonly EntityManagerInterface $entityManager,
     ) {
     }
@@ -65,7 +67,15 @@ final class AuthSessionFactory
     public function issueFullSession(User $user, Request $request, ?string $auditAction = null): array
     {
         $device = $this->sessionService->deviceFromRequest($request, $this->deviceParser);
-        $newDevice = !$this->seenDevice($user, $device['userAgent'] ?? null, $device['ipAddress'] ?? null);
+        $geo = $this->geoIp->locate($device['ipAddress'] ?? null);
+        $device['city'] = $geo['city'];
+        $device['country'] = $geo['country'];
+        $device['countryCode'] = $geo['countryCode'];
+        $newDevice = !$this->seenDevice(
+            $user,
+            $device['deviceFingerprint'] ?? null,
+            $device['userAgent'] ?? null,
+        );
 
         $user->resetFailedLogins();
 
@@ -73,8 +83,28 @@ final class AuthSessionFactory
         $refresh = $this->sessionService->createRefreshSession($user, null, $device);
         $this->entityManager->flush();
 
-        $this->audit->log($user, $auditAction ?? 'login', $request, ['newDevice' => $newDevice]);
+        $this->audit->log($user, $auditAction ?? 'login', $request, [
+            'newDevice' => $newDevice,
+            'device' => $device['detailedLabel'] ?? null,
+            'deviceFingerprint' => $device['deviceFingerprint'] ?? null,
+            'city' => $device['city'] ?? null,
+            'country' => $device['country'] ?? null,
+        ]);
         $this->notifyLogin($user, $device, $newDevice);
+
+        // Temps réel : l'écran Sécurité ouvert sur un autre appareil se
+        // rafraîchit dès qu'une nouvelle connexion est enregistrée.
+        try {
+            $this->notifier->notifyConversation('', 'device_connected', [
+                'at' => (new \DateTimeImmutable())->format('c'),
+                'device' => $device['detailedLabel'] ?? ($device['browser'] ?? 'Appareil') . ' sur ' . ($device['os'] ?? 'inconnu'),
+                'city' => $device['city'] ?? null,
+                'country' => $device['country'] ?? null,
+                'newDevice' => $newDevice,
+            ], [(string) $user->getId()]);
+        } catch (\Throwable) {
+            // Le WebSocket est un confort : le polling de la page Sécurité suffit.
+        }
 
         return [
             'token' => $jwt,
@@ -86,46 +116,59 @@ final class AuthSessionFactory
         ];
     }
 
-    private function seenDevice(User $user, ?string $userAgent, ?string $ipAddress): bool
+    /**
+     * Un appareil est reconnu par son empreinte stable (UA normalisé sans
+     * versions + navigateur + OS + type + modèle), avec repli sur l'UA exact
+     * pour les anciennes sessions. L'adresse IP n'est pas utilisée : un même
+     * appareil change de réseau (4G, Wi-Fi, bureau).
+     */
+    private function seenDevice(User $user, ?string $fingerprint, ?string $userAgent): bool
     {
-        if ($userAgent === null || $userAgent === '') {
+        if ($fingerprint === null && ($userAgent === null || $userAgent === '')) {
             return true; // empreinte inexploitable : ne pas déclencher d'alerte à tort
         }
-        $since = new \DateTimeImmutable('-90 days');
+        $since = new \DateTimeImmutable('-180 days');
         $qb = $this->entityManager->createQueryBuilder();
-        $count = (int) $qb->select('COUNT(t.id)')
+        $qb->select('COUNT(t.id)')
             ->from(\App\Entity\RefreshToken::class, 't')
             ->where('t.user = :user')
-            ->andWhere('t.userAgent = :ua')
             ->andWhere('t.createdAt > :since')
             ->setParameter('user', $user)
-            ->setParameter('ua', $userAgent)
-            ->setParameter('since', $since)
-            ->getQuery()
-            ->getSingleScalarResult();
+            ->setParameter('since', $since);
+        if ($fingerprint !== null) {
+            $qb->andWhere('t.deviceFingerprint = :fingerprint')->setParameter('fingerprint', $fingerprint);
+        } else {
+            $qb->andWhere('t.userAgent = :ua')->setParameter('ua', $userAgent);
+        }
 
-        return $count > 0;
+        return (int) $qb->getQuery()->getSingleScalarResult() > 0;
     }
 
-    /** @param array{userAgent?: ?string, ipAddress?: ?string, deviceType?: ?string, browser?: ?string, os?: ?string} $device */
+    /**
+     * @param array{userAgent?: ?string, ipAddress?: ?string, deviceType?: ?string, browser?: ?string, os?: ?string, browserVersion?: ?string, osVersion?: ?string, deviceModel?: ?string, deviceFingerprint?: ?string, detailedLabel?: string, city?: ?string, country?: ?string, countryCode?: ?string} $device
+     */
     private function notifyLogin(User $user, array $device, bool $newDevice): void
     {
         try {
             $settings = $this->mfaVerification->settingsFor($user);
+            $context = [
+                'browser' => $device['browser'] ?? 'Inconnu',
+                'browserVersion' => $device['browserVersion'] ?? null,
+                'os' => $device['os'] ?? 'Inconnu',
+                'osVersion' => $device['osVersion'] ?? null,
+                'deviceType' => $device['deviceType'] ?? null,
+                'deviceModel' => $device['deviceModel'] ?? null,
+                'deviceLabel' => $device['detailedLabel'] ?? null,
+                'ip' => $device['ipAddress'] ?? null,
+                'city' => $device['city'] ?? null,
+                'country' => $device['country'] ?? null,
+                'countryCode' => $device['countryCode'] ?? null,
+                'at' => new \DateTimeImmutable(),
+            ];
             if ($newDevice && $settings->isNewDeviceAlerts()) {
-                $this->securityMailer->alertNewDevice($user, [
-                    'browser' => $device['browser'] ?? 'Inconnu',
-                    'os' => $device['os'] ?? 'Inconnu',
-                    'ip' => $device['ipAddress'] ?? null,
-                    'at' => new \DateTimeImmutable(),
-                ], true);
+                $this->securityMailer->alertNewDevice($user, $context, true);
             } elseif ($settings->isLoginNotifications()) {
-                $this->securityMailer->alertNewDevice($user, [
-                    'browser' => $device['browser'] ?? 'Inconnu',
-                    'os' => $device['os'] ?? 'Inconnu',
-                    'ip' => $device['ipAddress'] ?? null,
-                    'at' => new \DateTimeImmutable(),
-                ], false);
+                $this->securityMailer->alertNewDevice($user, $context, false);
             }
         } catch (\Throwable) {
             // Les notifications ne doivent jamais bloquer la connexion.

@@ -7,7 +7,7 @@ import QRCode from 'qrcode'
 import {
   Activity, AlertTriangle, AppWindow, Check, ChevronRight, Copy, Download, Fingerprint, KeyRound, LoaderCircle,
   LockKeyhole, MonitorSmartphone, Plus, ShieldCheck, ShieldX, Trash2, X, Laptop, Smartphone,
-  ArrowLeft, RefreshCw, Mail, Info, BadgeCheck,
+  ArrowLeft, RefreshCw, Mail, Info, BadgeCheck, MapPin, Clock3, Tablet,
 } from 'lucide-react'
 
 import { useToast } from '@/components/ui/Toast'
@@ -16,6 +16,8 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import Modal from '@/components/ui/Modal'
 import SectionHeader from '@/components/ui/SectionHeader'
 import Toggle from '@/components/ui/Toggle'
+import { useAuth } from '@/hooks/useAuth'
+import { useWebSocket } from '@/hooks/useWebSocket'
 import { apiErrorMessage } from '@/lib/apiError'
 import {
   confirmTotpFactor, deletePasskey, deleteTotpFactor, enrollTotp, fetchAuditLog, fetchOverview,
@@ -41,7 +43,8 @@ function formatDate(value: string | null | undefined, locale: Locale, withTime =
 }
 
 function deviceIcon(deviceType: string | null) {
-  if (deviceType === 'mobile' || deviceType === 'tablet') return Smartphone
+  if (deviceType === 'mobile') return Smartphone
+  if (deviceType === 'tablet') return Tablet
   return Laptop
 }
 
@@ -809,6 +812,7 @@ function SessionsCard() {
 
   const [sessions, setSessions] = useState<SecuritySession[] | null>(null)
   const [working, setWorking] = useState(false)
+  const { user, token } = useAuth()
 
   const load = useCallback(async () => {
     try {
@@ -822,6 +826,17 @@ function SessionsCard() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load()
   }, [load])
+
+  // Suivi temps réel : une nouvelle connexion sur le compte rafraîchit la
+  // liste des appareils sans attendre le rechargement de la page.
+  const onDeviceConnected = useCallback((payload: { device?: string; newDevice?: boolean; city?: string | null; country?: string | null }) => {
+    void load()
+    if (payload.newDevice) {
+      const where = [payload.city, payload.country].filter(Boolean).join(', ')
+      toast.info(t('security.sessions.newConnection', { device: payload.device ?? t('security.sessions.unknownDevice'), where }))
+    }
+  }, [load, t, toast])
+  useWebSocket(user?.id ?? '', token ?? '', { onDeviceConnected })
 
   const revoke = async (family: string) => {
     setWorking(true)
@@ -901,7 +916,7 @@ function SessionsCard() {
                 <li key={session.family} className="flex flex-wrap items-center gap-3 px-3 py-3">
                   <Icon className="h-5 w-5 shrink-0 text-primary-500 dark:text-mint-400" aria-hidden="true" />
                   <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100">
+                    <p className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100" title={session.userAgent ?? undefined}>
                       <span className="truncate">{session.deviceLabel || [session.browser, session.os].filter(Boolean).join(' · ')}</span>
                       {session.isCurrent && <span className="wdg-chip wdg-chip--blue !py-0.5">{t('security.sessions.current')}</span>}
                       {session.isTrusted && <span className="wdg-chip wdg-chip--mint !py-0.5">{t('security.sessions.trusted')}</span>}
@@ -909,6 +924,16 @@ function SessionsCard() {
                     <p className="mt-0.5 text-[11px] text-slate-400">
                       {t('security.sessions.lastActive', { date: formatDate(session.lastActiveAt, locale) })}
                       {session.ipAddress ? ` · ${t('security.sessions.ip', { ip: session.ipAddress })}` : ''}
+                    </p>
+                    {session.locationLabel ? (
+                      <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-slate-400">
+                        <MapPin className="h-3 w-3" aria-hidden="true" />
+                        {session.locationLabel}
+                      </p>
+                    ) : null}
+                    <p className="mt-0.5 text-[10px] text-slate-400">
+                      {t('security.sessions.firstSeen', { date: formatDate(session.createdAt, locale, false) })}
+                      {session.deviceFingerprint ? ` · ${t('security.sessions.fingerprint', { value: session.deviceFingerprint.slice(0, 10) })}` : ''}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
@@ -1133,10 +1158,17 @@ function AuditLogCard() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-medium text-slate-800 dark:text-slate-100">{actionLabel}</p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="truncate text-[11px] text-slate-400" title={entry.userAgent ?? undefined}>
                       {formatDate(entry.createdAt, locale)}
                       {entry.ipAddress ? ` · ${entry.ipAddress}` : ''}
+                      {entry.deviceLabel ? ` · ${entry.deviceLabel}` : ''}
                     </p>
+                    {entry.locationLabel ? (
+                      <p className="mt-0.5 inline-flex items-center gap-1 text-[10px] text-slate-400">
+                        <MapPin className="h-3 w-3" aria-hidden="true" />
+                        {entry.locationLabel}
+                      </p>
+                    ) : null}
                   </div>
                 </li>
               )

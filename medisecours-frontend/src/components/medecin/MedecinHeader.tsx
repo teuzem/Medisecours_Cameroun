@@ -318,7 +318,7 @@ export default function MedecinHeader() {
                   {notifications.slice(0, 10).map((n) => (
                     <button
                       key={n.id}
-                      onClick={() => dismissNotif(n.id, n.href)}
+                      onClick={() => dismissNotif(n.id, n.href, n.type === 'email')}
                       className={`flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-[#F9FAFB] ${n.unread ? 'bg-[#F0F4FF]/50' : ''}`}
                     >
                       <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${

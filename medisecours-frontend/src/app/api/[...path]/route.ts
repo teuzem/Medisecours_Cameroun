@@ -29,6 +29,7 @@ const FORWARDED_REQUEST_HEADERS = [
   'accept-language',
   'authorization',
   'cookie',
+  'x-device-signal', // signal local de l'appareil (détection avancée des sessions)
 ] as const
 
 async function proxy(request: Request, params: Promise<{ path: string[] }>) {

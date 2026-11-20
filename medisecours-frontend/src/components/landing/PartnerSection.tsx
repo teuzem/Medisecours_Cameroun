@@ -181,7 +181,7 @@ export default function PartnerSection() {
 
   return (
     <section
-      className="border-t border-[#E7E4DD] bg-white dark:border-white/10 dark:bg-[#08131f]"
+      className="bg-white dark:bg-[#08131f] xl:border-t xl:border-[#E7E4DD] dark:xl:border-white/10"
       aria-label={t('visitor.landing.v3.partners.ariaLabel')}
     >
       {/* Titre des établissements partenaires — au-dessus du carrousel : */}

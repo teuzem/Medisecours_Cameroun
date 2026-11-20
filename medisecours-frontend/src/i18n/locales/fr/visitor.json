@@ -1546,6 +1546,7 @@
       "viewConversation": "Voir la conversation",
       "viewDetails": "Voir les détails",
       "viewEmail": "Ouvrir dans ma boîte",
+      "mailboxError": "Impossible d'ouvrir votre boîte mail. Ouvrez-la depuis votre messagerie.",
       "justNow": "À l'instant",
       "minutesAgo": "Il y a {{count}} min",
       "hoursAgo": "Il y a {{count}}h",

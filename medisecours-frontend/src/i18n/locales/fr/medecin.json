@@ -254,6 +254,8 @@
       "newInfo": "Une nouvelle information est disponible.",
       "viewConversation": "Voir la conversation",
       "viewDetails": "Voir les détails",
+      "viewEmail": "Ouvrir dans ma boîte",
+      "mailboxError": "Impossible d'ouvrir votre boîte mail. Ouvrez-la depuis votre messagerie.",
       "markReadError": "Impossible de marquer cette notification comme lue.",
       "markAllReadSuccess": "Toutes les notifications ont été marquées comme lues.",
       "markAllReadError": "Impossible de marquer toutes les notifications comme lues.",

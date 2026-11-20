@@ -53,37 +53,96 @@ final class SecurityMailerService
         );
     }
 
-    /** Alerte de connexion / nouvel appareil. */
+    /**
+     * Alerte de connexion / nouvel appareil.
+     *
+     * Le message décrit l'appareil réel (navigateur et version, système et
+     * version, modèle, type, localisation approximative et adresse IP) au lieu
+     * d'un générique « appareil inconnu » : l'utilisateur peut ainsi
+     * immédiatement reconnaître la session, ou la fermer depuis son espace.
+     */
     public function alertNewDevice(User $user, array $context, bool $onlyNewDevice): bool
     {
-        $when = $context['at']->format('d/m/Y à H:i');
-        $where = sprintf('%s sur %s', $context['browser'], $context['os']);
-        $ipPart = $context['ip'] ? ' · adresse IP : ' . EmailBrand::strong(EmailBrand::escape((string) $context['ip'])) : '';
-        $whereHtml = EmailBrand::strong(EmailBrand::escape($where));
-        $whenHtml = EmailBrand::strong(EmailBrand::escape($when));
+        $when = $context['at'] instanceof \DateTimeImmutable ? $context['at'] : new \DateTimeImmutable();
+        $dateLabel = $when->format('d/m/Y à H:i');
+        $deviceLabel = $this->deviceLabel($context);
+        $typeLabel = $this->deviceTypeLabel($context['deviceType'] ?? null);
+        $location = array_filter([
+            is_string($context['city'] ?? null) ? $context['city'] : null,
+            is_string($context['country'] ?? null) ? $context['country'] : null,
+        ]);
 
-        if ($onlyNewDevice) {
-            $subject = 'Connexion depuis un nouvel appareil';
-            $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($user) . '</p>'
-                . '<p style="margin:0 0 12px 0">Une connexion à votre compte a été enregistrée depuis ' . EmailBrand::strong('un appareil que nous ne connaissions pas') . '.</p>'
-                . EmailBrand::callout('Appareil : ' . $whereHtml . '<br>Date : ' . $whenHtml . $ipPart, 'warning')
-                . '<p style="margin:0">Si c’était bien vous, vous pouvez ignorer ce message. Sinon, ' . EmailBrand::strong('changez votre mot de passe') . ' depuis votre espace Sécurité et fermez les sessions que vous ne reconnaissez pas.</p>';
-        } else {
-            $subject = 'Connexion à votre compte';
-            $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($user) . '</p>'
-                . '<p style="margin:0 0 12px 0">Votre compte vient d’être utilisé pour une connexion.</p>'
-                . EmailBrand::callout('Appareil : ' . $whereHtml . '<br>Date : ' . $whenHtml . $ipPart)
-                . '<p style="margin:0">Si cette connexion ne vient pas de vous, changez votre mot de passe et vérifiez vos sessions actives depuis votre espace Sécurité.</p>';
+        $details = [
+            'Appareil' => EmailBrand::strong(EmailBrand::escape($deviceLabel)),
+            'Date' => EmailBrand::strong(EmailBrand::escape($dateLabel)),
+        ];
+        if ($typeLabel !== null) {
+            $details['Type'] = EmailBrand::strong(EmailBrand::escape($typeLabel));
         }
+        if ($location !== []) {
+            $details['Lieu approximatif'] = EmailBrand::strong(EmailBrand::escape(implode(', ', $location)));
+        }
+        if ($context['ip'] ?? null) {
+            $details['Adresse IP'] = EmailBrand::strong(EmailBrand::escape((string) $context['ip']));
+        }
+        if (is_string($context['deviceFingerprint'] ?? null) && $context['deviceFingerprint'] !== '') {
+            $details['Empreinte'] = EmailBrand::strong(EmailBrand::escape(mb_substr($context['deviceFingerprint'], 0, 12)));
+        }
+        $callout = implode('<br>', array_map(
+            static fn (string $key, string $value): string => $key . ' : ' . $value,
+            array_keys($details),
+            array_values($details),
+        ));
+
+        $securityUrl = EmailBrand::SITE_URL . '/securite';
+        if ($onlyNewDevice) {
+            $subject = 'Connexion depuis un nouvel appareil : ' . $deviceLabel;
+            $intro = 'Une connexion à votre compte a été enregistrée depuis ' . EmailBrand::strong('un appareil que vous n’avez pas encore utilisé') . '.';
+        } else {
+            $subject = 'Connexion à votre compte : ' . $deviceLabel;
+            $intro = 'Votre compte vient d’être utilisé pour une connexion depuis cet appareil.';
+        }
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($user) . '</p>'
+            . '<p style="margin:0 0 12px 0">' . $intro . '</p>'
+            . EmailBrand::callout($callout, $onlyNewDevice ? 'warning' : 'info')
+            . '<p style="margin:0">Si c’était bien vous, vous pouvez ignorer ce message. Sinon, '
+            . EmailBrand::strong('changez votre mot de passe') . ' et fermez cette session depuis votre espace Sécurité.</p>'
+            . EmailBrand::ctaButton($securityUrl, 'Voir mes appareils connectés')
+            . EmailBrand::rawLinkFallback($securityUrl);
 
         return $this->send(
             (string) $user->getEmail(),
             'MediSecours+ : ' . $subject,
             $subject,
-            'Une connexion a été détectée sur votre compte MediSecours+ le ' . $when . '.',
+            'Connexion enregistrée depuis ' . $deviceLabel . ' le ' . $dateLabel . '.',
             'Vous recevez cet email parce qu’une connexion a été détectée sur votre compte MediSecours+.',
             $body,
         );
+    }
+
+    /** Libellé lisible et précis de l'appareil à partir des métadonnées réelles. */
+    private function deviceLabel(array $context): string
+    {
+        if (is_string($context['deviceLabel'] ?? null) && trim($context['deviceLabel']) !== '') {
+            return mb_substr(trim($context['deviceLabel']), 0, 140);
+        }
+        $browser = is_string($context['browser'] ?? null) && $context['browser'] !== '' ? $context['browser'] : 'Navigateur inconnu';
+        $browserVersion = is_string($context['browserVersion'] ?? null) && $context['browserVersion'] !== '' ? ' ' . $context['browserVersion'] : '';
+        $os = is_string($context['os'] ?? null) && $context['os'] !== '' ? $context['os'] : 'système inconnu';
+        $osVersion = is_string($context['osVersion'] ?? null) && $context['osVersion'] !== '' ? ' ' . $context['osVersion'] : '';
+        $model = is_string($context['deviceModel'] ?? null) && $context['deviceModel'] !== '' ? ' · ' . $context['deviceModel'] : '';
+
+        return mb_substr($browser . $browserVersion . ' sur ' . $os . $osVersion . $model, 0, 140);
+    }
+
+    private function deviceTypeLabel(mixed $type): ?string
+    {
+        return match ($type) {
+            'mobile' => 'Téléphone',
+            'tablet' => 'Tablette',
+            'desktop' => 'Ordinateur',
+            default => null,
+        };
     }
 
     public function notifyPasswordChanged(User $user): bool

@@ -822,13 +822,30 @@ class SecurityController extends AbstractController
         foreach ($this->sessionService->activeFamilies($user) as $token) {
             $family = $token->getFamily();
             $parsed = $this->deviceParser->parse($token->getUserAgent());
+            $browser = $token->getBrowser() ?? $parsed['browser'];
+            $os = $token->getOs() ?? $parsed['os'];
+            $browserVersion = $token->getBrowserVersion() ?? $parsed['browserVersion'];
+            $osVersion = $token->getOsVersion() ?? $parsed['osVersion'];
+            $deviceModel = $token->getDeviceModel() ?? $parsed['deviceModel'];
+            $label = trim($browser . ($browserVersion ? ' ' . $browserVersion : '') . ' · ' . $os . ($osVersion ? ' ' . $osVersion : '') . ($deviceModel ? ' · ' . $deviceModel : ''));
+            $location = array_filter([$token->getCity(), $token->getCountry()]);
             $sessions[] = [
                 'family' => $family,
-                'browser' => $token->getBrowser() ?? $parsed['browser'],
-                'os' => $token->getOs() ?? $parsed['os'],
+                'browser' => $browser,
+                'browserVersion' => $browserVersion,
+                'os' => $os,
+                'osVersion' => $osVersion,
                 'deviceType' => $token->getDeviceType() ?? $parsed['deviceType'],
-                'deviceLabel' => $parsed['label'],
+                'deviceModel' => $deviceModel,
+                'deviceLabel' => $label,
+                'deviceFingerprint' => $token->getDeviceFingerprint() ?? $parsed['fingerprint'],
                 'ipAddress' => $token->getIpAddress(),
+                'city' => $token->getCity(),
+                'country' => $token->getCountry(),
+                'countryCode' => $token->getCountryCode(),
+                'locationLabel' => $location !== [] ? implode(', ', $location) : null,
+                'userAgent' => $token->getUserAgent(),
+                'engine' => $parsed['engine'],
                 'createdAt' => ($firstCreatedByFamily[$family] ?? $token->getCreatedAt())->format(DATE_ATOM),
                 'lastActiveAt' => $token->getLastActiveAt()?->format(DATE_ATOM) ?? $token->getCreatedAt()->format(DATE_ATOM),
                 'expiresAt' => $token->getExpiresAt()->format(DATE_ATOM),
@@ -928,14 +945,27 @@ class SecurityController extends AbstractController
         return new JsonResponse([
             'items' => array_map(function (SecurityAuditLog $entry) {
                 $parsed = $this->deviceParser->parse($entry->getUserAgent());
+                $meta = $entry->getMetadata() ?? [];
+                $description = is_string($meta['device'] ?? null) && $meta['device'] !== ''
+                    ? $meta['device']
+                    : $parsed['detailedLabel'];
+                $location = array_filter([$meta['city'] ?? null, $meta['country'] ?? null]);
 
                 return [
                     'id' => $entry->getId(),
                     'action' => $entry->getAction(),
                     'ipAddress' => $entry->getIpAddress(),
-                    'deviceLabel' => $parsed['label'],
-                    'deviceType' => $parsed['deviceType'],
-                    'metadata' => $entry->getMetadata(),
+                    'deviceLabel' => $description,
+                    'deviceType' => is_string($meta['deviceType'] ?? null) ? $meta['deviceType'] : $parsed['deviceType'],
+                    'browser' => is_string($meta['browser'] ?? null) ? $meta['browser'] : $parsed['browser'],
+                    'browserVersion' => is_string($meta['browserVersion'] ?? null) ? $meta['browserVersion'] : $parsed['browserVersion'],
+                    'os' => is_string($meta['os'] ?? null) ? $meta['os'] : $parsed['os'],
+                    'osVersion' => is_string($meta['osVersion'] ?? null) ? $meta['osVersion'] : $parsed['osVersion'],
+                    'deviceModel' => is_string($meta['deviceModel'] ?? null) ? $meta['deviceModel'] : $parsed['deviceModel'],
+                    'deviceFingerprint' => is_string($meta['deviceFingerprint'] ?? null) ? $meta['deviceFingerprint'] : $parsed['fingerprint'],
+                    'locationLabel' => $location !== [] ? implode(', ', $location) : null,
+                    'userAgent' => $entry->getUserAgent(),
+                    'metadata' => $meta,
                     'createdAt' => $entry->getCreatedAt()->format(DATE_ATOM),
                 ];
             }, $entries),

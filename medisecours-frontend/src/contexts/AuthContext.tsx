@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useCallback, useEffect, useState, type ReactNode } from 'react'
 import api, { lastRefreshFailedTransiently, refreshSession, setAccessToken } from '../api/axios'
+import { deviceSignalHeaders } from '../lib/deviceFingerprint'
 import { isMfaChallenge } from '../lib/security'
 
 const AuthContext = createContext<any>(null)
@@ -77,7 +78,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [persist, persistPendingChallenge])
 
   const login = useCallback(async (email: string, password: string) => {
-    const { data } = await api.post('/api/auth/login', { email, password })
+    const { data } = await api.post('/api/auth/login', { email, password }, {
+      headers: await deviceSignalHeaders(),
+    })
     if (isMfaChallenge(data)) {
       persistPendingChallenge(data, 'password')
       return { status: 'mfa' as const, challenge: data }
@@ -87,7 +90,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [persist, persistPendingChallenge])
 
   const loginWithGoogle = useCallback(async (googleIdToken: string) => {
-    const { data } = await api.post('/api/auth/google', { googleIdToken })
+    const { data } = await api.post('/api/auth/google', { googleIdToken }, {
+      headers: await deviceSignalHeaders(),
+    })
     if (isMfaChallenge(data)) {
       persistPendingChallenge(data, 'google')
       return { status: 'mfa' as const, challenge: data }

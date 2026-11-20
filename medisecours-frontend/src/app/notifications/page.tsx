@@ -12,6 +12,7 @@ import EmptyState from '../../components/ui/EmptyState'
 import api from '../../api/axios'
 import { fetcher } from '../../lib/fetcher'
 import { NOTIFICATIONS_KEY, UNREAD_NOTIFICATIONS_KEY } from '../../lib/keys'
+import { markAllNotificationsRead, markNotificationRead, openInMailbox } from '../../lib/notifications'
 import { useTranslation } from 'react-i18next'
 
 interface NotificationRecord {
@@ -105,10 +106,9 @@ export default function NotificationsPage() {
     if (busy || unreadCount === 0) return
     setBusy('read')
     try {
-      await api.patch('/api/notifications/mark-all-read')
+      await markAllNotificationsRead()
       const readAt = new Date().toISOString()
       await mutate((current) => current?.map((item) => item.readAt ? item : { ...item, readAt }), { revalidate: false })
-      await globalMutate(UNREAD_NOTIFICATIONS_KEY, { unreadCount: 0 }, { revalidate: false })
       toast.success(t('visitor.notifications.allReadSuccess'))
     } catch {
       toast.error(t('visitor.notifications.actionError'))
@@ -205,28 +205,24 @@ export default function NotificationsPage() {
               <motion.div key={n.id} layout variants={itemFade} exit={{ opacity: 0, scale: 0.95, y: -8, transition: { duration: 0.15 } }}>
                 <button
                   onClick={async () => {
-                    if (n.unread) {
+                    // Marquage automatique à l'ouverture, même si l'email est
+                    // ouvert dans la messagerie plutôt que dans l'application.
+                    const marked = await markNotificationRead(n.id)
+                    if (marked && n.unread) {
                       const readAt = new Date().toISOString()
-                      try {
-                        await api.patch(`/api/notifications/${n.id}`, { readAt }, {
-                          headers: { 'Content-Type': 'application/merge-patch+json' },
-                        })
-                        await mutate(
-                          (current) => current?.map((item) => (
-                            item.id === n.id ? { ...item, readAt } : item
-                          )),
-                          { revalidate: false },
-                        )
-                        globalMutate(
-                          UNREAD_NOTIFICATIONS_KEY,
-                          (current: { unreadCount?: number } | undefined) => ({
-                            unreadCount: Math.max(0, Number(current?.unreadCount || 0) - 1),
-                          }),
-                          { revalidate: false },
-                        )
-                      } catch {
-                        toast.error(t('visitor.notifications.errorMarkRead'))
-                      }
+                      await mutate(
+                        (current) => current?.map((item) => (
+                          item.id === n.id ? { ...item, readAt } : item
+                        )),
+                        { revalidate: false },
+                      )
+                    }
+                    // Les notifications d'email s'ouvrent dans la boîte mail
+                    // réelle de l'utilisateur, pas dans une page in-app.
+                    if (n.type === 'email') {
+                      const link = await openInMailbox(n.id)
+                      if (!link) toast.error(t('visitor.notifications.mailboxError'))
+                      return
                     }
                     router.push(n.link)
                   }}

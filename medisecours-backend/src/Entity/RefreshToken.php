@@ -51,6 +51,36 @@ class RefreshToken
     #[ORM\Column(length: 60, nullable: true)]
     private ?string $os = null;
 
+    /** Version du navigateur extraite du User-Agent (ex: 131). */
+    #[ORM\Column(length: 30, nullable: true)]
+    private ?string $browserVersion = null;
+
+    /** Version du système d'exploitation (ex: 10/11, 14). */
+    #[ORM\Column(length: 30, nullable: true)]
+    private ?string $osVersion = null;
+
+    /** Modèle de l'appareil quand il est annoncé (ex: Pixel 8, SM-S901B). */
+    #[ORM\Column(length: 120, nullable: true)]
+    private ?string $deviceModel = null;
+
+    /** Empreinte stable de l'appareil (indépendante de l'IP et des versions). */
+    #[ORM\Column(length: 64, nullable: true)]
+    private ?string $deviceFingerprint = null;
+
+    /** Signal local du navigateur (SHA-256 de caractéristiques stables). */
+    #[ORM\Column(length: 64, nullable: true)]
+    private ?string $deviceSignal = null;
+
+    /** Localisation approximative déduite de l'adresse IP publique. */
+    #[ORM\Column(length: 120, nullable: true)]
+    private ?string $city = null;
+
+    #[ORM\Column(length: 120, nullable: true)]
+    private ?string $country = null;
+
+    #[ORM\Column(length: 10, nullable: true)]
+    private ?string $countryCode = null;
+
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $lastActiveAt = null;
 
@@ -85,6 +115,22 @@ class RefreshToken
     public function setBrowser(?string $browser): static { $this->browser = $browser; return $this; }
     public function getOs(): ?string { return $this->os; }
     public function setOs(?string $os): static { $this->os = $os; return $this; }
+    public function getBrowserVersion(): ?string { return $this->browserVersion; }
+    public function setBrowserVersion(?string $browserVersion): static { $this->browserVersion = $browserVersion; return $this; }
+    public function getOsVersion(): ?string { return $this->osVersion; }
+    public function setOsVersion(?string $osVersion): static { $this->osVersion = $osVersion; return $this; }
+    public function getDeviceModel(): ?string { return $this->deviceModel; }
+    public function setDeviceModel(?string $deviceModel): static { $this->deviceModel = $deviceModel; return $this; }
+    public function getDeviceFingerprint(): ?string { return $this->deviceFingerprint; }
+    public function setDeviceFingerprint(?string $deviceFingerprint): static { $this->deviceFingerprint = $deviceFingerprint; return $this; }
+    public function getDeviceSignal(): ?string { return $this->deviceSignal; }
+    public function setDeviceSignal(?string $deviceSignal): static { $this->deviceSignal = $deviceSignal; return $this; }
+    public function getCity(): ?string { return $this->city; }
+    public function setCity(?string $city): static { $this->city = $city; return $this; }
+    public function getCountry(): ?string { return $this->country; }
+    public function setCountry(?string $country): static { $this->country = $country; return $this; }
+    public function getCountryCode(): ?string { return $this->countryCode; }
+    public function setCountryCode(?string $countryCode): static { $this->countryCode = $countryCode; return $this; }
     public function getLastActiveAt(): ?\DateTimeImmutable { return $this->lastActiveAt; }
     public function setLastActiveAt(?\DateTimeImmutable $lastActiveAt): static { $this->lastActiveAt = $lastActiveAt; return $this; }
     public function isTrusted(): bool { return $this->isTrusted; }

@@ -82,7 +82,7 @@ export default function HeroSection() {
             <span className="text-[#3085A2]">{t('visitor.landing.v3.hero.titleAccent')}</span>
           </h1>
 
-          <p className="mt-6 max-w-[1000px] hyphens-auto text-left text-[0.95rem] leading-[1.7] text-[#35506B] dark:text-white/80 sm:text-justify sm:text-[1rem] sm:leading-[1.72] xl:text-[1.12rem] xl:leading-8 xl:hyphens-none">
+          <p className="mt-6 max-w-[1000px] hyphens-auto text-justify text-[0.9rem] leading-[1.7] text-[#35506B] dark:text-white/80 sm:text-[1rem] sm:leading-[1.72] xl:text-[1.12rem] xl:leading-8 xl:hyphens-none">
             <strong className="font-semibold text-[#102237] dark:text-white">{t('visitor.landing.v3.hero.subA')}</strong>
             <span className="font-semibold text-[#3085A2] dark:text-mint-300">{t('visitor.landing.v3.hero.subB1')}</span>
             {t('visitor.landing.v3.hero.subB2')}

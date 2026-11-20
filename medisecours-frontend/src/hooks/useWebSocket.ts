@@ -84,6 +84,8 @@ export function useWebSocket(userId: string, token: string | null, handlers: {
   onRappelSante?: (data: any) => void
   /** Email miroir enregistré dans la boîte de l'utilisateur : met à jour le compteur sans attendre le polling. */
   onNotificationReceived?: (data: { id?: string; type?: string; title?: string; body?: string }) => void
+  /** Nouvelle connexion détectée sur le compte : rafraîchir la liste des appareils. */
+  onDeviceConnected?: (data: { at?: string; device?: string; city?: string | null; country?: string | null; newDevice?: boolean }) => void
 }, role?: string) {
   const [connectedSession, setConnectedSession] = useState<string | null>(null)
   const session = JSON.stringify([userId, token])
@@ -203,6 +205,7 @@ export function useWebSocket(userId: string, token: string | null, handlers: {
           if (evt === 'pharmacie_mise_a_jour' && h.onPharmacieUpdated) h.onPharmacieUpdated(payload)
           if (evt === 'rappel_sante' && h.onRappelSante) h.onRappelSante(payload)
           if (evt === 'notification' && h.onNotificationReceived) h.onNotificationReceived(payload)
+          if (evt === 'device_connected' && h.onDeviceConnected) h.onDeviceConnected(payload)
           if (evt === 'language_changed') {
             const locale = payload?.locale
             if (locale === 'fr' || locale === 'en') {

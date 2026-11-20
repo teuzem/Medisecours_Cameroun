@@ -27,6 +27,7 @@ import {
   UNREAD_MESSAGES_KEY,
   UNREAD_NOTIFICATIONS_KEY,
 } from '../lib/keys'
+import { markAllNotificationsRead, markNotificationRead, openInMailbox } from '../lib/notifications'
 
 const rawFetcher = async (url: string) => {
   const res = await api.get(url)
@@ -52,7 +53,7 @@ interface NotificationContextValue {
   pendingConsultationCount: number
   notificationCount: number
   openNotif: () => Promise<void>
-  dismissNotif: (id: string, href?: string) => Promise<void>
+  dismissNotif: (id: string, href?: string, isEmail?: boolean) => Promise<void>
   clearAllNotifications: () => Promise<void>
   closeNotif: () => void
   notifOpen: boolean
@@ -652,32 +653,24 @@ useEffect(() => {
 
   const closeNotif = useCallback(() => setNotifOpen(false), [])
 
-  const dismissNotif = useCallback(async (id: string, href?: string) => {
+  const dismissNotif = useCallback(async (id: string, href?: string, isEmail = false) => {
     const entityId = id.replace('notif-', '')
     const wasUnread = notifications.some((item) => item.id === id && item.unread)
     setNotifications((prev) => prev.map((item) => (
       item.id === id ? { ...item, unread: false } : item
     )))
     setNotifOpen(false)
-    if (wasUnread) {
-      try {
-        await api.patch(
-          `/api/notifications/${entityId}`,
-          { readAt: new Date().toISOString() },
-          { headers: { 'Content-Type': 'application/merge-patch+json' } },
-        )
-        globalMutate(UNREAD_NOTIFICATIONS_KEY, (data: any) => {
-          if (!data || data.unreadCount <= 0) return { unreadCount: 0 }
-          return { unreadCount: data.unreadCount - 1 }
-        }, { revalidate: false })
-        globalMutate(NOTIFICATIONS_KEY)
-      } catch {
-        setNotifications((prev) => prev.map((item) => (
-          item.id === id ? { ...item, unread: true } : item
-        )))
-        globalMutate(UNREAD_NOTIFICATIONS_KEY)
-        globalMutate(NOTIFICATIONS_KEY)
-      }
+    const marked = await markNotificationRead(Number(entityId))
+    if (!marked && wasUnread) {
+      setNotifications((prev) => prev.map((item) => (
+        item.id === id ? { ...item, unread: true } : item
+      )))
+    }
+    // Email : ouvrir dans la boîte mail réelle plutôt que dans l'application.
+    if (isEmail) {
+      const link = await openInMailbox(Number(entityId))
+      if (!link) window.location.assign(href || '/notifications')
+      return
     }
     if (href) router.push(href)
   }, [notifications, router])
@@ -725,8 +718,7 @@ useEffect(() => {
     globalMutate(UNREAD_NOTIFICATIONS_KEY, { unreadCount: 0 }, false)
 
     try {
-      await api.patch('/api/notifications/mark-all-read')
-      globalMutate(UNREAD_NOTIFICATIONS_KEY)
+      await markAllNotificationsRead()
       globalMutate(NOTIFICATIONS_KEY)
     } catch (err) {
       console.error('[clearAllNotifications] Erreur:', err)

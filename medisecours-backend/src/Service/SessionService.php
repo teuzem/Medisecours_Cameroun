@@ -28,10 +28,11 @@ final class SessionService
 
     /**
      * Crée une session de rafraîchissement. $device transporte l'empreinte
-     * de l'appareil émetteur (userAgent, ipAddress, deviceType, browser, os) ;
-     * lors d'une rotation, elle est copiée depuis le token remplacé.
+     * de l'appareil émetteur (userAgent, ipAddress, deviceType, browser, os,
+     * versions, modèle, empreinte, ville/pays) ; lors d'une rotation, elle est
+     * copiée depuis le token remplacé.
      *
-     * @param array{userAgent?: ?string, ipAddress?: ?string, deviceType?: ?string, browser?: ?string, os?: ?string, lastActiveAt?: ?\DateTimeImmutable, isTrusted?: bool} $device
+     * @param array{userAgent?: ?string, ipAddress?: ?string, deviceType?: ?string, browser?: ?string, os?: ?string, browserVersion?: ?string, osVersion?: ?string, deviceModel?: ?string, deviceFingerprint?: ?string, city?: ?string, country?: ?string, countryCode?: ?string, lastActiveAt?: ?\DateTimeImmutable, isTrusted?: bool} $device
      * @return array{token: string, cookie: Cookie}
      */
     public function createRefreshSession(User $user, ?string $family = null, array $device = []): array
@@ -48,6 +49,14 @@ final class SessionService
             ->setDeviceType($this->nullableTruncate($device['deviceType'] ?? null, 20))
             ->setBrowser($this->nullableTruncate($device['browser'] ?? null, 60))
             ->setOs($this->nullableTruncate($device['os'] ?? null, 60))
+            ->setBrowserVersion($this->nullableTruncate($device['browserVersion'] ?? null, 30))
+            ->setOsVersion($this->nullableTruncate($device['osVersion'] ?? null, 30))
+            ->setDeviceModel($this->nullableTruncate($device['deviceModel'] ?? null, 120))
+            ->setDeviceFingerprint($this->nullableTruncate($device['deviceFingerprint'] ?? null, 64))
+            ->setDeviceSignal($this->nullableTruncate($device['deviceSignal'] ?? null, 64))
+            ->setCity($this->nullableTruncate($device['city'] ?? null, 120))
+            ->setCountry($this->nullableTruncate($device['country'] ?? null, 120))
+            ->setCountryCode($this->nullableTruncate($device['countryCode'] ?? null, 10))
             ->setLastActiveAt($device['lastActiveAt'] ?? $now)
             ->setIsTrusted((bool) ($device['isTrusted'] ?? false));
 
@@ -80,7 +89,7 @@ final class SessionService
     }
 
     /** Empreinte d'appareil du token, pour la rotation. */
-    /** @return array{userAgent?: ?string, ipAddress?: ?string, deviceType?: ?string, browser?: ?string, os?: ?string, lastActiveAt?: ?\DateTimeImmutable, isTrusted?: bool} */
+    /** @return array{userAgent?: ?string, ipAddress?: ?string, deviceType?: ?string, browser?: ?string, os?: ?string, browserVersion?: ?string, osVersion?: ?string, deviceModel?: ?string, deviceFingerprint?: ?string, city?: ?string, country?: ?string, countryCode?: ?string, lastActiveAt?: ?\DateTimeImmutable, isTrusted?: bool} */
     public function deviceFingerprint(RefreshToken $token): array
     {
         return [
@@ -89,17 +98,27 @@ final class SessionService
             'deviceType' => $token->getDeviceType(),
             'browser' => $token->getBrowser(),
             'os' => $token->getOs(),
+            'browserVersion' => $token->getBrowserVersion(),
+            'osVersion' => $token->getOsVersion(),
+            'deviceModel' => $token->getDeviceModel(),
+            'deviceFingerprint' => $token->getDeviceFingerprint(),
+            'deviceSignal' => $token->getDeviceSignal(),
+            'city' => $token->getCity(),
+            'country' => $token->getCountry(),
+            'countryCode' => $token->getCountryCode(),
             'lastActiveAt' => new \DateTimeImmutable(),
             'isTrusted' => $token->isTrusted(),
         ];
     }
 
     /** Empreinte d'appareil depuis la requête courante. */
-    /** @return array{userAgent?: ?string, ipAddress?: ?string, deviceType?: ?string, browser?: ?string, os?: ?string} */
+    /** @return array{userAgent?: ?string, ipAddress?: ?string, deviceType?: ?string, browser?: ?string, os?: ?string, browserVersion?: ?string, osVersion?: ?string, deviceModel?: ?string, deviceFingerprint?: ?string, deviceSignal?: ?string, detailedLabel?: string} */
     public function deviceFromRequest(\Symfony\Component\HttpFoundation\Request $request, DeviceParser $parser): array
     {
         $userAgent = $request->headers->get('User-Agent');
-        $parsed = $parser->parse(is_string($userAgent) ? $userAgent : null);
+        $rawSignal = $request->headers->get('X-Device-Signal');
+        $deviceSignal = is_string($rawSignal) && preg_match('~^[a-f0-9]{64}$~i', $rawSignal) === 1 ? strtolower($rawSignal) : null;
+        $parsed = $parser->parse(is_string($userAgent) ? $userAgent : null, $deviceSignal);
 
         return [
             'userAgent' => is_string($userAgent) ? $userAgent : null,
@@ -107,6 +126,12 @@ final class SessionService
             'deviceType' => $parsed['deviceType'],
             'browser' => $parsed['browser'],
             'os' => $parsed['os'],
+            'browserVersion' => $parsed['browserVersion'],
+            'osVersion' => $parsed['osVersion'],
+            'deviceModel' => $parsed['deviceModel'],
+            'deviceFingerprint' => $parsed['fingerprint'],
+            'deviceSignal' => $deviceSignal,
+            'detailedLabel' => $parsed['detailedLabel'],
         ];
     }
 

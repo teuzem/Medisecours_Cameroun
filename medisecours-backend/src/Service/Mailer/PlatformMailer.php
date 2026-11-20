@@ -65,6 +65,7 @@ final class PlatformMailer implements MailerInterface
         private readonly string $senderName,
         private readonly string $brevoApiKey = '',
         private readonly string $resendApiKey = '',
+        private readonly string $appSecret = '',
     ) {
         $this->runtime['senderEmail'] = trim($senderEmail) !== '' ? trim($senderEmail) : 'support@medisecours.batirlepays.com';
         $this->runtime['senderName'] = trim($senderName) !== '' ? trim($senderName) : 'MediSecours+';
@@ -104,7 +105,11 @@ final class PlatformMailer implements MailerInterface
         }
 
         $subject = trim((string) $message->getSubject());
-        [$brevoPayload, $resendPayload, $sizeEstimate] = $this->buildPayloads($message);
+        $messageId = '<' . bin2hex(random_bytes(16)) . '@medisecours.cm>';
+        // addIdHeader remplace tout Message-ID déjà généré par Symfony Mime.
+        $message->getHeaders()->addIdHeader('Message-ID', $messageId);
+        $this->appendOpenReceipt($message, $messageId);
+        [$brevoPayload, $resendPayload, $sizeEstimate] = $this->buildPayloads($message, $messageId);
         if ($sizeEstimate > self::MAX_PAYLOAD_BYTES) {
             throw new TransportException('Email trop lourd : pièce(s) jointe(s) au-delà de 4 Mo.');
         }
@@ -118,7 +123,7 @@ final class PlatformMailer implements MailerInterface
             try {
                 $this->postJson(self::BREVO_ENDPOINT, ['api-key' => $this->brevoApiKey], $brevoPayload);
                 $this->logger->info('Email envoyé via Brevo', ['to' => $this->recipientsForLog($message), 'subject' => $message->getSubject()]);
-                $this->mirrorToInbox($message, $subject);
+                $this->mirrorToInbox($message, $subject, $messageId);
 
                 return;
             } catch (\Throwable $e) {
@@ -141,7 +146,7 @@ final class PlatformMailer implements MailerInterface
             try {
                 $this->postJson(self::RESEND_ENDPOINT, ['Authorization' => 'Bearer ' . $this->resendApiKey], $resendPayload);
                 $this->logger->info('Email envoyé via Resend', ['to' => $this->recipientsForLog($message), 'subject' => $message->getSubject()]);
-                $this->mirrorToInbox($message, $subject);
+                $this->mirrorToInbox($message, $subject, $messageId);
 
                 return;
             } catch (\Throwable $e) {
@@ -159,7 +164,7 @@ final class PlatformMailer implements MailerInterface
      * Web Push persistante est envoyée aux appareils abonnés — le tap
      * ouvre directement le centre de notification, à la manière de Gmail.
      */
-    private function mirrorToInbox(Email $email, string $subject): void
+    private function mirrorToInbox(Email $email, string $subject, string $messageId): void
     {
         if ($subject === '') {
             return;
@@ -178,7 +183,8 @@ final class PlatformMailer implements MailerInterface
                     ->setType('email')
                     ->setTitle(mb_substr('MediSecours+ : ' . $subject, 0, 160))
                     ->setBody(mb_substr($bodyText, 0, 500))
-                    ->setLink('/notifications');
+                    ->setLink('/notifications')
+                    ->setMessageId($messageId);
                 $this->entityManager->persist($notification);
                 $this->entityManager->flush();
 
@@ -246,6 +252,48 @@ final class PlatformMailer implements MailerInterface
         }
     }
 
+    /**
+     * Accusé d'ouverture : un pixel 1x1 signé permet de marquer l'email comme
+     * lu dans la boîte de l'utilisateur dès que son client charge les images.
+     * Le token ne révèle pas l'identifiant de la notification en clair.
+     */
+    private function appendOpenReceipt(Email $email, string $messageId): void
+    {
+        $html = $email->getHtmlBody();
+        if (!is_string($html) || $html === '') {
+            return;
+        }
+        $token = $this->openReceiptToken($messageId);
+        $url = EmailBrand::SITE_URL . '/api/notifications/track/' . rawurlencode($token) . '.gif';
+        $email->html($html . '<div style="height:1px;width:1px;overflow:hidden;opacity:0"><img src="' . EmailBrand::escape($url) . '" width="1" height="1" alt="" style="display:block;width:1px;height:1px"></div>');
+    }
+
+    public function openReceiptToken(string $messageId): string
+    {
+        $payload = rtrim(strtr(base64_encode($messageId), '+/', '-_'), '=');
+        $signature = hash_hmac('sha256', $messageId, $this->appSecret);
+
+        return $payload . '.' . $signature;
+    }
+
+    /**
+     * Vérifie un token d'accusé d'ouverture et renvoie l'identifiant MIME.
+     */
+    public function verifyOpenReceiptToken(string $token): ?string
+    {
+        $parts = explode('.', $token, 2);
+        if (count($parts) !== 2 || $parts[1] === '') {
+            return null;
+        }
+        $padded = strtr($parts[0], '-_', '+/');
+        $messageId = base64_decode($padded . str_repeat('=', (4 - strlen($padded) % 4) % 4), true);
+        if ($messageId === false || !hash_equals(hash_hmac('sha256', $messageId, $this->appSecret), $parts[1])) {
+            return null;
+        }
+
+        return $messageId;
+    }
+
     private function extractPlainSnippet(Email $email): string
     {
         $text = $email->getTextBody();
@@ -267,7 +315,7 @@ final class PlatformMailer implements MailerInterface
     }
 
     /** @return array{0: array<string, mixed>, 1: array<string, mixed>, 2: int} */
-    private function buildPayloads(Email $email): array
+    private function buildPayloads(Email $email, string $messageId): array
     {
         $senderEmail = $this->runtime['senderEmail'];
         $senderName = $this->runtime['senderName'];
@@ -338,6 +386,10 @@ final class PlatformMailer implements MailerInterface
         if ($attachments !== []) {
             $brevo['attachment'] = $attachments;
         }
+        $brevo['headers'] = [
+            'Message-ID' => $messageId,
+            'X-Mailer' => 'MediSecours-Security/1.0',
+        ];
 
         $resend = [
             'from' => $senderName . ' <' . $senderEmail . '>',
@@ -359,6 +411,10 @@ final class PlatformMailer implements MailerInterface
                 'content' => $attachment['content'],
             ], $attachments);
         }
+        $resend['headers'] = [
+            ['name' => 'Message-ID', 'value' => $messageId],
+            ['name' => 'X-Mailer', 'value' => 'MediSecours-Security/1.0'],
+        ];
 
         return [$brevo, $resend, $size];
     }

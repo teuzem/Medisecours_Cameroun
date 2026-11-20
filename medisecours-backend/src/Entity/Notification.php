@@ -60,6 +60,11 @@ class Notification
     #[Groups(['notification:read'])]
     private ?string $link = null;
 
+    /** Identifiant MIME du message email reflété dans la boîte (pour « Ouvrir dans ma boîte »). */
+    #[ORM\Column(length: 191, nullable: true)]
+    #[Groups(['notification:read'])]
+    private ?string $messageId = null;
+
     #[ORM\Column]
     #[Groups(['notification:read'])]
     private \DateTimeImmutable $createdAt;
@@ -84,6 +89,8 @@ class Notification
     public function setBody(?string $body): static { $this->body = $body; return $this; }
     public function getLink(): ?string { return $this->link; }
     public function setLink(?string $link): static { $this->link = $link; return $this; }
+    public function getMessageId(): ?string { return $this->messageId; }
+    public function setMessageId(?string $messageId): static { $this->messageId = $messageId; return $this; }
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
     public function getReadAt(): ?\DateTimeImmutable { return $this->readAt; }
     public function setReadAt(?\DateTimeImmutable $readAt): static { $this->readAt = $readAt; return $this; }

@@ -254,6 +254,8 @@
       "newInfo": "New information is available.",
       "viewConversation": "View conversation",
       "viewDetails": "View details",
+      "viewEmail": "Open in my inbox",
+      "mailboxError": "Could not open your mailbox. Please open it from your mail app.",
       "markReadError": "Unable to mark this notification as read.",
       "markAllReadSuccess": "All notifications marked as read.",
       "markAllReadError": "Unable to mark all notifications as read.",

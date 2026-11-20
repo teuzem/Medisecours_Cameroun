@@ -1,4 +1,5 @@
 import api from '@/api/axios'
+import { deviceSignalHeaders } from '@/lib/deviceFingerprint'
 
 /** Types et accès API du centre de sécurité du compte. */
 
@@ -53,10 +54,20 @@ export type PasskeyInfo = {
 export type SecuritySession = {
   family: string
   browser: string | null
+  browserVersion: string | null
   os: string | null
+  osVersion: string | null
   deviceType: string | null
+  deviceModel: string | null
   deviceLabel: string
+  deviceFingerprint: string | null
+  engine: string | null
   ipAddress: string | null
+  city: string | null
+  country: string | null
+  countryCode: string | null
+  locationLabel: string | null
+  userAgent: string | null
   createdAt: string
   lastActiveAt: string
   expiresAt: string
@@ -70,6 +81,14 @@ export type AuditEntry = {
   ipAddress: string | null
   deviceLabel: string
   deviceType: string
+  browser: string | null
+  browserVersion: string | null
+  os: string | null
+  osVersion: string | null
+  deviceModel: string | null
+  deviceFingerprint: string | null
+  locationLabel: string | null
+  userAgent: string | null
   metadata: Record<string, unknown>
   createdAt: string
 }
@@ -245,7 +264,7 @@ export async function verifyMfaLogin(payload: {
   factorId?: number
 }): Promise<{ token: string; user: unknown; mfaVerified: boolean }> {
   const { data } = await api.post('/api/auth/mfa/verify', payload, {
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...await deviceSignalHeaders() },
   })
   return data
 }
@@ -267,7 +286,7 @@ export async function fetchLoginPasskeyOptions(ticket?: string): Promise<{ optio
 
 export async function verifyLoginPasskey(challengeTicket: string, response: unknown): Promise<{ token: string; user: unknown; mfaVerified: boolean }> {
   const { data } = await api.post('/api/auth/mfa/passkey-verify', { challengeTicket, response }, {
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...await deviceSignalHeaders() },
   })
   return data
 }

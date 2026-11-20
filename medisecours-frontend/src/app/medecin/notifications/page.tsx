@@ -20,6 +20,7 @@ import {
 import api from '../../../api/axios'
 import { fetcher } from '../../../lib/fetcher'
 import { NOTIFICATIONS_KEY, UNREAD_NOTIFICATIONS_KEY } from '../../../lib/keys'
+import { markAllNotificationsRead, markNotificationRead, openInMailbox } from '../../../lib/notifications'
 import { useAuth } from '../../../hooks/useAuth'
 import LoadingSpinner from '../../../components/ui/LoadingSpinner'
 import EmptyState from '../../../components/ui/EmptyState'
@@ -120,42 +121,33 @@ export default function MedecinNotificationsPage() {
   )
 
   const markAsRead = useCallback(async (notification: NotificationRecord) => {
-    if (notification.readAt) return true
-
     setMarkingId(notification.id)
-    const readAt = new Date().toISOString()
-    try {
-      await api.patch(
-        `/api/notifications/${notification.id}`,
-        { readAt },
-        { headers: { 'Content-Type': 'application/merge-patch+json' } },
-      )
+    const wasUnread = !notification.readAt
+    const marked = await markNotificationRead(notification.id)
+    if (marked && wasUnread) {
+      const readAt = new Date().toISOString()
       await mutate(
         (current) => current?.map((item) => (
           item.id === notification.id ? { ...item, readAt } : item
         )),
         { revalidate: false },
       )
-      globalMutate(
-        UNREAD_NOTIFICATIONS_KEY,
-        (current: { unreadCount?: number } | undefined) => ({
-          unreadCount: Math.max(0, (current?.unreadCount ?? unreadCount) - 1),
-        }),
-        { revalidate: false },
-      )
-      return true
-    } catch {
-      toast.error(t('medecin.notifications.markReadError'))
-      return false
-    } finally {
-      setMarkingId(null)
     }
-  }, [mutate, toast, unreadCount, t])
+    if (!marked) toast.error(t('medecin.notifications.markReadError'))
+    setMarkingId(null)
+    return marked
+  }, [mutate, toast, t])
 
   const openNotification = useCallback(async (notification: NotificationRecord) => {
     await markAsRead(notification)
+    // Un email s'ouvre dans la boîte mail de l'utilisateur, pas en in-app.
+    if (notification.type === 'email') {
+      const link = await openInMailbox(notification.id)
+      if (!link) toast.error(t('medecin.notifications.mailboxError'))
+      return
+    }
     router.push(normalizeLink(notification.link))
-  }, [markAsRead, router])
+  }, [markAsRead, router, toast, t])
 
   const markAllAsRead = useCallback(async () => {
     if (unreadCount === 0) return
@@ -163,14 +155,14 @@ export default function MedecinNotificationsPage() {
     setMarkingAll(true)
     const readAt = new Date().toISOString()
     try {
-      await api.patch('/api/notifications/mark-all-read')
+      await markAllNotificationsRead()
+      const readAt = new Date().toISOString()
       await mutate(
         (current) => current?.map((item) => (
           item.readAt ? item : { ...item, readAt }
         )),
         { revalidate: false },
       )
-      globalMutate(UNREAD_NOTIFICATIONS_KEY, { unreadCount: 0 }, false)
       toast.success(t('medecin.notifications.markAllReadSuccess'))
     } catch {
       toast.error(t('medecin.notifications.markAllReadError'))
@@ -359,7 +351,9 @@ export default function MedecinNotificationsPage() {
                       <span className="mt-2 inline-flex text-xs font-semibold text-[#315FD6] dark:text-mint-300">
                         {notification.type === 'message_received'
                           ? t('medecin.notifications.viewConversation')
-                          : t('medecin.notifications.viewDetails')}
+                          : notification.type === 'email'
+                            ? t('medecin.notifications.viewEmail')
+                            : t('medecin.notifications.viewDetails')}
                       </span>
                     </div>
                     {markingId === notification.id ? (

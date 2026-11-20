@@ -33,7 +33,16 @@ final class SecurityAuditService
             ->setAction($action)
             ->setIpAddress($request?->getClientIp())
             ->setUserAgent(is_string($userAgent) ? mb_substr($userAgent, 0, 500) : null)
-            ->setMetadata(array_merge(['device' => $parsed['label'], 'deviceType' => $parsed['deviceType']], $metadata));
+            ->setMetadata(array_merge([
+            'device' => $parsed['detailedLabel'] ?? $parsed['label'],
+            'deviceType' => $parsed['deviceType'],
+            'browser' => $parsed['browser'],
+            'browserVersion' => $parsed['browserVersion'],
+            'os' => $parsed['os'],
+            'osVersion' => $parsed['osVersion'],
+            'deviceModel' => $parsed['deviceModel'],
+            'deviceFingerprint' => $parsed['fingerprint'],
+        ], $metadata));
 
         try {
             $this->entityManager->persist($entry);
