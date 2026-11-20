@@ -74,8 +74,11 @@ final class NotificationService
         }
 
         $payload = [
-            'title' => $this->sanitizePayloadText($title, 80) !== '' ? $this->sanitizePayloadText($title, 80) : 'MediSecours+',
-            'body' => $this->sanitizePayloadText($body ?? '', self::BODY_MAX_LENGTH),
+            // Comme les applis modernes : le nom de la plateforme est le titre
+            // de la notification sur l'appareil, le détail fait le corps.
+            'title' => 'MediSecours+',
+            'body' => $this->sanitizePayloadText($type === 'security_login' ? $title : $title . ' — ' . ($body ?? ''), self::BODY_MAX_LENGTH),
+            'appName' => 'MediSecours+',
             'url' => is_string($options['url'] ?? null) && str_starts_with($options['url'], '/') ? $options['url'] : ($link ?? '/notifications'),
             'tag' => is_string($options['tag'] ?? null) ? $options['tag'] : 'notif-' . substr(hash('sha256', $type . '|' . $title . '|' . ($body ?? '')), 0, 40),
             'requireInteraction' => (bool) ($options['requireInteraction'] ?? false),

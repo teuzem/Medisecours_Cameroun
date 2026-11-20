@@ -94,7 +94,7 @@ final class SecurityMailerService
             array_values($details),
         ));
 
-        $securityUrl = EmailBrand::SITE_URL . '/securite';
+        $securityUrl = EmailBrand::SITE_URL . SecurityUrl::for($user);
         if ($onlyNewDevice) {
             $subject = 'Connexion depuis un nouvel appareil : ' . $deviceLabel;
             $intro = 'Une connexion à votre compte a été enregistrée depuis ' . EmailBrand::strong('un appareil que vous n’avez pas encore utilisé') . '.';

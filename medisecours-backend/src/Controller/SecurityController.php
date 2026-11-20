@@ -12,6 +12,8 @@ use App\Entity\UserSecurityKey;
 use App\Service\DeviceParser;
 use App\Service\MfaVerificationService;
 use App\Service\SecurityAuditService;
+use App\Service\SecurityUrl;
+use App\Service\Mailer\PlatformMailer;
 use App\Service\SecurityChallengeService;
 use App\Service\SecurityCryptoService;
 use App\Service\SecurityMailerService;
@@ -47,7 +49,63 @@ class SecurityController extends AbstractController
         private readonly SecurityCryptoService $crypto,
         private readonly WebAuthnService $webAuthn,
         private readonly DeviceParser $deviceParser,
+        private readonly PlatformMailer $mailer,
     ) {
+    }
+
+    /** État réel du transport email et des abonnements push (diagnostic). */
+    #[Route('/api/security/mail-diagnostics', name: 'api_security_mail_diagnostics', methods: ['GET'])]
+    public function mailDiagnostics(): JsonResponse
+    {
+        $user = $this->currentUser();
+        if (!$user) {
+            return $this->unauthorized();
+        }
+        $subscriptions = $this->entityManager->getRepository(\App\Entity\PushSubscription::class)->findBy(['user' => $user]);
+
+        return new JsonResponse([
+            'mail' => $this->mailer->diagnostics(),
+            'push' => [
+                'configured' => $this->mailer->diagnostics()['enabled'],
+                'subscriptions' => count($subscriptions),
+            ],
+            'securityHref' => SecurityUrl::for($user),
+        ]);
+    }
+
+    /** Envoie un email de test à l'utilisateur connecté et renvoie l'erreur réelle. */
+    #[Route('/api/security/mail-test', name: 'api_security_mail_test', methods: ['POST'])]
+    public function mailTest(
+        #[Autowire('%app.sender_name%')] string $senderName,
+        #[Autowire('%app.sender_email%')] string $senderEmail,
+    ): JsonResponse
+    {
+        $user = $this->currentUser();
+        if (!$user) {
+            return $this->unauthorized();
+        }
+        $email = (string) $user->getEmail();
+        if ($email === '') {
+            return new JsonResponse(['ok' => false, 'error' => 'Aucune adresse email sur le compte.'], JsonResponse::HTTP_BAD_REQUEST);
+        }
+
+        try {
+            $message = (new \Symfony\Component\Mime\Email())
+                ->from(sprintf('%s <%s>', $senderName, $senderEmail))
+                ->to($email)
+                ->subject('MediSecours+ : email de test')
+                ->html('<p>Test d’envoi depuis votre espace Sécurité MediSecours+.</p>')
+                ->text('Test d’envoi depuis votre espace Sécurité MediSecours+.');
+            $this->mailer->send($message);
+
+            return new JsonResponse(['ok' => true, 'to' => $email]);
+        } catch (\Throwable $e) {
+            return new JsonResponse([
+                'ok' => false,
+                'error' => mb_substr($e->getMessage(), 0, 400),
+                'diagnostics' => $this->mailer->diagnostics(),
+            ], JsonResponse::HTTP_BAD_GATEWAY);
+        }
     }
 
     /** Vue d'ensemble consommée par la page Sécurité. */

@@ -16,24 +16,35 @@ self.addEventListener('push', (event) => {
     data = { title: 'MediSecours+', body: event.data ? event.data.text() : '' }
   }
 
-  const title = data.title || 'MediSecours+ : rappel'
+  const appName = data.appName || 'MediSecours+'
+  const title = data.title || appName
+  const target = data.url || '/notifications'
   const options = {
     body: data.detail || data.body || '',
     icon: '/brand/medisecours-logo.png',
     badge: '/brand/medisecours-logo.png',
-    tag: data.tag || 'medisecours-rappel',
-    renotify: true,
+    tag: data.tag || 'medisecours-notification',
+    renotify: data.renotify !== false,
     requireInteraction: data.requireInteraction !== false,
+    silent: false,
     vibrate: [180, 80, 180],
-    data: { url: data.url || '/patient/notifications' },
+    lang: 'fr',
+    timestamp: Date.now(),
+    actions: [
+      { action: 'open', title: 'Ouvrir' },
+      { action: 'dismiss', title: 'Ignorer' },
+    ],
+    data: { url: target, appName },
   }
 
   event.waitUntil(self.registration.showNotification(title, options))
 })
 
 self.addEventListener('notificationclick', (event) => {
+  const action = event.action
   event.notification.close()
-  const targetUrl = (event.notification.data && event.notification.data.url) || '/patient/notifications'
+  if (action === 'dismiss') return
+  const targetUrl = (event.notification.data && event.notification.data.url) || '/notifications'
 
   event.waitUntil((async () => {
     const allClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })

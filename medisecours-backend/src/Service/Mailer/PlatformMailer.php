@@ -47,6 +47,7 @@ final class PlatformMailer implements MailerInterface
     private const RESEND_ENDPOINT = 'https://api.resend.com/emails';
     private const QUOTA_CACHE_KEY = 'medisecours.mailer.brevo.quota_blocked_until';
     private const AUTH_CACHE_KEY = 'medisecours.mailer.brevo.auth_blocked_until';
+    private const LAST_ERROR_KEY = 'medisecours.mailer.last_error';
     private const AUTH_BLOCK_MINUTES = 30;
     private const MAX_SUBJECT_LENGTH = 180;
     private const MAX_PAYLOAD_BYTES = 4 * 1024 * 1024; // 4 Mo, pièces jointes incluses
@@ -69,6 +70,50 @@ final class PlatformMailer implements MailerInterface
     ) {
         $this->runtime['senderEmail'] = trim($senderEmail) !== '' ? trim($senderEmail) : 'support@medisecours.batirlepays.com';
         $this->runtime['senderName'] = trim($senderName) !== '' ? trim($senderName) : 'MediSecours+';
+    }
+
+    /**
+     * État réel du transport : utile pour comprendre pourquoi aucun email ne
+     * part (clé absente, coupe-circuit, dernière erreur Brevo/Resend...).
+     *
+     * @return array<string, mixed>
+     */
+    public function diagnostics(): array
+    {
+        $lastError = null;
+        try {
+            $item = $this->cache->getItem(self::LAST_ERROR_KEY);
+            if ($item->isHit() && is_array($item->get())) {
+                $lastError = $item->get();
+            }
+        } catch (\Throwable) {
+        }
+
+        return [
+            'enabled' => $this->isEnabled(),
+            'brevoConfigured' => $this->usable($this->brevoApiKey),
+            'resendConfigured' => $this->usable($this->resendApiKey),
+            'brevoQuotaBlockedUntil' => $this->brevoBlockedUntil()?->format(\DateTimeInterface::ATOM),
+            'brevoAuthBlockedUntil' => $this->blockedUntilTimestamp(self::AUTH_CACHE_KEY) > time()
+                ? (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->setTimestamp($this->blockedUntilTimestamp(self::AUTH_CACHE_KEY))->format(\DateTimeInterface::ATOM)
+                : null,
+            'lastError' => $lastError,
+        ];
+    }
+
+    private function recordError(string $provider, string $message, int $status): void
+    {
+        try {
+            $item = $this->cache->getItem(self::LAST_ERROR_KEY);
+            $item->set([
+                'provider' => $provider,
+                'message' => mb_substr($message, 0, 300),
+                'status' => $status,
+                'at' => (new \DateTimeImmutable())->format(\DateTimeInterface::ATOM),
+            ])->expiresAfter(24 * 3600);
+            $this->cache->save($item);
+        } catch (\Throwable) {
+        }
     }
 
     public function isEnabled(): bool
@@ -105,10 +150,12 @@ final class PlatformMailer implements MailerInterface
         }
 
         $subject = trim((string) $message->getSubject());
-        $messageId = '<' . bin2hex(random_bytes(16)) . '@medisecours.cm>';
-        // addIdHeader remplace tout Message-ID déjà généré par Symfony Mime.
-        $message->getHeaders()->addIdHeader('Message-ID', $messageId);
-        $this->appendOpenReceipt($message, $messageId);
+        // addIdHeader() ajoute lui-même les chevrons : on lui passe l'ID brut,
+        // sinon Symfony Mime lève une RfcComplianceException et AUCUN email
+        // ne part (c'était la cause du blocage de tous les envois).
+        $messageIdRaw = bin2hex(random_bytes(16)) . '@medisecours.cm';
+        $message->getHeaders()->addIdHeader('Message-ID', $messageIdRaw);
+        $this->appendOpenReceipt($message, $messageIdRaw);
         [$brevoPayload, $resendPayload, $sizeEstimate] = $this->buildPayloads($message);
         if ($sizeEstimate > self::MAX_PAYLOAD_BYTES) {
             throw new TransportException('Email trop lourd : pièce(s) jointe(s) au-delà de 4 Mo.');
@@ -123,11 +170,12 @@ final class PlatformMailer implements MailerInterface
             try {
                 $this->postJson(self::BREVO_ENDPOINT, ['api-key' => $this->brevoApiKey], $brevoPayload);
                 $this->logger->info('Email envoyé via Brevo', ['to' => $this->recipientsForLog($message), 'subject' => $message->getSubject()]);
-                $this->mirrorToInbox($message, $subject, $messageId);
+                $this->mirrorToInbox($message, $subject, $messageIdRaw);
 
                 return;
             } catch (\Throwable $e) {
                 $errors[] = 'Brevo : ' . $e->getMessage();
+                $this->recordError('Brevo', $e->getMessage(), (int) $e->getCode());
                 if ($this->isQuotaError($e->getMessage(), $e)) {
                     $this->blockBrevoUntilTomorrow();
                     $this->logger->warning('Quota quotidien Brevo épuisé : bascule automatique sur Resend jusqu’à minuit UTC.');
@@ -146,16 +194,19 @@ final class PlatformMailer implements MailerInterface
             try {
                 $this->postJson(self::RESEND_ENDPOINT, ['Authorization' => 'Bearer ' . $this->resendApiKey], $resendPayload);
                 $this->logger->info('Email envoyé via Resend', ['to' => $this->recipientsForLog($message), 'subject' => $message->getSubject()]);
-                $this->mirrorToInbox($message, $subject, $messageId);
+                $this->mirrorToInbox($message, $subject, $messageIdRaw);
 
                 return;
             } catch (\Throwable $e) {
                 $errors[] = 'Resend : ' . $e->getMessage();
+                $this->recordError('Resend', $e->getMessage(), (int) $e->getCode());
                 $this->logger->error('Resend : échec d’envoi.', ['error' => $e->getMessage()]);
             }
         }
 
-        throw new TransportException('Aucun service email disponible. ' . ($errors !== [] ? implode(' | ', $errors) : 'Brevo et Resend ne sont pas configurés.'));
+        $detail = $errors !== [] ? implode(' | ', $errors) : 'Brevo et Resend ne sont pas configurés (BREVO_API_KEY / RESEND_API_KEY absents ou invalides).';
+        $this->recordError('Aucun', $detail, 0);
+        throw new TransportException('Aucun service email disponible. ' . $detail);
     }
 
     /**
@@ -218,6 +269,7 @@ final class PlatformMailer implements MailerInterface
             'title' => 'MediSecours+',
             'body' => mb_substr($subject, 0, 240),
             'detail' => mb_substr($bodyText, 0, 240),
+            'appName' => 'MediSecours+',
             'url' => '/notifications',
             'tag' => 'medisecours-email-' . md5($subject),
             'requireInteraction' => true,

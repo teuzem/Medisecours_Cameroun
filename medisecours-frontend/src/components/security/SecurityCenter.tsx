@@ -29,6 +29,7 @@ import {
 import { registerPasskey } from '@/lib/webauthn'
 import { useWebAuthnSupported } from '@/hooks/useWebAuthnSupported'
 import PushNotificationsSettings from '@/components/settings/PushNotificationsSettings'
+import MailDiagnosticsCard from '@/components/security/MailDiagnosticsCard'
 
 type Locale = 'fr' | 'en'
 
@@ -1652,6 +1653,7 @@ export default function SecurityCenter({ backHref }: { backHref: string }) {
       </div>
 
       <PushNotificationsSettings />
+      <MailDiagnosticsCard />
 
       <SessionsCard />
       <AuditLogCard />

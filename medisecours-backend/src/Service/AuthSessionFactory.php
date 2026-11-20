@@ -156,6 +156,7 @@ final class AuthSessionFactory
 
         // 1) Notification in-app + push : indépendante de la configuration mail.
         //    Même si Brevo/Resend sont indisponibles, l'utilisateur est prévenu.
+        $securityHref = SecurityUrl::for($user);
         try {
             $this->notifications->create(
                 $user,
@@ -163,8 +164,8 @@ final class AuthSessionFactory
                 $newDevice ? 'Connexion depuis un nouvel appareil' : 'Connexion à votre compte',
                 $what . ' · ' . (new \DateTimeImmutable())->format('d/m/Y à H:i')
                     . ($device['city'] ?? null ? ' · ' . $device['city'] : ''),
-                '/securite',
-                ['tag' => 'login-' . substr(md5($what), 0, 16), 'requireInteraction' => $newDevice, 'url' => '/securite'],
+                $securityHref,
+                ['tag' => 'login-' . substr(md5($what), 0, 16), 'requireInteraction' => $newDevice, 'url' => $securityHref],
             );
             $this->entityManager->flush();
         } catch (\Throwable) {

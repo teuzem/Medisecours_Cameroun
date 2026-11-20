@@ -583,6 +583,20 @@
       "title": "Email sending locked",
       "desc": "Email confirmations (6-digit codes) are disabled on the platform. Other two-factor methods (TOTP app, passkey, recovery codes) remain fully operational."
     },
+    "mailTest": {
+      "title": "Email and notification diagnostics",
+      "subtitle": "Check configuration and send a real test message from your account.",
+      "healthy": "Operational",
+      "blocked": "Needs attention",
+      "configured": "configured",
+      "missing": "missing",
+      "pushDevices": "{{count}} device(s) subscribed to notifications",
+      "send": "Send a test email",
+      "sending": "Sending…",
+      "sent": "Test email sent: check your inbox.",
+      "failed": "Sending failed: details below.",
+      "hint": "Sign-in notifications open {{href}}."
+    },
     "advanced": {
       "title": "Advanced protection",
       "subtitle": "The strictest level of protection, inspired by Google's Advanced Protection program.",

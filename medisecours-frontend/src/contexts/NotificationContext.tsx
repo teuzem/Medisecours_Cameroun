@@ -94,6 +94,15 @@ function notificationHref(link: string | null | undefined, user: any): string {
     const base = user?.roles?.includes('ROLE_MEDECIN') ? '/medecin' : '/patient'
     return `${base}/messages${link.slice('/messages'.length)}`
   }
+  // Anciennes notifications créées avec le lien générique : on résout selon le rôle.
+  if (link === '/securite' || link.startsWith('/securite?')) {
+    const roles: string[] = user?.roles ?? []
+    if (roles.includes('ROLE_ADMIN')) return '/admin/securite'
+    if (roles.includes('ROLE_ETABLISSEMENT')) return '/espace-etablissement/securite'
+    if (roles.includes('ROLE_MEDECIN')) return '/medecin/securite'
+    if (roles.includes('ROLE_PERSONNEL')) return '/personnel/securite'
+    return '/patient/securite'
+  }
   return link
 }
 
