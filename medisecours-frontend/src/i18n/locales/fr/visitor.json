@@ -714,7 +714,7 @@
             "preview": [
               "La position et la preuve envoyées depuis le téléphone",
               "L’itinéraire transmis à l’ambulancier, puis les soins sur place",
-              "Le transport jusqu’au CHU et la clôture de l’intervention"
+              "Le transport jusqu'à l'établissement et la clôture de l'intervention"
             ],
             "steps": [
               {
@@ -755,12 +755,12 @@
               {
                 "label": "Transfert",
                 "title": "Le patient est embarqué",
-                "text": "La personne est installée dans le véhicule et le trajet vers le CHU de Yaoundé commence."
+                "text": "La personne est installée dans le véhicule et le trajet vers l’établissement de santé commence."
               },
               {
                 "label": "Admission",
-                "title": "L’équipe du CHU reçoit le patient",
-                "text": "Le patient arrive sur un brancard. L’équipe du CHU prend le relais avec le dossier et la preuve."
+                "title": "L’équipe de l’établissement reçoit le patient",
+                "text": "La personne arrive sur un brancard. L’équipe d’accueil prend le relais avec le dossier et la preuve."
               },
               {
                 "label": "SOS clôture",
@@ -797,14 +797,14 @@
               "gravity": "URGENTE"
             },
             "detailTitle": "Le parcours SOS, étape par étape",
-            "detailIntro": "Vous appuyez sur SOS. Votre position et votre preuve partent, le centre disponible le plus proche est choisi, puis le répondant reçoit l’itinéraire et vient jusqu’à vous. Quand l’état de la personne le demande, le médecin et l’équipe font les premiers soins sur place avant le transfert. Vous voyez chaque étape, jusqu’à l’arrivée au CHU.",
+            "detailIntro": "Une urgence ne prévient pas. Quand vous lancez un SOS, votre position et votre preuve partent. Les médecins et les ambulanciers disponibles autour de vous sont mobilisés et le centre le plus proche est choisi pour envoyer le premier répondant. Une sirène retentit, on vérifie l’urgence, puis le répondant reçoit l’itinéraire et vient jusqu’à vous. Si la situation le demande, les premiers soins sont faits sur place avant le transfert vers un établissement de santé. Vous suivez chaque étape, jusqu’à l’admission.",
             "actorsTitle": "Qui intervient",
             "actors": [
               "Vous, sur votre téléphone, qui envoyez la position et la preuve.",
               "Le manager de l’établissement, qui vérifie l’urgence et décide de la gravité.",
               "Le répondant disponible le plus proche, qui reçoit l’itinéraire, arrive et stabilise la personne avant de repartir.",
               "Le médecin et l’équipe, quand la personne est âgée ou en situation critique.",
-              "L’équipe du CHU, qui reçoit le brancard et clôture le dossier."
+              "L’équipe de l’établissement d’accueil, qui reçoit le brancard et clôture le dossier."
             ],
             "stepsTitle": "Les étapes du parcours",
             "rulesTitle": "Ce que la plateforme regarde",
@@ -821,7 +821,7 @@
               "Fausse alerte : le manager clôture le dossier et coupe la sirène."
             ],
             "outcomeTitle": "Ce que vous voyez à la fin",
-            "outcome": "Vous voyez la prise en charge, le départ, l’arrivée, les soins, le transport et l’arrivée du brancard à l’accueil. Chaque geste reste noté dans le dossier.",
+            "outcome": "À la fin, vous savez qui est intervenu, où la personne a été conduite et comment l’intervention s’est terminée. Chaque geste reste noté dans le dossier.",
             "link": "Voir la page SOS"
           },
           "geo": {

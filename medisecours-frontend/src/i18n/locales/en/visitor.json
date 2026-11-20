@@ -755,12 +755,12 @@
               {
                 "label": "Transfer",
                 "title": "The patient is aboard",
-                "text": "The person is settled in the vehicle and the journey to Yaoundé University Hospital begins."
+                "text": "The person is settled in the vehicle and the journey to the health facility begins."
               },
               {
                 "label": "Admission",
-                "title": "The hospital team receives the patient",
-                "text": "The patient arrives on a stretcher. The hospital team takes over with the file and the proof."
+                "title": "The facility team receives the patient",
+                "text": "The person arrives on a stretcher. The receiving team takes over with the file and the proof."
               },
               {
                 "label": "SOS closed",
@@ -797,14 +797,14 @@
               "gravity": "URGENT"
             },
             "detailTitle": "The SOS journey, step by step",
-            "detailIntro": "You press SOS. Your location and proof go out, the nearest available facility is chosen, then the responder gets the route and comes to you. If the person needs it, the doctor and the team give care on site before the transfer. You follow every step until the hospital.",
+            "detailIntro": "An emergency gives no warning. When you send an SOS, your location and proof go out. The doctors and ambulance workers available around you are alerted and the closest facility is chosen to send the first responder. A siren sounds, the emergency is checked, then the responder gets the route and comes to you. If the person needs it, first aid is given on site before the transfer to a health facility. You follow every step, right through to admission.",
             "actorsTitle": "Who is involved",
             "actors": [
               "You, on your phone, sending the location and the proof.",
               "The facility manager, who checks the emergency and decides the severity.",
               "The closest responder available, who gets the route, arrives and stabilises the person before leaving.",
               "The doctor and the team, when the person is elderly or in a critical state.",
-              "The hospital team, which takes the stretcher and closes the case."
+              "The team at the receiving facility, which takes the stretcher and closes the case."
             ],
             "stepsTitle": "The steps of the journey",
             "rulesTitle": "What the platform looks at",
@@ -821,7 +821,7 @@
               "False alert : the manager closes the case and turns off the siren."
             ],
             "outcomeTitle": "What you see at the end",
-            "outcome": "You see the care, the departure, the arrival, the first aid, the transport and the stretcher reaching admission. Every move stays in the case file.",
+            "outcome": "At the end, you know who responded, where the person was taken and how the intervention ended. Every move stays in the case file.",
             "link": "Open the SOS page"
           },
           "geo": {

@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Users,
   X,
+  XCircle,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -135,7 +136,7 @@ export default function FeatureDetailModal({
                 <ul className="mt-3 space-y-2.5">
                   {rules.map((item, index) => (
                     <li key={index} className="flex gap-2.5 text-[13px] leading-6 text-[#35506B] dark:text-white/70">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#3085A2] dark:bg-mint-300" aria-hidden="true" />
+                      <Check className="mt-1 h-4 w-4 shrink-0 text-[#2F8663] dark:text-mint-300" aria-hidden="true" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -143,13 +144,13 @@ export default function FeatureDetailModal({
               </section>
               <section>
                 <h4 className="flex items-center gap-2 font-display text-[15px] font-bold text-[#102237] dark:text-white">
-                  <AlertTriangle className="h-4 w-4 text-[#D9861D]" aria-hidden="true" />
+                  <XCircle className="h-4 w-4 text-[#C62E3B] dark:text-rose-300" aria-hidden="true" />
                   {errorsTitle}
                 </h4>
                 <ul className="mt-3 space-y-2.5">
                   {errors.map((item, index) => (
                     <li key={index} className="flex gap-2.5 text-[13px] leading-6 text-[#35506B] dark:text-white/70">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D9861D]" aria-hidden="true" />
+                      <X className="mt-1 h-4 w-4 shrink-0 text-[#C62E3B] dark:text-rose-300" aria-hidden="true" />
                       <span>{item}</span>
                     </li>
                   ))}
