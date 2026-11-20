@@ -1,7 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="113" fill="#102237"/>
-  <svg x="103" y="103" width="307" height="307" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" stroke="#FFFFFF" stroke-width="1.7"/>
-    <path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" stroke="#10B981" stroke-width="1.9"/>
+    <rect width="512" height="512" rx="84" fill="#102237"/>
+    <g transform="translate(76.80000000000001 76.80000000000001) scale(0.7)"><g fill="#6EE7B7">
+    <path id="ms-wing" d="M106 74 C 88 42 54 30 12 46 C 34 50 50 60 60 72 C 40 68 24 72 12 84 C 40 86 66 98 82 116 C 94 100 104 88 108 80 Z"/>
+    <use href="#ms-wing" transform="translate(224 0) scale(-1 1)"/>
+    <path d="M104 74 C 86 52 56 44 28 50" fill="none" stroke="#F4F2EE" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+    <path d="M120 74 C 138 52 168 44 196 50" fill="none" stroke="#F4F2EE" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+    <circle cx="112" cy="58" r="21" fill="#102237"/>
+    <path d="M108 46 h8 v8 h8 v8 h-8 v8 h-8 v-8 h-8 v-8 h8 Z" fill="#102237"/>
+    <path d="M108 76 h8 v104 h-8 Z"/>
+    <path d="M112 94 C 88 98 82 122 112 128 C 142 134 142 158 112 164 C 84 170 88 192 112 198" fill="none" stroke="#6EE7B7" stroke-width="9" stroke-linecap="round"/>
+    <path d="M112 94 C 136 98 142 122 112 128 C 82 134 82 158 112 164 C 140 170 136 192 112 198" fill="none" stroke="#3085A2" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="112" cy="201" r="8" fill="#102237"/>
+    <path d="M109 197 h6 v8 h-6 Z" fill="#102237"/>
+  </g></g>
   </svg>
-</svg>

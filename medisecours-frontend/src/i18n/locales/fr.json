@@ -1,4 +1,44 @@
 {
+  "pwa": {
+    "install": {
+      "label": "Installer MediSecours+",
+      "titleIos": "MediSecours+ dans votre poche",
+      "textIos": "Le SOS et vos soins, accessibles depuis l'écran d'accueil.",
+      "titleAndroid": "MediSecours+ sur votre téléphone",
+      "textAndroid": "Une alerte SOS, vos centres et votre dossier en un geste.",
+      "titleDesktop": "MediSecours+ sur votre ordinateur",
+      "textDesktop": "Gardez l'application à portée de clic.",
+      "cta": "Ajouter à l'écran d'accueil",
+      "ctaShort": "Ajouter",
+      "later": "Pas maintenant",
+      "close": "Fermer",
+      "guideIosTitle": "Sur iPhone et iPad",
+      "guideAndroidTitle": "Sur Android",
+      "guideDesktopTitle": "Sur ordinateur",
+      "guideIosText": "Ouvrez cette page dans Safari, puis suivez ces gestes.",
+      "guideAndroidText": "Dans Chrome, ouvrez le menu pour installer l'application.",
+      "guideDesktopText": "Utilisez le bouton d'installation du navigateur.",
+      "iosStep1": "Touchez Partager, en bas de l'écran.",
+      "iosStep2": "Choisissez Sur l'écran d'accueil.",
+      "iosStep3": "Vérifiez le nom, puis touchez Ajouter.",
+      "androidStep1": "Touchez le menu en haut à droite.",
+      "androidStep2": "Choisissez Ajouter à l'écran d'accueil.",
+      "androidStep3": "Confirmez avec Ajouter.",
+      "desktopStep1": "Cliquez sur l'icône d'installation dans la barre d'adresse.",
+      "desktopStep2": "Choisissez Installer.",
+      "desktopStep3": "L'application s'ouvre dans sa propre fenêtre.",
+      "note": "Après l'installation, connectez-vous pour retrouver votre dossier.",
+      "done": "Compris",
+      "cancel": "Annuler"
+    },
+    "offline": {
+      "title": "Pas de connexion",
+      "desc": "Vérifiez votre connexion, puis réessayez. Les pages déjà ouvertes restent disponibles.",
+      "retry": "Réessayer",
+      "home": "Retour à l'accueil",
+      "footer": "MediSecours+, les premiers gestes qui sauvent"
+    }
+  },
   "affiliation": {
     "statut": {
       "EN_ATTENTE": "En attente",
@@ -449,7 +489,7 @@
     "gateError": "L'activation a échoué. Réessayez depuis votre profil, section Sécurité.",
     "gateUnsupported": "Ce navigateur ne prend pas en charge les notifications push.",
     "settingsTitle": "Notifications push sur cet appareil",
-    "settingsSubtitle": "Recevez chaque email et chaque information importante MediSecours+ directement sur cet appareil, comme dans Gmail. La notification reste affichée jusqu'à son ouverture.",
+    "settingsSubtitle": "Recevez vos alertes SOS, vos messages et vos rappels directement sur cet appareil. La notification reste affichée jusqu'à ce que vous l'ouvriez.",
     "stateSubscribed": "Activées sur cet appareil. Un appui ouvre votre boîte de notifications.",
     "stateGranted": "Autorisées par le navigateur mais pas encore abonnées.",
     "stateDenied": "Refusées par le navigateur.",

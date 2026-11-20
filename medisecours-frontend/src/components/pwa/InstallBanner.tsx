@@ -1,10 +1,16 @@
 'use client'
 
-/* Bandeau d'ajout à l'écran d'accueil. Textes courts, sans jargon, alignés
-   sur la page d'accueil. Sur iOS, on guide avec les vrais noms du menu Safari. */
-
 import { useCallback, useEffect, useState } from 'react'
-import { Check, Plus, Share, X } from 'lucide-react'
+import {
+  Check,
+  Download,
+  Monitor,
+  MoreVertical,
+  Plus,
+  Share,
+  X,
+} from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import styles from './InstallBanner.module.css'
 
 type BeforeInstallPromptEvent = Event & {
@@ -13,61 +19,12 @@ type BeforeInstallPromptEvent = Event & {
 }
 
 type Prefs = { dismissedAt: number | null; dismissCount: number; hiddenForever: boolean }
-type Copy = {
-  label: string
-  title: string
-  text: string
-  cta: string
-  later: string
-  close: string
-  guideTitle: string
-  guideText: string
-  step1: string
-  step2: string
-  step3: string
-  note: string
-  done: string
-  cancel: string
-}
+type Device = 'ios' | 'android' | 'desktop'
 
-const KEY = 'medisecours.install-banner.prefs.v1'
+const KEY = 'medisecours.install-banner.prefs.v2'
 const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000
 const MAX_DISMISS = 2
-
-const COPY: Record<'fr' | 'en', Copy> = {
-  fr: {
-    label: 'Ajouter MediSecours+ à votre téléphone',
-    title: 'MediSecours+ sur votre téléphone',
-    text: "Le SOS, les premiers soins et votre dossier médical s'ouvrent en plein écran.",
-    cta: "Ajouter à l'écran d'accueil",
-    later: 'Pas maintenant',
-    close: 'Fermer',
-    guideTitle: 'Sur iPhone et iPad',
-    guideText: "Ouvrez cette page dans Safari pour l'ajouter à votre écran d'accueil.",
-    step1: "Touchez le bouton Partager, en bas de l'écran.",
-    step2: "Choisissez Sur l'écran d'accueil.",
-    step3: 'Vérifiez le nom, puis touchez Ajouter.',
-    note: "Après l'ajout, ouvrez l'application et connectez-vous.",
-    done: 'Compris',
-    cancel: 'Annuler',
-  },
-  en: {
-    label: 'Add MediSecours+ to your phone',
-    title: 'MediSecours+ on your phone',
-    text: 'SOS, first aid and your medical record open full screen.',
-    cta: 'Add to Home Screen',
-    later: 'Not now',
-    close: 'Close',
-    guideTitle: 'On iPhone and iPad',
-    guideText: 'Open this page in Safari to add it to your Home Screen.',
-    step1: 'Tap Share at the bottom of the screen.',
-    step2: 'Choose Add to Home Screen.',
-    step3: 'Check the name, then tap Add.',
-    note: 'After adding it, open the app and sign in.',
-    done: 'Got it',
-    cancel: 'Cancel',
-  },
-}
+const BANNER_CLASS = 'pwa-banner-visible'
 
 function readPrefs(): Prefs {
   try {
@@ -80,44 +37,59 @@ function readPrefs(): Prefs {
         hiddenForever: parsed.hiddenForever === true,
       }
     }
-  } catch { /* stockage indisponible */ }
+  } catch {
+    return { dismissedAt: null, dismissCount: 0, hiddenForever: false }
+  }
   return { dismissedAt: null, dismissCount: 0, hiddenForever: false }
 }
 
 function writePrefs(prefs: Prefs) {
-  try { window.localStorage.setItem(KEY, JSON.stringify(prefs)) } catch { /* ignore */ }
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(prefs))
+  } catch {
+    // stockage indisponible
+  }
 }
 
-function isIOS(): boolean {
-  return /iphone|ipad|ipod/i.test(window.navigator.userAgent)
-    || (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1)
+function detectDevice(): Device {
+  const ua = window.navigator.userAgent
+  if (/iphone|ipad|ipod/i.test(ua) || (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1)) {
+    return 'ios'
+  }
+  if (/android/i.test(ua)) return 'android'
+  return 'desktop'
 }
 
 function isStandalone(): boolean {
   if (window.matchMedia('(display-mode: standalone)').matches) return true
   if ((window.navigator as Navigator & { standalone?: boolean }).standalone === true) return true
-  // Safari sur iOS signale parfois standalone en display-mode: fullscreen.
-  return isIOS() && window.matchMedia('(display-mode: fullscreen)').matches
+  return detectDevice() === 'ios' && window.matchMedia('(display-mode: fullscreen)').matches
 }
 
 export default function InstallBanner() {
-  const language = typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'fr'
-  const text = COPY[language]
+  const { t } = useTranslation()
   const [visible, setVisible] = useState(false)
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null)
   const [showGuide, setShowGuide] = useState(false)
+  const [device, setDevice] = useState<Device>('desktop')
+  const [compact, setCompact] = useState(false)
 
-  const persistDismiss = useCallback(() => {
-    const prefs = readPrefs()
-    const count = prefs.dismissCount + 1
-    writePrefs({ dismissedAt: Date.now(), dismissCount: count, hiddenForever: count >= MAX_DISMISS })
-    setVisible(false)
-    setShowGuide(false)
+  const tr = (key: string) => t(`pwa.install.${key}`)
+
+  useEffect(() => {
+    setDevice(detectDevice())
+    const query = window.matchMedia('(max-width: 980px)')
+    const onResize = () => setCompact(query.matches)
+    onResize()
+    query.addEventListener('change', onResize)
+    return () => query.removeEventListener('change', onResize)
   }, [])
 
   useEffect(() => {
     const onBeforeInstall = (event: Event) => {
       event.preventDefault()
+      const prefs = readPrefs()
+      if (prefs.hiddenForever || isStandalone()) return
       setDeferred(event as BeforeInstallPromptEvent)
       setVisible(true)
     }
@@ -126,6 +98,7 @@ export default function InstallBanner() {
       setVisible(false)
       setShowGuide(false)
     }
+
     window.addEventListener('beforeinstallprompt', onBeforeInstall)
     window.addEventListener('appinstalled', onInstalled)
 
@@ -138,7 +111,7 @@ export default function InstallBanner() {
       if (prefs.hiddenForever || prefs.dismissCount >= MAX_DISMISS) return
       if (prefs.dismissedAt !== null && Date.now() - prefs.dismissedAt < SNOOZE_MS) return
       setVisible(true)
-    }, 80)
+    }, 120)
 
     return () => {
       window.clearTimeout(timer)
@@ -147,8 +120,21 @@ export default function InstallBanner() {
     }
   }, [])
 
+  useEffect(() => {
+    document.documentElement.classList.toggle(BANNER_CLASS, visible)
+    return () => document.documentElement.classList.remove(BANNER_CLASS)
+  }, [visible])
+
+  const persistDismiss = useCallback(() => {
+    const prefs = readPrefs()
+    const count = prefs.dismissCount + 1
+    writePrefs({ dismissedAt: Date.now(), dismissCount: count, hiddenForever: count >= MAX_DISMISS })
+    setVisible(false)
+    setShowGuide(false)
+  }, [])
+
   const addToHomeScreen = async () => {
-    if (!deferred || isIOS()) {
+    if (!deferred || device === 'ios') {
       setShowGuide(true)
       return
     }
@@ -165,58 +151,86 @@ export default function InstallBanner() {
 
   if (!visible) return null
 
+  const title = device === 'ios' ? tr('titleIos') : device === 'android' ? tr('titleAndroid') : tr('titleDesktop')
+  const text = device === 'ios' ? tr('textIos') : device === 'android' ? tr('textAndroid') : tr('textDesktop')
+  const guideTitle = device === 'ios' ? tr('guideIosTitle') : device === 'android' ? tr('guideAndroidTitle') : tr('guideDesktopTitle')
+  const guideText = device === 'ios' ? tr('guideIosText') : device === 'android' ? tr('guideAndroidText') : tr('guideDesktopText')
+  const steps = device === 'ios'
+    ? [tr('iosStep1'), tr('iosStep2'), tr('iosStep3')]
+    : device === 'android'
+      ? [tr('androidStep1'), tr('androidStep2'), tr('androidStep3')]
+      : [tr('desktopStep1'), tr('desktopStep2'), tr('desktopStep3')]
+  const icons = device === 'ios'
+    ? [Share, Plus, Check]
+    : device === 'android'
+      ? [MoreVertical, Plus, Check]
+      : [Download, Check, Monitor]
+
   return (
     <>
-      <aside className={styles.banner} role="region" aria-label={text.label}>
+      <aside className={styles.banner} role="region" aria-label={tr('label')}>
         <div className={styles.inner}>
           <span className={styles.mark} aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" stroke="currentColor" strokeWidth="1.7" />
-              <path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" stroke="#10B981" strokeWidth="1.9" />
-            </svg>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icons/caduceus.svg" width={30} height={30} alt="" />
           </span>
           <div className={styles.copy}>
-            <p className={styles.title}>{text.title}</p>
-            <p className={styles.subtitle}>{text.text}</p>
+            <p className={styles.title}>{title}</p>
+            {!compact && <p className={styles.subtitle}>{text}</p>}
           </div>
           <div className={styles.actions}>
             <button type="button" onClick={() => void addToHomeScreen()} className={styles.primary}>
-              {text.cta}
+              {compact ? tr('ctaShort') : tr('cta')}
             </button>
-            <button type="button" onClick={persistDismiss} className={styles.secondary}>
-              {text.later}
-            </button>
+            {!compact && (
+              <button type="button" onClick={persistDismiss} className={styles.secondary}>
+                {tr('later')}
+              </button>
+            )}
           </div>
-          <button type="button" onClick={persistDismiss} className={styles.close} aria-label={text.close}>
-            <X size={18} aria-hidden="true" />
+          <button type="button" onClick={persistDismiss} className={styles.close} aria-label={tr('close')}>
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
       </aside>
 
       {showGuide && (
         <div className={styles.backdrop} onClick={() => setShowGuide(false)}>
-          <div className={styles.sheet} role="dialog" aria-modal="true" aria-label={text.guideTitle} onClick={(event) => event.stopPropagation()}>
+          <div
+            className={styles.sheet}
+            role="dialog"
+            aria-modal="true"
+            aria-label={guideTitle}
+            onClick={(event) => event.stopPropagation()}
+          >
             <div className={styles.sheetHead}>
               <div>
-                <p className={styles.sheetTitle}>{text.guideTitle}</p>
-                <p className={styles.sheetText}>{text.guideText}</p>
+                <p className={styles.sheetTitle}>{guideTitle}</p>
+                <p className={styles.sheetText}>{guideText}</p>
               </div>
-              <button type="button" onClick={() => setShowGuide(false)} className={styles.sheetClose} aria-label={text.close}>
+              <button type="button" onClick={() => setShowGuide(false)} className={styles.sheetClose} aria-label={tr('close')}>
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
             <ol className={styles.steps}>
-              <li><span className={styles.number}>1</span><span>{text.step1}</span><Share size={17} aria-hidden="true" /></li>
-              <li><span className={styles.number}>2</span><span>{text.step2}</span><Plus size={17} aria-hidden="true" /></li>
-              <li><span className={styles.number}>3</span><span>{text.step3}</span><Check size={17} aria-hidden="true" /></li>
+              {steps.map((step, index) => {
+                const Icon = icons[index]
+                return (
+                  <li key={step}>
+                    <span className={styles.number}>{index + 1}</span>
+                    <span>{step}</span>
+                    <Icon size={17} aria-hidden="true" />
+                  </li>
+                )
+              })}
             </ol>
-            <p className={styles.note}>{text.note}</p>
+            <p className={styles.note}>{tr('note')}</p>
             <div className={styles.sheetActions}>
               <button type="button" onClick={() => setShowGuide(false)} className={styles.secondary}>
-                {text.cancel}
+                {tr('cancel')}
               </button>
               <button type="button" onClick={persistDismiss} className={styles.done}>
-                {text.done}
+                {tr('done')}
               </button>
             </div>
           </div>

@@ -2570,3 +2570,12 @@ html.ms-demo-embed body {
   height: 100%;
   overflow: hidden;
 }
+
+/* Quand le bandeau d'installation est affiché, le header fixe descend de
+   sa hauteur. Sans ce décalage, le bandeau opaque recouvrait la navigation. */
+html.pwa-banner-visible #app-topbar {
+  top: 56px;
+}
+html.pwa-banner-visible #app-topbar + div {
+  margin-top: 56px;
+}

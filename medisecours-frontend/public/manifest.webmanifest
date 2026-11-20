@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "MediSecours+, les premiers gestes qui sauvent",
+  "name": "MediSecours+",
   "short_name": "MediSecours+",
-  "description": "Premiers gestes qui sauvent, SOS suivi jusqu'à l'hôpital, centres de santé et dossier médical au Cameroun.",
+  "description": "Une urgence ne prévient pas. Envoyez un SOS suivi jusqu'à l'hôpital, trouvez un centre proche et gardez votre dossier médical dans votre poche.",
   "lang": "fr",
   "dir": "ltr",
   "start_url": "/",
@@ -24,7 +24,7 @@
     {
       "name": "Alerte SOS",
       "short_name": "SOS",
-      "description": "Lancer une alerte d'urgence géolocalisée",
+      "description": "Envoyer une alerte SOS depuis votre position",
       "url": "/sos",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
     },

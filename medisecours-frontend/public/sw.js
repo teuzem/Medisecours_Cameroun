@@ -1,6 +1,6 @@
-/* MediSecours+ service worker v4 : offline, cache, push, installation. */
-const CACHE = 'medisecours-v4';
-const RUNTIME = 'medisecours-runtime-v4';
+/* MediSecours+ service worker v5 : offline, cache, push, installation. */
+const CACHE = 'medisecours-v5';
+const RUNTIME = 'medisecours-runtime-v5';
 const SHELL = [
   '/',
   '/offline',
@@ -8,6 +8,7 @@ const SHELL = [
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/apple-touch-icon-180.png',
+  '/icons/caduceus.svg',
   '/brand/medisecours-logo.png',
 ];
 

@@ -1,84 +1,114 @@
-/**
- * Génère les icônes PWA de MediSecours+.
- *
- * Le symbole est l'icône `heart-pulse` de Lucide, copiée telle quelle depuis
- * lucide-react (licence ISC). Aucun dessin généré, aucun dégradé, aucun motif.
- * Source : node_modules/lucide-react/dist/esm/icons/heart-pulse.mjs
- *
- * Usage : node scripts/generate-pwa-assets.cjs
+/*
+ * Génère toutes les icônes et les splash screens de la PWA à partir d'un seul
+ * dessin vectoriel : le caducée medical. Aucune image générée par IA, aucun
+ * motif aléatoire. Une seule source, déclinée proprement pour chaque plateforme.
  */
-const sharp = require('sharp');
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs')
+const path = require('node:path')
+const sharp = require('sharp')
 
-const OUT = path.join(__dirname, '..', 'public', 'icons');
-fs.mkdirSync(OUT, { recursive: true });
+const root = path.join(__dirname, '..')
+const publicDir = path.join(root, 'public')
+const iconsDir = path.join(publicDir, 'icons')
+const splashDir = path.join(publicDir, 'splash')
+const appDir = path.join(root, 'src', 'app')
 
-const NAVY = '#102237';
-const WHITE = '#FFFFFF';
-const MINT = '#10B981';
+for (const dir of [iconsDir, splashDir]) {
+  fs.mkdirSync(dir, { recursive: true })
+}
 
-// Tracés officiels Lucide heart-pulse, 24x24, tels qu'ils sont livrés.
-const HEART = 'M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5';
-const PULSE = 'M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27';
+const source = fs.readFileSync(path.join(iconsDir, 'caduceus.svg'), 'utf8')
+const caduceus = source
+  .replace(/<svg[^>]*>/, '')
+  .replace(/<\/svg>/, '')
+  .trim()
 
-function iconSvg({ size = 512, fullBleed = false, monochrome = false, scale = 1 } = {}) {
-  const radius = fullBleed ? 0 : Math.round(size * 0.22);
-  const background = monochrome ? '' : `<rect width="${size}" height="${size}" rx="${radius}" fill="${NAVY}"/>`;
-  const glyph = Math.round(size * (fullBleed ? 0.52 : 0.6) * scale);
-  const x = Math.round((size - glyph) / 2);
-  const y = x;
+function mark(primary, dark, light) {
+  return caduceus
+    .replace(/#1E7A93/g, primary)
+    .replace(/#102237/g, dark)
+    .replace(/#FFFFFF/g, light)
+}
 
+function iconSvg({ size, background, primary, dark, light, scale = 0.72, radius = 0 }) {
+  const shift = (size * (1 - scale)) / 2
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-  ${background}
-  <svg x="${x}" y="${y}" width="${glyph}" height="${glyph}" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="${HEART}" stroke="${WHITE}" stroke-width="1.7"/>
-    <path d="${PULSE}" stroke="${monochrome ? WHITE : MINT}" stroke-width="1.9"/>
-  </svg>
-</svg>`;
+    <rect width="${size}" height="${size}" rx="${radius}" fill="${background}"/>
+    <g transform="translate(${shift} ${shift}) scale(${scale})">${mark(primary, dark, light)}</g>
+  </svg>`
 }
 
-async function png(svg, name, size) {
-  await sharp(Buffer.from(svg)).resize(size, size).png({ compressionLevel: 9 }).toFile(path.join(OUT, name));
-  console.log('✓', name);
+async function png(svg, target) {
+  await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(target)
 }
 
-/** ICO avec image PNG intégrée, lisible par Chrome, Edge, Safari et Firefox. */
-function wrapIco(pngBuffer, size) {
-  const header = Buffer.alloc(22);
-  header.writeUInt16LE(0, 0);
-  header.writeUInt16LE(1, 2);
-  header.writeUInt16LE(1, 4);
-  header.writeUInt8(size, 6);
-  header.writeUInt8(size, 7);
-  header.writeUInt8(0, 8);
-  header.writeUInt8(0, 9);
-  header.writeUInt16LE(1, 10);
-  header.writeUInt16LE(32, 12);
-  header.writeUInt32LE(pngBuffer.length, 14);
-  header.writeUInt32LE(22, 18);
-  return Buffer.concat([header, pngBuffer]);
+async function ico(svg, target) {
+  const buffer = await sharp(Buffer.from(svg)).png().toBuffer()
+  const header = Buffer.alloc(6)
+  header.writeUInt16LE(0, 0)
+  header.writeUInt16LE(1, 2)
+  header.writeUInt16LE(1, 4)
+  const entry = Buffer.alloc(16)
+  entry[0] = 32
+  entry[1] = 32
+  entry.writeUInt16LE(1, 4)
+  entry.writeUInt16LE(32, 6)
+  entry.writeUInt32LE(buffer.length, 8)
+  entry.writeUInt32LE(22, 12)
+  fs.writeFileSync(target, Buffer.concat([header, entry, buffer]))
 }
 
 async function main() {
-  await png(iconSvg({ size: 192 }), 'icon-192.png', 192);
-  await png(iconSvg({ size: 512 }), 'icon-512.png', 512);
-  await png(iconSvg({ size: 512, fullBleed: true, scale: 0.86 }), 'icon-maskable-512.png', 512);
-  await png(iconSvg({ size: 512, monochrome: true, fullBleed: true, scale: 1 }), 'icon-monochrome-512.png', 512);
-  await png(iconSvg({ size: 180, fullBleed: true, scale: 0.9 }), 'apple-touch-icon-180.png', 180);
-  await png(iconSvg({ size: 64, fullBleed: true, scale: 0.92 }), 'favicon-64.png', 64);
-  await png(iconSvg({ size: 32, fullBleed: true, scale: 0.94 }), 'favicon-32.png', 32);
+  // Icônes d'application
+  await png(iconSvg({ size: 192, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', scale: 0.7, radius: 32 }), path.join(iconsDir, 'icon-192.png'))
+  await png(iconSvg({ size: 512, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', scale: 0.7, radius: 84 }), path.join(iconsDir, 'icon-512.png'))
+  await png(iconSvg({ size: 512, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', scale: 0.58 }), path.join(iconsDir, 'icon-maskable-512.png'))
+  await png(iconSvg({ size: 512, background: '#FFFFFF', primary: '#102237', dark: '#102237', light: '#FFFFFF', scale: 0.72 }), path.join(iconsDir, 'icon-monochrome-512.png'))
+  await png(iconSvg({ size: 180, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', scale: 0.68, radius: 28 }), path.join(iconsDir, 'apple-touch-icon-180.png'))
+  await png(iconSvg({ size: 64, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', scale: 0.72, radius: 10 }), path.join(iconsDir, 'favicon-64.png'))
+  const small = iconSvg({ size: 32, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', scale: 0.74, radius: 5 })
+  await png(small, path.join(iconsDir, 'favicon-32.png'))
+  await ico(small, path.join(appDir, 'favicon.ico'))
+  await png(iconSvg({ size: 512, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', scale: 0.7, radius: 84 }), path.join(appDir, 'apple-icon.png'))
+  fs.writeFileSync(path.join(appDir, 'icon.svg'), iconSvg({ size: 512, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', scale: 0.7, radius: 84 }))
 
-  const faviconPng = await sharp(Buffer.from(iconSvg({ size: 32, fullBleed: true, scale: 0.94 }))).png().toBuffer();
-  fs.writeFileSync(path.join(__dirname, '..', 'src', 'app', 'favicon.ico'), wrapIco(faviconPng, 32));
-  console.log('✓ src/app/favicon.ico');
+  // Splash screens : fond sobre, caducée centré, aucun texte, aucun motif.
+  const screens = [
+    ['iphone-1170x2532', 1170, 2532],
+    ['iphone-1179x2556', 1179, 2556],
+    ['iphone-1290x2796', 1290, 2796],
+    ['iphone-1284x2778', 1284, 2778],
+    ['iphone-1125x2436', 1125, 2436],
+    ['iphone-828x1792', 828, 1792],
+    ['iphone-750x1334', 750, 1334],
+    ['ipad-1536x2048', 1536, 2048],
+    ['ipad-1668x2388', 1668, 2388],
+    ['ipad-2048x2732', 2048, 2732],
+  ]
 
-  fs.writeFileSync(path.join(__dirname, '..', 'src', 'app', 'icon.svg'), iconSvg({ size: 512 }), 'utf8');
-  await sharp(Buffer.from(iconSvg({ size: 180, fullBleed: true, scale: 0.9 }))).png().toFile(path.join(__dirname, '..', 'src', 'app', 'apple-icon.png'));
-  console.log('✓ src/app/icon.svg + src/app/apple-icon.png');
+  for (const [name, width, height] of screens) {
+    const markSize = Math.round(Math.min(width, height) * 0.32)
+    const x = Math.round((width - markSize) / 2)
+    const y = Math.round((height - markSize) / 2)
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+      <defs>
+        <radialGradient id="bg" cx="50%" cy="42%" r="72%">
+          <stop offset="0%" stop-color="#163A55"/>
+          <stop offset="58%" stop-color="#102237"/>
+          <stop offset="100%" stop-color="#0B1929"/>
+        </radialGradient>
+      </defs>
+      <rect width="${width}" height="${height}" fill="url(#bg)"/>
+      <circle cx="${Math.round(width / 2)}" cy="${Math.round(height / 2)}" r="${Math.round(Math.min(width, height) * 0.34)}" fill="#3085A2" opacity="0.1"/>
+      <g transform="translate(${x} ${y}) scale(${markSize / 224})">${mark('#6EE7B7', '#FFFFFF', '#102237')}</g>
+    </svg>`
+    await png(svg, path.join(splashDir, `${name}.png`))
+  }
+
+  console.log('Assets PWA générés : icônes, favicon et 10 splash screens.')
 }
 
 main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+  console.error(error)
+  process.exit(1)
+})

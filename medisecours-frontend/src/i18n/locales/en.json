@@ -1,4 +1,44 @@
 {
+  "pwa": {
+    "install": {
+      "label": "Install MediSecours+",
+      "titleIos": "MediSecours+ in your pocket",
+      "textIos": "SOS and care, one tap from your Home Screen.",
+      "titleAndroid": "MediSecours+ on your phone",
+      "textAndroid": "An SOS alert, nearby centres and your record in one tap.",
+      "titleDesktop": "MediSecours+ on your computer",
+      "textDesktop": "Keep the app within reach of your mouse.",
+      "cta": "Add to Home Screen",
+      "ctaShort": "Add",
+      "later": "Not now",
+      "close": "Close",
+      "guideIosTitle": "On iPhone and iPad",
+      "guideAndroidTitle": "On Android",
+      "guideDesktopTitle": "On a computer",
+      "guideIosText": "Open this page in Safari, then follow these steps.",
+      "guideAndroidText": "In Chrome, open the menu to install the app.",
+      "guideDesktopText": "Use your browser's install button.",
+      "iosStep1": "Tap Share at the bottom of the screen.",
+      "iosStep2": "Choose Add to Home Screen.",
+      "iosStep3": "Check the name, then tap Add.",
+      "androidStep1": "Tap the menu in the top right corner.",
+      "androidStep2": "Choose Add to Home Screen.",
+      "androidStep3": "Confirm with Add.",
+      "desktopStep1": "Click the install icon in the address bar.",
+      "desktopStep2": "Choose Install.",
+      "desktopStep3": "The app opens in its own window.",
+      "note": "After installing, sign in to find your record again.",
+      "done": "Got it",
+      "cancel": "Cancel"
+    },
+    "offline": {
+      "title": "No connection",
+      "desc": "Check your connection, then try again. Pages you already opened stay available offline.",
+      "retry": "Try again",
+      "home": "Back to home",
+      "footer": "MediSecours+, first aid that saves lives"
+    }
+  },
   "affiliation": {
     "statut": {
       "EN_ATTENTE": "Pending",

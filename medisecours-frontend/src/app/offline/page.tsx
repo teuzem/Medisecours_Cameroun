@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import { RefreshCw, WifiOff, Home, HeartPulse } from 'lucide-react'
+import { RefreshCw, WifiOff, Home } from 'lucide-react'
 
 export default function OfflinePage() {
   const { t } = useTranslation()
@@ -31,8 +31,9 @@ export default function OfflinePage() {
           {t('pwa.offline.home', "Retour à l'accueil")}
         </Link>
         <p className="mt-6 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[#14735A] dark:text-emerald-300">
-          <HeartPulse className="h-3.5 w-3.5" aria-hidden="true" />
-          MediSecours+ · Les premiers gestes qui sauvent
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons/caduceus.svg" width={16} height={16} alt="" />
+          {t('pwa.offline.footer', 'MediSecours+, les premiers gestes qui sauvent')}
         </p>
       </div>
     </main>
