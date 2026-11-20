@@ -3,6 +3,7 @@ import "./globals.css"
 import Providers from "./providers"
 import ThemeInit from "../components/ui/ThemeInit"
 import InstallBanner from "../components/pwa/InstallBanner"
+import ServiceWorkerRegistrar from "../components/pwa/ServiceWorkerRegistrar"
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://medisecours.batirlepays.com"
 
@@ -80,7 +81,6 @@ export const metadata: Metadata = {
   },
   formatDetection: { telephone: true, date: false, address: false, email: false },
   other: {
-    "theme-color": "#0C1A2C",
     "apple-mobile-web-app-capable": "yes",
     "mobile-web-app-capable": "yes",
     "application-name": "MediSecours+",
@@ -92,10 +92,9 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#0C1A2C" },
-    { media: "(prefers-color-scheme: dark)", color: "#0C1A2C" },
-  ],
+  // Une seule balise : les variantes light/dark multipliaient les `theme-color`
+  // et pouvaient empêcher les navigateurs de peindre la barre d'installation.
+  themeColor: "#0C1A2C",
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -108,6 +107,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="min-h-dvh flex flex-col">
         <InstallBanner />
+        <ServiceWorkerRegistrar />
         <ThemeInit />
         <Providers>{children}</Providers>
       </body>

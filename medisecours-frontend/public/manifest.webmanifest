@@ -1,14 +1,74 @@
 {
-  "name": "MediSecours+",
+  "id": "/",
+  "name": "MediSecours+ — Les premiers gestes qui sauvent",
   "short_name": "MediSecours+",
-  "description": "Les premiers gestes qui sauvent. Urgences SOS, centres de santé et dossier médical au Cameroun.",
+  "description": "Urgences SOS géolocalisées, premiers soins, carte des centres de santé, dossier médical et rappels de santé. Tout le parcours de soins au Cameroun, dans une application installable.",
   "lang": "fr",
+  "dir": "ltr",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#F4F2EE",
-  "theme_color": "#102237",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0C1A2C",
+  "theme_color": "#0C1A2C",
+  "categories": ["medical", "health", "medical-help", "utilities"],
   "icons": [
-    { "src": "/apple-icon.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
-  ]
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon-monochrome-512.png", "sizes": "512x512", "type": "image/png", "purpose": "monochrome" },
+    { "src": "/icons/apple-touch-icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Alerte SOS",
+      "short_name": "SOS",
+      "description": "Déclencher une alerte d'urgence géolocalisée",
+      "url": "/sos",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Premiers soins",
+      "short_name": "Premiers soins",
+      "description": "Le bon geste, au bon moment",
+      "url": "/premiers-soins",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Trouver un centre",
+      "short_name": "Centres",
+      "description": "Carte des établissements de santé partenaires",
+      "url": "/carte",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/icons/screenshot-desktop.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "MediSecours+ : urgences, soins et dossier médical"
+    },
+    {
+      "src": "/icons/screenshot-mobile.png",
+      "sizes": "750x1334",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "MediSecours+ dans votre poche"
+    }
+  ],
+  "share_target": {
+    "action": "/recherche",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "title": "q",
+      "text": "q",
+      "url": "q"
+    }
+  },
+  "prefer_related_applications": false,
+  "related_applications": []
 }

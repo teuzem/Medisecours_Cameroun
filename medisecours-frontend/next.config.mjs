@@ -70,7 +70,29 @@ const nextConfig = {
       '',
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }]
+    return [
+      // Le service worker doit toujours être revalidé : un SW périmé empêcherait
+      // l'installation PWA et la réception des notifications push après un déploiement.
+      {
+        source: '/sw.js',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
+          { key: 'Service-Worker-Allowed', value: '/' },
+        ],
+      },
+      {
+        source: '/manifest.webmanifest',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, must-revalidate' }],
+      },
+      {
+        source: '/.well-known/:path*',
+        headers: [
+          { key: 'Content-Type', value: 'application/json' },
+          { key: 'Cache-Control', value: 'public, max-age=3600' },
+        ],
+      },
+      { source: '/:path*', headers: securityHeaders },
+    ]
   },
 }
 

@@ -1,0 +1,125 @@
+/* Bannière d'installation — charte « Protocole mural » : navy, mint, angles droits. */
+
+.banner {
+  position: relative;
+  z-index: 200;
+  background: linear-gradient(100deg, #0C1A2C 0%, #142C4A 62%, #103A38 100%);
+  color: #FFFFFF;
+  border-bottom: 1px solid rgba(16, 185, 129, 0.35);
+  box-shadow: 0 4px 0 rgba(12, 26, 44, 0.16);
+}
+
+.inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 12px clamp(16px, 3vw, 40px);
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  border-radius: 8px;
+  background: rgba(16, 185, 129, 0.14);
+  color: #34D399;
+}
+
+.copy { min-width: 0; flex: 1; }
+.title { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+.subtitle { margin: 3px 0 0; font-size: 12px; line-height: 1.45; color: rgba(226, 237, 247, 0.78); }
+
+.actions { display: flex; flex: none; align-items: center; gap: 10px; }
+
+.install {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 4px;
+  background: #10B981;
+  color: #06271C;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.install:hover { background: #34D399; transform: translateY(-1px); }
+.install:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+
+.later {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: rgba(226, 237, 247, 0.75);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.later:hover { color: #FFFFFF; text-decoration: underline; }
+
+.close {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: rgba(226, 237, 247, 0.65);
+  cursor: pointer;
+}
+.close:hover { background: rgba(255, 255, 255, 0.1); color: #FFFFFF; }
+
+.sheetBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(6, 16, 31, 0.62);
+}
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  padding: 20px;
+  border: 1px solid #E7E4DC;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #132B45;
+  box-shadow: 0 18px 50px rgba(6, 16, 31, 0.3);
+}
+.sheetHead { position: relative; display: flex; align-items: center; gap: 12px; padding-right: 34px; }
+.sheetHead .close { top: 4px; right: -6px; transform: none; color: #6B7280; }
+.sheetIcon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 8px; background: #E7F7F0; color: #14735A; }
+.sheetTitle { margin: 0; font-size: 15px; font-weight: 800; }
+.sheetSub { margin: 2px 0 0; font-size: 12px; color: #6B7280; }
+.steps { display: grid; gap: 10px; margin: 18px 0; padding: 0; list-style: none; }
+.steps li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #E7E4DC; border-radius: 6px; font-size: 13px; font-weight: 600; }
+.steps li span { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #0C1A2C; color: #FFFFFF; font-size: 11px; }
+.steps li svg { margin-left: auto; flex: none; color: #10B981; }
+.sheetDone { width: 100%; min-height: 42px; border: 0; border-radius: 4px; background: #10B981; color: #06271C; font-size: 13px; font-weight: 800; cursor: pointer; }
+
+@media (max-width: 820px) {
+  .inner { flex-wrap: wrap; gap: 10px; padding: 10px 44px 10px 14px; }
+  .mark { width: 38px; height: 38px; }
+  .copy { flex-basis: calc(100% - 48px); }
+  .subtitle { display: none; }
+  .actions { width: 100%; }
+  .install { flex: 1; justify-content: center; }
+}
