@@ -1,6 +1,6 @@
-/* MediSecours+ service worker v5 : offline, cache, push, installation. */
-const CACHE = 'medisecours-v5';
-const RUNTIME = 'medisecours-runtime-v5';
+/* MediSecours+ service worker v6 : offline, cache, push, installation. */
+const CACHE = 'medisecours-v6';
+const RUNTIME = 'medisecours-runtime-v6';
 const SHELL = [
   '/',
   '/offline',
@@ -53,8 +53,24 @@ async function navigationHandler(request) {
   }
 }
 
-/** Cache d'abord pour les assets immuables (Next.js hachés, images, polices). */
-async function assetHandler(request) {
+/**
+ * Assets : réseau d'abord pour les chunks JavaScript (ils changent à chaque
+ * déploiement et un ancien chunk cassait l'application après une mise à jour),
+ * cache d'abord pour les images et polices qui sont immuables.
+ */
+async function assetHandler(request, networkFirst) {
+  if (networkFirst) {
+    try {
+      const response = await fetch(request);
+      if (response && response.ok) {
+        const cache = await caches.open(RUNTIME);
+        cache.put(request, response.clone());
+      }
+      return response;
+    } catch {
+      return (await caches.match(request)) || Response.error();
+    }
+  }
   const cached = await caches.match(request);
   if (cached) {
     fetch(request).then((response) => {
@@ -83,6 +99,14 @@ self.addEventListener('fetch', (event) => {
   }
   if (
     url.pathname.startsWith('/_next/static/') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.mjs') ||
+    url.pathname.endsWith('.css')
+  ) {
+    event.respondWith(assetHandler(request, true));
+    return;
+  }
+  if (
     url.pathname.startsWith('/icons/') ||
     url.pathname.startsWith('/brand/') ||
     url.pathname.startsWith('/images/') ||
@@ -90,7 +114,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('.png') ||
     url.pathname.endsWith('.svg')
   ) {
-    event.respondWith(assetHandler(request));
+    event.respondWith(assetHandler(request, false));
   }
 });
 

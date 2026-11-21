@@ -878,34 +878,49 @@
                 "text": "Depuis votre téléphone, vous ouvrez l’annuaire des médecins de la plateforme."
               },
               {
-                "label": "Filtres",
-                "title": "Vous trouvez le bon praticien",
-                "text": "Vous filtrez par spécialité et par établissement. Le dentiste disponible apparaît avec son point vert."
+                "label": "Spécialité",
+                "title": "Vous choisissez la spécialité",
+                "text": "Vous appliquez le filtre dentaire. La liste se met à jour immédiatement."
+              },
+              {
+                "label": "Établissement",
+                "title": "Vous précisez l’établissement",
+                "text": "Vous choisissez l’Hôpital Central de Yaoundé. Les résultats se resserrent encore."
+              },
+              {
+                "label": "Service",
+                "title": "Vous choisissez le service",
+                "text": "Vous sélectionnez Urgences dentaires. Seuls les praticiens du service restent affichés."
+              },
+              {
+                "label": "Disponibilité",
+                "title": "Vous filtrez les disponibilités",
+                "text": "Vous cochez Disponible maintenant. Le bon dentiste apparaît avec son point vert."
               },
               {
                 "label": "Profil",
                 "title": "Vous ouvrez son profil",
-                "text": "Vous voyez ses services, ses horaires, ses établissements et ses disponibilités."
+                "text": "Voyez sa photo, ses horaires, son établissement et ses services."
               },
               {
                 "label": "Réservation",
                 "title": "Vous choisissez le créneau",
-                "text": "Le formulaire se remplit avec vos informations. Vous choisissez le jour et l’heure selon les disponibilités."
+                "text": "Le formulaire est prérempli avec vos informations. Vous choisissez le jour et l’heure."
               },
               {
                 "label": "Paiement",
                 "title": "Le paiement est validé",
-                "text": "Vous réglez la consultation. Le paiement est confirmé immédiatement."
+                "text": "Vous réglez la consultation et le paiement est confirmé immédiatement."
               },
               {
                 "label": "Lien",
                 "title": "Le lien de réunion arrive",
-                "text": "Un lien Google Meet est généré et envoyé au patient avec le rappel du rendez-vous."
+                "text": "Un lien Google Meet est envoyé au patient avec le rappel du rendez-vous."
               },
               {
                 "label": "Consultation",
                 "title": "La consultation commence",
-                "text": "À l’heure dite, patient et médecin se retrouvent en vidéo dans la salle d’attente."
+                "text": "À l’heure dite, le patient et le médecin se retrouvent en vidéo."
               }
             ],
             "scene": {
@@ -942,7 +957,30 @@
               "tabHome": "Accueil",
               "tabSearch": "Recherche",
               "tabSos": "SOS",
-              "tabProfile": "Profil"
+              "tabProfile": "Profil",
+              "specialtyLabel": "Spécialité",
+              "facilityLabel": "Établissement",
+              "serviceLabel": "Service",
+              "availableLabel": "Disponible maintenant",
+              "results": "professionnels trouvés",
+              "allFacilities": "Tous les établissements",
+              "allServices": "Tous les services",
+              "generalMed": "Médecine générale",
+              "cardio": "Cardiologie",
+              "dermato": "Dermatologie",
+              "pediatric": "Pédiatrie",
+              "surgery": "Chirurgie générale",
+              "consultService": "Consultations",
+              "emergencyService": "Urgences dentaires",
+              "hygieneService": "Hygiène bucco-dentaire",
+              "maternityService": "Maternité",
+              "hospitalGeneral": "Hôpital Général de Yaoundé",
+              "chu": "Centre Hospitalier Universitaire de Yaoundé",
+              "waitingRoom": "Salle d’attente",
+              "connected": "Connexion en cours",
+              "mic": "Micro",
+              "camera": "Caméra",
+              "hangup": "Quitter"
             },
             "detailTitle": "La téléconsultation, du début à la fin",
             "detailIntro": "Vous êtes chez vous et vous avez besoin d’un avis. Vous ouvrez l’annuaire des médecins affiliés à nos établissements partenaires, vous filtrez par spécialité, vous repérez le praticien disponible, puis vous choisissez un créneau. Vos informations sont déjà remplies. Vous payez, vous recevez le lien de réunion, et vous retrouvez le médecin en vidéo à l’heure dite.",
@@ -1009,23 +1047,35 @@
               "doctor": "Dr Ngaïdé Amina",
               "specialty": "Chirurgien dentiste",
               "online": "En ligne",
-              "lastSeen": "Vu à 09:41",
+              "lastSeen": "Vu à 09 h 41",
               "typeHere": "Écrire un message…",
               "sent": "Envoyé",
               "seen": "Vu",
               "today": "Aujourd’hui",
-              "m1": "Bonjour Docteur, j’ai toujours mal à la molaire depuis hier.",
-              "m2": "Bonjour. Avez-vous constaté un gonflement ou de la fièvre ?",
-              "m3": "Non, juste une douleur quand je mange du côté gauche.",
-              "m4": "Envoyez-moi une photo de la zone si vous le pouvez, je regarde ça tout de suite.",
-              "m5": "Voici la photo, merci Docteur.",
-              "m6": "Merci. Je vous propose un contrôle demain à 10 h à l’Hôpital Central.",
-              "m7": "D’accord, je confirme le rendez-vous. Merci beaucoup.",
               "photo": "Photo de la dent",
-              "tabHome": "Accueil",
-              "tabSearch": "Recherche",
-              "tabSos": "SOS",
-              "tabProfile": "Profil"
+              "send": "Envoyer",
+              "verified": "Profil vérifié",
+              "messages": "MESSAGES",
+              "search": "Rechercher",
+              "colleague": "Dr Solange F.",
+              "colleagueRole": "Sage-femme",
+              "you": "Vous",
+              "m1": "Bonjour Docteur, j’ai mal à une molaire depuis hier soir.",
+              "m2": "Bonjour Marie. Depuis combien de temps exactement ? La douleur est constante ou elle vient par moments ?",
+              "m3": "Elle vient surtout quand je mange ou quand je bois quelque chose de froid. Ça a commencé vers 22 h hier.",
+              "m4": "D’accord. Avez-vous remarqué un gonflement de la gencive ou un peu de fièvre ?",
+              "m5": "Non, pas de fièvre. La gencive me semble un peu sensible, mais je n’ai pas vu de gonflement.",
+              "m6": "Merci. Envoyez-moi une photo de la zone avec votre téléphone, je regarde tout de suite.",
+              "m7": "Voici la photo, Docteur. On voit la partie en haut à droite.",
+              "m8": "Je vois. La dent est fissurée, c’est cela qui provoque la douleur au froid. Il faut la voir rapidement.",
+              "m9": "Est-ce que c’est grave ? J’ai un peu peur…",
+              "m10": "Rien de grave, rassurez-vous. Si on attend trop longtemps, la fissure peut s’aggraver. Un contrôle permet de confirmer et de traiter proprement.",
+              "m11": "D’accord. Je suis disposée à venir.",
+              "m12": "Je vous propose un rendez-vous demain à 10 h à l’Hôpital Central de Yaoundé, service dentaire. Cela vous va ?",
+              "m13": "Oui, 10 h demain, c’est parfait pour moi. Merci Docteur.",
+              "m14": "Je confirme le rendez-vous. Le numéro du service est en bas de votre dossier patient. L’accueil s’occupe du reste.",
+              "m15": "Merci beaucoup pour votre temps et pour vos explications. À demain.",
+              "m16": "À demain Marie. Prenez soin de vous d’ici là."
             },
             "detailTitle": "La messagerie patient-médecin",
             "detailIntro": "Vous écrivez à votre médecin depuis votre espace patient. La conversation est sécurisée, vous voyez quand votre message est lu, et vous pouvez joindre des photos ou des documents. Les échanges restent dans votre dossier de santé.",

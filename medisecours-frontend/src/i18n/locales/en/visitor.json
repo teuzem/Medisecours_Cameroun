@@ -878,34 +878,49 @@
                 "text": "From your phone, you open the platform’s doctor directory."
               },
               {
-                "label": "Filters",
-                "title": "You find the right doctor",
-                "text": "You filter by specialty and facility. The available dentist shows a green dot."
+                "label": "Specialty",
+                "title": "You choose the specialty",
+                "text": "You apply the dentistry filter. The list updates immediately."
+              },
+              {
+                "label": "Facility",
+                "title": "You set the facility",
+                "text": "You pick Yaoundé Central Hospital. Results narrow down again."
+              },
+              {
+                "label": "Service",
+                "title": "You choose the service",
+                "text": "You select Emergency dentistry. Only practitioners in that service remain."
+              },
+              {
+                "label": "Availability",
+                "title": "You filter availability",
+                "text": "You tick Available now. The right dentist appears with a green dot."
               },
               {
                 "label": "Profile",
                 "title": "You open the profile",
-                "text": "You see the services, hours, facilities and availability."
+                "text": "See the photo, hours, facility and services."
               },
               {
                 "label": "Booking",
                 "title": "You pick a slot",
-                "text": "The form fills in with your details. You choose the day and time from the doctor’s availability."
+                "text": "The form is pre-filled with your details. You choose the day and time."
               },
               {
                 "label": "Payment",
                 "title": "The payment goes through",
-                "text": "You pay for the consultation. The payment is confirmed straight away."
+                "text": "You pay for the consultation and it is confirmed straight away."
               },
               {
                 "label": "Link",
                 "title": "The meeting link arrives",
-                "text": "A Google Meet link is generated and sent to the patient with the appointment reminder."
+                "text": "A Google Meet link is sent to the patient with the appointment reminder."
               },
               {
                 "label": "Consultation",
                 "title": "The consultation starts",
-                "text": "At the right time, patient and doctor meet in the video waiting room."
+                "text": "At the right time, patient and doctor meet on video."
               }
             ],
             "scene": {
@@ -942,7 +957,30 @@
               "tabHome": "Home",
               "tabSearch": "Search",
               "tabSos": "SOS",
-              "tabProfile": "Profile"
+              "tabProfile": "Profile",
+              "specialtyLabel": "Specialty",
+              "facilityLabel": "Facility",
+              "serviceLabel": "Service",
+              "availableLabel": "Available now",
+              "results": "professionals found",
+              "allFacilities": "All facilities",
+              "allServices": "All services",
+              "generalMed": "General medicine",
+              "cardio": "Cardiology",
+              "dermato": "Dermatology",
+              "pediatric": "Paediatrics",
+              "surgery": "General surgery",
+              "consultService": "Consultations",
+              "emergencyService": "Emergency dentistry",
+              "hygieneService": "Dental hygiene",
+              "maternityService": "Maternity",
+              "hospitalGeneral": "Yaoundé General Hospital",
+              "chu": "Yaoundé University Hospital",
+              "waitingRoom": "Waiting room",
+              "connected": "Connecting",
+              "mic": "Mic",
+              "camera": "Camera",
+              "hangup": "Leave"
             },
             "detailTitle": "Teleconsultation, from start to finish",
             "detailIntro": "You are at home and need advice. You open the directory of doctors affiliated with our partner facilities, filter by specialty, spot the available doctor, then choose a slot. Your details are already filled in. You pay, you get the meeting link, and you meet the doctor on video at the right time.",
@@ -1010,22 +1048,34 @@
               "specialty": "Dental surgeon",
               "online": "Online",
               "lastSeen": "Seen at 09:41",
-              "typeHere": "Write a message…",
+              "typeHere": "Type a message…",
               "sent": "Sent",
               "seen": "Seen",
               "today": "Today",
-              "m1": "Hello Doctor, my molar still hurts since yesterday.",
-              "m2": "Hello. Any swelling or fever?",
-              "m3": "No, just pain when I eat on the left side.",
-              "m4": "Send me a photo of the area if you can, I will look right away.",
-              "m5": "Here is the photo, thank you Doctor.",
-              "m6": "Thanks. I suggest a check-up tomorrow at 10 at the Central Hospital.",
-              "m7": "All right, I confirm the appointment. Thank you very much.",
               "photo": "Photo of the tooth",
-              "tabHome": "Home",
-              "tabSearch": "Search",
-              "tabSos": "SOS",
-              "tabProfile": "Profile"
+              "send": "Send",
+              "verified": "Verified profile",
+              "messages": "MESSAGES",
+              "search": "Search",
+              "colleague": "Dr Solange F.",
+              "colleagueRole": "Midwife",
+              "you": "You",
+              "m1": "Hello Doctor, I have had a sore molar since last night.",
+              "m2": "Hello Marie. How long exactly? Is the pain constant or does it come and go?",
+              "m3": "Mostly when I eat or drink something cold. It started around 10 pm yesterday.",
+              "m4": "All right. Any swelling of the gum or fever?",
+              "m5": "No fever. The gum feels a little sensitive, but I haven’t seen any swelling.",
+              "m6": "Thank you. Send me a photo of the area with your phone, I will look right away.",
+              "m7": "Here is the photo, Doctor. You can see the part at the top right.",
+              "m8": "I see it. The tooth is cracked, that is what causes the pain with cold. It needs to be seen quickly.",
+              "m9": "Is it serious? I am a little worried…",
+              "m10": "Nothing serious, don’t worry. If we wait too long the crack can get worse. A check-up will confirm and treat it properly.",
+              "m11": "All right. I am ready to come.",
+              "m12": "I suggest an appointment tomorrow at 10 at Yaoundé Central Hospital, dental department. Does that work for you?",
+              "m13": "Yes, 10 tomorrow works perfectly for me. Thank you, Doctor.",
+              "m14": "I confirm the appointment. The department number is at the bottom of your patient file. Reception will take care of the rest.",
+              "m15": "Thank you so much for your time and for explaining. See you tomorrow.",
+              "m16": "See you tomorrow Marie. Take care until then."
             },
             "detailTitle": "Patient-doctor messaging",
             "detailIntro": "You write to your doctor from your patient space. The conversation is secure, you see when your message is read, and you can attach photos or documents. Exchanges stay in your health record.",

@@ -6,8 +6,7 @@ import {
   ArrowLeft,
   BadgeCheck,
   CheckCheck,
-  Home,
-  MessageCircle,
+  ImageIcon,
   MoreHorizontal,
   Paperclip,
   Phone,
@@ -17,6 +16,7 @@ import {
   User,
   Video,
 } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import DemoControls from './DemoControls'
 import { useDemoPlayback } from './useDemoPlayback'
@@ -27,32 +27,19 @@ type Message = { from: 'me' | 'doctor'; text?: string; time: string; photo?: boo
 const DOCTOR_PHOTO = '/images/landing/hero-consultation.jpg'
 const PATIENT_PHOTO = '/images/landing/terrain-consultation.jpg'
 
-/** Fond WhatsApp fait de petits motifs géométriques discrets, en transparence. */
+/** Le vrai fond WhatsApp, appliqué en tuile sur toute la zone de conversation. */
 function ChatWallpaper() {
   return (
-    <svg className="absolute inset-0 h-full w-full opacity-[0.16]" aria-hidden="true">
-      <defs>
-        <pattern id="waDoodles" width="60" height="60" patternUnits="userSpaceOnUse">
-          <circle cx="12" cy="12" r="2.5" fill="none" stroke="#1E7A93" strokeWidth="1" />
-          <path d="M40 8 l6 6 -6 6 -6 -6 Z" fill="none" stroke="#1E7A93" strokeWidth="1" />
-          <path d="M16 38 q8 -10 16 0 q-8 10 -16 0 Z" fill="none" stroke="#1E7A93" strokeWidth="1" />
-          <path d="M46 44 v10 M41 49 h10" stroke="#1E7A93" strokeWidth="1" strokeLinecap="round" />
-          <path d="M30 20 l3 5 h-6 Z" fill="none" stroke="#1E7A93" strokeWidth="1" />
-          <circle cx="52" cy="26" r="1.5" fill="#1E7A93" />
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#waDoodles)" />
-    </svg>
+    <div
+      className="absolute inset-0 bg-repeat opacity-[0.55]"
+      style={{ backgroundImage: 'url(/images/whatsapp-bg.webp)', backgroundSize: '410px auto' }}
+      aria-hidden="true"
+    />
   )
 }
 
-/** Cercles de statut vérifié à la WhatsApp. */
 function VerifiedBadge({ className = '' }: { className?: string }) {
-  return (
-    <span className={`relative inline-flex items-center justify-center ${className}`} aria-label="Profil vérifié">
-      <BadgeCheck className="h-full w-full fill-[#25D366] text-white" aria-hidden="true" />
-    </span>
-  )
+  return <BadgeCheck className={`${className} fill-[#25D366] text-white`} aria-label="Profil vérifié" />
 }
 
 export default function ChatDemo() {
@@ -63,19 +50,37 @@ export default function ChatDemo() {
   const labels = steps.map((s) => s.label)
   const { step, selectStep, playing, toggle, replay } = useDemoPlayback(steps.length || 5)
   const s = (key: string) => t(`${base}.scene.${key}`)
+  const scrollRef = useRef<HTMLDivElement>(null)
 
-  const messages: Message[] = [
+  const all: Message[] = [
     { from: 'me', text: s('m1'), time: '09:32', seen: true },
-    { from: 'doctor', text: s('m2'), time: '09:34' },
+    { from: 'doctor', text: s('m2'), time: '09:33' },
     { from: 'me', text: s('m3'), time: '09:35', seen: true },
     { from: 'doctor', text: s('m4'), time: '09:36' },
-    { from: 'me', photo: true, text: s('photo'), time: '09:38', seen: step >= 3 },
-    { from: 'doctor', text: s('m6'), time: '09:41' },
-    { from: 'me', text: s('m7'), time: '09:43', seen: step >= 4 },
+    { from: 'me', text: s('m5'), time: '09:37', seen: true },
+    { from: 'doctor', text: s('m6'), time: '09:38' },
+    { from: 'me', photo: true, text: s('photo'), time: '09:39', seen: true },
+    { from: 'doctor', text: s('m8'), time: '09:41' },
+    { from: 'me', text: s('m9'), time: '09:42', seen: true },
+    { from: 'doctor', text: s('m10'), time: '09:44' },
+    { from: 'me', text: s('m11'), time: '09:45', seen: true },
+    { from: 'doctor', text: s('m12'), time: '09:46' },
+    { from: 'me', text: s('m13'), time: '09:47', seen: false },
+    { from: 'doctor', text: s('m14'), time: '09:48' },
+    { from: 'me', text: s('m15'), time: '09:49', seen: false },
+    { from: 'doctor', text: s('m16'), time: '09:50' },
   ]
 
-  const visible = step === 0 ? 1 : step === 1 ? 3 : step === 2 ? 4 : step === 3 ? 5 : 7
-  const shown = messages.slice(0, visible)
+  // 5 étapes : on révèle la conversation progressivement, puis tout à la fin.
+  const visibleCount = step === 0 ? 4 : step === 1 ? 8 : step === 2 ? 12 : step === 3 ? 14 : all.length
+  const shown = all.slice(0, visibleCount)
+
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const timer = window.setTimeout(() => el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }), 120)
+    return () => window.clearTimeout(timer)
+  }, [visibleCount])
 
   return (
     <>
@@ -95,7 +100,7 @@ export default function ChatDemo() {
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <Image src="/brand/medisecours-logo-dark.png" width={64} height={22} alt="MediSecours+" />
             </div>
-            <span className="text-[9px] font-semibold text-white/90">MESSAGES</span>
+            <span className="text-[9px] font-semibold text-white/90">{s('messages')}</span>
             <div className="flex items-center gap-3">
               <Phone className="h-3.5 w-3.5" aria-hidden="true" />
               <Video className="h-3.5 w-3.5" aria-hidden="true" />
@@ -104,12 +109,11 @@ export default function ChatDemo() {
           </div>
 
           <div className="flex h-[460px] sm:h-[480px]">
-            {/* Liste des conversations */}
             <div className="hidden w-[168px] shrink-0 flex-col border-r border-[#E4EAF0] bg-white sm:flex">
               <div className="bg-[#075E54] px-3 py-2">
                 <div className="flex items-center gap-2 rounded-full bg-white/15 px-2 py-1.5">
                   <Search className="h-3 w-3 text-white/80" aria-hidden="true" />
-                  <span className="text-[8px] text-white/70">Rechercher</span>
+                  <span className="text-[8px] text-white/70">{s('search')}</span>
                 </div>
               </div>
               <div className="flex items-center gap-2 bg-[#ECEDED] px-3 py-3">
@@ -120,25 +124,23 @@ export default function ChatDemo() {
                 </span>
                 <div className="min-w-0">
                   <p className="flex items-center gap-0.5 truncate text-[9px] font-bold text-[#102237]">{s('doctor')}<VerifiedBadge className="h-2.5 w-2.5" /></p>
-                  <p className="truncate text-[8px] text-[#6B8199]">{s('m6')}</p>
+                  <p className="truncate text-[8px] text-[#6B8199]">{s('m16')}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2 border-b border-[#EEF1F3] px-3 py-3">
                 <span className="h-8 w-8 shrink-0 overflow-hidden rounded-full bg-[#DDA0DD]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/images/landing/soins-infirmiere.jpg" alt="Dr Solange F." className="h-full w-full object-cover" />
+                  <img src="/images/landing/soins-infirmiere.jpg" alt={s('colleague')} className="h-full w-full object-cover" />
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-[9px] font-bold text-[#102237]">Dr Solange F.</p>
-                  <p className="truncate text-[8px] text-[#8AA0B4]">Sage-femme</p>
+                  <p className="truncate text-[9px] font-bold text-[#102237]">{s('colleague')}</p>
+                  <p className="truncate text-[8px] text-[#8AA0B4]">{s('colleagueRole')}</p>
                 </div>
               </div>
             </div>
 
-            {/* Conversation */}
-            <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[#E5DDD3]">
+            <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
               <ChatWallpaper />
-
               <div className="relative z-10 flex shrink-0 items-center gap-2 bg-[#F0F0F0] px-3 py-2 shadow-[0_1px_2px_rgba(0,0,0,0.08)]">
                 <span className="relative h-8 w-8 overflow-hidden rounded-full bg-emerald-100">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -153,16 +155,15 @@ export default function ChatDemo() {
                 <MoreHorizontal className="h-3.5 w-3.5 text-[#6B8199]" aria-hidden="true" />
               </div>
 
-              <div className="relative z-10 flex-1 overflow-hidden px-3 py-3">
+              <div ref={scrollRef} className="relative z-10 flex-1 overflow-y-auto px-3 py-3 scroll-smooth">
                 <div className="mx-auto my-2 w-fit rounded bg-[#E1F2FA] px-2 py-0.5 text-[8px] font-semibold text-[#54656F] shadow-sm">{s('today')}</div>
-
                 <AnimatePresence initial={false}>
                   {shown.map((message, index) => (
                     <motion.div
                       key={index}
                       initial={{ opacity: 0, y: 8, scale: 0.97 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={{ duration: 0.25, ease: 'easeOut' }}
+                      transition={{ duration: 0.22, ease: 'easeOut' }}
                       className={`mb-2 flex items-end gap-1.5 ${message.from === 'me' ? 'justify-end' : 'justify-start'}`}
                     >
                       {message.from === 'doctor' && (
@@ -179,13 +180,14 @@ export default function ChatDemo() {
                           </div>
                         ) : (
                           <div className={`rounded-lg px-2.5 py-1.5 text-[10px] leading-4 shadow-sm ${
-                            message.from === 'me'
-                              ? 'rounded-tr-none bg-[#DCF8C6] text-[#102237]'
-                              : 'rounded-tl-none bg-white text-[#102237]'
+                            message.from === 'me' ? 'rounded-tr-none bg-[#DCF8C6] text-[#102237]' : 'rounded-tl-none bg-white text-[#102237]'
                           }`}>
                             {message.text}
                           </div>
                         )}
+                        <span className={`absolute top-0 h-0 w-0 border-t-[6px] border-t-transparent ${
+                          message.from === 'me' ? 'right-[-5px] border-l-[6px] border-l-[#DCF8C6]' : 'left-[-5px] border-r-[6px] border-r-white'
+                        }`} aria-hidden="true" />
                         <div className={`mt-0.5 flex items-center gap-1 px-0.5 ${message.from === 'me' ? 'justify-end' : 'justify-start'}`}>
                           <span className="text-[8px] text-[#667781]">{message.time}</span>
                           {message.from === 'me' && (
@@ -194,15 +196,6 @@ export default function ChatDemo() {
                               : <CheckCheck className="h-3 w-3 text-[#667781]" aria-label={s('sent')} />
                           )}
                         </div>
-                        <span
-                          className={`absolute top-0 h-2.5 w-2.5 ${
-                            message.from === 'me'
-                              ? 'right-[-5px] border-l-[6px] border-l-[#DCF8C6] border-t-[6px] border-t-transparent'
-                              : 'left-[-5px] border-r-[6px] border-r-white border-t-[6px] border-t-transparent'
-                          }`}
-                          style={{ width: 0, height: 0 }}
-                          aria-hidden="true"
-                        />
                       </div>
                       {message.from === 'me' && (
                         <span className="h-5 w-5 shrink-0 overflow-hidden rounded-full bg-[#1E7A93]">
@@ -213,8 +206,7 @@ export default function ChatDemo() {
                     </motion.div>
                   ))}
                 </AnimatePresence>
-
-                {step >= 2 && step <= 3 && (
+                {step >= 1 && step <= 2 && (
                   <div className="flex justify-start">
                     <div className="flex items-center gap-1 rounded-lg rounded-tl-none bg-white px-3 py-2 shadow-sm">
                       <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#667781]" style={{ animationDelay: '0ms' }} />
@@ -230,7 +222,7 @@ export default function ChatDemo() {
                   <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
                 <span className="flex-1 rounded-full bg-white px-3 py-1.5 text-[9px] text-[#9DB1C8]">{s('typeHere')}</span>
-                <button type="button" className="flex h-6 w-6 items-center justify-center rounded-full bg-[#075E54] text-white" aria-label={t('visitor.landing.v3.features.chat.scene.send', 'Envoyer')}>
+                <button type="button" className="flex h-6 w-6 items-center justify-center rounded-full bg-[#075E54] text-white" aria-label={s('send')}>
                   <Send className="h-3 w-3" aria-hidden="true" />
                 </button>
               </div>
