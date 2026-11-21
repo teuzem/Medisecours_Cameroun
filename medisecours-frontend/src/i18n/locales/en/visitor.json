@@ -627,7 +627,8 @@
         "features": {
           "ariaLabel": "MediSecours+ features demo",
           "titleTop": "Features designed ",
-          "titleMiddle": "to answer urgently ",
+          "titleMiddleA": "to answer ",
+          "titleMiddleB": "urgently ",
           "titleAccent": "your health emergencies.",
           "descriptionParagraphs": [
             [

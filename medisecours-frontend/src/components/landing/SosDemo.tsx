@@ -17,7 +17,7 @@ const POSITIONS = [
   { x: 430, y: 350, opacity: 1 },
   { x: 230, y: 384, opacity: 1 },
   { x: 230, y: 384, opacity: 1 },
-  { x: 380, y: 356, opacity: 1 },
+  { x: 470, y: 318, opacity: 1 },
   { x: 650, y: 350, opacity: 1 },
   { x: 650, y: 350, opacity: 1 },
 ]
@@ -208,6 +208,7 @@ export default function SosDemo() {
             </linearGradient>
           </defs>
 
+          <g className="ms-sos-scene-adjust">
           <rect width="900" height="520" fill="url(#sosSky)" />
           <circle cx="790" cy="86" r="52" fill="#FFFFFF" opacity="0.45" />
           <path d="M0 300 Q 150 268 290 292 T 580 280 T 900 268 V 520 H 0 Z" fill="#E4EEF1" opacity="0.7" />
@@ -315,6 +316,7 @@ export default function SosDemo() {
             <circle cx="204" cy="440" r="3.5" fill="#E33745" />
             <circle cx="711" cy="400" r="8" fill="#3085A2" opacity="0.18" />
             <circle cx="711" cy="400" r="3.5" fill="#3085A2" />
+          </g>
           </g>
         </svg>
 

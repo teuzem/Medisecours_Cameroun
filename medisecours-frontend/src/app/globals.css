@@ -2587,3 +2587,14 @@ html.pwa-banner-visible #app-topbar + div {
 @media (min-width: 640px) {
   .ms-sos-coordination { display: block; }
 }
+
+/* La scène est dessinée en 900 x 520 et recadrée en `slice` sur mobile :
+   l'ambulance et l'hôpital sortaient de l'écran. On resserre l'ensemble
+   autour du centre pour que chaque étape reste visible sur petit écran. */
+.ms-sos-scene-adjust { transform: none; }
+@media (max-width: 639px) {
+  .ms-sos-scene-adjust {
+    transform: translate(-26px, 6px) scale(0.76);
+    transform-origin: 450px 260px;
+  }
+}

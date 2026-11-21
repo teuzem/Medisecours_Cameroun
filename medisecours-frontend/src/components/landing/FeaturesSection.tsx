@@ -31,11 +31,16 @@ export default function FeaturesSection() {
       aria-label={t(`${base}.ariaLabel`)}
     >
       <div className="mx-auto max-w-[1500px]">
-        <h2 className="ms-display text-center text-[14px] font-extrabold leading-[1.15] tracking-[-0.035em] text-[#102237] dark:text-white sm:text-[1.4rem] md:text-[1.9rem] lg:text-[2.4rem] xl:text-[clamp(2rem,2.8vw,2.7rem)]">
-          {t(`${base}.titleTop`)}
-          <span className="text-[#C62E3B] dark:text-rose-300">{t(`${base}.titleMiddle`)}</span>
+        <h2 className="ms-display text-center text-[16px] font-extrabold leading-[1.14] tracking-[-0.035em] text-[#102237] dark:text-white sm:text-[1.5rem] md:text-[2rem] lg:text-[2.5rem] xl:text-[clamp(2.1rem,2.9vw,2.8rem)]">
+          <span className="ms-feature-title-line">
+            {t(`${base}.titleTop`)}
+            <span className="text-[#C62E3B] dark:text-rose-300">{t(`${base}.titleMiddleA`)}</span>
+          </span>
           <br />
-          <span className="text-[#1E7A93] dark:text-mint-300">{t(`${base}.titleAccent`)}</span>
+          <span className="ms-feature-title-line">
+            <span className="text-[#C62E3B] dark:text-rose-300">{t(`${base}.titleMiddleB`)}</span>
+            <span className="text-[#1E7A93] dark:text-mint-300">{t(`${base}.titleAccent`)}</span>
+          </span>
         </h2>
 
         <div className="mx-auto mt-5 max-w-[1300px] space-y-2.5">

@@ -627,7 +627,8 @@
         "features": {
           "ariaLabel": "Fonctionnalités MediSecours+ en démonstration",
           "titleTop": "Des fonctionnalités pensées ",
-          "titleMiddle": "pour répondre urgemment ",
+          "titleMiddleA": "pour répondre ",
+          "titleMiddleB": "urgemment ",
           "titleAccent": "à vos détresses de santé.",
           "descriptionParagraphs": [
             [
