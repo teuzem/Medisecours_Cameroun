@@ -985,7 +985,9 @@
               "connected": "Connecting",
               "mic": "Mic",
               "camera": "Camera",
-              "hangup": "Leave"
+              "hangup": "Leave",
+              "hospital": "Yaoundé Central Hospital",
+              "you": "You"
             },
             "detailTitle": "Teleconsultation, from start to finish",
             "detailIntro": "You are at home and need advice. You open the directory of doctors affiliated with our partner facilities, filter by specialty, spot the available doctor, then choose a slot. Your details are already filled in. You pay, you get the meeting link, and you meet the doctor on video at the right time.",

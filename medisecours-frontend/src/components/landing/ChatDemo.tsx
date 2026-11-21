@@ -3,14 +3,14 @@
 import Image from 'next/image'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowLeft,
   BadgeCheck,
   CheckCheck,
-  MoreHorizontal,
-  Paperclip,
+  MoreVertical,
+  Mic,
+  Plus,
   Phone,
   Search,
-  Send,
+  Smile,
   Video,
 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
@@ -97,19 +97,6 @@ export default function ChatDemo() {
             <span className="h-2.5 w-2.5 rounded-full bg-[#DDDDDD]" />
           </div>
 
-          <div className="flex items-center justify-between bg-[#075E54] px-4 py-2.5 text-white">
-            <div className="flex items-center gap-2.5">
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <Image src="/brand/medisecours-logo-dark.png" width={64} height={22} alt="MediSecours+" />
-            </div>
-            <span className="text-[9px] font-semibold text-white/90">{s('messages')}</span>
-            <div className="flex items-center gap-3">
-              <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-              <Video className="h-3.5 w-3.5" aria-hidden="true" />
-              <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-            </div>
-          </div>
-
           <div className="flex h-[460px] sm:h-[480px]">
             <div className="hidden w-[168px] shrink-0 flex-col border-r border-[#E4EAF0] bg-white sm:flex">
               <div className="bg-[#075E54] px-3 py-2">
@@ -147,14 +134,23 @@ export default function ChatDemo() {
                 <span className="relative h-8 w-8 overflow-hidden rounded-full bg-emerald-100">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={DOCTOR_PHOTO} alt={s('doctor')} className="h-full w-full object-cover" />
-                  <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#F0F0F0] bg-[#25D366]" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-0.5 truncate text-[9px] font-bold text-[#102237]">{s('doctor')}<VerifiedBadge className="h-2.5 w-2.5" /></p>
-                  <p className="text-[8px] font-medium text-[#6B8199]">{step === 0 ? s('lastSeen') : s('online')} · {s('specialty')}</p>
+                  <p className="text-[8px] font-medium text-[#6B8199]">{step === 0 ? s('lastSeen') : s('online')}</p>
                 </div>
-                <Video className="h-3.5 w-3.5 text-[#6B8199]" aria-hidden="true" />
-                <MoreHorizontal className="h-3.5 w-3.5 text-[#6B8199]" aria-hidden="true" />
+                <button type="button" className="flex h-6 w-6 items-center justify-center rounded text-[#54656F] hover:bg-black/5" aria-label={s('search')}>
+                  <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+                <button type="button" className="flex h-6 w-6 items-center justify-center rounded text-[#54656F] hover:bg-black/5" aria-label="Vidéo">
+                  <Video className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+                <button type="button" className="flex h-6 w-6 items-center justify-center rounded text-[#54656F] hover:bg-black/5" aria-label="Appel">
+                  <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+                <button type="button" className="flex h-6 w-6 items-center justify-center rounded text-[#54656F] hover:bg-black/5" aria-label="Menu">
+                  <MoreVertical className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
               </div>
 
               <div ref={scrollRef} className="relative z-10 flex-1 overflow-y-auto px-3 py-3 scroll-smooth">
@@ -223,13 +219,16 @@ export default function ChatDemo() {
                 )}
               </div>
 
-              <div className="relative z-10 flex items-center gap-2 bg-[#F0F0F0] px-3 py-2">
-                <button type="button" className="flex h-6 w-6 items-center justify-center rounded-full text-[#54656F]" aria-label="Joindre">
-                  <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
+              <div className="relative z-10 flex items-center gap-2 bg-[#F0F0F0] px-2.5 py-2">
+                <button type="button" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#54656F] hover:bg-black/5" aria-label="Ajouter">
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button type="button" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#54656F] hover:bg-black/5" aria-label="Emoji">
+                  <Smile className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <span className="flex-1 rounded-full bg-white px-3 py-1.5 text-[9px] text-[#9DB1C8]">{s('typeHere')}</span>
-                <button type="button" className="flex h-6 w-6 items-center justify-center rounded-full bg-[#075E54] text-white" aria-label={s('send')}>
-                  <Send className="h-3 w-3" aria-hidden="true" />
+                <button type="button" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#54656F] hover:bg-black/5" aria-label="Message vocal">
+                  <Mic className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             </div>

@@ -985,7 +985,9 @@
               "connected": "Connexion en cours",
               "mic": "Micro",
               "camera": "Caméra",
-              "hangup": "Quitter"
+              "hangup": "Quitter",
+              "hospital": "Hôpital Central de Yaoundé",
+              "you": "Vous"
             },
             "detailTitle": "La téléconsultation, du début à la fin",
             "detailIntro": "Vous êtes chez vous et vous avez besoin d’un avis. Vous ouvrez l’annuaire des médecins affiliés à nos établissements partenaires, vous filtrez par spécialité, vous repérez le praticien disponible, puis vous choisissez un créneau. Vos informations sont déjà remplies. Vous payez, vous recevez le lien de réunion, et vous retrouvez le médecin en vidéo à l’heure dite.",
