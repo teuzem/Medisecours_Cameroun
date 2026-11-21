@@ -77,7 +77,7 @@ function PhoneShell({ children, tab, tabs }: { children: React.ReactNode; tab: n
           <Image src="/brand/medisecours-logo.png" width={74} height={26} alt="MediSecours+" />
           <span className="text-[8px] font-semibold text-[#8AA0B4]">Yaoundé</span>
         </div>
-        <div className="relative h-[574px] overflow-hidden">{children}</div>
+        <div className="relative h-[400px] overflow-y-auto sm:h-[450px]">{children}</div>
         <div className="flex items-center justify-around border-t border-[#E4EAF0] bg-white px-2 py-1.5">
           {tabs.map((item, index) => {
             const Icon = item.icon
@@ -138,7 +138,7 @@ export default function TeleconsultDemo() {
 
   return (
     <>
-      <div className="relative flex min-h-[660px] flex-1 items-center justify-center overflow-hidden bg-[linear-gradient(165deg,#EAF2F5_0%,#F8FAFB_48%,#F7EDE9_100%)] px-3 py-5 sm:min-h-[700px]">
+      <div className="relative flex min-h-[560px] flex-1 items-center justify-center overflow-hidden bg-[linear-gradient(165deg,#EAF2F5_0%,#F8FAFB_48%,#F7EDE9_100%)] px-3 py-5 sm:min-h-[600px]">
         <div className="absolute -right-14 -top-16 h-56 w-56 rounded-full bg-[#3085A2]/10 blur-2xl" aria-hidden="true" />
         <div className="absolute -bottom-16 -left-12 h-56 w-56 rounded-full bg-[#E33745]/10 blur-2xl" aria-hidden="true" />
 
@@ -303,7 +303,7 @@ export default function TeleconsultDemo() {
             {/* Visioconférence Google Meet : salle d'attente, connexion, appel */}
             {step >= 9 && (
               <motion.div key="visio" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="px-2 py-2">
-                <div className="relative h-[470px] overflow-hidden rounded bg-[#202124]">
+                <div className="relative h-[380px] overflow-hidden rounded bg-[#202124] sm:h-[420px]">
                   {/* SALLE D'ATTENTE */}
                   <AnimatePresence>
                     {step === 9 && (

@@ -49,14 +49,14 @@ export default function FeaturesSection() {
       aria-label={t(`${base}.ariaLabel`)}
     >
       <div className="mx-auto max-w-[1500px]">
-        <h2 className="ms-display text-center text-[16px] font-extrabold leading-[1.14] tracking-[-0.035em] text-[#102237] dark:text-white sm:text-[1.5rem] md:text-[2rem] lg:text-[2.5rem] xl:text-[clamp(2.1rem,2.9vw,2.8rem)]">
+        <h2 className="ms-display text-center text-[13px] font-extrabold leading-[1.18] tracking-[-0.02em] text-[#102237] dark:text-white sm:text-[1.35rem] md:text-[1.9rem] lg:text-[2.15rem] xl:text-[clamp(1.9rem,2.6vw,2.5rem)]">
           <span className="ms-feature-title-line">
-            {t(`${base}.titleTop`)}
+            {t(`${base}.titleTop`)}{' '}
             <span className="text-[#C62E3B] dark:text-rose-300">{t(`${base}.titleMiddleA`)}</span>
           </span>
           <br />
           <span className="ms-feature-title-line">
-            <span className="text-[#C62E3B] dark:text-rose-300">{t(`${base}.titleMiddleB`)}</span>
+            <span className="text-[#C62E3B] dark:text-rose-300">{t(`${base}.titleMiddleB`)}</span>{' '}
             <span className="text-[#1E7A93] dark:text-mint-300">{t(`${base}.titleAccent`)}</span>
           </span>
         </h2>
@@ -74,7 +74,7 @@ export default function FeaturesSection() {
 
       <div className="mx-auto mt-9 grid max-w-[1500px] grid-cols-1 gap-4 lg:grid-cols-[1.5fr_1fr]">
         {card('sos', <SosDemo />)}
-        {card('geo', <GeoDemo />)}
+        {card('geo', <GeoDemo />, 'text-[12px] sm:text-[15px] lg:text-[16px]')}
         {card('teleconsult', <TeleconsultDemo />, 'text-[16px] sm:text-[18px]')}
         {card('chat', <ChatDemo />, 'text-[16px] sm:text-[18px]')}
         {card('maternity', <MaternityDemo />, 'text-[16px] sm:text-[18px]')}

@@ -86,7 +86,7 @@ export default function ChatDemo() {
 
   return (
     <>
-      <div className="relative flex min-h-[620px] flex-1 items-center justify-center overflow-hidden bg-[linear-gradient(165deg,#EAF2F5_0%,#F8FAFB_48%,#F7EDE9_100%)] px-3 py-5 sm:min-h-[660px]">
+      <div className="relative flex min-h-[560px] flex-1 items-center justify-center overflow-hidden bg-[linear-gradient(165deg,#EAF2F5_0%,#F8FAFB_48%,#F7EDE9_100%)] px-3 py-5 sm:min-h-[600px]">
         <div className="absolute -right-14 -top-16 h-56 w-56 rounded-full bg-[#3085A2]/10 blur-2xl" aria-hidden="true" />
         <div className="absolute -bottom-16 -left-12 h-56 w-56 rounded-full bg-[#E33745]/10 blur-2xl" aria-hidden="true" />
 
@@ -97,7 +97,7 @@ export default function ChatDemo() {
             <span className="h-2.5 w-2.5 rounded-full bg-[#DDDDDD]" />
           </div>
 
-          <div className="flex h-[460px] sm:h-[480px]">
+          <div className="flex h-[400px] sm:h-[450px]">
             <div className="hidden w-[168px] shrink-0 flex-col border-r border-[#E4EAF0] bg-white sm:flex">
               <div className="bg-[#075E54] px-3 py-2">
                 <div className="flex items-center gap-2 rounded-full bg-white/15 px-2 py-1.5">
