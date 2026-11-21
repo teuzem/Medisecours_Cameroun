@@ -921,6 +921,11 @@
                 "label": "Consultation",
                 "title": "La consultation commence",
                 "text": "À l’heure dite, le patient et le médecin se retrouvent en vidéo."
+              },
+              {
+                "label": "En direct",
+                "title": "Le médecin vous rejoint",
+                "text": "La salle d’attente s’ouvre, puis la consultation vidéo commence."
               }
             ],
             "scene": {

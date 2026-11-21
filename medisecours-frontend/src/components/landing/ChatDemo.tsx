@@ -6,14 +6,11 @@ import {
   ArrowLeft,
   BadgeCheck,
   CheckCheck,
-  ImageIcon,
   MoreHorizontal,
   Paperclip,
   Phone,
   Search,
   Send,
-  Siren,
-  User,
   Video,
 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
@@ -31,8 +28,13 @@ const PATIENT_PHOTO = '/images/landing/terrain-consultation.jpg'
 function ChatWallpaper() {
   return (
     <div
-      className="absolute inset-0 bg-repeat opacity-[0.55]"
-      style={{ backgroundImage: 'url(/images/whatsapp-bg.webp)', backgroundSize: '410px auto' }}
+      className="absolute inset-0"
+      style={{
+        backgroundImage: 'url(/images/whatsapp-bg.webp)',
+        backgroundSize: '760px 1396px',
+        backgroundRepeat: 'repeat',
+        backgroundPosition: 'top center',
+      }}
       aria-hidden="true"
     />
   )
@@ -174,28 +176,32 @@ export default function ChatDemo() {
                       )}
                       <div className={`relative max-w-[80%] ${message.from === 'me' ? 'order-1' : ''}`}>
                         {message.photo ? (
-                          <div className="h-[86px] w-[124px] overflow-hidden rounded-lg bg-[#DCE9EF] shadow-sm">
+                          <div className="relative h-[86px] w-[124px] overflow-hidden rounded-lg bg-[#DCE9EF] shadow-sm">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src="/images/landing/soins-ophtalmologie.jpg" alt={s('photo')} className="h-full w-full object-cover" />
+                            <span className="absolute bottom-0.5 right-1.5 flex items-center gap-0.5 rounded-full bg-black/35 px-1 text-[8px] text-white">
+                              {message.time}
+                              {message.seen && <CheckCheck className="h-3 w-3 text-[#53BDEB]" aria-label={s('seen')} />}
+                            </span>
                           </div>
                         ) : (
-                          <div className={`rounded-lg px-2.5 py-1.5 text-[10px] leading-4 shadow-sm ${
+                          <div className={`relative min-w-[96px] rounded-lg px-2.5 pb-3 pt-1.5 text-[10px] leading-4 shadow-sm ${
                             message.from === 'me' ? 'rounded-tr-none bg-[#DCF8C6] text-[#102237]' : 'rounded-tl-none bg-white text-[#102237]'
                           }`}>
-                            {message.text}
+                            <span className="block pr-12">{message.text}</span>
+                            <span className="absolute bottom-0.5 right-1.5 flex items-center gap-0.5 text-[8px] text-[#667781]">
+                              {message.time}
+                              {message.from === 'me' && (
+                                message.seen
+                                  ? <CheckCheck className="h-3 w-3 text-[#53BDEB]" aria-label={s('seen')} />
+                                  : <CheckCheck className="h-3 w-3 text-[#667781]" aria-label={s('sent')} />
+                              )}
+                            </span>
                           </div>
                         )}
                         <span className={`absolute top-0 h-0 w-0 border-t-[6px] border-t-transparent ${
                           message.from === 'me' ? 'right-[-5px] border-l-[6px] border-l-[#DCF8C6]' : 'left-[-5px] border-r-[6px] border-r-white'
                         }`} aria-hidden="true" />
-                        <div className={`mt-0.5 flex items-center gap-1 px-0.5 ${message.from === 'me' ? 'justify-end' : 'justify-start'}`}>
-                          <span className="text-[8px] text-[#667781]">{message.time}</span>
-                          {message.from === 'me' && (
-                            message.seen
-                              ? <CheckCheck className="h-3 w-3 text-[#53BDEB]" aria-label={s('seen')} />
-                              : <CheckCheck className="h-3 w-3 text-[#667781]" aria-label={s('sent')} />
-                          )}
-                        </div>
                       </div>
                       {message.from === 'me' && (
                         <span className="h-5 w-5 shrink-0 overflow-hidden rounded-full bg-[#1E7A93]">

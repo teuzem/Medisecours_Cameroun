@@ -921,6 +921,11 @@
                 "label": "Consultation",
                 "title": "The consultation starts",
                 "text": "At the right time, patient and doctor meet on video."
+              },
+              {
+                "label": "Live",
+                "title": "The doctor joins you",
+                "text": "The waiting room opens, then the video consultation starts."
               }
             ],
             "scene": {

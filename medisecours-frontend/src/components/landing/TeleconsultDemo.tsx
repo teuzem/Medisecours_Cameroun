@@ -300,29 +300,94 @@ export default function TeleconsultDemo() {
               </motion.div>
             )}
 
-            {/* Visioconférence Google Meet */}
+            {/* Visioconférence Google Meet : salle d'attente, connexion, appel */}
             {step >= 9 && (
-              <motion.div key="visio" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="px-2 py-2">
-                <div className="relative h-[470px] overflow-hidden bg-[#202124]">
-                  <motion.div initial={{ scale: 1.08, opacity: 0.6 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.4 }}>
-                    <DoctorPhoto src={DOCTORS[1].photo} name={DOCTORS[1].name} />
-                  </motion.div>
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30" aria-hidden="true" />
-                  <div className="absolute left-2 top-2 flex items-center gap-1 bg-[#E33745] px-1.5 py-0.5 text-[7px] font-bold text-white">
-                    <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />{s('live')}
-                  </div>
-                  <div className="absolute bottom-16 left-0 right-0 px-3 text-center">
-                    <p className="text-[11px] font-bold text-white">{s('doctor')}</p>
-                    <p className="text-[8px] text-white/70">{s('doctorRole')}</p>
-                  </div>
-                  <motion.div initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.5, duration: 0.5 }} className="absolute bottom-20 right-2 h-[110px] w-[78px] overflow-hidden border border-white/40 bg-[#3C4043]">
-                    <DoctorPhoto src="/images/landing/terrain-consultation.jpg" name="Vous" />
-                  </motion.div>
-                  <div className="absolute bottom-2 left-0 right-0 flex items-center justify-center gap-2">
-                    <button type="button" className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white" aria-label={s('mic')}><Mic className="h-3.5 w-3.5" aria-hidden="true" /></button>
-                    <button type="button" className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white" aria-label={s('camera')}><Video className="h-3.5 w-3.5" aria-hidden="true" /></button>
-                    <button type="button" className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E33745] text-white" aria-label={s('hangup')}><PhoneOff className="h-3.5 w-3.5" aria-hidden="true" /></button>
-                  </div>
+              <motion.div key="visio" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="px-2 py-2">
+                <div className="relative h-[470px] overflow-hidden rounded bg-[#202124]">
+                  {/* SALLE D'ATTENTE */}
+                  <AnimatePresence>
+                    {step === 9 && (
+                      <motion.div
+                        key="waiting"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0, scale: 1.04 }}
+                        className="absolute inset-0 flex flex-col items-center justify-center bg-[#202124] px-4 text-center"
+                      >
+                        <motion.div
+                          className="flex h-20 w-20 items-center justify-center rounded-full bg-[#3C4043] text-[24px] font-bold text-white"
+                          animate={{ scale: [1, 1.06, 1] }}
+                          transition={{ duration: 2, repeat: Infinity }}
+                        >
+                          NA
+                        </motion.div>
+                        <p className="mt-3 text-[11px] font-bold text-white">{s('doctor')}</p>
+                        <p className="mt-1 text-[8px] text-white/60">{s('waitingRoom')}</p>
+                        <div className="mt-4 flex items-center gap-1.5 rounded-full bg-[#3C4043] px-3 py-1.5">
+                          <motion.span className="h-1.5 w-1.5 rounded-full bg-[#25D366]" animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1.2, repeat: Infinity }} />
+                          <span className="text-[8px] font-semibold text-white">{s('connected')}</span>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  {/* APPLI EN COURS */}
+                  {step >= 10 && (
+                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }} className="absolute inset-0">
+                      <motion.div
+                        className="absolute inset-0"
+                        initial={{ scale: 1.12, opacity: 0.4, filter: 'blur(8px)' }}
+                        animate={{ scale: 1, opacity: 1, filter: 'blur(0px)' }}
+                        transition={{ duration: 1.6, ease: 'easeOut' }}
+                      >
+                        <DoctorPhoto src={DOCTORS[1].photo} name={DOCTORS[1].name} />
+                      </motion.div>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/35" aria-hidden="true" />
+
+                      <motion.div
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.8 }}
+                        className="absolute left-2 top-2 flex items-center gap-1 bg-[#E33745] px-1.5 py-0.5 text-[7px] font-bold text-white"
+                      >
+                        <motion.span className="h-1.5 w-1.5 rounded-full bg-white" animate={{ opacity: [1, 0.25, 1] }} transition={{ duration: 1, repeat: Infinity }} />
+                        {s('live')}
+                      </motion.div>
+
+                      {/* Ondes vocales du médecin qui parle */}
+                      <motion.div
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 1.1 }}
+                        className="absolute bottom-[86px] left-3 flex items-end gap-[3px] rounded bg-black/40 px-2 py-1.5"
+                      >
+                        {[9, 15, 22, 13, 18, 26, 12, 20, 14, 24, 16, 10].map((h, i) => (
+                          <motion.span
+                            key={i}
+                            className="w-[3px] rounded-full bg-[#25D366]"
+                            animate={{ height: [4, h, 6] }}
+                            transition={{ duration: 0.8 + (i % 3) * 0.2, repeat: Infinity, delay: i * 0.06 }}
+                          />
+                        ))}
+                      </motion.div>
+
+                      <motion.div
+                        initial={{ x: 40, opacity: 0, scale: 0.9 }}
+                        animate={{ x: 0, opacity: 1, scale: 1 }}
+                        transition={{ delay: 0.5, duration: 0.6, type: 'spring', stiffness: 120 }}
+                        className="absolute bottom-[74px] right-2 h-[104px] w-[76px] overflow-hidden rounded border border-white/40 bg-[#3C4043] shadow-lg"
+                      >
+                        <DoctorPhoto src="/images/landing/terrain-consultation.jpg" name="Vous" />
+                        <span className="absolute bottom-0 left-0 right-0 bg-black/50 px-1 py-0.5 text-center text-[7px] font-semibold text-white">{s('you')}</span>
+                      </motion.div>
+
+                      <div className="absolute bottom-2 left-0 right-0 flex items-center justify-center gap-2">
+                        <motion.button whileTap={{ scale: 0.88 }} type="button" className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white" aria-label={s('mic')}><Mic className="h-3.5 w-3.5" aria-hidden="true" /></motion.button>
+                        <motion.button whileTap={{ scale: 0.88 }} type="button" className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white" aria-label={s('camera')}><Video className="h-3.5 w-3.5" aria-hidden="true" /></motion.button>
+                        <motion.button whileTap={{ scale: 0.88 }} type="button" className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E33745] text-white" aria-label={s('hangup')}><PhoneOff className="h-3.5 w-3.5" aria-hidden="true" /></motion.button>
+                      </div>
+                    </motion.div>
+                  )}
                 </div>
               </motion.div>
             )}
