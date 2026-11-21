@@ -11,7 +11,7 @@ import {
   Navigation,
   Phone,
   Search,
-  ShieldCheck,
+  Siren,
   User,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -227,7 +227,7 @@ export default function GeoDemo() {
               {[
                 { icon: Home, label: scene('tabHome') },
                 { icon: Search, label: scene('tabSearch') },
-                { icon: ShieldCheck, label: scene('tabSos') },
+                { icon: Siren, label: scene('tabSos') },
                 { icon: User, label: scene('tabProfile') },
               ].map((item, index) => {
                 const Icon = item.icon

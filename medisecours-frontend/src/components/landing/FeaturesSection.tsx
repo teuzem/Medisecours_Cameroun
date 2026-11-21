@@ -70,9 +70,9 @@ export default function FeaturesSection() {
         </div>
       </div>
 
-      <div className="mx-auto mt-9 grid max-w-[1500px] grid-cols-1 gap-4 lg:grid-cols-2">
-        {card('geo', <GeoDemo />)}
+      <div className="mx-auto mt-9 grid max-w-[1500px] grid-cols-1 gap-4 lg:grid-cols-[1.5fr_1fr]">
         {card('sos', <SosDemo />)}
+        {card('geo', <GeoDemo />)}
         {card('teleconsult', <TeleconsultDemo />, 'text-[16px] sm:text-[18px]')}
         {card('chat', <ChatDemo />, 'text-[16px] sm:text-[18px]')}
       </div>

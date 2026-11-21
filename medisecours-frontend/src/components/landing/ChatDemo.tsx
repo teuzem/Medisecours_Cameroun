@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, CheckCheck, FileText, Paperclip, Search, Send, ShieldCheck, Video } from 'lucide-react'
+import { CheckCheck, Home, Paperclip, Search, Send, ShieldCheck, User, Video, MessageCircle, Phone, MoreHorizontal, ArrowLeft } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import DemoControls from './DemoControls'
 import { useDemoPlayback } from './useDemoPlayback'
@@ -48,10 +48,15 @@ export default function ChatDemo() {
 
           <div className="flex items-center justify-between border-b border-[#E4EAF0] bg-white px-4 py-2.5">
             <div className="flex items-center gap-2">
+              <ArrowLeft className="h-3.5 w-3.5 text-[#6B8199]" aria-hidden="true" />
               <Image src="/brand/medisecours-logo.png" width={64} height={22} alt="MediSecours+" />
             </div>
             <span className="text-[9px] font-semibold text-[#8AA0B4]">MESSAGES</span>
-            <Video className="h-3.5 w-3.5 text-[#1E7A93]" aria-hidden="true" />
+            <div className="flex items-center gap-2.5 text-[#1E7A93]">
+              <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+              <Video className="h-3.5 w-3.5" aria-hidden="true" />
+              <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+            </div>
           </div>
 
           <div className="flex h-[460px] sm:h-[480px]">
@@ -62,8 +67,9 @@ export default function ChatDemo() {
                 <span className="text-[8px] text-[#9DB1C8]">Rechercher</span>
               </div>
               <div className="flex items-center gap-2 bg-primary-500 px-3 py-3 text-white">
-                <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-800">
-                  NA
+                <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-emerald-100">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/images/landing/hero-consultation.jpg" alt={s('doctor')} className="h-full w-full object-cover" />
                   <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#4CAF50]" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
@@ -72,7 +78,10 @@ export default function ChatDemo() {
                 </div>
               </div>
               <div className="flex items-center gap-2 px-3 py-3 opacity-50">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#DDA0DD] text-[10px] font-bold text-white">SF</span>
+                <span className="h-8 w-8 shrink-0 overflow-hidden rounded-full bg-[#DDA0DD]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/images/landing/soins-infirmiere.jpg" alt="Dr Solange F." className="h-full w-full object-cover" />
+                </span>
                 <div className="min-w-0">
                   <p className="truncate text-[9px] font-bold text-[#102237]">Dr Solange F.</p>
                   <p className="truncate text-[8px] text-[#8AA0B4]">Sage-femme</p>
@@ -83,8 +92,9 @@ export default function ChatDemo() {
             {/* Conversation */}
             <div className="flex min-w-0 flex-1 flex-col bg-[#FAFAFA]">
               <div className="flex items-center gap-2 border-b border-[#E4EAF0] bg-white px-3 py-2">
-                <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-800">
-                  NA
+                <span className="relative h-8 w-8 overflow-hidden rounded-full bg-emerald-100">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/images/landing/hero-consultation.jpg" alt={s('doctor')} className="h-full w-full object-cover" />
                   <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#4CAF50]" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
@@ -108,8 +118,14 @@ export default function ChatDemo() {
                       initial={{ opacity: 0, y: 8, scale: 0.97 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       transition={{ duration: 0.25, ease: 'easeOut' }}
-                      className={`flex ${message.from === 'me' ? 'justify-end' : 'justify-start'} mb-2.5`}
+                      className={`flex items-end gap-1.5 ${message.from === 'me' ? 'justify-end' : 'justify-start'} mb-2.5`}
                     >
+                      {message.from === 'doctor' && (
+                        <span className="h-6 w-6 shrink-0 overflow-hidden rounded-full bg-emerald-100">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src="/images/landing/hero-consultation.jpg" alt={s('doctor')} className="h-full w-full object-cover" />
+                        </span>
+                      )}
                       <div className={`max-w-[82%] ${message.from === 'me' ? 'order-1' : ''}`}>
                         {message.photo ? (
                           <div className="h-[86px] w-[124px] overflow-hidden rounded-lg bg-[#DCE9EF]">
@@ -134,6 +150,12 @@ export default function ChatDemo() {
                           )}
                         </div>
                       </div>
+                      {message.from === 'me' && (
+                        <span className="h-6 w-6 shrink-0 overflow-hidden rounded-full bg-[#1E7A93]">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src="/images/landing/terrain-consultation.jpg" alt="Vous" className="h-full w-full object-cover" />
+                        </span>
+                      )}
                     </motion.div>
                   ))}
                 </AnimatePresence>
