@@ -2579,3 +2579,11 @@ html.pwa-banner-visible #app-topbar {
 html.pwa-banner-visible #app-topbar + div {
   margin-top: 56px;
 }
+
+/* Panneau de coordination de la démo SOS : masqué sur mobile pour laisser
+   voir l'établissement, affiché à partir de la tablette. Classe CSS stable
+   (plutôt que hidden sm:block) pour éviter tout écart d'hydratation. */
+.ms-sos-coordination { display: none; }
+@media (min-width: 640px) {
+  .ms-sos-coordination { display: block; }
+}
