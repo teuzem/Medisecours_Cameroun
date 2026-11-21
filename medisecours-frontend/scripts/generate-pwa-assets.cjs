@@ -23,18 +23,35 @@ const caduceus = source
   .replace(/<\/svg>/, '')
   .trim()
 
-function mark(primary, dark, light) {
+/**
+ * Remplacement sans cascade : on passe d'abord par des marqueurs uniques,
+ * sinon la couleur primaire remplacée en blanc était à nouveau remplacée
+ * par la couleur claire et le caducée devenait invisible sur fond navy.
+ */
+function mark(primary, dark, light, accent) {
   return caduceus
-    .replace(/#1E7A93/g, primary)
-    .replace(/#102237/g, dark)
-    .replace(/#FFFFFF/g, light)
+    .replace(/#1E7A93/g, '__MS_PRIMARY__')
+    .replace(/#3085A2/g, '__MS_ACCENT__')
+    .replace(/#102237/g, '__MS_DARK__')
+    .replace(/#FFFFFF/g, '__MS_LIGHT__')
+    .replace(/__MS_PRIMARY__/g, primary)
+    .replace(/__MS_ACCENT__/g, accent || primary)
+    .replace(/__MS_DARK__/g, dark)
+    .replace(/__MS_LIGHT__/g, light)
 }
 
-function iconSvg({ size, background, primary, dark, light, scale = 0.72, radius = 0 }) {
-  const shift = (size * (1 - scale)) / 2
+/**
+ * Le dessin source mesure 224 x 224. On le redimensionne pour occuper
+ * `fill` du canvas, puis on le centre. Sans ce rapport, le caducée débordait
+ * du viewBox et le favicon paraissait vide.
+ */
+function iconSvg({ size, background, primary, dark, light, accent = primary, fill = 0.72, radius = 0 }) {
+  const inner = size * fill
+  const scale = inner / 224
+  const shift = (size - inner) / 2
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
     <rect width="${size}" height="${size}" rx="${radius}" fill="${background}"/>
-    <g transform="translate(${shift} ${shift}) scale(${scale})">${mark(primary, dark, light)}</g>
+    <g transform="translate(${shift} ${shift}) scale(${scale})">${mark(primary, dark, light, accent)}</g>
   </svg>`
 }
 
@@ -59,18 +76,18 @@ async function ico(svg, target) {
 }
 
 async function main() {
-  // Icônes d'application
-  await png(iconSvg({ size: 192, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', scale: 0.7, radius: 32 }), path.join(iconsDir, 'icon-192.png'))
-  await png(iconSvg({ size: 512, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', scale: 0.7, radius: 84 }), path.join(iconsDir, 'icon-512.png'))
-  await png(iconSvg({ size: 512, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', scale: 0.58 }), path.join(iconsDir, 'icon-maskable-512.png'))
-  await png(iconSvg({ size: 512, background: '#FFFFFF', primary: '#102237', dark: '#102237', light: '#FFFFFF', scale: 0.72 }), path.join(iconsDir, 'icon-monochrome-512.png'))
-  await png(iconSvg({ size: 180, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', scale: 0.68, radius: 28 }), path.join(iconsDir, 'apple-touch-icon-180.png'))
-  await png(iconSvg({ size: 64, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', scale: 0.72, radius: 10 }), path.join(iconsDir, 'favicon-64.png'))
-  const small = iconSvg({ size: 32, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', scale: 0.74, radius: 5 })
+  // Icônes d'application. Le caducée occupe 72 % du canvas, bien centré.
+  await png(iconSvg({ size: 192, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', fill: 0.72, radius: 32 }), path.join(iconsDir, 'icon-192.png'))
+  await png(iconSvg({ size: 512, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', fill: 0.72, radius: 84 }), path.join(iconsDir, 'icon-512.png'))
+  await png(iconSvg({ size: 512, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', fill: 0.6 }), path.join(iconsDir, 'icon-maskable-512.png'))
+  await png(iconSvg({ size: 512, background: '#FFFFFF', primary: '#102237', dark: '#102237', light: '#FFFFFF', fill: 0.72 }), path.join(iconsDir, 'icon-monochrome-512.png'))
+  await png(iconSvg({ size: 180, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', fill: 0.72, radius: 28 }), path.join(iconsDir, 'apple-touch-icon-180.png'))
+  await png(iconSvg({ size: 64, background: '#102237', primary: '#FFFFFF', dark: '#FFFFFF', light: '#102237', fill: 0.84, radius: 10 }), path.join(iconsDir, 'favicon-64.png'))
+  const small = iconSvg({ size: 32, background: '#102237', primary: '#FFFFFF', dark: '#FFFFFF', light: '#102237', fill: 0.92, radius: 5 })
   await png(small, path.join(iconsDir, 'favicon-32.png'))
   await ico(small, path.join(appDir, 'favicon.ico'))
-  await png(iconSvg({ size: 512, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', scale: 0.7, radius: 84 }), path.join(appDir, 'apple-icon.png'))
-  fs.writeFileSync(path.join(appDir, 'icon.svg'), iconSvg({ size: 512, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', scale: 0.7, radius: 84 }))
+  await png(iconSvg({ size: 512, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', fill: 0.72, radius: 84 }), path.join(appDir, 'apple-icon.png'))
+  fs.writeFileSync(path.join(appDir, 'icon.svg'), iconSvg({ size: 512, background: '#102237', primary: '#6EE7B7', dark: '#FFFFFF', light: '#102237', fill: 0.72, radius: 84 }))
 
   // Splash screens : fond sobre, caducée centré, aucun texte, aucun motif.
   const screens = [
@@ -100,7 +117,7 @@ async function main() {
       </defs>
       <rect width="${width}" height="${height}" fill="url(#bg)"/>
       <circle cx="${Math.round(width / 2)}" cy="${Math.round(height / 2)}" r="${Math.round(Math.min(width, height) * 0.34)}" fill="#3085A2" opacity="0.1"/>
-      <g transform="translate(${x} ${y}) scale(${markSize / 224})">${mark('#6EE7B7', '#FFFFFF', '#102237')}</g>
+      <g transform="translate(${x} ${y}) scale(${markSize / 224})">${mark('#6EE7B7', '#FFFFFF', '#102237', '#6EE7B7')}</g>
     </svg>`
     await png(svg, path.join(splashDir, `${name}.png`))
   }

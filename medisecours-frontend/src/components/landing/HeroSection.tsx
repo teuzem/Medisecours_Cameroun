@@ -75,14 +75,14 @@ export default function HeroSection() {
         <div className="relative px-5 pb-0 pt-0 sm:px-8 lg:px-14 xl:pb-16 xl:pl-20 xl:pt-20">
           <HealthLine />
 
-          <h1 className="ms-display mt-6 text-center text-[1.6rem] font-extrabold leading-[1.02] tracking-[-0.038em] text-[#102237] dark:text-white sm:text-4xl md:text-5xl lg:text-[3.5rem] lg:leading-[0.97] xl:text-left xl:text-[clamp(3.5rem,4.4vw,4.3rem)] xl:leading-[0.95]">
+          <h1 className="ms-display mt-6 text-center text-[1.75rem] font-extrabold leading-[1.02] tracking-[-0.038em] text-[#102237] dark:text-white sm:text-4xl md:text-5xl lg:text-[3.5rem] lg:leading-[0.97] xl:text-left xl:text-[clamp(3.5rem,4.4vw,4.3rem)] xl:leading-[0.95]">
             {t('visitor.landing.v3.hero.titleTop')}
             <br />
             <span className="text-[#E33745]">{t('visitor.landing.v3.hero.titleMiddle')}</span>{' '}
             <span className="text-[#3085A2]">{t('visitor.landing.v3.hero.titleAccent')}</span>
           </h1>
 
-          <p className="mt-6 max-w-[1000px] hyphens-auto text-justify text-[0.9rem] leading-[1.7] text-[#35506B] dark:text-white/80 sm:text-[1rem] sm:leading-[1.72] xl:text-[1.12rem] xl:leading-8 xl:hyphens-none">
+          <p className="mt-6 max-w-[1000px] hyphens-auto text-justify text-[1rem] leading-[1.72] text-[#35506B] dark:text-white/80 sm:text-[1rem] sm:leading-[1.72] xl:text-[1.12rem] xl:leading-8 xl:hyphens-none">
             <strong className="font-semibold text-[#102237] dark:text-white">{t('visitor.landing.v3.hero.subA')}</strong>
             <span className="font-semibold text-[#3085A2] dark:text-mint-300">{t('visitor.landing.v3.hero.subB1')}</span>
             {t('visitor.landing.v3.hero.subB2')}

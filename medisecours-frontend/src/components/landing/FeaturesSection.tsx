@@ -38,11 +38,11 @@ export default function FeaturesSection() {
           <span className="text-[#1E7A93] dark:text-mint-300">{t(`${base}.titleAccent`)}</span>
         </h2>
 
-        <div className="mx-auto mt-5 max-w-[1200px] space-y-2.5">
+        <div className="mx-auto mt-5 max-w-[1300px] space-y-2.5">
           {paragraphs.map((parts, index) => (
             <p
               key={index}
-              className="text-justify text-[0.88rem] leading-[1.75] text-[#35506B] dark:text-white/80 sm:text-[0.95rem] xl:text-[1rem]"
+              className="text-justify text-[1rem] leading-[1.65] text-[#35506B] dark:text-white/80 sm:text-[1.15rem] lg:text-[1.22rem] xl:text-[1.28rem]"
             >
               {parts.map((part, partIndex) => (
                 <span key={partIndex} className={toneClass(part.tone)}>

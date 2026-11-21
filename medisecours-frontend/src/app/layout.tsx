@@ -2,8 +2,6 @@ import type { Metadata, Viewport } from "next"
 import "./globals.css"
 import Providers from "./providers"
 import ThemeInit from "../components/ui/ThemeInit"
-import InstallBanner from "../components/pwa/InstallBanner"
-import ServiceWorkerRegistrar from "../components/pwa/ServiceWorkerRegistrar"
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://medisecours.batirlepays.com"
 
@@ -116,8 +114,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <link rel="apple-touch-startup-image" href="/splash/ipad-1668x2388.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
       <link rel="apple-touch-startup-image" href="/splash/ipad-2048x2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
       <body className="min-h-dvh flex flex-col">
-        <InstallBanner />
-        <ServiceWorkerRegistrar />
         <ThemeInit />
         <Providers>{children}</Providers>
       </body>

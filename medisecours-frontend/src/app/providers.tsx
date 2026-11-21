@@ -8,6 +8,8 @@ import { swrConfig } from '../lib/fetcher'
 import { AuthProvider } from '../contexts/AuthContext'
 import { NotificationProvider } from '../contexts/NotificationContext'
 import { ToastProvider } from '../components/ui/Toast'
+import InstallBanner from '../components/pwa/InstallBanner'
+import ServiceWorkerRegistrar from '../components/pwa/ServiceWorkerRegistrar'
 import Navbar from '../components/layout/Navbar'
 import Footer from '../components/layout/Footer'
 import i18n, { getStoredLocale, changeLanguage } from '../i18n'
@@ -73,12 +75,13 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   )
 
   return (
-    // SWRConfig global : sans fetcher, `useSWR(clé)` ne déclenche AUCUNE
-    // requête dans SWR 2 (data=undefined, isLoading=false, error=undefined).
-    // Les composants hors layout (ex. /carte : MapsPanel, EtablissementDrawer)
-    // ne passent pas de fetcher explicite, donc aucune donnée n'était
-    // chargée : avis vide alors que l'en-tête affichait la note dénormalisée.
-    <SWRConfig value={swrConfig}>
+    <>
+      <ServiceWorkerRegistrar />
+      <InstallBanner />
+      {/* SWRConfig global : sans fetcher, `useSWR(clé)` ne déclenche AUCUNE
+          requête dans SWR 2. Les composants hors layout (ex. /carte) ne
+          passent pas de fetcher explicite, donc aucune donnée n'était chargée. */}
+      <SWRConfig value={swrConfig}>
       <StableGoogleProvider>
         <AuthProvider key={currentLang}>
           <ToastProvider>
@@ -88,5 +91,6 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         </AuthProvider>
       </StableGoogleProvider>
     </SWRConfig>
+    </>
   )
 }

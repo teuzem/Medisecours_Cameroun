@@ -2549,10 +2549,10 @@ body.chat-open #app-topbar {
 }
 
 @media (max-width: 640px) {
-  .marquee-item { height: 52px; padding: 0 16px; border-radius: 10px; }
-  .marquee-logo { height: 30px; max-width: 120px; }
-  .marquee-wordmark { font-size: 0.82rem; max-width: 150px; }
-  .marquee-track { padding: 12px 0 14px; animation-duration: 34s; }
+  .marquee-item { height: 68px; padding: 0 16px; border-radius: 10px; }
+  .marquee-logo { height: 38px; max-width: 130px; }
+  .marquee-wordmark { font-size: 0.9rem; max-width: 160px; }
+  .marquee-track { padding: 16px 0 18px; animation-duration: 40s; }
 }
 
 @media (prefers-reduced-motion: reduce) {

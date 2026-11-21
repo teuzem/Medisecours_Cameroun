@@ -356,7 +356,7 @@ export default function SosDemo() {
         </AnimatePresence>
 
         {/* Suivi réel de l'alerte */}
-        <div className="absolute right-[3%] top-[20%] w-[150px] border border-[#E4EAF0] bg-white/95 p-2.5 shadow-[0_16px_36px_-24px_rgba(16,34,55,0.7)] backdrop-blur-sm dark:border-white/10 dark:bg-[#102237]/90 sm:top-[12%] sm:w-[206px] sm:p-3">
+        <div className="absolute right-[3%] top-[20%] hidden w-[150px] border border-[#E4EAF0] bg-white/95 p-2.5 shadow-[0_16px_36px_-24px_rgba(16,34,55,0.7)] backdrop-blur-sm dark:border-white/10 dark:bg-[#102237]/90 sm:top-[12%] sm:block sm:w-[206px] sm:p-3">
           <div className="flex items-center gap-2">
             <Radio className="h-3.5 w-3.5 shrink-0 text-[#3085A2] dark:text-mint-300" aria-hidden="true" />
             <div className="min-w-0">

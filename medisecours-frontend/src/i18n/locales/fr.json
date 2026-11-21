@@ -506,7 +506,7 @@
     "error": "L'activation a échoué. Vérifiez votre connexion puis réessayez.",
     "hintDenied": "Cliquez sur l'icône cadenas de la barre d'adresse, puis Notifications, puis Autoriser, rechargez la page et réessayez. Vous pouvez aussi les débloquer dans les réglages du site de votre navigateur.",
     "hintUnsupported": "Utilisez Chrome, Edge, Firefox ou Safari récent pour recevoir les notifications sur cet appareil.",
-    "disableConfirm": "Se désabonner des notifications push sur cet appareil ? Vous serez à nouveau invité à les activer à votre prochaine visite."
+    "disableConfirm": "Arrêter les notifications sur cet appareil ? Vous pourrez les réactiver dans les réglages."
   },
   "remindersCard": {
     "title": "Rappels et agenda",

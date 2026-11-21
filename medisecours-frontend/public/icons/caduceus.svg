@@ -1,15 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 224" width="224" height="224" role="img" aria-label="Caducée médical">
   <g fill="#1E7A93">
-    <path id="ms-wing" d="M106 74 C 88 42 54 30 12 46 C 34 50 50 60 60 72 C 40 68 24 72 12 84 C 40 86 66 98 82 116 C 94 100 104 88 108 80 Z"/>
-    <use href="#ms-wing" transform="translate(224 0) scale(-1 1)"/>
-    <path d="M104 74 C 86 52 56 44 28 50" fill="none" stroke="#F4F2EE" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
-    <path d="M120 74 C 138 52 168 44 196 50" fill="none" stroke="#F4F2EE" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
-    <circle cx="112" cy="58" r="21" fill="#102237"/>
-    <path d="M108 46 h8 v8 h8 v8 h-8 v8 h-8 v-8 h-8 v-8 h8 Z" fill="#FFFFFF"/>
-    <path d="M108 76 h8 v104 h-8 Z"/>
-    <path d="M112 94 C 88 98 82 122 112 128 C 142 134 142 158 112 164 C 84 170 88 192 112 198" fill="none" stroke="#1E7A93" stroke-width="9" stroke-linecap="round"/>
-    <path d="M112 94 C 136 98 142 122 112 128 C 82 134 82 158 112 164 C 140 170 136 192 112 198" fill="none" stroke="#3085A2" stroke-width="9" stroke-linecap="round"/>
-    <circle cx="112" cy="201" r="8" fill="#102237"/>
-    <path d="M109 197 h6 v8 h-6 Z" fill="#FFFFFF"/>
+    <path d="M110 78 C 92 48 60 36 14 48 C 36 52 52 62 62 74 C 42 70 26 74 14 86 C 42 88 68 100 84 118 C 96 102 106 90 112 82 Z"/>
+    <path d="M114 78 C 132 48 164 36 210 48 C 188 52 172 62 162 74 C 182 70 198 74 210 86 C 182 88 156 100 140 118 C 128 102 118 90 112 82 Z"/>
+    <circle cx="112" cy="56" r="24" fill="#102237"/>
+    <path d="M106 43 h12 v9 h9 v11 h-9 v9 h-12 v-9 h-9 v-11 h9 Z" fill="#FFFFFF"/>
+    <rect x="107" y="74" width="10" height="118" rx="3"/>
+    <path d="M112 90 C 84 95 78 122 112 129 C 146 136 146 161 112 168 C 78 175 84 200 112 206" fill="none" stroke="#1E7A93" stroke-width="11" stroke-linecap="round"/>
+    <path d="M112 90 C 140 95 146 122 112 129 C 78 136 78 161 112 168 C 146 175 140 200 112 206" fill="none" stroke="#3085A2" stroke-width="11" stroke-linecap="round"/>
+    <circle cx="112" cy="208" r="10" fill="#102237"/>
+    <path d="M108 204 h8 v8 h-8 Z" fill="#FFFFFF"/>
   </g>
 </svg>
