@@ -827,7 +827,8 @@ return new JsonResponse([
             ->select('e.id, e.role, e.statut')
             ->where('e.etablissement = :centre')
             ->andWhere('e.user = :user')
-            ->setParameters(['centre' => $centre->getId(), 'user' => $target->getId()])
+            ->setParameter('centre', $centre)
+            ->setParameter('user', $target)
             ->getQuery()
             ->getOneOrNullResult();
 
@@ -969,7 +970,8 @@ return new JsonResponse([
                 ->select('COUNT(a.id)')
                 ->where('a.etablissement = :centre')
                 ->andWhere('a.statut = :statut')
-                ->setParameters(['centre' => $centre->getId(), 'statut' => 'EN_ATTENTE'])
+                ->setParameter('centre', $centre)
+                ->setParameter('statut', 'EN_ATTENTE')
                 ->getQuery()->getSingleScalarResult(),
         ];
 

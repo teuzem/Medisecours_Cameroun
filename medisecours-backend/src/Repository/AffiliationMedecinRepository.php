@@ -29,7 +29,7 @@ class AffiliationMedecinRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('a')
             ->where('a.etablissement = :etablissement')
-            ->setParameter('etablissement', $etablissementId)
+            ->setParameter('etablissement', $this->getEntityManager()->getReference(\App\Entity\CentreDeSante::class, $etablissementId))
             ->andWhere('a.statut = :statut')
             ->setParameter('statut', 'ACCEPTEE')
             ->orderBy('a.createdAt', 'ASC')
@@ -63,11 +63,9 @@ class AffiliationMedecinRepository extends ServiceEntityRepository
             ->where('a.etablissement = :etablissement')
             ->andWhere('a.medecin = :medecin')
             ->andWhere('a.statut IN (:statuts)')
-            ->setParameters([
-                'etablissement' => $etablissementId,
-                'medecin' => $medecinId,
-                'statuts' => ['EN_ATTENTE', 'ACCEPTEE'],
-            ])
+            ->setParameter('etablissement', $this->getEntityManager()->getReference(\App\Entity\CentreDeSante::class, $etablissementId))
+            ->setParameter('medecin', $this->getEntityManager()->getReference(\App\Entity\Medecin::class, $medecinId))
+            ->setParameter('statuts', ['EN_ATTENTE', 'ACCEPTEE'])
             ->getQuery()
             ->getSingleScalarResult();
 

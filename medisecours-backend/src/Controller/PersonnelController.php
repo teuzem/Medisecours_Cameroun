@@ -1044,7 +1044,7 @@ class PersonnelController extends AbstractController
                 ->from($table, 'x')
                 ->where($where)
                 ->setParameter('centre', $centre)
-                ->setParameters($params)
+                ->setParameters(new \Doctrine\Common\Collections\ArrayCollection($params))
                 ->getQuery()
                 ->getSingleScalarResult();
         };

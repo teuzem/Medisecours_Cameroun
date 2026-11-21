@@ -66,7 +66,8 @@
       "noTariff": "The facility has not set a price for this specialty yet.",
       "providerMissing": "The doctor has not activated the selected platform yet.",
       "flutterwave": "Mobile money and cards",
-      "mtn": "MTN Mobile Money"
+      "mtn": "MTN Mobile Money",
+      "payment": "Payment method"
     },
     "meeting": {
       "connect": "Connect my account",
@@ -90,7 +91,8 @@
       "meeting": "Meeting",
       "empty": "No scheduled consultation.",
       "cancel": "Cancel",
-      "check": "Check payment"
+      "check": "Check payment",
+      "loading": "Loading slots…"
     },
     "tariffs": {
       "help": "Enter the real price of each consultation. The amount is stored in FCFA and used at payment time.",

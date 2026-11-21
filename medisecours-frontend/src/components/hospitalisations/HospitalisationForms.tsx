@@ -177,19 +177,19 @@ export function AdmissionModal({ open, onClose, onSubmit, services }: Props) {
         </Field>
         <Field label={t('hospitalisations.form.service')}>
           <select className={styles.select} value={serviceId} onChange={(event) => changeService(event.target.value)}>
-            <option value="">{t('filters.all')}</option>
+            <option value="">{t('hospitalisations.filters.all')}</option>
             {services.filter((item) => item.actif).map((item) => <option key={item.id} value={item.id}>{item.nom}</option>)}
           </select>
         </Field>
         <Field label={t('hospitalisations.form.chambre')}>
           <select className={styles.select} value={roomId} onChange={(event) => { setRoomId(event.target.value); setBedId('') }}>
-            <option value="">{t('filters.all')}</option>
+            <option value="">{t('hospitalisations.filters.all')}</option>
             {rooms.map((room) => <option key={room.id} value={room.id}>{room.numero}{room.libelle ? ` · ${room.libelle}` : ''}</option>)}
           </select>
         </Field>
         <Field label={t('hospitalisations.form.lit')}>
           <select className={styles.select} value={bedId} onChange={(event) => setBedId(event.target.value)}>
-            <option value="">{t('filters.all')}</option>
+            <option value="">{t('hospitalisations.filters.all')}</option>
             {beds.map((bed: HospitalBedNode) => <option key={bed.id} value={bed.id}>{bed.numero}</option>)}
           </select>
         </Field>
@@ -249,13 +249,13 @@ export function TransferModal({ open, onClose, onSubmit, services, stay }: Props
         </Field>
         <Field label={t('hospitalisations.form.chambre')}>
           <select className={styles.select} value={roomId} onChange={(event) => { setRoomId(event.target.value); setBedId('') }}>
-            <option value="">{t('filters.all')}</option>
+            <option value="">{t('hospitalisations.filters.all')}</option>
             {rooms.map((room: HospitalRoomNode) => <option key={room.id} value={room.id}>{room.numero}</option>)}
           </select>
         </Field>
         <Field label={t('hospitalisations.form.lit')}>
           <select className={styles.select} value={bedId} onChange={(event) => setBedId(event.target.value)}>
-            <option value="">{t('filters.all')}</option>
+            <option value="">{t('hospitalisations.filters.all')}</option>
             {beds.map((bed) => <option key={bed.id} value={bed.id}>{bed.numero}</option>)}
           </select>
         </Field>
