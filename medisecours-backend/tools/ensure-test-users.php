@@ -28,6 +28,7 @@ $users = [
     ['email' => 'test.personnel@medisecours.local', 'class' => App\Entity\PersonnelSante::class, 'roles' => ['ROLE_USER', 'ROLE_PERSONNEL'], 'prenom' => 'Soignant', 'nom' => 'Test', 'personnel' => true],
     ['email' => 'test.archiviste@medisecours.local', 'class' => App\Entity\PersonnelSante::class, 'roles' => ['ROLE_USER', 'ROLE_PERSONNEL'], 'prenom' => 'Archive', 'nom' => 'Test', 'archiviste' => true],
     ['email' => 'test.admin@medisecours.local', 'class' => App\Entity\Admin::class, 'roles' => ['ROLE_USER', 'ROLE_ADMIN'], 'prenom' => 'Admin', 'nom' => 'Test'],
+    ['email' => 'test.etablissement@medisecours.local', 'class' => App\Entity\EtablissementManager::class, 'roles' => ['ROLE_USER', 'ROLE_ETABLISSEMENT'], 'prenom' => 'Etablissement', 'nom' => 'Test', 'manager' => true],
 ];
 
 foreach ($users as $spec) {
@@ -54,6 +55,20 @@ foreach ($users as $spec) {
         if ($centre) {
             $user->setEtablissement($centre);
         }
+    }
+    if (isset($spec['manager']) && $user instanceof App\Entity\EtablissementManager && $centre) {
+        $user->setEtablissementNom($centre->getNom());
+        $user->setFonction('Gestionnaire');
+        $membre = $em->getRepository(App\Entity\EtablissementEquipe::class)->findOneBy([
+            'user' => $user,
+            'etablissement' => $centre,
+        ]);
+        if (!$membre) {
+            $membre = new App\Entity\EtablissementEquipe();
+            $membre->setUser($user)->setEtablissement($centre);
+            $em->persist($membre);
+        }
+        $membre->setRole('GESTIONNAIRE')->setStatut('ACTIF');
     }
     if (isset($spec['archiviste']) && $user instanceof App\Entity\PersonnelSante) {
         $user->setTypePersonnel(App\Entity\PersonnelSante::TYPE_ARCHIVISTE)

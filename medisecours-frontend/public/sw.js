@@ -1,8 +1,7 @@
-/* MediSecours+ service worker v6 : offline, cache, push, installation. */
-const CACHE = 'medisecours-v6';
-const RUNTIME = 'medisecours-runtime-v6';
+/* MediSecours+ service worker v7 : offline, cache, push, installation. */
+const CACHE = 'medisecours-v7';
+const RUNTIME = 'medisecours-runtime-v7';
 const SHELL = [
-  '/',
   '/offline',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
@@ -13,11 +12,18 @@ const SHELL = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE)
-      .then((cache) => cache.addAll(SHELL).catch(() => undefined))
-      .then(() => self.skipWaiting()),
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await Promise.all(SHELL.map(async (url) => {
+      try {
+        const response = await fetch(url, { cache: 'no-store' });
+        if (response && response.ok) await cache.put(url, response.clone());
+      } catch {
+        // Un asset absent ne doit pas empêcher l'installation du service worker.
+      }
+    }));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
@@ -28,35 +34,62 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
-/** Réseau d'abord pour la navigation, avec repli hors ligne. */
-// Les espaces authentifiés ne sont jamais mis en cache : on évite qu'une
-// page contenant des données de santé reste sur un appareil partagé.
+/** Les espaces authentifiés ne sont jamais mis en cache. */
 const PRIVATE_PREFIXES = [
   '/patient', '/medecin', '/personnel', '/admin', '/brenyayel-admin',
   '/messages', '/notifications', '/profil', '/espace-etablissement', '/parametres',
 ];
 
+function isHtml(response) {
+  if (!response || !response.ok) return false;
+  const type = (response.headers && response.headers.get('content-type')) || '';
+  return type.indexOf('text/html') !== -1;
+}
+
+/**
+ * La racine est le point d'entrée de l'application installée. Si un cache
+ * intermédiaire renvoie un 404 pendant un déploiement, on refait une requête
+ * unique avec un paramètre qui change, puis on ne met jamais cette réponse
+ * en cache.
+ */
+async function fetchNavigation(request, url) {
+  const response = await fetch(request);
+  if (url.pathname === '/' && !isHtml(response)) {
+    const bust = new URL(url.toString());
+    bust.searchParams.set('sw', String(Date.now()));
+    const retry = await fetch(bust.toString(), { cache: 'no-store', headers: { Accept: 'text/html' } });
+    if (isHtml(retry)) return retry;
+  }
+  return response;
+}
+
 async function navigationHandler(request) {
   const url = new URL(request.url);
   const isPrivate = PRIVATE_PREFIXES.some((p) => url.pathname === p || url.pathname.startsWith(`${p}/`));
   try {
-    const response = await fetch(request);
-    if (response && response.ok && !isPrivate) {
+    const response = await fetchNavigation(request, url);
+    if (isHtml(response) && !isPrivate) {
       const cache = await caches.open(RUNTIME);
-      cache.put(request, response.clone());
+      await cache.put(request, response.clone());
     }
     return response;
   } catch {
-    if (isPrivate) return (await caches.match('/offline')) || Response.error();
-    const cached = await caches.match(request) || await caches.match('/');
-    return cached || (await caches.match('/offline')) || Response.error();
+    if (isPrivate) {
+      const offline = await caches.match('/offline');
+      return isHtml(offline) ? offline : Response.error();
+    }
+    const cached = await caches.match(request);
+    if (isHtml(cached)) return cached;
+    const home = await caches.match('/');
+    if (isHtml(home)) return home;
+    const offline = await caches.match('/offline');
+    return isHtml(offline) ? offline : Response.error();
   }
 }
 
 /**
- * Assets : réseau d'abord pour les chunks JavaScript (ils changent à chaque
- * déploiement et un ancien chunk cassait l'application après une mise à jour),
- * cache d'abord pour les images et polices qui sont immuables.
+ * Assets : réseau d'abord pour les chunks JavaScript, qui changent à chaque
+ * déploiement, cache d'abord pour les images et polices immuables.
  */
 async function assetHandler(request, networkFirst) {
   if (networkFirst) {
@@ -68,11 +101,12 @@ async function assetHandler(request, networkFirst) {
       }
       return response;
     } catch {
-      return (await caches.match(request)) || Response.error();
+      const cached = await caches.match(request);
+      return cached || Response.error();
     }
   }
   const cached = await caches.match(request);
-  if (cached) {
+  if (cached && cached.ok) {
     fetch(request).then((response) => {
       if (response && response.ok) caches.open(RUNTIME).then((c) => c.put(request, response.clone()));
     }).catch(() => undefined);
@@ -90,8 +124,6 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== 'GET') return;
-  // Les appels API (sessions, notifications, dossiers) ne sont jamais mis en cache :
-  // ils doivent toujours refléter l'état réel du compte.
   if (url.pathname.startsWith('/api/')) return;
   if (request.mode === 'navigate') {
     event.respondWith(navigationHandler(request));
@@ -110,6 +142,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.startsWith('/icons/') ||
     url.pathname.startsWith('/brand/') ||
     url.pathname.startsWith('/images/') ||
+    url.pathname.startsWith('/splash/') ||
     url.pathname.endsWith('.woff2') ||
     url.pathname.endsWith('.png') ||
     url.pathname.endsWith('.svg')
@@ -165,5 +198,12 @@ self.addEventListener('notificationclick', (event) => {
 
 /* Mise à jour contrôlée depuis l'interface. */
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (!event.data) return;
+  if (event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data.type === 'CLEAR_CACHE') {
+    event.waitUntil((async () => {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((key) => caches.delete(key)));
+    })());
+  }
 });
