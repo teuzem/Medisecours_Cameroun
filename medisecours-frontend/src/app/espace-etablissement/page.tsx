@@ -8,6 +8,7 @@ import {
   AlertCircle,
   ArrowUpRight,
   BadgeCheck,
+  BedDouble,
   Building2,
   Check,
   CheckCircle2,
@@ -1652,6 +1653,13 @@ function EtablissementSidebar({
             {t('etablissement.sidebarQuickLinks')}
           </p>
           <div className="space-y-0.5">
+            <Link
+              href="/espace-etablissement/hospitalisations"
+              className="flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium text-white/60 transition hover:bg-white/[0.06] hover:text-white"
+            >
+              <BedDouble className="h-4 w-4 shrink-0 text-white/45" aria-hidden="true" />
+              <span className="truncate">{t('hospitalisations.nav.etablissement')}</span>
+            </Link>
             <Link
               href="/carte"
               className="flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium text-white/60 transition hover:bg-white/[0.06] hover:text-white"

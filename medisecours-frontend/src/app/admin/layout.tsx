@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
+  BedDouble,
   BookOpen,
   Building2,
   ClipboardCheck,
@@ -69,6 +70,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       label: t('admin.layout.navPilotage'),
       items: [
         { href: '/admin/sos', label: t('admin.layout.navSos'), icon: Siren, badge: 'sos' },
+        { href: '/admin/hospitalisations', label: t('hospitalisations.nav.admin'), icon: BedDouble },
       ],
     },
     {
@@ -129,6 +131,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     '/admin/sos': {
       title: t('admin.layout.pageMeta.sosTitle'),
       subtitle: t('admin.layout.pageMeta.sosSubtitle'),
+    },
+    '/admin/hospitalisations': {
+      title: t('hospitalisations.page.adminTitle'),
+      subtitle: t('hospitalisations.page.adminSubtitle'),
     },
     '/admin/parametres': {
       title: t('admin.layout.pageMeta.parametresTitle'),

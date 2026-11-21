@@ -139,6 +139,7 @@
       "imagerie": "Imaging",
       "maternite": "Maternity",
       "archives": "Records & archives",
+      "hospitalisations": "Inpatient care",
       "accesRefuseTitre": "Restricted access",
       "accesRefuseDetail": "Your role does not grant access to «{{page}}». This section is restricted to authorized roles in your facility.",
       "accesRefuseRetour": "Back to dashboard",

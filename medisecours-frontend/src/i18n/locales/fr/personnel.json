@@ -139,6 +139,7 @@
       "imagerie": "Imagerie",
       "maternite": "Maternité",
       "archives": "Archives",
+      "hospitalisations": "Hospitalisations",
       "accesRefuseTitre": "Accès réservé",
       "accesRefuseDetail": "Votre rôle ne donne pas accès à la page «{{page}}». Cette section est réservée aux rôles habilités de votre établissement.",
       "accesRefuseRetour": "Retour au tableau de bord",

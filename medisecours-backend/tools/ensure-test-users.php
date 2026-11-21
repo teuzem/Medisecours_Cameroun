@@ -26,6 +26,8 @@ $users = [
     ['email' => 'test.patient@medisecours.local', 'class' => App\Entity\Patient::class, 'roles' => ['ROLE_USER', 'ROLE_PATIENT'], 'prenom' => 'Patient', 'nom' => 'Test'],
     ['email' => 'test.medecin@medisecours.local', 'class' => App\Entity\Medecin::class, 'roles' => ['ROLE_USER', 'ROLE_MEDECIN'], 'prenom' => 'Medecin', 'nom' => 'Test', 'medecin' => true],
     ['email' => 'test.personnel@medisecours.local', 'class' => App\Entity\PersonnelSante::class, 'roles' => ['ROLE_USER', 'ROLE_PERSONNEL'], 'prenom' => 'Soignant', 'nom' => 'Test', 'personnel' => true],
+    ['email' => 'test.archiviste@medisecours.local', 'class' => App\Entity\PersonnelSante::class, 'roles' => ['ROLE_USER', 'ROLE_PERSONNEL'], 'prenom' => 'Archive', 'nom' => 'Test', 'archiviste' => true],
+    ['email' => 'test.admin@medisecours.local', 'class' => App\Entity\Admin::class, 'roles' => ['ROLE_USER', 'ROLE_ADMIN'], 'prenom' => 'Admin', 'nom' => 'Test'],
 ];
 
 foreach ($users as $spec) {
@@ -51,6 +53,24 @@ foreach ($users as $spec) {
             ->setFonction('Infirmier de test');
         if ($centre) {
             $user->setEtablissement($centre);
+        }
+    }
+    if (isset($spec['archiviste']) && $user instanceof App\Entity\PersonnelSante) {
+        $user->setTypePersonnel(App\Entity\PersonnelSante::TYPE_ARCHIVISTE)
+            ->setStatutValidation(App\Entity\PersonnelSante::VALIDATION_VALIDE)
+            ->setFonction('Archiviste médicale');
+        if ($centre) {
+            $user->setEtablissement($centre);
+            $membre = $em->getRepository(App\Entity\EtablissementEquipe::class)->findOneBy([
+                'user' => $user,
+                'etablissement' => $centre,
+            ]);
+            if (!$membre) {
+                $membre = new App\Entity\EtablissementEquipe();
+                $membre->setUser($user)->setEtablissement($centre);
+                $em->persist($membre);
+            }
+            $membre->setRole('LECTURE')->setStatut('ACTIF');
         }
     }
     $em->persist($user);

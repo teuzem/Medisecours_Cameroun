@@ -10,6 +10,7 @@ import {
   Archive,
   Baby,
   BadgeCheck,
+  BedDouble,
   Bell,
   BookOpen,
   CalendarDays,
@@ -136,6 +137,12 @@ const NAV_GROUPS: NavGroup[] = [
         href: '/personnel/archives',
         key: 'archives',
         icon: Archive,
+        types: ['ARCHIVISTE'],
+      },
+      {
+        href: '/personnel/hospitalisations',
+        key: 'hospitalisations',
+        icon: BedDouble,
         types: ['ARCHIVISTE'],
       },
       {

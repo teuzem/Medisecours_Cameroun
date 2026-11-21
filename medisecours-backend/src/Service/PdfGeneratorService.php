@@ -80,6 +80,28 @@ class PdfGeneratorService
         return $dompdf->output();
     }
 
+    /**
+     * Bulletin de sortie signé : même papier à en-tête officiel que les actes,
+     * avec le cachet de l'établissement et la signature du responsable.
+     *
+     * @param array<string, mixed> $data
+     */
+    public function generateDischargePdf(array $data): string
+    {
+        $data['kind'] = 'COMPTE_RENDU';
+        $data['titre'] = 'BULLETIN DE SORTIE';
+        $data['docKindLabel'] = 'Bulletin de sortie';
+        $data['signatureHash'] = $data['signatureHash'] ?? hash('sha256', (string) ($data['reference'] ?? ''));
+
+        $options = $this->options();
+        $dompdf = new Dompdf($options);
+        $dompdf->loadHtml($this->twig->render('acte/pdf.html.twig', $this->withDefaults($data)));
+        $dompdf->setPaper('A4', 'portrait');
+        $dompdf->render();
+
+        return $dompdf->output();
+    }
+
     private function options(): Options
     {
         $options = new Options();
