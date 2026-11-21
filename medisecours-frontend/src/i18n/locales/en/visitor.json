@@ -626,10 +626,10 @@
         },
         "features": {
           "ariaLabel": "MediSecours+ features demo",
-          "titleTop": "Features designed ",
-          "titleMiddleA": "to answer ",
-          "titleMiddleB": "urgently ",
-          "titleAccent": "your health emergencies.",
+          "titleTop": "Tools made to",
+          "titleMiddleA": "act fast,",
+          "titleMiddleB": "then",
+          "titleAccent": "stay with you.",
           "descriptionParagraphs": [
             [
               {
@@ -641,10 +641,10 @@
               },
               {
                 "tone": "red",
-                "text": "SOS followed all the way to hospital"
+                "text": "SOS followed through to hospital"
               },
               {
-                "text": ", a map of health facilities, a signed medical record, consultations, messages, pharmacy, lab, imaging, maternity, vaccination and reminders."
+                "text": ", a map of nearby facilities, your medical record, consultations, messages, pharmacy, lab and imaging. Now pregnancy care, children’s vaccines and reminders on your phone."
               }
             ]
           ],
@@ -659,7 +659,7 @@
           "of": "of",
           "sos": {
             "cardTitle": "Press SOS and be followed all the way to hospital",
-            "cardNote": "Location, proof, triage, route, care and transport, with nothing left out.",
+            "cardNote": "One tap. Your location goes out and help comes to you.",
             "preview": [
               "The location and proof sent from the phone",
               "The route sent to the ambulance worker, then care on site",
@@ -746,7 +746,7 @@
               "hospitalReady": "Receiving team ready"
             },
             "detailTitle": "The SOS journey, step by step",
-            "detailIntro": "An emergency gives no warning. When you send an SOS, your location and proof go out. The doctors and ambulance workers available around you are alerted and the closest facility is chosen to send the first responder. A siren sounds, the emergency is checked, then the responder gets the route and comes to you. If the person needs it, first aid is given on site before the transfer to a health facility. You follow every step, right through to admission.",
+            "detailIntro": "You press SOS. Your location and a photo go straight to the teams around you. The closest facility is chosen, the first responder gets the route and comes. If needed, first aid is given on site before the transfer. You follow every step through to admission.",
             "actorsTitle": "Who is involved",
             "actors": [
               "You, on your phone, sending the location and the proof.",
@@ -770,12 +770,12 @@
               "False alert : the manager closes the case and turns off the siren."
             ],
             "outcomeTitle": "What you see at the end",
-            "outcome": "At the end, you know who responded, where the person was taken and how the intervention ended. Every move stays in the case file.",
+            "outcome": "You know who came, where the person was taken, and it is all recorded in the file.",
             "link": "Open the SOS page"
           },
           "geo": {
             "cardTitle": "Find the right health facility near you",
-            "cardNote": "Partner facilities, their services and the way to reach them.",
+            "cardNote": "Nearby facilities, their hours and the way there.",
             "preview": [
               "Your neighbourhood, nearby facilities and their hours",
               "The facility card with services and reviews",
@@ -838,7 +838,7 @@
               "tabProfile": "Profile"
             },
             "detailTitle": "The facility map, step by step",
-            "detailIntro": "You open the map. You see nearby facilities with their logo, address and opening hours. You pick the one that suits you, then follow the route to get there.",
+            "detailIntro": "You open the map. Nearby facilities show their logo, address and hours. You pick yours, then follow the route. Its card and number stay available afterwards.",
             "actorsTitle": "Who is involved",
             "actors": [
               "You, sharing your location or typing a neighbourhood.",
@@ -860,12 +860,12 @@
               "No nearby result : the search widens to neighbouring towns."
             ],
             "outcomeTitle": "What you see at the end",
-            "outcome": "The facility you chose, its card, its number and the route. You find them again even after closing the page.",
+            "outcome": "The facility you chose, its number and the route, still there when you need them.",
             "link": "Open the facility map"
           },
           "teleconsult": {
             "cardTitle": "See a doctor from home",
-            "cardNote": "From choosing the doctor to the video call, in a few taps.",
+            "cardNote": "Pick a doctor, choose a time, join the video call.",
             "preview": [
               "The directory of affiliated doctors with availability",
               "The pre-filled form, chosen slot and payment",
@@ -990,7 +990,7 @@
               "you": "You"
             },
             "detailTitle": "Teleconsultation, from start to finish",
-            "detailIntro": "You are at home and need advice. You open the directory of doctors affiliated with our partner facilities, filter by specialty, spot the available doctor, then choose a slot. Your details are already filled in. You pay, you get the meeting link, and you meet the doctor on video at the right time.",
+            "detailIntro": "You are at home. You look for a doctor by specialty, see who is free, choose a slot. Your details are already there. You pay, the link arrives in your messages, and the video opens on time.",
             "actorsTitle": "Who is involved",
             "actors": [
               "You, choosing the doctor and slot from your phone.",
@@ -1012,12 +1012,12 @@
               "Doctor offline : the consultation is moved or a colleague is suggested."
             ],
             "outcomeTitle": "What you see at the end",
-            "outcome": "The confirmed appointment, the meeting link in your messages and the video consultation opening at the chosen time.",
+            "outcome": "The appointment is booked, the link is in your messages, the video opens on time.",
             "link": "See the doctors"
           },
           "chat": {
             "cardTitle": "Message your doctor, simply",
-            "cardNote": "A secure conversation that stays with your health record.",
+            "cardNote": "You write, your doctor answers. It all stays in your record.",
             "preview": [
               "The doctor online and replies in real time",
               "Photos and documents shared in the thread",
@@ -1085,7 +1085,7 @@
               "m16": "See you tomorrow Marie. Take care until then."
             },
             "detailTitle": "Patient-doctor messaging",
-            "detailIntro": "You write to your doctor from your patient space. The conversation is secure, you see when your message is read, and you can attach photos or documents. Exchanges stay in your health record.",
+            "detailIntro": "You message your doctor from your space. You see when they have read it, and you can attach a photo. The conversation stays in your record, ready whenever you need it.",
             "actorsTitle": "Who is involved",
             "actors": [
               "You, writing from your phone or computer.",
@@ -1107,14 +1107,14 @@
               "Doctor away : the conversation stays open and they reply on return."
             ],
             "outcomeTitle": "What you see at the end",
-            "outcome": "A clear conversation with your messages, attachments and the doctor’s replies, right in your patient space.",
+            "outcome": "Your messages, your photos and the doctor’s replies, all in one place.",
             "link": "Open messaging"
           },
           "maternity": {
             "cardTitle": "Pregnancy care, from the first scan to the full vaccine record",
-            "cardNote": "Patient, midwife, baby: five settings, one continuous care pathway.",
+            "cardNote": "A baby growing, from the first appointment to the last vaccine.",
             "detailTitle": "Maternity: from the first antenatal contact to a complete vaccine record",
-            "detailIntro": "The whole pathway unfolds before your eyes. A pregnant woman declares her pregnancy at home, the midwife opens the follow-up and carries out the eight WHO antenatal contacts, the delivery is recorded in the delivery room, then postnatal visits and the twenty-one-dose EPI schedule follow the baby up to eighteen months. The belly and the baby grow as the phases progress.",
+            "detailIntro": "Marie is pregnant. At home, she enters her last period date and the due date works itself out. The midwife handles the eight visits, noting weight, blood pressure and the baby’s heartbeat. The baby is born, then come the home visits and the vaccines, up to eighteen months.",
             "actorsTitle": "Who is involved and where",
             "actors": [
               "The patient, at home: pregnancy declaration, reminders and calendar follow-up.",
@@ -1138,7 +1138,7 @@
               "Dose not given: persistent reminder until it is recorded in the vaccine record."
             ],
             "outcomeTitle": "Outcome",
-            "outcome": "Unbroken follow-up: a dated pregnancy, a recorded delivery, a checked recovery and a vaccine record complete at eighteen months.",
+            "outcome": "The pregnancy is dated, the birth recorded, the baby followed, and the record complete at eighteen months.",
             "link": "Open “My pregnancy”",
             "steps": [
               {
@@ -1219,17 +1219,17 @@
                 "role": "Patient"
               },
               {
-                "label": "Day 180",
-                "title": "Final postnatal visit at 6 months",
-                "text": "Temperature 36.9 °C, weight 7.2 kg, mixed feeding, good involution. All four WHO postnatal consultations are complete.",
-                "place": "Home · day 180",
+                "label": "EPI",
+                "title": "The baby’s first vaccines",
+                "text": "At fourteen weeks, 15 of 21 doses are given: BCG, OPV 0, hepatitis B, PENTA 1-3, PCV 1-3, OPV 1-3, ROTA 1-2 and IPV. Every due date triggers its own reminder.",
+                "place": "Vaccination room",
                 "role": "Midwife"
               },
               {
-                "label": "EPI",
-                "title": "The EPI vaccine schedule advances",
-                "text": "At fourteen weeks, 15 of 21 doses are given: BCG, OPV 0, hepatitis B, PENTA 1-3, PCV 1-3, OPV 1-3, ROTA 1-2 and IPV. Every due date triggers its reminders.",
-                "place": "Vaccination room",
+                "label": "Day 180",
+                "title": "Final postnatal visit at 6 months",
+                "text": "The baby is six months old. Temperature 36.9 °C, weight 7.2 kg, mixed feeding, good involution. Vitamin A is given, and all four WHO postnatal visits are complete.",
+                "place": "Home · day 180",
                 "role": "Midwife"
               },
               {
@@ -1319,14 +1319,15 @@
               "pevTitle": "Cameroon EPI · vaccine record",
               "nextDose": "Next dose",
               "carnetComplete": "Vaccine record complete!",
-              "finalNote": "All EPI doses have been given. Maternity follow-up is complete."
+              "finalNote": "All EPI doses have been given. Maternity follow-up is complete.",
+              "vitaminADone": "Vitamin A given · 16 of 21 doses"
             }
           },
           "notifications": {
-            "cardTitle": "Push and email notifications, right down to the last unread",
-            "cardNote": "Every phase brings the right channel, with the right icon.",
+            "cardTitle": "Push and email notifications",
+            "cardNote": "Reminders reach your phone. You read them when you can.",
             "detailTitle": "Notifications: from the first push to “mark all as read”",
-            "detailIntro": "The notification centre receives maternity reminders on every channel. A persistent push lands on the phone, the email is mirrored into the in-app inbox, the 7-to-0-day stages and daily follow-ups follow one another, then a single tap marks everything as read and turns the bell green.",
+            "detailIntro": "Your phone receives the maternity reminders. The message stays on screen until you open it. The email lands in your inbox too. When you have a moment, you tap “Mark all as read” and the bell turns green again.",
             "actorsTitle": "The channels involved",
             "actors": [
               "The service worker: persistent notification with vibration, icon, badge and Open / Dismiss actions.",
@@ -1349,7 +1350,7 @@
               "Email undelivered: the in-app notification and the push remain available."
             ],
             "outcomeTitle": "Outcome",
-            "outcome": "The badge returns to zero, the presence dot turns green and “All caught up” replaces the unread list.",
+            "outcome": "The bell turns green. Nothing left to read, everything in order.",
             "link": "Open the notification centre",
             "steps": [
               {

@@ -40,10 +40,10 @@ const EXTRAS: Extra[] = [
   { scene: 'home', week: 40, baby: 0, cursor: { x: '50%', y: '32%' } },
   { scene: 'delivery', week: 40, baby: 0, cursor: { x: '66%', y: '54%' } },
   { scene: 'vaccine', week: 0, baby: 0, cursor: { x: '60%', y: '68%' } },
-  { scene: 'home', week: 0, baby: 0.2, cursor: { x: '56%', y: '46%' } },
+  { scene: 'home', week: 0, baby: 0.3, cursor: { x: '56%', y: '46%' } },
   { scene: 'home', week: 0, baby: 1.5, cursor: { x: '52%', y: '52%' } },
-  { scene: 'home', week: 0, baby: 6, cursor: { x: '58%', y: '58%' } },
   { scene: 'vaccine', week: 0, baby: 3.5, cursor: { x: '62%', y: '64%' } },
+  { scene: 'home', week: 0, baby: 6, cursor: { x: '58%', y: '58%' } },
   { scene: 'vaccine', week: 0, baby: 18, cursor: null },
 ]
 
@@ -94,13 +94,22 @@ export default function MaternityDemo() {
   const extra = EXTRAS[Math.min(step, EXTRAS.length - 1)]
   const current = steps[Math.min(step, steps.length - 1)]
   const cursor = extra?.cursor
+  // La sage-femme est présente dans la pièce quand c'est son intervention.
+  const withMidwife = step === 9 || step === 12
+  const phaseLabel = extra?.week
+    ? `${extra.week} ${s('sa')}`
+    : extra?.baby >= 18 ? `18 ${s('months')}`
+      : extra?.baby >= 6 ? `6 ${s('months')}`
+        : extra?.baby >= 3 ? `14 ${s('weeks')}`
+          : extra?.baby >= 1 ? `6 ${s('weeks')}`
+            : s('birth')
 
   return (
     <>
-      <div className="relative flex min-h-[610px] flex-col overflow-hidden bg-[linear-gradient(160deg,#EEF5F3_0%,#F8F8F3_55%,#F6EFE6_100%)] px-2.5 pb-3 pt-3 sm:min-h-[600px] sm:px-4 sm:pb-4 sm:pt-4">
+      <div className="relative flex h-[560px] flex-col overflow-hidden bg-[linear-gradient(160deg,#EEF5F3_0%,#F8F8F3_55%,#F6EFE6_100%)] px-2.5 pb-3 pt-3 sm:h-[600px] sm:px-4 sm:pb-4 sm:pt-4">
         {/* Décor : pleine largeur sur mobile, fond complet sur grand écran */}
-        <div className="relative h-[196px] w-full shrink-0 overflow-hidden rounded bg-white/70 sm:absolute sm:inset-0 sm:h-full sm:rounded-none sm:bg-transparent">
-          <SceneArt scene={extra.scene} week={extra.week} babyMonths={extra.baby} weekLabel={extra.week ? `${extra.week} ${s('sa')}` : s('birth')} />
+        <div className="relative h-[180px] w-full shrink-0 overflow-hidden rounded bg-white/70 sm:absolute sm:inset-0 sm:h-full sm:rounded-none sm:bg-transparent">
+          <SceneArt scene={extra.scene} week={extra.week} babyMonths={extra.baby} weekLabel={phaseLabel} withMidwife={withMidwife} />
         </div>
 
         {/* Ruban de phase */}
@@ -328,7 +337,7 @@ export default function MaternityDemo() {
                     </>
                   )}
 
-                  {step === 11 && (
+                  {step === 12 && (
                     <>
                       <p className="flex items-center gap-1 text-[9px] font-bold text-emerald-700"><CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />{s('visit')} J180</p>
                       <p className="mt-1 text-[7.5px] text-[#6B8199]">6 {s('months')} · {s('postnatalDone')}</p>
@@ -339,10 +348,11 @@ export default function MaternityDemo() {
                         <Field label={s('involution')} value={s('good')} icon={<Activity className="h-3 w-3" aria-hidden="true" />} />
                       </div>
                       <p className="mt-2 rounded bg-emerald-50 px-2 py-1.5 text-[8px] font-bold text-emerald-700">4 / 4 {s('postnatalVisits')} ✓</p>
+                      <p className="mt-1.5 flex items-center gap-1 text-[7.5px] font-semibold text-[#1E7A93]"><Syringe className="h-3 w-3" aria-hidden="true" />{s('vitaminADone')}</p>
                     </>
                   )}
 
-                  {step === 12 && (
+                  {step === 11 && (
                     <>
                       <p className="text-[9px] font-bold text-[#102237]">{s('pevTitle')}</p>
                       <div className="mt-2 flex items-center justify-between"><span className="text-[8px] font-bold text-[#35506B]">15 / 21 {s('doses')}</span><span className="text-[7.5px] font-bold text-[#1E7A93]">71 %</span></div>

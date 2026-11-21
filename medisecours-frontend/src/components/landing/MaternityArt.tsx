@@ -192,7 +192,7 @@ export function Baby({
   months?: number
 }) {
   const growth = Math.min(Math.max(months, 0), 18)
-  const scale = 0.5 + (growth / 18) * 0.55
+  const scale = 0.5 + (growth / 18) * 0.6
   const standing = growth >= 12
   const sitting = growth >= 5 && !standing
   return (
@@ -416,11 +416,13 @@ export default function SceneArt({
   week,
   babyMonths,
   weekLabel,
+  withMidwife = false,
 }: {
   scene: SceneKind
   week: number
   babyMonths: number
   weekLabel: string
+  withMidwife?: boolean
 }) {
   const belly = scene === 'delivery' ? 1 : Math.min(week / 40, 1)
   return (
@@ -441,6 +443,18 @@ export default function SceneArt({
         {scene === 'home' && (
           <>
             <PregnantWoman x={196} y={138} scale={1.12} belly={belly} phone />
+            {babyMonths > 0 && (
+              <>
+                {/* Berceau : le bébé reste visible et grandit pendant les visites à domicile. */}
+                <g transform="translate(250 238)">
+                  <path d="M-34 6 Q0 -12 34 6 L30 30 Q0 40 -30 30Z" fill="#F7FAFB" stroke="#B9C9D6" strokeWidth="2" />
+                  <path d="M-30 30 L-34 48 M30 30 L34 48" stroke="#9DBBD3" strokeWidth="3" />
+                  <path d="M-34 6 Q0 -12 34 6" fill="none" stroke="#9DBBD3" strokeWidth="2" />
+                </g>
+                <g transform="translate(250 226)"><Baby months={babyMonths} /></g>
+              </>
+            )}
+            {withMidwife && <Midwife x={318} y={136} scale={0.78} tool="clipboard" />}
           </>
         )}
         {scene === 'clinic' && (

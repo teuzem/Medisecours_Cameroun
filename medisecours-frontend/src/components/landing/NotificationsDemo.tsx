@@ -96,7 +96,7 @@ export default function NotificationsDemo() {
 
   return (
     <>
-      <div className="relative flex min-h-[660px] flex-1 items-center justify-center overflow-hidden bg-[linear-gradient(165deg,#EAF2F5_0%,#F8FAFB_48%,#EDF4F0_100%)] px-3 py-5 sm:min-h-[700px]">
+      <div className="relative flex h-[560px] items-center justify-center overflow-hidden bg-[linear-gradient(165deg,#EAF2F5_0%,#F8FAFB_48%,#EDF4F0_100%)] px-3 py-5 sm:h-[600px]">
         <div className="absolute -right-12 -top-14 h-52 w-52 rounded-full bg-[#25D366]/10 blur-2xl" aria-hidden="true" />
         <div className="absolute -bottom-14 -left-10 h-52 w-52 rounded-full bg-[#3085A2]/10 blur-2xl" aria-hidden="true" />
 
@@ -147,7 +147,7 @@ export default function NotificationsDemo() {
               </motion.button>
             </div>
 
-            <div className="relative h-[540px] overflow-hidden">
+            <div className="relative h-[400px] overflow-hidden sm:h-[450px]">
               {/* Activation push : première étape */}
               <AnimatePresence mode="wait">
                 {step === 0 && (

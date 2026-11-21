@@ -626,10 +626,10 @@
         },
         "features": {
           "ariaLabel": "Fonctionnalités MediSecours+ en démonstration",
-          "titleTop": "Des fonctionnalités pensées ",
-          "titleMiddleA": "pour répondre ",
-          "titleMiddleB": "urgemment ",
-          "titleAccent": "à vos détresses de santé.",
+          "titleTop": "Des outils pensés pour",
+          "titleMiddleA": "agir vite,",
+          "titleMiddleB": "puis",
+          "titleAccent": "suivre jusqu’au bout.",
           "descriptionParagraphs": [
             [
               {
@@ -644,7 +644,7 @@
                 "text": "SOS suivi jusqu’à l’hôpital"
               },
               {
-                "text": ", carte des centres, dossier médical signé, consultations, messagerie, pharmacie, labo, imagerie, maternité, vaccination et rappels."
+                "text": ", carte des centres, dossier médical, consultations, messagerie, pharmacie, labo, imagerie. Et maintenant le suivi de grossesse, les vaccins des enfants et les rappels sur votre téléphone."
               }
             ]
           ],
@@ -659,7 +659,7 @@
           "of": "sur",
           "sos": {
             "cardTitle": "Appuyer sur SOS, être suivi jusqu’à l’hôpital",
-            "cardNote": "Position, preuve, triage, itinéraire, soins et transport, sans rien laisser de côté.",
+            "cardNote": "Un appui suffit. Votre position part, les secours arrivent jusqu’à vous.",
             "preview": [
               "La position et la preuve envoyées depuis le téléphone",
               "L’itinéraire transmis à l’ambulancier, puis les soins sur place",
@@ -746,7 +746,7 @@
               "hospitalReady": "Équipe d’accueil prête"
             },
             "detailTitle": "Le parcours SOS, étape par étape",
-            "detailIntro": "Une urgence ne prévient pas. Quand vous lancez un SOS, votre position et votre preuve partent. Les médecins et les ambulanciers disponibles autour de vous sont mobilisés et le centre le plus proche est choisi pour envoyer le premier répondant. Une sirène retentit, on vérifie l’urgence, puis le répondant reçoit l’itinéraire et vient jusqu’à vous. Si la situation le demande, les premiers soins sont faits sur place avant le transfert vers un établissement de santé. Vous suivez chaque étape, jusqu’à l’admission.",
+            "detailIntro": "Vous appuyez sur SOS. Votre position et une photo partent aussitôt aux équipes autour de vous. Le centre le plus proche est choisi, le premier répondant reçoit l’itinéraire et arrive. Si besoin, les premiers soins sont faits sur place avant le transfert. Vous voyez chaque étape jusqu’à l’admission.",
             "actorsTitle": "Qui intervient",
             "actors": [
               "Vous, sur votre téléphone, qui envoyez la position et la preuve.",
@@ -770,12 +770,12 @@
               "Fausse alerte : le manager clôture le dossier et coupe la sirène."
             ],
             "outcomeTitle": "Ce que vous voyez à la fin",
-            "outcome": "À la fin, vous savez qui est intervenu, où la personne a été conduite et comment l’intervention s’est terminée. Chaque geste reste noté dans le dossier.",
+            "outcome": "Vous savez qui est venu, où la personne a été emmenée, et tout est noté dans le dossier.",
             "link": "Voir la page SOS"
           },
           "geo": {
             "cardTitle": "Trouver le bon centre de santé, près de chez vous",
-            "cardNote": "Les établissements partenaires, leurs services et le chemin pour les rejoindre.",
+            "cardNote": "Les centres autour de vous, avec leurs horaires et le chemin pour y aller.",
             "preview": [
               "Votre quartier, les centres proches et leurs horaires",
               "La fiche du centre avec les services et les avis",
@@ -838,7 +838,7 @@
               "tabProfile": "Profil"
             },
             "detailTitle": "La carte des centres, étape par étape",
-            "detailIntro": "Vous ouvrez la carte. Vous voyez les centres proches avec leur logo, leur adresse et leurs horaires. Vous choisissez celui qui vous convient, puis vous suivez le trajet pour l’atteindre.",
+            "detailIntro": "Vous ouvrez la carte. Les centres proches s’affichent avec leur logo, leur adresse et leurs horaires. Vous choisissez le vôtre, puis vous suivez le trajet. Sa fiche et son numéro restent accessibles après.",
             "actorsTitle": "Qui intervient",
             "actors": [
               "Vous, qui décidez de partager votre position ou de saisir un quartier.",
@@ -860,12 +860,12 @@
               "Aucun résultat proche : la recherche s’élargit aux villes voisines."
             ],
             "outcomeTitle": "Ce que vous voyez à la fin",
-            "outcome": "Le centre choisi, sa fiche, son numéro et le trajet. Vous les retrouvez même après avoir fermé la page.",
+            "outcome": "Le centre choisi, son numéro et le trajet, toujours accessibles.",
             "link": "Ouvrir la carte des centres"
           },
           "teleconsult": {
             "cardTitle": "Consulter un médecin de chez vous",
-            "cardNote": "Du choix du praticien au rendez-vous vidéo, en quelques gestes.",
+            "cardNote": "Un médecin disponible, un créneau, et la vidéo s’ouvre.",
             "preview": [
               "L’annuaire des médecins affiliés, avec les disponibilités",
               "Le formulaire prérempli, le créneau choisi et le paiement",
@@ -990,7 +990,7 @@
               "you": "Vous"
             },
             "detailTitle": "La téléconsultation, du début à la fin",
-            "detailIntro": "Vous êtes chez vous et vous avez besoin d’un avis. Vous ouvrez l’annuaire des médecins affiliés à nos établissements partenaires, vous filtrez par spécialité, vous repérez le praticien disponible, puis vous choisissez un créneau. Vos informations sont déjà remplies. Vous payez, vous recevez le lien de réunion, et vous retrouvez le médecin en vidéo à l’heure dite.",
+            "detailIntro": "Vous êtes chez vous. Vous cherchez un médecin par spécialité, vous voyez qui est disponible, vous prenez un créneau. Vos informations sont déjà là. Vous payez, le lien arrive dans vos messages, et la vidéo s’ouvre à l’heure.",
             "actorsTitle": "Qui intervient",
             "actors": [
               "Vous, qui choisissez le médecin et le créneau depuis votre téléphone.",
@@ -1012,12 +1012,12 @@
               "Médecin hors ligne : la consultation est reportée ou un confrère est proposé."
             ],
             "outcomeTitle": "Ce que vous voyez à la fin",
-            "outcome": "Le rendez-vous confirmé, le lien de réunion dans votre messagerie et la consultation vidéo qui s’ouvre à l’heure choisie.",
+            "outcome": "Le rendez-vous est pris, le lien est dans vos messages, la vidéo s’ouvre à l’heure dite.",
             "link": "Voir les médecins"
           },
           "chat": {
             "cardTitle": "Écrire à votre médecin, simplement",
-            "cardNote": "Une conversation sécurisée qui suit votre dossier de santé.",
+            "cardNote": "Vous écrivez, le médecin répond. Tout reste dans votre dossier.",
             "preview": [
               "Le médecin en ligne et ses réponses en temps réel",
               "Les photos et documents envoyés dans la discussion",
@@ -1085,7 +1085,7 @@
               "m16": "À demain Marie. Prenez soin de vous d’ici là."
             },
             "detailTitle": "La messagerie patient-médecin",
-            "detailIntro": "Vous écrivez à votre médecin depuis votre espace patient. La conversation est sécurisée, vous voyez quand votre message est lu, et vous pouvez joindre des photos ou des documents. Les échanges restent dans votre dossier de santé.",
+            "detailIntro": "Vous écrivez à votre médecin depuis votre espace. Vous voyez quand il a lu, vous joignez une photo si besoin. La conversation reste dans votre dossier, vous la retrouvez quand vous voulez.",
             "actorsTitle": "Qui intervient",
             "actors": [
               "Vous, qui écrivez depuis votre téléphone ou votre ordinateur.",
@@ -1107,14 +1107,14 @@
               "Médecin absent : la conversation reste ouverte et il répond dès son retour."
             ],
             "outcomeTitle": "Ce que vous voyez à la fin",
-            "outcome": "Une conversation lisible, avec vos messages, vos pièces jointes et les réponses du médecin, directement dans votre espace patient.",
+            "outcome": "Vos messages, vos photos et les réponses du médecin, au même endroit.",
             "link": "Ouvrir la messagerie"
           },
           "maternity": {
             "cardTitle": "Suivi de la femme enceinte, de la grossesse au carnet complet",
-            "cardNote": "Patiente, sage-femme, bébé : cinq environnements, un seul parcours de soin.",
+            "cardNote": "Un bébé qui grandit, du premier rendez-vous au dernier vaccin.",
             "detailTitle": "Maternité : du premier contact prénatal au carnet vaccinal complet",
-            "detailIntro": "Le parcours complet se déroule sous vos yeux. Une femme enceinte déclare sa grossesse à la maison, la sage-femme ouvre le suivi et réalise les huit contacts prénatals, l’accouchement est enregistré en salle de naissance, puis les visites postnatales et les vingt et une doses du calendrier EPI accompagnent le bébé jusqu’à ses dix-huit mois. Le ventre et le bébé grandissent au fil des phases.",
+            "detailIntro": "Marie est enceinte. Chez elle, elle entre la date de ses dernières règles et le terme se calcule tout seul. La sage-femme suit les huit rendez-vous, note le poids, la tension, les bruits du cœur. Le bébé arrive, puis les visites à la maison et les vaccins, jusqu’à ses dix-huit mois.",
             "actorsTitle": "Qui intervient et où",
             "actors": [
               "La patiente, chez elle : déclaration de grossesse, rappels et suivi du calendrier.",
@@ -1138,7 +1138,7 @@
               "Dose non administrée : rappel persistant jusqu’à la traçabilité effective dans le carnet."
             ],
             "outcomeTitle": "Résultat",
-            "outcome": "Un suivi ininterrompu : grossesse datée, accouchement tracé, rétablissement contrôlé et carnet vaccinal complet à dix-huit mois.",
+            "outcome": "La grossesse est datée, l’accouchement noté, le bébé suivi, et le carnet est complet à dix-huit mois.",
             "link": "Ouvrir « Ma grossesse »",
             "steps": [
               {
@@ -1219,17 +1219,17 @@
                 "role": "Patiente"
               },
               {
-                "label": "J180",
-                "title": "Dernière visite postnatale à 6 mois",
-                "text": "Température 36,9 °C, poids 7,2 kg, allaitement mixte, involution bonne. Les quatre consultations postnatales OMS sont terminées.",
-                "place": "Domicile · J180",
+                "label": "PEV",
+                "title": "Les premiers vaccins du bébé",
+                "text": "À quatorze semaines, 15 doses sur 21 sont administrées : BCG, OPV 0, hépatite B, PENTA 1-3, PCV 1-3, OPV 1-3, ROTA 1-2 et IPV. Chaque échéance déclenche son rappel.",
+                "place": "Salle de vaccination",
                 "role": "Sage-femme"
               },
               {
-                "label": "PEV",
-                "title": "Le calendrier vaccinal EPI avance",
-                "text": "À quatorze semaines, 15 doses sur 21 sont administrées : BCG, OPV 0, hépatite B, PENTA 1-3, PCV 1-3, OPV 1-3, ROTA 1-2 et IPV. Chaque échéance déclenche ses rappels.",
-                "place": "Salle de vaccination",
+                "label": "J180",
+                "title": "Dernière visite postnatale à 6 mois",
+                "text": "Le bébé a six mois. Température 36,9 °C, poids 7,2 kg, allaitement mixte, involution bonne. La vitamine A est administrée, les quatre consultations postnatales OMS sont terminées.",
+                "place": "Domicile · J180",
                 "role": "Sage-femme"
               },
               {
@@ -1319,14 +1319,15 @@
               "pevTitle": "PEV Cameroun · carnet vaccinal",
               "nextDose": "Prochaine dose",
               "carnetComplete": "Carnet vaccinal complet !",
-              "finalNote": "Toutes les doses EPI sont administrées. Le suivi de maternité est terminé."
+              "finalNote": "Toutes les doses EPI sont administrées. Le suivi de maternité est terminé.",
+              "vitaminADone": "Vitamine A administrée · 16 / 21 doses"
             }
           },
           "notifications": {
-            "cardTitle": "Notifications push et emails, jusqu’au dernier message lu",
-            "cardNote": "Chaque phase du suivi fait arriver le bon canal, avec la bonne icône.",
+            "cardTitle": "Notifications push et emails",
+            "cardNote": "Les rappels arrivent sur votre téléphone. Vous les lisez quand vous pouvez.",
             "detailTitle": "Notifications : du premier push au « tout marqué comme lu »",
-            "detailIntro": "Le centre de notifications reçoit les rappels de maternité sur tous les canaux. Une notification push persistante tombe sur le téléphone, l’email est répliqué dans la boîte in-app, les paliers J-7 à J et les relances quotidiennes s’enchaînent, puis un seul appui marque tout comme lu et fait passer la cloche au vert.",
+            "detailIntro": "Votre téléphone reçoit les rappels de la maternité. Le message reste affiché jusqu’à ce que vous l’ouvriez. L’email arrive aussi dans votre boîte. Quand vous avez un moment, vous touchez « Tout marquer comme lu » et la cloche repasse au vert.",
             "actorsTitle": "Les canaux en jeu",
             "actors": [
               "Le service worker : notification persistante avec vibration, icône, badge et actions Ouvrir / Ignorer.",
@@ -1349,7 +1350,7 @@
               "Email non remis : la notification in-app et le push restent disponibles."
             ],
             "outcomeTitle": "Résultat",
-            "outcome": "Le badge revient à zéro, le point de présence devient vert et « Tout est à jour » remplace la liste des non lues.",
+            "outcome": "La cloche repasse au vert. Plus rien à lire, tout est en ordre.",
             "link": "Ouvrir le centre de notifications",
             "steps": [
               {
