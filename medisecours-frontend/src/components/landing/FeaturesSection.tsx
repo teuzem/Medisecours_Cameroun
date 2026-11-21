@@ -6,11 +6,13 @@ import ChatDemo from './ChatDemo'
 import FeatureCard from './FeatureCard'
 import FeatureDetailModal from './FeatureDetailModal'
 import GeoDemo from './GeoDemo'
+import MaternityDemo from './MaternityDemo'
+import NotificationsDemo from './NotificationsDemo'
 import SosDemo from './SosDemo'
 import TeleconsultDemo from './TeleconsultDemo'
 
 type Part = { text: string; tone?: 'plain' | 'strong' | 'teal' | 'red' }
-type FeatureKey = 'sos' | 'geo' | 'teleconsult' | 'chat'
+type FeatureKey = 'sos' | 'geo' | 'teleconsult' | 'chat' | 'maternity' | 'notifications'
 
 const toneClass = (tone?: Part['tone']) => {
   if (tone === 'strong') return 'font-semibold text-[#102237] dark:text-white'
@@ -19,9 +21,9 @@ const toneClass = (tone?: Part['tone']) => {
   return ''
 }
 
-/** Section « Fonctionnalités ». Quatre démonstrations en direct, disposées
- *  sur deux rangées : cartographie et SOS en haut, téléconsultation et
- *  messagerie en bas. */
+/** Section « Fonctionnalités ». Six démonstrations en direct, disposées
+ *  sur trois rangées : SOS et cartographie, téléconsultation et messagerie,
+ *  puis suivi de maternité et centre de notifications. */
 export default function FeaturesSection() {
   const { t } = useTranslation()
   const base = 'visitor.landing.v3.features'
@@ -75,6 +77,8 @@ export default function FeaturesSection() {
         {card('geo', <GeoDemo />)}
         {card('teleconsult', <TeleconsultDemo />, 'text-[16px] sm:text-[18px]')}
         {card('chat', <ChatDemo />, 'text-[16px] sm:text-[18px]')}
+        {card('maternity', <MaternityDemo />, 'text-[16px] sm:text-[18px]')}
+        {card('notifications', <NotificationsDemo />, 'text-[16px] sm:text-[18px]')}
       </div>
 
       <FeatureDetailModal feature={detail} onClose={() => setDetail(null)} />

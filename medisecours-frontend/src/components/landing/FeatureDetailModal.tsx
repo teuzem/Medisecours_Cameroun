@@ -5,10 +5,13 @@ import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react'
 import {
   AlertTriangle,
   ArrowUpRight,
+  Baby,
+  BellRing,
   Check,
   CheckCircle2,
+  ClipboardList,
+  MapPin,
   MessageSquareText,
-  ShieldCheck,
   Stethoscope,
   Users,
   X,
@@ -16,7 +19,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-type FeatureKey = 'sos' | 'geo' | 'teleconsult' | 'chat'
+type FeatureKey = 'sos' | 'geo' | 'teleconsult' | 'chat' | 'maternity' | 'notifications'
 
 type Step = { label: string; title: string; text: string }
 
@@ -65,8 +68,12 @@ export default function FeatureDetailModal({
               <MessageSquareText className="mt-1 h-5 w-5 shrink-0 text-[#1E7A93] dark:text-mint-300" aria-hidden="true" />
             ) : key === 'teleconsult' ? (
               <Stethoscope className="mt-1 h-5 w-5 shrink-0 text-[#1E7A93] dark:text-mint-300" aria-hidden="true" />
+            ) : key === 'maternity' ? (
+              <Baby className="mt-1 h-5 w-5 shrink-0 text-[#C62E3B] dark:text-rose-300" aria-hidden="true" />
+            ) : key === 'notifications' ? (
+              <BellRing className="mt-1 h-5 w-5 shrink-0 text-[#1E7A93] dark:text-mint-300" aria-hidden="true" />
             ) : (
-              <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-[#3085A2] dark:text-mint-300" aria-hidden="true" />
+              <MapPin className="mt-1 h-5 w-5 shrink-0 text-[#3085A2] dark:text-mint-300" aria-hidden="true" />
             )}
             <DialogTitle className="min-w-0 flex-1 font-display text-[20px] font-bold leading-snug tracking-[-0.025em] text-[#102237] dark:text-white sm:text-[25px]">
               {title}
@@ -136,7 +143,7 @@ export default function FeatureDetailModal({
             <div className="grid gap-7 sm:grid-cols-2">
               <section>
                 <h4 className="flex items-center gap-2 font-display text-[15px] font-bold text-[#102237] dark:text-white">
-                  <ShieldCheck className="h-4 w-4 text-[#3085A2] dark:text-mint-300" aria-hidden="true" />
+                  <ClipboardList className="h-4 w-4 text-[#3085A2] dark:text-mint-300" aria-hidden="true" />
                   {rulesTitle}
                 </h4>
                 <ul className="mt-3 space-y-2.5">
@@ -173,7 +180,7 @@ export default function FeatureDetailModal({
             </section>
 
             <Link
-              href={isSos ? '/sos' : key === 'chat' ? '/messages' : key === 'teleconsult' ? '/medecins' : '/carte'}
+              href={isSos ? '/sos' : key === 'chat' ? '/messages' : key === 'teleconsult' ? '/medecins' : key === 'maternity' ? '/patient/maternite' : key === 'notifications' ? '/notifications' : '/carte'}
               className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#1A3958] underline decoration-[#9DBBD3] underline-offset-4 transition hover:text-[#3085A2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3085A2]/40 dark:text-mint-300"
             >
               {link}

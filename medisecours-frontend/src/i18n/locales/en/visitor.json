@@ -1109,6 +1109,359 @@
             "outcomeTitle": "What you see at the end",
             "outcome": "A clear conversation with your messages, attachments and the doctor’s replies, right in your patient space.",
             "link": "Open messaging"
+          },
+          "maternity": {
+            "cardTitle": "Pregnancy care, from the first scan to the full vaccine record",
+            "cardNote": "Patient, midwife, baby: five settings, one continuous care pathway.",
+            "detailTitle": "Maternity: from the first antenatal contact to a complete vaccine record",
+            "detailIntro": "The whole pathway unfolds before your eyes. A pregnant woman declares her pregnancy at home, the midwife opens the follow-up and carries out the eight WHO antenatal contacts, the delivery is recorded in the delivery room, then postnatal visits and the twenty-one-dose EPI schedule follow the baby up to eighteen months. The belly and the baby grow as the phases progress.",
+            "actorsTitle": "Who is involved and where",
+            "actors": [
+              "The patient, at home: pregnancy declaration, reminders and calendar follow-up.",
+              "The midwife, at the clinic: opening the record, eight WHO ANC visits and alert monitoring.",
+              "The delivery room team: birth, Apgar scores, measurements and newborn vaccines.",
+              "The midwife in the vaccination room: giving and recording every EPI dose.",
+              "The baby, growing from birth to eighteen months through visits and vaccines."
+            ],
+            "stepsTitle": "The pathway, phase by phase",
+            "rulesTitle": "What the application checks",
+            "rules": [
+              "Due date calculated automatically: last menstrual period plus 280 days.",
+              "Eight WHO 2016 ANC contacts and clinical alerts: pre-eclampsia, IUGR, heart rate, post-term.",
+              "Four WHO postnatal visits: 48 hours, day 7, day 42 and day 180.",
+              "Twenty-one Cameroon EPI doses, from birth to eighteen months, with daily follow-ups."
+            ],
+            "errorsTitle": "Edge cases handled",
+            "errors": [
+              "Borderline blood pressure or positive albuminuria: pre-eclampsia alert and closer monitoring.",
+              "Missed appointment: daily notification and manual follow-up by the midwife.",
+              "Dose not given: persistent reminder until it is recorded in the vaccine record."
+            ],
+            "outcomeTitle": "Outcome",
+            "outcome": "Unbroken follow-up: a dated pregnancy, a recorded delivery, a checked recovery and a vaccine record complete at eighteen months.",
+            "link": "Open “My pregnancy”",
+            "steps": [
+              {
+                "label": "Declaration",
+                "title": "Marie declares her pregnancy at home",
+                "text": "At six weeks of amenorrhoea, she enters her last period date. The due date is calculated automatically: LMP plus 280 days. Follow-up is open and reminders are active.",
+                "place": "Home · 6 GA",
+                "role": "Patient"
+              },
+              {
+                "label": "Record",
+                "title": "The midwife opens the follow-up",
+                "text": "At the clinic, the midwife creates the record: parity, risk level and history. First pregnancy, no history, risk assessed as none.",
+                "place": "Clinic · 8 GA",
+                "role": "Midwife"
+              },
+              {
+                "label": "ANC 1",
+                "title": "First antenatal visit at 12 GA",
+                "text": "Weight 58 kg, blood pressure 110/70, uterine height 12 cm, fetal heart rate 142 bpm. Active movements present, tetanus vaccine 1, iron and folic acid prescribed.",
+                "place": "Clinic · ANC no. 1",
+                "role": "Midwife"
+              },
+              {
+                "label": "Calendar",
+                "title": "The WHO 2016 ANC calendar appears",
+                "text": "Eight contacts are scheduled: before 12 GA, then 20, 26, 30, 34, 36, 38 and 40 GA. Marie gets a reminder 7, 3 and 1 day before and on the day, by notification, email and calendar.",
+                "place": "Home · 20 GA",
+                "role": "Patient"
+              },
+              {
+                "label": "ANC 3",
+                "title": "Third contact at 26 GA",
+                "text": "Weight 64 kg, blood pressure 138/88: the pre-eclampsia threshold is monitored. Uterine height follows the term, the fetal heart beats at 146 bpm. Tetanus vaccine 2 and IPTp-SP 2 are recorded.",
+                "place": "Clinic · ANC no. 3",
+                "role": "Midwife"
+              },
+              {
+                "label": "3rd trimester",
+                "title": "The five closer final contacts",
+                "text": "At 34 GA, contacts 34, 36, 38 and 40 GA follow one another. Growth and presentation are checked at every visit.",
+                "place": "Home · 34 GA",
+                "role": "Patient"
+              },
+              {
+                "label": "Due date",
+                "title": "The expected delivery date approaches",
+                "text": "At 40 GA, the due-date notification asks her to prepare the maternity bag, the record book and the father’s documents. The on-call team is alerted.",
+                "place": "Home · 40 GA",
+                "role": "Patient"
+              },
+              {
+                "label": "Birth",
+                "title": "Delivery in the delivery room",
+                "text": "The midwife records the vaginal delivery, Apgar 8/9/10, weight 3,240 g, length 50 cm, head circumference 34 cm and female sex. The record moves to the Delivered status.",
+                "place": "Delivery room",
+                "role": "Midwife"
+              },
+              {
+                "label": "Birth doses",
+                "title": "The three birth doses",
+                "text": "BCG, oral polio dose 0 and hepatitis B are given within the first hour. The twenty-one-dose vaccine record is generated automatically.",
+                "place": "Vaccination room",
+                "role": "Midwife"
+              },
+              {
+                "label": "48h",
+                "title": "Postnatal visit at 48 hours",
+                "text": "The midwife checks exclusive breastfeeding, uterine involution, temperature at 36.8 °C and normal loss. Next appointment: day 7.",
+                "place": "Home · 48 h",
+                "role": "Midwife"
+              },
+              {
+                "label": "Day 42",
+                "title": "The baby grows through the visits",
+                "text": "At six weeks, the day 2, day 7 and day 42 visits are complete. Weight and the growth curve are tracked; postnatal follow-up continues to day 180.",
+                "place": "Home · day 42",
+                "role": "Patient"
+              },
+              {
+                "label": "Day 180",
+                "title": "Final postnatal visit at 6 months",
+                "text": "Temperature 36.9 °C, weight 7.2 kg, mixed feeding, good involution. All four WHO postnatal consultations are complete.",
+                "place": "Home · day 180",
+                "role": "Midwife"
+              },
+              {
+                "label": "EPI",
+                "title": "The EPI vaccine schedule advances",
+                "text": "At fourteen weeks, 15 of 21 doses are given: BCG, OPV 0, hepatitis B, PENTA 1-3, PCV 1-3, OPV 1-3, ROTA 1-2 and IPV. Every due date triggers its reminders.",
+                "place": "Vaccination room",
+                "role": "Midwife"
+              },
+              {
+                "label": "Complete",
+                "title": "The vaccine record is complete",
+                "text": "At eighteen months, the final boosters, measles 2 and vitamin A 3, bring the record to 21 of 21 doses. Maternity follow-up is complete.",
+                "place": "Vaccination room",
+                "role": "Patient"
+              }
+            ],
+            "scene": {
+              "sa": "GA",
+              "birth": "Birth",
+              "myPregnancy": "My pregnancy",
+              "declareIntro": "Declare your pregnancy to activate follow-up and reminders.",
+              "ddr": "Last period (LMP)",
+              "dpa": "Due date (EDD)",
+              "dpaCalc": "Calculated automatically: LMP + 280 days",
+              "saveDeclaration": "Save my declaration",
+              "openTracking": "Open a pregnancy follow-up",
+              "parity": "Parity",
+              "risk": "Risk",
+              "riskNone": "None",
+              "history": "History",
+              "primiparous": "First pregnancy",
+              "noHistory": "No history",
+              "createTracking": "Open follow-up",
+              "anc": "Antenatal visit",
+              "weight": "Weight",
+              "bp": "Blood pressure",
+              "hu": "Uterine height",
+              "bcf": "Fetal heart rate",
+              "movements": "Active movements",
+              "present": "Present",
+              "vat": "Tetanus vaccine",
+              "sp": "IPTp-SP",
+              "sp0": "0 dose",
+              "sp2": "2 doses",
+              "iron": "Iron + folic acid",
+              "taken": "Taken",
+              "noAlert": "No clinical alert",
+              "nextVisit": "Next appointment",
+              "ancCalendar": "WHO 2016 ANC calendar",
+              "oms8": "The 8 recommended contacts",
+              "contact": "Contact",
+              "reminders": "Reminders: 7, 3 and 1 day before, and on the day",
+              "bpLimit": "Borderline BP: 138/88 mmHg",
+              "watch": "Close monitoring recommended.",
+              "thirdTrim": "Third trimester",
+              "thirdIntro": "The five closer final contacts monitor growth.",
+              "dpaIn": "Due date in",
+              "days": "days",
+              "dpaTitle": "Expected delivery date",
+              "prepare": "Get ready",
+              "bag": "Maternity bag",
+              "notebook": "Maternity record",
+              "fatherDocs": "Father's documents",
+              "deliveryDone": "Delivery recorded",
+              "route": "Route",
+              "vaginal": "Vaginal",
+              "apgar": "Apgar 1 / 5 / 10 min",
+              "birthWeight": "Birth weight",
+              "size": "Length",
+              "headCirc": "Head circumference",
+              "sex": "Sex",
+              "female": "Female",
+              "birthVaccines": "Birth vaccines (EPI)",
+              "babyCard": "Newborn · baby girl",
+              "doses": "doses",
+              "carnetOpen": "vaccine record opened",
+              "visit": "Visit",
+              "breastfeeding": "Breastfeeding",
+              "exclusive": "Exclusive breastfeeding",
+              "involution": "Uterine involution",
+              "good": "Good",
+              "temperature": "Temperature",
+              "losses": "Blood loss",
+              "normal": "Normal",
+              "postnatalTitle": "WHO postnatal follow-up",
+              "recoverTitle": "Your recovery and the baby’s growth are monitored.",
+              "weeks": "weeks",
+              "months": "months",
+              "growing": "the baby is growing",
+              "postnatalDone": "postnatal follow-up complete",
+              "mixed": "Mixed",
+              "postnatalVisits": "postnatal visits",
+              "pevTitle": "Cameroon EPI · vaccine record",
+              "nextDose": "Next dose",
+              "carnetComplete": "Vaccine record complete!",
+              "finalNote": "All EPI doses have been given. Maternity follow-up is complete."
+            }
+          },
+          "notifications": {
+            "cardTitle": "Push and email notifications, right down to the last unread",
+            "cardNote": "Every phase brings the right channel, with the right icon.",
+            "detailTitle": "Notifications: from the first push to “mark all as read”",
+            "detailIntro": "The notification centre receives maternity reminders on every channel. A persistent push lands on the phone, the email is mirrored into the in-app inbox, the 7-to-0-day stages and daily follow-ups follow one another, then a single tap marks everything as read and turns the bell green.",
+            "actorsTitle": "The channels involved",
+            "actors": [
+              "The service worker: persistent notification with vibration, icon, badge and Open / Dismiss actions.",
+              "The email platform: “MediSecours+ reminder” subject, .ics attachment and a mirror in the in-app inbox.",
+              "The WebSocket: the rappel_sante event rings a chime and refreshes the bell immediately.",
+              "The API: PATCH /api/notifications/mark-all-read applies one shared timestamp to every message."
+            ],
+            "stepsTitle": "The stages of delivery",
+            "rulesTitle": "What makes a notification reliable",
+            "rules": [
+              "Every reminder is logged by type, reference, stage, date and channel: no duplicates.",
+              "Health reminders are not sent again through the generic fan-out.",
+              "A notification stays visible until opened, with a direct link to the right area.",
+              "Marking all as read is idempotent: only unread notifications are timestamped."
+            ],
+            "errorsTitle": "Special cases",
+            "errors": [
+              "Push denied or unsupported browser: enabling is offered later from the profile.",
+              "Daily follow-up: only one manual reminder per day and per due item.",
+              "Email undelivered: the in-app notification and the push remain available."
+            ],
+            "outcomeTitle": "Outcome",
+            "outcome": "The badge returns to zero, the presence dot turns green and “All caught up” replaces the unread list.",
+            "link": "Open the notification centre",
+            "steps": [
+              {
+                "label": "Enable",
+                "title": "Marie turns on push notifications",
+                "text": "On her phone, permission is granted, the service worker is registered and the VAPID subscription is sent to the platform. Reminders can now reach this device."
+              },
+              {
+                "label": "ANC reminder",
+                "title": "First antenatal reminder",
+                "text": "At 09:00, a persistent push arrives: “ANC no. 3: antenatal visit”. It stays visible until opened and vibrates on arrival."
+              },
+              {
+                "label": "Email",
+                "title": "The same reminder arrives by email",
+                "text": "The platform sends “MediSecours+ reminder: ANC no. 3: antenatal visit” with the .ics event attached. A copy is created in the in-app inbox as an email-type item."
+              },
+              {
+                "label": "Stages",
+                "title": "Four stages before the appointment",
+                "text": "7, 3 and 1 day before and on the day: each stage produces an in-app notification, an email and a push. The rappel_sante WebSocket rings a chime and refreshes the bell live."
+              },
+              {
+                "label": "Due date",
+                "title": "Expected delivery date reminder",
+                "text": "At 14, 7, 3 and 1 day before and on the day, the “Expected delivery date” notification asks her to prepare the bag and maternity record."
+              },
+              {
+                "label": "Birth",
+                "title": "Delivery recorded",
+                "text": "The midwife confirms the delivery: the in-app notification “Delivery recorded” and the email “Your delivery has been recorded” arrive together."
+              },
+              {
+                "label": "Record",
+                "title": "The vaccine schedule is generated",
+                "text": "Twenty-one EPI doses are created. The “Vaccination schedule generated” notification opens the child’s record."
+              },
+              {
+                "label": "Dose",
+                "title": "Reminder for the PENTA 1 dose",
+                "text": "At six weeks, the push “Vaccine: DTC-HepB-Hib 1 (pentavalent)” reminds her to bring the child with their record."
+              },
+              {
+                "label": "Late",
+                "title": "Daily follow-up when a dose is late",
+                "text": "Until the dose is given, the “1 day late” notification comes back every day at 09:00, with an email and a push."
+              },
+              {
+                "label": "Recorded",
+                "title": "The dose is recorded in the record",
+                "text": "The midwife records the administration: “Vaccine recorded in the record” is sent by email and notification, and the file is updated over WebSocket."
+              },
+              {
+                "label": "All read",
+                "title": "Mark all notifications as read",
+                "text": "One tap on “Mark all as read”: PATCH /api/notifications/mark-all-read timestamps every notification. The badge drops to zero, the dot turns green and “All caught up” appears."
+              }
+            ],
+            "scene": {
+              "title": "Notifications",
+              "unread": "unread",
+              "upToDate": "All caught up",
+              "markAll": "Mark all as read",
+              "markShort": "Mark read",
+              "doneShort": "Read",
+              "allReadToast": "All notifications are marked as read.",
+              "pushTitle": "Push notifications on this device",
+              "pushIntro": "Reminders, messages and alerts arrive straight to your phone.",
+              "gateTitle": "Receive your MediSecours+ notifications",
+              "gateBody": "Maternity and vaccination reminders stay visible until you open them.",
+              "gateEnable": "Turn on notifications",
+              "subscribed": "Subscribed on this device",
+              "deviceHint": "Service worker registered · VAPID subscription active",
+              "open": "Open",
+              "ignore": "Dismiss",
+              "allTab": "All",
+              "unreadTab": "Unread",
+              "pushLabel": "Push",
+              "emailLabel": "Email",
+              "appLabel": "App",
+              "lateTag": "Late",
+              "from": "From: MediSecours+ <reminders@medisecours.cm>",
+              "openInbox": "Open in my inbox",
+              "tabHome": "Home",
+              "tabAlerts": "Alerts",
+              "tabMaternity": "Maternity",
+              "tabDevice": "Device",
+              "ancTitle": "ANC no. 3: antenatal visit",
+              "ancBody": "Your antenatal visit no. 3 (26 weeks of amenorrhoea) is scheduled for 14 April. Please bring your maternity record to the facility.",
+              "emailAncTitle": "MediSecours+ reminder: ANC no. 3: antenatal visit",
+              "emailAncBody": "Health follow-up reminder. When: 14/04/2026 at 09:00. Where: Yaoundé Central Hospital. Event attached in .ics format.",
+              "j7Title": "Reminder: 7 days until ANC no. 3",
+              "j7Body": "Your antenatal visit no. 3 is in 7 days. A new reminder will arrive 3 and 1 day before and on the day.",
+              "j3Title": "Reminder: 3 days until ANC no. 3",
+              "j3Body": "Remember to prepare your maternity record and test results for the consultation.",
+              "j1Title": "Tomorrow: antenatal visit no. 3",
+              "j1Body": "Your appointment is tomorrow at 09:00 at Yaoundé Central Hospital.",
+              "dpaTitle": "Expected delivery date",
+              "dpaBody": "Your due date is 21 October. Prepare your maternity bag, your record and the father’s documents, and stay reachable for the care team.",
+              "birthTitle": "Delivery recorded",
+              "birthBody": "Your delivery has been recorded in your medical file. Congratulations on the birth of your child.",
+              "emailBirthTitle": "Your delivery has been recorded",
+              "emailBirthBody": "Congratulations on the birth of your child. Your delivery on 21 October has been recorded in your medical file.",
+              "carnetTitle": "Vaccination schedule generated",
+              "carnetBody": "Your child’s vaccine schedule is ready: 21 doses planned in the EPI record. You will be reminded at every due date.",
+              "pentaTitle": "Vaccine: DTC-HepB-Hib 1 (pentavalent)",
+              "pentaBody": "The “DTC-HepB-Hib 1 (pentavalent)” vaccine for your daughter is due on 2 December (6 weeks). Please bring the child’s vaccine record to the facility.",
+              "lateTitle": "Vaccine late: DTC-HepB-Hib 1",
+              "lateBody": "1 day late. This dose has not been given yet: a daily follow-up is sent until vaccination.",
+              "doneTitle": "Vaccine recorded in the record",
+              "doneBody": "The “DTC-HepB-Hib 1 (pentavalent)” vaccine for your daughter was recorded on 3 December. Batch 4821-CAM · site: left thigh."
+            }
           }
         },
         "partners": {

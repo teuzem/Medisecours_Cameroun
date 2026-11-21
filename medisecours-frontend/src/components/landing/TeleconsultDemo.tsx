@@ -8,6 +8,7 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
+  ClipboardCheck,
   ChevronDown,
   Clock3,
   CreditCard,
@@ -17,7 +18,6 @@ import {
   MousePointer2,
   PhoneOff,
   Search,
-  ShieldCheck,
   Siren,
   Star,
   User,
@@ -246,7 +246,7 @@ export default function TeleconsultDemo() {
                 </div>
                 <p className="mt-2 text-[9px] font-bold text-[#102237]">{s('formTitle')}</p>
                 <div className="mt-1 border border-[#E4EAF0] bg-[#F7FAFB] p-2">
-                  <p className="flex items-center gap-1 text-[7.5px] font-bold text-[#1E7A93]"><ShieldCheck className="h-2.5 w-2.5" aria-hidden="true" />{s('autofill')}</p>
+                  <p className="flex items-center gap-1 text-[7.5px] font-bold text-[#1E7A93]"><ClipboardCheck className="h-2.5 w-2.5" aria-hidden="true" />{s('autofill')}</p>
                   <p className="mt-1 text-[8px] text-[#35506B]"><span className="font-semibold">{s('patient')} :</span> Marie Tegou</p>
                   <p className="text-[8px] text-[#35506B]"><span className="font-semibold">{s('reason')} :</span> {s('reasonValue')}</p>
                   <p className="text-[8px] text-[#35506B]"><span className="font-semibold">{s('type')} :</span> {s('typeValue')}</p>

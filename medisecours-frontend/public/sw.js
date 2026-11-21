@@ -1,6 +1,6 @@
-/* MediSecours+ service worker v7 : offline, cache, push, installation. */
-const CACHE = 'medisecours-v7';
-const RUNTIME = 'medisecours-runtime-v7';
+/* MediSecours+ service worker v8 : offline, cache, push, installation. */
+const CACHE = 'medisecours-v8';
+const RUNTIME = 'medisecours-runtime-v8';
 const SHELL = [
   '/offline',
   '/manifest.webmanifest',

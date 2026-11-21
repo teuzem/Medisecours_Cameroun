@@ -29,7 +29,7 @@ export default function DemoControls({
   replayLabel: string
   stepLabel: string
   ofLabel: string
-  tone?: 'sos' | 'geo' | 'teleconsult' | 'chat'
+  tone?: 'sos' | 'geo' | 'teleconsult' | 'chat' | 'maternity' | 'notifications'
 }) {
   const total = labels.length
   const progression = total > 0 ? ((step + 1) / total) * 100 : 0

@@ -1109,6 +1109,359 @@
             "outcomeTitle": "Ce que vous voyez à la fin",
             "outcome": "Une conversation lisible, avec vos messages, vos pièces jointes et les réponses du médecin, directement dans votre espace patient.",
             "link": "Ouvrir la messagerie"
+          },
+          "maternity": {
+            "cardTitle": "Suivi de la femme enceinte, de la grossesse au carnet complet",
+            "cardNote": "Patiente, sage-femme, bébé : cinq environnements, un seul parcours de soin.",
+            "detailTitle": "Maternité : du premier contact prénatal au carnet vaccinal complet",
+            "detailIntro": "Le parcours complet se déroule sous vos yeux. Une femme enceinte déclare sa grossesse à la maison, la sage-femme ouvre le suivi et réalise les huit contacts prénatals, l’accouchement est enregistré en salle de naissance, puis les visites postnatales et les vingt et une doses du calendrier EPI accompagnent le bébé jusqu’à ses dix-huit mois. Le ventre et le bébé grandissent au fil des phases.",
+            "actorsTitle": "Qui intervient et où",
+            "actors": [
+              "La patiente, chez elle : déclaration de grossesse, rappels et suivi du calendrier.",
+              "La sage-femme, au cabinet : ouverture du dossier, huit CPN OMS et surveillance des alertes.",
+              "L’équipe de la salle de naissance : accouchement, Apgar, mensurations et vaccins du nouveau-né.",
+              "La sage-femme en salle de vaccination : administration et traçabilité des doses EPI.",
+              "Le bébé, qui grandit de la naissance à dix-huit mois à travers les visites et les vaccins."
+            ],
+            "stepsTitle": "Le parcours, phase par phase",
+            "rulesTitle": "Ce que l’application vérifie",
+            "rules": [
+              "DPA calculée automatiquement : date des dernières règles plus 280 jours.",
+              "Huit contacts ANC OMS 2016 et alertes cliniques : prééclampsie, RCIU, bruits du cœur, terme dépassé.",
+              "Quatre consultations postnatales OMS : 48 heures, J7, J42 et J180.",
+              "Vingt et une doses EPI Cameroun, de la naissance à dix-huit mois, avec relances quotidiennes."
+            ],
+            "errorsTitle": "Les imprévus pris en charge",
+            "errors": [
+              "Tension limite ou albuminurie positive : alerte de prééclampsie et surveillance rapprochée.",
+              "Échéance dépassée : notification quotidienne et relance manuelle par la sage-femme.",
+              "Dose non administrée : rappel persistant jusqu’à la traçabilité effective dans le carnet."
+            ],
+            "outcomeTitle": "Résultat",
+            "outcome": "Un suivi ininterrompu : grossesse datée, accouchement tracé, rétablissement contrôlé et carnet vaccinal complet à dix-huit mois.",
+            "link": "Ouvrir « Ma grossesse »",
+            "steps": [
+              {
+                "label": "Déclaration",
+                "title": "Marie déclare sa grossesse depuis chez elle",
+                "text": "À six semaines d’aménorrhée, elle saisit la date de ses dernières règles. La DPA est calculée automatiquement : DDR plus 280 jours. Le suivi est ouvert et les rappels sont activés.",
+                "place": "Domicile · 6 SA",
+                "role": "Patiente"
+              },
+              {
+                "label": "Dossier",
+                "title": "La sage-femme ouvre le suivi",
+                "text": "Au cabinet, la sage-femme crée le dossier : parité, niveau de risque et antécédents. Patiente primipare, sans antécédent, risque jugé nul.",
+                "place": "Cabinet · 8 SA",
+                "role": "Sage-femme"
+              },
+              {
+                "label": "CPN 1",
+                "title": "Première consultation prénatale à 12 SA",
+                "text": "Poids 58 kg, tension 110/70, hauteur utérine 12 cm, bruits du cœur fœtal à 142 bpm. Mouvements actifs présents, VAT 1, fer et acide folique prescrits.",
+                "place": "Cabinet · CPN n°1",
+                "role": "Sage-femme"
+              },
+              {
+                "label": "Calendrier",
+                "title": "Le calendrier ANC OMS 2016 s’affiche",
+                "text": "Huit contacts sont planifiés : avant 12 SA, puis 20, 26, 30, 34, 36, 38 et 40 SA. Marie reçoit un rappel à J-7, J-3, J-1 et le jour même, par notification, email et agenda.",
+                "place": "Domicile · 20 SA",
+                "role": "Patiente"
+              },
+              {
+                "label": "CPN 3",
+                "title": "Troisième contact à 26 SA",
+                "text": "Poids 64 kg, tension 138/88 : le seuil de prééclampsie est surveillé. La hauteur utérine suit le terme, le cœur fœtal bat à 146 bpm. VAT 2 et SP 2 sont enregistrés.",
+                "place": "Cabinet · CPN n°3",
+                "role": "Sage-femme"
+              },
+              {
+                "label": "3e trimestre",
+                "title": "Les cinq derniers contacts rapprochés",
+                "text": "À 34 SA, les contacts 34, 36, 38 et 40 SA se succèdent. La croissance et la présentation sont contrôlées à chaque visite.",
+                "place": "Domicile · 34 SA",
+                "role": "Patiente"
+              },
+              {
+                "label": "DPA",
+                "title": "La date prévue d’accouchement approche",
+                "text": "À 40 SA, la notification DPA invite à préparer la valise, le carnet de maternité et les documents du père. L’équipe de garde est prévenue.",
+                "place": "Domicile · 40 SA",
+                "role": "Patiente"
+              },
+              {
+                "label": "Naissance",
+                "title": "Accouchement en salle de naissance",
+                "text": "La sage-femme enregistre la voie basse, les Apgar 8/9/10, le poids 3 240 g, la taille 50 cm, le périmètre crânien 34 cm et le sexe féminin. Le dossier passe au statut Accouchée.",
+                "place": "Salle de naissance",
+                "role": "Sage-femme"
+              },
+              {
+                "label": "Vaccins 0",
+                "title": "Les trois doses de naissance",
+                "text": "BCG, polio oral dose 0 et hépatite B sont administrés dès la première heure. Le carnet vaccinal de 21 doses est généré automatiquement.",
+                "place": "Salle de vaccination",
+                "role": "Sage-femme"
+              },
+              {
+                "label": "48h",
+                "title": "Visite postnatale à 48 heures",
+                "text": "La sage-femme vérifie l’allaitement exclusif, l’involution utérine, la température à 36,8 °C et les pertes normales. Prochain rendez-vous : J7.",
+                "place": "Domicile · 48 h",
+                "role": "Sage-femme"
+              },
+              {
+                "label": "J42",
+                "title": "Le bébé grandit au fil des visites",
+                "text": "À six semaines, les visites J2, J7 et J42 sont honorées. Le poids et la courbe de croissance sont suivis, le suivi postnatal se poursuit jusqu’à J180.",
+                "place": "Domicile · J42",
+                "role": "Patiente"
+              },
+              {
+                "label": "J180",
+                "title": "Dernière visite postnatale à 6 mois",
+                "text": "Température 36,9 °C, poids 7,2 kg, allaitement mixte, involution bonne. Les quatre consultations postnatales OMS sont terminées.",
+                "place": "Domicile · J180",
+                "role": "Sage-femme"
+              },
+              {
+                "label": "PEV",
+                "title": "Le calendrier vaccinal EPI avance",
+                "text": "À quatorze semaines, 15 doses sur 21 sont administrées : BCG, OPV 0, hépatite B, PENTA 1-3, PCV 1-3, OPV 1-3, ROTA 1-2 et IPV. Chaque échéance déclenche ses rappels.",
+                "place": "Salle de vaccination",
+                "role": "Sage-femme"
+              },
+              {
+                "label": "Complet",
+                "title": "Le carnet vaccinal est complet",
+                "text": "À dix-huit mois, les derniers rappels, rougeole 2 et vitamine A 3, portent le carnet à 21 doses sur 21. Le suivi de maternité est terminé.",
+                "place": "Salle de vaccination",
+                "role": "Patiente"
+              }
+            ],
+            "scene": {
+              "sa": "SA",
+              "birth": "Naissance",
+              "myPregnancy": "Ma grossesse",
+              "declareIntro": "Déclarez votre grossesse pour activer le suivi et les rappels.",
+              "ddr": "Dernières règles (DDR)",
+              "dpa": "Date prévue (DPA)",
+              "dpaCalc": "Calculée automatiquement : DDR + 280 jours",
+              "saveDeclaration": "Enregistrer ma déclaration",
+              "openTracking": "Ouvrir un suivi de grossesse",
+              "parity": "Parité",
+              "risk": "Risque",
+              "riskNone": "Aucun",
+              "history": "Antécédents",
+              "primiparous": "Primipare",
+              "noHistory": "Aucun antécédent",
+              "createTracking": "Ouvrir le suivi",
+              "anc": "Consultation prénatale",
+              "weight": "Poids",
+              "bp": "Tension",
+              "hu": "Hauteur utérine",
+              "bcf": "Bruits du cœur",
+              "movements": "Mouvements actifs",
+              "present": "Présents",
+              "vat": "Antitétanique",
+              "sp": "IPTp-SP",
+              "sp0": "0 dose",
+              "sp2": "2 doses",
+              "iron": "Fer + acide folique",
+              "taken": "Pris",
+              "noAlert": "Aucune alerte clinique",
+              "nextVisit": "Prochain rendez-vous",
+              "ancCalendar": "Calendrier ANC OMS 2016",
+              "oms8": "Les 8 contacts recommandés",
+              "contact": "Contact",
+              "reminders": "Rappels : J-7 · J-3 · J-1 · jour J",
+              "bpLimit": "Tension limite : 138/88 mmHg",
+              "watch": "Surveillance rapprochée recommandée.",
+              "thirdTrim": "Troisième trimestre",
+              "thirdIntro": "Les cinq derniers contacts rapprochés surveillent la croissance.",
+              "dpaIn": "DPA dans",
+              "days": "jours",
+              "dpaTitle": "Date prévue d’accouchement",
+              "prepare": "Préparer",
+              "bag": "Valise de maternité",
+              "notebook": "Carnet de maternité",
+              "fatherDocs": "Documents du père",
+              "deliveryDone": "Accouchement enregistré",
+              "route": "Voie",
+              "vaginal": "Voie basse",
+              "apgar": "Apgar 1 / 5 / 10 min",
+              "birthWeight": "Poids du nouveau-né",
+              "size": "Taille",
+              "headCirc": "Périmètre crânien",
+              "sex": "Sexe",
+              "female": "Féminin",
+              "birthVaccines": "Vaccins à la naissance (EPI)",
+              "babyCard": "Nouveau-né · fille",
+              "doses": "doses",
+              "carnetOpen": "carnet vaccinal ouvert",
+              "visit": "Visite",
+              "breastfeeding": "Allaitement",
+              "exclusive": "Maternel exclusif",
+              "involution": "Involution utérine",
+              "good": "Bonne",
+              "temperature": "Température",
+              "losses": "Pertes sanguines",
+              "normal": "Normales",
+              "postnatalTitle": "Suivi postnatal OMS",
+              "recoverTitle": "Votre rétablissement et la croissance du bébé sont contrôlés.",
+              "weeks": "semaines",
+              "months": "mois",
+              "growing": "le bébé grandit",
+              "postnatalDone": "suivi postnatal terminé",
+              "mixed": "Mixte",
+              "postnatalVisits": "visites postnatales",
+              "pevTitle": "PEV Cameroun · carnet vaccinal",
+              "nextDose": "Prochaine dose",
+              "carnetComplete": "Carnet vaccinal complet !",
+              "finalNote": "Toutes les doses EPI sont administrées. Le suivi de maternité est terminé."
+            }
+          },
+          "notifications": {
+            "cardTitle": "Notifications push et emails, jusqu’au dernier message lu",
+            "cardNote": "Chaque phase du suivi fait arriver le bon canal, avec la bonne icône.",
+            "detailTitle": "Notifications : du premier push au « tout marqué comme lu »",
+            "detailIntro": "Le centre de notifications reçoit les rappels de maternité sur tous les canaux. Une notification push persistante tombe sur le téléphone, l’email est répliqué dans la boîte in-app, les paliers J-7 à J et les relances quotidiennes s’enchaînent, puis un seul appui marque tout comme lu et fait passer la cloche au vert.",
+            "actorsTitle": "Les canaux en jeu",
+            "actors": [
+              "Le service worker : notification persistante avec vibration, icône, badge et actions Ouvrir / Ignorer.",
+              "La plateforme d’email : sujet « Rappel MediSecours+ », pièce jointe .ics et miroir dans la boîte in-app.",
+              "Le WebSocket : événement rappel_sante, carillon et rafraîchissement immédiat de la cloche.",
+              "L’API : PATCH /api/notifications/mark-all-read pour un seul horodatage partagé par tous les messages."
+            ],
+            "stepsTitle": "Les étapes de la réception",
+            "rulesTitle": "Ce qui rend la notification fiable",
+            "rules": [
+              "Chaque rappel est journalisé par type, référence, palier, date et canal : aucun doublon.",
+              "Les notifications de santé ne sont pas repoussées par le fan-out générique.",
+              "Une notification reste affichée jusqu’à son ouverture, avec un lien direct vers le bon espace.",
+              "Marquer tout comme lu est idempotent : seules les notifications non lues sont horodatées."
+            ],
+            "errorsTitle": "Les cas particuliers",
+            "errors": [
+              "Push refusé ou navigateur non compatible : l’activation est proposée plus tard depuis le profil.",
+              "Relance quotidienne : une seule relance manuelle par jour et par échéance.",
+              "Email non remis : la notification in-app et le push restent disponibles."
+            ],
+            "outcomeTitle": "Résultat",
+            "outcome": "Le badge revient à zéro, le point de présence devient vert et « Tout est à jour » remplace la liste des non lues.",
+            "link": "Ouvrir le centre de notifications",
+            "steps": [
+              {
+                "label": "Activation",
+                "title": "Marie active les notifications push",
+                "text": "Sur son téléphone, l’autorisation est accordée, le service worker est enregistré et l’abonnement VAPID est envoyé à la plateforme. Les rappels peuvent maintenant arriver sur cet appareil."
+              },
+              {
+                "label": "Rappel CPN",
+                "title": "Premier rappel de consultation prénatale",
+                "text": "À 09:00, une notification push persistante arrive : « CPN n°3 : consultation prénatale ». Elle reste affichée jusqu’à ouverture et vibre à l’arrivée."
+              },
+              {
+                "label": "Email",
+                "title": "Le même rappel arrive par email",
+                "text": "La plateforme envoie « Rappel MediSecours+ : CPN n°3 : consultation prénatale » avec l’événement .ics joint. Une copie est créée dans la boîte in-app de type email."
+              },
+              {
+                "label": "Paliers",
+                "title": "Quatre paliers avant l’échéance",
+                "text": "J-7, J-3, J-1 et le jour J : chaque palier produit une notification in-app, un email et un push. Le WebSocket rappel_sante fait sonner et rafraîchit la cloche en direct."
+              },
+              {
+                "label": "DPA",
+                "title": "Rappel de la date prévue d’accouchement",
+                "text": "À J-14, J-7, J-3, J-1 et J, la notification « Date prévue d’accouchement » invite à préparer la valise et le carnet de maternité."
+              },
+              {
+                "label": "Naissance",
+                "title": "Accouchement enregistré",
+                "text": "La sage-femme valide l’accouchement : notification in-app « Accouchement enregistré » et email « Votre accouchement a été enregistré » arrivent ensemble."
+              },
+              {
+                "label": "Carnet",
+                "title": "Le calendrier vaccinal est généré",
+                "text": "Vingt et une doses EPI sont créées. La notification « Calendrier de vaccination généré » ouvre le carnet de l’enfant."
+              },
+              {
+                "label": "Dose",
+                "title": "Rappel de la dose PENTA 1",
+                "text": "À six semaines, le push « Vaccin : DTC-HepB-Hib 1 (pentavalent) » rappelle de présenter l’enfant avec son carnet."
+              },
+              {
+                "label": "Retard",
+                "title": "Relance quotidienne si la dose est en retard",
+                "text": "Tant que la dose n’est pas administrée, la notification « En retard de 1 jour » revient chaque jour à 09:00, avec email et push."
+              },
+              {
+                "label": "Enregistrée",
+                "title": "La dose est enregistrée au carnet",
+                "text": "La sage-femme trace l’administration : « Vaccin enregistré au carnet » part par email et notification, et le dossier est mis à jour par WebSocket."
+              },
+              {
+                "label": "Tout lu",
+                "title": "Marquer toutes les notifications comme lues",
+                "text": "Un seul appui sur « Tout marquer comme lu » : la requête PATCH /api/notifications/mark-all-read horodate toutes les notifications. Le badge passe à zéro, le point devient vert, « Tout est à jour » s’affiche."
+              }
+            ],
+            "scene": {
+              "title": "Notifications",
+              "unread": "non lues",
+              "upToDate": "Tout est à jour",
+              "markAll": "Tout marquer comme lu",
+              "markShort": "Tout lire",
+              "doneShort": "Lu",
+              "allReadToast": "Toutes les notifications sont marquées comme lues.",
+              "pushTitle": "Notifications push sur cet appareil",
+              "pushIntro": "Rappels, messages et alertes arrivent directement sur votre téléphone.",
+              "gateTitle": "Recevez vos notifications MediSecours+",
+              "gateBody": "Les rappels de maternité et de vaccination restent affichés jusqu’à leur ouverture.",
+              "gateEnable": "Activer les notifications",
+              "subscribed": "Abonné sur cet appareil",
+              "deviceHint": "Service worker enregistré · abonnement VAPID actif",
+              "open": "Ouvrir",
+              "ignore": "Ignorer",
+              "allTab": "Tout",
+              "unreadTab": "Non lues",
+              "pushLabel": "Push",
+              "emailLabel": "Email",
+              "appLabel": "App",
+              "lateTag": "En retard",
+              "from": "De : MediSecours+ <rappels@medisecours.cm>",
+              "openInbox": "Ouvrir dans ma boîte",
+              "tabHome": "Accueil",
+              "tabAlerts": "Alertes",
+              "tabMaternity": "Maternité",
+              "tabDevice": "Appareil",
+              "ancTitle": "CPN n°3 : consultation prénatale",
+              "ancBody": "Votre consultation prénatale n°3 (26 semaines d’aménorrhée) est prévue le 14 avril. Présentez-vous à votre établissement avec votre carnet de maternité.",
+              "emailAncTitle": "Rappel MediSecours+ : CPN n°3 : consultation prénatale",
+              "emailAncBody": "Rappel de suivi MediSecours+. Quand : 14/04/2026 à 09:00. Lieu : Hôpital Central de Yaoundé. Événement joint au format .ics.",
+              "j7Title": "Rappel : encore 7 jours avant la CPN n°3",
+              "j7Body": "Votre consultation prénatale n°3 est prévue dans 7 jours. Un nouvel arrivera à J-3, J-1 et le jour même.",
+              "j3Title": "Rappel : encore 3 jours avant la CPN n°3",
+              "j3Body": "Pensez à préparer votre carnet de maternité et vos résultats d’examens pour la consultation.",
+              "j1Title": "Demain : consultation prénatale n°3",
+              "j1Body": "Votre rendez-vous est demain à 09:00 à l’Hôpital Central de Yaoundé.",
+              "dpaTitle": "Date prévue d’accouchement",
+              "dpaBody": "Votre DPA est le 21 octobre. Préparez votre valise de maternité, votre carnet et les documents du père, et restez joignable pour l’équipe soignante.",
+              "birthTitle": "Accouchement enregistré",
+              "birthBody": "Votre accouchement a été enregistré dans votre dossier médical. Félicitations pour la naissance de votre enfant.",
+              "emailBirthTitle": "Votre accouchement a été enregistré",
+              "emailBirthBody": "Félicitations pour la naissance de votre enfant. Votre accouchement du 21 octobre a été enregistré dans votre dossier médical.",
+              "carnetTitle": "Calendrier de vaccination généré",
+              "carnetBody": "Le calendrier vaccinal de votre enfant est prêt : 21 doses prévues au carnet EPI. Vous serez rappelée à chaque échéance.",
+              "pentaTitle": "Vaccin : DTC-HepB-Hib 1 (pentavalent)",
+              "pentaBody": "Le vaccin « DTC-HepB-Hib 1 (pentavalent) » pour votre fille est prévu le 2 décembre (6 semaines). Présentez le carnet de vaccination de l’enfant à votre établissement.",
+              "lateTitle": "Vaccin en retard : DTC-HepB-Hib 1",
+              "lateBody": "En retard de 1 jour. Cette dose n’est pas encore administrée : une relance quotidienne est envoyée jusqu’à la vaccination.",
+              "doneTitle": "Vaccin enregistré au carnet",
+              "doneBody": "Le vaccin « DTC-HepB-Hib 1 (pentavalent) » pour votre fille a été enregistré le 3 décembre. Lot 4821-CAM · site : cuisse gauche."
+            }
           }
         },
         "partners": {
