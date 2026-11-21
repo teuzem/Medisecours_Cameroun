@@ -2,13 +2,58 @@
 
 import Image from 'next/image'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CheckCheck, Home, Paperclip, Search, Send, ShieldCheck, User, Video, MessageCircle, Phone, MoreHorizontal, ArrowLeft } from 'lucide-react'
+import {
+  ArrowLeft,
+  BadgeCheck,
+  CheckCheck,
+  Home,
+  MessageCircle,
+  MoreHorizontal,
+  Paperclip,
+  Phone,
+  Search,
+  Send,
+  Siren,
+  User,
+  Video,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import DemoControls from './DemoControls'
 import { useDemoPlayback } from './useDemoPlayback'
 
 type Step = { label: string; title: string; text: string }
 type Message = { from: 'me' | 'doctor'; text?: string; time: string; photo?: boolean; seen?: boolean }
+
+const DOCTOR_PHOTO = '/images/landing/hero-consultation.jpg'
+const PATIENT_PHOTO = '/images/landing/terrain-consultation.jpg'
+
+/** Fond WhatsApp fait de petits motifs géométriques discrets, en transparence. */
+function ChatWallpaper() {
+  return (
+    <svg className="absolute inset-0 h-full w-full opacity-[0.16]" aria-hidden="true">
+      <defs>
+        <pattern id="waDoodles" width="60" height="60" patternUnits="userSpaceOnUse">
+          <circle cx="12" cy="12" r="2.5" fill="none" stroke="#1E7A93" strokeWidth="1" />
+          <path d="M40 8 l6 6 -6 6 -6 -6 Z" fill="none" stroke="#1E7A93" strokeWidth="1" />
+          <path d="M16 38 q8 -10 16 0 q-8 10 -16 0 Z" fill="none" stroke="#1E7A93" strokeWidth="1" />
+          <path d="M46 44 v10 M41 49 h10" stroke="#1E7A93" strokeWidth="1" strokeLinecap="round" />
+          <path d="M30 20 l3 5 h-6 Z" fill="none" stroke="#1E7A93" strokeWidth="1" />
+          <circle cx="52" cy="26" r="1.5" fill="#1E7A93" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#waDoodles)" />
+    </svg>
+  )
+}
+
+/** Cercles de statut vérifié à la WhatsApp. */
+function VerifiedBadge({ className = '' }: { className?: string }) {
+  return (
+    <span className={`relative inline-flex items-center justify-center ${className}`} aria-label="Profil vérifié">
+      <BadgeCheck className="h-full w-full fill-[#25D366] text-white" aria-hidden="true" />
+    </span>
+  )
+}
 
 export default function ChatDemo() {
   const { t } = useTranslation()
@@ -39,20 +84,19 @@ export default function ChatDemo() {
         <div className="absolute -bottom-16 -left-12 h-56 w-56 rounded-full bg-[#E33745]/10 blur-2xl" aria-hidden="true" />
 
         <div className="relative z-10 w-full max-w-[560px] overflow-hidden rounded-[10px] border border-[#E2E9EF] bg-white shadow-[0_30px_70px_-34px_rgba(16,34,55,0.45)]">
-          {/* Fenêtre façon application de messagerie */}
           <div className="flex items-center gap-1.5 bg-[#F0F0F0] px-4 py-2" aria-hidden="true">
             <span className="h-2.5 w-2.5 rounded-full bg-[#DDDDDD]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[#DDDDDD]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[#DDDDDD]" />
           </div>
 
-          <div className="flex items-center justify-between border-b border-[#E4EAF0] bg-white px-4 py-2.5">
-            <div className="flex items-center gap-2">
-              <ArrowLeft className="h-3.5 w-3.5 text-[#6B8199]" aria-hidden="true" />
-              <Image src="/brand/medisecours-logo.png" width={64} height={22} alt="MediSecours+" />
+          <div className="flex items-center justify-between bg-[#075E54] px-4 py-2.5 text-white">
+            <div className="flex items-center gap-2.5">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <Image src="/brand/medisecours-logo-dark.png" width={64} height={22} alt="MediSecours+" />
             </div>
-            <span className="text-[9px] font-semibold text-[#8AA0B4]">MESSAGES</span>
-            <div className="flex items-center gap-2.5 text-[#1E7A93]">
+            <span className="text-[9px] font-semibold text-white/90">MESSAGES</span>
+            <div className="flex items-center gap-3">
               <Phone className="h-3.5 w-3.5" aria-hidden="true" />
               <Video className="h-3.5 w-3.5" aria-hidden="true" />
               <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -62,22 +106,24 @@ export default function ChatDemo() {
           <div className="flex h-[460px] sm:h-[480px]">
             {/* Liste des conversations */}
             <div className="hidden w-[168px] shrink-0 flex-col border-r border-[#E4EAF0] bg-white sm:flex">
-              <div className="flex items-center gap-1.5 border-b border-[#EEF1F3] px-3 py-2">
-                <Search className="h-3 w-3 text-[#9DB1C8]" aria-hidden="true" />
-                <span className="text-[8px] text-[#9DB1C8]">Rechercher</span>
-              </div>
-              <div className="flex items-center gap-2 bg-primary-500 px-3 py-3 text-white">
-                <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-emerald-100">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/images/landing/hero-consultation.jpg" alt={s('doctor')} className="h-full w-full object-cover" />
-                  <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#4CAF50]" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-[9px] font-bold">{s('doctor')}</p>
-                  <p className="truncate text-[8px] text-white/80">{s('m6')}</p>
+              <div className="bg-[#075E54] px-3 py-2">
+                <div className="flex items-center gap-2 rounded-full bg-white/15 px-2 py-1.5">
+                  <Search className="h-3 w-3 text-white/80" aria-hidden="true" />
+                  <span className="text-[8px] text-white/70">Rechercher</span>
                 </div>
               </div>
-              <div className="flex items-center gap-2 px-3 py-3 opacity-50">
+              <div className="flex items-center gap-2 bg-[#ECEDED] px-3 py-3">
+                <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-emerald-100">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={DOCTOR_PHOTO} alt={s('doctor')} className="h-full w-full object-cover" />
+                  <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#ECEDED] bg-[#25D366]" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="flex items-center gap-0.5 truncate text-[9px] font-bold text-[#102237]">{s('doctor')}<VerifiedBadge className="h-2.5 w-2.5" /></p>
+                  <p className="truncate text-[8px] text-[#6B8199]">{s('m6')}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 border-b border-[#EEF1F3] px-3 py-3">
                 <span className="h-8 w-8 shrink-0 overflow-hidden rounded-full bg-[#DDA0DD]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/images/landing/soins-infirmiere.jpg" alt="Dr Solange F." className="h-full w-full object-cover" />
@@ -90,26 +136,25 @@ export default function ChatDemo() {
             </div>
 
             {/* Conversation */}
-            <div className="flex min-w-0 flex-1 flex-col bg-[#FAFAFA]">
-              <div className="flex items-center gap-2 border-b border-[#E4EAF0] bg-white px-3 py-2">
+            <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[#E5DDD3]">
+              <ChatWallpaper />
+
+              <div className="relative z-10 flex shrink-0 items-center gap-2 bg-[#F0F0F0] px-3 py-2 shadow-[0_1px_2px_rgba(0,0,0,0.08)]">
                 <span className="relative h-8 w-8 overflow-hidden rounded-full bg-emerald-100">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/images/landing/hero-consultation.jpg" alt={s('doctor')} className="h-full w-full object-cover" />
-                  <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#4CAF50]" aria-hidden="true" />
+                  <img src={DOCTOR_PHOTO} alt={s('doctor')} className="h-full w-full object-cover" />
+                  <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#F0F0F0] bg-[#25D366]" aria-hidden="true" />
                 </span>
-                <div className="min-w-0">
-                  <p className="truncate text-[9px] font-bold text-[#102237]">{s('doctor')}</p>
-                  <p className="text-[8px] font-semibold text-emerald-700">{step === 0 ? s('lastSeen') : s('online')} · {s('specialty')}</p>
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-0.5 truncate text-[9px] font-bold text-[#102237]">{s('doctor')}<VerifiedBadge className="h-2.5 w-2.5" /></p>
+                  <p className="text-[8px] font-medium text-[#6B8199]">{step === 0 ? s('lastSeen') : s('online')} · {s('specialty')}</p>
                 </div>
-                <ShieldCheck className="ml-auto h-3.5 w-3.5 text-[#1E7A93]" aria-hidden="true" />
+                <Video className="h-3.5 w-3.5 text-[#6B8199]" aria-hidden="true" />
+                <MoreHorizontal className="h-3.5 w-3.5 text-[#6B8199]" aria-hidden="true" />
               </div>
 
-              <div className="flex-1 overflow-hidden px-3 py-3">
-                <div className="my-2 flex items-center gap-2">
-                  <span className="h-px flex-1 bg-[#E4EAF0]" />
-                  <span className="text-[8px] font-semibold text-[#9DB1C8]">{s('today')}</span>
-                  <span className="h-px flex-1 bg-[#E4EAF0]" />
-                </div>
+              <div className="relative z-10 flex-1 overflow-hidden px-3 py-3">
+                <div className="mx-auto my-2 w-fit rounded bg-[#E1F2FA] px-2 py-0.5 text-[8px] font-semibold text-[#54656F] shadow-sm">{s('today')}</div>
 
                 <AnimatePresence initial={false}>
                   {shown.map((message, index) => (
@@ -118,42 +163,51 @@ export default function ChatDemo() {
                       initial={{ opacity: 0, y: 8, scale: 0.97 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       transition={{ duration: 0.25, ease: 'easeOut' }}
-                      className={`flex items-end gap-1.5 ${message.from === 'me' ? 'justify-end' : 'justify-start'} mb-2.5`}
+                      className={`mb-2 flex items-end gap-1.5 ${message.from === 'me' ? 'justify-end' : 'justify-start'}`}
                     >
                       {message.from === 'doctor' && (
-                        <span className="h-6 w-6 shrink-0 overflow-hidden rounded-full bg-emerald-100">
+                        <span className="h-5 w-5 shrink-0 overflow-hidden rounded-full bg-emerald-100">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src="/images/landing/hero-consultation.jpg" alt={s('doctor')} className="h-full w-full object-cover" />
+                          <img src={DOCTOR_PHOTO} alt={s('doctor')} className="h-full w-full object-cover" />
                         </span>
                       )}
-                      <div className={`max-w-[82%] ${message.from === 'me' ? 'order-1' : ''}`}>
+                      <div className={`relative max-w-[80%] ${message.from === 'me' ? 'order-1' : ''}`}>
                         {message.photo ? (
-                          <div className="h-[86px] w-[124px] overflow-hidden rounded-lg bg-[#DCE9EF]">
+                          <div className="h-[86px] w-[124px] overflow-hidden rounded-lg bg-[#DCE9EF] shadow-sm">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src="/images/landing/soins-ophtalmologie.jpg" alt={s('photo')} className="h-full w-full object-cover" />
                           </div>
                         ) : (
-                          <div className={`px-3 py-2 text-[10px] leading-4 ${
+                          <div className={`rounded-lg px-2.5 py-1.5 text-[10px] leading-4 shadow-sm ${
                             message.from === 'me'
-                              ? 'rounded-lg rounded-br-[4px] bg-primary-500 text-white'
-                              : 'rounded-lg rounded-bl-[4px] bg-gray-100 text-slate-900'
+                              ? 'rounded-tr-none bg-[#DCF8C6] text-[#102237]'
+                              : 'rounded-tl-none bg-white text-[#102237]'
                           }`}>
                             {message.text}
                           </div>
                         )}
-                        <div className={`mt-0.5 flex items-center gap-1 ${message.from === 'me' ? 'justify-end' : 'justify-start'}`}>
-                          <span className="text-[8px] text-[#9DB1C8]">{message.time}</span>
+                        <div className={`mt-0.5 flex items-center gap-1 px-0.5 ${message.from === 'me' ? 'justify-end' : 'justify-start'}`}>
+                          <span className="text-[8px] text-[#667781]">{message.time}</span>
                           {message.from === 'me' && (
                             message.seen
-                              ? <CheckCheck className="h-3 w-3 text-cyan-400" aria-label={s('seen')} />
-                              : <CheckCheck className="h-3 w-3 text-[#9DB1C8]" aria-label={s('sent')} />
+                              ? <CheckCheck className="h-3 w-3 text-[#53BDEB]" aria-label={s('seen')} />
+                              : <CheckCheck className="h-3 w-3 text-[#667781]" aria-label={s('sent')} />
                           )}
                         </div>
+                        <span
+                          className={`absolute top-0 h-2.5 w-2.5 ${
+                            message.from === 'me'
+                              ? 'right-[-5px] border-l-[6px] border-l-[#DCF8C6] border-t-[6px] border-t-transparent'
+                              : 'left-[-5px] border-r-[6px] border-r-white border-t-[6px] border-t-transparent'
+                          }`}
+                          style={{ width: 0, height: 0 }}
+                          aria-hidden="true"
+                        />
                       </div>
                       {message.from === 'me' && (
-                        <span className="h-6 w-6 shrink-0 overflow-hidden rounded-full bg-[#1E7A93]">
+                        <span className="h-5 w-5 shrink-0 overflow-hidden rounded-full bg-[#1E7A93]">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src="/images/landing/terrain-consultation.jpg" alt="Vous" className="h-full w-full object-cover" />
+                          <img src={PATIENT_PHOTO} alt="Vous" className="h-full w-full object-cover" />
                         </span>
                       )}
                     </motion.div>
@@ -162,21 +216,23 @@ export default function ChatDemo() {
 
                 {step >= 2 && step <= 3 && (
                   <div className="flex justify-start">
-                    <div className="flex items-center gap-1 rounded-lg rounded-bl-[4px] bg-[#EDEDED] px-3 py-2">
-                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-400" style={{ animationDelay: '0ms' }} />
-                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-400" style={{ animationDelay: '150ms' }} />
-                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-400" style={{ animationDelay: '300ms' }} />
+                    <div className="flex items-center gap-1 rounded-lg rounded-tl-none bg-white px-3 py-2 shadow-sm">
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#667781]" style={{ animationDelay: '0ms' }} />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#667781]" style={{ animationDelay: '150ms' }} />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#667781]" style={{ animationDelay: '300ms' }} />
                     </div>
                   </div>
                 )}
               </div>
 
-              <div className="flex items-center gap-2 border-t border-[#E4EAF0] bg-white px-3 py-2.5">
-                <Paperclip className="h-3.5 w-3.5 text-[#8AA0B4]" aria-hidden="true" />
-                <span className="flex-1 text-[9px] text-[#9DB1C8]">{s('typeHere')}</span>
-                <span className="flex h-6 w-6 items-center justify-center rounded bg-primary-500 text-white">
+              <div className="relative z-10 flex items-center gap-2 bg-[#F0F0F0] px-3 py-2">
+                <button type="button" className="flex h-6 w-6 items-center justify-center rounded-full text-[#54656F]" aria-label="Joindre">
+                  <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+                <span className="flex-1 rounded-full bg-white px-3 py-1.5 text-[9px] text-[#9DB1C8]">{s('typeHere')}</span>
+                <button type="button" className="flex h-6 w-6 items-center justify-center rounded-full bg-[#075E54] text-white" aria-label={t('visitor.landing.v3.features.chat.scene.send', 'Envoyer')}>
                   <Send className="h-3 w-3" aria-hidden="true" />
-                </span>
+                </button>
               </div>
             </div>
           </div>

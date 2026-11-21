@@ -11,6 +11,7 @@ import {
   ChevronDown,
   Clock3,
   CreditCard,
+  Home,
   MessageSquareText,
   MousePointer2,
   Search,
@@ -18,6 +19,7 @@ import {
   Siren,
   Star,
   Stethoscope,
+  User,
   Video,
   X,
 } from 'lucide-react'
@@ -109,10 +111,10 @@ export default function TeleconsultDemo() {
   const { step, selectStep, playing, toggle, replay } = useDemoPlayback(steps.length || 7)
   const s = (key: string) => t(`${base}.scene.${key}`)
   const tabs: Tab[] = [
-    { label: s('tabHome'), icon: ShieldCheck },
+    { label: s('tabHome'), icon: Home },
     { label: s('tabSearch'), icon: Search },
     { label: s('tabSos'), icon: Siren },
-    { label: s('tabProfile'), icon: Building2 },
+    { label: s('tabProfile'), icon: User },
   ]
 
   const selectedDay = step >= 4 ? (step >= 5 ? 1 : 0) : -1
