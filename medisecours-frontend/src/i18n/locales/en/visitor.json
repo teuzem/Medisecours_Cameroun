@@ -632,70 +632,18 @@
           "descriptionParagraphs": [
             [
               {
-                "text": "An emergency gives no warning, but it can be "
-              },
-              {
                 "tone": "teal",
-                "text": "treated quickly to lower the risk"
+                "text": "First aid"
               },
               {
-                "text": ". If you feel unwell or face a medical emergency at home, at work, at school or anywhere in Cameroon, "
+                "text": ", symptom guidance, "
               },
               {
                 "tone": "red",
-                "text": "simply send an SOS on MediSecours+"
+                "text": "SOS followed all the way to hospital"
               },
               {
-                "text": ". "
-              },
-              {
-                "tone": "teal",
-                "text": "A siren sounds"
-              },
-              {
-                "text": ", your location is found within seconds and the emergency is checked, then "
-              },
-              {
-                "tone": "strong",
-                "text": "the doctors and ambulance workers available in nearby facilities"
-              },
-              {
-                "text": ", and the one closest to you is selected to be the first to respond to this emergency. Moments later, "
-              },
-              {
-                "tone": "teal",
-                "text": "an ambulance receives your route"
-              },
-              {
-                "text": " and comes to pick you up at your location to take you to the health facility. If you are elderly, in a critical emergency or have conditions that may cause complications on the way in an ambulance, "
-              },
-              {
-                "tone": "red",
-                "text": "the doctor and a medical team come to you for care on site and to stabilise your condition"
-              },
-              {
-                "text": " before transfer to the facility for the rest of your care. Before the emergency, "
-              },
-              {
-                "tone": "teal",
-                "text": "first aid steps and symptom guidance"
-              },
-              {
-                "text": " help you assist anyone in danger and save your loved ones. "
-              },
-              {
-                "text": "If you are pregnant, "
-              },
-              {
-                "tone": "red",
-                "text": "we support you from the first day of pregnancy"
-              },
-              {
-                "text": ", reminding you of every prenatal visit and the follow-up of the embryo, then the fetus, until birth. We keep reminding you for "
-              },
-              {
-                "tone": "teal",
-                "text": "each vaccine and the postnatal follow-up."
+                "text": ", a map of health facilities, a signed medical record, consultations, messages, pharmacy, lab, imaging, maternity, vaccination and reminders."
               }
             ]
           ],

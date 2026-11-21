@@ -632,70 +632,18 @@
           "descriptionParagraphs": [
             [
               {
-                "text": "Une urgence ne prévient pas, mais peut être "
-              },
-              {
                 "tone": "teal",
-                "text": "traitée urgemment pour réduire le risque"
+                "text": "Premiers soins"
               },
               {
-                "text": ". En situation de malaise ou d’urgence médicale chez vous, au travail, à l’école ou où que vous soyez au Cameroun, "
+                "text": ", orientation par symptômes, "
               },
               {
                 "tone": "red",
-                "text": "lancez simplement un SOS sur MediSecours+"
+                "text": "SOS suivi jusqu’à l’hôpital"
               },
               {
-                "text": ". "
-              },
-              {
-                "tone": "teal",
-                "text": "Une sirène retentit"
-              },
-              {
-                "text": ", on vous géolocalise en quelques secondes et vérifie l’urgence, puis mobilise "
-              },
-              {
-                "tone": "strong",
-                "text": "les médecins ou les ambulanciers disponibles dans les établissements de santé proches de vous"
-              },
-              {
-                "text": ", et celui dont la distance est la plus petite est sélectionné pour être le premier à réagir à cette urgence. Dans les secondes qui suivent, "
-              },
-              {
-                "tone": "teal",
-                "text": "une ambulance reçoit votre itinéraire"
-              },
-              {
-                "text": " et vient vous récupérer à votre position pour vous conduire vers la structure de santé. Si vous êtes âgée, en situation d’urgence critique ou si vous avez des problèmes pouvant entraîner des complications en chemin dans une ambulance, "
-              },
-              {
-                "tone": "red",
-                "text": "c’est le médecin et une équipe médicale qui viennent à vous pour des soins sur place, la stabilisation de votre état"
-              },
-              {
-                "text": " avant le transfert vers l’établissement pour la suite des soins. Avant l’urgence, "
-              },
-              {
-                "tone": "teal",
-                "text": "les premiers gestes de secours et l’orientation par symptômes"
-              },
-              {
-                "text": " vous aident à prodiguer une assistance à toute personne en danger et à sauver vos proches. "
-              },
-              {
-                "text": "Si vous êtes une femme enceinte, "
-              },
-              {
-                "tone": "red",
-                "text": "nous vous accompagnons depuis le premier jour de grossesse"
-              },
-              {
-                "text": ", nous vous notifions vos rendez-vous pour toutes vos consultations prénatales, le suivi de l’embryon puis du fœtus jusqu’à sa naissance, et nous continuons de vous alerter pour "
-              },
-              {
-                "tone": "teal",
-                "text": "chaque vaccin et le suivi postnatal."
+                "text": ", carte des centres, dossier médical signé, consultations, messagerie, pharmacie, labo, imagerie, maternité, vaccination et rappels."
               }
             ]
           ],
