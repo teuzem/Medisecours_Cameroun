@@ -2,12 +2,15 @@
 
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import ChatDemo from './ChatDemo'
 import FeatureCard from './FeatureCard'
 import FeatureDetailModal from './FeatureDetailModal'
 import GeoDemo from './GeoDemo'
 import SosDemo from './SosDemo'
+import TeleconsultDemo from './TeleconsultDemo'
 
 type Part = { text: string; tone?: 'plain' | 'strong' | 'teal' | 'red' }
+type FeatureKey = 'sos' | 'geo' | 'teleconsult' | 'chat'
 
 const toneClass = (tone?: Part['tone']) => {
   if (tone === 'strong') return 'font-semibold text-[#102237] dark:text-white'
@@ -16,14 +19,27 @@ const toneClass = (tone?: Part['tone']) => {
   return ''
 }
 
-/** Section « Fonctionnalités ». Titre en trois couleurs tenu sur deux lignes
- *  à toutes les largeurs, puis trois paragraphes courts et convaincants. */
+/** Section « Fonctionnalités ». Quatre démonstrations en direct, disposées
+ *  sur deux rangées : cartographie et SOS en haut, téléconsultation et
+ *  messagerie en bas. */
 export default function FeaturesSection() {
   const { t } = useTranslation()
   const base = 'visitor.landing.v3.features'
-  const [detail, setDetail] = useState<'sos' | 'geo' | null>(null)
+  const [detail, setDetail] = useState<FeatureKey | null>(null)
   const raw = t(`${base}.descriptionParagraphs`, { returnObjects: true })
   const paragraphs = (Array.isArray(raw) ? raw : []) as Part[][]
+
+  const card = (key: FeatureKey, demo: React.ReactNode, titleClass?: string) => (
+    <FeatureCard
+      title={t(`${base}.${key}.cardTitle`)}
+      note={t(`${base}.${key}.cardNote`)}
+      detailsLabel={t(`${base}.details`)}
+      titleClass={titleClass}
+      onDetails={() => setDetail(key)}
+    >
+      {demo}
+    </FeatureCard>
+  )
 
   return (
     <section
@@ -45,39 +61,20 @@ export default function FeaturesSection() {
 
         <div className="mx-auto mt-5 max-w-[1300px] space-y-2.5">
           {paragraphs.map((parts, index) => (
-            <p
-              key={index}
-              className="text-justify text-[1rem] leading-[1.65] text-[#35506B] dark:text-white/80 sm:text-[1.15rem] lg:text-[1.22rem] xl:text-[1.28rem]"
-            >
+            <p key={index} className="text-justify text-[1rem] leading-[1.65] text-[#35506B] dark:text-white/80 sm:text-[1.15rem] lg:text-[1.22rem] xl:text-[1.28rem]">
               {parts.map((part, partIndex) => (
-                <span key={partIndex} className={toneClass(part.tone)}>
-                  {part.text}
-                </span>
+                <span key={partIndex} className={toneClass(part.tone)}>{part.text}</span>
               ))}
             </p>
           ))}
         </div>
       </div>
 
-      <div className="mx-auto mt-9 grid max-w-[1500px] grid-cols-1 gap-4 lg:grid-cols-[1.5fr_1fr]">
-        <FeatureCard
-          title={t(`${base}.sos.cardTitle`)}
-          note={t(`${base}.sos.cardNote`)}
-          detailsLabel={t(`${base}.details`)}
-          onDetails={() => setDetail('sos')}
-        >
-          <SosDemo />
-        </FeatureCard>
-
-        <FeatureCard
-          title={t(`${base}.geo.cardTitle`)}
-          note={t(`${base}.geo.cardNote`)}
-          detailsLabel={t(`${base}.details`)}
-          titleClass="text-[16px] sm:text-[18px]"
-          onDetails={() => setDetail('geo')}
-        >
-          <GeoDemo />
-        </FeatureCard>
+      <div className="mx-auto mt-9 grid max-w-[1500px] grid-cols-1 gap-4 lg:grid-cols-2">
+        {card('geo', <GeoDemo />)}
+        {card('sos', <SosDemo />)}
+        {card('teleconsult', <TeleconsultDemo />, 'text-[16px] sm:text-[18px]')}
+        {card('chat', <ChatDemo />, 'text-[16px] sm:text-[18px]')}
       </div>
 
       <FeatureDetailModal feature={detail} onClose={() => setDetail(null)} />

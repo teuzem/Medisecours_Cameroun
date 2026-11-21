@@ -663,7 +663,7 @@
             "preview": [
               "The location and proof sent from the phone",
               "The route sent to the ambulance worker, then care on site",
-              "Transport to the hospital and the closed intervention"
+              "Transport to the facility and the closed intervention"
             ],
             "steps": [
               {
@@ -684,7 +684,7 @@
               {
                 "label": "Care taken",
                 "title": "The ambulance worker accepts",
-                "text": "The available responder takes the alert. The siren stops and follow-up opens for the family."
+                "text": "The closest available responder takes the alert. The siren stops and follow-up opens for the family."
               },
               {
                 "label": "Departure",
@@ -735,7 +735,6 @@
               "coord": "Coordination",
               "coordFile": "Case SOS-2048",
               "hospital": "Yaoundé University Hospital",
-              "hospitalReady": "Receiving team ready",
               "dispatch": "Route sent to the ambulance worker",
               "accepted": "Alert taken in charge",
               "depart": "The vehicle is on its way",
@@ -743,7 +742,8 @@
               "firstAid": "First aid given",
               "aboard": "Patient aboard",
               "done": "Patient welcomed at the hospital",
-              "gravity": "URGENT"
+              "gravity": "URGENT",
+              "hospitalReady": "Receiving team ready"
             },
             "detailTitle": "The SOS journey, step by step",
             "detailIntro": "An emergency gives no warning. When you send an SOS, your location and proof go out. The doctors and ambulance workers available around you are alerted and the closest facility is chosen to send the first responder. A siren sounds, the emergency is checked, then the responder gets the route and comes to you. If the person needs it, first aid is given on site before the transfer to a health facility. You follow every step, right through to admission.",
@@ -753,7 +753,7 @@
               "The facility manager, who checks the emergency and decides the severity.",
               "The closest responder available, who gets the route, arrives and stabilises the person before leaving.",
               "The doctor and the team, when the person is elderly or in a critical state.",
-              "The team at the receiving facility, which takes the stretcher and closes the case."
+              "The team at the receiving facility, who takes the stretcher and closes the case."
             ],
             "stepsTitle": "The steps of the journey",
             "rulesTitle": "What the platform looks at",
@@ -862,6 +862,196 @@
             "outcomeTitle": "What you see at the end",
             "outcome": "The facility you chose, its card, its number and the route. You find them again even after closing the page.",
             "link": "Open the facility map"
+          },
+          "teleconsult": {
+            "cardTitle": "See a doctor from home",
+            "cardNote": "From choosing the doctor to the video call, in a few taps.",
+            "preview": [
+              "The directory of affiliated doctors with availability",
+              "The pre-filled form, chosen slot and payment",
+              "The meeting link sent, then the live consultation"
+            ],
+            "steps": [
+              {
+                "label": "Home",
+                "title": "You are at home",
+                "text": "From your phone, you open the platform’s doctor directory."
+              },
+              {
+                "label": "Filters",
+                "title": "You find the right doctor",
+                "text": "You filter by specialty and facility. The available dentist shows a green dot."
+              },
+              {
+                "label": "Profile",
+                "title": "You open the profile",
+                "text": "You see the services, hours, facilities and availability."
+              },
+              {
+                "label": "Booking",
+                "title": "You pick a slot",
+                "text": "The form fills in with your details. You choose the day and time from the doctor’s availability."
+              },
+              {
+                "label": "Payment",
+                "title": "The payment goes through",
+                "text": "You pay for the consultation. The payment is confirmed straight away."
+              },
+              {
+                "label": "Link",
+                "title": "The meeting link arrives",
+                "text": "A Google Meet link is generated and sent to the patient with the appointment reminder."
+              },
+              {
+                "label": "Consultation",
+                "title": "The consultation starts",
+                "text": "At the right time, patient and doctor meet in the video waiting room."
+              }
+            ],
+            "scene": {
+              "city": "Yaoundé",
+              "search": "Search a doctor, a specialty",
+              "specialty": "Specialty",
+              "establish": "Facility",
+              "available": "Available",
+              "offline": "Offline",
+              "all": "All",
+              "dentiste": "Dentistry and dental care",
+              "doctor": "Dr Ngaïdé Amina",
+              "doctorRole": "Dental surgeon",
+              "doctorPlace": "Yaoundé Central Hospital",
+              "online": "Online",
+              "profile": "View profile",
+              "book": "Book",
+              "formTitle": "Consultation request",
+              "autofill": "Details filled in for you",
+              "patient": "Patient",
+              "reason": "Reason for the visit",
+              "reasonValue": "Toothache, routine check-up",
+              "type": "Consultation type",
+              "typeValue": "Video consultation",
+              "day": "Day",
+              "slot": "Time slot",
+              "confirm": "Confirm appointment",
+              "pay": "Pay",
+              "paid": "Payment confirmed",
+              "meet": "Join Google Meet",
+              "meetSent": "Link sent to the patient",
+              "waiting": "Waiting room",
+              "live": "Consultation live",
+              "tabHome": "Home",
+              "tabSearch": "Search",
+              "tabSos": "SOS",
+              "tabProfile": "Profile"
+            },
+            "detailTitle": "Teleconsultation, from start to finish",
+            "detailIntro": "You are at home and need advice. You open the directory of doctors affiliated with our partner facilities, filter by specialty, spot the available doctor, then choose a slot. Your details are already filled in. You pay, you get the meeting link, and you meet the doctor on video at the right time.",
+            "actorsTitle": "Who is involved",
+            "actors": [
+              "You, choosing the doctor and slot from your phone.",
+              "The affiliated doctor, whose availability and facility are shown.",
+              "The platform, which fills in the record, takes the payment and sends the meeting link."
+            ],
+            "stepsTitle": "The steps of the consultation",
+            "rulesTitle": "What the platform looks at",
+            "rules": [
+              "The requested specialty and the available doctor.",
+              "The facility the doctor is affiliated with.",
+              "The slot actually free on that day.",
+              "The payment confirmed before the meeting link is sent."
+            ],
+            "errorsTitle": "When it gets difficult",
+            "errors": [
+              "Slot taken in the meantime : another time is suggested.",
+              "Payment declined : the booking stays pending.",
+              "Doctor offline : the consultation is moved or a colleague is suggested."
+            ],
+            "outcomeTitle": "What you see at the end",
+            "outcome": "The confirmed appointment, the meeting link in your messages and the video consultation opening at the chosen time.",
+            "link": "See the doctors"
+          },
+          "chat": {
+            "cardTitle": "Message your doctor, simply",
+            "cardNote": "A secure conversation that stays with your health record.",
+            "preview": [
+              "The doctor online and replies in real time",
+              "Photos and documents shared in the thread",
+              "Read receipts and the end of the conversation"
+            ],
+            "steps": [
+              {
+                "label": "Open",
+                "title": "You open the conversation",
+                "text": "From your patient space, you find your messages and the doctor following you."
+              },
+              {
+                "label": "Message",
+                "title": "You write your message",
+                "text": "You describe how you feel. The message is sent straight away."
+              },
+              {
+                "label": "Reply",
+                "title": "The doctor answers",
+                "text": "The doctor reads and replies. The \"Seen\" status appears once read."
+              },
+              {
+                "label": "Files",
+                "title": "You send a document",
+                "text": "A photo or a report can be added to the conversation."
+              },
+              {
+                "label": "Follow-up",
+                "title": "The conversation continues",
+                "text": "Exchanges stay in your record, available at any time."
+              }
+            ],
+            "scene": {
+              "doctor": "Dr Ngaïdé Amina",
+              "specialty": "Dental surgeon",
+              "online": "Online",
+              "lastSeen": "Seen at 09:41",
+              "typeHere": "Write a message…",
+              "sent": "Sent",
+              "seen": "Seen",
+              "today": "Today",
+              "m1": "Hello Doctor, my molar still hurts since yesterday.",
+              "m2": "Hello. Any swelling or fever?",
+              "m3": "No, just pain when I eat on the left side.",
+              "m4": "Send me a photo of the area if you can, I will look right away.",
+              "m5": "Here is the photo, thank you Doctor.",
+              "m6": "Thanks. I suggest a check-up tomorrow at 10 at the Central Hospital.",
+              "m7": "All right, I confirm the appointment. Thank you very much.",
+              "photo": "Photo of the tooth",
+              "tabHome": "Home",
+              "tabSearch": "Search",
+              "tabSos": "SOS",
+              "tabProfile": "Profile"
+            },
+            "detailTitle": "Patient-doctor messaging",
+            "detailIntro": "You write to your doctor from your patient space. The conversation is secure, you see when your message is read, and you can attach photos or documents. Exchanges stay in your health record.",
+            "actorsTitle": "Who is involved",
+            "actors": [
+              "You, writing from your phone or computer.",
+              "Your doctor, reading and answering in real time.",
+              "The platform, keeping a record of every message in your file."
+            ],
+            "stepsTitle": "The steps of the conversation",
+            "rulesTitle": "What the platform looks at",
+            "rules": [
+              "The doctor following your record.",
+              "The read status of each message.",
+              "The size and type of attached files.",
+              "Keeping the exchanges in your medical record."
+            ],
+            "errorsTitle": "When it gets difficult",
+            "errors": [
+              "Message not sent : it stays pending and goes out on reconnection.",
+              "File too large : the file is refused with a clear message.",
+              "Doctor away : the conversation stays open and they reply on return."
+            ],
+            "outcomeTitle": "What you see at the end",
+            "outcome": "A clear conversation with your messages, attachments and the doctor’s replies, right in your patient space.",
+            "link": "Open messaging"
           }
         },
         "partners": {

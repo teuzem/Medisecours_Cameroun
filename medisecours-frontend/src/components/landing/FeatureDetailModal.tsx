@@ -7,14 +7,16 @@ import {
   ArrowUpRight,
   Check,
   CheckCircle2,
+  MessageSquareText,
   ShieldCheck,
+  Stethoscope,
   Users,
   X,
   XCircle,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-type FeatureKey = 'sos' | 'geo'
+type FeatureKey = 'sos' | 'geo' | 'teleconsult' | 'chat'
 
 type Step = { label: string; title: string; text: string }
 
@@ -59,6 +61,10 @@ export default function FeatureDetailModal({
           <div className="flex items-start gap-3 border-b border-[#EAEFF3] px-5 py-5 dark:border-white/10 sm:px-8 sm:py-6">
             {isSos ? (
               <AlertTriangle className="mt-1 h-5 w-5 shrink-0 text-[#E33745]" aria-hidden="true" />
+            ) : key === 'chat' ? (
+              <MessageSquareText className="mt-1 h-5 w-5 shrink-0 text-[#1E7A93] dark:text-mint-300" aria-hidden="true" />
+            ) : key === 'teleconsult' ? (
+              <Stethoscope className="mt-1 h-5 w-5 shrink-0 text-[#1E7A93] dark:text-mint-300" aria-hidden="true" />
             ) : (
               <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-[#3085A2] dark:text-mint-300" aria-hidden="true" />
             )}
@@ -167,7 +173,7 @@ export default function FeatureDetailModal({
             </section>
 
             <Link
-              href={isSos ? '/sos' : '/carte'}
+              href={isSos ? '/sos' : key === 'chat' ? '/messages' : key === 'teleconsult' ? '/medecins' : '/carte'}
               className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#1A3958] underline decoration-[#9DBBD3] underline-offset-4 transition hover:text-[#3085A2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3085A2]/40 dark:text-mint-300"
             >
               {link}
