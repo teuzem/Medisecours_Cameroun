@@ -9,6 +9,7 @@ import { useDemoPlayback } from './useDemoPlayback'
 
 type Step = { label: string; title: string; text: string }
 
+/** Le véhicule avance de l'hôpital jusqu'au patient, puis repart avec lui. */
 const POSITIONS = [
   { x: 600, y: 360, opacity: 0 },
   { x: 600, y: 360, opacity: 0 },
@@ -24,11 +25,29 @@ const POSITIONS = [
 
 const SUIVI = [0, 1, 2, 3, 3, 3, 3, 3, 3, 4]
 
-/** Passant dessiné une fois, repositionné sur mobile où la scène recadrée
- *  laisse le personnage hors champ. */
-function Passant({ pulse }: { pulse: boolean }) {
+/**
+ * Passant dessiné dans ses coordonnées d'origine (204, 296). `x` et `y`
+ * décalent le groupe entier. Sur mobile il rejoint le point de prise en charge
+ * au moment de l'embarquement, sur tablette il est ramené dans la zone visible.
+ */
+function Passant({
+  pulse = false,
+  x = 0,
+  y = 0,
+  scale = 1,
+}: {
+  pulse?: boolean
+  x?: number
+  y?: number
+  scale?: number
+}) {
   return (
-    <g>
+    <motion.g
+      initial={false}
+      animate={{ x, y, scale }}
+      transition={{ type: 'spring', stiffness: 55, damping: 18 }}
+      style={{ transformOrigin: '204px 360px' }}
+    >
       {pulse && (
         <motion.circle
           cx="204"
@@ -59,46 +78,37 @@ function Passant({ pulse }: { pulse: boolean }) {
         <rect x="233" y="346" width="11" height="22" rx="2" fill="#EAF5F8" />
         <circle cx="238.5" cy="357" r="3.2" fill="#E33745" />
       </g>
-    </g>
+    </motion.g>
   )
 }
 
-/** Salle d'accueil de l'hôpital : le brancard traverse la pièce avec deux
- *  soignants qui marchent à ses côtés. Le groupe se déplace d'un bloc. */
+/** Salle d'accueil : brancard et deux soignants avancent ensemble. */
 function HospitalRoom({ inside }: { inside: boolean }) {
   return (
-    <motion.g
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-    >
+    <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
       <rect x="378" y="182" width="430" height="298" fill="#F8FBFC" stroke="#DCE8EE" strokeWidth="2" />
       <rect x="378" y="182" width="430" height="14" fill="#EAF5F8" />
       <path d="M378 402 H808 V480 H378 Z" fill="#E4EDF2" />
       <path d="M378 402 H808" stroke="#CBDCE6" strokeWidth="2" />
 
-      {/* Fenêtre et lumière */}
       <rect x="404" y="214" width="76" height="64" rx="3" fill="#EAF5F8" stroke="#CBDCE6" strokeWidth="2" />
       <path d="M442 214 V278 M404 246 H480" stroke="#FFFFFF" strokeWidth="3" />
       <rect x="548" y="188" width="92" height="6" rx="3" fill="#FFFFFF" />
 
-      {/* Rideau et équipement */}
       <path d="M790 200 V402" stroke="#CBDCE6" strokeWidth="3" strokeDasharray="6 6" />
       <path d="M792 214 h-14 M792 262 h-14" stroke="#9DB1C8" strokeWidth="2" />
       <rect x="744" y="300" width="28" height="40" rx="3" fill="#FFFFFF" stroke="#CBDCE6" strokeWidth="1.5" />
       <path d="M758 300 v-16 M752 284 h12" stroke="#3085A2" strokeWidth="2" />
       <rect x="736" y="308" width="8" height="12" rx="2" fill="#E33745" />
 
-      {/* Brancard, patient et deux soignants */}
       <motion.g
         initial={{ x: 700, y: 330 }}
         animate={{ x: inside ? 452 : 596, y: 330 }}
         transition={{ type: 'spring', stiffness: 46, damping: 16 }}
       >
-        {/* soignant de tête */}
         <g>
           <ellipse cx="-34" cy="76" rx="15" ry="4" fill="#102237" opacity="0.08" />
-          <motion.path d="M-44 34 q10 -7 20 0 l5 38 h-30 Z" fill="#FFFFFF" stroke="#CBDCE6" strokeWidth="1.5" />
+          <path d="M-44 34 q10 -7 20 0 l5 38 h-30 Z" fill="#FFFFFF" stroke="#CBDCE6" strokeWidth="1.5" />
           <motion.path d="M-40 72 l-3 8 M-29 72 l3 8" stroke="#6B8199" strokeWidth="4" strokeLinecap="round"
             animate={{ rotate: [-12, 12, -12] }} transition={{ duration: 0.85, repeat: Infinity }} style={{ transformOrigin: '-34px 72px' }} />
           <circle cx="-34" cy="24" r="10" fill="#E8BE9E" />
@@ -106,7 +116,6 @@ function HospitalRoom({ inside }: { inside: boolean }) {
           <path d="M-38 44 h8 v3 h3 v8 h-3 v3 h-8 v-3 h-3 v-8 h3 Z" fill="#E33745" />
         </g>
 
-        {/* brancard */}
         <g>
           <rect x="0" y="44" width="118" height="10" rx="3" fill="#CBDCE6" />
           <rect x="8" y="36" width="102" height="10" rx="5" fill="#FFFFFF" stroke="#9DB1C8" strokeWidth="1.5" />
@@ -118,10 +127,9 @@ function HospitalRoom({ inside }: { inside: boolean }) {
           <circle cx="104" cy="70" r="5" fill="#27394A" />
         </g>
 
-        {/* soignant de queue */}
         <g>
           <ellipse cx="146" cy="76" rx="15" ry="4" fill="#102237" opacity="0.08" />
-          <motion.path d="M136 34 q10 -7 20 0 l5 38 h-30 Z" fill="#FFFFFF" stroke="#CBDCE6" strokeWidth="1.5" />
+          <path d="M136 34 q10 -7 20 0 l5 38 h-30 Z" fill="#FFFFFF" stroke="#CBDCE6" strokeWidth="1.5" />
           <motion.path d="M140 72 l-3 8 M151 72 l3 8" stroke="#6B8199" strokeWidth="4" strokeLinecap="round"
             animate={{ rotate: [12, -12, 12] }} transition={{ duration: 0.85, repeat: Infinity }} style={{ transformOrigin: '146px 72px' }} />
           <circle cx="146" cy="24" r="10" fill="#E8BE9E" />
@@ -134,9 +142,9 @@ function HospitalRoom({ inside }: { inside: boolean }) {
 }
 
 /**
- * Scénario SOS complet. La personne envoie position et preuve, le manager
- * confirme la gravité, l'itinéraire part à l'ambulancier, celui-ci arrive,
- * applique les premiers soins, embarque le patient et le conduit au CHU.
+ * Scénario SOS complet, identique sur tous les écrans. Les positions du
+ * passant sont ajustées par palier (mobile, tablette, desktop) pour rester
+ * dans la fenêtre visible du SVG selon le preserveAspectRatio.
  */
 export default function SosDemo() {
   const { t } = useTranslation()
@@ -174,7 +182,7 @@ export default function SosDemo() {
         ? { text: scene('accepted'), icon: CheckCircle2 }
         : step === 4
           ? { text: scene('depart'), icon: Navigation }
-            : step === 5
+          : step === 5
             ? { text: scene('onSite'), icon: CheckCircle2 }
             : step === 6
               ? { text: scene('firstAid'), icon: CheckCircle2 }
@@ -182,6 +190,10 @@ export default function SosDemo() {
                 ? { text: scene('aboard'), icon: CheckCircle2 }
                 : null
   const EventIcon = event?.icon
+
+  const passantVisible = step <= 6
+  const passantMobile = step >= 7 ? { x: 240, y: -20 } : { x: 250, y: -10 }
+  const passantTablet = { x: 250, y: -10 }
 
   return (
     <>
@@ -209,114 +221,121 @@ export default function SosDemo() {
           </defs>
 
           <g className="ms-sos-scene-adjust">
-          <rect width="900" height="520" fill="url(#sosSky)" />
-          <circle cx="790" cy="86" r="52" fill="#FFFFFF" opacity="0.45" />
-          <path d="M0 300 Q 150 268 290 292 T 580 280 T 900 268 V 520 H 0 Z" fill="#E4EEF1" opacity="0.7" />
+            <rect width="900" height="520" fill="url(#sosSky)" />
+            <circle cx="790" cy="86" r="52" fill="#FFFFFF" opacity="0.45" />
+            <path d="M0 300 Q 150 268 290 292 T 580 280 T 900 268 V 520 H 0 Z" fill="#E4EEF1" opacity="0.7" />
 
-          <g fill="#E6EEF3">
-            <rect x="24" y="76" width="118" height="244" rx="6" />
-            <rect x="156" y="36" width="98" height="284" rx="6" opacity="0.86" />
-            <rect x="270" y="94" width="132" height="226" rx="6" opacity="0.8" />
-            <rect x="430" y="54" width="110" height="266" rx="6" opacity="0.84" />
-            <rect x="558" y="106" width="94" height="214" rx="6" opacity="0.76" />
-          </g>
-          <g fill="url(#sosPane)" opacity="0.9">
-            {[104, 148, 192, 236, 280].map((y) =>
-              [46, 84, 116].map((x) => <rect key={`a${x}-${y}`} x={x} y={y} width="16" height="20" rx="2" />),
-            )}
-            {[76, 126, 176, 226, 276].map((y) =>
-              [176, 216].map((x) => <rect key={`b${x}-${y}`} x={x} y={y} width="16" height="20" rx="2" />),
-            )}
-            {[126, 174, 222, 270].map((y) =>
-              [292, 334, 376].map((x) => <rect key={`c${x}-${y}`} x={x} y={y} width="16" height="20" rx="2" />),
-            )}
-            {[90, 142, 194, 246, 298].map((y) =>
-              [450, 494].map((x) => <rect key={`d${x}-${y}`} x={x} y={y} width="16" height="20" rx="2" />),
-            )}
-          </g>
-
-          <g opacity="0.8">
-            <path d="M612 330 q-14 -70 4 -128" fill="none" stroke="#A8C0B6" strokeWidth="9" strokeLinecap="round" />
-            <path d="M616 202 q-44 -26 -70 4 M616 202 q42 -30 70 2 M616 202 q-22 -42 -8 -62 M616 202 q22 -38 44 -44 M616 202 q-2 -46 -34 -54" fill="none" stroke="#9DBFB3" strokeWidth="7" strokeLinecap="round" />
-            <path d="M456 350 q-8 -46 2 -86" fill="none" stroke="#A8C0B6" strokeWidth="7" strokeLinecap="round" />
-            <path d="M458 266 q-30 -18 -48 4 M458 266 q30 -20 50 2 M458 266 q-14 -30 -4 -46 M458 266 q16 -26 34 -30" fill="none" stroke="#9DBFB3" strokeWidth="6" strokeLinecap="round" />
-          </g>
-
-          <path d="M-40 468 C 240 414, 520 434, 940 356" fill="none" stroke="url(#sosRoad)" strokeWidth="112" />
-          <path d="M-40 468 C 240 414, 520 434, 940 356" fill="none" stroke="#FFFFFF" strokeOpacity="0.78" strokeWidth="3" strokeDasharray="24 24" />
-
-          <g transform="translate(-60 100)">
-            <rect x="690" y="98" width="162" height="198" rx="8" fill="#FFFFFF" stroke="#CBDCE6" strokeWidth="2" />
-            <rect x="690" y="98" width="162" height="30" rx="8" fill="#EAF5F8" />
-            <text x="771" y="118" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#1A3958" fontFamily="Archivo, Arial, sans-serif">
-              {scene('sign')}
-            </text>
-            <path d="M765 150 h13 v11 h11 v13 h-11 v11 h-13 v-11 h-11 v-13 h11 Z" fill="#E33745" />
-            {[156, 196, 236].map((y) =>
-              [708, 738, 796, 826].map((x) => <rect key={`h${x}-${y}`} x={x} y={y} width="20" height="22" rx="3" fill="#E4EDF2" />),
-            )}
-            <rect x="740" y="244" width="64" height="52" rx="4" fill="#EAF5F8" />
-            <path d="M732 244 h80 l-10 -12 h-60 Z" fill="#D3E3EB" />
-            <rect x="758" y="258" width="28" height="38" rx="2" fill="#C8DFE9" />
-          </g>
-
-          {step <= 6 && (
-            <>
-              <g className="hidden sm:block"><Passant pulse={step === 0} /></g>
-              <g className="sm:hidden" transform="translate(250 -10)"><Passant pulse={step === 0} /></g>
-            </>
-          )}
-
-          {step === 6 && (
-            <g>
-              <ellipse cx="258" cy="430" rx="16" ry="5" fill="#102237" opacity="0.1" />
-              <path d="M248 372 q10 -7 20 0 l6 54 h-32 Z" fill="#FFFFFF" stroke="#CBDCE6" strokeWidth="1.5" />
-              <circle cx="258" cy="360" r="10" fill="#E8BE9E" />
-              <path d="M249 358 a10 10 0 0 1 20 -2 l-6 -7 -14 3 Z" fill="#27394A" />
-              <path d="M254 390 h8 v4 h4 v8 h-4 v4 h-8 v-4 h-4 v-8 h4 Z" fill="#E33745" />
+            <g fill="#E6EEF3">
+              <rect x="24" y="76" width="118" height="244" rx="6" />
+              <rect x="156" y="36" width="98" height="284" rx="6" opacity="0.86" />
+              <rect x="270" y="94" width="132" height="226" rx="6" opacity="0.8" />
+              <rect x="430" y="54" width="110" height="266" rx="6" opacity="0.84" />
+              <rect x="558" y="106" width="94" height="214" rx="6" opacity="0.76" />
             </g>
-          )}
+            <g fill="url(#sosPane)" opacity="0.9">
+              {[104, 148, 192, 236, 280].map((y) =>
+                [46, 84, 116].map((x) => <rect key={`a${x}-${y}`} x={x} y={y} width="16" height="20" rx="2" />),
+              )}
+              {[76, 126, 176, 226, 276].map((y) =>
+                [176, 216].map((x) => <rect key={`b${x}-${y}`} x={x} y={y} width="16" height="20" rx="2" />),
+              )}
+              {[126, 174, 222, 270].map((y) =>
+                [292, 334, 376].map((x) => <rect key={`c${x}-${y}`} x={x} y={y} width="16" height="20" rx="2" />),
+              )}
+              {[90, 142, 194, 246, 298].map((y) =>
+                [450, 494].map((x) => <rect key={`d${x}-${y}`} x={x} y={y} width="16" height="20" rx="2" />),
+              )}
+            </g>
 
-          <motion.path
-            d="M682 350 C 520 360, 360 384, 230 388"
-            fill="none"
-            stroke="#3085A2"
-            strokeWidth="3"
-            strokeDasharray="7 7"
-            strokeLinecap="round"
-            initial={false}
-            animate={{ pathLength: step >= 3 ? 1 : 0, opacity: step >= 3 ? 0.6 : 0 }}
-            transition={{ duration: 1.1, ease: 'easeOut' }}
-          />
+            <g opacity="0.8">
+              <path d="M612 330 q-14 -70 4 -128" fill="none" stroke="#A8C0B6" strokeWidth="9" strokeLinecap="round" />
+              <path d="M616 202 q-44 -26 -70 4 M616 202 q42 -30 70 2 M616 202 q-22 -42 -8 -62 M616 202 q22 -38 44 -44 M616 202 q-2 -46 -34 -54" fill="none" stroke="#9DBFB3" strokeWidth="7" strokeLinecap="round" />
+              <path d="M456 350 q-8 -46 2 -86" fill="none" stroke="#A8C0B6" strokeWidth="7" strokeLinecap="round" />
+              <path d="M458 266 q-30 -18 -48 4 M458 266 q30 -20 50 2 M458 266 q-14 -30 -4 -46 M458 266 q16 -26 34 -30" fill="none" stroke="#9DBFB3" strokeWidth="6" strokeLinecap="round" />
+            </g>
 
-          <motion.g
-            initial={false}
-            animate={{ x: position.x, y: position.y, opacity: position.opacity }}
-            transition={{
-              x: { type: 'spring', stiffness: 55, damping: 18 },
-              y: { type: 'spring', stiffness: 55, damping: 18 },
-              opacity: { duration: 0.4 },
-            }}
-          >
-            <rect x="0" y="0" width="82" height="36" rx="9" fill="#FFFFFF" stroke="#3085A2" strokeWidth="2" />
-            <rect x="48" y="7" width="26" height="17" rx="4" fill="#EAF5F8" />
-            {step >= 7 && <circle cx="61" cy="12" r="4.5" fill="#E8BE9E" />}
-            <path d="M18 12 h9 v5 h5 v9 h-5 v5 h-9 v-5 h-5 v-9 h5 Z" fill="#E33745" />
-            <motion.rect x="32" y="-7" width="18" height="7" rx="3" fill="#E33745" animate={{ opacity: [1, 0.2, 1] }} transition={{ duration: 0.75, repeat: Infinity }} />
-            <circle cx="17" cy="37" r="7" fill="#27394A" />
-            <circle cx="64" cy="37" r="7" fill="#27394A" />
-            <circle cx="17" cy="37" r="2.5" fill="#9DB1C8" />
-            <circle cx="64" cy="37" r="2.5" fill="#9DB1C8" />
-          </motion.g>
+            <path d="M-40 468 C 240 414, 520 434, 940 356" fill="none" stroke="url(#sosRoad)" strokeWidth="112" />
+            <path d="M-40 468 C 240 414, 520 434, 940 356" fill="none" stroke="#FFFFFF" strokeOpacity="0.78" strokeWidth="3" strokeDasharray="24 24" />
 
-          {step >= 8 && <HospitalRoom inside={step === 9} />}
+            <g transform="translate(-60 100)">
+              <rect x="690" y="98" width="162" height="198" rx="8" fill="#FFFFFF" stroke="#CBDCE6" strokeWidth="2" />
+              <rect x="690" y="98" width="162" height="30" rx="8" fill="#EAF5F8" />
+              <text x="771" y="118" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#1A3958" fontFamily="Archivo, Arial, sans-serif">
+                {scene('sign')}
+              </text>
+              <path d="M765 150 h13 v11 h11 v13 h-11 v11 h-13 v-11 h-11 v-13 h11 Z" fill="#E33745" />
+              {[156, 196, 236].map((y) =>
+                [708, 738, 796, 826].map((x) => <rect key={`h${x}-${y}`} x={x} y={y} width="20" height="22" rx="3" fill="#E4EDF2" />),
+              )}
+              <rect x="740" y="244" width="64" height="52" rx="4" fill="#EAF5F8" />
+              <path d="M732 244 h80 l-10 -12 h-60 Z" fill="#D3E3EB" />
+              <rect x="758" y="258" width="28" height="38" rx="2" fill="#C8DFE9" />
+            </g>
 
-          <g opacity="0.9">
-            <circle cx="204" cy="440" r="8" fill="#E33745" opacity="0.18" />
-            <circle cx="204" cy="440" r="3.5" fill="#E33745" />
-            <circle cx="711" cy="400" r="8" fill="#3085A2" opacity="0.18" />
-            <circle cx="711" cy="400" r="3.5" fill="#3085A2" />
-          </g>
+            {passantVisible && (
+              <>
+                <g className="ms-sos-passant-desktop">
+                  <Passant pulse={step === 0} />
+                </g>
+                <g className="ms-sos-passant-tablet">
+                  <Passant pulse={step === 0} {...passantTablet} scale={0.84} />
+                </g>
+                <g className="ms-sos-passant-mobile">
+                  <Passant pulse={step === 0} {...passantMobile} scale={0.9} />
+                </g>
+              </>
+            )}
+
+            {step === 6 && (
+              <g className="ms-sos-sign-position">
+                <ellipse cx="258" cy="430" rx="16" ry="5" fill="#102237" opacity="0.1" />
+                <path d="M248 372 q10 -7 20 0 l6 54 h-32 Z" fill="#FFFFFF" stroke="#CBDCE6" strokeWidth="1.5" />
+                <circle cx="258" cy="360" r="10" fill="#E8BE9E" />
+                <path d="M249 358 a10 10 0 0 1 20 -2 l-6 -7 -14 3 Z" fill="#27394A" />
+                <path d="M254 390 h8 v4 h4 v8 h-4 v4 h-8 v-4 h-4 v-8 h4 Z" fill="#E33745" />
+              </g>
+            )}
+
+            <motion.path
+              d="M682 350 C 520 360, 360 384, 230 388"
+              fill="none"
+              stroke="#3085A2"
+              strokeWidth="3"
+              strokeDasharray="7 7"
+              strokeLinecap="round"
+              initial={false}
+              animate={{ pathLength: step >= 3 ? 1 : 0, opacity: step >= 3 ? 0.6 : 0 }}
+              transition={{ duration: 1.1, ease: 'easeOut' }}
+            />
+
+            <motion.g
+              initial={false}
+              animate={{ x: position.x, y: position.y, opacity: position.opacity }}
+              transition={{
+                x: { type: 'spring', stiffness: 55, damping: 18 },
+                y: { type: 'spring', stiffness: 55, damping: 18 },
+                opacity: { duration: 0.4 },
+              }}
+            >
+              <rect x="0" y="0" width="82" height="36" rx="9" fill="#FFFFFF" stroke="#3085A2" strokeWidth="2" />
+              <rect x="48" y="7" width="26" height="17" rx="4" fill="#EAF5F8" />
+              {step >= 7 && <circle cx="61" cy="12" r="4.5" fill="#E8BE9E" />}
+              <path d="M18 12 h9 v5 h5 v9 h-5 v5 h-9 v-5 h-5 v-9 h5 Z" fill="#E33745" />
+              <motion.rect x="32" y="-7" width="18" height="7" rx="3" fill="#E33745" animate={{ opacity: [1, 0.2, 1] }} transition={{ duration: 0.75, repeat: Infinity }} />
+              <circle cx="17" cy="37" r="7" fill="#27394A" />
+              <circle cx="64" cy="37" r="7" fill="#27394A" />
+              <circle cx="17" cy="37" r="2.5" fill="#9DB1C8" />
+              <circle cx="64" cy="37" r="2.5" fill="#9DB1C8" />
+            </motion.g>
+
+            {step >= 8 && <HospitalRoom inside={step === 9} />}
+
+            <g opacity="0.9">
+              <circle cx="204" cy="440" r="8" fill="#E33745" opacity="0.18" />
+              <circle cx="204" cy="440" r="3.5" fill="#E33745" />
+              <circle cx="711" cy="400" r="8" fill="#3085A2" opacity="0.18" />
+              <circle cx="711" cy="400" r="3.5" fill="#3085A2" />
+            </g>
           </g>
         </svg>
 
@@ -370,7 +389,7 @@ export default function SosDemo() {
             {(Array.isArray(followUp) ? followUp : []).map((label, index) => (
               <li
                 key={label}
-                className={`flex items-center gap-1.5 text-[8px] sm:text-[9px] ${
+                className={`ms-sos-step ${index === suivi ? 'ms-sos-step-active' : ''} flex items-center gap-1.5 text-[8px] sm:text-[9px] ${
                   index === suivi
                     ? 'font-bold text-[#102237] dark:text-white'
                     : index < suivi
@@ -398,7 +417,7 @@ export default function SosDemo() {
           )}
         </div>
 
-        {/* Événements du parcours */}
+        {/* Événement du parcours */}
         <AnimatePresence mode="wait">
           {event && EventIcon && (
             <motion.div

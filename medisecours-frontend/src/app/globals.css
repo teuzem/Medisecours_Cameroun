@@ -2587,6 +2587,30 @@ html.pwa-banner-visible #app-topbar + div {
 @media (min-width: 640px) {
   .ms-sos-coordination { display: block; }
 }
+/* Sur tablette, le suivi devient compact : seule l'étape active est montrée.
+   Le panneau ne recouvre plus l'établissement à droite. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .ms-sos-coordination { top: 12% !important; width: 172px !important; }
+  .ms-sos-coordination .ms-sos-step:not(.ms-sos-step-active) { display: none; }
+  .ms-sos-coordination ul { margin-top: 8px; }
+  .ms-sos-coordination p:last-child { margin-top: 8px; }
+}
+
+/* Le passant est dessiné en 204,296 dans un viewBox large. Selon la largeur,
+   on affiche la déclinaison qui reste dans la fenêtre visible du SVG. */
+.ms-sos-passant-desktop { display: block; }
+.ms-sos-passant-tablet { display: none; }
+.ms-sos-passant-mobile { display: none; }
+
+@media (max-width: 1023px) and (min-width: 640px) {
+  .ms-sos-passant-desktop { display: none; }
+  .ms-sos-passant-tablet { display: block; }
+}
+
+@media (max-width: 639px) {
+  .ms-sos-passant-desktop { display: none; }
+  .ms-sos-passant-mobile { display: block; }
+}
 
 /* La scène est dessinée en 900 x 520 et recadrée en `slice` sur mobile :
    l'ambulance et l'hôpital sortaient de l'écran. On resserre l'ensemble
