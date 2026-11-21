@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import api from '../../api/axios'
+import { useAuth } from '@/hooks/useAuth'
 import WaveArt from './WaveArt'
 import GoogleSmartButton from './GoogleSmartButton'
 
@@ -63,6 +64,7 @@ function HealthLine() {
 
 export default function HeroSection() {
   const { t } = useTranslation()
+  const { isAuthenticated } = useAuth()
 
   return (
     <section
@@ -95,16 +97,20 @@ export default function HeroSection() {
             {t('visitor.landing.v3.hero.subI')}
           </p>
 
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:items-center sm:justify-center xl:justify-start xl:items-center">
-            <Link
-              href="/login"
-              className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-[#1A3958] px-6 text-[15px] font-bold text-white shadow-[0_10px_28px_-12px_rgba(26,57,88,0.55)] transition hover:bg-[#102237] focus:outline-none focus:ring-4 focus:ring-[#1A3958]/20 dark:bg-white dark:text-[#102237] dark:hover:bg-emerald-100"
-            >
-              {t('visitor.landing.v3.hero.ctaPrimary')}
-              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-            </Link>
-            <GoogleSmartButton label={t('visitor.landing.v3.hero.ctaGoogle')} />
-          </div>
+          {/* Connexion / Google : uniquement pour les visiteurs non connectés.
+              Dès que la session est active, les deux boutons disparaissent. */}
+          {!isAuthenticated ? (
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:items-center sm:justify-center xl:justify-start xl:items-center">
+              <Link
+                href="/login"
+                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-[#1A3958] px-6 text-[15px] font-bold text-white shadow-[0_10px_28px_-12px_rgba(26,57,88,0.55)] transition hover:bg-[#102237] focus:outline-none focus:ring-4 focus:ring-[#1A3958]/20 dark:bg-white dark:text-[#102237] dark:hover:bg-emerald-100"
+              >
+                {t('visitor.landing.v3.hero.ctaPrimary')}
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+              </Link>
+              <GoogleSmartButton label={t('visitor.landing.v3.hero.ctaGoogle')} />
+            </div>
+          ) : null}
         </div>
 
         {/* Wave décorative — desktop xl uniquement, du sommet à la base du hero.
