@@ -1,0 +1,691 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller\Api;
+
+use App\Entity\Admin;
+use App\Entity\CentreDeSante;
+use App\Entity\Consultation;
+use App\Entity\ConsultationReminder;
+use App\Entity\ConsultationTarif;
+use App\Entity\EtablissementManager;
+use App\Entity\Medecin;
+use App\Entity\MedecinDisponibilite;
+use App\Entity\MedecinIndisponibilite;
+use App\Entity\MeetingConnection;
+use App\Entity\Patient;
+use App\Entity\PaymentTransaction;
+use App\Entity\User;
+use App\Repository\EtablissementEquipeRepository;
+use App\Service\MeetingService;
+use App\Service\TeleconsultationAvailabilityService;
+use App\Service\TeleconsultationAnalyticsService;
+use App\Service\TeleconsultationService;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Routing\Annotation\Route;
+
+class TeleconsultationController extends AbstractController
+{
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly EtablissementEquipeRepository $equipe,
+        private readonly TeleconsultationAvailabilityService $availability,
+        private readonly TeleconsultationService $service,
+        private readonly TeleconsultationAnalyticsService $analytics,
+        private readonly MeetingService $meetings,
+        private readonly string $appUrl = '',
+    ) {
+    }
+
+    private function user(): User
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw new AccessDeniedHttpException('Authentification requise.');
+        }
+
+        return $user;
+    }
+
+    private function patient(): Patient
+    {
+        $user = $this->user();
+        if (!$user instanceof Patient) {
+            throw new AccessDeniedHttpException('Espace réservé aux patients.');
+        }
+
+        return $user;
+    }
+
+    private function medecin(): Medecin
+    {
+        $user = $this->user();
+        if (!$user instanceof Medecin) {
+            throw new AccessDeniedHttpException('Espace réservé aux médecins.');
+        }
+
+        return $user;
+    }
+
+    private function manager(Request $request): CentreDeSante
+    {
+        $user = $this->user();
+        if ($user instanceof Admin) {
+            $id = (int) $request->query->get('centre', $request->request->get('centre', 0));
+            $centre = $id > 0 ? $this->em->getRepository(CentreDeSante::class)->find($id) : null;
+        } elseif ($user instanceof EtablissementManager) {
+            $centre = $this->equipe->findManagedCentre($user);
+        } else {
+            throw new AccessDeniedHttpException('Espace réservé aux responsables d\'établissement.');
+        }
+        if (!$centre instanceof CentreDeSante) {
+            throw new BadRequestHttpException('Établissement introuvable.');
+        }
+
+        return $centre;
+    }
+
+    // -----------------------------------------------------------------
+    // Disponibilités et créneaux
+    // -----------------------------------------------------------------
+
+    #[Route('/api/teleconsultation/medecins/{id}/slots', name: 'api_teleconsultation_slots', methods: ['GET'])]
+    public function slots(string $id, Request $request): JsonResponse
+    {
+        $medecin = $this->em->getRepository(Medecin::class)->find($id);
+        if (!$medecin instanceof Medecin || !$medecin->isEstValide()) {
+            throw new NotFoundHttpException('Médecin introuvable.');
+        }
+        $date = $this->date((string) $request->query->get('date', (new \DateTimeImmutable())->format('Y-m-d')));
+        $minutes = min(240, max(5, (int) $request->query->get('duree', 30)));
+        $centreId = (int) $request->query->get('centre', 0);
+        $centre = $centreId > 0 ? $this->em->getRepository(CentreDeSante::class)->find($centreId) : null;
+
+        return new JsonResponse([
+            'date' => $date->format('Y-m-d'),
+            'duree' => $minutes,
+            'creneaux' => $this->availability->slots($medecin, $date, $minutes, $centre instanceof CentreDeSante ? $centre : null),
+        ]);
+    }
+
+    #[Route('/api/teleconsultation/medecins/{id}/disponibilites', name: 'api_teleconsultation_disponibilites', methods: ['GET'])]
+    public function disponibilites(string $id): JsonResponse
+    {
+        $medecin = $this->findMedecin($id);
+        $rows = $this->em->getRepository(MedecinDisponibilite::class)->findBy(['medecin' => $medecin]);
+
+        return new JsonResponse(['items' => array_map(static fn (MedecinDisponibilite $d): array => [
+            'id' => $d->getId(),
+            'jourSemaine' => $d->getJourSemaine(),
+            'dateExacte' => $d->getDateExacte()?->format('Y-m-d'),
+            'heureDebut' => $d->getHeureDebut(),
+            'heureFin' => $d->getHeureFin(),
+            'centreId' => $d->getCentre()?->getId(),
+            'actif' => $d->isActif(),
+        ], $rows)]);
+    }
+
+    #[Route('/api/teleconsultation/medecins/{id}/disponibilites', name: 'api_teleconsultation_disponibilites_save', methods: ['PUT'])]
+    public function saveDisponibilites(string $id, Request $request): JsonResponse
+    {
+        $user = $this->user();
+        $medecin = $this->findMedecin($id);
+        if ($user->getId() !== $medecin->getId() && !$user instanceof Admin) {
+            throw new AccessDeniedHttpException('Vous ne pouvez modifier que vos propres disponibilités.');
+        }
+        $blocks = $request->toArray()['items'] ?? null;
+        if (!is_array($blocks)) {
+            throw new BadRequestHttpException('Liste de créneaux attendue.');
+        }
+
+        $existing = $this->em->getRepository(MedecinDisponibilite::class)->findBy(['medecin' => $medecin]);
+        foreach ($existing as $row) {
+            if ($row instanceof MedecinDisponibilite) {
+                $this->em->remove($row);
+            }
+        }
+        $this->em->flush();
+
+        $affiliation = $this->em->getRepository(\App\Entity\AffiliationMedecin::class)->findOneBy([
+            'medecin' => $medecin,
+            'statut' => 'ACCEPTEE',
+        ]);
+        $centre = $affiliation instanceof \App\Entity\AffiliationMedecin ? $affiliation->getEtablissement() : null;
+        foreach ($blocks as $block) {
+            if (!is_array($block)) {
+                continue;
+            }
+            $entity = (new MedecinDisponibilite())
+                ->setMedecin($medecin)
+                ->setCentre($centre)
+                ->setJourSemaine(isset($block['jourSemaine']) && $block['jourSemaine'] !== '' ? (int) $block['jourSemaine'] : null)
+                ->setHeureDebut((string) ($block['heureDebut'] ?? '08:00'))
+                ->setHeureFin((string) ($block['heureFin'] ?? '17:00'))
+                ->setActif((bool) ($block['actif'] ?? true));
+            if (!empty($block['dateExacte'])) {
+                $entity->setDateExacte(new \DateTimeImmutable((string) $block['dateExacte']));
+            }
+            $this->em->persist($entity);
+        }
+        $this->em->flush();
+
+        return new JsonResponse(['ok' => true, 'total' => count($blocks)]);
+    }
+
+    #[Route('/api/teleconsultation/medecins/{id}/indisponibilites', name: 'api_teleconsultation_indisponibilites', methods: ['GET'])]
+    public function indisponibilites(string $id): JsonResponse
+    {
+        $medecin = $this->findMedecin($id);
+        $rows = $this->em->getRepository(MedecinIndisponibilite::class)->findBy(['medecin' => $medecin], ['dateDebut' => 'DESC']);
+
+        return new JsonResponse(['items' => array_map(static fn (MedecinIndisponibilite $d): array => [
+            'id' => $d->getId(),
+            'dateDebut' => $d->getDateDebut()->format('Y-m-d'),
+            'dateFin' => $d->getDateFin()->format('Y-m-d'),
+            'type' => $d->getType(),
+            'motif' => $d->getMotif(),
+        ], $rows)]);
+    }
+
+    #[Route('/api/teleconsultation/medecins/{id}/indisponibilites', name: 'api_teleconsultation_indisponibilites_create', methods: ['POST'])]
+    public function createIndisponibilite(string $id, Request $request): JsonResponse
+    {
+        $user = $this->user();
+        $medecin = $this->findMedecin($id);
+        if ($user->getId() !== $medecin->getId() && !$user instanceof Admin) {
+            throw new AccessDeniedHttpException('Vous ne pouvez modifier que vos propres absences.');
+        }
+        $data = $request->toArray();
+        $debut = $this->date((string) ($data['dateDebut'] ?? ''));
+        $fin = $this->date((string) ($data['dateFin'] ?? $debut->format('Y-m-d')));
+        if ($fin < $debut) {
+            throw new BadRequestHttpException('La date de fin doit suivre la date de début.');
+        }
+        $entity = (new MedecinIndisponibilite())
+            ->setMedecin($medecin)
+            ->setDateDebut($debut)
+            ->setDateFin($fin)
+            ->setType((string) ($data['type'] ?? MedecinIndisponibilite::TYPE_CONGE))
+            ->setMotif($data['motif'] ?? null);
+        $this->em->persist($entity);
+        $this->em->flush();
+
+        return new JsonResponse(['ok' => true], Response::HTTP_CREATED);
+    }
+
+    #[Route('/api/teleconsultation/indisponibilites/{id}', name: 'api_teleconsultation_indisponibilites_delete', methods: ['DELETE'])]
+    public function deleteIndisponibilite(int $id): JsonResponse
+    {
+        $row = $this->em->getRepository(MedecinIndisponibilite::class)->find($id);
+        if (!$row instanceof MedecinIndisponibilite) {
+            throw new NotFoundHttpException('Absence introuvable.');
+        }
+        $user = $this->user();
+        if ($user->getId() !== $row->getMedecin()?->getId() && !$user instanceof Admin) {
+            throw new AccessDeniedHttpException('Suppression non autorisée.');
+        }
+        $this->em->remove($row);
+        $this->em->flush();
+
+        return new JsonResponse(['ok' => true]);
+    }
+
+    // -----------------------------------------------------------------
+    // Tarifs
+    // -----------------------------------------------------------------
+
+    #[Route('/api/teleconsultation/tarifs', name: 'api_teleconsultation_tarifs', methods: ['GET'])]
+    public function tarifs(Request $request): JsonResponse
+    {
+        $centreId = (int) $request->query->get('centre', 0);
+        if ($centreId <= 0 && $this->user() instanceof EtablissementManager) {
+            $centreId = (int) ($this->equipe->findManagedCentre($this->user())?->getId() ?? 0);
+        }
+        $criteria = $centreId > 0 ? ['centre' => $centreId] : [];
+        $rows = $this->em->getRepository(ConsultationTarif::class)->findBy($criteria, ['specialite' => 'ASC']);
+
+        return new JsonResponse(['items' => array_map(static fn (ConsultationTarif $t): array => [
+            'id' => $t->getId(),
+            'centreId' => $t->getCentre()?->getId(),
+            'centreNom' => $t->getCentre()?->getNom(),
+            'specialite' => $t->getSpecialite(),
+            'montant' => $t->getMontant(),
+            'devise' => 'XAF',
+            'dureeMinutes' => $t->getDureeMinutes(),
+            'teleconsultation' => $t->isTeleconsultation(),
+            'actif' => $t->isActif(),
+        ], $rows)]);
+    }
+
+    #[Route('/api/teleconsultation/tarifs', name: 'api_teleconsultation_tarifs_save', methods: ['POST'])]
+    public function saveTarif(Request $request): JsonResponse
+    {
+        $centre = $this->manager($request);
+        $data = $request->toArray();
+        $specialite = trim((string) ($data['specialite'] ?? ''));
+        if ($specialite === '') {
+            throw new BadRequestHttpException('La spécialité est obligatoire.');
+        }
+        $tarif = $this->em->getRepository(ConsultationTarif::class)->findOneBy(['centre' => $centre, 'specialite' => $specialite]);
+        if (!$tarif instanceof ConsultationTarif) {
+            $tarif = (new ConsultationTarif())->setCentre($centre)->setSpecialite($specialite);
+            $this->em->persist($tarif);
+        }
+        $tarif->setMontant((float) ($data['montant'] ?? 0))
+            ->setDureeMinutes((int) ($data['dureeMinutes'] ?? 30))
+            ->setTeleconsultation((bool) ($data['teleconsultation'] ?? true))
+            ->setActif((bool) ($data['actif'] ?? true))
+            ->setUpdatedBy($this->user())
+            ->touch();
+        if ($tarif->getMontant() <= 0) {
+            throw new BadRequestHttpException('Le montant doit être supérieur à zéro.');
+        }
+        $this->em->flush();
+
+        return new JsonResponse(['ok' => true, 'specialite' => $specialite, 'montant' => $tarif->getMontant()], Response::HTTP_CREATED);
+    }
+
+    // -----------------------------------------------------------------
+    // Réservations
+    // -----------------------------------------------------------------
+
+    #[Route('/api/teleconsultation/reservations', name: 'api_teleconsultation_book', methods: ['POST'])]
+    public function book(Request $request): JsonResponse
+    {
+        $consultation = $this->service->book($this->patient(), $request->toArray());
+
+        return new JsonResponse(['consultation' => $this->serialize($consultation)], Response::HTTP_CREATED);
+    }
+
+    #[Route('/api/teleconsultation/reservations', name: 'api_teleconsultation_list', methods: ['GET'])]
+    public function list(Request $request): JsonResponse
+    {
+        $user = $this->user();
+        $criteria = [];
+        if ($user instanceof Patient) {
+            $criteria['patient'] = $user;
+        } elseif ($user instanceof Medecin) {
+            $criteria['medecin'] = $user;
+        } elseif ($user instanceof EtablissementManager) {
+            $centre = $this->equipe->findManagedCentre($user);
+            if ($centre !== null) {
+                $criteria['etablissement'] = $centre;
+            }
+        } elseif (!$user instanceof Admin) {
+            throw new AccessDeniedHttpException('Accès non autorisé.');
+        }
+        $rows = $this->em->getRepository(Consultation::class)->findBy($criteria, ['dateDebut' => 'DESC'], 100);
+
+        return new JsonResponse(['items' => array_map(fn (Consultation $c) => $this->serialize($c), $rows)]);
+    }
+
+    #[Route('/api/teleconsultation/reservations/{id}', name: 'api_teleconsultation_show', methods: ['GET'])]
+    public function show(int $id): JsonResponse
+    {
+        return new JsonResponse(['consultation' => $this->serialize($this->findConsultation($id))]);
+    }
+
+    #[Route('/api/teleconsultation/reservations/{id}/payer', name: 'api_teleconsultation_pay', methods: ['POST'])]
+    public function pay(int $id, Request $request): JsonResponse
+    {
+        $consultation = $this->findConsultation($id);
+        $patient = $this->patient();
+        if ($consultation->getPatient()?->getId() !== $patient->getId()) {
+            throw new AccessDeniedHttpException('Cette consultation ne vous appartient pas.');
+        }
+        $data = $request->toArray();
+        $callback = rtrim($this->appUrl !== '' ? $this->appUrl : 'https://medisecours.batirlepays.com', '/') . '/patient/consultations';
+        $result = $this->service->initiatePayment(
+            $consultation,
+            $patient,
+            (string) ($data['provider'] ?? PaymentTransaction::PROVIDER_FLUTTERWAVE),
+            (string) ($data['telephone'] ?? ''),
+            $callback,
+        );
+
+        return new JsonResponse($result);
+    }
+
+    #[Route('/api/teleconsultation/reservations/{id}/paiement', name: 'api_teleconsultation_payment_status', methods: ['GET'])]
+    public function paymentStatus(int $id): JsonResponse
+    {
+        $consultation = $this->findConsultation($id);
+        $rows = $this->em->getRepository(PaymentTransaction::class)->findBy(['consultation' => $consultation], ['createdAt' => 'DESC'], 10);
+
+        return new JsonResponse([
+            'statut' => $consultation->getPaymentStatus(),
+            'transactions' => array_map(static fn (PaymentTransaction $t): array => [
+                'id' => $t->getId(),
+                'reference' => $t->getReference(),
+                'provider' => $t->getProvider(),
+                'montant' => $t->getMontant(),
+                'devise' => $t->getDevise(),
+                'statut' => $t->getStatut(),
+                'url' => $t->getUrlPaiement(),
+                'createdAt' => $t->getCreatedAt()->format('c'),
+            ], $rows),
+        ]);
+    }
+
+    #[Route('/api/teleconsultation/paiements/{id}/verifier', name: 'api_teleconsultation_payment_verify', methods: ['POST'])]
+    public function verifyPayment(int $id): JsonResponse
+    {
+        $transaction = $this->em->getRepository(PaymentTransaction::class)->find($id);
+        if (!$transaction instanceof PaymentTransaction || $transaction->getPayeur()?->getId() !== $this->user()->getId()) {
+            throw new AccessDeniedHttpException('Transaction introuvable.');
+        }
+
+        return new JsonResponse($this->service->checkPayment($id));
+    }
+
+    #[Route('/api/teleconsultation/reservations/{id}/annuler', name: 'api_teleconsultation_cancel', methods: ['POST'])]
+    public function cancel(int $id): JsonResponse
+    {
+        $consultation = $this->findConsultation($id);
+        $user = $this->user();
+        if (!in_array($user->getId(), array_filter([
+            $consultation->getPatient()?->getId(),
+            $consultation->getMedecin()?->getId(),
+        ]), true) && !$user instanceof Admin) {
+            throw new AccessDeniedHttpException('Annulation non autorisée.');
+        }
+        $this->service->cancel($consultation);
+
+        return new JsonResponse(['ok' => true]);
+    }
+
+    #[Route('/api/teleconsultation/reservations/{id}/ouvrir', name: 'api_teleconsultation_open', methods: ['POST'])]
+    public function openMeeting(int $id): JsonResponse
+    {
+        $consultation = $this->findConsultation($id);
+        $user = $this->user();
+        if (!in_array($user->getId(), array_filter([
+            $consultation->getPatient()?->getId(),
+            $consultation->getMedecin()?->getId(),
+        ]), true)) {
+            throw new AccessDeniedHttpException('Réunion non autorisée.');
+        }
+        $start = $consultation->getDateDebut();
+        $end = $consultation->getDateFin();
+        $now = new \DateTimeImmutable();
+        if ($start === null || $end === null || $now < $start->modify('-5 minutes') || $now > $end) {
+            throw new BadRequestHttpException('La réunion n\'est pas encore accessible.');
+        }
+        if ($consultation->getMeetingUrl() === null) {
+            throw new BadRequestHttpException('Lien de réunion indisponible.');
+        }
+        $consultation->setReunionOuverteAt($now);
+        $this->em->flush();
+
+        return new JsonResponse(['url' => $consultation->getMeetingUrl()]);
+    }
+
+    #[Route('/api/teleconsultation/reservations/{id}/terminer', name: 'api_teleconsultation_finish', methods: ['POST'])]
+    public function finish(int $id): JsonResponse
+    {
+        $consultation = $this->findConsultation($id);
+        $doctor = $consultation->getMedecin();
+        if ($doctor?->getId() !== $this->user()->getId() && !$this->user() instanceof Admin) {
+            throw new AccessDeniedHttpException('Seul le médecin peut clôturer la consultation.');
+        }
+        $consultation->setTermineeAt(new \DateTimeImmutable())->setStatut(Consultation::STATUT_TERMINEE)->setStatutRendezVous('TERMINE');
+        $this->em->flush();
+
+        return new JsonResponse(['ok' => true]);
+    }
+
+    #[Route('/api/teleconsultation/webhooks/payment/{provider}', name: 'api_teleconsultation_payment_webhook', methods: ['POST'])]
+    public function paymentWebhook(string $provider, Request $request): JsonResponse
+    {
+        $headers = [];
+        foreach ($request->headers->all() as $name => $values) {
+            $headers[strtolower($name)] = $values;
+        }
+        $this->service->handlePaymentWebhook($provider, $request->getContent(), $headers);
+
+        return new JsonResponse(['ok' => true]);
+    }
+
+    // -----------------------------------------------------------------
+    // Réunions
+    // -----------------------------------------------------------------
+
+    #[Route('/api/teleconsultation/meeting/connect', name: 'api_teleconsultation_meeting_connect', methods: ['GET'])]
+    public function meetingConnect(Request $request): JsonResponse
+    {
+        $user = $this->user();
+        $provider = (string) $request->query->get('provider', MeetingConnection::PROVIDER_GOOGLE);
+        if ($provider === MeetingConnection::PROVIDER_ZOOM) {
+            $result = $this->meetings->activateZoom($user);
+        } else {
+            $url = $this->meetings->connectUrl($user, $provider, (string) $request->query->get('returnPath', ''));
+            if ($url === null) {
+                throw new BadRequestHttpException('Google Meet n\'est pas configuré sur le serveur.');
+            }
+            return new JsonResponse(['url' => $url]);
+        }
+
+        return new JsonResponse($result);
+    }
+
+    #[Route('/api/teleconsultation/meeting/callback', name: 'api_teleconsultation_meeting_callback', methods: ['GET'])]
+    public function meetingCallback(Request $request): JsonResponse
+    {
+        $code = (string) $request->query->get('code', '');
+        $state = (string) $request->query->get('state', '');
+        if ($code === '' || $state === '') {
+            throw new BadRequestHttpException('Paramètres de connexion manquants.');
+        }
+
+        return new JsonResponse($this->meetings->handleGoogleCallback($code, $state));
+    }
+
+    #[Route('/api/teleconsultation/meeting/status', name: 'api_teleconsultation_meeting_status', methods: ['GET'])]
+    public function meetingStatus(): JsonResponse
+    {
+        return new JsonResponse(['items' => $this->meetings->status($this->user())]);
+    }
+
+    #[Route('/api/teleconsultation/meeting/{provider}', name: 'api_teleconsultation_meeting_disconnect', methods: ['DELETE'])]
+    public function meetingDisconnect(string $provider): JsonResponse
+    {
+        $this->meetings->disconnect($this->user(), $provider);
+
+        return new JsonResponse(['ok' => true]);
+    }
+
+    #[Route('/api/teleconsultation/webhooks/meeting/zoom', name: 'api_teleconsultation_zoom_webhook', methods: ['POST'])]
+    public function zoomWebhook(Request $request): JsonResponse
+    {
+        $raw = $request->getContent();
+        $headers = [];
+        foreach ($request->headers->all() as $name => $values) {
+            $headers[strtolower($name)] = $values;
+        }
+        $data = json_decode($raw, true);
+        if (is_array($data) && ($data['event'] ?? '') === 'endpoint.url_validation') {
+            return new JsonResponse($this->meetings->zoomUrlValidation((string) ($data['payload']['plainToken'] ?? '')));
+        }
+        if (!$this->meetings->verifyZoomWebhook($raw, $headers)) {
+            throw new BadRequestHttpException('Signature Zoom invalide.');
+        }
+        $event = $this->meetings->parseZoomWebhook($raw);
+        $this->recordMeetingEvent('ZOOM', $event);
+
+        return new JsonResponse(['ok' => true]);
+    }
+
+    #[Route('/api/teleconsultation/webhooks/meeting/google', name: 'api_teleconsultation_google_webhook', methods: ['POST'])]
+    public function googleWebhook(Request $request): JsonResponse
+    {
+        $headers = [];
+        foreach ($request->headers->all() as $name => $values) {
+            $headers[strtolower($name)] = $values;
+        }
+        if (!$this->meetings->verifyGoogleWebhook($headers)) {
+            throw new BadRequestHttpException('Notification Google invalide.');
+        }
+        if (($headers['x-goog-resource-state'][0] ?? '') === 'sync') {
+            return new JsonResponse(['ok' => true]);
+        }
+        $eventId = (string) ($headers['x-goog-message-number'][0] ?? '') . ':' . (string) ($headers['x-goog-channel-id'][0] ?? '');
+        $this->recordMeetingEvent('GOOGLE_MEET', ['eventId' => $eventId, 'meetingId' => null, 'statut' => 'exists']);
+
+        return new JsonResponse(['ok' => true]);
+    }
+
+    /** @param array{eventId: string, meetingId: ?string, statut: ?string} $event */
+    private function recordMeetingEvent(string $provider, array $event): void
+    {
+        $row = $this->em->getRepository(\App\Entity\MeetingWebhookEvent::class)->findOneBy([
+            'provider' => $provider,
+            'eventId' => $event['eventId'],
+        ]);
+        if ($row instanceof \App\Entity\MeetingWebhookEvent) {
+            return;
+        }
+        $row = (new \App\Entity\MeetingWebhookEvent())
+            ->setProvider($provider)
+            ->setEventId($event['eventId'])
+            ->setMeetingId($event['meetingId'])
+            ->setStatut($event['statut']);
+        $this->em->persist($row);
+
+        if ($event['meetingId'] !== null) {
+            $consultation = $this->em->getRepository(Consultation::class)->findOneBy(['meetingId' => $event['meetingId']]);
+            if ($consultation instanceof Consultation && in_array($event['statut'], ['meeting.ended', 'meeting.deleted'], true)) {
+                $consultation->setTermineeAt(new \DateTimeImmutable())->setStatutRendezVous('TERMINE');
+            }
+        }
+        $this->em->flush();
+    }
+
+    // -----------------------------------------------------------------
+    // Analytiques
+    // -----------------------------------------------------------------
+
+    #[Route('/api/teleconsultation/analytics', name: 'api_teleconsultation_analytics', methods: ['GET'])]
+    public function analytics(Request $request): JsonResponse
+    {
+        $user = $this->user();
+        $centre = null;
+        $medecin = null;
+        $days = min(365, max(1, (int) $request->query->get('days', 30)));
+        if ($user instanceof Medecin) {
+            $medecin = $user;
+        } elseif ($user instanceof EtablissementManager) {
+            $centre = $this->equipe->findManagedCentre($user);
+        } elseif ($user instanceof Admin && (int) $request->query->get('centre', 0) > 0) {
+            $centre = $this->em->getRepository(CentreDeSante::class)->find((int) $request->query->get('centre'));
+        } elseif (!$user instanceof Admin) {
+            throw new AccessDeniedHttpException('Analytiques non autorisées.');
+        }
+
+        return new JsonResponse($this->analytics->build(
+            $centre instanceof CentreDeSante ? $centre : null,
+            $medecin,
+            $days,
+        ));
+    }
+
+    private function findMedecin(string $id): Medecin
+    {
+        $medecin = $this->em->getRepository(Medecin::class)->find($id);
+        if (!$medecin instanceof Medecin) {
+            throw new NotFoundHttpException('Médecin introuvable.');
+        }
+
+        return $medecin;
+    }
+
+    private function findConsultation(int $id): Consultation
+    {
+        $consultation = $this->em->getRepository(Consultation::class)->find($id);
+        if (!$consultation instanceof Consultation) {
+            throw new NotFoundHttpException('Consultation introuvable.');
+        }
+        $user = $this->user();
+        if (!$user instanceof Admin
+            && $consultation->getPatient()?->getId() !== $user->getId()
+            && $consultation->getMedecin()?->getId() !== $user->getId()
+            && !($user instanceof EtablissementManager && $consultation->getEtablissement()?->getId() === $this->equipe->findManagedCentre($user)?->getId())) {
+            throw new AccessDeniedHttpException('Consultation non autorisée.');
+        }
+
+        return $consultation;
+    }
+
+    /** @return array<string, mixed> */
+    private function serialize(Consultation $c): array
+    {
+        $now = new \DateTimeImmutable();
+        $start = $c->getDateDebut();
+        $end = $c->getDateFin();
+        $accessible = $start !== null && $end !== null && $now >= $start->modify('-5 minutes') && $now <= $end;
+        $reminders = $this->em->getRepository(ConsultationReminder::class)->findBy(['consultation' => $c]);
+
+        return [
+            'id' => $c->getId(),
+            'statut' => $c->getStatut(),
+            'motif' => $c->getMotif(),
+            'specialite' => $c->getSpecialite(),
+            'mode' => $c->getMode(),
+            'montant' => $c->getMontant(),
+            'devise' => $c->getDevise(),
+            'dateDebut' => $start?->format('c'),
+            'dateFin' => $end?->format('c'),
+            'dateConsultation' => $c->getDateConsultation()?->format('c'),
+            'statutRendezVous' => $c->getStatutRendezVous(),
+            'paymentProvider' => $c->getPaymentProvider(),
+            'paymentReference' => $c->getPaymentReference(),
+            'paymentStatus' => $c->getPaymentStatus(),
+            'meetingProvider' => $c->getMeetingProvider(),
+            'meetingUrl' => $c->getMeetingUrl(),
+            'meetingAccessible' => $accessible,
+            'meetingId' => $c->getMeetingId(),
+            'googleEventId' => $c->getGoogleEventId(),
+            'reunionOuverteAt' => $c->getReunionOuverteAt()?->format('c'),
+            'termineeAt' => $c->getTermineeAt()?->format('c'),
+            'reminderOffsets' => $c->getReminderOffsets(),
+            'rappels' => array_map(static fn (ConsultationReminder $r): array => [
+                'offset' => $r->getOffsetMinutes(),
+                'statut' => $r->getStatut(),
+                'fireAt' => $r->getFireAt()->format('c'),
+            ], $reminders),
+            'patient' => $this->identity($c->getPatient()),
+            'medecin' => $this->identity($c->getMedecin()),
+            'etablissement' => [
+                'id' => $c->getEtablissement()?->getId(),
+                'nom' => $c->getEtablissement()?->getNom(),
+            ],
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function identity(?User $user): array
+    {
+        return [
+            'id' => $user?->getId(),
+            'nom' => $user?->getNom(),
+            'prenom' => $user?->getPrenom(),
+            'email' => $user?->getEmail(),
+        ];
+    }
+
+    private function date(string $value): \DateTimeImmutable
+    {
+        try {
+            return new \DateTimeImmutable($value);
+        } catch (\Throwable) {
+            throw new BadRequestHttpException('Date invalide.');
+        }
+    }
+}

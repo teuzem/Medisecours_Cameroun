@@ -264,6 +264,29 @@ if [ "$REMINDERS_INTERVAL" -gt 0 ]; then
     reminders_pid=$!
 fi
 
+# Rappels de consultation : une passe par minute pour respecter les paliers
+# 24 h, 2 h, 1 h, 30 min et 15 min. Le service est idempotent.
+CONSULTATION_REMINDERS_INTERVAL="${CONSULTATION_REMINDERS_INTERVAL_MIN:-1}"
+case "$CONSULTATION_REMINDERS_INTERVAL" in
+    ''|*[!0-9]*) CONSULTATION_REMINDERS_INTERVAL=1 ;;
+esac
+if [ "$CONSULTATION_REMINDERS_INTERVAL" -gt 0 ]; then
+    echo "==> Rappels consultation every ${CONSULTATION_REMINDERS_INTERVAL} min."
+    (
+        send_consultation_reminders() {
+            if ! php bin/console app:send-consultation-reminders --no-interaction; then
+                echo "WARNING: app:send-consultation-reminders failed." >&2
+            fi
+        }
+        send_consultation_reminders
+        while true; do
+            sleep "$((CONSULTATION_REMINDERS_INTERVAL * 60))"
+            send_consultation_reminders
+        done
+    ) &
+    consultation_reminders_pid=$!
+fi
+
 stop_server() {
     kill -TERM "$server_pid" 2>/dev/null || true
     if [ -n "$sync_pid" ]; then
@@ -271,6 +294,9 @@ stop_server() {
     fi
     if [ -n "${reminders_pid:-}" ]; then
         kill -TERM "$reminders_pid" 2>/dev/null || true
+    fi
+    if [ -n "${consultation_reminders_pid:-}" ]; then
+        kill -TERM "$consultation_reminders_pid" 2>/dev/null || true
     fi
     wait "$server_pid" 2>/dev/null || true
 }

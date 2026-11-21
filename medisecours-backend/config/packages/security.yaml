@@ -105,6 +105,9 @@ security:
         # Callback OAuth Google Agenda : ouvert (la requête vient de Google) ;
         # la session utilisateur est portée par le paramètre `state` signé.
         - { path: ^/api/agenda/google/callback$, methods: [GET], roles: PUBLIC_ACCESS }
+        # Webhooks de paiement et de visioconférence : authentifiés par signature HMAC.
+        - { path: ^/api/teleconsultation/webhooks/, methods: [POST], roles: PUBLIC_ACCESS }
+        - { path: ^/api/teleconsultation/meeting/callback$, methods: [GET], roles: PUBLIC_ACCESS }
 
         # ── Module Carte Santé (publique par conception) ─────────────────────
         # Moteur de recherche de la carte : les visiteurs (non connectés) peuvent

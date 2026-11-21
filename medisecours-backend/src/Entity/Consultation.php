@@ -134,6 +134,73 @@ class Consultation
     #[Groups(['consultation:read', 'consultation:write', 'message:read'])]
     private string $mode = self::MODE_PRESENTIEL;
 
+    // Circuit de réservation et de télémédecine. Ces champs restent nuls sur
+    // une consultation créée à la main par un médecin.
+
+    #[ORM\Column(nullable: true)]
+    #[Groups(['consultation:read'])]
+    private ?\DateTimeImmutable $dateDebut = null;
+
+    #[ORM\Column(nullable: true)]
+    #[Groups(['consultation:read'])]
+    private ?\DateTimeImmutable $dateFin = null;
+
+    #[ORM\Column(length: 30, options: ['default' => 'LIBRE'])]
+    #[Groups(['consultation:read'])]
+    private string $statutRendezVous = 'LIBRE';
+
+    #[ORM\Column(type: 'float', options: ['default' => 0])]
+    #[Groups(['consultation:read'])]
+    private float $montant = 0.0;
+
+    #[ORM\Column(length: 10, options: ['default' => 'XAF'])]
+    #[Groups(['consultation:read'])]
+    private string $devise = 'XAF';
+
+    #[ORM\Column(length: 30, nullable: true)]
+    #[Groups(['consultation:read'])]
+    private ?string $specialite = null;
+
+    #[ORM\Column(length: 30, nullable: true)]
+    #[Groups(['consultation:read'])]
+    private ?string $paymentProvider = null;
+
+    #[ORM\Column(length: 120, nullable: true)]
+    #[Groups(['consultation:read'])]
+    private ?string $paymentReference = null;
+
+    #[ORM\Column(length: 30, options: ['default' => 'NON_REQUIS'])]
+    #[Groups(['consultation:read'])]
+    private string $paymentStatus = 'NON_REQUIS';
+
+    #[ORM\Column(length: 30, nullable: true)]
+    #[Groups(['consultation:read'])]
+    private ?string $meetingProvider = null;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    #[Groups(['consultation:read'])]
+    private ?string $meetingUrl = null;
+
+    #[ORM\Column(length: 120, nullable: true)]
+    #[Groups(['consultation:read'])]
+    private ?string $meetingId = null;
+
+    #[ORM\Column(length: 160, nullable: true)]
+    #[Groups(['consultation:read'])]
+    private ?string $googleEventId = null;
+
+    #[ORM\Column(type: 'json', options: ['default' => '[]'])]
+    #[Groups(['consultation:read'])]
+    private array $reminderOffsets = [];
+
+    #[ORM\Column(nullable: true)]
+    #[Groups(['consultation:read'])]
+    private ?\DateTimeImmutable $reunionOuverteAt = null;
+
+    #[ORM\Column(nullable: true)]
+    #[Groups(['consultation:read'])]
+    private ?\DateTimeImmutable $termineeAt = null;
+
     /**
      * Messages liés à cette consultation.
      *
@@ -362,4 +429,39 @@ class Consultation
 
         return $this;
     }
+
+    public function getDateDebut(): ?\DateTimeImmutable { return $this->dateDebut; }
+    public function setDateDebut(?\DateTimeImmutable $value): static { $this->dateDebut = $value; return $this; }
+    public function getDateFin(): ?\DateTimeImmutable { return $this->dateFin; }
+    public function setDateFin(?\DateTimeImmutable $value): static { $this->dateFin = $value; return $this; }
+    public function getStatutRendezVous(): string { return $this->statutRendezVous; }
+    public function setStatutRendezVous(string $value): static { $this->statutRendezVous = $value; return $this; }
+    public function getMontant(): float { return $this->montant; }
+    public function setMontant(float $value): static { $this->montant = max(0.0, $value); return $this; }
+    public function getDevise(): string { return $this->devise; }
+    public function setDevise(string $value): static { $this->devise = $value; return $this; }
+    public function getSpecialite(): ?string { return $this->specialite; }
+    public function setSpecialite(?string $value): static { $this->specialite = $value; return $this; }
+    public function getPaymentProvider(): ?string { return $this->paymentProvider; }
+    public function setPaymentProvider(?string $value): static { $this->paymentProvider = $value; return $this; }
+    public function getPaymentReference(): ?string { return $this->paymentReference; }
+    public function setPaymentReference(?string $value): static { $this->paymentReference = $value; return $this; }
+    public function getPaymentStatus(): string { return $this->paymentStatus; }
+    public function setPaymentStatus(string $value): static { $this->paymentStatus = $value; return $this; }
+    public function getMeetingProvider(): ?string { return $this->meetingProvider; }
+    public function setMeetingProvider(?string $value): static { $this->meetingProvider = $value; return $this; }
+    public function getMeetingUrl(): ?string { return $this->meetingUrl; }
+    public function setMeetingUrl(?string $value): static { $this->meetingUrl = $value; return $this; }
+    public function getMeetingId(): ?string { return $this->meetingId; }
+    public function setMeetingId(?string $value): static { $this->meetingId = $value; return $this; }
+    public function getGoogleEventId(): ?string { return $this->googleEventId; }
+    public function setGoogleEventId(?string $value): static { $this->googleEventId = $value; return $this; }
+    /** @return list<int> */
+    public function getReminderOffsets(): array { return $this->reminderOffsets; }
+    /** @param list<int> $value */
+    public function setReminderOffsets(array $value): static { $this->reminderOffsets = array_values(array_unique(array_map('intval', $value))); return $this; }
+    public function getReunionOuverteAt(): ?\DateTimeImmutable { return $this->reunionOuverteAt; }
+    public function setReunionOuverteAt(?\DateTimeImmutable $value): static { $this->reunionOuverteAt = $value; return $this; }
+    public function getTermineeAt(): ?\DateTimeImmutable { return $this->termineeAt; }
+    public function setTermineeAt(?\DateTimeImmutable $value): static { $this->termineeAt = $value; return $this; }
 }

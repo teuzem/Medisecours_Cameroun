@@ -1,0 +1,129 @@
+{
+  "teleconsultation": {
+    "nav": {
+      "medecin": "Teleconsultation",
+      "patient": "Teleconsultation",
+      "etablissement": "Fees and revenue",
+      "admin": "Teleconsultation"
+    },
+    "title": "Teleconsultation",
+    "subtitle": "Online appointments, availability and secure meetings.",
+    "tabs": {
+      "disponibilites": "My availability",
+      "reservations": "My consultations",
+      "tarifs": "Fees",
+      "revenus": "Revenue",
+      "reserver": "Book"
+    },
+    "availability": {
+      "help": "Drag a block to move it. Pull its edge to resize. Click an empty cell to add a slot.",
+      "save": "Save availability",
+      "saved": "Availability saved.",
+      "copyWeek": "Copy Monday to the week",
+      "clearWeek": "Clear the week",
+      "discard": "Discard changes",
+      "occupied": "Occupied",
+      "busy": "External calendar",
+      "absence": "Unavailable",
+      "absenceAdd": "Add time off",
+      "absenceType": "Type",
+      "absenceFrom": "From",
+      "absenceTo": "To",
+      "absenceMotif": "Reason",
+      "types": {
+        "CONGE": "Leave",
+        "FERIE": "Public holiday",
+        "MALADIE": "Sick leave",
+        "EXTERNE": "External calendar",
+        "AUTRE": "Other"
+      },
+      "changes": "Unsaved changes",
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
+    },
+    "booking": {
+      "doctor": "Doctor",
+      "specialty": "Specialty",
+      "date": "Date",
+      "slot": "Time",
+      "reason": "Reason for the visit",
+      "meeting": "Meeting platform",
+      "price": "Amount to pay",
+      "phone": "Mobile Money number",
+      "phoneHelp": "Payment happens on your phone. No card details are stored on the platform.",
+      "pay": "Pay and confirm",
+      "confirm": "Book",
+      "paid": "Consultation confirmed",
+      "pending": "Awaiting payment",
+      "failed": "Payment failed",
+      "chooseSlot": "Pick a time slot.",
+      "noSlots": "No free slot on this day.",
+      "noTariff": "The facility has not set a price for this specialty yet.",
+      "providerMissing": "The doctor has not activated the selected platform yet.",
+      "flutterwave": "Mobile money and cards",
+      "mtn": "MTN Mobile Money"
+    },
+    "meeting": {
+      "connect": "Connect my account",
+      "google": "Google Meet",
+      "zoom": "Zoom",
+      "connected": "Account connected",
+      "disconnect": "Disconnect",
+      "join": "Join the meeting",
+      "notYet": "The link opens five minutes before the appointment.",
+      "opened": "Meeting opened",
+      "finish": "Finish the consultation",
+      "ended": "Consultation finished"
+    },
+    "list": {
+      "patient": "Patient",
+      "doctor": "Doctor",
+      "when": "Date and time",
+      "status": "Status",
+      "amount": "Amount",
+      "payment": "Payment",
+      "meeting": "Meeting",
+      "empty": "No scheduled consultation.",
+      "cancel": "Cancel",
+      "check": "Check payment"
+    },
+    "tariffs": {
+      "help": "Enter the real price of each consultation. The amount is stored in FCFA and used at payment time.",
+      "specialty": "Specialty",
+      "amount": "Amount in FCFA",
+      "duration": "Duration in minutes",
+      "active": "Active",
+      "save": "Save the fee",
+      "saved": "Fee saved."
+    },
+    "analytics": {
+      "consultations": "Consultations",
+      "revenue": "Revenue",
+      "collected": "Collected",
+      "paid": "Successful payments",
+      "byDoctor": "By doctor",
+      "byDay": "By day"
+    },
+    "status": {
+      "EN_ATTENTE_PAIEMENT": "Awaiting payment",
+      "CONFIRME": "Confirmed",
+      "ANNULE": "Cancelled",
+      "TERMINE": "Finished",
+      "LIBRE": "Not booked"
+    },
+    "messages": {
+      "created": "Booking saved. Complete the payment to confirm it.",
+      "paymentStarted": "Payment started. Confirm it on your phone.",
+      "paymentOk": "Payment confirmed. The meeting link was sent to you.",
+      "paymentPending": "Payment is not confirmed yet.",
+      "cancelled": "Consultation cancelled.",
+      "error": "The operation did not complete. Please try again.",
+      "linkReady": "Meeting link available."
+    }
+  }
+}

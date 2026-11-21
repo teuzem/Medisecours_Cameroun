@@ -5,8 +5,26 @@
 # See also https://symfony.com/doc/current/dependency_injection.html
 
 parameters:
+  app.empty_string: ''
   app.frontend_url_default: 'https://medisecours.batirlepays.com'
   app.frontend_url: '%env(default:app.frontend_url_default:FRONTEND_URL)%'
+  # Paiements FCFA. Les secrets ne sont jamais envoyés au navigateur.
+  app.flutterwave_secret_key: '%env(default:app.empty_string:FLUTTERWAVE_SECRET_KEY)%'
+  app.flutterwave_webhook_hash: '%env(default:app.empty_string:FLUTTERWAVE_WEBHOOK_HASH)%'
+  app.flutterwave_mode: '%env(default:app.flutterwave_mode_default:FLUTTERWAVE_MODE)%'
+  app.flutterwave_mode_default: 'sandbox'
+  app.mtn_api_user: '%env(default:app.empty_string:MTN_MOMO_API_USER)%'
+  app.mtn_api_key: '%env(default:app.empty_string:MTN_MOMO_API_KEY)%'
+  app.mtn_subscription_key: '%env(default:app.empty_string:MTN_MOMO_SUBSCRIPTION_KEY)%'
+  app.mtn_callback_host: '%env(default:app.empty_string:MTN_MOMO_CALLBACK_HOST)%'
+  app.mtn_mode: '%env(default:app.mtn_mode_default:MTN_MOMO_MODE)%'
+  app.mtn_mode_default: 'sandbox'
+  app.payment_secret: '%env(default:app.empty_string:PAYMENT_WEBHOOK_SECRET)%'
+  # Visioconférence. Zoom utilise un compte Server-to-Server.
+  app.zoom_account_id: '%env(default:app.empty_string:ZOOM_ACCOUNT_ID)%'
+  app.zoom_client_id: '%env(default:app.empty_string:ZOOM_CLIENT_ID)%'
+  app.zoom_client_secret: '%env(default:app.empty_string:ZOOM_CLIENT_SECRET)%'
+  app.zoom_webhook_secret: '%env(default:app.empty_string:ZOOM_WEBHOOK_SECRET)%'
   # Domaine e-mail interne réservé au portail d'administration (/brenyayel-admin).
   # Tout autre domaine (gmail, microsoft, yahoo...) est refusé.
   app.admin_email_domain_default: 'medisecours.batirlepays.com'
@@ -19,7 +37,6 @@ parameters:
   app.ws_publish_url: 'http://127.0.0.1:8082'
   app.ws_publish_secret_default: ''
   app.ws_publish_secret: '%env(default:app.ws_publish_secret_default:WS_PUBLISH_SECRET)%'
-  app.empty_string: ''
   # Chaînes non vides garanties pour les binds de services : quand la
   # variable d'environnement est absente, `%env(default::X)%` résout à null
   # (pas ''), et le constructeur PHP (type `string`) lève un TypeError au
@@ -92,6 +109,19 @@ services:
       string $googleCalendarClientSecret: '%app.google_calendar_client_secret%'
       string $googleCalendarRedirectUri: '%app.google_calendar_redirect_uri%'
       string $googleClientId: '%app.google_client_id%'
+      string $flutterwaveSecretKey: '%app.flutterwave_secret_key%'
+      string $flutterwaveWebhookHash: '%app.flutterwave_webhook_hash%'
+      string $flutterwaveMode: '%app.flutterwave_mode%'
+      string $mtnApiUser: '%app.mtn_api_user%'
+      string $mtnApiKey: '%app.mtn_api_key%'
+      string $mtnSubscriptionKey: '%app.mtn_subscription_key%'
+      string $mtnCallbackHost: '%app.mtn_callback_host%'
+      string $mtnMode: '%app.mtn_mode%'
+      string $paymentSecret: '%app.payment_secret%'
+      string $zoomAccountId: '%app.zoom_account_id%'
+      string $zoomClientId: '%app.zoom_client_id%'
+      string $zoomClientSecret: '%app.zoom_client_secret%'
+      string $zoomWebhookSecret: '%app.zoom_webhook_secret%'
   # PSR-3 fallback explicite : symfony/monolog-bundle n'est pas installé.
   # Le framework expose `logger` (NullLogger) aux injections, mais on garantit
   # ici que Psr\Log\LoggerInterface est toujours résoluble - certains chemins

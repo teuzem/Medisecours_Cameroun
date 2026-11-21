@@ -1,0 +1,106 @@
+'use client'
+
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import useSWR from 'swr'
+import { fetcher } from '@/lib/fetcher'
+import api from '@/api/axios'
+import { CheckCircle2, Video } from 'lucide-react'
+import styles from './Teleconsultation.module.css'
+import type { Booking } from './types'
+
+function tone(status: string): string {
+  if (status === 'CONFIRME') return styles.pillMint
+  if (status === 'ANNULE' || status === 'ECHEC') return styles.pillRed
+  if (status === 'EN_ATTENTE_PAIEMENT') return styles.pillAmber
+  return styles.pill
+}
+
+export default function BookingsList({ role, notify }: { role: 'patient' | 'medecin' | 'manager' | 'admin'; notify: (message: string, kind?: 'success' | 'error') => void }) {
+  const { t } = useTranslation()
+  const { data, mutate } = useSWR<{ items: Booking[] }>('/api/teleconsultation/reservations', fetcher, { refreshInterval: 30000 })
+  const [busy, setBusy] = useState(false)
+
+  const act = async (url: string, message: string) => {
+    setBusy(true)
+    try {
+      await api.post(url)
+      await mutate()
+      notify(t(message))
+    } catch {
+      notify(t('teleconsultation.messages.error'), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const join = async (booking: Booking) => {
+    setBusy(true)
+    try {
+      const response = await api.post(`/api/teleconsultation/reservations/${booking.id}/ouvrir`)
+      window.open(response.data.url, '_blank', 'noopener,noreferrer')
+      await mutate()
+    } catch {
+      notify(t('teleconsultation.meeting.notYet'), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const items = data?.items ?? []
+  return (
+    <div className={styles.card}>
+      <h3 className={styles.cardTitle}>{t('teleconsultation.tabs.reservations')}</h3>
+      {items.length === 0 ? (
+        <p className={styles.empty}>{t('teleconsultation.list.empty')}</p>
+      ) : (
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>{t('teleconsultation.list.when')}</th>
+                <th>{role === 'medecin' ? t('teleconsultation.list.patient') : t('teleconsultation.list.doctor')}</th>
+                <th>{t('teleconsultation.list.amount')}</th>
+                <th>{t('teleconsultation.list.status')}</th>
+                <th>{t('teleconsultation.list.meeting')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item) => {
+                const person = role === 'medecin' ? item.patient : item.medecin
+                return (
+                  <tr key={item.id}>
+                    <td>{item.dateDebut ? new Date(item.dateDebut).toLocaleString('fr-CM') : ''}</td>
+                    <td className={styles.strong}>{person ? `${person.prenom ?? ''} ${person.nom ?? ''}`.trim() : ''}</td>
+                    <td className={styles.mono}>{new Intl.NumberFormat('fr-CM').format(item.montant)} {item.devise}</td>
+                    <td><span className={`${styles.pill} ${tone(item.statutRendezVous)}`}>{t(`teleconsultation.status.${item.statutRendezVous}`)}</span></td>
+                    <td>
+                      <div className={styles.row}>
+                        {item.meetingUrl && (
+                          <button type="button" className={`${styles.btn} ${styles.btnSmall} ${styles.btnMint}`} disabled={busy || !item.meetingAccessible} onClick={() => void join(item)}>
+                            <Video size={13} aria-hidden="true" />{t('teleconsultation.meeting.join')}
+                          </button>
+                        )}
+                        {role === 'medecin' && item.statutRendezVous === 'TERMINE' && <span className={styles.muted}>{t('teleconsultation.meeting.ended')}</span>}
+                        {role === 'medecin' && item.statutRendezVous === 'CONFIRME' && (
+                          <button type="button" className={`${styles.btn} ${styles.btnSmall} ${styles.btnGhost}`} disabled={busy} onClick={() => void act(`/api/teleconsultation/reservations/${item.id}/terminer`, 'teleconsultation.meeting.ended')}>
+                            <CheckCircle2 size={13} aria-hidden="true" />{t('teleconsultation.meeting.finish')}
+                          </button>
+                        )}
+                        {(role === 'patient' || role === 'medecin') && !['ANNULE', 'TERMINE'].includes(item.statutRendezVous) && (
+                          <button type="button" className={`${styles.btn} ${styles.btnSmall} ${styles.btnGhost}`} disabled={busy} onClick={() => void act(`/api/teleconsultation/reservations/${item.id}/annuler`, 'teleconsultation.messages.cancelled')}>
+                            {t('teleconsultation.list.cancel')}
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  )
+}

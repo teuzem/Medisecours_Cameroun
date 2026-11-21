@@ -1,0 +1,129 @@
+{
+  "teleconsultation": {
+    "nav": {
+      "medecin": "Téléconsultation",
+      "patient": "Téléconsultation",
+      "etablissement": "Tarifs et revenus",
+      "admin": "Téléconsultation"
+    },
+    "title": "Téléconsultation",
+    "subtitle": "Rendez-vous à distance, créneaux et réunions sécurisées.",
+    "tabs": {
+      "disponibilites": "Mes disponibilités",
+      "reservations": "Mes consultations",
+      "tarifs": "Tarifs",
+      "revenus": "Revenus",
+      "reserver": "Réserver"
+    },
+    "availability": {
+      "help": "Glissez un bloc pour le déplacer. Tirez sur son bord pour changer la durée. Cliquez sur une case libre pour ajouter un créneau.",
+      "save": "Enregistrer les créneaux",
+      "saved": "Créneaux enregistrés.",
+      "copyWeek": "Copier lundi sur la semaine",
+      "clearWeek": "Effacer la semaine",
+      "discard": "Annuler les modifications",
+      "occupied": "Occupé",
+      "busy": "Agenda externe",
+      "absence": "Indisponible",
+      "absenceAdd": "Ajouter une absence",
+      "absenceType": "Type d'absence",
+      "absenceFrom": "Du",
+      "absenceTo": "Au",
+      "absenceMotif": "Motif",
+      "types": {
+        "CONGE": "Congé",
+        "FERIE": "Jour férié",
+        "MALADIE": "Maladie",
+        "EXTERNE": "Agenda externe",
+        "AUTRE": "Autre"
+      },
+      "changes": "Modifications non enregistrées",
+      "monday": "Lundi",
+      "tuesday": "Mardi",
+      "wednesday": "Mercredi",
+      "thursday": "Jeudi",
+      "friday": "Vendredi",
+      "saturday": "Samedi",
+      "sunday": "Dimanche"
+    },
+    "booking": {
+      "doctor": "Médecin",
+      "specialty": "Spécialité",
+      "date": "Date",
+      "slot": "Heure",
+      "reason": "Motif de la consultation",
+      "meeting": "Plateforme de réunion",
+      "price": "Montant à régler",
+      "phone": "Numéro Mobile Money",
+      "phoneHelp": "Le paiement se fait depuis votre téléphone. Aucune donnée de carte n'est stockée sur la plateforme.",
+      "pay": "Payer et confirmer",
+      "confirm": "Réserver",
+      "paid": "Consultation confirmée",
+      "pending": "En attente de paiement",
+      "failed": "Paiement non abouti",
+      "chooseSlot": "Choisissez un créneau.",
+      "noSlots": "Aucun créneau libre ce jour.",
+      "noTariff": "Le tarif de cette spécialité n'est pas encore renseigné par l'établissement.",
+      "providerMissing": "Le médecin doit d'abord activer la plateforme choisie.",
+      "flutterwave": "Paiement mobile et carte",
+      "mtn": "MTN Mobile Money"
+    },
+    "meeting": {
+      "connect": "Relier mon compte",
+      "google": "Google Meet",
+      "zoom": "Zoom",
+      "connected": "Compte relié",
+      "disconnect": "Déconnecter",
+      "join": "Rejoindre la réunion",
+      "notYet": "Le lien s'ouvre cinq minutes avant l'heure prévue.",
+      "opened": "Réunion ouverte",
+      "finish": "Terminer la consultation",
+      "ended": "Consultation terminée"
+    },
+    "list": {
+      "patient": "Patient",
+      "doctor": "Médecin",
+      "when": "Date et heure",
+      "status": "État",
+      "amount": "Montant",
+      "payment": "Paiement",
+      "meeting": "Réunion",
+      "empty": "Aucune consultation programmée.",
+      "cancel": "Annuler",
+      "check": "Vérifier le paiement"
+    },
+    "tariffs": {
+      "help": "Renseignez le prix réel de chaque consultation. Le montant est enregistré en FCFA et utilisé automatiquement lors du paiement.",
+      "specialty": "Spécialité",
+      "amount": "Montant FCFA",
+      "duration": "Durée en minutes",
+      "active": "Actif",
+      "save": "Enregistrer le tarif",
+      "saved": "Tarif enregistré."
+    },
+    "analytics": {
+      "consultations": "Consultations",
+      "revenue": "Chiffre d'affaires",
+      "collected": "Encaissé",
+      "paid": "Paiements réussis",
+      "byDoctor": "Par médecin",
+      "byDay": "Par jour"
+    },
+    "status": {
+      "EN_ATTENTE_PAIEMENT": "En attente de paiement",
+      "CONFIRME": "Confirmée",
+      "ANNULE": "Annulée",
+      "TERMINE": "Terminée",
+      "LIBRE": "Non réservée"
+    },
+    "messages": {
+      "created": "Réservation enregistrée. Procédez au paiement pour confirmer.",
+      "paymentStarted": "Paiement lancé. Confirmez sur votre téléphone.",
+      "paymentOk": "Paiement confirmé. Le lien de réunion vous a été envoyé.",
+      "paymentPending": "Le paiement n'est pas encore confirmé.",
+      "cancelled": "Consultation annulée.",
+      "error": "L'opération n'a pas abouti. Réessayez.",
+      "linkReady": "Lien de réunion disponible."
+    }
+  }
+}

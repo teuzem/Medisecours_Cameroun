@@ -22,6 +22,7 @@ import {
   Star,
   Stethoscope,
   Users,
+  Video,
   X,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -71,6 +72,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       items: [
         { href: '/admin/sos', label: t('admin.layout.navSos'), icon: Siren, badge: 'sos' },
         { href: '/admin/hospitalisations', label: t('hospitalisations.nav.admin'), icon: BedDouble },
+        { href: '/admin/teleconsultation', label: t('teleconsultation.nav.admin'), icon: Video },
       ],
     },
     {
@@ -135,6 +137,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     '/admin/hospitalisations': {
       title: t('hospitalisations.page.adminTitle'),
       subtitle: t('hospitalisations.page.adminSubtitle'),
+    },
+    '/admin/teleconsultation': {
+      title: t('teleconsultation.nav.admin'),
+      subtitle: t('teleconsultation.subtitle'),
     },
     '/admin/parametres': {
       title: t('admin.layout.pageMeta.parametresTitle'),

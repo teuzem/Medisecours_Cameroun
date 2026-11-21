@@ -1,0 +1,84 @@
+/* Téléconsultation. Même papier que les autres espaces : blanc, encre navy,
+   accent mint, aucun dégradé et aucune ombre décorative. */
+
+.wrap { color: #102237; }
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.title { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+.sub { margin: 6px 0 0; font-size: 13px; color: #35506B; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid #E3E8EF; margin-bottom: 18px; flex-wrap: wrap; }
+.tab { padding: 10px 14px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #35506B; font-size: 13px; font-weight: 700; cursor: pointer; }
+.tabActive { color: #102237; border-bottom-color: #10B981; }
+
+.card { border: 1px solid #E3E8EF; border-radius: 8px; background: #FFFFFF; padding: 16px; margin-bottom: 14px; }
+.cardTitle { margin: 0 0 10px; font-size: 14px; font-weight: 800; }
+.help { margin: 0 0 12px; font-size: 12px; line-height: 1.55; color: #6B7280; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.fieldFull { grid-column: 1 / -1; }
+.label { font-size: 11px; font-weight: 700; color: #6B7280; }
+.input, .select, .textarea {
+  width: 100%; min-height: 38px; padding: 8px 11px; border: 1px solid #D7DEE7;
+  border-radius: 6px; background: #FFFFFF; color: #102237; font-size: 13px; font-family: inherit;
+}
+.textarea { min-height: 80px; resize: vertical; }
+.input:focus, .select:focus, .textarea:focus { outline: 2px solid rgba(16, 185, 129, 0.3); border-color: #10B981; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 14px; border: 1px solid #102237; border-radius: 6px; background: #102237; color: #FFFFFF; font-size: 12px; font-weight: 700; cursor: pointer; }
+.btn:hover { background: #1A3252; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btnMint { background: #10B981; border-color: #10B981; color: #06271C; }
+.btnMint:hover { background: #059669; }
+.btnGhost { background: #FFFFFF; color: #102237; }
+.btnGhost:hover { background: #F4F2EE; }
+.btnSmall { min-height: 30px; padding: 0 10px; font-size: 11px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.notice { margin-bottom: 12px; padding: 10px 12px; border: 1px solid #D7DEE7; border-radius: 6px; background: #F7F8FA; font-size: 12px; color: #35506B; }
+.error { margin-bottom: 12px; padding: 10px 12px; border: 1px solid #E5B4B0; border-radius: 6px; background: #FDF2F1; font-size: 12px; color: #B42318; }
+.success { margin-bottom: 12px; padding: 10px 12px; border: 1px solid #A7F3D0; border-radius: 6px; background: #EDF7F3; font-size: 12px; color: #0F7A5A; }
+
+.calendar { display: grid; grid-template-columns: 64px repeat(7, minmax(0, 1fr)); border: 1px solid #E3E8EF; border-radius: 6px; overflow: hidden; background: #FFFFFF; }
+.calendarHead { padding: 8px 4px; background: #F7F8FA; border-right: 1px solid #E3E8EF; border-bottom: 1px solid #E3E8EF; font-size: 11px; font-weight: 700; text-align: center; color: #35506B; }
+.calendarHour { padding: 6px 4px; border-right: 1px solid #E3E8EF; border-bottom: 1px solid #E3E8EF; font-size: 10px; color: #6B7280; text-align: right; }
+.cell { position: relative; min-height: 26px; border-right: 1px solid #EEF1F5; border-bottom: 1px solid #EEF1F5; cursor: pointer; }
+.cell:hover { background: #F4F2EE; }
+.cellBlocked { background: #FDF2F1; cursor: not-allowed; }
+.block { position: absolute; left: 3px; right: 3px; top: 1px; border-radius: 4px; background: #E7F7F0; border: 1px solid #10B981; font-size: 10px; font-weight: 700; color: #0F7A5A; cursor: grab; overflow: hidden; padding: 1px 4px; }
+.block:active { cursor: grabbing; }
+.blockBusy { background: #FDECEB; border-color: #EF4444; color: #B42318; cursor: not-allowed; }
+.resize { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; cursor: ns-resize; }
+
+.tableWrap { overflow-x: auto; border: 1px solid #E3E8EF; border-radius: 8px; background: #FFFFFF; }
+.table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.table th { padding: 10px 12px; background: #F7F8FA; color: #6B7280; font-size: 11px; font-weight: 700; text-align: left; border-bottom: 1px solid #E3E8EF; }
+.table td { padding: 10px 12px; border-bottom: 1px solid #EEF1F5; vertical-align: middle; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.pill { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 12px; background: #EEF2F7; color: #1E3A5F; font-size: 11px; font-weight: 700; }
+.pillMint { background: #E7F7F0; color: #0F7A5A; }
+.pillAmber { background: #FDF3E3; color: #8A5A0B; }
+.pillRed { background: #FDECEB; color: #B42318; }
+.strong { font-weight: 700; color: #102237; }
+.muted { color: #6B7280; }
+.mono { font-family: Consolas, monospace; font-size: 11px; }
+.empty { padding: 32px 14px; text-align: center; color: #6B7280; font-size: 13px; }
+
+.provider { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #E3E8EF; border-radius: 6px; cursor: pointer; background: #FFFFFF; }
+.providerActive { border-color: #10B981; background: #F3FBF8; }
+.provider img { width: 26px; height: 26px; }
+.provider span { font-size: 12px; font-weight: 700; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.stat { padding: 14px; border: 1px solid #E3E8EF; border-radius: 8px; background: #FFFFFF; }
+.statLabel { display: block; font-size: 11px; color: #6B7280; font-weight: 700; }
+.statValue { display: block; margin-top: 6px; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.bar { height: 6px; border-radius: 3px; background: #E7F7F0; overflow: hidden; }
+.barFill { height: 100%; background: #10B981; }
+.list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.listItem { padding: 9px 11px; border: 1px solid #E3E8EF; border-radius: 6px; font-size: 12px; }
+.listHead { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+
+@media (max-width: 900px) {
+  .calendar { grid-template-columns: 44px repeat(7, minmax(0, 1fr)); }
+  .calendarHour { font-size: 9px; }
+}
