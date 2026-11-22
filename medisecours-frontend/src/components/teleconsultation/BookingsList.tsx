@@ -20,6 +20,8 @@ export default function BookingsList({ role, notify }: { role: 'patient' | 'mede
   const { t } = useTranslation()
   const { data, mutate } = useSWR<{ items: Booking[] }>('/api/teleconsultation/reservations', fetcher, { refreshInterval: 30000 })
   const [busy, setBusy] = useState(false)
+  const [reportId, setReportId] = useState<number | null>(null)
+  const [reportText, setReportText] = useState('')
 
   const act = async (url: string, message: string) => {
     setBusy(true)
@@ -76,6 +78,7 @@ export default function BookingsList({ role, notify }: { role: 'patient' | 'mede
                     <td><span className={`${styles.pill} ${tone(item.statutRendezVous)}`}>{t(`teleconsultation.status.${item.statutRendezVous}`)}</span></td>
                     <td>
                       <div className={styles.row}>
+                        {item.compteRendu && <span className={styles.muted} title={item.compteRendu}>{t('teleconsultation.meeting.report')}</span>}
                         {item.meetingUrl && (
                           <button type="button" className={`${styles.btn} ${styles.btnSmall} ${styles.btnMint}`} disabled={busy || !item.meetingAccessible} onClick={() => void join(item)}>
                             <Video size={13} aria-hidden="true" />{t('teleconsultation.meeting.join')}
@@ -83,7 +86,7 @@ export default function BookingsList({ role, notify }: { role: 'patient' | 'mede
                         )}
                         {role === 'medecin' && item.statutRendezVous === 'TERMINE' && <span className={styles.muted}>{t('teleconsultation.meeting.ended')}</span>}
                         {role === 'medecin' && item.statutRendezVous === 'CONFIRME' && (
-                          <button type="button" className={`${styles.btn} ${styles.btnSmall} ${styles.btnGhost}`} disabled={busy} onClick={() => void act(`/api/teleconsultation/reservations/${item.id}/terminer`, 'teleconsultation.meeting.ended')}>
+                          <button type="button" className={`${styles.btn} ${styles.btnSmall} ${styles.btnGhost}`} disabled={busy} onClick={() => { setReportId(item.id); setReportText('') }}>
                             <CheckCircle2 size={13} aria-hidden="true" />{t('teleconsultation.meeting.finish')}
                           </button>
                         )}
@@ -99,6 +102,31 @@ export default function BookingsList({ role, notify }: { role: 'patient' | 'mede
               })}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {reportId !== null && (
+        <div className={styles.modalBackdrop} onClick={() => setReportId(null)}>
+          <div className={styles.card} role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()} style={{ maxWidth: 560 }}>
+            <h3 className={styles.cardTitle}>{t('teleconsultation.meeting.reportTitle')}</h3>
+            <textarea className={styles.textarea} value={reportText} onChange={(event) => setReportText(event.target.value)} placeholder={t('teleconsultation.meeting.reportHint')} />
+            <div className={styles.row} style={{ marginTop: 12 }}>
+              <button type="button" className={`${styles.btn} ${styles.btnMint}`} disabled={busy} onClick={async () => {
+                setBusy(true)
+                try {
+                  await api.post(`/api/teleconsultation/reservations/${reportId}/terminer`, { compteRendu: reportText })
+                  await mutate()
+                  notify(t('teleconsultation.meeting.ended'))
+                  setReportId(null)
+                } catch {
+                  notify(t('teleconsultation.messages.error'), 'error')
+                } finally {
+                  setBusy(false)
+                }
+              }}>{t('teleconsultation.meeting.finish')}</button>
+              <button type="button" className={`${styles.btn} ${styles.btnGhost}`} onClick={() => setReportId(null)}>{t('teleconsultation.list.cancel')}</button>
+            </div>
+          </div>
         </div>
       )}
     </div>

@@ -8,6 +8,13 @@ declare(strict_types=1);
  * Relançable sans doublon.
  */
 
+// En production, le seed n'est autorisé qu'avec --force explicite.
+$environment = getenv('APP_ENV') ?: 'dev';
+if ($environment === 'prod' && !in_array('--force', $argv ?? [], true)) {
+    fwrite(STDERR, "En production, relancer avec --force pour créer les données de démonstration.\n");
+    exit(1);
+}
+
 $root = dirname(__DIR__);
 require $root . '/vendor/autoload.php';
 (new Symfony\Component\Dotenv\Dotenv())->bootEnv($root . '/.env');

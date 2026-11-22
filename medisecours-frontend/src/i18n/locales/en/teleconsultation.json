@@ -1,5 +1,6 @@
 {
   "teleconsultation": {
+    "filters": { "all": "All" },
     "nav": {
       "medecin": "Teleconsultation",
       "patient": "Teleconsultation",
@@ -61,12 +62,23 @@
       "paid": "Consultation confirmed",
       "pending": "Awaiting payment",
       "failed": "Payment failed",
+      "searchDoctor": "Find a doctor",
+      "searchPlaceholder": "Name or specialty",
+      "specialty": "Specialty",
+      "establishment": "Facility",
+      "service": "Health service",
+      "doctorsFound": "doctors found",
+      "choose": "Select",
+      "noDoctor": "No doctor matches these filters.",
+      "changeDoctor": "Change doctor",
       "chooseSlot": "Pick a time slot.",
       "noSlots": "No free slot on this day.",
       "noTariff": "The facility has not set a price for this specialty yet.",
       "providerMissing": "The doctor has not activated the selected platform yet.",
       "flutterwave": "Mobile money and cards",
       "mtn": "MTN Mobile Money",
+      "pawapay": "PawaPay, MTN and Orange Money",
+      "paystack": "Paystack, bank cards",
       "payment": "Payment method"
     },
     "meeting": {
@@ -79,7 +91,10 @@
       "notYet": "The link opens five minutes before the appointment.",
       "opened": "Meeting opened",
       "finish": "Finish the consultation",
-      "ended": "Consultation finished"
+      "ended": "Consultation finished",
+      "report": "Report available",
+      "reportTitle": "Consultation report",
+      "reportHint": "Observations, diagnosis and advice for the patient."
     },
     "list": {
       "patient": "Patient",

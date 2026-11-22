@@ -2,6 +2,7 @@ export type Booking = {
   id: number
   statut: string
   motif?: string | null
+  compteRendu?: string | null
   specialite?: string | null
   mode: string
   montant: number

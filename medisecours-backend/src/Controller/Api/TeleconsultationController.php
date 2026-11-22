@@ -98,6 +98,113 @@ class TeleconsultationController extends AbstractController
     // Disponibilités et créneaux
     // -----------------------------------------------------------------
 
+    /**
+     * Recherche de médecins pour la réservation. Contrairement à l'annuaire
+     * public, ne dépend pas du statut « disponible maintenant » et remonte
+     * les tarifs réels du établissement.
+     */
+    #[Route('/api/teleconsultation/medecins', name: 'api_teleconsultation_doctors', methods: ['GET'])]
+    public function doctors(Request $request): JsonResponse
+    {
+        $this->user();
+        $q = trim(mb_strtolower((string) $request->query->get('q', '')));
+        $specialite = trim((string) $request->query->get('specialite', ''));
+        $centreId = (int) $request->query->get('centre', 0);
+        $service = trim((string) $request->query->get('service', ''));
+        $limit = min(100, max(1, (int) $request->query->get('limit', 50)));
+
+        $qb = $this->em->createQueryBuilder()
+            ->select('m')
+            ->from(Medecin::class, 'm')
+            ->where('m.estValide = true')
+            ->andWhere('m.actif = true')
+            ->orderBy('m.nom', 'ASC')
+            ->setMaxResults($limit);
+
+        if ($q !== '') {
+            $qb->andWhere('(LOWER(m.nom) LIKE :q OR LOWER(m.prenom) LIKE :q OR LOWER(m.specialite) LIKE :q OR LOWER(m.email) LIKE :q)')
+                ->setParameter('q', '%' . mb_substr($q, 0, 80) . '%');
+        }
+        if ($specialite !== '') {
+            $qb->andWhere('LOWER(m.specialite) LIKE :specialite')
+                ->setParameter('specialite', '%' . mb_strtolower($specialite) . '%');
+        }
+
+        $items = [];
+        foreach ($qb->getQuery()->getResult() as $medecin) {
+            if (!$medecin instanceof Medecin) {
+                continue;
+            }
+            $centres = [];
+            foreach ($this->em->getRepository(\App\Entity\AffiliationMedecin::class)->findBy([
+                'medecin' => $medecin,
+                'statut' => 'ACCEPTEE',
+            ]) as $affiliation) {
+                if (!$affiliation instanceof \App\Entity\AffiliationMedecin) {
+                    continue;
+                }
+                $centre = $affiliation->getEtablissement();
+                if ($centre instanceof CentreDeSante && ($centreId === 0 || $centre->getId() === $centreId)) {
+                    $centres[] = [
+                        'id' => $centre->getId(),
+                        'nom' => $centre->getNom(),
+                        'ville' => $centre->getVille(),
+                        'teleconsultation' => $affiliation->isTeleconsultation(),
+                        'planning' => $affiliation->getPlanning(),
+                    ];
+                }
+            }
+            if ($centreId > 0 && $centres === []) {
+                continue;
+            }
+            $tariffs = [];
+            foreach ($this->em->getRepository(ConsultationTarif::class)->findBy(['actif' => true]) as $tarif) {
+                if (!$tarif instanceof ConsultationTarif) {
+                    continue;
+                }
+                $tarifCentre = $tarif->getCentre();
+                if ($centreId > 0 && $tarifCentre?->getId() !== $centreId) {
+                    continue;
+                }
+                if ($service !== '' && $tarif->getSpecialite() !== $service) {
+                    continue;
+                }
+                $tariffs[] = [
+                    'id' => $tarif->getId(),
+                    'centreId' => $tarifCentre?->getId(),
+                    'centreNom' => $tarifCentre?->getNom(),
+                    'specialite' => $tarif->getSpecialite(),
+                    'montant' => $tarif->getMontant(),
+                    'dureeMinutes' => $tarif->getDureeMinutes(),
+                ];
+            }
+            if ($service !== '' && $tariffs === []) {
+                continue;
+            }
+            $meeting = [];
+            foreach ($this->em->getRepository(MeetingConnection::class)->findBy(['user' => $medecin, 'actif' => true]) as $connection) {
+                if ($connection instanceof MeetingConnection) {
+                    $meeting[] = $connection->getProvider();
+                }
+            }
+            $items[] = [
+                'id' => (string) $medecin->getId(),
+                'nom' => $medecin->getNom(),
+                'prenom' => $medecin->getPrenom(),
+                'specialite' => $medecin->getSpecialite(),
+                'photoProfil' => $medecin->getPhotoProfil(),
+                'noteMoyenne' => $medecin->getNoteMoyenne(),
+                'totalAvis' => $medecin->getTotalAvis(),
+                'centres' => $centres,
+                'tarifs' => $tariffs,
+                'meetingProviders' => $meeting,
+                'disponibilitesLabel' => $medecin->getDisponibilitesLabel(),
+            ];
+        }
+
+        return new JsonResponse(['items' => $items, 'total' => count($items)]);
+    }
+
     #[Route('/api/teleconsultation/medecins/{id}/slots', name: 'api_teleconsultation_slots', methods: ['GET'])]
     public function slots(string $id, Request $request): JsonResponse
     {
@@ -630,17 +737,26 @@ class TeleconsultationController extends AbstractController
     }
 
     #[Route('/api/teleconsultation/reservations/{id}/terminer', name: 'api_teleconsultation_finish', methods: ['POST'])]
-    public function finish(int $id): JsonResponse
+    public function finish(int $id, Request $request): JsonResponse
     {
         $consultation = $this->findConsultation($id);
         $doctor = $consultation->getMedecin();
         if ($doctor?->getId() !== $this->user()->getId() && !$this->user() instanceof Admin) {
             throw new AccessDeniedHttpException('Seul le médecin peut clôturer la consultation.');
         }
-        $consultation->setTermineeAt(new \DateTimeImmutable())->setStatut(Consultation::STATUT_TERMINEE)->setStatutRendezVous('TERMINE');
+        $data = $request->toArray();
+        if (isset($data['compteRendu'])) {
+            $consultation->setCompteRendu((string) $data['compteRendu']);
+        }
+        if (isset($data['ordonnanceSortie'])) {
+            $consultation->setOrdonnanceSortie((string) $data['ordonnanceSortie']);
+        }
+        $consultation->setTermineeAt(new \DateTimeImmutable())
+            ->setStatut(Consultation::STATUT_TERMINEE)
+            ->setStatutRendezVous('TERMINE');
         $this->em->flush();
 
-        return new JsonResponse(['ok' => true]);
+        return new JsonResponse(['consultation' => $this->serialize($consultation)]);
     }
 
     #[Route('/api/teleconsultation/webhooks/payment/{provider}', name: 'api_teleconsultation_payment_webhook', methods: ['POST'])]
@@ -894,6 +1010,7 @@ class TeleconsultationController extends AbstractController
             'id' => $c->getId(),
             'statut' => $c->getStatut(),
             'motif' => $c->getMotif(),
+            'compteRendu' => $c->getCompteRendu(),
             'specialite' => $c->getSpecialite(),
             'mode' => $c->getMode(),
             'montant' => $c->getMontant(),

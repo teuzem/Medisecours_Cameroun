@@ -1,14 +1,29 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import useSWR from 'swr'
 import { fetcher } from '@/lib/fetcher'
 import api from '@/api/axios'
+import { Search, Star } from 'lucide-react'
 import styles from './Teleconsultation.module.css'
-import type { Booking, Slot, Tarif } from './types'
+import type { Booking, Slot } from './types'
 
-type Doctor = { id: string; nom: string; prenom: string; specialite?: string | null }
+type Doctor = {
+  id: string
+  nom: string
+  prenom: string
+  specialite?: string | null
+  photoProfil?: string | null
+  noteMoyenne?: number
+  totalAvis?: number
+  centres: Array<{ id: number; nom: string; ville?: string; teleconsultation: boolean }>
+  tarifs: Array<{ id: number; centreId: number; centreNom: string; specialite: string; montant: number; dureeMinutes: number }>
+  meetingProviders: string[]
+  disponibilitesLabel?: string | null
+}
+
+type Centre = { id: number; nom: string }
 
 function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10)
@@ -16,13 +31,15 @@ function isoDate(date: Date): string {
 
 export default function BookingPanel({ notify }: { notify: (message: string, kind?: 'success' | 'error') => void }) {
   const { t } = useTranslation()
-  const { data: doctors } = useSWR<{ items: Doctor[] }>('/api/medecins-publics?limit=60&disponible=true', fetcher)
-  const [doctorId, setDoctorId] = useState('')
-  const [date, setDate] = useState(isoDate(new Date()))
+  const [query, setQuery] = useState('')
   const [specialite, setSpecialite] = useState('')
+  const [centre, setCentre] = useState('')
+  const [service, setService] = useState('')
+  const [doctor, setDoctor] = useState<Doctor | null>(null)
+  const [date, setDate] = useState(isoDate(new Date()))
   const [motif, setMotif] = useState('')
   const [phone, setPhone] = useState('')
-  const [provider, setProvider] = useState<'GOOGLE_MEET' | 'ZOOM'>('GOOGLE_MEET')
+  const [meetingProvider, setMeetingProvider] = useState('GOOGLE_MEET')
   const [paymentProvider, setPaymentProvider] = useState('FLUTTERWAVE')
   const [slot, setSlot] = useState<Slot | null>(null)
   const [booking, setBooking] = useState<Booking | null>(null)
@@ -30,30 +47,55 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
   const [transactionId, setTransactionId] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const doctor = (doctors?.items ?? []).find((item) => item.id === doctorId)
-  const effectiveSpecialite = specialite || doctor?.specialite || ''
+  const { data: centres } = useSWR<{ items: Centre[]; member?: Centre[] }>('/api/carte/etablissements?limit=500', fetcher)
+  const centreList = centres?.items ?? centres?.member ?? []
+  const params = new URLSearchParams()
+  if (query.trim()) params.set('q', query.trim())
+  if (specialite) params.set('specialite', specialite)
+  if (centre) params.set('centre', centre)
+  if (service) params.set('service', service)
+  params.set('limit', '60')
+  const { data: doctorsData, isLoading } = useSWR<{ items: Doctor[] }>(
+    `/api/teleconsultation/medecins?${params.toString()}`,
+    fetcher,
+  )
+  const doctors = useMemo(() => doctorsData?.items ?? [], [doctorsData])
 
-  const { data: tariffs } = useSWR<{ items: Tarif[] }>('/api/teleconsultation/tarifs', fetcher)
-  const tarif = (tariffs?.items ?? []).find((item) => item.specialite === effectiveSpecialite && item.actif)
+  const specialties = useMemo(() => {
+    const set = new Set<string>()
+    doctors.forEach((item) => { if (item.specialite) set.add(item.specialite) })
+    return [...set].sort((a, b) => a.localeCompare(b, 'fr'))
+  }, [doctors])
+
+  const services = useMemo(() => {
+    const set = new Set<string>()
+    doctors.forEach((item) => item.tarifs.forEach((tarif) => {
+      if (!centre || tarif.centreId === Number(centre)) set.add(tarif.specialite)
+    }))
+    return [...set].sort((a, b) => a.localeCompare(b, 'fr'))
+  }, [doctors, centre])
+
+  const tarif = doctor?.tarifs.find((item) => (!centre || item.centreId === Number(centre)) && (!service || item.specialite === service))
+  const meetingOptions = doctor?.meetingProviders ?? []
   const { data: slotsData, isLoading: slotsLoading } = useSWR<{ creneaux: Slot[] }>(
-    doctorId && date && tarif ? `/api/teleconsultation/medecins/${doctorId}/slots?date=${date}&duree=${tarif.dureeMinutes}` : null,
+    doctor && tarif ? `/api/teleconsultation/medecins/${doctor.id}/slots?date=${date}&duree=${tarif.dureeMinutes}&centre=${tarif.centreId}&service=${encodeURIComponent(tarif.specialite)}` : null,
     fetcher,
   )
 
   const submit = async () => {
-    if (!slot || !doctorId || !tarif) {
+    if (!slot || !doctor || !tarif) {
       notify(t('teleconsultation.booking.chooseSlot'), 'error')
       return
     }
     setBusy(true)
     try {
       const response = await api.post('/api/teleconsultation/reservations', {
-        medecinId: doctorId,
+        medecinId: doctor.id,
         centreId: tarif.centreId,
-        specialite: effectiveSpecialite,
+        specialite: tarif.specialite,
         motif,
         debut: slot.start,
-        meetingProvider: provider,
+        meetingProvider,
       })
       setBooking(response.data.consultation)
       notify(t('teleconsultation.messages.created'))
@@ -100,104 +142,151 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
     }
   }
 
+  const reset = () => {
+    setDoctor(null)
+    setSlot(null)
+    setBooking(null)
+    setPaymentUrl(null)
+    setTransactionId(null)
+  }
+
   return (
     <div className={styles.card}>
       <h3 className={styles.cardTitle}>{t('teleconsultation.tabs.reserver')}</h3>
-      <div className={styles.grid}>
-        <label className={styles.field}>
-          <span className={styles.label}>{t('teleconsultation.booking.doctor')}</span>
-          <select className={styles.select} value={doctorId} onChange={(event) => { setDoctorId(event.target.value); setSlot(null); setBooking(null) }}>
-            <option value="">...</option>
-            {(doctors?.items ?? []).map((item) => <option key={item.id} value={item.id}>{item.prenom} {item.nom}</option>)}
-          </select>
-        </label>
-        <label className={styles.field}>
-          <span className={styles.label}>{t('teleconsultation.booking.date')}</span>
-          <input className={styles.input} type="date" value={date} min={isoDate(new Date())} onChange={(event) => { setDate(event.target.value); setSlot(null) }} />
-        </label>
-        <label className={styles.field}>
-          <span className={styles.label}>{t('teleconsultation.booking.reason')}</span>
-          <input className={styles.input} value={motif} onChange={(event) => setMotif(event.target.value)} />
-        </label>
-      </div>
 
-      {tarif && (
-        <p className={styles.notice}>
-          {tarif.specialite} · {new Intl.NumberFormat('fr-CM').format(tarif.montant)} FCFA · {tarif.dureeMinutes} min
-        </p>
-      )}
-      {!tarif && doctor && <p className={styles.error}>{t('teleconsultation.booking.noTariff')}</p>}
-
-      {slotsLoading && <p className={styles.help}>{t('teleconsultation.list.loading')}</p>}
-      {slotsData && slotsData.creneaux.length === 0 && <p className={styles.help}>{t('teleconsultation.booking.noSlots')}</p>}
-      {slotsData && slotsData.creneaux.length > 0 && (
-        <div className={styles.row} style={{ margin: '10px 0' }}>
-          {slotsData.creneaux.map((item) => (
-            <button
-              key={item.start}
-              type="button"
-              disabled={!item.disponible}
-              className={`${styles.btn} ${styles.btnSmall} ${slot?.start === item.start ? styles.btnMint : styles.btnGhost}`}
-              onClick={() => setSlot(item)}
-              title={item.motif}
-            >
-              {new Date(item.start).toLocaleTimeString('fr-CM', { hour: '2-digit', minute: '2-digit' })}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <div className={styles.grid}>
-        <div className={styles.field}>
-          <span className={styles.label}>{t('teleconsultation.booking.meeting')}</span>
-          <div className={styles.row}>
-            {(['GOOGLE_MEET', 'ZOOM'] as const).map((item) => (
-              <label key={item} className={`${styles.provider}${provider === item ? ` ${styles.providerActive}` : ''}`}>
-                <input type="radio" checked={provider === item} onChange={() => setProvider(item)} />
-                <img className={item === 'ZOOM' ? styles.zoomLogo : styles.meetLogo} src={item === 'ZOOM' ? '/brand/zoom.png' : '/brand/google-meet.svg'} alt="" />
-                <span>{t(`teleconsultation.meeting.${item === 'ZOOM' ? 'zoom' : 'google'}`)}</span>
-              </label>
-            ))}
+      {!doctor || booking ? (
+        <>
+          <div className={styles.grid}>
+            <label className={styles.field}>
+              <span className={styles.label}>{t('teleconsultation.booking.searchDoctor')}</span>
+              <input className={styles.input} value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('teleconsultation.booking.searchPlaceholder')} />
+            </label>
+            <label className={styles.field}>
+              <span className={styles.label}>{t('teleconsultation.booking.specialty')}</span>
+              <select className={styles.select} value={specialite} onChange={(event) => setSpecialite(event.target.value)}>
+                <option value="">{t('teleconsultation.filters.all')}</option>
+                {specialties.map((item) => <option key={item} value={item}>{item}</option>)}
+              </select>
+            </label>
+            <label className={styles.field}>
+              <span className={styles.label}>{t('teleconsultation.booking.establishment')}</span>
+              <select className={styles.select} value={centre} onChange={(event) => { setCentre(event.target.value); setService('') }}>
+                <option value="">{t('teleconsultation.filters.all')}</option>
+                {centreList.map((item) => <option key={item.id} value={item.id}>{item.nom}</option>)}
+              </select>
+            </label>
+            <label className={styles.field}>
+              <span className={styles.label}>{t('teleconsultation.booking.service')}</span>
+              <select className={styles.select} value={service} onChange={(event) => setService(event.target.value)}>
+                <option value="">{t('teleconsultation.filters.all')}</option>
+                {services.map((item) => <option key={item} value={item}>{item}</option>)}
+              </select>
+            </label>
           </div>
-        </div>
-      </div>
 
-      {booking ? (
-        <div style={{ marginTop: 14 }}>
-          <p className={styles.success}>{t(`teleconsultation.status.${booking.statutRendezVous}`)}</p>
-          <p className={styles.help}>
-            {new Date(booking.dateDebut ?? '').toLocaleString('fr-CM')} · {new Intl.NumberFormat('fr-CM').format(booking.montant)} FCFA
+          <p className={styles.help} style={{ marginTop: 10 }}>
+            <Search size={13} aria-hidden="true" /> {isLoading ? t('teleconsultation.table.loading') : `${doctors.length} ${t('teleconsultation.booking.doctorsFound')}`}
           </p>
-          {paymentUrl && <p className={styles.notice}><a href={paymentUrl} target="_blank" rel="noreferrer">{t('teleconsultation.messages.paymentStarted')}</a></p>}
-          <div className={styles.row}>
-            <button type="button" className={`${styles.btn} ${styles.btnMint}`} onClick={() => void pay()} disabled={busy}>{t('teleconsultation.booking.pay')}</button>
-            {transactionId && <button type="button" className={`${styles.btn} ${styles.btnGhost}`} onClick={() => void verify()} disabled={busy}>{t('teleconsultation.list.check')}</button>}
-          </div>
-        </div>
+          <ul className={styles.list}>
+            {doctors.map((item) => (
+              <li key={item.id} className={styles.listItem}>
+                <div className={styles.listHead}>
+                  <span className={styles.strong}>Dr {item.prenom} {item.nom}</span>
+                  <span>{item.tarifs[0] ? `${new Intl.NumberFormat('fr-CM').format(item.tarifs[0].montant)} FCFA` : ''}</span>
+                </div>
+                <p className={styles.help} style={{ margin: '4px 0' }}>
+                  {item.specialite ?? ''} · {item.centres.map((c) => c.nom).join(', ')}
+                </p>
+                <div className={styles.row}>
+                  {item.totalAvis > 0 && <span className={styles.muted}><Star size={12} aria-hidden="true" /> {Number(item.noteMoyenne).toFixed(1)} ({item.totalAvis})</span>}
+                  {item.meetingProviders.map((provider) => (
+                    <img key={provider} className={provider === 'ZOOM' ? styles.zoomLogo : styles.meetLogo} src={provider === 'ZOOM' ? '/brand/zoom.png' : '/brand/google-meet.svg'} alt="" />
+                  ))}
+                  <button type="button" className={`${styles.btn} ${styles.btnSmall} ${styles.btnMint}`} onClick={() => { setDoctor(item); setBooking(null); setSlot(null) }}>
+                    {t('teleconsultation.booking.choose')}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {!isLoading && doctors.length === 0 && <p className={styles.empty}>{t('teleconsultation.booking.noDoctor')}</p>}
+        </>
       ) : (
-        <div className={styles.row} style={{ marginTop: 14 }}>
-          <button type="button" className={`${styles.btn} ${styles.btnMint}`} onClick={() => void submit()} disabled={busy || !slot}>{t('teleconsultation.booking.confirm')}</button>
-        </div>
-      )}
+        <>
+          <p className={styles.success}>Dr {doctor?.prenom} {doctor?.nom} · {tarif?.specialite} · {new Intl.NumberFormat('fr-CM').format(tarif?.montant ?? 0)} FCFA</p>
+          <button type="button" className={`${styles.btn} ${styles.btnSmall} ${styles.btnGhost}`} onClick={reset}>{t('teleconsultation.booking.changeDoctor')}</button>
 
-      {booking && (
-        <div className={styles.grid} style={{ marginTop: 12 }}>
-          <label className={styles.field}>
-            <span className={styles.label}>{t('teleconsultation.booking.phone')}</span>
-            <input className={styles.input} value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="6 00 00 00 00" />
-          </label>
-          <label className={styles.field}>
-            <span className={styles.label}>{t('teleconsultation.booking.payment')}</span>
-            <select className={styles.select} value={paymentProvider} onChange={(event) => setPaymentProvider(event.target.value)}>
-              <option value="FLUTTERWAVE">{t('teleconsultation.booking.flutterwave')}</option>
-              <option value="MTN_MOMO">{t('teleconsultation.booking.mtn')}</option>
-              <option value="PAWAPAY">{t('teleconsultation.booking.pawapay')}</option>
-              <option value="PAYSTACK">{t('teleconsultation.booking.paystack')}</option>
-            </select>
-          </label>
-        </div>
+          {!booking ? (
+            <>
+              <div className={styles.grid} style={{ marginTop: 12 }}>
+                <label className={styles.field}>
+                  <span className={styles.label}>{t('teleconsultation.booking.date')}</span>
+                  <input className={styles.input} type="date" value={date} min={isoDate(new Date())} onChange={(event) => { setDate(event.target.value); setSlot(null) }} />
+                </label>
+                <label className={styles.field}>
+                  <span className={styles.label}>{t('teleconsultation.booking.reason')}</span>
+                  <input className={styles.input} value={motif} onChange={(event) => setMotif(event.target.value)} />
+                </label>
+              </div>
+              {slotsLoading && <p className={styles.help}>{t('teleconsultation.table.loading')}</p>}
+              {slotsData && slotsData.creneaux.length === 0 && <p className={styles.help}>{t('teleconsultation.booking.noSlots')}</p>}
+              <div className={styles.row} style={{ margin: '10px 0' }}>
+                {slotsData?.creneaux.filter((item) => item.disponible).map((item) => (
+                  <button key={item.start} type="button" className={`${styles.btn} ${styles.btnSmall} ${slot?.start === item.start ? styles.btnMint : styles.btnGhost}`} onClick={() => setSlot(item)}>
+                    {new Date(item.start).toLocaleTimeString('fr-CM', { hour: '2-digit', minute: '2-digit' })}
+                  </button>
+                ))}
+              </div>
+              <div className={styles.field}>
+                <span className={styles.label}>{t('teleconsultation.booking.meeting')}</span>
+                <div className={styles.row}>
+                  {meetingOptions.map((provider) => (
+                    <label key={provider} className={`${styles.provider}${meetingProvider === provider ? ` ${styles.providerActive}` : ''}`}>
+                      <input type="radio" checked={meetingProvider === provider} onChange={() => setMeetingProvider(provider)} />
+                      <img className={provider === 'ZOOM' ? styles.zoomLogo : styles.meetLogo} src={provider === 'ZOOM' ? '/brand/zoom.png' : '/brand/google-meet.svg'} alt="" />
+                      <span>{t(`teleconsultation.meeting.${provider === 'ZOOM' ? 'zoom' : 'google'}`)}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+              <div className={styles.row} style={{ marginTop: 14 }}>
+                <button type="button" className={`${styles.btn} ${styles.btnMint}`} onClick={() => void submit()} disabled={busy || !slot}>
+                  {t('teleconsultation.booking.confirm')}
+                </button>
+              </div>
+            </>
+          ) : (
+            <div style={{ marginTop: 12 }}>
+              <p className={styles.success}>{t(`teleconsultation.status.${booking.statutRendezVous}`)}</p>
+              <p className={styles.help}>{new Date(booking.dateDebut ?? '').toLocaleString('fr-CM')}</p>
+              {paymentUrl && <p className={styles.notice}><a href={paymentUrl} target="_blank" rel="noreferrer">{t('teleconsultation.messages.paymentStarted')}</a></p>}
+              {booking.meetingUrl && booking.paymentStatus === 'PAYE' && (
+                <p className={styles.notice}><a href={booking.meetingUrl} target="_blank" rel="noreferrer">{t('teleconsultation.meeting.join')}</a></p>
+              )}
+              <div className={styles.grid} style={{ marginTop: 10 }}>
+                <label className={styles.field}>
+                  <span className={styles.label}>{t('teleconsultation.booking.phone')}</span>
+                  <input className={styles.input} value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="6 00 00 00 00" />
+                </label>
+                <label className={styles.field}>
+                  <span className={styles.label}>{t('teleconsultation.booking.payment')}</span>
+                  <select className={styles.select} value={paymentProvider} onChange={(event) => setPaymentProvider(event.target.value)}>
+                    <option value="FLUTTERWAVE">{t('teleconsultation.booking.flutterwave')}</option>
+                    <option value="MTN_MOMO">{t('teleconsultation.booking.mtn')}</option>
+                    <option value="PAWAPAY">{t('teleconsultation.booking.pawapay')}</option>
+                    <option value="PAYSTACK">{t('teleconsultation.booking.paystack')}</option>
+                  </select>
+                </label>
+              </div>
+              <div className={styles.row} style={{ marginTop: 10 }}>
+                <button type="button" className={`${styles.btn} ${styles.btnMint}`} onClick={() => void pay()} disabled={busy}>{t('teleconsultation.booking.pay')}</button>
+                {transactionId && <button type="button" className={`${styles.btn} ${styles.btnGhost}`} onClick={() => void verify()} disabled={busy}>{t('teleconsultation.list.check')}</button>}
+              </div>
+              <p className={styles.help} style={{ marginTop: 10 }}>{t('teleconsultation.booking.phoneHelp')}</p>
+            </div>
+          )}
+        </>
       )}
-      <p className={styles.help} style={{ marginTop: 10 }}>{t('teleconsultation.booking.phoneHelp')}</p>
     </div>
   )
 }

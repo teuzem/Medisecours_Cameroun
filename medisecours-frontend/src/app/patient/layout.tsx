@@ -60,7 +60,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/patient', key: 'tableauDeBord', icon: LayoutDashboard, exact: true },
       { href: '/patient/consultations', key: 'consultations', icon: CalendarClock },
-  { href: '/patient/teleconsultation', key: 'teleconsultation', icon: Video },
+  { href: '/patient/teleconsultation', key: 'teleconsultation.nav.patient', icon: Video },
       { href: '/patient/dossier', key: 'dossier', icon: FolderHeart },
       { href: '/patient/prescriptions', key: 'prescriptions', icon: ClipboardList },
       { href: '/patient/maternite', key: 'maternite', icon: Baby },

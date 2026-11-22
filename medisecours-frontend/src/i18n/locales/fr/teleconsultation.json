@@ -1,5 +1,6 @@
 {
   "teleconsultation": {
+    "filters": { "all": "Tous" },
     "nav": {
       "medecin": "Téléconsultation",
       "patient": "Téléconsultation",
@@ -61,12 +62,23 @@
       "paid": "Consultation confirmée",
       "pending": "En attente de paiement",
       "failed": "Paiement non abouti",
+      "searchDoctor": "Rechercher un médecin",
+      "searchPlaceholder": "Nom, prénom ou spécialité",
+      "specialty": "Spécialité",
+      "establishment": "Établissement",
+      "service": "Service de santé",
+      "doctorsFound": "médecins trouvés",
+      "choose": "Choisir",
+      "noDoctor": "Aucun médecin ne correspond à ces critères.",
+      "changeDoctor": "Changer de médecin",
       "chooseSlot": "Choisissez un créneau.",
       "noSlots": "Aucun créneau libre ce jour.",
       "noTariff": "Le tarif de cette spécialité n'est pas encore renseigné par l'établissement.",
       "providerMissing": "Le médecin doit d'abord activer la plateforme choisie.",
       "flutterwave": "Paiement mobile et carte",
       "mtn": "MTN Mobile Money",
+      "pawapay": "PawaPay, MTN et Orange Money",
+      "paystack": "Paystack, cartes bancaires",
       "payment": "Moyen de paiement"
     },
     "meeting": {
@@ -79,7 +91,10 @@
       "notYet": "Le lien s'ouvre cinq minutes avant l'heure prévue.",
       "opened": "Réunion ouverte",
       "finish": "Terminer la consultation",
-      "ended": "Consultation terminée"
+      "ended": "Consultation terminée",
+      "report": "Compte rendu disponible",
+      "reportTitle": "Rapport de consultation",
+      "reportHint": "Observations, diagnostic et conduite à tenir pour le patient."
     },
     "list": {
       "patient": "Patient",
