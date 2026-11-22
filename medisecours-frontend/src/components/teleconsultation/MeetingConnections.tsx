@@ -45,7 +45,7 @@ export default function MeetingConnections({ notify }: { notify: (message: strin
       <div className={styles.grid}>
         {(['GOOGLE_MEET', 'ZOOM'] as const).map((provider) => (
           <div key={provider} className={styles.provider}>
-            <img src={provider === 'ZOOM' ? '/brand/zoom.svg' : '/brand/google-meet.svg'} alt="" />
+            <img className={provider === 'ZOOM' ? styles.zoomLogo : styles.meetLogo} src={provider === 'ZOOM' ? '/brand/zoom.png' : '/brand/google-meet.svg'} alt="" />
             <div style={{ flex: 1 }}>
               <span className={styles.strong}>{t(`teleconsultation.meeting.${provider === 'ZOOM' ? 'zoom' : 'google'}`)}</span>
               <p className={styles.help} style={{ margin: 0 }}>

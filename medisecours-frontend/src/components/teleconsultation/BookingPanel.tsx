@@ -154,7 +154,7 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
             {(['GOOGLE_MEET', 'ZOOM'] as const).map((item) => (
               <label key={item} className={`${styles.provider}${provider === item ? ` ${styles.providerActive}` : ''}`}>
                 <input type="radio" checked={provider === item} onChange={() => setProvider(item)} />
-                <img src={item === 'ZOOM' ? '/brand/zoom.svg' : '/brand/google-meet.svg'} alt="" />
+                <img className={item === 'ZOOM' ? styles.zoomLogo : styles.meetLogo} src={item === 'ZOOM' ? '/brand/zoom.png' : '/brand/google-meet.svg'} alt="" />
                 <span>{t(`teleconsultation.meeting.${item === 'ZOOM' ? 'zoom' : 'google'}`)}</span>
               </label>
             ))}
@@ -191,6 +191,8 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
             <select className={styles.select} value={paymentProvider} onChange={(event) => setPaymentProvider(event.target.value)}>
               <option value="FLUTTERWAVE">{t('teleconsultation.booking.flutterwave')}</option>
               <option value="MTN_MOMO">{t('teleconsultation.booking.mtn')}</option>
+              <option value="PAWAPAY">{t('teleconsultation.booking.pawapay')}</option>
+              <option value="PAYSTACK">{t('teleconsultation.booking.paystack')}</option>
             </select>
           </label>
         </div>

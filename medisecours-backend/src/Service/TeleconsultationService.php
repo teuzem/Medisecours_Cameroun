@@ -137,11 +137,17 @@ final class TeleconsultationService
         if (!in_array($provider, PaymentTransaction::PROVIDERS, true)) {
             throw new BadRequestHttpException('Fournisseur de paiement inconnu.');
         }
+        $reference = $provider === PaymentTransaction::PROVIDER_PAWAPAY
+            ? sprintf('%04x%04x-%04x-4%03x-%04x-%04x%04x%04x',
+                random_int(0, 0xffff), random_int(0, 0xffff), random_int(0, 0xffff),
+                random_int(0, 0x0fff), random_int(0, 0x3fff) | 0x8000,
+                random_int(0, 0xffff), random_int(0, 0xffff), random_int(0, 0xffff))
+            : 'MSC-' . $consultation->getId() . '-' . strtoupper(bin2hex(random_bytes(6)));
         $transaction = (new PaymentTransaction())
             ->setConsultation($consultation)
             ->setPayeur($patient)
             ->setProvider($provider)
-            ->setReference('MSC-' . $consultation->getId() . '-' . strtoupper(bin2hex(random_bytes(6))))
+            ->setReference($reference)
             ->setMontant($consultation->getMontant())
             ->setDevise('XAF')
             ->setNumeroPayeur($phone !== '' ? $phone : null);

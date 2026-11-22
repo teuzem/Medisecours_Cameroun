@@ -16,6 +16,7 @@ use App\Entity\MedecinIndisponibilite;
 use App\Entity\MeetingConnection;
 use App\Entity\Patient;
 use App\Entity\PaymentTransaction;
+use App\Entity\PersonnelSante;
 use App\Entity\User;
 use App\Repository\EtablissementEquipeRepository;
 use App\Service\MeetingService;
@@ -383,6 +384,63 @@ class TeleconsultationController extends AbstractController
         return new JsonResponse(['ok' => true, 'nom' => $nom], Response::HTTP_CREATED);
     }
 
+    /**
+     * Horaires d'ouverture d'un établissement, utilisés par le planning
+     * partagé du manager et de l'archiviste.
+     */
+    #[Route('/api/teleconsultation/etablissements/{id}/horaires', name: 'api_teleconsultation_facility_hours', methods: ['GET'])]
+    public function facilityHours(int $id): JsonResponse
+    {
+        $centre = $this->facilityAccess($id);
+        $details = $centre->getHorairesDetails();
+
+        return new JsonResponse([
+            'centre' => ['id' => $centre->getId(), 'nom' => $centre->getNom()],
+            'horaires' => $centre->getHoraires(),
+            'weekly' => is_array($details) && is_array($details['weekly'] ?? null) ? $details['weekly'] : [],
+            'holidays' => is_array($details) ? ($details['holidays'] ?? []) : [],
+            'exceptions' => is_array($details) ? ($details['exceptions'] ?? []) : [],
+        ]);
+    }
+
+    #[Route('/api/teleconsultation/etablissements/{id}/horaires', name: 'api_teleconsultation_facility_hours_save', methods: ['PUT'])]
+    public function saveFacilityHours(int $id, Request $request): JsonResponse
+    {
+        $centre = $this->facilityAccess($id, true);
+        $data = $request->toArray();
+        $weekly = $data['weekly'] ?? null;
+        if (!is_array($weekly)) {
+            throw new BadRequestHttpException('Les horaires hebdomadaires sont attendus.');
+        }
+        $clean = [];
+        foreach (['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'] as $day) {
+            $row = is_array($weekly[$day] ?? null) ? $weekly[$day] : [];
+            $clean[$day] = [
+                'open' => (string) ($row['open'] ?? ''),
+                'close' => (string) ($row['close'] ?? ''),
+                'closed' => (bool) ($row['closed'] ?? false),
+            ];
+        }
+        $details = $centre->getHorairesDetails() ?? [];
+        if (!is_array($details)) {
+            $details = [];
+        }
+        $details['weekly'] = $clean;
+        if (isset($data['holidays']) && is_array($data['holidays'])) {
+            $details['holidays'] = array_values(array_filter(array_map('strval', $data['holidays'])));
+        }
+        if (isset($data['exceptions']) && is_array($data['exceptions'])) {
+            $details['exceptions'] = array_values(array_filter(array_map('strval', $data['exceptions'])));
+        }
+        $centre->setHorairesDetails($details);
+        if (isset($data['horaires'])) {
+            $centre->setHoraires((string) $data['horaires']);
+        }
+        $this->em->flush();
+
+        return new JsonResponse(['ok' => true, 'weekly' => $clean]);
+    }
+
     #[Route('/api/teleconsultation/tarifs', name: 'api_teleconsultation_tarifs', methods: ['GET'])]
     public function tarifs(Request $request): JsonResponse
     {
@@ -737,6 +795,29 @@ class TeleconsultationController extends AbstractController
             $medecin,
             $days,
         ));
+    }
+
+    private function facilityAccess(int $id, bool $write = false): CentreDeSante
+    {
+        $centre = $this->em->getRepository(CentreDeSante::class)->find($id);
+        if (!$centre instanceof CentreDeSante) {
+            throw new NotFoundHttpException('Établissement introuvable.');
+        }
+        $user = $this->user();
+        if ($user instanceof Admin) {
+            return $centre;
+        }
+        if ($user instanceof EtablissementManager && $this->equipe->findManagedCentre($user)?->getId() === $centre->getId()) {
+            return $centre;
+        }
+        if ($user instanceof PersonnelSante
+            && $user->getEtablissement()?->getId() === $centre->getId()
+            && $this->equipe->findActiveMember($user, $centre) !== null
+            && (!$write || $user->getTypePersonnel() === PersonnelSante::TYPE_ARCHIVISTE)) {
+            return $centre;
+        }
+
+        throw new AccessDeniedHttpException('Accès à cet établissement non autorisé.');
     }
 
     /** @return array{0: string, 1: string}|null */

@@ -64,7 +64,9 @@
 
 .provider { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #E3E8EF; border-radius: 6px; cursor: pointer; background: #FFFFFF; }
 .providerActive { border-color: #10B981; background: #F3FBF8; }
-.provider img { width: 26px; height: 26px; }
+.provider img { width: 26px; height: 26px; object-fit: contain; }
+.meetLogo { width: 28px; height: 28px; }
+.zoomLogo { width: 64px; height: 22px; }
 .provider span { font-size: 12px; font-weight: 700; }
 
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }

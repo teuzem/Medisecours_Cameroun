@@ -11,6 +11,7 @@ import { destinationForUser } from '@/lib/auth-routing'
 import TariffsPanel from '@/components/teleconsultation/TariffsPanel'
 import AnalyticsPanel from '@/components/teleconsultation/AnalyticsPanel'
 import BookingsList from '@/components/teleconsultation/BookingsList'
+import FacilityHoursEditor from '@/components/teleconsultation/FacilityHoursEditor'
 import styles from '@/components/teleconsultation/Teleconsultation.module.css'
 
 export default function EtablissementTarifsPage() {
@@ -23,6 +24,7 @@ export default function EtablissementTarifsPage() {
     fetcher,
   )
   const centreId = Number(managed?.centre?.id ?? 0) || undefined
+  const [tab, setTab] = useState<'tarifs' | 'horaires'>('tarifs')
 
   useEffect(() => {
     if (!mounted) return
@@ -47,7 +49,11 @@ export default function EtablissementTarifsPage() {
           <p className={styles.sub}>{t('teleconsultation.subtitle')}</p>
         </div>
       </div>
-      <TariffsPanel centreId={centreId} notify={notify} />
+      <div className={styles.tabs}>
+        <button type="button" className={`${styles.tab}${tab === 'tarifs' ? ` ${styles.tabActive}` : ''}`} onClick={() => setTab('tarifs')}>{t('teleconsultation.tabs.tarifs')}</button>
+        <button type="button" className={`${styles.tab}${tab === 'horaires' ? ` ${styles.tabActive}` : ''}`} onClick={() => setTab('horaires')}>{t('teleconsultation.tabs.disponibilites')}</button>
+      </div>
+      {tab === 'tarifs' ? <TariffsPanel centreId={centreId} notify={notify} /> : centreId ? <FacilityHoursEditor centreId={centreId} onSaved={() => notify(t('teleconsultation.availability.saved'))} /> : null}
       <AnalyticsPanel centreId={centreId} />
       <BookingsList role="manager" notify={notify} />
     </main>

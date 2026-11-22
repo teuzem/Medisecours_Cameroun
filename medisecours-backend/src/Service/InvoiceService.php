@@ -76,7 +76,12 @@ final class InvoiceService
             'tvaMontant' => 0,
             'totalTtc' => $transaction->getMontant(),
             'devise' => $transaction->getDevise(),
-            'moyenPaiement' => $transaction->getProvider() === PaymentTransaction::PROVIDER_MTN_MOMO ? 'MTN Mobile Money' : 'Flutterwave',
+            'moyenPaiement' => match ($transaction->getProvider()) {
+                PaymentTransaction::PROVIDER_MTN_MOMO => 'MTN Mobile Money',
+                PaymentTransaction::PROVIDER_PAWAPAY => 'PawaPay Mobile Money',
+                PaymentTransaction::PROVIDER_PAYSTACK => 'Paystack',
+                default => 'Flutterwave',
+            },
             'referencePaiement' => $transaction->getReference(),
             'datePaiement' => ($transaction->getValideeAt() ?? $date)->format('d/m/Y H:i'),
             'signataireNom' => trim((string) ($centre->getDirigeantNom() ?? 'Responsable de l’établissement')),

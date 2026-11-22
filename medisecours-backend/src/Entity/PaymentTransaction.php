@@ -18,7 +18,14 @@ class PaymentTransaction
 {
     public const PROVIDER_FLUTTERWAVE = 'FLUTTERWAVE';
     public const PROVIDER_MTN_MOMO = 'MTN_MOMO';
-    public const PROVIDERS = [self::PROVIDER_FLUTTERWAVE, self::PROVIDER_MTN_MOMO];
+    public const PROVIDER_PAWAPAY = 'PAWAPAY';
+    public const PROVIDER_PAYSTACK = 'PAYSTACK';
+    public const PROVIDERS = [
+        self::PROVIDER_FLUTTERWAVE,
+        self::PROVIDER_MTN_MOMO,
+        self::PROVIDER_PAWAPAY,
+        self::PROVIDER_PAYSTACK,
+    ];
 
     public const STATUT_EN_ATTENTE = 'EN_ATTENTE';
     public const STATUT_SUCCES = 'SUCCES';

@@ -21,6 +21,9 @@ final class PaymentService
     private const FLW_URL = 'https://api.flutterwave.com/v3';
     private const MTN_SANDBOX = 'https://sandbox.momodeveloper.mtn.com';
     private const MTN_PRODUCTION = 'https://api.mtn.com';
+    private const PAWAPAY_SANDBOX = 'https://api.sandbox.pawapay.io';
+    private const PAWAPAY_PRODUCTION = 'https://api.pawapay.io';
+    private const PAYSTACK_URL = 'https://api.paystack.co';
 
     public function __construct(
         private readonly HttpClientInterface $http,
@@ -34,6 +37,13 @@ final class PaymentService
         private readonly string $mtnCallbackHost = '',
         private readonly string $mtnMode = 'sandbox',
         private readonly string $paymentSecret = '',
+        private readonly string $pawapayApiKey = '',
+        private readonly string $pawapayWebhookSecret = '',
+        private readonly string $pawapayMode = 'sandbox',
+        private readonly string $paystackSecretKey = '',
+        private readonly string $paystackWebhookSecret = '',
+        private readonly string $paystackCurrency = '',
+        private readonly string $paystackMode = 'sandbox',
     ) {
     }
 
@@ -43,7 +53,20 @@ final class PaymentService
             return $this->flutterwaveSecretKey !== '' && $this->flutterwaveWebhookHash !== '';
         }
 
-        return $this->mtnApiUser !== '' && $this->mtnApiKey !== '' && $this->mtnSubscriptionKey !== '';
+        if ($provider === PaymentTransaction::PROVIDER_MTN_MOMO) {
+            return $this->mtnApiUser !== '' && $this->mtnApiKey !== '' && $this->mtnSubscriptionKey !== '';
+        }
+        if ($provider === PaymentTransaction::PROVIDER_PAWAPAY) {
+            return $this->pawapayApiKey !== '';
+        }
+        if ($provider === PaymentTransaction::PROVIDER_PAYSTACK) {
+            // Paystack ne règle pas en XAF et ne couvre pas le Cameroun. Le
+            // fournisseur reste désactivé tant qu'une devise supportée n'est
+            // pas explicitement configurée pour une entité éligible.
+            return $this->paystackSecretKey !== '' && $this->paystackCurrency !== '';
+        }
+
+        return false;
     }
 
     /** @return array{reference: string, url: ?string, statut: string} */
@@ -54,9 +77,12 @@ final class PaymentService
             throw new \RuntimeException('Référence de paiement absente.');
         }
 
-        return $transaction->getProvider() === PaymentTransaction::PROVIDER_MTN_MOMO
-            ? $this->initiateMtn($transaction, $numeroPayeur, $reference, $callbackUrl)
-            : $this->initiateFlutterwave($transaction, $numeroPayeur, $email, $reference, $callbackUrl);
+        return match ($transaction->getProvider()) {
+            PaymentTransaction::PROVIDER_MTN_MOMO => $this->initiateMtn($transaction, $numeroPayeur, $reference, $callbackUrl),
+            PaymentTransaction::PROVIDER_PAWAPAY => $this->initiatePawaPay($transaction, $numeroPayeur, $reference),
+            PaymentTransaction::PROVIDER_PAYSTACK => $this->initiatePaystack($transaction, $email, $reference, $callbackUrl),
+            default => $this->initiateFlutterwave($transaction, $numeroPayeur, $email, $reference, $callbackUrl),
+        };
     }
 
     private function initiateFlutterwave(PaymentTransaction $t, string $phone, string $email, string $reference, string $callbackUrl): array
@@ -130,6 +156,80 @@ final class PaymentService
         return ['reference' => $reference, 'url' => null, 'statut' => 'EN_ATTENTE'];
     }
 
+    /** PawaPay v2 : dépôt Mobile Money en XAF, depositId UUID comme clé d'idempotence. */
+    private function initiatePawaPay(PaymentTransaction $t, string $phone, string $reference): array
+    {
+        $digits = $this->msisdn($phone);
+        $prefix = substr($digits, 3, 2);
+        $provider = in_array($prefix, ['65', '66', '67', '68', '69'], true) ? 'ORANGE_CMR' : 'MTN_MOMO_CMR';
+        $payload = [
+            'depositId' => $reference,
+            'amount' => (string) (int) $t->getMontant(),
+            'currency' => 'XAF',
+            'payer' => [
+                'type' => 'MMO',
+                'accountDetails' => [
+                    'phoneNumber' => $digits,
+                    'provider' => $provider,
+                ],
+            ],
+            'customerMessage' => 'Consultation MediSecours+',
+            'clientReferenceId' => (string) $t->getConsultation()?->getId(),
+            'metadata' => [['medisecoursRef' => $reference]],
+        ];
+
+        $response = $this->http->request('POST', $this->pawapayBase() . '/v2/deposits', [
+            'headers' => [
+                'Authorization' => 'Bearer ' . $this->pawapayApiKey,
+                'Content-Type' => 'application/json',
+                'Accept' => 'application/json',
+            ],
+            'json' => $payload,
+            'timeout' => 12,
+        ]);
+        $data = $response->toArray(false);
+        if ($response->getStatusCode() >= 400) {
+            throw new \RuntimeException('Le dépôt PawaPay n\'a pas pu être initié.');
+        }
+        if (strtoupper((string) ($data['status'] ?? '')) === 'REJECTED') {
+            throw new \RuntimeException((string) ($data['failureReason']['failureCode'] ?? 'Dépôt refusé.'));
+        }
+
+        return ['reference' => $reference, 'url' => null, 'statut' => 'EN_ATTENTE'];
+    }
+
+    /** Paystack : page hébergée, clé secrète serveur uniquement. */
+    private function initiatePaystack(PaymentTransaction $t, string $email, string $reference, string $callbackUrl): array
+    {
+        $response = $this->http->request('POST', self::PAYSTACK_URL . '/transaction/initialize', [
+            'headers' => [
+                'Authorization' => 'Bearer ' . $this->paystackSecretKey,
+                'Content-Type' => 'application/json',
+                'Accept' => 'application/json',
+            ],
+            'json' => [
+                'email' => $email,
+                'amount' => (string) ((int) round($t->getMontant() * 100)),
+                'currency' => $this->paystackCurrency,
+                'reference' => $reference,
+                'callback_url' => $callbackUrl,
+                'channels' => ['card'],
+                'metadata' => json_encode(['consultation_id' => $t->getConsultation()?->getId()], JSON_THROW_ON_ERROR),
+            ],
+            'timeout' => 12,
+        ]);
+        $data = $response->toArray(false);
+        if ($response->getStatusCode() >= 400 || ($data['status'] ?? false) !== true) {
+            throw new \RuntimeException('Le paiement Paystack n\'a pas pu être initié.');
+        }
+
+        return [
+            'reference' => $reference,
+            'url' => (string) ($data['data']['authorization_url'] ?? ''),
+            'statut' => 'EN_ATTENTE',
+        ];
+    }
+
     /**
      * Vérification serveur. Ne jamais considérer le retour navigateur comme
      * une preuve de paiement.
@@ -138,6 +238,42 @@ final class PaymentService
      */
     public function verify(PaymentTransaction $transaction): array
     {
+        if ($transaction->getProvider() === PaymentTransaction::PROVIDER_PAWAPAY) {
+            $response = $this->http->request('GET', $this->pawapayBase() . '/v2/deposits/' . rawurlencode($transaction->getReference()), [
+                'headers' => [
+                    'Authorization' => 'Bearer ' . $this->pawapayApiKey,
+                    'Accept' => 'application/json',
+                ],
+                'timeout' => 12,
+            ]);
+            $data = $response->toArray(false);
+            $status = strtoupper((string) ($data['data']['status'] ?? $data['status'] ?? 'PENDING'));
+
+            return [
+                'succes' => $status === 'COMPLETED',
+                'statut' => $status,
+                'message' => (string) ($data['data']['failureReason']['failureCode'] ?? ''),
+            ];
+        }
+        if ($transaction->getProvider() === PaymentTransaction::PROVIDER_PAYSTACK) {
+            $response = $this->http->request('GET', self::PAYSTACK_URL . '/transaction/verify/' . rawurlencode($transaction->getReference()), [
+                'headers' => [
+                    'Authorization' => 'Bearer ' . $this->paystackSecretKey,
+                    'Accept' => 'application/json',
+                ],
+                'timeout' => 12,
+            ]);
+            $data = $response->toArray(false);
+            $payload = is_array($data['data'] ?? null) ? $data['data'] : [];
+            $status = strtolower((string) ($payload['status'] ?? 'pending'));
+            $amountOk = abs(((float) ($payload['amount'] ?? 0) / 100) - $transaction->getMontant()) < 0.5;
+
+            return [
+                'succes' => $status === 'success' && $amountOk,
+                'statut' => $status,
+                'message' => (string) ($payload['gateway_response'] ?? ''),
+            ];
+        }
         if ($transaction->getProvider() === PaymentTransaction::PROVIDER_MTN_MOMO) {
             $response = $this->http->request('GET', $this->mtnBase() . '/collection/v1_0/requesttopay/' . $transaction->getReference(), [
                 'headers' => [
@@ -187,6 +323,56 @@ final class PaymentService
             return hash_equals($this->flutterwaveWebhookHash, $received);
         }
 
+        if ($provider === PaymentTransaction::PROVIDER_PAYSTACK) {
+            $signature = (string) ($headers['paystack-signature'][0] ?? '');
+            if ($signature !== '' && $this->paystackWebhookSecret !== '') {
+                $parts = [];
+                foreach (explode(',', $signature) as $part) {
+                    $kv = explode('=', trim($part), 2);
+                    if (count($kv) === 2) {
+                        $parts[$kv[0]] = trim($kv[1], '"');
+                    }
+                }
+                $timestamp = (string) ($parts['t'] ?? '');
+                if ($timestamp === '' || abs(time() - (int) $timestamp) > 300) {
+                    return false;
+                }
+                $expected = hash_hmac('sha512', $timestamp . '.' . $rawBody, $this->paystackWebhookSecret);
+                foreach (explode(',', (string) ($parts['v1'] ?? '')) as $candidate) {
+                    if (hash_equals($expected, trim($candidate))) {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+            $legacy = (string) ($headers['x-paystack-signature'][0] ?? '');
+
+            return $legacy !== '' && $this->paystackSecretKey !== ''
+                && hash_equals(hash_hmac('sha512', $rawBody, $this->paystackSecretKey), $legacy);
+        }
+
+        if ($provider === PaymentTransaction::PROVIDER_PAWAPAY) {
+            $digest = (string) ($headers['content-digest'][0] ?? '');
+            if ($digest !== '') {
+                $expected = 'sha-512=:' . base64_encode(hash('sha512', $rawBody, true)) . ':';
+                if (!hash_equals($expected, $digest)) {
+                    return false;
+                }
+                $input = (string) ($headers['signature-input'][0] ?? '');
+                if (preg_match('/expires="?(\d+)"?/', $input, $m) && (int) $m[1] < time()) {
+                    return false;
+                }
+
+                return true;
+            }
+            // Les callbacks non signés restent possibles côté PawaPay : le
+            // secret partagé ou la revérification serveur fait alors foi.
+            $secret = (string) ($headers['secret'][0] ?? '');
+
+            return $secret !== '' && $this->paymentSecret !== '' && hash_equals($this->paymentSecret, $secret);
+        }
+
         $secret = $headers['secret'][0] ?? '';
         if ($secret === '' || $this->paymentSecret === '') {
             return false;
@@ -203,6 +389,27 @@ final class PaymentService
         $data = json_decode($rawBody, true);
         if (!is_array($data)) {
             throw new \RuntimeException('Webhook illisible.');
+        }
+
+        if ($provider === PaymentTransaction::PROVIDER_PAWAPAY) {
+            $body = is_array($data['data'] ?? null) ? $data['data'] : $data;
+
+            return [
+                'eventId' => 'deposit:' . (string) ($body['depositId'] ?? '') . ':' . (string) ($body['status'] ?? ''),
+                'reference' => (string) ($body['depositId'] ?? ''),
+                'statut' => strtolower((string) ($body['status'] ?? '')),
+                'montant' => (float) ($body['amount'] ?? 0),
+            ];
+        }
+        if ($provider === PaymentTransaction::PROVIDER_PAYSTACK) {
+            $body = is_array($data['data'] ?? null) ? $data['data'] : [];
+
+            return [
+                'eventId' => (string) ($data['event'] ?? '') . ':' . (string) ($body['reference'] ?? '') . ':' . (string) ($body['id'] ?? ''),
+                'reference' => (string) ($body['reference'] ?? ''),
+                'statut' => (string) ($data['event'] ?? '') === 'charge.success' ? 'success' : strtolower((string) ($body['status'] ?? '')),
+                'montant' => (float) ($body['amount'] ?? 0) / 100,
+            ];
         }
 
         if ($provider === PaymentTransaction::PROVIDER_FLUTTERWAVE) {
@@ -258,6 +465,11 @@ final class PaymentService
     private function mtnBase(): string
     {
         return $this->mtnMode === 'production' ? self::MTN_PRODUCTION : self::MTN_SANDBOX;
+    }
+
+    private function pawapayBase(): string
+    {
+        return $this->pawapayMode === 'production' ? self::PAWAPAY_PRODUCTION : self::PAWAPAY_SANDBOX;
     }
 
     private function mtnToken(): string
