@@ -3,6 +3,7 @@
 import HeroSection from '../components/landing/HeroSection'
 import PartnerSection from '../components/landing/PartnerSection'
 import FeaturesSection from '../components/landing/FeaturesSection'
+import StoriesCarousel from '../components/stories/StoriesCarousel'
 
 /**
  * Accueil — refonte complète « langage Stripe ».
@@ -14,6 +15,7 @@ export default function LandingPage() {
       <HeroSection />
       <PartnerSection />
       <FeaturesSection />
+      <StoriesCarousel />
     </div>
   )
 }

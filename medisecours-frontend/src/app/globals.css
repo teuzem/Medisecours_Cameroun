@@ -2622,3 +2622,72 @@ html.pwa-banner-visible #app-topbar + div {
     transform-origin: 450px 260px;
   }
 }
+
+/* ===== Stories : éditeur canvas et rendu des témoignages ===== */
+.story-prose {
+  font-family: var(--font-sans);
+  color: #35506B;
+  font-size: 16px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.story-prose > * + * { margin-top: 1rem; }
+.story-prose h2,
+.story-prose h3,
+.story-prose h4 {
+  font-family: var(--font-display);
+  color: #102237;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.story-prose h2 { font-size: 1.6rem; }
+.story-prose h3 { font-size: 1.3rem; }
+.story-prose h4 { font-size: 1.1rem; }
+.story-prose strong { color: #102237; font-weight: 700; }
+.story-prose a { color: #3085A2; text-decoration: underline; text-underline-offset: 3px; }
+.story-prose ul,
+.story-prose ol { padding-left: 1.5rem; }
+.story-prose ul { list-style: disc; }
+.story-prose ol { list-style: decimal; }
+.story-prose li p { margin: 0; }
+.story-prose blockquote {
+  border-left: 3px solid #3085A2;
+  padding: 0.25rem 0 0.25rem 1rem;
+  color: #1A3958;
+  font-style: italic;
+}
+.story-prose pre {
+  background: #102237;
+  color: #E8F4F7;
+  padding: 1rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.story-prose code {
+  background: #EDF4F7;
+  padding: 0.1rem 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+.story-prose pre code { background: transparent; color: inherit; padding: 0; }
+.story-prose img { max-width: 100%; height: auto; border: 1px solid #DCE4EA; }
+.story-prose table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.story-prose th,
+.story-prose td { border: 1px solid #DCE4EA; padding: 0.5rem 0.75rem; text-align: left; }
+.story-prose th { background: #F2F7F9; color: #102237; font-weight: 700; }
+.story-prose hr { border: 0; border-top: 1px solid #DCE4EA; }
+.story-prose ul[data-type="taskList"] { list-style: none; padding-left: 0; }
+.story-prose ul[data-type="taskList"] li { display: flex; align-items: flex-start; gap: 0.5rem; }
+.story-editor-content { min-height: 340px; }
+.dark .story-prose { color: rgba(255,255,255,0.78); }
+.dark .story-prose h2,
+.dark .story-prose h3,
+.dark .story-prose h4,
+.dark .story-prose strong { color: #fff; }
+.dark .story-prose th { background: rgba(255,255,255,0.06); color: #fff; }
+.dark .story-prose th,
+.dark .story-prose td,
+.dark .story-prose img { border-color: rgba(255,255,255,0.15); }
+.dark .story-prose blockquote { color: #BFE9F2; }

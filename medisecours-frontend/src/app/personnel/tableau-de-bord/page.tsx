@@ -42,6 +42,7 @@ import {
 } from 'recharts'
 
 import api from '../../../api/axios'
+import StoriesDashboardWidget from '../../../components/stories/StoriesDashboardWidget'
 import RemindersCard from '../../../components/reminders/RemindersCard'
 import { usePhotoSrc } from '../../../hooks/usePhotoSrc'
 import { personnelInitials } from '../../../lib/personnel'
@@ -778,6 +779,8 @@ export default function PersonnelDashboardPage() {
           <NotationChart notation={notation} />
         </section>
       </div>
+
+      <StoriesDashboardWidget />
     </div>
   )
 }

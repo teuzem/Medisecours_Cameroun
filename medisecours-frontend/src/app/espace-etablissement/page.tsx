@@ -56,6 +56,7 @@ import SosStatsPanel from '../../components/espace-etablissement/SosStatsPanel'
 import AffiliationsPanel from '../../components/espace-etablissement/AffiliationsPanel'
 import LaboratoirePanel from '../../components/espace-etablissement/LaboratoirePanel'
 import PersonnelValidationPanel from '../../components/espace-etablissement/PersonnelValidationPanel'
+import StoriesDashboardWidget from '../../components/stories/StoriesDashboardWidget'
 import PanelErrorBoundary from '../../components/ui/PanelErrorBoundary'
 import { useAuth } from '../../hooks/useAuth'
 import { destinationForUser } from '../../lib/auth-routing'
@@ -1243,6 +1244,7 @@ export default function EtablissementEspacePage() {
                 handleFicheSaved={handleFicheSaved}
               />
               </PanelErrorBoundary>
+              <StoriesDashboardWidget />
             </>
           )}
           </div>

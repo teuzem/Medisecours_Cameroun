@@ -36,6 +36,7 @@ import {
   UNREAD_MESSAGES_KEY,
   UNREAD_NOTIFICATIONS_KEY,
 } from '../../lib/keys'
+import StoriesDashboardWidget from '../../components/stories/StoriesDashboardWidget'
 import GlassCard from '../../components/ui/GlassCard'
 import RemindersCard from '../../components/reminders/RemindersCard'
 import StatCard from '../../components/ui/StatCard'
@@ -527,6 +528,10 @@ export default function PatientHomePage() {
           </div>
         )}
       </GlassCard>
+
+      <div className="mt-4">
+        <StoriesDashboardWidget />
+      </div>
     </div>
   )
 }

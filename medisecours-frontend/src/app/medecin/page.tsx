@@ -14,6 +14,7 @@ import {
   Siren,
 } from 'lucide-react'
 import api from '../../api/axios'
+import StoriesDashboardWidget from '../../components/stories/StoriesDashboardWidget'
 import RemindersCard from '../../components/reminders/RemindersCard'
 import { useAuth } from '../../hooks/useAuth'
 import { useWebSocket } from '../../hooks/useWebSocket'
@@ -591,6 +592,10 @@ export default function MedecinDashboard() {
           </div>
         </div>
       </aside>
+
+      <div className="mx-auto mt-4 w-full max-w-[1400px] px-4 pb-6 sm:px-6">
+        <StoriesDashboardWidget />
+      </div>
     </div>
   )
 }

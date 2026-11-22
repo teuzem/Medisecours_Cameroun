@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/maladies', changeFrequency: 'weekly', priority: 0.9 },
     { path: '/categories', changeFrequency: 'weekly', priority: 0.7 },
     { path: '/carte', changeFrequency: 'daily', priority: 0.8 },
+    { path: '/stories', changeFrequency: 'daily', priority: 0.8 },
     { path: '/centres', changeFrequency: 'daily', priority: 0.7 },
     { path: '/medecins', changeFrequency: 'daily', priority: 0.7 },
     { path: '/personnels', changeFrequency: 'daily', priority: 0.6 },

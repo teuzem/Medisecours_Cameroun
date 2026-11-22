@@ -74,6 +74,8 @@ security:
         - { path: ^/api/public/partenaires, methods: [GET], roles: PUBLIC_ACCESS }
         # Commentaires du fil d'activité : lecture publique, écriture authentifiée.
         - { path: ^/api/publications/[0-9]+/commentaires$, methods: [GET], roles: PUBLIC_ACCESS }
+        # Témoignages publics (lecture seule) : carrousel, liste et détail.
+        - { path: ^/api/stories, methods: [GET], roles: PUBLIC_ACCESS }
         # Le controleur autorise les medias publics et protege lui-meme les fichiers prives.
         - { path: ^/api/media_objects/[0-9]+/download$, methods: [GET], roles: PUBLIC_ACCESS }
 

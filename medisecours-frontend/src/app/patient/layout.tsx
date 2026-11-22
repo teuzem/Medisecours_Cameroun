@@ -19,6 +19,7 @@ import {
   LogOut,
   Menu,
   MessageCircle,
+  PenLine,
   Settings,
   ShieldCheck,
   Siren,
@@ -71,6 +72,7 @@ const NAV_GROUPS: NavGroup[] = [
     labelKey: 'patient.layout.groupeSante',
     items: [
       { href: '/patient/etablissements', key: 'etablissements', icon: Building2 },
+      { href: '/stories/me', key: 'stories', icon: PenLine },
       { href: '/patient/favoris', key: 'favoris', icon: Heart },
       { href: '/patient/avis', key: 'avis', icon: Star },
     ],
@@ -94,6 +96,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/patient/maternite': 'maternite',
   '/patient/vaccination-enfant': 'vaccinationEnfant',
   '/patient/etablissements': 'etablissements',
+  '/stories/me': 'stories',
   '/patient/favoris': 'favoris',
   '/patient/avis': 'avis',
   '/patient/messages': 'messages',
