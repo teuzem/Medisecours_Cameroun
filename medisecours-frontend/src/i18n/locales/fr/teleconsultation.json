@@ -101,7 +101,13 @@
       "duration": "Durée en minutes",
       "active": "Actif",
       "save": "Enregistrer le tarif",
-      "saved": "Tarif enregistré."
+      "saved": "Tarif enregistré.",
+      "search": "Rechercher un service ou une spécialité",
+      "declare": "Ajouter aux services de l'établissement",
+      "declared": "Service proposé",
+      "hours": "Horaires du service",
+      "serviceAdded": "Service ajouté.",
+      "allServices": "Tous les services"
     },
     "analytics": {
       "consultations": "Consultations",

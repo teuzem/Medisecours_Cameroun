@@ -101,7 +101,13 @@
       "duration": "Duration in minutes",
       "active": "Active",
       "save": "Save the fee",
-      "saved": "Fee saved."
+      "saved": "Fee saved.",
+      "search": "Search a service or specialty",
+      "declare": "Add to the facility services",
+      "declared": "Offered service",
+      "hours": "Service hours",
+      "serviceAdded": "Service added.",
+      "allServices": "All services"
     },
     "analytics": {
       "consultations": "Consultations",

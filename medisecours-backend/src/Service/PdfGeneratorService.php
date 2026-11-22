@@ -102,6 +102,18 @@ class PdfGeneratorService
         return $dompdf->output();
     }
 
+    /** Facture officielle avec mentions OHADA, cachet et signature du manager. */
+    public function generateInvoicePdf(array $data): string
+    {
+        $options = $this->options();
+        $dompdf = new Dompdf($options);
+        $dompdf->loadHtml($this->twig->render('facture/pdf.html.twig', $this->withDefaults($data)));
+        $dompdf->setPaper('A4', 'portrait');
+        $dompdf->render();
+
+        return $dompdf->output();
+    }
+
     private function options(): Options
     {
         $options = new Options();

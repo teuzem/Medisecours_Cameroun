@@ -29,6 +29,7 @@ final class TeleconsultationService
         private readonly NotificationService $notifications,
         private readonly TeleconsultationMailerService $mailer,
         private readonly ConsultationReminderService $reminders,
+        private readonly InvoiceService $invoices,
         private readonly LoggerInterface $logger,
     ) {
     }
@@ -73,6 +74,25 @@ final class TeleconsultationService
         }
 
         $created = null;
+        if ($centre !== null) {
+            $details = $centre->getHorairesDetails();
+            $names = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+            $day = $names[(int) $start->format('w')];
+            $weekly = is_array($details) && is_array($details['weekly'] ?? null) ? $details['weekly'] : null;
+            if (is_array($weekly) && isset($weekly[$day]) && is_array($weekly[$day])) {
+                $row = $weekly[$day];
+                if (!empty($row['closed'])) {
+                    throw new BadRequestHttpException('L\'établissement est fermé ce jour-là.');
+                }
+                $open = (string) ($row['open'] ?? '');
+                $close = (string) ($row['close'] ?? '');
+                if ($open !== '' && $close !== ''
+                    && ($start->format('H:i') < $open || $end->format('H:i') > $close)) {
+                    throw new BadRequestHttpException('Ce créneau est en dehors des horaires d\'ouverture.');
+                }
+            }
+        }
+
         $this->em->wrapInTransaction(function () use (&$created, $patient, $medecin, $centre, $tarif, $specialite, $start, $end, $provider, $data): void {
             $this->availability->assertFree($medecin, $start, $end);
 
@@ -223,6 +243,11 @@ final class TeleconsultationService
         $this->notify($consultation, 'Consultation confirmée', 'Le lien de réunion est disponible dans votre consultation.', true);
         $this->mailer->sendConfirmation($consultation, $consultation->getPatient(), 'patient');
         $this->mailer->sendConfirmation($consultation, $doctor, 'medecin');
+
+        $invoice = $this->invoices->generate($transaction);
+        if ($invoice !== null && $invoice['pdf'] !== '') {
+            $this->mailer->sendPaymentConfirmation($consultation, $consultation->getPatient(), $invoice['numero'], $invoice['pdf']);
+        }
     }
 
     public function cancel(Consultation $consultation): void

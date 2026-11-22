@@ -2,13 +2,17 @@
 
 ## Parcours complet
 
+L'établissement déclare les services qu'il propose. Le module de tarification lit ces services, leurs horaires propres, les tarifs déjà enregistrés et un référentiel de spécialités. La recherche est faite côté serveur pendant la saisie, ce qui reste rapide même avec des dizaines de lignes. Les créneaux proposés aux patients tiennent compte des horaires d'ouverture de l'établissement et des horaires propres au service choisi.
+
 Le médecin renseigne ses créneaux hebdomadaires dans son espace. Il peut ajouter une date précise pour une exception et déclarer un congé, un jour férié ou une maladie. Les blocs qui se touchent sont fusionnés, et les chevauchements sont interdits à l'enregistrement.
 
 Le patient choisit un médecin, une date et un créneau libre. Le tarif vient de la configuration de l'établissement pour la spécialité, en FCFA. Le montant est enregistré sur la consultation avant tout paiement.
 
 Le paiement utilise Flutterwave ou MTN Mobile Money direct. Les clés ne sont jamais envoyées au navigateur. Le webhook déclenche la vérification, mais seul l'appel de vérification côté serveur fait foi. Le montant, la devise et la référence locale sont contrôlés avant validation. Les événements de webhook sont enregistrés avec une clé unique pour éviter les doublons.
 
-Après validation, le lien de réunion est créé chez le fournisseur choisi par le patient, Google Meet ou Zoom. Le patient et le médecin reçoivent le même email avec le lien, puis une notification sur leurs appareils. Le lien reste dans la fiche de consultation et ne s'ouvre que cinq minutes avant l'heure prévue.
+Après validation, une facture est numérotée séquentiellement et générée en PDF. Elle porte l'identité, l'adresse, le NIU et le RCCM de l'établissement, l'identité du patient, le détail de la prestation, le montant hors taxes, la mention d'exonération de TVA, le total en FCFA, le cachet et la signature du responsable. Elle est jointe à l'email de confirmation de paiement envoyé au patient.
+
+Le lien de réunion est ensuite créé chez le fournisseur choisi par le patient, Google Meet ou Zoom. Le patient et le médecin reçoivent le même email avec le lien, puis une notification sur leurs appareils. Le lien reste dans la fiche de consultation et ne s'ouvre que cinq minutes avant l'heure prévue.
 
 Les rappels sont calculés à la réservation pour les deux participants. Les paliers sont 24 heures, 2 heures, 1 heure, 30 minutes et 15 minutes. Les paliers déjà passés sont écartés. Une consultation dans quarante minutes ne reçoit donc que les rappels de 30 et 15 minutes. Chaque rappel est envoyé une seule fois grâce à une clé unique par consultation, destinataire et palier. La commande `app:send-consultation-reminders` tourne chaque minute dans le conteneur.
 

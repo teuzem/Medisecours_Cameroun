@@ -108,11 +108,24 @@ class TeleconsultationController extends AbstractController
         $minutes = min(240, max(5, (int) $request->query->get('duree', 30)));
         $centreId = (int) $request->query->get('centre', 0);
         $centre = $centreId > 0 ? $this->em->getRepository(CentreDeSante::class)->find($centreId) : null;
+        $slots = $this->availability->slots($medecin, $date, $minutes, $centre instanceof CentreDeSante ? $centre : null);
+        if ($centre instanceof CentreDeSante) {
+            $opening = $this->openingFor($centre, $date, (string) $request->query->get('service', ''));
+            $slots = array_values(array_filter($slots, static function (array $slot) use ($opening): bool {
+                if ($opening === null) {
+                    return false;
+                }
+                $start = substr($slot['start'], 11, 5);
+                $end = substr($slot['end'], 11, 5);
+
+                return $start >= $opening[0] && $end <= $opening[1];
+            }));
+        }
 
         return new JsonResponse([
             'date' => $date->format('Y-m-d'),
             'duree' => $minutes,
-            'creneaux' => $this->availability->slots($medecin, $date, $minutes, $centre instanceof CentreDeSante ? $centre : null),
+            'creneaux' => $slots,
         ]);
     }
 
@@ -241,6 +254,134 @@ class TeleconsultationController extends AbstractController
     // -----------------------------------------------------------------
     // Tarifs
     // -----------------------------------------------------------------
+
+    /**
+     * Catalogue des services : ceux déclarés par l'établissement, ceux qui
+     * ont des horaires propres, ceux déjà tarifés, et un référentiel large.
+     * La recherche est faite côté serveur pour rester rapide sur de longues
+     * listes.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function serviceCatalog(CentreDeSante $centre): array
+    {
+        $reference = [
+            'Médecine générale', 'Consultation médicale', 'Urgences', 'Soins intensifs', 'Réanimation',
+            'Chirurgie générale', 'Chirurgie orthopédique', 'Chirurgie pédiatrique', 'Neurochirurgie',
+            'Cardiologie', 'Pneumologie', 'Gastro-entérologie', 'Endocrinologie', 'Neurologie',
+            'Dermatologie', 'Ophtalmologie', 'ORL', 'Stomatologie', 'Rhumatologie', 'Néphrologie',
+            'Hématologie', 'Oncologie', 'Radiothérapie', 'Psychiatrie', 'Psychologie clinique',
+            'Pédiatrie', 'Néonatologie', 'Maternité', 'Obstétrique', 'Gynécologie', 'Planning familial',
+            'Sage-femme', 'Nutrition', 'Diabétologie', 'Allergologie', 'Infectiologie', 'Tropicale', 'Médecine du travail',
+            'Laboratoire', 'Imagerie médicale', 'Échographie', 'Radiologie', 'Scanner', 'IRM',
+            'Pharmacie', 'Kinésithérapie', 'Rééducation', 'Orthophonie', 'Soins infirmiers',
+            'Pansements', 'Vaccination', 'Nursing', 'Consultation prénatale', 'Suivi postnatal',
+            'Dépistage cancer', 'Dépistage VIH', 'Paludisme', 'Tuberculose', 'Médecine du travail',
+            'Téléconsultation', 'Télémédecine', 'Consultation à domicile', 'Ambulance', 'Transport médical',
+        ];
+        $declared = array_map('strval', $centre->getServices() ?? []);
+        $hours = $centre->getHorairesDetails();
+        $hourServices = [];
+        if (is_array($hours) && isset($hours['services']) && is_array($hours['services'])) {
+            foreach ($hours['services'] as $entry) {
+                if (is_array($entry) && isset($entry['nom'])) {
+                    $hourServices[(string) $entry['nom']] = $entry;
+                }
+            }
+        }
+        $tariffs = $this->em->getRepository(ConsultationTarif::class)->findBy(['centre' => $centre]);
+        $tarifByService = [];
+        foreach ($tariffs as $tarif) {
+            $tarifByService[$tarif->getSpecialite()] = $tarif;
+        }
+        $names = array_unique(array_merge($declared, array_keys($hourServices), array_keys($tarifByService), $reference));
+        sort($names, SORT_NATURAL | SORT_FLAG_CASE);
+
+        $items = [];
+        foreach ($names as $name) {
+            $name = trim($name);
+            if ($name === '') {
+                continue;
+            }
+            $tarif = $tarifByService[$name] ?? null;
+            $items[] = [
+                'nom' => $name,
+                'declare' => in_array($name, $declared, true),
+                'horaires' => $hourServices[$name]['weekly'] ?? null,
+                'note' => $hourServices[$name]['note'] ?? null,
+                'tarif' => $tarif instanceof ConsultationTarif ? [
+                    'id' => $tarif->getId(),
+                    'montant' => $tarif->getMontant(),
+                    'dureeMinutes' => $tarif->getDureeMinutes(),
+                    'actif' => $tarif->isActif(),
+                ] : null,
+            ];
+        }
+
+        return $items;
+    }
+
+    #[Route('/api/teleconsultation/services', name: 'api_teleconsultation_services', methods: ['GET'])]
+    public function services(Request $request): JsonResponse
+    {
+        $centreId = (int) $request->query->get('centre', 0);
+        if ($centreId <= 0 && $this->user() instanceof EtablissementManager) {
+            $centreId = (int) ($this->equipe->findManagedCentre($this->user())?->getId() ?? 0);
+        }
+        $centre = $this->em->getRepository(CentreDeSante::class)->find($centreId);
+        if (!$centre instanceof CentreDeSante) {
+            throw new BadRequestHttpException('Établissement introuvable.');
+        }
+        $items = $this->serviceCatalog($centre);
+        $query = trim(mb_strtolower((string) $request->query->get('q', '')));
+        if ($query !== '') {
+            $query = str_replace(['à', 'â', 'é', 'è', 'ê', 'î', 'ô', 'ù', 'û', 'ç'], ['a', 'a', 'e', 'e', 'e', 'i', 'o', 'u', 'u', 'c'], $query);
+            $items = array_values(array_filter($items, static function (array $item) use ($query): bool {
+                $name = mb_strtolower(str_replace(['à', 'â', 'é', 'è', 'ê', 'î', 'ô', 'ù', 'û', 'ç'], ['a', 'a', 'e', 'e', 'e', 'i', 'o', 'u', 'u', 'c'], (string) $item['nom']));
+
+                return str_contains($name, $query);
+            }));
+        }
+
+        return new JsonResponse(['items' => $items, 'total' => count($items)]);
+    }
+
+    #[Route('/api/teleconsultation/services', name: 'api_teleconsultation_services_save', methods: ['POST'])]
+    public function saveService(Request $request): JsonResponse
+    {
+        $centre = $this->manager($request);
+        $data = $request->toArray();
+        $nom = trim((string) ($data['nom'] ?? ''));
+        if ($nom === '') {
+            throw new BadRequestHttpException('Le nom du service est obligatoire.');
+        }
+        $services = $centre->getServices() ?? [];
+        if (!in_array($nom, $services, true)) {
+            $services[] = $nom;
+            $centre->setServices($services);
+        }
+        if (isset($data['horaires']) && is_array($data['horaires'])) {
+            $details = $centre->getHorairesDetails() ?? [];
+            if (!isset($details['services']) || !is_array($details['services'])) {
+                $details['services'] = [];
+            }
+            $updated = false;
+            foreach ($details['services'] as $index => $entry) {
+                if (is_array($entry) && ($entry['nom'] ?? '') === $nom) {
+                    $details['services'][$index]['weekly'] = $data['horaires'];
+                    $updated = true;
+                    break;
+                }
+            }
+            if (!$updated) {
+                $details['services'][] = ['nom' => $nom, 'weekly' => $data['horaires']];
+            }
+            $centre->setHorairesDetails($details);
+        }
+        $this->em->flush();
+
+        return new JsonResponse(['ok' => true, 'nom' => $nom], Response::HTTP_CREATED);
+    }
 
     #[Route('/api/teleconsultation/tarifs', name: 'api_teleconsultation_tarifs', methods: ['GET'])]
     public function tarifs(Request $request): JsonResponse
@@ -371,6 +512,8 @@ class TeleconsultationController extends AbstractController
                 'statut' => $t->getStatut(),
                 'url' => $t->getUrlPaiement(),
                 'createdAt' => $t->getCreatedAt()->format('c'),
+                'numeroFacture' => $t->getNumeroFacture(),
+                'factureGenereeAt' => $t->getFactureGenereeAt()?->format('c'),
             ], $rows),
         ]);
     }
@@ -594,6 +737,40 @@ class TeleconsultationController extends AbstractController
             $medecin,
             $days,
         ));
+    }
+
+    /** @return array{0: string, 1: string}|null */
+    private function openingFor(CentreDeSante $centre, \DateTimeImmutable $date, string $service): ?array
+    {
+        $names = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+        $day = $names[(int) $date->format('w')];
+        $details = $centre->getHorairesDetails();
+        if (!is_array($details)) {
+            return ['08:00', '18:00'];
+        }
+        $source = null;
+        if ($service !== '' && isset($details['services']) && is_array($details['services'])) {
+            foreach ($details['services'] as $entry) {
+                if (is_array($entry) && ($entry['nom'] ?? '') === $service) {
+                    $source = is_array($entry['weekly'] ?? null) ? $entry['weekly'] : null;
+                    break;
+                }
+            }
+        }
+        if ($source === null) {
+            $source = is_array($details['weekly'] ?? null) ? $details['weekly'] : null;
+        }
+        if ($source === null || !isset($source[$day]) || !is_array($source[$day])) {
+            return ['08:00', '18:00'];
+        }
+        $row = $source[$day];
+        if (!empty($row['closed'])) {
+            return null;
+        }
+        $open = (string) ($row['open'] ?? '');
+        $close = (string) ($row['close'] ?? '');
+
+        return $open !== '' && $close !== '' ? [$open, $close] : ['08:00', '18:00'];
     }
 
     private function findMedecin(string $id): Medecin

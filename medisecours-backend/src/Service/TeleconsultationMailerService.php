@@ -95,6 +95,50 @@ final class TeleconsultationMailerService
         return $this->send($recipient, 'Rappel de consultation', $html, $consultation, 'rappel-' . $offsetMinutes);
     }
 
+    public function sendPaymentConfirmation(Consultation $consultation, User $recipient, string $invoiceNumber, string $pdfBytes): bool
+    {
+        if (!$this->enabled() || !$recipient->getEmail()) {
+            return false;
+        }
+        $etablissement = $consultation->getEtablissement();
+        $nomEtablissement = $etablissement?->getNom() ?? 'l’établissement';
+        $when = $consultation->getDateDebut()?->format('d/m/Y à H:i') ?? '';
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($recipient) . '</p>'
+            . '<p>Le paiement de votre consultation est confirmé. La facture est jointe à ce message.</p>'
+            . EmailBrand::callout(
+                'Facture : <strong>' . EmailBrand::escape($invoiceNumber) . '</strong><br>'
+                . 'Date : <strong>' . EmailBrand::escape($when) . '</strong><br>'
+                . 'Montant : <strong>' . EmailBrand::escape(number_format($consultation->getMontant(), 0, ',', ' ') . ' FCFA') . '</strong><br>'
+                . 'Établissement : <strong>' . EmailBrand::escape($nomEtablissement) . '</strong>'
+            );
+        if ($consultation->getMeetingUrl() !== null && $consultation->getMeetingUrl() !== '') {
+            $body .= EmailBrand::ctaButton($consultation->getMeetingUrl(), 'Ouvrir la réunion');
+        }
+        $html = EmailBrand::layout(
+            'Paiement confirmé et facture',
+            'Votre consultation est payée. La facture officielle est en pièce jointe.',
+            $body,
+            'Vous recevez cet email parce que le paiement de votre consultation a été validé.',
+            $this->appUrl,
+            $etablissement,
+        );
+
+        try {
+            $email = (new Email())
+                ->to((string) $recipient->getEmail())
+                ->subject('Votre consultation est payée - facture ' . $invoiceNumber)
+                ->html($html)
+                ->attach($pdfBytes, 'facture-' . preg_replace('/[^A-Za-z0-9_-]/', '', $invoiceNumber) . '.pdf', 'application/pdf');
+            $this->mailer->send($email);
+
+            return true;
+        } catch (\Throwable $e) {
+            $this->logger->error('Email de confirmation de paiement impossible', ['error' => $e->getMessage()]);
+
+            return false;
+        }
+    }
+
     private function send(User $recipient, string $subject, string $html, Consultation $consultation, string $tag): bool
     {
         try {

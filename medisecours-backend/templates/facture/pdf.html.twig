@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Facture {{ numero }}</title>
+<style>
+  @page { margin: 14mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Helvetica, Arial, sans-serif; color: #1F2A37; font-size: 10px; line-height: 1.45; }
+  .top { border-bottom: 3px solid #102237; padding-bottom: 12px; margin-bottom: 16px; }
+  .brand { display: table; width: 100%; }
+  .brand-cell { display: table-cell; vertical-align: top; }
+  .brand-right { text-align: right; }
+  .logo { max-height: 46px; max-width: 100px; }
+  .nom { font-size: 16px; font-weight: bold; color: #102237; }
+  .legale { color: #52627A; font-size: 9px; margin-top: 3px; }
+  .titre { font-size: 18px; font-weight: bold; color: #102237; margin-top: 8px; }
+  .reference { color: #52627A; font-size: 9px; }
+  .blocs { display: table; width: 100%; margin-bottom: 16px; }
+  .bloc { display: table-cell; width: 50%; vertical-align: top; padding-right: 16px; }
+  .bloc-droit { padding-right: 0; padding-left: 16px; }
+  .label { font-size: 8px; text-transform: uppercase; color: #6B7280; font-weight: bold; margin-bottom: 3px; }
+  .valeur { font-weight: bold; color: #102237; }
+  table.lignes { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  table.lignes th { background: #102237; color: #fff; text-align: left; padding: 7px 8px; font-size: 9px; }
+  table.lignes td { padding: 8px; border-bottom: 1px solid #E3E8EF; vertical-align: top; }
+  .right { text-align: right; }
+  .totaux { margin-left: auto; width: 260px; margin-top: 12px; border-collapse: collapse; }
+  .totaux td { padding: 5px 8px; border-bottom: 1px solid #E3E8EF; }
+  .totaux .net { font-size: 13px; font-weight: bold; color: #102237; border-top: 2px solid #102237; }
+  .reglement { margin-top: 14px; padding: 10px 12px; border-left: 3px solid #10B981; background: #F3FBF8; }
+  .mention { margin-top: 14px; font-size: 8px; color: #6B7280; font-style: italic; }
+  .signatures { display: table; width: 100%; margin-top: 30px; }
+  .signature-cell { display: table-cell; width: 50%; vertical-align: bottom; text-align: center; }
+  .cachet { max-height: 80px; max-width: 80px; }
+  .ligne-signature { border-top: 1px solid #102237; width: 80%; margin: 26px auto 5px auto; padding-top: 5px; }
+  .pied { margin-top: 18px; border-top: 1px solid #E3E8EF; padding-top: 8px; font-size: 8px; color: #6B7280; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">
+      <div class="brand-cell">
+        {% if logoDataUri %}<img class="logo" src="{{ logoDataUri }}" alt="">{% endif %}
+        <div class="nom">{{ etablissementNom }}</div>
+        <div class="legale">
+          {{ etablissementAdresse|default('') }}{% if etablissementQuartier %}, {{ etablissementQuartier }}{% endif %}<br>
+          {% if etablissementVille %}{{ etablissementVille }}{% endif %}{% if etablissementRegion %}, {{ etablissementRegion }}{% endif %}<br>
+          {% if telephone %}Tél. {{ telephone }}{% endif %}{% if email %} · {{ email }}{% endif %}
+        </div>
+      </div>
+      <div class="brand-cell brand-right">
+        <div class="titre">FACTURE</div>
+        <div class="reference">N° {{ numero }}</div>
+        <div class="reference">Date : {{ date }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="blocs">
+    <div class="bloc">
+      <div class="label">Émetteur</div>
+      <div class="valeur">{{ etablissementNom }}</div>
+      <div>{{ etablissementAdresse|default('') }} {% if etablissementQuartier %}{{ etablissementQuartier }}{% endif %}</div>
+      <div>{% if etablissementVille %}{{ etablissementVille }}{% endif %}{% if etablissementRegion %}, {{ etablissementRegion }}{% endif %}{% if etablissementPays %}, {{ etablissementPays }}{% endif %}</div>
+      <div>NIU : {{ niu|default('—') }} · RCCM : {{ rccm|default('—') }}</div>
+      {% if agrement %}<div>Agrément : {{ agrement }}</div>{% endif %}
+    </div>
+    <div class="bloc bloc-droit">
+      <div class="label">Client</div>
+      <div class="valeur">{{ clientNom }}</div>
+      <div>{{ clientTelephone|default('') }}</div>
+      <div>{{ clientEmail|default('') }}</div>
+      {% if clientAdresse %}<div>{{ clientAdresse }}</div>{% endif %}
+      {% if clientNiu %}<div>NIU : {{ clientNiu }}</div>{% endif %}
+    </div>
+  </div>
+
+  <table class="lignes">
+    <thead>
+      <tr>
+        <th>Désignation</th>
+        <th class="right">Qté</th>
+        <th class="right">P.U. ({{ devise }})</th>
+        <th class="right">Montant ({{ devise }})</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ligne in lignes %}
+      <tr>
+        <td><strong>{{ ligne.designation }}</strong>{% if ligne.detail %}<br>{{ ligne.detail }}{% endif %}</td>
+        <td class="right">{{ ligne.quantite }}</td>
+        <td class="right">{{ ligne.prixUnitaire|number_format(0, ',', ' ') }}</td>
+        <td class="right">{{ ligne.montant|number_format(0, ',', ' ') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <table class="totaux">
+    <tr><td>Total hors taxes</td><td class="right">{{ totalHt|number_format(0, ',', ' ') }} {{ devise }}</td></tr>
+    <tr><td>{{ tvaLabel }}</td><td class="right">{{ tvaMontant|number_format(0, ',', ' ') }} {{ devise }}</td></tr>
+    <tr><td class="net">Total à payer</td><td class="right net">{{ totalTtc|number_format(0, ',', ' ') }} {{ devise }}</td></tr>
+  </table>
+
+  <div class="reglement">
+    <strong>Règlement :</strong> {{ moyenPaiement }} · Référence {{ referencePaiement }} · Payée le {{ datePaiement }}.
+  </div>
+
+  <p class="mention">Facture établie conformément à l'Acte uniforme de l'OHADA relatif au droit comptable et à l'information financière. Prestation de soins exonérée de TVA en application de la réglementation en vigueur. La présente facture fait foi jusqu'à preuve du contraire.</p>
+
+  <div class="signatures">
+    <div class="signature-cell">
+      {% if cachetDataUri %}<img class="cachet" src="{{ cachetDataUri }}" alt="Cachet officiel">{% endif %}
+    </div>
+    <div class="signature-cell">
+      <div class="ligne-signature">
+        <strong>{{ signataireNom }}</strong><br>
+        <span style="color:#6B7280">{{ signataireFonction }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pied">{{ etablissementNom }} · {{ etablissementStatut|default('Établissement de santé') }} · Propulsé par MediSecours+</div>
+</body>
+</html>

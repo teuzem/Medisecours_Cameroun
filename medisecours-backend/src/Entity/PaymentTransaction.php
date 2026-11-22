@@ -68,6 +68,12 @@ class PaymentTransaction
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $valideeAt = null;
 
+    #[ORM\Column(length: 60, nullable: true)]
+    private ?string $numeroFacture = null;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $factureGenereeAt = null;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
@@ -97,4 +103,8 @@ class PaymentTransaction
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
     public function getValideeAt(): ?\DateTimeImmutable { return $this->valideeAt; }
     public function setValideeAt(?\DateTimeImmutable $date): static { $this->valideeAt = $date; return $this; }
+    public function getNumeroFacture(): ?string { return $this->numeroFacture; }
+    public function setNumeroFacture(?string $numero): static { $this->numeroFacture = $numero; return $this; }
+    public function getFactureGenereeAt(): ?\DateTimeImmutable { return $this->factureGenereeAt; }
+    public function setFactureGenereeAt(?\DateTimeImmutable $date): static { $this->factureGenereeAt = $date; return $this; }
 }

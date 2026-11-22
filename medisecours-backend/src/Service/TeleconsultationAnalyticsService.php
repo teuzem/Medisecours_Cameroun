@@ -23,25 +23,22 @@ final class TeleconsultationAnalyticsService
     {
         $since = (new \DateTimeImmutable())->modify('-' . max(1, min(365, $days)) . ' days');
         $where = ['c.dateDebut >= :since'];
-        $params = ['since' => $since];
         if ($centre !== null) {
             $where[] = 'c.etablissement = :centre';
-            $params['centre'] = $centre;
         }
         if ($medecin !== null) {
             $where[] = 'c.medecin = :medecin';
-            $params['medecin'] = $medecin;
         }
         $clause = implode(' AND ', $where);
 
-        $rows = $this->em->createQueryBuilder()
+        $rowsQuery = $this->em->createQueryBuilder()
             ->select('c.statutRendezVous AS statut', 'COUNT(c.id) AS total', 'SUM(c.montant) AS montant')
             ->from(Consultation::class, 'c')
             ->where($clause)
             ->groupBy('c.statutRendezVous')
-            ->setParameters(new \Doctrine\Common\Collections\ArrayCollection($params))
-            ->getQuery()
-            ->getArrayResult();
+            ->setParameter('since', $since);
+        $this->scope($rowsQuery, $centre, $medecin);
+        $rows = $rowsQuery->getQuery()->getArrayResult();
 
         $byStatus = [];
         $total = 0;
@@ -52,27 +49,31 @@ final class TeleconsultationAnalyticsService
             $revenue += (float) ($row['montant'] ?? 0);
         }
 
-        $paid = $this->em->createQueryBuilder()
+        $paidQuery = $this->em->createQueryBuilder()
             ->select('COUNT(p.id) AS total', 'SUM(p.montant) AS montant')
             ->from(PaymentTransaction::class, 'p')
             ->join('p.consultation', 'c')
             ->where($clause)
             ->andWhere('p.statut = :succes')
-            ->setParameters(new \Doctrine\Common\Collections\ArrayCollection($params + ['succes' => PaymentTransaction::STATUT_SUCCES]))
-            ->getQuery()
-            ->getArrayResult()[0] ?? [];
+            ->setParameter('succes', PaymentTransaction::STATUT_SUCCES)
+            ->setParameter('since', $since);
+        $this->scope($paidQuery, $centre, $medecin);
+        $paid = $paidQuery->getQuery()->getArrayResult()[0] ?? [];
 
-        $byDay = $this->em->createQueryBuilder()
-            ->select('SUBSTRING(c.dateDebut, 1, 10) AS jour', 'COUNT(c.id) AS total')
-            ->from(Consultation::class, 'c')
-            ->where($clause)
-            ->groupBy('jour')
-            ->orderBy('jour', 'ASC')
-            ->setParameters(new \Doctrine\Common\Collections\ArrayCollection($params))
-            ->getQuery()
-            ->getArrayResult();
+        $sql = "SELECT SUBSTRING(date_debut::text, 1, 10) AS jour, COUNT(*) AS total FROM consultation WHERE date_debut >= :since";
+        $sqlParams = ['since' => $since->format('Y-m-d H:i:s')];
+        if ($centre !== null) {
+            $sql .= ' AND etablissement_id = :centre';
+            $sqlParams['centre'] = $centre->getId();
+        }
+        if ($medecin !== null) {
+            $sql .= ' AND medecin_id = :medecin';
+            $sqlParams['medecin'] = $medecin->getId();
+        }
+        $sql .= ' GROUP BY jour ORDER BY jour ASC';
+        $byDay = $this->em->getConnection()->executeQuery($sql, $sqlParams)->fetchAllAssociative();
 
-        $byDoctor = $this->em->createQueryBuilder()
+        $doctorQuery = $this->em->createQueryBuilder()
             ->select('m.id AS medecinId', 'm.nom AS nom', 'm.prenom AS prenom', 'COUNT(c.id) AS total', 'SUM(c.montant) AS montant')
             ->from(Consultation::class, 'c')
             ->join('c.medecin', 'm')
@@ -80,9 +81,9 @@ final class TeleconsultationAnalyticsService
             ->groupBy('m.id', 'm.nom', 'm.prenom')
             ->orderBy('total', 'DESC')
             ->setMaxResults(20)
-            ->setParameters(new \Doctrine\Common\Collections\ArrayCollection($params))
-            ->getQuery()
-            ->getArrayResult();
+            ->setParameter('since', $since);
+        $this->scope($doctorQuery, $centre, $medecin);
+        $byDoctor = $doctorQuery->getQuery()->getArrayResult();
 
         return [
             'periodeJours' => $days,
@@ -94,5 +95,15 @@ final class TeleconsultationAnalyticsService
             'parJour' => $byDay,
             'parMedecin' => $byDoctor,
         ];
+    }
+
+    private function scope(\Doctrine\ORM\QueryBuilder $query, ?CentreDeSante $centre, ?Medecin $medecin): void
+    {
+        if ($centre !== null) {
+            $query->setParameter('centre', $centre);
+        }
+        if ($medecin !== null) {
+            $query->setParameter('medecin', $medecin);
+        }
     }
 }
