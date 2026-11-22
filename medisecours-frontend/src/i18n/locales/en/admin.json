@@ -41,7 +41,9 @@
         "demandesTitle": "Contact requests",
         "demandesSubtitle": "Messages received through the public form.",
         "promotionsTitle": "Administrator promotions",
-        "promotionsSubtitle": "Grant or revoke the administrator role for team members."
+        "promotionsSubtitle": "Grant or revoke the administrator role for team members.",
+        "visitingHoursTitle": "Visiting hours",
+        "visitingHoursSubtitle": "Visiting slots published by every facility."
       },
       "fallbackTitle": "Administration",
       "fallbackSubtitle": "Global platform management",
@@ -59,7 +61,8 @@
       "navSos": "SOS centre",
       "navSecurite": "Security",
       "navDemandes": "Requests",
-      "navPromotions": "Promotions"
+      "navPromotions": "Promotions",
+      "navVisitingHours": "Visiting hours"
     },
     "avisEtablissements": {
       "statTotal": "Total reviews",

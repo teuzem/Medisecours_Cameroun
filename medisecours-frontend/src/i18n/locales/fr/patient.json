@@ -26,7 +26,8 @@
       "chargement": "Chargement de votre espace patient...",
       "maternite": "Ma grossesse",
       "vaccinationEnfant": "Vaccination de l'enfant",
-      "securite": "Sécurité"
+      "securite": "Sécurité",
+      "visites": "Horaires de visite"
     },
     "doctor": "Médecin",
     "doctorTitle": "Dr {{name}}",

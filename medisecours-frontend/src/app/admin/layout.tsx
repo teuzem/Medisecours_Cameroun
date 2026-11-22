@@ -9,6 +9,7 @@ import {
   BookOpen,
   Building2,
   ClipboardCheck,
+  Clock3,
   Flag,
   HeartPulse,
   HelpCircle,
@@ -73,6 +74,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         { href: '/admin/sos', label: t('admin.layout.navSos'), icon: Siren, badge: 'sos' },
         { href: '/admin/hospitalisations', label: t('hospitalisations.nav.admin'), icon: BedDouble },
         { href: '/admin/teleconsultation', label: t('teleconsultation.nav.admin'), icon: Video },
+        { href: '/admin/horaires-visite', label: t('admin.layout.navVisitingHours'), icon: Clock3 },
       ],
     },
     {
@@ -141,6 +143,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     '/admin/teleconsultation': {
       title: t('teleconsultation.nav.admin'),
       subtitle: t('teleconsultation.subtitle'),
+    },
+    '/admin/horaires-visite': {
+      title: t('admin.layout.pageMeta.visitingHoursTitle'),
+      subtitle: t('admin.layout.pageMeta.visitingHoursSubtitle'),
     },
     '/admin/parametres': {
       title: t('admin.layout.pageMeta.parametresTitle'),

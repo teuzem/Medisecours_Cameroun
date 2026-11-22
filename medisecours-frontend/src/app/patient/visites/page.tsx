@@ -4,9 +4,10 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import useSWR from 'swr'
-import { ArrowRight, CalendarClock, MapPin, Search, SlidersHorizontal } from 'lucide-react'
+import { ArrowRight, MapPin, Search, SlidersHorizontal } from 'lucide-react'
 import { fetcher } from '@/lib/fetcher'
-import { slotsByDay, VISIT_DAYS, type ServiceVisitingSchedule } from '@/lib/visitingSchedule'
+import type { ServiceVisitingSchedule } from '@/lib/visitingSchedule'
+import { VisitingHoursReadonly } from '@/components/visiting/VisitingHoursEditor'
 import styles from '@/components/visiting/VisitingHours.module.css'
 
 type Centre = {
@@ -188,7 +189,7 @@ export default function PatientVisitingHoursPage() {
             const services = schedule?.services ?? []
             const updated = services.reduce((max, item) => Math.max(max, new Date(item.updatedAt).getTime()), 0)
             return (
-              <article key={centre.id} className={styles.centerCard}>
+              <article key={centre.id} className={`${styles.centerCard} ${services.length > 3 ? styles.centerCardWide : ''}`}>
                 <h2 className={styles.centerName}>{centre.nom}</h2>
                 <p className={styles.centerMeta}>
                   <MapPin size={12} aria-hidden="true" /> {[centre.ville, centre.region].filter(Boolean).join(' · ')}
@@ -196,24 +197,7 @@ export default function PatientVisitingHoursPage() {
                 {services.length === 0 ? (
                   <p className={styles.badge}>{t('visitingHours.patient.notPublished')}</p>
                 ) : (
-                  services.map((item) => (
-                    <section key={item.id ?? item.service} className={styles.serviceBlock}>
-                      <h3 className={styles.serviceName}>
-                        <CalendarClock size={13} aria-hidden="true" /> {item.label || item.service}
-                      </h3>
-                      {item.note ? <p className={styles.serviceNote}>{item.note}</p> : null}
-                      {[...slotsByDay(item.slots).entries()].map(([day, slots]) =>
-                        slots.length === 0 ? null : (
-                          <div key={day} className={styles.dayLine}>
-                            <span className={styles.dayLabel}>{t(`visitingHours.days.${VISIT_DAYS.find((entry) => entry.value === day)?.key ?? 'monday'}`)}</span>
-                            {slots.map((slot, index) => (
-                              <span key={`${day}-${index}`} className={styles.slot}>{slot.start} – {slot.end}</span>
-                            ))}
-                          </div>
-                        ),
-                      )}
-                    </section>
-                  ))
+                  <VisitingHoursReadonly services={services} />
                 )}
                 <div className={styles.toolbar} style={{ marginTop: 12 }}>
                   {updated > 0 ? (

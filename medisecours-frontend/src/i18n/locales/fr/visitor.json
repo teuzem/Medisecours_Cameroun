@@ -3456,7 +3456,8 @@
       "ficheNiuLabel": "NIU",
       "ficheNiuPlaceholder": "ex. M012345678901A",
       "ficheAgrementLabel": "Agrément MINSANTE",
-      "ficheAgrementPlaceholder": "ex. n° 2021/0123/MINSANTE"
+      "ficheAgrementPlaceholder": "ex. n° 2021/0123/MINSANTE",
+      "navVisitingHours": "Horaires de visite"
     },
     "legal": {
       "back": "Retour à l’accueil",

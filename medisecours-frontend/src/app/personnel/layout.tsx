@@ -146,6 +146,12 @@ const NAV_GROUPS: NavGroup[] = [
         types: ['ARCHIVISTE'],
       },
       {
+        href: '/personnel/horaires-visite',
+        key: 'horairesVisite',
+        icon: CalendarDays,
+        types: ['ARCHIVISTE'],
+      },
+      {
         href: '/personnel/ambulance',
         key: 'ambulance',
         icon: Ambulance,

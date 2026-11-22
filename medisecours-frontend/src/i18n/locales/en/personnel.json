@@ -147,7 +147,8 @@
       "vaccinations": "EPI vaccination",
       "notifications": "Notifications",
       "securite": "Security",
-      "profil": "My profile"
+      "profil": "My profile",
+      "horairesVisite": "Visiting hours"
     },
     "portail": {
       "eyebrow": "Health professionals' space",

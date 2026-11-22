@@ -3456,7 +3456,8 @@
       "ficheNiuLabel": "NIU",
       "ficheNiuPlaceholder": "e.g. M012345678901A",
       "ficheAgrementLabel": "MINSANTE license",
-      "ficheAgrementPlaceholder": "e.g. no. 2021/0123/MINSANTE"
+      "ficheAgrementPlaceholder": "e.g. no. 2021/0123/MINSANTE",
+      "navVisitingHours": "Visiting hours"
     },
     "legal": {
       "back": "Back to home",

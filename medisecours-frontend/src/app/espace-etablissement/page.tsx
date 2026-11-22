@@ -56,6 +56,7 @@ import SosStatsPanel from '../../components/espace-etablissement/SosStatsPanel'
 import AffiliationsPanel from '../../components/espace-etablissement/AffiliationsPanel'
 import LaboratoirePanel from '../../components/espace-etablissement/LaboratoirePanel'
 import PersonnelValidationPanel from '../../components/espace-etablissement/PersonnelValidationPanel'
+import EstablishmentVisitingPanel from '../../components/visiting/EstablishmentVisitingPanel'
 import StoriesDashboardWidget from '../../components/stories/StoriesDashboardWidget'
 import PanelErrorBoundary from '../../components/ui/PanelErrorBoundary'
 import { useAuth } from '../../hooks/useAuth'
@@ -303,6 +304,7 @@ type DashboardSectionId =
   | 'dashboard-personnel'
   | 'dashboard-media'
   | 'dashboard-reviews'
+  | 'dashboard-visiting-hours'
   | 'dashboard-analytics'
   | 'dashboard-settings'
 
@@ -314,6 +316,7 @@ const DASHBOARD_SECTION_IDS: DashboardSectionId[] = [
   'dashboard-personnel',
   'dashboard-media',
   'dashboard-reviews',
+  'dashboard-visiting-hours',
   'dashboard-analytics',
   'dashboard-settings',
 ]
@@ -352,6 +355,7 @@ const DASHBOARD_SECTION_META: Array<{
   { id: 'dashboard-personnel', labelKey: 'etablissement.navPersonnel', icon: Stethoscope },
   { id: 'dashboard-media', labelKey: 'etablissement.navMedia', icon: FileImage },
   { id: 'dashboard-reviews', labelKey: 'etablissement.navReviews', icon: MessageSquare },
+  { id: 'dashboard-visiting-hours', labelKey: 'etablissement.navVisitingHours', icon: Clock },
   { id: 'dashboard-analytics', labelKey: 'etablissement.navAnalytics', icon: Activity },
   { id: 'dashboard-settings', labelKey: 'etablissement.navSettings', icon: Palette },
 ]
@@ -1446,6 +1450,14 @@ function DashboardWorkspace({
               onModerate={moderateReview}
               canModerate={canModerateReviews}
             />
+          </div>
+        </div>
+      )
+    case 'dashboard-visiting-hours':
+      return (
+        <div className={panelClass}>
+          <div id="dashboard-visiting-hours" {...panelProps}>
+            <EstablishmentVisitingPanel centreId={mon.centre.id} />
           </div>
         </div>
       )

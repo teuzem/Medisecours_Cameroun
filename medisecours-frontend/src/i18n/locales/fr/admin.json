@@ -41,7 +41,9 @@
         "demandesTitle": "Demandes de contact",
         "demandesSubtitle": "Les messages reçus via le formulaire public.",
         "promotionsTitle": "Promotions administrateur",
-        "promotionsSubtitle": "Autoriser ou révoquer le rôle administrateur des membres de l'équipe."
+        "promotionsSubtitle": "Autoriser ou révoquer le rôle administrateur des membres de l'équipe.",
+        "visitingHoursTitle": "Horaires de visite",
+        "visitingHoursSubtitle": "Créneaux de visite publiés par tous les établissements."
       },
       "fallbackTitle": "Administration",
       "fallbackSubtitle": "Pilotage global de la plateforme",
@@ -59,7 +61,8 @@
       "navSos": "Centre SOS",
       "navSecurite": "Sécurité",
       "navDemandes": "Demandes",
-      "navPromotions": "Promotions"
+      "navPromotions": "Promotions",
+      "navVisitingHours": "Horaires de visite"
     },
     "avisEtablissements": {
       "statTotal": "Avis totaux",

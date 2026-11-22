@@ -1,0 +1,66 @@
+{
+  "visitingHours": {
+    "editorTitle": "Horaires de visite par service",
+    "editorHelp": "Cliquez sur une case pour ajouter un créneau, glissez un créneau pour le déplacer, tirez son bord inférieur pour le rallonger. Les chevauchements sont fusionnés automatiquement.",
+    "newServicePlaceholder": "Nom du service",
+    "addService": "Ajouter le service",
+    "removeService": "Retirer ce service",
+    "note": "Information pour les familles",
+    "copyWeek": "Copier lundi sur la semaine",
+    "clearWeek": "Effacer la semaine",
+    "unsaved": "Modifications non enregistrées",
+    "saved": "Horaires publiés",
+    "saving": "Enregistrement…",
+    "save": "Enregistrer les horaires",
+    "discard": "Annuler les modifications",
+    "errorInvalid": "Vérifiez les créneaux : l'heure de fin doit être après l'heure de début.",
+    "errorSave": "Impossible d'enregistrer les horaires. Réessayez dans un instant.",
+    "addServiceHint": "Ajoutez un service pour commencer à publier ses horaires de visite.",
+    "noHours": "Aucun horaire de visite publié pour ce service.",
+    "days": {
+      "monday": "Lundi",
+      "tuesday": "Mardi",
+      "wednesday": "Mercredi",
+      "thursday": "Jeudi",
+      "friday": "Vendredi",
+      "saturday": "Samedi",
+      "sunday": "Dimanche"
+    },
+    "patient": {
+      "title": "Horaires de visite",
+      "subtitle": "Retrouvez les heures de visite des proches hospitalisés, service par service, dans tous les établissements de la plateforme.",
+      "searchPlaceholder": "Rechercher un hôpital, une ville ou un service…",
+      "regionAll": "Toutes les régions",
+      "serviceAll": "Tous les services",
+      "sortName": "Nom A → Z",
+      "sortCity": "Ville A → Z",
+      "sortRecent": "Dernière mise à jour",
+      "results": "{{count}} établissement{{suffix}}",
+      "empty": "Aucun établissement ne correspond à votre recherche.",
+      "viewFacility": "Voir la fiche",
+      "updatedAt": "Mis à jour le {{date}}",
+      "notPublished": "Horaires de visite non publiés par cet établissement."
+    },
+    "personnel": {
+      "title": "Horaires de visite de l'établissement",
+      "subtitle": "Publiez et tenez à jour les créneaux de visite des proches, service par service."
+    },
+    "admin": {
+      "title": "Horaires de visite — vue nationale",
+      "subtitle": "Tous les créneaux publiés par les établissements de santé de la plateforme.",
+      "total": "{{count}} établissements",
+      "selectCentre": "Choisir un établissement",
+      "loading": "Chargement des horaires…",
+      "error": "Les horaires n'ont pas pu être chargés.",
+      "edit": "Modifier",
+      "closeEditor": "Fermer l'éditeur"
+    },
+    "selectAll": "Tout sélectionner",
+    "clearSelection": "Tout désélectionner",
+    "selectAtLeastOne": "Cochez au moins un service pour configurer ses horaires.",
+    "serviceColumn": "Service",
+    "swipeHint": "Faites glisser horizontalement pour voir tous les services.",
+    "selectedCount_one": "{{count}} service sélectionné pour la configuration",
+    "selectedCount_other": "{{count}} services sélectionnés pour la configuration"
+  }
+}

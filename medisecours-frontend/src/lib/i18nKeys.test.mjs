@@ -26,6 +26,7 @@ function buildResources(lang) {
     ...loadJson(lang, 'personnel.json'),
     ...loadJson(lang, 'hospitalisations.json'),
     ...loadJson(lang, 'teleconsultation.json'),
+    ...loadJson(lang, 'visitingHours.json'),
     ...visitor,
     etablissement: visitor.visitor.etablissement,
   }

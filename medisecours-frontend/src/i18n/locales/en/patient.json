@@ -26,7 +26,8 @@
       "chargement": "Loading your patient space...",
       "maternite": "My pregnancy",
       "vaccinationEnfant": "Child vaccination",
-      "securite": "Security"
+      "securite": "Security",
+      "visites": "Visiting hours"
     },
     "doctor": "Doctor",
     "doctorTitle": "Dr {{name}}",

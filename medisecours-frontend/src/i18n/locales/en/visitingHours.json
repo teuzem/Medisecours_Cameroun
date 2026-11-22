@@ -1,0 +1,66 @@
+{
+  "visitingHours": {
+    "editorTitle": "Visiting hours by service",
+    "editorHelp": "Click a cell to add a slot, drag a slot to move it, pull its bottom edge to extend it. Overlaps are merged automatically.",
+    "newServicePlaceholder": "Service name",
+    "addService": "Add service",
+    "removeService": "Remove this service",
+    "note": "Information for families",
+    "copyWeek": "Copy Monday to the week",
+    "clearWeek": "Clear the week",
+    "unsaved": "Unsaved changes",
+    "saved": "Visiting hours published",
+    "saving": "Saving…",
+    "save": "Save visiting hours",
+    "discard": "Discard changes",
+    "errorInvalid": "Check the slots: the end time must be after the start time.",
+    "errorSave": "Could not save the visiting hours. Try again shortly.",
+    "addServiceHint": "Add a service to start publishing its visiting hours.",
+    "noHours": "No visiting hours published for this service.",
+    "days": {
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
+    },
+    "patient": {
+      "title": "Visiting hours",
+      "subtitle": "Find when relatives can visit, service by service, across every facility on the platform.",
+      "searchPlaceholder": "Search a hospital, city or service…",
+      "regionAll": "All regions",
+      "serviceAll": "All services",
+      "sortName": "Name A → Z",
+      "sortCity": "City A → Z",
+      "sortRecent": "Latest update",
+      "results": "{{count}} facilit{{suffix}}",
+      "empty": "No facility matches your search.",
+      "viewFacility": "View facility",
+      "updatedAt": "Updated {{date}}",
+      "notPublished": "Visiting hours not published by this facility."
+    },
+    "personnel": {
+      "title": "Facility visiting hours",
+      "subtitle": "Publish and maintain visiting slots for relatives, service by service."
+    },
+    "admin": {
+      "title": "Visiting hours — national view",
+      "subtitle": "All visiting slots published by healthcare facilities on the platform.",
+      "total": "{{count}} facilities",
+      "selectCentre": "Choose a facility",
+      "loading": "Loading visiting hours…",
+      "error": "Visiting hours could not be loaded.",
+      "edit": "Edit",
+      "closeEditor": "Close editor"
+    },
+    "selectAll": "Select all",
+    "clearSelection": "Clear selection",
+    "selectAtLeastOne": "Select at least one service to configure its hours.",
+    "serviceColumn": "Service",
+    "swipeHint": "Swipe horizontally to see every service.",
+    "selectedCount_one": "{{count}} service selected for configuration",
+    "selectedCount_other": "{{count}} services selected for configuration"
+  }
+}
