@@ -27,7 +27,7 @@ type Doctor = {
   creneauxDisponibles?: number
 }
 
-type Centre = { id: number; nom: string }
+type Centre = { id: number; nom: string; verificationStatut?: string }
 
 function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10)
@@ -54,8 +54,9 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
   const [transactionId, setTransactionId] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const { data: centres } = useSWR<{ items: Centre[]; member?: Centre[] }>('/api/carte/etablissements?limit=500', fetcher)
-  const centreList = centres?.items ?? centres?.member ?? []
+  const { data: centresData } = useSWR<Centre[] | { items?: Centre[]; member?: Centre[] }>('/api/carte/etablissements?limit=500', fetcher)
+  const rawCentres = Array.isArray(centresData) ? centresData : (centresData?.items ?? centresData?.member ?? [])
+  const centreList = rawCentres.filter((item) => item.verificationStatut === 'VERIFIE')
   const params = new URLSearchParams()
   if (query.trim()) params.set('q', query.trim())
   if (specialite) params.set('specialite', specialite)
@@ -73,9 +74,14 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
 
   const specialties = useMemo(() => {
     const set = new Set<string>()
-    doctors.forEach((item) => { if (item.specialite) set.add(item.specialite) })
+    doctors.forEach((item) => {
+      if (item.specialite) set.add(item.specialite)
+      item.tarifs.forEach((tarif) => {
+        if (!centre || tarif.centreId === Number(centre)) set.add(tarif.specialite)
+      })
+    })
     return [...set].sort((a, b) => a.localeCompare(b, 'fr'))
-  }, [doctors])
+  }, [doctors, centre])
 
   const services = useMemo(() => {
     const set = new Set<string>()
@@ -244,7 +250,8 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
                   )}
                 </div>
                 <div className={styles.row}>
-                  {item.totalAvis > 0 && <span className={styles.rating}><Star size={13} aria-hidden="true" /> {Number(item.noteMoyenne).toFixed(1)} ({item.totalAvis})</span>}
+                  <span className={styles.rating}><Star size={13} aria-hidden="true" /> {Number(item.noteMoyenne ?? 0).toFixed(1)}</span>
+                  <span className={styles.reviews}>{item.totalAvis ?? 0} {t('teleconsultation.booking.reviews')}</span>
                   {item.prochainCreneau && (
                     <span className={styles.slotHint}><Clock size={13} aria-hidden="true" /> {new Date(item.prochainCreneau).toLocaleString('fr-CM', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span>
                   )}
@@ -252,7 +259,10 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
                 <div className={styles.doctorFoot}>
                   <div className={styles.doctorIcons}>
                     {item.meetingProviders.map((provider) => (
-                      <img key={provider} className={provider === 'ZOOM' ? styles.zoomLogo : styles.meetLogo} src={provider === 'ZOOM' ? '/brand/zoom.png' : '/brand/google-meet.svg'} alt="" />
+                      <span key={provider} className={styles.platformTag}>
+                        <img className={provider === 'ZOOM' ? styles.zoomLogo : styles.meetLogo} src={provider === 'ZOOM' ? '/brand/zoom.png' : '/brand/google-meet.svg'} alt="" />
+                        {t(`teleconsultation.booking.via${provider === 'ZOOM' ? 'Zoom' : 'Google'}`)}
+                      </span>
                     ))}
                   </div>
                   <button type="button" className={`${styles.btn} ${styles.btnSmall} ${styles.btnMint}`} onClick={() => { setDoctor(item); setBooking(null); setSlot(null); setDate(dateFilter || isoDate(new Date())) }}>

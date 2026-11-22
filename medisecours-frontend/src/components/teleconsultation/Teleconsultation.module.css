@@ -84,7 +84,9 @@
 .rating { display: inline-flex; align-items: center; gap: 4px; color: #8A5A0B; font-size: 11px; font-weight: 700; }
 .doctorFoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid #EEF1F5; }
 .slotHint { font-size: 11px; font-weight: 700; color: #0F7A5A; }
-.doctorIcons { display: flex; align-items: center; gap: 6px; }
+.doctorIcons { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.platformTag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border: 1px solid #D7DEE7; border-radius: 12px; background: #FAFBFC; color: #35506B; font-size: 10px; font-weight: 700; }
+.reviews { color: #6B7280; font-size: 11px; font-weight: 700; }
 
 .provider { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #E3E8EF; border-radius: 6px; cursor: pointer; background: #FFFFFF; }
 .providerActive { border-color: #10B981; background: #F3FBF8; }

@@ -134,11 +134,9 @@ class TeleconsultationController extends AbstractController
             $qb->andWhere('(LOWER(m.nom) LIKE :q OR LOWER(m.prenom) LIKE :q OR LOWER(m.specialite) LIKE :q OR LOWER(m.email) LIKE :q)')
                 ->setParameter('q', '%' . mb_substr($q, 0, 80) . '%');
         }
-        if ($specialite !== '') {
-            $qb->andWhere('LOWER(m.specialite) LIKE :specialite')
-                ->setParameter('specialite', '%' . mb_strtolower($specialite) . '%');
-        }
-
+        // La spécialité du médecin et le service tarifé doivent pouvoir se
+        // répondre : on filtre après avoir lu les tarifs, pas sur le seul champ
+        // libre du profil.
         $items = [];
         foreach ($qb->getQuery()->getResult() as $medecin) {
             if (!$medecin instanceof Medecin) {
@@ -189,6 +187,20 @@ class TeleconsultationController extends AbstractController
             }
             if ($service !== '' && $tariffs === []) {
                 continue;
+            }
+            if ($specialite !== '') {
+                $needle = mb_strtolower($specialite);
+                $match = mb_strtolower((string) ($medecin->getSpecialite() ?? '')) !== ''
+                    && str_contains(mb_strtolower((string) $medecin->getSpecialite()), $needle);
+                foreach ($tariffs as $tarif) {
+                    if (str_contains(mb_strtolower($tarif['specialite']), $needle)) {
+                        $match = true;
+                        break;
+                    }
+                }
+                if (!$match) {
+                    continue;
+                }
             }
             $meeting = [];
             foreach ($this->em->getRepository(MeetingConnection::class)->findBy(['user' => $medecin, 'actif' => true]) as $connection) {
