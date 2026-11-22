@@ -62,6 +62,30 @@
 .mono { font-family: Consolas, monospace; font-size: 11px; }
 .empty { padding: 32px 14px; text-align: center; color: #6B7280; font-size: 13px; }
 
+.filterBar { padding: 14px; border: 1px solid #E3E8EF; border-radius: 8px; background: #FFFFFF; margin-bottom: 14px; }
+.filterBarTitle { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 13px; font-weight: 800; color: #102237; }
+.filterBarTitle svg { color: #0F7A5A; }
+.chipRow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid #D7DEE7; border-radius: 20px; background: #FFFFFF; color: #35506B; font-size: 11px; font-weight: 700; cursor: pointer; }
+.chipActive { border-color: #10B981; background: #E7F7F0; color: #0F7A5A; }
+
+.doctorGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; margin-top: 12px; }
+.doctorCard { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid #E3E8EF; border-radius: 10px; background: #FFFFFF; transition: border-color 0.15s ease, transform 0.15s ease; }
+.doctorCard:hover { border-color: #10B981; transform: translateY(-1px); }
+.doctorTop { display: flex; align-items: flex-start; gap: 12px; }
+.doctorAvatar { width: 52px; height: 52px; flex: none; border-radius: 50%; object-fit: cover; background: #F4F2EE; border: 1px solid #E3E8EF; }
+.doctorAvatarFallback { display: grid; place-items: center; width: 52px; height: 52px; flex: none; border-radius: 50%; background: #102237; color: #FFFFFF; font-size: 16px; font-weight: 800; }
+.doctorName { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 800; color: #102237; }
+.verified { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 12px; background: #E7F7F0; color: #0F7A5A; font-size: 10px; font-weight: 700; }
+.doctorSpecialty { margin: 3px 0 0; font-size: 12px; font-weight: 700; color: #3085A2; }
+.doctorMeta { margin: 3px 0 0; font-size: 11px; color: #6B7280; line-height: 1.5; }
+.doctorPrice { margin-left: auto; text-align: right; font-size: 13px; font-weight: 800; color: #102237; white-space: nowrap; }
+.doctorPrice span { display: block; font-size: 10px; font-weight: 600; color: #6B7280; }
+.rating { display: inline-flex; align-items: center; gap: 4px; color: #8A5A0B; font-size: 11px; font-weight: 700; }
+.doctorFoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid #EEF1F5; }
+.slotHint { font-size: 11px; font-weight: 700; color: #0F7A5A; }
+.doctorIcons { display: flex; align-items: center; gap: 6px; }
+
 .provider { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #E3E8EF; border-radius: 6px; cursor: pointer; background: #FFFFFF; }
 .providerActive { border-color: #10B981; background: #F3FBF8; }
 .provider img { width: 26px; height: 26px; object-fit: contain; }

@@ -1,6 +1,8 @@
 {
   "teleconsultation": {
-    "filters": { "all": "All" },
+    "filters": {
+      "all": "All"
+    },
     "nav": {
       "medecin": "Teleconsultation",
       "patient": "Teleconsultation",
@@ -62,9 +64,12 @@
       "paid": "Consultation confirmed",
       "pending": "Awaiting payment",
       "failed": "Payment failed",
+      "advancedFilters": "Advanced filters",
+      "time": "Preferred time",
+      "verified": "Verified",
+      "consultation": "Consultation",
       "searchDoctor": "Find a doctor",
       "searchPlaceholder": "Name or specialty",
-      "specialty": "Specialty",
       "establishment": "Facility",
       "service": "Health service",
       "doctorsFound": "doctors found",
@@ -147,6 +152,9 @@
       "cancelled": "Consultation cancelled.",
       "error": "The operation did not complete. Please try again.",
       "linkReady": "Meeting link available."
+    },
+    "table": {
+      "loading": "Loading appointments…"
     }
   }
 }

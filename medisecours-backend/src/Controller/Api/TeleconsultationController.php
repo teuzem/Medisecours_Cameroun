@@ -111,7 +111,16 @@ class TeleconsultationController extends AbstractController
         $specialite = trim((string) $request->query->get('specialite', ''));
         $centreId = (int) $request->query->get('centre', 0);
         $service = trim((string) $request->query->get('service', ''));
+        $dateFilter = trim((string) $request->query->get('date', ''));
+        $hourFilter = trim((string) $request->query->get('heure', ''));
+        $meetingFilter = trim((string) $request->query->get('meeting', ''));
         $limit = min(100, max(1, (int) $request->query->get('limit', 50)));
+
+        try {
+            $filterDate = $dateFilter !== '' ? new \DateTimeImmutable($dateFilter) : new \DateTimeImmutable();
+        } catch (\Throwable) {
+            $filterDate = new \DateTimeImmutable();
+        }
 
         $qb = $this->em->createQueryBuilder()
             ->select('m')
@@ -187,6 +196,25 @@ class TeleconsultationController extends AbstractController
                     $meeting[] = $connection->getProvider();
                 }
             }
+            if ($meetingFilter !== '' && !in_array($meetingFilter, $meeting, true)) {
+                continue;
+            }
+
+            $tarifCentre = $tariffs[0]['centreId'] ?? ($centres[0]['id'] ?? null);
+            $centreObj = $tarifCentre !== null ? $this->em->getRepository(CentreDeSante::class)->find($tarifCentre) : null;
+            $slotList = $this->availability->slots(
+                $medecin,
+                $filterDate,
+                $tariffs[0]['dureeMinutes'] ?? 30,
+                $centreObj instanceof CentreDeSante ? $centreObj : null,
+            );
+            $available = array_values(array_filter($slotList, static fn (array $slot): bool => $slot['disponible']));
+            if ($hourFilter !== '') {
+                $available = array_values(array_filter($available, static fn (array $slot): bool => substr($slot['start'], 11, 5) >= $hourFilter));
+            }
+            if (($dateFilter !== '' || $hourFilter !== '') && $available === []) {
+                continue;
+            }
             $items[] = [
                 'id' => (string) $medecin->getId(),
                 'nom' => $medecin->getNom(),
@@ -199,6 +227,10 @@ class TeleconsultationController extends AbstractController
                 'tarifs' => $tariffs,
                 'meetingProviders' => $meeting,
                 'disponibilitesLabel' => $medecin->getDisponibilitesLabel(),
+                'verified' => $medecin->isEstValide(),
+                'numeroOrdre' => $medecin->getNumeroOrdre(),
+                'prochainCreneau' => $available[0]['start'] ?? null,
+                'creneauxDisponibles' => count($available),
             ];
         }
 

@@ -1,6 +1,8 @@
 {
   "teleconsultation": {
-    "filters": { "all": "Tous" },
+    "filters": {
+      "all": "Tous"
+    },
     "nav": {
       "medecin": "Téléconsultation",
       "patient": "Téléconsultation",
@@ -62,9 +64,12 @@
       "paid": "Consultation confirmée",
       "pending": "En attente de paiement",
       "failed": "Paiement non abouti",
+      "advancedFilters": "Filtres avancés",
+      "time": "Heure souhaitée",
+      "verified": "Vérifié",
+      "consultation": "Consultation",
       "searchDoctor": "Rechercher un médecin",
       "searchPlaceholder": "Nom, prénom ou spécialité",
-      "specialty": "Spécialité",
       "establishment": "Établissement",
       "service": "Service de santé",
       "doctorsFound": "médecins trouvés",
@@ -147,6 +152,9 @@
       "cancelled": "Consultation annulée.",
       "error": "L'opération n'a pas abouti. Réessayez.",
       "linkReady": "Lien de réunion disponible."
+    },
+    "table": {
+      "loading": "Chargement des rendez-vous…"
     }
   }
 }
