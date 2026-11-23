@@ -1,11 +1,73 @@
 {
+  "roles": {
+    "ariaLabel": "Les rôles sur MediSecours+",
+    "intro": "Un patient lance un SOS, un médecin reçoit l’alerte, une infirmière prépare l’arrivée, un centre ouvre un lit. Tout le monde voit la même chose, en même temps.",
+    "signIn": "Déjà inscrit ? Se connecter",
+    "cta": "Créer mon compte",
+    "discover": "Découvrir mon espace",
+    "patient": {
+      "label": "Patient",
+      "title": "Quand ça va mal, vous savez qui appeler et où aller",
+      "text": "Vous appuyez sur SOS. Votre position part, un centre est prévenu et quelqu’un vient vous chercher.",
+      "points": [
+        "Appuyer sur SOS",
+        "Voir les centres autour de vous",
+        "Retrouver vos rendez-vous et vos rappels"
+      ],
+      "widget": "Demande SOS",
+      "widgetValue": "envoyée en direct",
+      "cta": "Commencer"
+    },
+    "medecin": {
+      "label": "Médecin",
+      "title": "L’alerte vous arrive avant même que vous ne la cherchiez",
+      "text": "Un SOS s’ouvre avec le nom, l’endroit et ce qui a déjà été fait. Vous voyez ce qu’il faut faire et vous répondez à l’alerte.",
+      "points": [
+        "Qui appelle, où, et pourquoi",
+        "Vos consultations au même endroit",
+        "Un message direct à l’équipe"
+      ],
+      "widget": "Alerte SOS",
+      "widgetValue": "à prendre en charge",
+      "cta": "Ouvrir mon espace"
+    },
+    "personnel": {
+      "label": "Personnel de santé",
+      "title": "Vous savez ce qui vous attend en arrivant au service",
+      "text": "Les soins à faire, les arrivées SOS et les notes de l’équipe sont au même endroit. Vous commencez votre service sans chercher.",
+      "points": [
+        "La liste des soins du service",
+        "Les arrivées SOS en direct",
+        "Ce que fait le reste de l’équipe"
+      ],
+      "widget": "Soins du service",
+      "widgetValue": "à consigner",
+      "cta": "Rejoindre l’équipe"
+    },
+    "etablissement": {
+      "label": "Établissement",
+      "title": "Vous voyez ce qui se passe dans votre établissement",
+      "text": "Vous voyez les lits libres, les équipes présentes et ce qui arrive. Vous préparez l’accueil avant même le coup de téléphone.",
+      "points": [
+        "Les lits encore libres",
+        "Les équipes présentes",
+        "Les admissions en cours"
+      ],
+      "widget": "Arrivée SOS",
+      "widgetValue": "lit à préparer",
+      "cta": "Gérer mon établissement"
+    },
+    "titleLine1": "Chacun a son rôle,",
+    "titleLine2a": "tous la même",
+    "titleLine2b": "plateforme."
+  },
   "stories": {
     "ariaLabel": "Témoignages MediSecours+",
     "eyebrow": "Vos histoires, votre plateforme",
-    "titleTop": "Ils ont vécu",
-    "titleMiddle": "MediSecours+",
-    "titleAccent": "dans leur quotidien.",
-    "intro": "Des patients, des médecins, des personnels de santé et des établissements racontent comment la plateforme les a accompagnés. Chaque histoire est écrite par la personne qui l’a vécue.",
+    "titleTop": "Ils témoignent",
+    "titleMiddle": "leur quotidien avec",
+    "titleAccent": "MediSecours+",
+    "intro": "Patients, médecins, personnels de santé et établissements racontent comment la plateforme les accompagne au quotidien. Chaque histoire est écrite par la personne qui l’a vécue.",
     "readStory": "Lire l’histoire",
     "allStories": "Voir tous les témoignages",
     "backToStories": "Tous les témoignages",
@@ -29,6 +91,13 @@
     "summaryPlaceholder": "Deux ou trois phrases pour donner envie de lire",
     "coverLabel": "Image de couverture",
     "coverHint": "JPEG, PNG ou WebP, 3 Mo maximum",
+    "coverDrop": "Déposez votre image ici",
+    "coverBadFormat": "Format accepté : JPEG, PNG ou WebP",
+    "coverTooLarge": "Image trop volumineuse, 3 Mo maximum",
+    "coverLandscape": "Choisissez une image au format paysage plus large que haute",
+    "coverSaved": "Couverture enregistrée.",
+    "coverRemove": "Retirer la couverture",
+    "editorPlaceholder": "Racontez votre histoire. Une phrase suffit pour commencer…",
     "contentLabel": "Votre histoire",
     "saveDraft": "Enregistrer le brouillon",
     "publish": "Publier le témoignage",

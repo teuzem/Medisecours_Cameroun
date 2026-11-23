@@ -473,11 +473,14 @@ class HospitalisationController extends AbstractController
 
         $normalized = '%' . mb_substr(HospitalisationRepository::normalize($query), 0, 80) . '%';
         $patients = $this->em->createQueryBuilder()
-            ->select('p.id', 'p.nom', 'p.prenom', 'p.telephone')
+            ->select('p.id', 'p.nom', 'p.prenom', 'p.telephone', 'p.email', 'p.photoProfil',
+                'p.quartier', 'p.region', 'p.departement', 'p.groupeSanguin', 'p.allergies',
+                'p.contactsUrgence', 'p.grossesseDeclaree', 'p.createdAt')
             ->from(Patient::class, 'p')
             ->where('LOWER(p.nom) LIKE :query')
             ->orWhere('LOWER(p.prenom) LIKE :query')
             ->orWhere('p.telephone LIKE :query')
+            ->orWhere('p.email LIKE :query')
             ->setParameter('query', $normalized)
             ->orderBy('p.nom', 'ASC')
             ->setMaxResults(15)

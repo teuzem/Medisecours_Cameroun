@@ -1,11 +1,73 @@
 {
+  "roles": {
+    "ariaLabel": "Roles on MediSecours+",
+    "intro": "A patient sends an SOS, a doctor gets the alert, a nurse gets ready, a facility opens a bed. Everyone sees the same thing at the same time.",
+    "signIn": "Already registered? Sign in",
+    "cta": "Create my account",
+    "discover": "Explore my space",
+    "patient": {
+      "label": "Patient",
+      "title": "When things go wrong, you know who to call and where to go",
+      "text": "You press SOS. Your location goes out, a facility is alerted and someone comes to get you.",
+      "points": [
+        "Press SOS",
+        "See facilities near you",
+        "Find your appointments and reminders"
+      ],
+      "widget": "SOS request",
+      "widgetValue": "sent live",
+      "cta": "Get started"
+    },
+    "medecin": {
+      "label": "Doctor",
+      "title": "The alert reaches you before you even look for it",
+      "text": "An SOS opens with the name, the place and what has already been done. You see what needs doing and answer the alert.",
+      "points": [
+        "Who called, where, and why",
+        "Your consultations in one place",
+        "A direct message to the team"
+      ],
+      "widget": "SOS alert",
+      "widgetValue": "needs your care",
+      "cta": "Open my space"
+    },
+    "personnel": {
+      "label": "Health worker",
+      "title": "You know what is waiting for you when you reach the ward",
+      "text": "Care to give, SOS arrivals and team notes are in one place. You start your shift without hunting them down.",
+      "points": [
+        "The ward care list",
+        "SOS arrivals as they happen",
+        "What the rest of the team is doing"
+      ],
+      "widget": "Ward care",
+      "widgetValue": "to record",
+      "cta": "Join the team"
+    },
+    "etablissement": {
+      "label": "Facility",
+      "title": "You can see what is happening in your facility",
+      "text": "You see open beds, who is on site and what is coming. You get the room ready before the phone even rings.",
+      "points": [
+        "Beds still open",
+        "Teams on site",
+        "Admissions in progress"
+      ],
+      "widget": "SOS arrival",
+      "widgetValue": "bed to prepare",
+      "cta": "Manage my facility"
+    },
+    "titleLine1": "Everyone has a role,",
+    "titleLine2a": "one platform",
+    "titleLine2b": "for all of us."
+  },
   "stories": {
     "ariaLabel": "MediSecours+ stories",
     "eyebrow": "Your stories, your platform",
-    "titleTop": "They lived",
-    "titleMiddle": "MediSecours+",
-    "titleAccent": "in their daily lives.",
-    "intro": "Patients, doctors, health workers and facilities share how the platform supported them. Every story is written by the person who lived it.",
+    "titleTop": "They share",
+    "titleMiddle": "their daily lives with",
+    "titleAccent": "MediSecours+",
+    "intro": "Patients, doctors, health workers and facilities describe how the platform supports them every day. Every story is written by the person who lived it.",
     "readStory": "Read the story",
     "allStories": "View all stories",
     "backToStories": "All stories",
@@ -29,6 +91,13 @@
     "summaryPlaceholder": "Two or three sentences to make people want to read",
     "coverLabel": "Cover image",
     "coverHint": "JPEG, PNG or WebP, 3 MB maximum",
+    "coverDrop": "Drop your image here",
+    "coverBadFormat": "Accepted format: JPEG, PNG or WebP",
+    "coverTooLarge": "Image too large, 3 MB maximum",
+    "coverLandscape": "Please choose a landscape image, wider than it is tall",
+    "coverSaved": "Cover saved.",
+    "coverRemove": "Remove cover",
+    "editorPlaceholder": "Tell your story. One sentence is enough to begin…",
     "contentLabel": "Your story",
     "saveDraft": "Save draft",
     "publish": "Publish story",

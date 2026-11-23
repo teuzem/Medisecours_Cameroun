@@ -252,6 +252,19 @@ class AuthMfaController extends AbstractController
         if (!$user instanceof User) {
             return new JsonResponse(['error' => 'Compte introuvable.'], Response::HTTP_BAD_REQUEST);
         }
+
+        // La passkey sans ticket est un point d'entrée public autonome : sans
+        // ce contrôle, un administrateur pourrait ouvrir une session depuis le
+        // bouton « passkey » du formulaire grand public. Les tickets MFA sont
+        // délivrés soit par le portail admin (autorisé), soit par les autres
+        // formulaires où les administrateurs sont déjà refusés en amont.
+        if ($challenge->getPurpose() === SecurityChallenge::PURPOSE_PASSKEY_LOGIN && $user->isPlatformAdmin()) {
+            return new JsonResponse([
+                'error' => 'Identifiants invalides.',
+                'code' => 'admin_portal_required',
+            ], Response::HTTP_UNAUTHORIZED);
+        }
+
         if ($user->isBanni() || !$user->isActif()) {
             return new JsonResponse(['error' => 'Ce compte n\'est pas disponible.'], Response::HTTP_FORBIDDEN);
         }

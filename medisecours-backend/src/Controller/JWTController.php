@@ -130,6 +130,23 @@ class JWTController extends AbstractController
             ], Response::HTTP_FORBIDDEN);
         }
 
+        // Ce point d'entrée sert aux formulaires patient, médecin, personnel
+        // et établissement. Un compte d'administration ne doit jamais y ouvrir
+        // de session : il passe uniquement par /api/auth/admin-login, dont le
+        // domaine email est verrouillé. Le message reste générique pour ne pas
+        // révéler le rôle du compte ; le code permet à l'interface d'orienter
+        // la personne vers le portail adapté.
+        if ($user->isPlatformAdmin()) {
+            $user->registerFailedLogin();
+            $this->securityAudit->log($user, 'login_admin_rejected', $request);
+            $entityManager->flush();
+
+            return new JsonResponse([
+                'error' => 'Identifiants invalides.',
+                'code' => 'admin_portal_required',
+            ], Response::HTTP_UNAUTHORIZED);
+        }
+
         $result = $this->sessionFactory->buildLoginResult($user, $request);
         $entityManager->flush();
 

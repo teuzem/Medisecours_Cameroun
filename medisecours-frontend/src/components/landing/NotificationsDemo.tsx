@@ -16,6 +16,7 @@ import {
   Mail,
   Smartphone,
   Syringe,
+  UserRound,
   X,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -268,7 +269,7 @@ export default function NotificationsDemo() {
                 { icon: Home, label: s('tabHome') },
                 { icon: Bell, label: s('tabAlerts') },
                 { icon: Baby, label: s('tabMaternity') },
-                { icon: Smartphone, label: s('tabDevice') },
+                { icon: UserRound, label: s('tabDevice') },
               ] as const).map((item, i) => {
                 const Icon = item.icon
                 return (

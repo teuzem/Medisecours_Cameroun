@@ -5,6 +5,7 @@ export type StoryAuthor = {
   nom?: string | null
   prenom?: string | null
   photoProfil?: string | null
+  type?: string
   roleLabel: string
   fonction?: string | null
 }

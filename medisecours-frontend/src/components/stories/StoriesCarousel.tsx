@@ -82,10 +82,10 @@ export default function StoriesCarousel() {
           <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#3085A2] dark:text-mint-300 sm:text-[11px]">
             {t('stories.eyebrow')}
           </p>
-          <h2 className="mt-3 font-display text-[1.5rem] font-extrabold leading-[1.15] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
+          <h2 className="mt-0 font-display text-[clamp(19px,5.4vw,24px)] font-extrabold leading-[1.18] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
             {t('stories.titleTop')} <span className="text-[#E33745] dark:text-rose-300">{t('stories.titleMiddle')}</span> <span className="text-[#3085A2] dark:text-mint-300">{t('stories.titleAccent')}</span>
           </h2>
-          <p className="mx-auto mt-3 max-w-[780px] hyphens-auto text-justify text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[15px]">
+          <p className="mx-auto mt-3 max-w-[780px] hyphens-auto text-justify text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[15px] xl:text-center">
             {t('stories.intro')}
           </p>
         </div>

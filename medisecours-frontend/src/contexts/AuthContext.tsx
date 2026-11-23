@@ -4,6 +4,7 @@ import { createContext, useContext, useCallback, useEffect, useState, type React
 import api, { lastRefreshFailedTransiently, refreshSession, setAccessToken } from '../api/axios'
 import { deviceSignalHeaders } from '../lib/deviceFingerprint'
 import { isMfaChallenge } from '../lib/security'
+import { adminPortalRequiredError, isAdminProfile } from '../lib/auth-routing'
 
 const AuthContext = createContext<any>(null)
 
@@ -85,6 +86,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       persistPendingChallenge(data, 'password')
       return { status: 'mfa' as const, challenge: data }
     }
+    // Les formulaires patient, médecin, personnel et établissement ne
+    // mémorisent jamais une session d'administration.
+    if (isAdminProfile(data.user)) {
+      throw adminPortalRequiredError()
+    }
     persist(data.token, data.user)
     return { status: 'ok' as const, user: data.user }
   }, [persist, persistPendingChallenge])
@@ -97,11 +103,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       persistPendingChallenge(data, 'google')
       return { status: 'mfa' as const, challenge: data }
     }
+    if (isAdminProfile(data.user)) {
+      throw adminPortalRequiredError()
+    }
     persist(data.token, data.user)
     return { status: 'ok' as const, user: data.user }
   }, [persist, persistPendingChallenge])
 
-  const completeMfaLogin = useCallback(async (session: { token: string; user: any }) => {
+  const completeMfaLogin = useCallback(async (
+    session: { token: string; user: any },
+    options?: { allowAdmin?: boolean },
+  ) => {
+    // Le portail admin appelle sans option ; les formulaires grand public
+    // passent allowAdmin: false, y compris après MFA ou passkey.
+    if (options?.allowAdmin === false && isAdminProfile(session.user)) {
+      throw adminPortalRequiredError()
+    }
     clearPendingChallenge()
     persist(session.token, session.user)
   }, [persist, clearPendingChallenge])

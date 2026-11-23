@@ -12,7 +12,7 @@ import { useToast } from '../../components/ui/Toast'
 import api from '../../api/axios'
 import { isMfaChallenge, type MfaChallengePayload } from '@/lib/security'
 import { MFA_PENDING_STORAGE_KEY } from '../../contexts/AuthContext'
-import { destinationForUser } from '../../lib/auth-routing'
+import { destinationForUser, isAdminPortalRequiredError } from '../../lib/auth-routing'
 import { useBackendStatus } from '../../hooks/useBackendStatus'
 import { useTranslation } from 'react-i18next'
 
@@ -98,6 +98,14 @@ function LoginForm() {
     }
   }, [from, isAuthenticated, mounted, router, user])
 
+  const reportAuthError = (error: unknown): boolean => {
+    if (isAdminPortalRequiredError(error)) {
+      toast.error(t('visitor.login.adminPortalRequired'))
+      return true
+    }
+    return false
+  }
+
   const validate = () => {
     const nextErrors: FieldErrors = {}
     const normalizedEmail = email.trim()
@@ -133,6 +141,7 @@ function LoginForm() {
       toast.success(t('visitor.login.successWelcome'))
       router.push(destinationForUser(result?.user ?? {}, from))
     } catch (error: any) {
+      if (reportAuthError(error)) return
       const status = error.response?.status
       const serverMessage = apiErrorMessage(error, '')
 
@@ -186,10 +195,11 @@ function LoginForm() {
       const { options, challengeTicket } = await fetchLoginPasskeyOptions()
       const response = await authenticateWithPasskey(options as Parameters<typeof authenticateWithPasskey>[0])
       const session = await verifyLoginPasskey(challengeTicket, response)
-      await completeMfaLogin({ token: session.token, user: session.user })
+      await completeMfaLogin({ token: session.token, user: session.user }, { allowAdmin: false })
       toast.success(t('visitor.login.successWelcome'))
       router.push(destinationForUser((session.user ?? {}) as { roles?: string[] }, from))
     } catch (error: any) {
+      if (reportAuthError(error)) return
       const name = error?.name
       if (name === 'NotAllowedError' || name === 'SecurityError') {
         toast.error(t('security.challenge.passkeyCancelled'))
@@ -218,6 +228,7 @@ function LoginForm() {
       toast.success(t('visitor.login.googleSuccess'))
       router.push(destinationForUser(result?.user ?? {}, from))
     } catch (error: any) {
+      if (reportAuthError(error)) return
       const status = error.response?.status
       const message = apiErrorMessage(error, '')
 
@@ -250,7 +261,12 @@ function LoginForm() {
             setMfaChallenge(null)
           }}
           onVerified={async (session) => {
-            await completeMfaLogin({ token: session.token, user: session.user })
+            try {
+              await completeMfaLogin({ token: session.token, user: session.user }, { allowAdmin: false })
+            } catch (error) {
+              if (reportAuthError(error)) return
+              throw error
+            }
             toast.success(t('visitor.login.successWelcome'))
             router.push(destinationForUser((session.user ?? {}) as { roles?: string[] }, from))
           }}

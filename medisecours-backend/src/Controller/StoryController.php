@@ -37,11 +37,48 @@ class StoryController extends AbstractController
     #[Route('', name: 'list', methods: ['GET'])]
     public function list(Request $request): JsonResponse
     {
-        $limit = max(1, min(20, $request->query->getInt('limit', 20)));
-        $stmts = $this->repository->findRecentPublished($limit);
-        $items = array_map(fn(Story $s) => $this->serialize($s), $stmts);
+        $limit = max(1, min(100, $request->query->getInt('limit', 20)));
+        $q = trim((string) $request->query->get('q', ''));
+        $role = trim((string) $request->query->get('role', ''));
+        $sort = (string) $request->query->get('sort', 'recent');
 
-        $response = $this->json(['items' => $items, 'total' => $this->repository->countPublished()]);
+        // Les filtres simples sont appliqués côté repository ; les filtres
+        // textuels et par type d'auteur sont appliqués ici pour rester
+        // compatibles avec le schéma de données actuel.
+        $limitFetch = ($q !== '' || $role !== '') ? 1000 : $limit;
+        $stmts = $this->repository->findRecentPublished($limitFetch);
+
+        if ($role !== '') {
+            $stmts = array_values(array_filter($stmts, static function (Story $s) use ($role): bool {
+                $type = strtolower((new \ReflectionClass($s->getAuteur()))->getShortName());
+                return $type === $role
+                    || ($role === 'personnel' && in_array($type, ['personnelsante', 'personnel'], true))
+                    || ($role === 'etablissement' && in_array($type, ['etablissementmanager', 'etablissement'], true));
+            }));
+        }
+        if ($q !== '') {
+            $needle = function_exists('mb_strtolower') ? mb_strtolower($q) : strtolower($q);
+            $stmts = array_values(array_filter($stmts, static function (Story $s) use ($needle): bool {
+                $auteur = $s->getAuteur();
+                $haystack = $s->getTitre() . ' ' . ($s->getResume() ?? '') . ' '
+                    . ($auteur?->getNom() ?? '') . ' ' . ($auteur?->getPrenom() ?? '');
+                $lower = function_exists('mb_strtolower') ? mb_strtolower($haystack) : strtolower($haystack);
+                return str_contains($lower, $needle);
+            }));
+        }
+
+        if ($sort === 'popular') {
+            usort($stmts, static fn(Story $a, Story $b): int => $b->getVues() <=> $a->getVues());
+        } elseif ($sort === 'oldest') {
+            $stmts = array_reverse($stmts);
+        } elseif ($sort === 'title') {
+            usort($stmts, static fn(Story $a, Story $b): int => strcasecmp($a->getTitre(), $b->getTitre()));
+        }
+
+        $total = count($stmts);
+        $items = array_map(fn(Story $s) => $this->serialize($s), array_slice($stmts, 0, $limit));
+
+        $response = $this->json(['items' => $items, 'total' => $total]);
         $response->headers->set('Cache-Control', 'public, max-age=30');
         return $response;
     }
@@ -147,8 +184,14 @@ class StoryController extends AbstractController
         if (!isset(self::ALLOWED_IMAGE_MIME[$mime])) {
             return $this->json(['error' => 'Format accepté : JPEG, PNG ou WebP'], Response::HTTP_BAD_REQUEST);
         }
-        if (@getimagesize($file->getPathname()) === false) {
+        $size = @getimagesize($file->getPathname());
+        if ($size === false) {
             return $this->json(['error' => 'Image illisible'], Response::HTTP_BAD_REQUEST);
+        }
+        // Couverture plein écran : on n'accepte que les images paysages,
+        // sans redimensionnement destructif côté serveur.
+        if (($size[0] / max(1, $size[1])) < (4 / 3)) {
+            return $this->json(['error' => 'Choisissez une image au format paysage'], Response::HTTP_BAD_REQUEST);
         }
 
         $binary = file_get_contents($file->getPathname());
@@ -289,9 +332,11 @@ class StoryController extends AbstractController
     {
         $auteur = $story->getAuteur();
         $roleLabel = 'Membre de la plateforme';
+        $typeAuteur = 'membre';
         $fonction = null;
         if ($auteur instanceof User) {
-            $type = strtolower($auteur->getDiscriminatorType());
+            $typeAuteur = strtolower((new \ReflectionClass($auteur))->getShortName());
+            $type = $typeAuteur;
             $roleLabel = match ($type) {
                 'patient' => 'Patient',
                 'medecin' => 'Médecin',
@@ -321,6 +366,7 @@ class StoryController extends AbstractController
                 'nom' => $auteur?->getNom(),
                 'prenom' => $auteur?->getPrenom(),
                 'photoProfil' => $auteur?->getPhotoProfil(),
+                'type' => $typeAuteur,
                 'roleLabel' => $roleLabel,
                 'fonction' => $fonction,
             ],

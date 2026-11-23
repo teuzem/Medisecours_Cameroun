@@ -195,6 +195,7 @@
         "erreur": "Incorrect email or password.",
         "erreurEmail": "Enter a valid email address.",
         "erreurRole": "This space is reserved for health staff. Use the space that matches your account.",
+        "adminPortalRequired": "This account is reserved for the administration portal. Use the administrators' address.",
         "pasDeCompte": "No account yet?",
         "creerCompte": "Join a facility"
       },

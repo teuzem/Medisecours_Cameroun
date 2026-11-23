@@ -351,6 +351,20 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /**
+     * Compte d'administration de la plateforme.
+     *
+     * Sert à REFUSER un administrateur sur les formulaires grand public
+     * (patient, médecin, personnel, établissement). Le portail dédié utilise
+     * la même méthode, mais seulement après avoir vérifié le domaine email.
+     */
+    public function isPlatformAdmin(): bool
+    {
+        $roles = $this->getRoles();
+
+        return in_array('ROLE_ADMIN', $roles, true) || in_array('ROLE_SUPER_ADMIN', $roles, true);
+    }
+
+    /**
      * @param list<string> $roles
      */
     public function setRoles(array $roles): static

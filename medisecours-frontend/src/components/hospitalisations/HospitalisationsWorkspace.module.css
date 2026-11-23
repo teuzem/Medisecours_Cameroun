@@ -331,8 +331,98 @@
 }
 .bedChip:hover { background: #F4F2EE; }
 
+/* ===== Recherche patient : carte de profil horizontale ===== */
+.searchLoading { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; color: #6B7280; }
+.suggestionCard {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid #EEF1F5;
+  background: #FFFFFF;
+  text-align: left;
+  cursor: pointer;
+}
+.suggestionCard:last-child { border-bottom: 0; }
+.suggestionCard:hover { background: #F7FAFC; }
+.patientCard { display: flex; align-items: flex-start; gap: 12px; padding: 12px; }
+.patientAvatar {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  border-radius: 6px;
+  border: 1px solid #D7DEE7;
+  object-fit: cover;
+  background: #F7F8FA;
+}
+.patientAvatarFallback {
+  display: flex;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: #E8F4F7;
+  color: #1E3A5F;
+  font-size: 16px;
+  font-weight: 800;
+}
+.patientCardBody { min-width: 0; flex: 1; }
+.patientCardHead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.patientCardName { margin: 0; font-size: 13px; font-weight: 800; color: #102237; }
+.patientCardBadge {
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: #EAF5F8;
+  color: #1E7A93;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.patientCardId { margin: 2px 0 8px; font-size: 10px; color: #8A97A8; }
+.patientMetaGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 12px; }
+.patientMetaGrid > span { min-width: 0; font-size: 11px; color: #35506B; overflow-wrap: anywhere; }
+.patientMetaGrid strong { display: block; font-size: 9px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8A97A8; }
+.patientPregnancy { color: #B45309 !important; font-weight: 700; }
+.patientContact { grid-column: 1 / -1; color: #1E7A93 !important; }
+.selectedPatient {
+  position: relative;
+  margin-top: 8px;
+  border: 1px solid #BFE0E8;
+  border-radius: 6px;
+  background: #F7FBFC;
+}
+.changePatient {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border: 1px solid #D7DEE7;
+  border-radius: 4px;
+  background: #FFFFFF;
+  color: #6B7280;
+  font-size: 10px;
+  cursor: pointer;
+}
+.changePatient:hover { border-color: #1E7A93; color: #1E7A93; }
+:global(.dark) .patientCardName { color: #FFFFFF; }
+:global(.dark) .suggestionCard,
+:global(.dark) .patientCard,
+:global(.dark) .selectedPatient { background: #0F1F2E; }
+:global(.dark) .suggestionCard:hover { background: #162A3C; }
+:global(.dark) .patientMetaGrid > span { color: rgba(255, 255, 255, 0.75); }
+
 @media (max-width: 720px) {
   .headTitle { font-size: 20px; }
   .drawer { padding: 14px; }
   .filtersRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .patientCard { gap: 9px; padding: 10px; }
+  .patientAvatar,
+  .patientAvatarFallback { width: 44px; height: 44px; flex-basis: 44px; }
+  .patientMetaGrid { grid-template-columns: 1fr; }
 }

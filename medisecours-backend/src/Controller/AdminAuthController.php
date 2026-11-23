@@ -92,7 +92,7 @@ class AdminAuthController extends AbstractController
             && $isInternalDomain
             && $passwordHasher->isPasswordValid($user, $password);
 
-        $isAdmin = $user instanceof User && (in_array('ROLE_ADMIN', $user->getRoles(), true) || in_array('ROLE_SUPER_ADMIN', $user->getRoles(), true));
+        $isAdmin = $user instanceof User && $user->isPlatformAdmin();
 
         if (!$passwordValid || !$isAdmin) {
             if ($user instanceof User) {

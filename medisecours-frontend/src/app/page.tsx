@@ -3,6 +3,7 @@
 import HeroSection from '../components/landing/HeroSection'
 import PartnerSection from '../components/landing/PartnerSection'
 import FeaturesSection from '../components/landing/FeaturesSection'
+import RolesSection from '../components/landing/RolesSection'
 import StoriesCarousel from '../components/stories/StoriesCarousel'
 
 /**
@@ -15,6 +16,7 @@ export default function LandingPage() {
       <HeroSection />
       <PartnerSection />
       <FeaturesSection />
+      <RolesSection />
       <StoriesCarousel />
     </div>
   )

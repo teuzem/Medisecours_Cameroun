@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Search, X } from 'lucide-react'
 import api from '@/api/axios'
+import { usePhotoSrc } from '@/hooks/usePhotoSrc'
 import styles from './HospitalisationsWorkspace.module.css'
 import type { Hospitalisation, HospitalBedNode, HospitalRoomNode, HospitalServiceNode } from './types'
 
@@ -15,7 +16,22 @@ type Props = {
   stay?: Hospitalisation | null
 }
 
-type PatientResult = { id: string; nom: string; prenom: string; telephone?: string | null }
+type PatientResult = {
+  id: string
+  nom: string
+  prenom: string
+  telephone?: string | null
+  email?: string | null
+  photoProfil?: string | null
+  quartier?: string | null
+  region?: string | null
+  departement?: string | null
+  groupeSanguin?: string | null
+  allergies?: string[] | null
+  contactsUrgence?: Array<{ nom?: string; telephone?: string; lien?: string }> | null
+  grossesseDeclaree?: boolean
+  createdAt?: string | null
+}
 type TeamMember = { id: string; nom: string; type: string }
 
 const MODES = ['PROGRAMME', 'CONSULTATION', 'URGENCE', 'TRANSFERT', 'NAISSANCE']
@@ -39,20 +55,83 @@ function Field({ label, children, full }: { label: string; children: React.React
   )
 }
 
-function PatientPicker({ value, onChange }: { value: string; onChange: (id: string, label: string) => void }) {
+function fullName(patient: PatientResult): string {
+  return `${patient.prenom ?? ''} ${patient.nom ?? ''}`.replace(/\s+/g, ' ').trim() || 'Patient sans nom'
+}
+
+function initials(patient: PatientResult): string {
+  return `${patient.prenom?.[0] ?? ''}${patient.nom?.[0] ?? ''}`.toUpperCase() || '?'
+}
+
+function formatDate(value?: string | null): string {
+  if (!value) return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return '—'
+  return new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }).format(date)
+}
+
+/** Carte horizontale du patient : photo de profil réelle ou initiales,
+ *  identité et données utiles à l'admission (contact, groupe sanguin,
+ *  allergies, contacts d'urgence, grossesse, lieu, ancienneté). */
+function PatientProfileCard({ patient }: { patient: PatientResult }) {
+  const { src, onError } = usePhotoSrc(patient.photoProfil)
+  const contacts = patient.contactsUrgence ?? []
+  const allergies = patient.allergies ?? []
+  return (
+    <div className={styles.patientCard}>
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt="" onError={onError} className={styles.patientAvatar} />
+      ) : (
+        <span className={styles.patientAvatarFallback}>{initials(patient)}</span>
+      )}
+      <div className={styles.patientCardBody}>
+        <div className={styles.patientCardHead}>
+          <p className={styles.patientCardName}>{fullName(patient)}</p>
+          <span className={styles.patientCardBadge}>Patient</span>
+        </div>
+        <p className={styles.patientCardId}>Dossier n° {patient.id.slice(0, 8)}</p>
+        <div className={styles.patientMetaGrid}>
+          <span><strong>Téléphone</strong>{patient.telephone || '—'}</span>
+          <span><strong>E-mail</strong>{patient.email || '—'}</span>
+          <span><strong>Groupe sanguin</strong>{patient.groupeSanguin || '—'}</span>
+          <span><strong>Allergies</strong>{allergies.length ? allergies.join(', ') : 'Aucune connue'}</span>
+          <span><strong>Localisation</strong>{[patient.quartier, patient.departement, patient.region].filter(Boolean).join(', ') || '—'}</span>
+          <span><strong>Inscrit le</strong>{formatDate(patient.createdAt)}</span>
+          {patient.grossesseDeclaree && <span className={styles.patientPregnancy}>Grossesse déclarée</span>}
+          {contacts.length > 0 && (
+            <span className={styles.patientContact}>
+              <strong>Contact d’urgence</strong>
+              {contacts.map((c, i) => `${c.nom ?? 'Contact'}${c.lien ? ` (${c.lien})` : ''} · ${c.telephone ?? '—'}`).join(' / ')}
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function PatientPicker({ value, selected, onChange }: {
+  value: string
+  selected: PatientResult | null
+  onChange: (id: string, patient: PatientResult) => void
+}) {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<PatientResult[]>([])
+  const [loading, setLoading] = useState(false)
 
   useEffect(() => {
     if (query.trim().length < 2) return
     let cancelled = false
+    setLoading(true)
     const timer = setTimeout(() => {
       void api.get('/api/hospitalisation/patients', { params: { q: query.trim() } })
         .then((response) => {
           if (!cancelled) setResults(response.data?.items ?? [])
         })
         .catch(() => { if (!cancelled) setResults([]) })
+        .finally(() => { if (!cancelled) setLoading(false) })
     }, 250)
     return () => { cancelled = true; clearTimeout(timer) }
   }, [query])
@@ -65,30 +144,48 @@ function PatientPicker({ value, onChange }: { value: string; onChange: (id: stri
         <input
           className={styles.input}
           value={query}
-          onChange={(event) => { setQuery(event.target.value); if (event.target.value.trim().length < 2) setResults([]) }}
+          onChange={(event) => {
+            setQuery(event.target.value)
+            if (event.target.value.trim().length < 2) setResults([])
+          }}
           placeholder={t('hospitalisations.search.placeholder')}
+          aria-label={t('hospitalisations.form.patient')}
         />
+        {loading && <span className={styles.searchLoading}>…</span>}
         {results.length > 0 && (
           <div className={styles.suggestions}>
             {results.map((patient) => (
               <button
                 type="button"
                 key={patient.id}
-                className={styles.suggestion}
+                className={styles.suggestionCard}
                 onClick={() => {
-                  onChange(patient.id, `${patient.prenom ?? ''} ${patient.nom ?? ''}`.trim())
+                  onChange(patient.id, patient)
                   setQuery('')
                   setResults([])
                 }}
               >
-                <span className={styles.suggestionName}>{`${patient.prenom ?? ''} ${patient.nom ?? ''}`.trim()}</span>
-                <span className={styles.suggestionMeta}>{patient.telephone ?? ''}</span>
+                <PatientProfileCard patient={patient} />
               </button>
             ))}
           </div>
         )}
       </div>
-      <p className={styles.help}>{value ? t('hospitalisations.form.patient') + ' : ' + value : t('hospitalisations.form.patientHelp')}</p>
+      {selected ? (
+        <div className={styles.selectedPatient}>
+          <PatientProfileCard patient={selected} />
+          <button
+            type="button"
+            className={styles.changePatient}
+            onClick={() => onChange('', selected)}
+            aria-label={t('hospitalisations.actions.cancel')}
+          >
+            <X size={13} aria-hidden="true" /> Changer
+          </button>
+        </div>
+      ) : (
+        <p className={styles.help}>{value ? `${t('hospitalisations.form.patient')} : ${value}` : t('hospitalisations.form.patientHelp')}</p>
+      )}
     </div>
   )
 }
@@ -115,6 +212,7 @@ function Modal({ open, onClose, title, children, footer }: { open: boolean; onCl
 export function AdmissionModal({ open, onClose, onSubmit, services }: Props) {
   const { t } = useTranslation()
   const [patientId, setPatientId] = useState('')
+  const [patient, setPatient] = useState<PatientResult | null>(null)
   const [serviceId, setServiceId] = useState('')
   const [modeEntree, setModeEntree] = useState('CONSULTATION')
   const [dateAdmission, setDateAdmission] = useState(toLocalInput(new Date().toISOString()))
@@ -165,7 +263,14 @@ export function AdmissionModal({ open, onClose, onSubmit, services }: Props) {
         </>
       }
     >
-      <PatientPicker value={patientId} onChange={(id) => setPatientId(id)} />
+      <PatientPicker
+        value={patientId}
+        selected={patient}
+        onChange={(id, profile) => {
+          setPatientId(id)
+          setPatient(id ? profile : null)
+        }}
+      />
       <div className={styles.configGrid}>
         <Field label={t('hospitalisations.form.modeEntree')}>
           <select className={styles.select} value={modeEntree} onChange={(event) => setModeEntree(event.target.value)}>

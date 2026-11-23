@@ -9,6 +9,33 @@ const STAFF_HOME: Array<[string, string]> = [
   ['ROLE_PERSONNEL', '/personnel/tableau-de-bord'],
 ]
 
+const ADMIN_ROLES = ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN']
+export const ADMIN_PORTAL_REQUIRED_CODE = 'ADMIN_PORTAL_REQUIRED'
+
+/** Vrai pour un compte d'administration, quel que soit le portail utilisé. */
+export function isAdminProfile(user: AuthenticatedUser | null | undefined): boolean {
+  return ADMIN_ROLES.some((role) => user?.roles?.includes(role))
+}
+
+/**
+ * Le serveur refuse déjà les administrateurs sur les formulaires grand public.
+ * Ce garde-fou côté client empêche en plus la session d'être mémorisée si une
+ * réponse inattendue contenait un profil d'administration.
+ */
+export function adminPortalRequiredError(): Error & { code: string } {
+  const error = new Error('Compte réservé au portail d’administration.') as Error & { code: string }
+  error.code = ADMIN_PORTAL_REQUIRED_CODE
+  return error
+}
+
+export function isAdminPortalRequiredError(error: unknown): boolean {
+  return Boolean(
+    error
+    && typeof error === 'object'
+    && (error as { code?: unknown }).code === ADMIN_PORTAL_REQUIRED_CODE,
+  )
+}
+
 /**
  * Destination d'accueil selon le rôle.
  *

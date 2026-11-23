@@ -181,6 +181,15 @@ class GoogleAuthController extends AbstractController
             ], Response::HTTP_FORBIDDEN);
         }
 
+        // Google fait partie du formulaire grand public : un administrateur ne
+        // peut pas s'en servir pour éviter le portail d'administration.
+        if ($user->isPlatformAdmin()) {
+            return new JsonResponse([
+                'error' => 'Identifiants invalides.',
+                'code' => 'admin_portal_required',
+            ], Response::HTTP_UNAUTHORIZED);
+        }
+
         $result = $this->sessionFactory->buildLoginResult($user, $request);
         $entityManager->flush();
 

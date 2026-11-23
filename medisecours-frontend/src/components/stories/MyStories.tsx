@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import api from '../../api/axios'
 import StoryCard from './StoryCard'
 import StoryEditor from './StoryEditor'
+import StoriesBreadcrumb from './StoriesBreadcrumb'
 import { useAuth } from '../../hooks/useAuth'
 import { MY_STORIES_KEY, canWriteStories, type Story } from '../../lib/stories'
 
@@ -26,17 +27,23 @@ export default function MyStories() {
 
   if (!user) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-white px-5 text-center dark:bg-[#08131f]">
-        <p className="text-[15px] text-[#35506B] dark:text-white/75">{t('stories.loginRequired')}</p>
-        <Link href="/login" className="bg-[#1A3958] px-5 py-3 text-[13px] font-bold text-white">{t('visitor.landing.v3.hero.ctaPrimary')}</Link>
+      <main className="min-h-screen bg-white dark:bg-[#08131f]">
+        <StoriesBreadcrumb current={t('stories.myStories')} sectionHref="/stories" />
+        <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-5 text-center">
+          <p className="text-[15px] text-[#35506B] dark:text-white/75">{t('stories.loginRequired')}</p>
+          <Link href="/login" className="bg-[#1A3958] px-5 py-3 text-[13px] font-bold text-white">{t('visitor.landing.v3.hero.ctaPrimary')}</Link>
+        </div>
       </main>
     )
   }
 
   if (!canWriteStories(user)) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-white px-5 text-center dark:bg-[#08131f]">
-        <p className="text-[15px] text-[#B3261E]">{t('stories.adminForbidden')}</p>
+      <main className="min-h-screen bg-white dark:bg-[#08131f]">
+        <StoriesBreadcrumb current={t('stories.myStories')} sectionHref="/stories" />
+        <div className="flex min-h-[60vh] items-center justify-center px-5 text-center">
+          <p className="text-[15px] text-[#B3261E]">{t('stories.adminForbidden')}</p>
+        </div>
       </main>
     )
   }
@@ -53,6 +60,7 @@ export default function MyStories() {
 
   return (
     <main className="min-h-screen bg-[var(--color-ms-50)] pb-16 dark:bg-[#08131f]">
+      <StoriesBreadcrumb current={t('stories.myStories')} sectionHref="/stories" />
       <section className="border-b border-[#E7E4DD] bg-white px-5 py-10 dark:border-white/10 dark:bg-[#0a1622] sm:px-8 lg:px-14">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-end justify-between gap-4">
           <div>

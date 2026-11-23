@@ -195,6 +195,7 @@
         "erreur": "Email ou mot de passe incorrect.",
         "erreurEmail": "Saisissez une adresse email valide.",
         "erreurRole": "Cet espace est réservé au personnel de santé. Utilisez l'espace correspondant à votre compte.",
+        "adminPortalRequired": "Ce compte est réservé au portail d'administration. Utilisez l'adresse réservée aux administrateurs.",
         "pasDeCompte": "Pas encore de compte ?",
         "creerCompte": "Rejoindre un établissement"
       },

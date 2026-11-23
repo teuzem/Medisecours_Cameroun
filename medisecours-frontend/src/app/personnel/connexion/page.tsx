@@ -12,7 +12,7 @@ import AuthLayout from '@/components/auth/AuthLayout'
 import MfaChallenge from '@/components/security/MfaChallenge'
 import { MFA_PENDING_STORAGE_KEY } from '@/contexts/AuthContext'
 import type { MfaChallengePayload } from '@/lib/security'
-import { destinationForUser } from '@/lib/auth-routing'
+import { destinationForUser, isAdminPortalRequiredError } from '@/lib/auth-routing'
 
 /**
  * Connexion du personnel de santé.
@@ -63,7 +63,9 @@ export default function PersonnelConnexionPage() {
       }
       router.replace(destinationForUser(result?.user ?? {}))
     } catch (caught: any) {
-      setError(apiErrorMessage(caught, t('personnel.portail.connexion.erreur')))
+      setError(isAdminPortalRequiredError(caught)
+        ? t('personnel.portail.connexion.adminPortalRequired')
+        : apiErrorMessage(caught, t('personnel.portail.connexion.erreur')))
     } finally {
       setLoading(false)
     }
@@ -88,7 +90,17 @@ export default function PersonnelConnexionPage() {
             setMfaChallenge(null)
           }}
           onVerified={async (session) => {
-            await completeMfaLogin({ token: session.token, user: session.user })
+            try {
+              await completeMfaLogin({ token: session.token, user: session.user }, { allowAdmin: false })
+            } catch (caught) {
+              if (isAdminPortalRequiredError(caught)) {
+                toast.error(t('personnel.portail.connexion.adminPortalRequired'))
+                setMfaChallenge(null)
+                setError(t('personnel.portail.connexion.adminPortalRequired'))
+                return
+              }
+              throw caught
+            }
             toast.success(t('visitor.login.successWelcome'))
             router.replace(destinationForUser(session.user as { roles?: string[] }))
           }}

@@ -49,7 +49,7 @@ export default function FeaturesSection() {
       aria-label={t(`${base}.ariaLabel`)}
     >
       <div className="mx-auto max-w-[1500px]">
-        <h2 className="ms-display text-center text-[13px] font-extrabold leading-[1.18] tracking-[-0.02em] text-[#102237] dark:text-white sm:text-[1.35rem] md:text-[1.9rem] lg:text-[2.15rem] xl:text-[clamp(1.9rem,2.6vw,2.5rem)]">
+        <h2 className="ms-display text-center text-[clamp(14px,4vw,17px)] font-extrabold leading-[1.18] tracking-[-0.025em] text-[#102237] dark:text-white sm:text-[1.35rem] md:text-[1.9rem] lg:text-[2.15rem] xl:text-[clamp(1.9rem,2.6vw,2.5rem)]">
           <span className="ms-feature-title-line">
             {t(`${base}.titleTop`)}{' '}
             <span className="text-[#C62E3B] dark:text-rose-300">{t(`${base}.titleMiddleA`)}</span>

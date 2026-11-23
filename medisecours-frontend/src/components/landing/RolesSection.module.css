@@ -1,0 +1,181 @@
+.section {
+  position: relative;
+  overflow: hidden;
+  padding: 72px 16px 80px;
+  background: var(--color-ms-50);
+}
+.section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 88% 6%, rgba(48, 133, 162, 0.12), transparent 32%),
+    radial-gradient(circle at 2% 92%, rgba(227, 55, 69, 0.07), transparent 30%);
+}
+.inner { position: relative; margin: 0 auto; max-width: 1240px; }
+
+.head { position: relative; }
+
+.rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(86vw, 340px);
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 28px 16px 10px;
+  margin: 18px -16px 0;
+}
+.rail::-webkit-scrollbar { display: none; }
+@media (min-width: 760px) {
+  .rail {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-columns: auto;
+    overflow: visible;
+    scroll-snap-type: none;
+    padding: 30px 0 0;
+    margin: 20px 0 0;
+  }
+}
+
+@media (min-width: 1180px) {
+  .rail {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    padding-top: 26px;
+  }
+}
+
+.card {
+  --role-accent: #3085A2;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 480px;
+  border: 1px solid #E0E7EC;
+  background: #fff;
+  scroll-snap-align: start;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--role-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms ease;
+}
+.card:hover::before { transform: scaleX(1); }
+.card:hover { border-color: var(--role-accent); transform: translateY(-3px); }
+.card:focus-within { outline: 2px solid var(--role-accent); outline-offset: 2px; }
+
+.cover { position: relative; height: 205px; overflow: hidden; background: #DCE8ED; }
+.cover img { width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform 500ms ease; }
+.card:hover .cover img { transform: scale(1.05); }
+.coverVeil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 19, 31, 0.05) 0%, rgba(8, 19, 31, 0.15) 45%, rgba(8, 19, 31, 0.82) 100%);
+}
+.roleTag {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  padding: 5px 9px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #102237;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.widget {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--role-accent);
+  background: rgba(255, 255, 255, 0.95);
+  color: #102237;
+  font-size: 11px;
+  font-weight: 700;
+  backdrop-filter: blur(3px);
+}
+.widgetDot { width: 7px; height: 7px; border-radius: 50%; background: var(--role-accent); flex: 0 0 auto; }
+
+.body { display: flex; flex: 1; flex-direction: column; padding: 20px 18px 18px; }
+.cardTitle {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  color: #102237;
+}
+.cardText { margin-top: 8px; font-size: 12.5px; line-height: 1.7; color: #6B8199; }
+.points { display: grid; gap: 9px; margin: 18px 0 20px; padding: 0; list-style: none; }
+.point { display: flex; align-items: flex-start; gap: 9px; font-size: 12px; line-height: 1.5; color: #35506B; }
+.pointIcon {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--role-accent) 12%, white);
+  color: var(--role-accent);
+}
+.cardCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding: 11px 14px;
+  border: 1px solid var(--role-accent);
+  color: var(--role-accent);
+  font-size: 12px;
+  font-weight: 800;
+  transition: background 140ms ease, color 140ms ease;
+}
+.cardCta:hover { background: var(--role-accent); color: #fff; }
+
+.dark .section { background: #08131f; }
+.dark .section::before { opacity: 0.35; }
+.dark .cardTitle { color: #fff; }
+.dark .point { color: rgba(255, 255, 255, 0.72); }
+.dark .card { background: #0c1a28; border-color: rgba(255, 255, 255, 0.1); }
+.dark .cardText { color: rgba(255, 255, 255, 0.6); }
+.dark .widget, .dark .roleTag { background: rgba(12, 26, 40, 0.94); color: #fff; }
+.dark .pointIcon { background: rgba(255, 255, 255, 0.08); }
+
+@media (min-width: 1180px) {
+  .card { min-height: 470px; }
+  .cover { height: 150px; }
+  .body { padding: 17px 15px 16px; }
+  .cardTitle { font-size: 16px; line-height: 1.3; }
+  .cardText { font-size: 11.5px; line-height: 1.6; }
+  .points { gap: 8px; margin: 14px 0 16px; }
+  .point { font-size: 11px; gap: 7px; }
+  .pointIcon { width: 22px; height: 22px; flex-basis: 22px; }
+  .widget { font-size: 10px; padding: 6px 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .cover img, .cardCta { transition: none; }
+  .card:hover { transform: none; }
+  .rail { scroll-behavior: auto; }
+}
