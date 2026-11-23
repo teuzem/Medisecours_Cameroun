@@ -1,0 +1,187 @@
+{
+  "accreditations": {
+    "medecin": {
+      "title": "Mes accréditations",
+      "subtitle": "Déclarez chaque spécialité que vous exercez et suivez son instruction.",
+      "intro": "Un seul profil suffit, quelle que soit votre spécialité ou votre établissement. Chaque spécialité dispose de son propre dossier et de sa propre décision.",
+      "context": {
+        "title": "Établissement courant",
+        "current": "Établissement actif",
+        "none": "Aucun établissement accepté",
+        "use": "Définir comme courant",
+        "active": "Établissement courant",
+        "updated": "Établissement courant mis à jour.",
+        "count": "{{count}} établissement accepté",
+        "count_plural": "{{count}} établissements acceptés"
+      },
+      "list": {
+        "title": "Dossiers de spécialité",
+        "empty": "Aucun dossier déclaré pour le moment.",
+        "specialite": "Spécialité",
+        "numero": "Numéro à l'Ordre",
+        "statut": "Statut",
+        "soumisLe": "Transmis le",
+        "decideLe": "Décision du",
+        "motif": "Motif communiqué",
+        "documents": "Pièces du dossier",
+        "noDocuments": "Aucune pièce déposée."
+      },
+      "create": {
+        "title": "Déclarer une spécialité",
+        "specialite": "Spécialité",
+        "specialitePlaceholder": "Exemple : cardiologie",
+        "numero": "Numéro à l'Ordre",
+        "numeroPlaceholder": "Exemple : 1234/2024",
+        "numeroHint": "Format attendu : 1234/2024. Un numéro provisoire commence par P et sera soumis à confirmation humaine.",
+        "type": "Type d'attestation",
+        "typeDefinitive": "Définitive",
+        "typeProvisoire": "Provisoire",
+        "dateDelivrance": "Date de délivrance",
+        "dateExpiration": "Date d'expiration",
+        "optional": "Facultatif"
+      },
+      "actions": {
+        "add": "Ajouter une spécialité",
+        "submit": "Transmettre le dossier",
+        "cancel": "Annuler",
+        "close": "Fermer",
+        "remove": "Supprimer le dossier",
+        "upload": "Déposer la pièce",
+        "removeDoc": "Retirer la pièce",
+        "preview": "Aperçu"
+      },
+      "docs": {
+        "type": "Type de pièce",
+        "file": "Fichier",
+        "select": "Sélectionnez un fichier",
+        "hint": "PDF, JPEG, PNG ou WebP, 5 Mo maximum. Le format réel du fichier est contrôlé.",
+        "invalid": "Le format du fichier ne correspond pas à son type déclaré.",
+        "tooLarge": "Le fichier dépasse la limite de 5 Mo."
+      },
+      "checks": {
+        "title": "Contrôles automatiques",
+        "ok": "Le dossier est complet. Il reste soumis à la décision de l'équipe de validation.",
+        "missing": "Pièces ou informations manquantes",
+        "errors": "Points bloquants",
+        "warnings": "Points à confirmer par l'administrateur",
+        "missingNumero": "Numéro à l'Ordre",
+        "added": "Pièce ajoutée au dossier.",
+        "removed": "Pièce retirée du dossier."
+      },
+      "status": {
+        "BROUILLON": "Brouillon",
+        "SOUMIS": "Transmis",
+        "EN_REVUE": "Complément demandé",
+        "VALIDE": "Validée",
+        "REJETE": "Refusée",
+        "SUSPENDU": "Suspendue"
+      },
+      "orderStatus": {
+        "NON_VERIFIE": "Consultation du registre en attente",
+        "VERIFIE": "Consultation du registre tracée",
+        "INTROUVABLE": "Numéro non retrouvé au registre"
+      },
+      "toasts": {
+        "created": "Spécialité ajoutée à votre dossier.",
+        "updated": "Dossier mis à jour.",
+        "deleted": "Dossier supprimé.",
+        "submitted": "Dossier transmis. Vous serez prévenu de la décision.",
+        "docAdded": "Pièce ajoutée.",
+        "docRemoved": "Pièce retirée."
+      },
+      "errors": {
+        "load": "Impossible de charger vos dossiers.",
+        "required": "Renseignez la spécialité et le numéro à l'Ordre.",
+        "failed": "L'opération n'a pas pu aboutir.",
+        "notEditable": "Ce dossier est en cours d'examen et ne peut plus être modifié."
+      }
+    },
+    "admin": {
+      "title": "Accréditations médicales",
+      "subtitle": "Examinez les dossiers de spécialité, tracez la consultation du registre et rendez la décision.",
+      "notice": "Il n'existe pas d'API officielle de l'Ordre des médecins du Cameroun. La consultation du registre public est une vérification manuelle dont vous consignez la référence.",
+      "registerLink": "Ouvrir le tableau de l'Ordre",
+      "search": {
+        "placeholder": "Rechercher un médecin, une spécialité ou un numéro",
+        "all": "Tous les statuts"
+      },
+      "list": {
+        "title": "Dossiers à instruire",
+        "empty": "Aucun dossier ne correspond à cette recherche.",
+        "medecin": "Médecin",
+        "specialite": "Spécialité",
+        "numero": "Numéro à l'Ordre",
+        "statut": "Statut",
+        "soumisLe": "Transmis le",
+        "verification": "Registre",
+        "examiner": "Examiner"
+      },
+      "detail": {
+        "title": "Dossier d'accréditation",
+        "identity": "Identité du médecin",
+        "specialites": "Spécialités validées",
+        "none": "Aucune spécialité validée",
+        "checks": "Contrôles automatiques",
+        "documents": "Pièces justificatives",
+        "events": "Historique de vérification",
+        "noEvents": "Aucune étape enregistrée.",
+        "noDocuments": "Aucune pièce déposée.",
+        "preview": "Aperçu de la pièce",
+        "by": "Par",
+        "date": "Le"
+      },
+      "orderCheck": {
+        "title": "Consultation du registre public",
+        "resultat": "Résultat observé",
+        "reference": "Référence de la recherche",
+        "referencePlaceholder": "Exemple : recherche du 23/11/2026, numéro 1234/2024",
+        "hint": "La consultation du registre reste manuelle. Aucune vérification automatique n'est présentée comme une validation de l'Ordre.",
+        "save": "Enregistrer la consultation",
+        "results": {
+          "VERIFIE": "Numéro confirmé au registre",
+          "INTROUVABLE": "Numéro non retrouvé",
+          "NON_VERIFIE": "Non vérifié"
+        }
+      },
+      "decision": {
+        "title": "Décision",
+        "approve": "Valider la spécialité",
+        "reject": "Refuser le dossier",
+        "revision": "Demander un complément",
+        "motif": "Motif",
+        "motifPlaceholder": "Précisez le motif affiché au médecin",
+        "reasonRequired": "Le motif est obligatoire pour un refus.",
+        "confirmApprove": "Valider cette accréditation ? Cette action active la spécialité sur le profil du médecin.",
+        "confirmReject": "Refuser cette accréditation ? Le motif sera communiqué au médecin.",
+        "confirmRevision": "Demander un complément ? Le médecin pourra déposer de nouvelles pièces."
+      },
+      "toasts": {
+        "checkSaved": "Consultation du registre enregistrée.",
+        "decisionSaved": "Décision enregistrée et médecin prévenu."
+      },
+      "errors": {
+        "load": "Impossible de charger les accréditations.",
+        "detail": "Impossible de charger le dossier.",
+        "failed": "L'opération n'a pas pu aboutir."
+      }
+    },
+    "docTypes": {
+      "DIPLOME": "Diplôme",
+      "ATTESTATION_ORDRE": "Attestation à l'Ordre",
+      "CARTE_PROFESSIONNELLE": "Carte professionnelle",
+      "CNI": "Carte nationale d'identité",
+      "PHOTO": "Photo d'identité",
+      "EQUIVALENCE": "Attestation d'équivalence",
+      "CASIER_JUDICIAIRE": "Casier judiciaire",
+      "ATTESTATION_FORMATION": "Attestation de formation",
+      "AUTRE": "Autre pièce"
+    },
+    "checkLabels": {
+      "missingDoc": "Pièce manquante",
+      "expired": "L'attestation est expirée.",
+      "duplicate": "Ce numéro est déjà déclaré par un autre médecin.",
+      "hash": "Empreinte manquante.",
+      "tooLarge": "Fichier trop volumineux."
+    }
+  }
+}

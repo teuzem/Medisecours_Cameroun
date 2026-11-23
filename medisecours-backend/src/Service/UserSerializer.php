@@ -70,8 +70,14 @@ final class UserSerializer
 
         if ($user instanceof Medecin) {
             $data['specialite']              = $user->getSpecialite();
+            $data['specialites']             = $user->getSpecialites();
             $data['numeroOrdre']             = $user->getNumeroOrdre();
             $data['estValide']               = $user->isEstValide();
+            $data['etablissementActif']      = $user->getEtablissementActif() ? [
+                'id' => $user->getEtablissementActif()->getId(),
+                'nom' => $user->getEtablissementActif()->getNom(),
+                'ville' => $user->getEtablissementActif()->getVille(),
+            ] : null;
             $data['disponibilites']          = $user->getDisponibilites();
             $data['disponibilitesTexte']     = $user->getDisponibilitesTexte();
             $data['disponibilitesLabel']     = $user->getDisponibilitesLabel();

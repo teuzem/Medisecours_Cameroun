@@ -35,6 +35,17 @@ class Medecin extends User
     #[Groups(['user:read', 'user:write', 'prescription:read'])]
     private ?string $specialite = null;
 
+    /** Spécialités validées, renseignées par les accréditations approuvées. */
+    #[ORM\Column(type: 'json', options: ['default' => '[]'])]
+    #[Groups(['user:read'])]
+    private array $specialites = [];
+
+    /** Établissement courant d'un médecin affilié à plusieurs structures. */
+    #[ORM\ManyToOne(targetEntity: CentreDeSante::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    #[Groups(['user:read'])]
+    private ?CentreDeSante $etablissementActif = null;
+
     #[ORM\Column(length: 100, nullable: true)]
     #[Assert\Length(max: 100, maxMessage: 'Le numéro d\'ordre ne peut pas dépasser {{ limit }} caractères')]
     #[Groups(['user:read', 'user:write'])]
@@ -81,6 +92,32 @@ class Medecin extends User
     public function getRoles(): array
     {
         return array_unique([...parent::getRoles(), 'ROLE_MEDECIN']);
+    }
+
+    /** @return list<string> */
+    public function getSpecialites(): array
+    {
+        return array_values(array_filter(array_map('strval', $this->specialites)));
+    }
+
+    /** @param list<string> $specialites */
+    public function setSpecialites(array $specialites): static
+    {
+        $this->specialites = array_values(array_unique(array_filter(array_map('strval', $specialites))));
+
+        return $this;
+    }
+
+    public function getEtablissementActif(): ?CentreDeSante
+    {
+        return $this->etablissementActif;
+    }
+
+    public function setEtablissementActif(?CentreDeSante $centre): static
+    {
+        $this->etablissementActif = $centre;
+
+        return $this;
     }
 
     public function getSpecialite(): ?string

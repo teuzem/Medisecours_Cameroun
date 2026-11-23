@@ -79,6 +79,7 @@ export interface PublicMedecin {
   nom: string | null
   prenom: string | null
   specialite: string | null
+  specialites?: string[]
   disponibilites: CreneauDisponibilite[] | null
   disponibilitesTexte: string | null
   disponibilitesLabel: string

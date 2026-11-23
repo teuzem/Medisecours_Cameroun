@@ -155,6 +155,7 @@ class MedecinPublicController extends AbstractController
             'nom'                   => $medecin->getNom(),
             'prenom'                => $medecin->getPrenom(),
             'specialite'            => $medecin->getSpecialite(),
+            'specialites'           => $medecin->getSpecialites(),
             'disponibilites'        => $medecin->getDisponibilites(),
             'disponibilitesTexte'   => $medecin->getDisponibilitesTexte(),
             'disponibilitesLabel'   => $medecin->getDisponibilitesLabel(),

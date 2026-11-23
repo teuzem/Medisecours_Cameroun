@@ -47,6 +47,7 @@ const NAV_GROUPS = [
   {
     labelKey: 'medecin.sidebar.account',
     items: [
+      { href: '/medecin/accreditations', labelKey: 'accreditations.medecin.title', icon: BadgeCheck },
       { href: '/medecin/securite', labelKey: 'medecin.sidebar.security', icon: ShieldCheck },
       { href: '/medecin/parametres', labelKey: 'medecin.sidebar.settings', icon: Settings },
     ],

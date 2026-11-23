@@ -192,6 +192,7 @@ class AdminMedecinController extends AbstractController
             'nom'         => $medecin->getNom(),
             'prenom'      => $medecin->getPrenom(),
             'specialite'  => $medecin->getSpecialite(),
+            'specialites' => $medecin->getSpecialites(),
             'numeroOrdre' => $medecin->getNumeroOrdre(),
             'telephone'   => $medecin->getTelephone(),
             'estValide'   => $medecin->isEstValide(),

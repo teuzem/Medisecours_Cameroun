@@ -260,6 +260,8 @@ class AffiliationController extends AbstractController
                 'nom' => $medecin->getNom(),
                 'prenom' => $medecin->getPrenom(),
                 'specialite' => $medecin->getSpecialite(),
+                'specialites' => $medecin->getSpecialites(),
+                'etablissementActifId' => $medecin->getEtablissementActif()?->getId(),
                 'telephone' => $medecin->getTelephone(),
                 'email' => $medecin->getEmail(),
                 'estValide' => $medecin->isEstValide(),

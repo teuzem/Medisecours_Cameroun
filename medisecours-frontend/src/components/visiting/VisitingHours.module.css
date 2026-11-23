@@ -259,7 +259,7 @@
   .filters { grid-template-columns: 1fr; }
 }
 
-/* Éditeur unifié des horaires de visite. Papier blanc, encre navy, mint discret. */
+/* Ã‰diteur unifiÃ© des horaires de visite. Papier blanc, encre navy, mint discret. */
 .vhWrap { display: grid; gap: 14px; }
 .vhHead { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .vhTitle { margin: 0; font-size: 20px; font-weight: 800; color: #102237; }

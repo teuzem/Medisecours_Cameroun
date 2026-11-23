@@ -564,6 +564,100 @@ class EmailVerificationService
         return $this->sendRaw((string) $manager->getEmail(), 'Nouvelle candidature à examiner', $html, $text);
     }
 
+    /**
+     * Accréditation déposée : accusé de réception au médecin et alerte aux admins.
+     *
+     * @param list<string> $specialites
+     */
+    public function sendAccreditationSubmittedEmail(User $medecin, array $specialites): bool
+    {
+        if (!$this->isEnabled() || !$medecin->getEmail()) {
+            return false;
+        }
+
+        $appUrl = rtrim($this->appUrl, '/');
+        $list = implode(', ', array_map(static fn (string $s): string => EmailBrand::escape($s), $specialites));
+
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($medecin) . '</p>'
+            . '<p style="margin:0 0 12px 0">' . EmailBrand::strong('Votre dossier a bien été transmis.') . ' Nos équipes vont examiner les pièces déposées pour ' . EmailBrand::strong($list) . '.</p>'
+            . EmailBrand::callout('Aucune spécialité n’est activée avant la décision de validation. Vous serez prévenu à chaque étape.', 'info')
+            . EmailBrand::ctaButton($appUrl . '/medecin/accreditations', 'Suivre mon dossier');
+
+        $html = EmailBrand::layout(
+            'Votre dossier d’accréditation est transmis',
+            'Votre dossier d’accréditation a été transmis à l’équipe de validation.',
+            $body,
+            'Vous recevez cet email parce que vous avez déposé un dossier d’accréditation sur MediSecours+.',
+            $appUrl,
+        );
+
+        return $this->sendRaw((string) $medecin->getEmail(), 'Votre dossier d’accréditation est transmis', $html,
+            "Bonjour,\n\nVotre dossier d'accréditation a été transmis pour : {$list}.\n\nSuivi : {$appUrl}/medecin/accreditations\n\nMediSecours+ · Cameroun");
+    }
+
+    /** Alerte aux administrateurs : un dossier d'accréditation attend un examen. */
+    public function notifyAdminsAccreditationEmail(string $medecinName, string $specialite): void
+    {
+        if (!$this->isEnabled()) {
+            return;
+        }
+
+        $appUrl = rtrim($this->appUrl, '/');
+        foreach ($this->adminRecipients() as $admin) {
+            $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($admin) . '</p>'
+                . '<p style="margin:0 0 12px 0">' . EmailBrand::strong('Un dossier d’accréditation attend un examen :') . '</p>'
+                . EmailBrand::callout('Médecin : ' . EmailBrand::strong(EmailBrand::escape($medecinName)) . '<br>Spécialité : ' . EmailBrand::escape($specialite))
+                . EmailBrand::ctaButton($appUrl . '/admin/accreditations', 'Examiner le dossier');
+
+            $html = EmailBrand::layout(
+                'Nouvelle accréditation à examiner',
+                'Un dossier d’accréditation médicale attend une décision.',
+                $body,
+                'Vous recevez cet email parce que vous êtes administrateur de la plateforme MediSecours+.',
+                $appUrl,
+            );
+
+            $this->sendRaw((string) $admin->getEmail(), 'Nouvelle accréditation à examiner', $html,
+                "Bonjour,\n\nDossier d'accréditation à examiner : {$medecinName} - {$specialite}.\n\n{$appUrl}/admin/accreditations\n\nMediSecours+ · Cameroun");
+        }
+    }
+
+    /**
+     * Décision sur une accréditation, notifiée au médecin.
+     *
+     * @param 'VALIDE'|'REJETE'|'EN_REVUE' $decision
+     */
+    public function sendAccreditationDecisionEmail(User $medecin, string $specialite, string $decision, ?string $motif): bool
+    {
+        if (!$this->isEnabled() || !$medecin->getEmail()) {
+            return false;
+        }
+
+        $appUrl = rtrim($this->appUrl, '/');
+        $titles = [
+            'VALIDE' => 'Votre accréditation est validée',
+            'REJETE' => 'Votre accréditation n’a pas été retenue',
+            'EN_REVUE' => 'Votre dossier d’accréditation nécessite un complément',
+        ];
+        $title = $titles[$decision] ?? 'Décision sur votre accréditation';
+        $intro = match ($decision) {
+            'VALIDE' => EmailBrand::strong('Bonne nouvelle :') . ' votre accréditation en ' . EmailBrand::strong(EmailBrand::escape($specialite)) . ' a été validée. Cette spécialité est désormais active sur votre profil.',
+            'REJETE' => 'Votre accréditation en ' . EmailBrand::strong(EmailBrand::escape($specialite)) . ' n’a pas été retenue.',
+            default => 'Votre dossier d’accréditation en ' . EmailBrand::strong(EmailBrand::escape($specialite)) . ' nécessite un complément d’information avant une décision.',
+        };
+
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($medecin) . '</p>'
+            . '<p style="margin:0 0 12px 0">' . $intro . '</p>'
+            . ($motif !== null && trim($motif) !== '' ? EmailBrand::callout('Motif : ' . EmailBrand::escape($motif), $decision === 'VALIDE' ? 'success' : 'warning') : '')
+            . EmailBrand::ctaButton($appUrl . '/medecin/accreditations', 'Consulter mon dossier');
+
+        $html = EmailBrand::layout($title, $title, $body,
+            'Vous recevez cet email parce qu’une décision a été rendue sur votre dossier d’accréditation.', $appUrl);
+
+        return $this->sendRaw((string) $medecin->getEmail(), $title, $html,
+            "Bonjour,\n\n{$title}\nSpécialité : {$specialite}\n" . ($motif !== null && trim($motif) !== '' ? "Motif : {$motif}\n" : '') . "\n{$appUrl}/medecin/accreditations\n\nMediSecours+ · Cameroun");
+    }
+
     /** @return list<User> Administrateurs destinataires des notifications de modération. */
     private function adminRecipients(): array
     {

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
+  BadgeCheck,
   BedDouble,
   BookOpen,
   Building2,
@@ -64,6 +65,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       items: [
         { href: '/admin/utilisateurs', label: t('admin.layout.navUtilisateurs'), icon: Users },
         { href: '/admin/medecins', label: t('admin.layout.navMedecins'), icon: Stethoscope, badge: 'pending' },
+        { href: '/admin/accreditations', label: t('accreditations.admin.title'), icon: BadgeCheck },
         { href: '/admin/centres', label: t('admin.layout.navCentres'), icon: Building2 },
         ...(isSuperAdmin ? [{ href: '/admin/promotions', label: t('admin.layout.navPromotions'), icon: ShieldCheck }] : []),
       ],
@@ -103,6 +105,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     '/admin/medecins': {
       title: t('admin.layout.pageMeta.medecinsTitle'),
       subtitle: t('admin.layout.pageMeta.medecinsSubtitle'),
+    },
+    '/admin/accreditations': {
+      title: t('accreditations.admin.title'),
+      subtitle: t('accreditations.admin.subtitle'),
     },
     '/admin/centres': {
       title: t('admin.layout.pageMeta.centresTitle'),

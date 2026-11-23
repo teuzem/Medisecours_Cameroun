@@ -1,0 +1,187 @@
+{
+  "accreditations": {
+    "medecin": {
+      "title": "My accreditations",
+      "subtitle": "Declare every specialty you practise and follow its review.",
+      "intro": "One profile is enough, whatever your specialty or facility. Each specialty has its own file and its own decision.",
+      "context": {
+        "title": "Current facility",
+        "current": "Active facility",
+        "none": "No accepted facility",
+        "use": "Set as current",
+        "active": "Current facility",
+        "updated": "Current facility updated.",
+        "count": "{{count}} accepted facility",
+        "count_plural": "{{count}} accepted facilities"
+      },
+      "list": {
+        "title": "Specialty files",
+        "empty": "No file declared yet.",
+        "specialite": "Specialty",
+        "numero": "Registration number",
+        "statut": "Status",
+        "soumisLe": "Submitted on",
+        "decideLe": "Decision on",
+        "motif": "Reason given",
+        "documents": "Supporting documents",
+        "noDocuments": "No document uploaded."
+      },
+      "create": {
+        "title": "Declare a specialty",
+        "specialite": "Specialty",
+        "specialitePlaceholder": "Example: cardiology",
+        "numero": "Registration number",
+        "numeroPlaceholder": "Example: 1234/2024",
+        "numeroHint": "Expected format: 1234/2024. A temporary number starts with P and requires human confirmation.",
+        "type": "Certificate type",
+        "typeDefinitive": "Permanent",
+        "typeProvisoire": "Temporary",
+        "dateDelivrance": "Issue date",
+        "dateExpiration": "Expiry date",
+        "optional": "Optional"
+      },
+      "actions": {
+        "add": "Add a specialty",
+        "submit": "Submit the file",
+        "cancel": "Cancel",
+        "close": "Close",
+        "remove": "Delete the file",
+        "upload": "Upload the document",
+        "removeDoc": "Remove the document",
+        "preview": "Preview"
+      },
+      "docs": {
+        "type": "Document type",
+        "file": "File",
+        "select": "Select a file",
+        "hint": "PDF, JPEG, PNG or WebP, 5 MB maximum. The real file format is checked.",
+        "invalid": "The file format does not match its declared type.",
+        "tooLarge": "The file exceeds the 5 MB limit."
+      },
+      "checks": {
+        "title": "Automatic checks",
+        "ok": "The file is complete. It still requires a decision from the validation team.",
+        "missing": "Missing documents or information",
+        "errors": "Blocking issues",
+        "warnings": "Points to confirm by the administrator",
+        "missingNumero": "Registration number",
+        "added": "Document added to the file.",
+        "removed": "Document removed from the file."
+      },
+      "status": {
+        "BROUILLON": "Draft",
+        "SOUMIS": "Submitted",
+        "EN_REVUE": "More information requested",
+        "VALIDE": "Approved",
+        "REJETE": "Rejected",
+        "SUSPENDU": "Suspended"
+      },
+      "orderStatus": {
+        "NON_VERIFIE": "Register check pending",
+        "VERIFIE": "Register check recorded",
+        "INTROUVABLE": "Number not found in the register"
+      },
+      "toasts": {
+        "created": "Specialty added to your file.",
+        "updated": "File updated.",
+        "deleted": "File deleted.",
+        "submitted": "File submitted. You will be notified of the decision.",
+        "docAdded": "Document added.",
+        "docRemoved": "Document removed."
+      },
+      "errors": {
+        "load": "Unable to load your files.",
+        "required": "Enter the specialty and registration number.",
+        "failed": "The operation could not be completed.",
+        "notEditable": "This file is under review and can no longer be changed."
+      }
+    },
+    "admin": {
+      "title": "Medical accreditations",
+      "subtitle": "Review specialty files, record the register check and make the decision.",
+      "notice": "There is no official API from the Cameroon Medical Council. Checking the public register is a manual verification whose reference you record.",
+      "registerLink": "Open the Council register",
+      "search": {
+        "placeholder": "Search a doctor, specialty or number",
+        "all": "All statuses"
+      },
+      "list": {
+        "title": "Files to review",
+        "empty": "No file matches this search.",
+        "medecin": "Doctor",
+        "specialite": "Specialty",
+        "numero": "Registration number",
+        "statut": "Status",
+        "soumisLe": "Submitted on",
+        "verification": "Register",
+        "examiner": "Review"
+      },
+      "detail": {
+        "title": "Accreditation file",
+        "identity": "Doctor identity",
+        "specialites": "Approved specialties",
+        "none": "No approved specialty",
+        "checks": "Automatic checks",
+        "documents": "Supporting documents",
+        "events": "Verification history",
+        "noEvents": "No step recorded.",
+        "noDocuments": "No document uploaded.",
+        "preview": "Document preview",
+        "by": "By",
+        "date": "On"
+      },
+      "orderCheck": {
+        "title": "Public register check",
+        "resultat": "Observed result",
+        "reference": "Search reference",
+        "referencePlaceholder": "Example: search on 23/11/2026, number 1234/2024",
+        "hint": "Checking the register stays manual. No automatic check is presented as a Council approval.",
+        "save": "Record the check",
+        "results": {
+          "VERIFIE": "Number confirmed in the register",
+          "INTROUVABLE": "Number not found",
+          "NON_VERIFIE": "Not checked"
+        }
+      },
+      "decision": {
+        "title": "Decision",
+        "approve": "Approve the specialty",
+        "reject": "Reject the file",
+        "revision": "Request more information",
+        "motif": "Reason",
+        "motifPlaceholder": "State the reason shown to the doctor",
+        "reasonRequired": "A reason is required for a rejection.",
+        "confirmApprove": "Approve this accreditation? This action activates the specialty on the doctor's profile.",
+        "confirmReject": "Reject this accreditation? The reason will be sent to the doctor.",
+        "confirmRevision": "Request more information? The doctor will be able to upload new documents."
+      },
+      "toasts": {
+        "checkSaved": "Register check recorded.",
+        "decisionSaved": "Decision recorded and doctor notified."
+      },
+      "errors": {
+        "load": "Unable to load accreditations.",
+        "detail": "Unable to load the file.",
+        "failed": "The operation could not be completed."
+      }
+    },
+    "docTypes": {
+      "DIPLOME": "Diploma",
+      "ATTESTATION_ORDRE": "Council certificate",
+      "CARTE_PROFESSIONNELLE": "Professional card",
+      "CNI": "National identity card",
+      "PHOTO": "Identity photo",
+      "EQUIVALENCE": "Equivalence certificate",
+      "CASIER_JUDICIAIRE": "Criminal record",
+      "ATTESTATION_FORMATION": "Training certificate",
+      "AUTRE": "Other document"
+    },
+    "checkLabels": {
+      "missingDoc": "Missing document",
+      "expired": "The certificate has expired.",
+      "duplicate": "This number is already declared by another doctor.",
+      "hash": "Missing file fingerprint.",
+      "tooLarge": "File too large."
+    }
+  }
+}

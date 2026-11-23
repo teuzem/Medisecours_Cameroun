@@ -29,6 +29,7 @@ const PAGE_TITLE_KEYS: Record<string, string> = {
   '/medecin/avis': 'medecin.sidebar.patientReviews',
   '/medecin/guide-utilisation': 'medecin.sidebar.guide',
   '/medecin/profil': 'medecin.sidebar.profileTitle',
+  '/medecin/accreditations': 'accreditations.medecin.title',
 }
 
 function SidebarWrapper({ setMobileOpen }: { setMobileOpen: (open: boolean) => void }) {
