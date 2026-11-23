@@ -79,6 +79,13 @@ parameters:
   # sans secret client, l'intégration est simplement désactivée (l'app reste fonctionnelle).
   app.google_client_id_default: ''
   app.google_client_id: '%env(default:app.google_client_id_default:GOOGLE_CLIENT_ID)%'
+  # OAuth Google Meet (connexion du médecin à son Agenda pour créer les liens).
+  # Le secret ne doit jamais être exposé au navigateur. L'URI de redirection
+  # doit être identique à celle enregistrée dans la Google Cloud Console.
+  app.google_client_secret_default: ''
+  app.google_client_secret: '%env(default:app.google_client_secret_default:GOOGLE_CLIENT_SECRET)%'
+  app.google_redirect_uri_default: 'https://medisecours.batirlepays.com/api/teleconsultation/meeting/callback'
+  app.google_redirect_uri: '%env(default:app.google_redirect_uri_default:GOOGLE_REDIRECT_URI)%'
   app.google_calendar_client_id_default: ''
   app.google_calendar_client_id: '%env(default:app.google_calendar_client_id_default:GOOGLE_CALENDAR_CLIENT_ID)%'
   app.google_calendar_client_secret_default: ''
@@ -118,6 +125,8 @@ services:
       string $googleCalendarClientSecret: '%app.google_calendar_client_secret%'
       string $googleCalendarRedirectUri: '%app.google_calendar_redirect_uri%'
       string $googleClientId: '%app.google_client_id%'
+      string $googleClientSecret: '%app.google_client_secret%'
+      string $googleRedirectUri: '%app.google_redirect_uri%'
       string $flutterwaveSecretKey: '%app.flutterwave_secret_key%'
       string $flutterwaveWebhookHash: '%app.flutterwave_webhook_hash%'
       string $flutterwaveMode: '%app.flutterwave_mode%'
