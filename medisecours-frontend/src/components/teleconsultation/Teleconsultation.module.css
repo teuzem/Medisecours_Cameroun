@@ -37,16 +37,24 @@
 .error { margin-bottom: 12px; padding: 10px 12px; border: 1px solid #E5B4B0; border-radius: 6px; background: #FDF2F1; font-size: 12px; color: #B42318; }
 .success { margin-bottom: 12px; padding: 10px 12px; border: 1px solid #A7F3D0; border-radius: 6px; background: #EDF7F3; font-size: 12px; color: #0F7A5A; }
 
-.calendar { display: grid; grid-template-columns: 64px repeat(7, minmax(0, 1fr)); border: 1px solid #E3E8EF; border-radius: 6px; overflow: hidden; background: #FFFFFF; }
-.calendarHead { padding: 8px 4px; background: #F7F8FA; border-right: 1px solid #E3E8EF; border-bottom: 1px solid #E3E8EF; font-size: 11px; font-weight: 700; text-align: center; color: #35506B; }
-.calendarHour { padding: 6px 4px; border-right: 1px solid #E3E8EF; border-bottom: 1px solid #E3E8EF; font-size: 10px; color: #6B7280; text-align: right; }
-.cell { position: relative; min-height: 26px; border-right: 1px solid #EEF1F5; border-bottom: 1px solid #EEF1F5; cursor: pointer; }
-.cell:hover { background: #F4F2EE; }
-.cellBlocked { background: #FDF2F1; cursor: not-allowed; }
-.block { position: absolute; left: 3px; right: 3px; top: 1px; border-radius: 4px; background: #E7F7F0; border: 1px solid #10B981; font-size: 10px; font-weight: 700; color: #0F7A5A; cursor: grab; overflow: hidden; padding: 1px 4px; }
+.gridScroll { overflow-x: auto; border: 1px solid #E3E8EF; border-radius: 6px; background: #FFFFFF; }
+.calendar { position: relative; min-width: 760px; background: #FFFFFF; }
+.dayHeaderRow { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: #F7F8FA; border-bottom: 1px solid #E3E8EF; }
+.calendarHead { padding: 8px 4px; border-right: 1px solid #E3E8EF; font-size: 11px; font-weight: 700; text-align: center; color: #35506B; }
+.dayColumns { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.dayColumn { position: relative; border-right: 1px solid #EEF1F5; background-image: repeating-linear-gradient(to bottom, #EEF1F5 0 1px, transparent 1px 48px); }
+.dayColumn:last-child { border-right: 0; }
+.hourLine { position: absolute; left: 0; right: 0; height: 1px; border-top: 1px dashed rgba(107, 114, 128, 0.18); pointer-events: none; }
+.hourLine span { position: absolute; left: 3px; top: -7px; padding: 0 2px; background: #FFFFFF; font-size: 9px; color: #9AA3AE; }
+.block { position: absolute; left: 3px; right: 3px; z-index: 2; display: flex; align-items: flex-start; border-radius: 4px; background: #E7F7F0; border: 1px solid #10B981; font-size: 10px; font-weight: 700; color: #0F7A5A; cursor: grab; overflow: hidden; padding: 3px 4px; touch-action: none; user-select: none; }
 .block:active { cursor: grabbing; }
-.blockBusy { background: #FDECEB; border-color: #EF4444; color: #B42318; cursor: not-allowed; }
-.resize { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; cursor: ns-resize; }
+.blockDragging { border-color: #102237; background: #D1FAE5; box-shadow: 0 0 0 2px rgba(16, 34, 55, 0.12); z-index: 4; }
+.blockLabel { pointer-events: none; white-space: nowrap; }
+.resize { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; cursor: ns-resize; touch-action: none; z-index: 3; }
+.windowPanel { margin-top: 14px; padding: 12px; border: 1px solid #E3E8EF; border-radius: 6px; background: #F7F8FA; }
+.windowTitle { margin: 0 0 6px; font-size: 12px; font-weight: 800; color: #102237; }
+.windowRow { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.iconBtn { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid #D7DEE7; border-radius: 5px; background: #FFFFFF; color: #B42318; cursor: pointer; }
 
 .tableWrap { overflow-x: auto; border: 1px solid #E3E8EF; border-radius: 8px; background: #FFFFFF; }
 .table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -84,9 +92,7 @@
 .rating { display: inline-flex; align-items: center; gap: 4px; color: #8A5A0B; font-size: 11px; font-weight: 700; }
 .doctorFoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid #EEF1F5; }
 .slotHint { font-size: 11px; font-weight: 700; color: #0F7A5A; }
-.doctorIcons { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.platformTag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border: 1px solid #D7DEE7; border-radius: 12px; background: #FAFBFC; color: #35506B; font-size: 10px; font-weight: 700; }
-.reviews { color: #6B7280; font-size: 11px; font-weight: 700; }
+.doctorIcons { display: flex; align-items: center; gap: 6px; }
 
 .provider { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #E3E8EF; border-radius: 6px; cursor: pointer; background: #FFFFFF; }
 .providerActive { border-color: #10B981; background: #F3FBF8; }

@@ -7,6 +7,12 @@
     "removeService": "Retirer ce service",
     "note": "Information pour les familles",
     "copyWeek": "Copier lundi sur la semaine",
+    "sameEveryDay": "Répéter tous les jours",
+    "identicalEveryDay": "Horaires identiques tous les jours",
+    "windowEditorTitle": "Plages horaires précises",
+    "windowEditorHelp": "Ajoutez plusieurs plages dans la même journée, par exemple 06:00 – 08:00 puis 12:00 – 14:00.",
+    "addWindow": "Ajouter la plage",
+    "removeWindow": "Retirer cette plage",
     "clearWeek": "Effacer la semaine",
     "unsaved": "Modifications non enregistrées",
     "saved": "Horaires publiés",
@@ -54,13 +60,6 @@
       "error": "Les horaires n'ont pas pu être chargés.",
       "edit": "Modifier",
       "closeEditor": "Fermer l'éditeur"
-    },
-    "selectAll": "Tout sélectionner",
-    "clearSelection": "Tout désélectionner",
-    "selectAtLeastOne": "Cochez au moins un service pour configurer ses horaires.",
-    "serviceColumn": "Service",
-    "swipeHint": "Faites glisser horizontalement pour voir tous les services.",
-    "selectedCount_one": "{{count}} service sélectionné pour la configuration",
-    "selectedCount_other": "{{count}} services sélectionnés pour la configuration"
+    }
   }
 }

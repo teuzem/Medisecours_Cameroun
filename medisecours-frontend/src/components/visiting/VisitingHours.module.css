@@ -259,73 +259,37 @@
   .filters { grid-template-columns: 1fr; }
 }
 
-/* Sélection multiple de services : une coche par service, tout sélectionner. */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  border: 1px solid #dce3eb;
-  border-radius: 6px;
-  background: #fff;
-  padding: 5px 6px 5px 9px;
-}
-
-.checkLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: #35506b;
-  cursor: pointer;
-}
-
-.checkLabel input { accent-color: #10b981; cursor: pointer; }
-.chipRemove { display: inline-flex; border: 0; background: transparent; color: #94a3b8; padding: 2px; cursor: pointer; }
-.chipRemove:hover { color: #b42318; }
-
-/* Grille horizontale : services en colonnes, jours en lignes. */
-.swipeHint { margin: 0 0 8px; font-size: 0.72rem; color: #6b7280; }
-.matrixScroll { width: 100%; overflow-x: auto; border: 1px solid #e3e8ef; border-radius: 8px; background: #fff; }
-.matrix { display: grid; min-width: max-content; }
-.matrixCorner, .matrixHead, .matrixDay, .matrixCell { border-right: 1px solid #eef1f5; border-bottom: 1px solid #eef1f5; }
-.matrixCorner {
-  position: sticky;
-  left: 0;
-  z-index: 2;
-  display: flex;
-  align-items: flex-end;
-  padding: 9px 10px;
-  background: #f7f8fa;
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: #33415c;
-}
-.matrixHead {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 9px 10px;
-  background: #f7f8fa;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #0f7a5a;
-}
-.matrixHead small { font-size: 0.65rem; font-weight: 400; color: #6b7280; line-height: 1.35; }
-.matrixDay {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  display: flex;
-  align-items: flex-start;
-  padding: 9px 10px;
-  background: #fff;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #33415c;
-}
-.matrixCell { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; padding: 8px 9px; min-height: 44px; }
-.matrixEmpty { color: #cbd5e1; font-size: 0.85rem; }
-.matrixCell:last-child, .matrixHead:last-child { border-right: 0; }
-/* Une structure à beaucoup de services prend toute la largeur de la rangée. */
-.centerCardWide { grid-column: 1 / -1; }
+/* �diteur unifi� des horaires de visite. Papier blanc, encre navy, mint discret. */
+.vhWrap { display: grid; gap: 14px; }
+.vhHead { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.vhTitle { margin: 0; font-size: 20px; font-weight: 800; color: #102237; }
+.vhChips { display: flex; flex-wrap: wrap; gap: 8px; }
+.vhChip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid #D7DEE7; border-radius: 20px; background: #FFFFFF; color: #35506B; font-size: 12px; font-weight: 700; }
+.vhChipActive { border-color: #10B981; background: #E7F7F0; color: #0F7A5A; }
+.vhChipRemove { display: grid; place-items: center; border: 0; background: transparent; color: #B42318; cursor: pointer; padding: 0; }
+.vhRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vhInput, .vhSelect { min-height: 36px; padding: 7px 10px; border: 1px solid #D7DEE7; border-radius: 6px; background: #FFFFFF; color: #102237; font: inherit; font-size: 12px; }
+.vhBtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px solid #102237; border-radius: 6px; background: #102237; color: #FFFFFF; font-size: 12px; font-weight: 700; cursor: pointer; }
+.vhBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+.vhBtnMint { background: #10B981; border-color: #10B981; color: #06271C; }
+.vhGridScroll { overflow-x: auto; border: 1px solid #E3E8EF; border-radius: 6px; background: #FFFFFF; }
+.vhCalendar { position: relative; min-width: 760px; }
+.vhDayHeader { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: #F7F8FA; border-bottom: 1px solid #E3E8EF; }
+.vhDayHeader div { padding: 8px 3px; font-size: 11px; font-weight: 700; text-align: center; color: #35506B; border-right: 1px solid #E3E8EF; }
+.vhDayColumns { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.vhDayCol { position: relative; border-right: 1px solid #EEF1F5; background-image: repeating-linear-gradient(to bottom, #EEF1F5 0 1px, transparent 1px 48px); }
+.vhHourLine { position: absolute; left: 0; right: 0; height: 1px; border-top: 1px dashed rgba(107,114,128,0.18); pointer-events: none; }
+.vhHourLine span { position: absolute; left: 3px; top: -7px; padding: 0 2px; background: #FFFFFF; font-size: 9px; color: #9AA3AE; }
+.vhBlock { position: absolute; left: 3px; right: 3px; z-index: 2; padding: 3px 4px; border: 1px solid #10B981; border-radius: 4px; background: #E7F7F0; color: #0F7A5A; font-size: 10px; font-weight: 700; cursor: grab; overflow: hidden; touch-action: none; user-select: none; }
+.vhBlockDragging { border-color: #102237; background: #D1FAE5; z-index: 4; }
+.vhResize { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; cursor: ns-resize; z-index: 3; touch-action: none; }
+.vhWindowPanel { padding: 12px; border: 1px solid #E3E8EF; border-radius: 6px; background: #F7F8FA; }
+.vhWindowList { display: grid; gap: 6px; margin-top: 10px; }
+.vhWindowDay { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 7px 9px; border: 1px solid #E3E8EF; border-radius: 6px; background: #FFFFFF; font-size: 11px; }
+.vhWindowDay strong { min-width: 80px; color: #102237; }
+.vhWindowChip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 10px; background: #E7F7F0; color: #0F7A5A; font-weight: 700; }
+.vhWindowChip button { display: grid; place-items: center; border: 0; background: transparent; color: #B42318; cursor: pointer; }
+.vhMatrix { display: grid; gap: 6px; }
+.vhMatrixRow { display: grid; grid-template-columns: 110px repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; align-items: start; }
+.vhMatrixDay { padding: 8px; background: #F7F8FA; border-radius: 5px; font-size: 12px; font-weight: 700; color: #102237; }
+.vhMatrixCell { padding: 7px 9px; border: 1px solid #E3E8EF; border-radius: 6px; background: #FFFFFF; font-size: 11px; color: #35506B; }

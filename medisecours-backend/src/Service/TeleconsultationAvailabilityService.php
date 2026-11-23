@@ -97,7 +97,7 @@ final class TeleconsultationAvailabilityService
      */
     public function slots(Medecin $medecin, \DateTimeImmutable $date, int $minutes, ?CentreDeSante $centre = null, array $busy = []): array
     {
-        $minutes = max(5, min(240, $minutes));
+        $minutes = max(1, min(240, $minutes));
         $now = new \DateTimeImmutable();
         $occupied = $this->occupiedIntervals($medecin, $date, $busy);
         $result = [];

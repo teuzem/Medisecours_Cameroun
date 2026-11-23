@@ -7,6 +7,12 @@
     "removeService": "Remove this service",
     "note": "Information for families",
     "copyWeek": "Copy Monday to the week",
+    "sameEveryDay": "Repeat every day",
+    "identicalEveryDay": "Same hours every day",
+    "windowEditorTitle": "Precise time windows",
+    "windowEditorHelp": "Add several windows in the same day, for example 06:00 – 08:00 then 12:00 – 14:00.",
+    "addWindow": "Add the window",
+    "removeWindow": "Remove this window",
     "clearWeek": "Clear the week",
     "unsaved": "Unsaved changes",
     "saved": "Visiting hours published",
@@ -54,13 +60,6 @@
       "error": "Visiting hours could not be loaded.",
       "edit": "Edit",
       "closeEditor": "Close editor"
-    },
-    "selectAll": "Select all",
-    "clearSelection": "Clear selection",
-    "selectAtLeastOne": "Select at least one service to configure its hours.",
-    "serviceColumn": "Service",
-    "swipeHint": "Swipe horizontally to see every service.",
-    "selectedCount_one": "{{count}} service selected for configuration",
-    "selectedCount_other": "{{count}} services selected for configuration"
+    }
   }
 }

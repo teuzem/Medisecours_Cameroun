@@ -72,6 +72,8 @@ security:
         # compte manager validé (rôle DIRECTEUR, équipe ACTIF). Uniquement
         # nom, ville, type et logo pour l'annonce des partenaires.
         - { path: ^/api/public/partenaires, methods: [GET], roles: PUBLIC_ACCESS }
+        # Horaires de visite : consultation publique pour tous les établissements.
+        - { path: ^/api/public/horaires-visite, methods: [GET], roles: PUBLIC_ACCESS }
         # Commentaires du fil d'activité : lecture publique, écriture authentifiée.
         - { path: ^/api/publications/[0-9]+/commentaires$, methods: [GET], roles: PUBLIC_ACCESS }
         # Témoignages publics (lecture seule) : carrousel, liste et détail.

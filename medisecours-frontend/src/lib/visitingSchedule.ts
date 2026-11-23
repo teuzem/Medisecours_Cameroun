@@ -78,21 +78,20 @@ export function slotsByDay(slots: VisitSlot[]): Map<number, VisitSlot[]> {
   return grouped
 }
 
-/** Répète les plages d'un jour sur les sept jours, pour les établissements
- * dont les horaires de visite sont identiques tous les jours. */
+/** Répète les plages d'un jour sur les sept jours. */
 export function repeatEveryDay(slots: VisitSlot[], sourceDay: number): VisitSlot[] {
   const source = slots.filter((slot) => slot.day === sourceDay)
   if (source.length === 0) return slots
   const result: VisitSlot[] = []
   for (const { value } of VISIT_DAYS) {
     for (const slot of source) {
-      result.push({ ...slot, id: `slot-${value}-${slot.start}-${result.length}`, day: value })
+      result.push({ ...slot, id: `slot-${value}-${slot.start}-${slot.end}`, day: value })
     }
   }
   return mergeVisitSlots(result)
 }
 
-/** Vrai quand chaque journée propose exactement les mêmes plages. */
+/** Vrai quand les mêmes plages sont proposées tous les jours. */
 export function isSameEveryDay(slots: VisitSlot[]): boolean {
   const grouped = slotsByDay(slots)
   const reference = [...grouped.values()].find((list) => list.length > 0)

@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Copy, Plus, RotateCcw, Save, Trash2 } from 'lucide-react'
 import api from '@/api/axios'
@@ -10,9 +10,9 @@ import {
   VISIT_END_HOUR,
   VISIT_START_HOUR,
   clock,
+  isSameEveryDay,
   isValidVisitSlot,
   mergeVisitSlots,
-  isSameEveryDay,
   minutes,
   repeatEveryDay,
   slotsByDay,
@@ -20,6 +20,8 @@ import {
   type VisitSlot,
 } from '@/lib/visitingSchedule'
 
+const ROW_HEIGHT = 48
+const PX_PER_MINUTE = ROW_HEIGHT / 60
 const HOURS = Array.from({ length: VISIT_END_HOUR - VISIT_START_HOUR }, (_, i) => VISIT_START_HOUR + i)
 
 type Props = {
@@ -29,51 +31,8 @@ type Props = {
   onSaved?: () => void
 }
 
-type Translate = (key: string, options?: Record<string, unknown>) => string
-
-/** Grille horizontale : un service par colonne, sept jours en lignes (composant partagé). */
-function ServiceMatrix({ services, t }: { services: ServiceVisitingSchedule[]; t: Translate }) {
-  if (services.length === 0) {
-    return <p className={styles.empty}>{t('visitingHours.noHours')}</p>
-  }
-
-  return (
-    <div>
-      {services.length > 3 ? <p className={styles.swipeHint}>{t('visitingHours.swipeHint')}</p> : null}
-      <div className={styles.matrixScroll}>
-        <div
-          className={styles.matrix}
-          style={{ gridTemplateColumns: `112px repeat(${services.length}, minmax(186px, 1fr))` }}
-        >
-          <div className={styles.matrixCorner}>{t('visitingHours.serviceColumn')}</div>
-          {services.map((service) => (
-            <div key={service.service} className={styles.matrixHead}>
-              <span>{service.label || service.service}</span>
-              {service.note ? <small>{service.note}</small> : null}
-            </div>
-          ))}
-          {VISIT_DAYS.map((day) => (
-            <Fragment key={day.key}>
-              <div className={styles.matrixDay}>{t(`visitingHours.days.${day.key}`)}</div>
-              {services.map((service) => {
-                const byDay = slotsByDay(service.slots)
-                const slots = byDay.get(day.value) ?? []
-                return (
-                  <div key={`${day.key}-${service.service}`} className={styles.matrixCell}>
-                    {slots.length === 0
-                      ? <span className={styles.matrixEmpty}>—</span>
-                      : slots.map((slot, index) => (
-                        <span key={`${day.value}-${index}`} className={styles.slot}>{slot.start} – {slot.end}</span>
-                      ))}
-                  </div>
-                )
-              })}
-            </Fragment>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
+function sameSlots(a: ServiceVisitingSchedule[], b: ServiceVisitingSchedule[]): boolean {
+  return JSON.stringify(a) === JSON.stringify(b)
 }
 
 export default function VisitingHoursEditor({ centreId, initial, canEdit = true, onSaved }: Props) {
@@ -82,105 +41,103 @@ export default function VisitingHoursEditor({ centreId, initial, canEdit = true,
   const [saved, setSaved] = useState<ServiceVisitingSchedule[]>(initial)
   const [selected, setSelected] = useState<string[]>(initial.length > 0 ? [initial[0].service] : [])
   const [newService, setNewService] = useState('')
-  const [dragged, setDragged] = useState<string | null>(null)
-  const [resizing, setResizing] = useState<{ id: string; startY: number; originalEnd: string } | null>(null)
+  const [note, setNote] = useState(initial[0]?.note ?? '')
+  const [sourceDay, setSourceDay] = useState(1)
+  const [windowStart, setWindowStart] = useState('06:00')
+  const [windowEnd, setWindowEnd] = useState('08:00')
+  const [windowDay, setWindowDay] = useState(1)
+  const [dragging, setDragging] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
-  const [windowDay, setWindowDay] = useState(1)
-  const [windowStart, setWindowStart] = useState('06:00')
-  const [windowEnd, setWindowEnd] = useState('08:00')
+  const dragRef = useRef<{ id: string; mode: 'move' | 'resize'; pointerId: number; x: number; y: number; day: number; start: number; end: number } | null>(null)
+  const suppressClick = useRef(false)
 
-  // La grille affiche le premier service sélectionné ; toutes les modifications
-  // sont appliquées à chacun des services sélectionnés (horaires identiques).
-  const reference = drafts.find((item) => item.service === selected[0]) ?? drafts.find((item) => selected.includes(item.service))
-  const changed = useMemo(() => JSON.stringify(drafts) !== JSON.stringify(saved), [drafts, saved])
+  const reference = drafts.find((item) => selected.includes(item.service))
+  const changed = useMemo(() => !sameSlots(drafts, saved), [drafts, saved])
 
-  const applyToSelected = (updater: (service: ServiceVisitingSchedule) => ServiceVisitingSchedule) => {
-    if (selected.length === 0) return
+  const apply = (updater: (service: ServiceVisitingSchedule) => ServiceVisitingSchedule) => {
     setDrafts((previous) => previous.map((item) => selected.includes(item.service) ? updater(item) : item))
     setDone(false)
   }
 
-  const addSlot = (dayIndex: number, hour: number) => {
-    const day = VISIT_DAYS[dayIndex].value
-    const start = clock(hour * 60)
+  const updateSlot = (id: string, patch: Partial<VisitSlot>) => {
+    apply((service) => ({
+      ...service,
+      slots: mergeVisitSlots(service.slots.map((slot) => (slot.id === id ? { ...slot, ...patch } : slot))),
+    }))
+  }
+
+  const addAt = (day: number, minute: number) => {
+    const start = Math.floor(minute / 15) * 15
     const slot: VisitSlot = {
-      id: `slot-${day}-${start}`,
+      id: `slot-${crypto.randomUUID()}`,
       day,
-      start,
-      end: clock(hour * 60 + 60),
+      start: clock(start),
+      end: clock(Math.min(start + 60, VISIT_END_HOUR * 60)),
     }
-    applyToSelected((service) => ({ ...service, slots: mergeVisitSlots([...service.slots, slot]) }))
+    apply((service) => ({ ...service, slots: mergeVisitSlots([...service.slots, slot]) }))
   }
 
-  const moveSlot = (dayIndex: number, hour: number) => {
-    if (!dragged || !reference) return
-    const source = reference.slots.find((slot) => slot.id === dragged)
-    if (!source) return
-    const duration = minutes(source.end) - minutes(source.start)
-    const start = clock(hour * 60)
-    const day = VISIT_DAYS[dayIndex].value
-    applyToSelected((service) => ({
-      ...service,
-      slots: mergeVisitSlots(service.slots.map((slot) => slot.id === dragged
-        ? { ...slot, day, start, end: clock(hour * 60 + duration) }
-        : slot)),
-    }))
-    setDragged(null)
-  }
-
-  const resizeStart = (event: React.PointerEvent, slot: VisitSlot) => {
+  const pointerDown = (event: React.PointerEvent<HTMLElement>, slot: VisitSlot, mode: 'move' | 'resize') => {
+    if (!canEdit) return
+    event.preventDefault()
     event.stopPropagation()
-    setResizing({ id: slot.id ?? '', startY: event.clientY, originalEnd: slot.end })
+    event.currentTarget.setPointerCapture(event.pointerId)
+    dragRef.current = {
+      id: slot.id ?? '', mode, pointerId: event.pointerId, x: event.clientX, y: event.clientY,
+      day: slot.day, start: minutes(slot.start), end: minutes(slot.end),
+    }
+    setDragging(slot.id ?? null)
+    suppressClick.current = true
   }
 
-  const resizeMove = (event: React.PointerEvent) => {
-    if (!resizing || !reference) return
-    const source = reference.slots.find((slot) => slot.id === resizing.id)
-    if (!source) return
-    const delta = Math.round((event.clientY - resizing.startY) / 26) * 60
-    const end = Math.max(minutes(source.start) + 60, minutes(resizing.originalEnd) + delta)
-    applyToSelected((service) => ({
+  const pointerMove = (event: React.PointerEvent<HTMLElement>) => {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    const snap = (value: number) => Math.round(value / 15) * 15
+    const deltaMin = snap((event.clientY - drag.y) / PX_PER_MINUTE)
+    if (drag.mode === 'move') {
+      const next = Math.max(VISIT_START_HOUR * 60, Math.min(VISIT_END_HOUR * 60 - (drag.end - drag.start), drag.start + deltaMin))
+      updateSlot(drag.id, { day: drag.day, start: clock(next), end: clock(next + (drag.end - drag.start)) })
+    } else {
+      const next = Math.max(drag.start + 15, Math.min(VISIT_END_HOUR * 60, drag.end + deltaMin))
+      updateSlot(drag.id, { end: clock(next) })
+    }
+  }
+
+  const pointerUp = (event: React.PointerEvent<HTMLElement>) => {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
+    dragRef.current = null
+    setDragging(null)
+    window.setTimeout(() => { suppressClick.current = false }, 0)
+  }
+
+  const addWindow = () => {
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(windowStart) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(windowEnd)
+      || minutes(windowStart) >= minutes(windowEnd)) return
+    const slot: VisitSlot = { id: `slot-${crypto.randomUUID()}`, day: windowDay, start: windowStart, end: windowEnd }
+    apply((service) => ({ ...service, slots: mergeVisitSlots([...service.slots, slot]) }))
+  }
+
+  const removeWindow = (slot: VisitSlot) => {
+    apply((service) => ({
       ...service,
-      slots: service.slots.map((slot) => slot.id === resizing.id
-        ? { ...slot, end: clock(Math.min(end, VISIT_END_HOUR * 60)) }
-        : slot),
+      slots: service.slots.filter((item) => !(item.day === slot.day && item.start === slot.start && item.end === slot.end)),
     }))
   }
-
-  const copyMonday = () => {
-    applyToSelected((service) => {
-      const monday = service.slots.filter((slot) => slot.day === 1)
-      if (monday.length === 0) return service
-      const additions: VisitSlot[] = []
-      for (const day of [2, 3, 4, 5]) {
-        for (const slot of monday) {
-          additions.push({ ...slot, id: `slot-${day}-${slot.start}`, day })
-        }
-      }
-      return { ...service, slots: mergeVisitSlots([...service.slots, ...additions]) }
-    })
-  }
-
-  const clearWeek = () => applyToSelected((service) => ({ ...service, slots: [] }))
 
   const toggleService = (name: string) => {
-    setSelected((previous) => previous.includes(name)
-      ? previous.filter((item) => item !== name)
-      : [...previous, name])
-    setDone(false)
-  }
-
-  const selectAll = () => {
-    setSelected(drafts.map((item) => item.service))
+    setSelected((previous) => previous.includes(name) ? previous.filter((item) => item !== name) : [...previous, name])
     setDone(false)
   }
 
   const addService = () => {
     const name = newService.trim()
-    if (name === '' || drafts.some((item) => item.service.toLowerCase() === name.toLowerCase())) return
-    setDrafts((previous) => [...previous, { service: name, note: '', slots: [] }])
+    if (!name || drafts.some((item) => item.service.toLowerCase() === name.toLowerCase())) return
+    setDrafts((previous) => [...previous, { service: name, note: note || null, slots: [] }])
     setSelected((previous) => [...previous, name])
     setNewService('')
     setDone(false)
@@ -218,155 +175,178 @@ export default function VisitingHoursEditor({ centreId, initial, canEdit = true,
     }
   }
 
-  if (!canEdit) {
-    return <ServiceMatrix services={drafts} t={t} />
-  }
+  if (!canEdit) return <VisitingHoursReadonly services={drafts} />
+
+  const gridHeight = HOURS.length * ROW_HEIGHT
 
   return (
-    <div className={styles.wrap} style={{ padding: 0 }}>
-      <h3 className={styles.title}>{t('visitingHours.editorTitle')}</h3>
-      <p className={styles.subtitle}>{t('visitingHours.editorHelp')}</p>
+    <div className={styles.vhWrap}>
+      <div className={styles.vhHead}>
+        <div>
+          <h3 className={styles.vhTitle}>{t('visitingHours.editorTitle')}</h3>
+          <p className={styles.help}>{t('visitingHours.editorHelp')}</p>
+        </div>
+      </div>
 
-      <div className={styles.tabs}>
+      <div className={styles.vhChips}>
         {drafts.map((service) => (
-          <span key={service.service} className={styles.chip}>
-            <label className={styles.checkLabel}>
-              <input
-                type="checkbox"
-                checked={selected.includes(service.service)}
-                onChange={() => toggleService(service.service)}
-              />
-              <span>{service.label || service.service}</span>
+          <span key={service.service} className={`${styles.vhChip}${selected.includes(service.service) ? ` ${styles.vhChipActive}` : ''}`}>
+            <label className={styles.vhRow}>
+              <input type="checkbox" checked={selected.includes(service.service)} onChange={() => toggleService(service.service)} />
+              {service.label || service.service}
             </label>
-            <button
-              type="button"
-              className={styles.chipRemove}
-              onClick={() => removeService(service.service)}
-              aria-label={t('visitingHours.removeService')}
-            >
+            <button type="button" className={styles.vhChipRemove} onClick={() => removeService(service.service)} aria-label={t('visitingHours.removeService')}>
               <Trash2 size={12} aria-hidden="true" />
             </button>
           </span>
         ))}
-        <div className={styles.row}>
-          <button type="button" className={`${styles.btn} ${styles.btnSmall}`} onClick={selectAll} disabled={drafts.length === 0}>
-            {t('visitingHours.selectAll')}
-          </button>
-          <button type="button" className={`${styles.btn} ${styles.btnSmall}`} onClick={() => setSelected([])} disabled={selected.length === 0}>
-            {t('visitingHours.clearSelection')}
-          </button>
-          <input
-            className={styles.input}
-            style={{ width: 170 }}
-            value={newService}
-            onChange={(event) => setNewService(event.target.value)}
-            placeholder={t('visitingHours.newServicePlaceholder')}
-            aria-label={t('visitingHours.newServicePlaceholder')}
-            onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addService() } }}
-          />
-          <button type="button" className={styles.btn} onClick={addService} disabled={newService.trim() === ''}>
-            <Plus size={13} aria-hidden="true" />{t('visitingHours.addService')}
-          </button>
-        </div>
       </div>
 
-      <p className={styles.help} aria-live="polite">{t('visitingHours.selectedCount', { count: selected.length })}</p>
-      {error ? <p className={styles.error} role="alert">{error}</p> : null}
+      <div className={styles.vhRow}>
+        <input className={styles.vhInput} style={{ width: 190 }} value={newService} onChange={(event) => setNewService(event.target.value)} placeholder={t('visitingHours.newServicePlaceholder')} />
+        <button type="button" className={styles.vhBtn} onClick={addService} disabled={!newService.trim()}><Plus size={13} aria-hidden="true" />{t('visitingHours.addService')}</button>
+        {reference ? (
+          <>
+            <button type="button" className={styles.vhBtn} onClick={() => apply((service) => ({ ...service, slots: [] }))}><RotateCcw size={13} aria-hidden="true" />{t('visitingHours.clearWeek')}</button>
+            <select className={styles.vhSelect} value={sourceDay} onChange={(event) => setSourceDay(Number(event.target.value))}>
+              {VISIT_DAYS.map((day) => <option key={day.key} value={day.value}>{t(`visitingHours.days.${day.key}`)}</option>)}
+            </select>
+            <button
+              type="button"
+              className={styles.vhBtn}
+              disabled={(reference.slots.filter((slot) => slot.day === sourceDay).length === 0)}
+              onClick={() => apply((service) => ({ ...service, slots: repeatEveryDay(service.slots, sourceDay) }))}
+            >
+              <Copy size={13} aria-hidden="true" />{t('visitingHours.sameEveryDay')}
+            </button>
+            {isSameEveryDay(reference.slots) ? <span className={styles.pill}>{t('visitingHours.identicalEveryDay')}</span> : null}
+          </>
+        ) : null}
+      </div>
 
       {reference ? (
-        <div className={styles.card}>
-          <div className={styles.toolbar}>
-            <label className={styles.row} style={{ flex: '1 1 260px' }}>
-              <span className={styles.help}>{t('visitingHours.note')}</span>
-              <input
-                className={styles.input}
-                value={reference.note ?? ''}
-                onChange={(event) => applyToSelected((service) => ({ ...service, note: event.target.value }))}
-                maxLength={500}
-              />
-            </label>
-            <button type="button" className={`${styles.btn} ${styles.btnSmall}`} onClick={copyMonday} disabled={selected.length === 0}>
-              <Copy size={13} aria-hidden="true" />{t('visitingHours.copyWeek')}
-            </button>
-            <button type="button" className={`${styles.btn} ${styles.btnSmall}`} onClick={clearWeek} disabled={selected.length === 0}>
-              <RotateCcw size={13} aria-hidden="true" />{t('visitingHours.clearWeek')}
-            </button>
-            {changed ? <span className={styles.pill}>{t('visitingHours.unsaved')}</span> : null}
-            {done ? <span className={styles.slot}>{t('visitingHours.saved')}</span> : null}
-          </div>
+        <>
+          <label className={styles.vhRow}>
+            <span className={styles.help}>{t('visitingHours.note')}</span>
+            <input className={styles.vhInput} style={{ flex: 1 }} value={note} onChange={(event) => { setNote(event.target.value); apply((service) => ({ ...service, note: event.target.value })) }} maxLength={500} />
+          </label>
 
-          {selected.length === 0 ? (
-            <p className={styles.empty}>{t('visitingHours.selectAtLeastOne')}</p>
-          ) : (
-            <div
-              className={styles.calendar}
-              onPointerMove={resizeMove}
-              onPointerUp={() => setResizing(null)}
-              onPointerLeave={() => setResizing(null)}
-            >
-              <div className={styles.calendarHead} />
-              {VISIT_DAYS.map((day) => (
-                <div key={day.key} className={styles.calendarHead}>{t(`visitingHours.days.${day.key}`)}</div>
-              ))}
-              {HOURS.map((hour) => (
-                <div key={hour} style={{ display: 'contents' }}>
-                  <div className={styles.calendarHour}>{String(hour).padStart(2, '0')}:00</div>
-                  {VISIT_DAYS.map((day, dayIndex) => {
-                    const start = hour * 60
-                    const end = start + 60
-                    const overlapping = reference.slots.filter((slot) => slot.day === day.value
-                      && minutes(slot.start) < end && minutes(slot.end) > start)
-                    return (
-                      <div
-                        key={`${dayIndex}-${hour}`}
-                        className={styles.cell}
-                        onClick={() => addSlot(dayIndex, hour)}
-                        onDragOver={(event) => event.preventDefault()}
-                        onDrop={() => moveSlot(dayIndex, hour)}
-                      >
-                        {overlapping.map((slot) => {
-                          const top = Math.max(0, (minutes(slot.start) - start) / 60 * 26)
-                          const height = Math.min(26 - top, (minutes(slot.end) - Math.max(minutes(slot.start), start)) / 60 * 26)
-                          return (
-                            <div
-                              key={slot.id}
-                              className={styles.block}
-                              style={{ top, height: Math.max(12, height) }}
-                              draggable
-                              title={`${slot.start} – ${slot.end}`}
-                              onDragStart={() => setDragged(slot.id ?? null)}
-                              onDragEnd={() => setDragged(null)}
-                            >
-                              {slot.start}
-                              <span className={styles.resize} onPointerDown={(event) => resizeStart(event, slot)} />
-                            </div>
-                          )
-                        })}
+          <div className={styles.vhGridScroll}>
+            <div className={styles.vhCalendar} style={{ height: gridHeight }}>
+              <div className={styles.vhDayHeader}>
+                {VISIT_DAYS.map((day) => <div key={day.key}>{t(`visitingHours.days.${day.key}`)}</div>)}
+              </div>
+              <div className={styles.vhDayColumns}>
+                {VISIT_DAYS.map((day) => (
+                  <div
+                    key={day.key}
+                    className={styles.vhDayCol}
+                    style={{ height: gridHeight }}
+                    onDoubleClick={(event) => {
+                      if (suppressClick.current) return
+                      const rect = event.currentTarget.getBoundingClientRect()
+                      addAt(day.value, VISIT_START_HOUR * 60 + (event.clientY - rect.top) / PX_PER_MINUTE)
+                    }}
+                  >
+                    {HOURS.map((hour) => (
+                      <div key={hour} className={styles.vhHourLine} style={{ top: (hour - VISIT_START_HOUR) * ROW_HEIGHT }}>
+                        <span>{String(hour).padStart(2, '0')}:00</span>
                       </div>
-                    )
-                  })}
-                </div>
-              ))}
+                    ))}
+                    {reference.slots.filter((slot) => slot.day === day.value).map((slot) => {
+                      const top = (minutes(slot.start) - VISIT_START_HOUR * 60) * PX_PER_MINUTE
+                      const height = Math.max(18, (minutes(slot.end) - minutes(slot.start)) * PX_PER_MINUTE)
+                      return (
+                        <div
+                          key={slot.id}
+                          className={`${styles.vhBlock}${dragging === slot.id ? ` ${styles.vhBlockDragging}` : ''}`}
+                          style={{ top, height }}
+                          onPointerDown={(event) => pointerDown(event, slot, 'move')}
+                          onPointerMove={pointerMove}
+                          onPointerUp={pointerUp}
+                          onPointerCancel={pointerUp}
+                          title={`${slot.start} – ${slot.end}`}
+                        >
+                          {slot.start} – {slot.end}
+                          <span className={styles.vhResize} onPointerDown={(event) => pointerDown(event, slot, 'resize')} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} />
+                        </div>
+                      )
+                    })}
+                  </div>
+                ))}
+              </div>
             </div>
-          )}
-
-          <div className={styles.toolbar} style={{ marginTop: 14 }}>
-            <button type="button" className={`${styles.btn} ${styles.btnMint}`} onClick={() => void save()} disabled={!changed || saving}>
-              <Save size={14} aria-hidden="true" />{saving ? t('visitingHours.saving') : t('visitingHours.save')}
-            </button>
-            <button type="button" className={styles.btn} onClick={() => { setDrafts(saved); setDone(false) }} disabled={!changed}>
-              {t('visitingHours.discard')}
-            </button>
           </div>
-        </div>
+
+          <div className={styles.vhWindowPanel}>
+            <h4 className={styles.vhTitle} style={{ fontSize: 13 }}>{t('visitingHours.windowEditorTitle')}</h4>
+            <p className={styles.help}>{t('visitingHours.windowEditorHelp')}</p>
+            <div className={styles.vhRow}>
+              <select className={styles.vhSelect} value={windowDay} onChange={(event) => setWindowDay(Number(event.target.value))}>
+                {VISIT_DAYS.map((day) => <option key={day.key} value={day.value}>{t(`visitingHours.days.${day.key}`)}</option>)}
+              </select>
+              <input className={styles.vhInput} type="time" step={60} value={windowStart} onChange={(event) => setWindowStart(event.target.value)} />
+              <input className={styles.vhInput} type="time" step={60} value={windowEnd} onChange={(event) => setWindowEnd(event.target.value)} />
+              <button type="button" className={styles.vhBtn} onClick={addWindow}><Plus size={13} aria-hidden="true" />{t('visitingHours.addWindow')}</button>
+            </div>
+            <div className={styles.vhWindowList}>
+              {VISIT_DAYS.map((day) => {
+                const slots = reference.slots.filter((slot) => slot.day === day.value)
+                return (
+                  <div key={day.key} className={styles.vhWindowDay}>
+                    <strong>{t(`visitingHours.days.${day.key}`)}</strong>
+                    {slots.length === 0 ? <span className={styles.help}>{t('visitingHours.noHours')}</span> : null}
+                    {slots.map((slot) => (
+                      <span key={slot.id} className={styles.vhWindowChip}>
+                        {slot.start} – {slot.end}
+                        <button type="button" onClick={() => removeWindow(slot)} aria-label={t('visitingHours.removeWindow')}><Trash2 size={12} aria-hidden="true" /></button>
+                      </span>
+                    ))}
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </>
       ) : (
         <p className={styles.empty}>{t('visitingHours.addServiceHint')}</p>
       )}
+
+      {error ? <p className={styles.error} role="alert">{error}</p> : null}
+      <div className={styles.vhRow}>
+        <button type="button" className={`${styles.vhBtn} ${styles.vhBtnMint}`} onClick={() => void save()} disabled={!changed || saving}>
+          <Save size={14} aria-hidden="true" />{saving ? t('visitingHours.saving') : t('visitingHours.save')}
+        </button>
+        <button type="button" className={styles.vhBtn} onClick={() => { setDrafts(saved); setDone(false) }} disabled={!changed}>{t('visitingHours.discard')}</button>
+        {done ? <span className={styles.pill}>{t('visitingHours.saved')}</span> : null}
+      </div>
     </div>
   )
 }
 
 export function VisitingHoursReadonly({ services }: { services: ServiceVisitingSchedule[] }) {
   const { t } = useTranslation()
-  return <ServiceMatrix services={services} t={t} />
+  const identical = services.length > 0 && services.every((service) => isSameEveryDay(service.slots))
+  return (
+    <div className={styles.vhWrap}>
+      {identical ? <p className={styles.pill}>{t('visitingHours.identicalEveryDay')}</p> : null}
+      <div className={styles.vhMatrix}>
+        {VISIT_DAYS.map((day) => (
+          <div key={day.key} className={styles.vhMatrixRow}>
+            <div className={styles.vhMatrixDay}>{t(`visitingHours.days.${day.key}`)}</div>
+            {services.map((service) => {
+              const slots = slotsByDay(service.slots).get(day.value) ?? []
+              return (
+                <div key={service.service} className={styles.vhMatrixCell}>
+                  <strong>{service.label || service.service}</strong>
+                  {slots.length === 0 ? <p className={styles.help}>{t('visitingHours.noHours')}</p> : null}
+                  {slots.map((slot, index) => <p key={`${day.value}-${index}`}>{slot.start} – {slot.end}</p>)}
+                </div>
+              )
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
 }

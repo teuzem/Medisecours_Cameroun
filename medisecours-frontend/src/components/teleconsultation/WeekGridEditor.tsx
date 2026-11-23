@@ -1,22 +1,40 @@
 'use client'
 
-import { useCallback, useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Copy, RotateCcw, Save } from 'lucide-react'
+import { Copy, Plus, RotateCcw, Save, Trash2 } from 'lucide-react'
 import styles from './Teleconsultation.module.css'
 
 export type WeekSlot = { id: string; day: number; start: string; end: string }
 
-const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const
-const BACKEND_DAY = [1, 2, 3, 4, 5, 6, 0]
+const DAYS = [
+  { value: 1, key: 'monday' }, { value: 2, key: 'tuesday' }, { value: 3, key: 'wednesday' },
+  { value: 4, key: 'thursday' }, { value: 5, key: 'friday' }, { value: 6, key: 'saturday' },
+  { value: 0, key: 'sunday' },
+]
+const ROW_HEIGHT = 48
+const PX_PER_MINUTE = ROW_HEIGHT / 60
 
 function minutes(time: string): number {
   const [h, m] = time.split(':').map(Number)
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return 0
   return h * 60 + m
 }
 
 function time(value: number): string {
-  return `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`
+  const bounded = Math.max(0, Math.min(24 * 60, Math.round(value)))
+  return `${String(Math.floor(bounded / 60)).padStart(2, '0')}:${String(bounded % 60).padStart(2, '0')}`
+}
+
+type DragState = {
+  id: string
+  mode: 'move' | 'resize'
+  pointerId: number
+  originX: number
+  originY: number
+  originDay: number
+  start: number
+  end: number
 }
 
 type Props = {
@@ -24,22 +42,36 @@ type Props = {
   onSave: (slots: WeekSlot[]) => Promise<void>
   startHour?: number
   endHour?: number
+  stepMinutes?: number
   canEdit?: boolean
 }
 
-/** Grille hebdomadaire commune aux disponibilités du médecin et aux horaires d'établissement. */
-export default function WeekGridEditor({ initial, onSave, startHour = 7, endHour = 20, canEdit = true }: Props) {
+/** Grille hebdomadaire avec glisser-déposer réel et précision à la minute. */
+export default function WeekGridEditor({
+  initial,
+  onSave,
+  startHour = 7,
+  endHour = 21,
+  stepMinutes = 15,
+  canEdit = true,
+}: Props) {
   const { t } = useTranslation()
   const [slots, setSlots] = useState<WeekSlot[]>(initial)
   const [saved, setSaved] = useState<WeekSlot[]>(initial)
-  const [dragged, setDragged] = useState<string | null>(null)
-  const [resizing, setResizing] = useState<{ id: string; startY: number; originalEnd: string } | null>(null)
+  const [dragging, setDragging] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const hours = useMemo(() => Array.from({ length: endHour - startHour }, (_, i) => startHour + i), [startHour, endHour])
+  const gridRef = useRef<HTMLDivElement>(null)
+  const dragRef = useRef<DragState | null>(null)
+  const suppressClick = useRef(false)
+
+  const hours = useMemo(
+    () => Array.from({ length: endHour - startHour }, (_, i) => startHour + i),
+    [startHour, endHour],
+  )
   const changed = JSON.stringify(slots) !== JSON.stringify(saved)
 
-  const merge = useCallback((list: WeekSlot[]): WeekSlot[] => {
-    const sorted = [...list].sort((a, b) => minutes(a.start) - minutes(b.start))
+  const merge = (list: WeekSlot[]): WeekSlot[] => {
+    const sorted = [...list].sort((a, b) => a.day - b.day || minutes(a.start) - minutes(b.start))
     const result: WeekSlot[] = []
     for (const item of sorted) {
       const last = result[result.length - 1]
@@ -50,50 +82,80 @@ export default function WeekGridEditor({ initial, onSave, startHour = 7, endHour
       }
     }
     return result
-  }, [])
+  }
 
-  const add = (dayIndex: number, hour: number) => {
-    const debut = hour * 60
+  const update = (id: string, patch: Partial<WeekSlot>) => {
+    setSlots((previous) => merge(previous.map((item) => item.id === id ? { ...item, ...patch } : item)))
+  }
+
+  const addAt = (day: number, minute: number) => {
+    const start = Math.floor(minute / stepMinutes) * stepMinutes
     setSlots((previous) => merge([...previous, {
       id: `local-${crypto.randomUUID()}`,
-      day: BACKEND_DAY[dayIndex],
-      start: time(debut),
-      end: time(debut + 60),
+      day,
+      start: time(start),
+      end: time(Math.min(start + stepMinutes, endHour * 60)),
     }]))
   }
 
-  const move = (dayIndex: number, hour: number) => {
-    if (!dragged) return
-    const source = slots.find((item) => item.id === dragged)
-    if (!source) return
-    const duration = minutes(source.end) - minutes(source.start)
-    const debut = hour * 60
-    setSlots((previous) => merge(previous.map((item) => item.id === dragged
-      ? { ...item, day: BACKEND_DAY[dayIndex], start: time(debut), end: time(debut + duration) }
-      : item)))
-    setDragged(null)
-  }
-
-  const resizeStart = (event: React.PointerEvent, item: WeekSlot) => {
+  const pointerDown = (event: React.PointerEvent<HTMLElement>, item: WeekSlot, mode: 'move' | 'resize') => {
+    if (!canEdit) return
+    event.preventDefault()
     event.stopPropagation()
-    setResizing({ id: item.id, startY: event.clientY, originalEnd: item.end })
+    event.currentTarget.setPointerCapture(event.pointerId)
+    dragRef.current = {
+      id: item.id,
+      mode,
+      pointerId: event.pointerId,
+      originX: event.clientX,
+      originY: event.clientY,
+      originDay: item.day,
+      start: minutes(item.start),
+      end: minutes(item.end),
+    }
+    setDragging(item.id)
+    suppressClick.current = true
   }
 
-  const resizeMove = (event: React.PointerEvent) => {
-    if (!resizing) return
-    const next = Math.max(0, minutes(resizing.originalEnd) + Math.round((event.clientY - resizing.startY) / 26) * 60)
-    setSlots((previous) => previous.map((item) => item.id === resizing.id
-      ? { ...item, end: time(Math.min(next, endHour * 60)) }
-      : item))
+  const pointerMove = (event: React.PointerEvent<HTMLElement>) => {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    const columnWidth = (gridRef.current?.clientWidth ?? 700) / 7
+    const snap = (value: number) => Math.round(value / stepMinutes) * stepMinutes
+    const deltaMinutes = snap((event.clientY - drag.originY) / PX_PER_MINUTE)
+    const deltaDay = Math.round((event.clientX - drag.originX) / columnWidth)
+
+    if (drag.mode === 'move') {
+      const nextStart = Math.max(startHour * 60, Math.min(endHour * 60 - (drag.end - drag.start), drag.start + deltaMinutes))
+      const duration = drag.end - drag.start
+      update(drag.id, {
+        day: (drag.originDay + deltaDay + 7) % 7,
+        start: time(nextStart),
+        end: time(nextStart + duration),
+      })
+    } else {
+      const nextEnd = Math.max(drag.start + stepMinutes, Math.min(endHour * 60, drag.end + deltaMinutes))
+      update(drag.id, { end: time(nextEnd) })
+    }
+  }
+
+  const pointerUp = (event: React.PointerEvent<HTMLElement>) => {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
+    dragRef.current = null
+    setDragging(null)
+    window.setTimeout(() => { suppressClick.current = false }, 0)
   }
 
   const copyMonday = () => {
-    const monday = slots.filter((item) => item.day === 1)
+    const monday = slots.filter((slot) => slot.day === 1)
     const additions: WeekSlot[] = []
-    for (const day of BACKEND_DAY.slice(0, 5)) {
-      if (day === 1) continue
-      for (const item of monday) {
-        additions.push({ ...item, id: `local-${crypto.randomUUID()}`, day })
+    for (const day of [2, 3, 4, 5, 6, 0]) {
+      for (const slot of monday) {
+        additions.push({ ...slot, id: `local-${crypto.randomUUID()}`, day })
       }
     }
     setSlots((previous) => merge([...previous, ...additions]))
@@ -111,6 +173,8 @@ export default function WeekGridEditor({ initial, onSave, startHour = 7, endHour
     }
   }
 
+  const gridHeight = hours.length * ROW_HEIGHT
+
   return (
     <div className={styles.card}>
       <div className={styles.row} style={{ marginBottom: 12 }}>
@@ -120,53 +184,97 @@ export default function WeekGridEditor({ initial, onSave, startHour = 7, endHour
         <button type="button" className={`${styles.btn} ${styles.btnSmall} ${styles.btnGhost}`} disabled={!canEdit} onClick={clearWeek}>
           <RotateCcw size={13} aria-hidden="true" />{t('teleconsultation.availability.clearWeek')}
         </button>
+        <span className={styles.muted}>{t('teleconsultation.availability.step')} : {stepMinutes} min</span>
         {changed && <span className={styles.pill}>{t('teleconsultation.availability.changes')}</span>}
       </div>
       <p className={styles.help}>{t('teleconsultation.availability.help')}</p>
 
-      <div className={styles.calendar} onPointerMove={resizeMove} onPointerUp={() => setResizing(null)} onPointerLeave={() => setResizing(null)}>
-        <div className={styles.calendarHead} />
-        {DAYS.map((day) => <div key={day} className={styles.calendarHead}>{t(`teleconsultation.availability.${day}`)}</div>)}
-        {hours.map((hour) => (
-          <div key={hour} style={{ display: 'contents' }}>
-            <div className={styles.calendarHour}>{String(hour).padStart(2, '0')}:00</div>
-            {DAYS.map((_, dayIndex) => {
-              const day = BACKEND_DAY[dayIndex]
-              const cellStart = hour * 60
-              const cellEnd = cellStart + 60
-              const overlapping = slots.filter((item) => item.day === day && minutes(item.start) < cellEnd && minutes(item.end) > cellStart)
-              return (
-                <div
-                  key={`${dayIndex}-${hour}`}
-                  className={styles.cell}
-                  onClick={() => canEdit && add(dayIndex, hour)}
-                  onDragOver={(event) => event.preventDefault()}
-                  onDrop={() => canEdit && move(dayIndex, hour)}
-                >
-                  {overlapping.map((item) => {
-                    const top = Math.max(0, (minutes(item.start) - cellStart) / 60 * 26)
-                    const height = Math.min(26 - top, (minutes(item.end) - Math.max(minutes(item.start), cellStart)) / 60 * 26)
-                    return (
-                      <div
-                        key={item.id}
-                        className={styles.block}
-                        style={{ top, height: Math.max(12, height) }}
-                        draggable={canEdit}
-                        onDragStart={() => setDragged(item.id)}
-                        onDragEnd={() => setDragged(null)}
-                        title={`${item.start} - ${item.end}`}
-                      >
-                        {item.start}
-                        {canEdit && <span className={styles.resize} onPointerDown={(event) => resizeStart(event, item)} />}
-                      </div>
-                    )
-                  })}
-                </div>
-              )
-            })}
+      <div className={styles.gridScroll}>
+        <div className={styles.calendar} ref={gridRef} style={{ height: gridHeight }}>
+          <div className={styles.dayHeaderRow}>
+            {DAYS.map((day) => <div key={day.key} className={styles.calendarHead}>{t(`teleconsultation.availability.${day.key}`)}</div>)}
           </div>
-        ))}
+          <div className={styles.dayColumns}>
+            {DAYS.map((day) => (
+              <div
+                key={day.key}
+                className={styles.dayColumn}
+                style={{ height: gridHeight }}
+                onDoubleClick={(event) => {
+                  if (!canEdit || suppressClick.current) return
+                  const rect = event.currentTarget.getBoundingClientRect()
+                  addAt(day.value, startHour * 60 + (event.clientY - rect.top) / PX_PER_MINUTE)
+                }}
+              >
+                {hours.map((hour) => (
+                  <div key={hour} className={styles.hourLine} style={{ top: (hour - startHour) * ROW_HEIGHT }}>
+                    <span>{String(hour).padStart(2, '0')}:00</span>
+                  </div>
+                ))}
+                {slots.filter((slot) => slot.day === day.value).map((slot) => {
+                  const top = (minutes(slot.start) - startHour * 60) * PX_PER_MINUTE
+                  const height = Math.max(18, (minutes(slot.end) - minutes(slot.start)) * PX_PER_MINUTE)
+                  return (
+                    <div
+                      key={slot.id}
+                      className={`${styles.block}${dragging === slot.id ? ` ${styles.blockDragging}` : ''}`}
+                      style={{ top, height }}
+                      onPointerDown={(event) => pointerDown(event, slot, 'move')}
+                      onPointerMove={pointerMove}
+                      onPointerUp={pointerUp}
+                      onPointerCancel={pointerUp}
+                      title={`${slot.start} – ${slot.end}`}
+                    >
+                      <span className={styles.blockLabel}>{slot.start} – {slot.end}</span>
+                      {canEdit && (
+                        <span
+                          className={styles.resize}
+                          onPointerDown={(event) => pointerDown(event, slot, 'resize')}
+                          onPointerMove={pointerMove}
+                          onPointerUp={pointerUp}
+                          onPointerCancel={pointerUp}
+                        />
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
+
+      {canEdit && (
+        <div className={styles.windowPanel}>
+          <h4 className={styles.windowTitle}>{t('teleconsultation.availability.exactTimes')}</h4>
+          <p className={styles.help}>{t('teleconsultation.availability.exactHelp')}</p>
+          {slots.length === 0 ? <p className={styles.help}>{t('teleconsultation.availability.noSlots')}</p> : null}
+          {slots.map((slot) => (
+            <div key={slot.id} className={styles.windowRow}>
+              <select
+                className={styles.select}
+                style={{ width: 130 }}
+                value={slot.day}
+                onChange={(event) => update(slot.id, { day: Number(event.target.value) })}
+              >
+                {DAYS.map((day) => <option key={day.key} value={day.value}>{t(`teleconsultation.availability.${day.key}`)}</option>)}
+              </select>
+              <input className={styles.input} type="time" step={60} value={slot.start} onChange={(event) => update(slot.id, { start: event.target.value })} aria-label={t('teleconsultation.availability.start')} />
+              <input className={styles.input} type="time" step={60} value={slot.end} onChange={(event) => update(slot.id, { end: event.target.value })} aria-label={t('teleconsultation.availability.end')} />
+              <button type="button" className={styles.iconBtn} onClick={() => setSlots((previous) => previous.filter((item) => item.id !== slot.id))} aria-label={t('teleconsultation.availability.remove')}>
+                <Trash2 size={14} aria-hidden="true" />
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnSmall} ${styles.btnGhost}`}
+            onClick={() => addAt(1, startHour * 60)}
+          >
+            <Plus size={13} aria-hidden="true" />{t('teleconsultation.availability.addSlot')}
+          </button>
+        </div>
+      )}
 
       <div className={styles.row} style={{ marginTop: 14 }}>
         <button type="button" className={`${styles.btn} ${styles.btnMint}`} onClick={() => void save()} disabled={!changed || busy || !canEdit}>

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-/** Horaires de visite de démonstration pour les établissements vérifiés. */
+/** Horaires de visite de d├®monstration pour les ├®tablissements v├®rifi├®s. */
 
 $root = dirname(__DIR__);
 require $root . '/vendor/autoload.php';
@@ -21,9 +21,9 @@ $centres = $em->createQueryBuilder()
     ->getResult();
 
 $schedules = [
-    'Médecine générale' => ['Visite des proches au sein du service.', [[1, '14:00', '16:00'], [2, '14:00', '16:00'], [3, '14:00', '16:00']]],
-    'Maternité' => ['Visite limitée à deux personnes par accouchement.', [[1, '15:00', '17:00'], [4, '15:00', '17:00']]],
-    'Pédiatrie' => ['Un seul accompagnateur par enfant.', [[2, '13:00', '15:00'], [5, '13:00', '15:00']]],
+    'M├®decine g├®n├®rale' => ['Visite des proches au sein du service.', [[1, '14:00', '16:00'], [2, '14:00', '16:00'], [3, '14:00', '16:00']]],
+    'Maternit├®' => ['Visite limit├®e ├á deux personnes par accouchement.', [[1, '15:00', '17:00'], [4, '15:00', '17:00']]],
+    'P├®diatrie' => ['Un seul accompagnateur par enfant.', [[2, '13:00', '15:00'], [5, '13:00', '15:00']]],
 ];
 
 foreach ($centres as $centre) {
@@ -47,4 +47,4 @@ foreach ($centres as $centre) {
     }
 }
 $em->flush();
-printf("Horaires de visite prêts pour %d établissements vérifiés.\n", count($centres));
+printf("Horaires de visite pr├¬ts pour %d ├®tablissements v├®rifi├®s.\n", count($centres));
