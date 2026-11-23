@@ -36,4 +36,4 @@ php bin/console app:send-consultation-reminders --dry-run
 
 ## Variables d'environnement
 
-Voir `.env.coolify.example` et `.env.production.example`. Les valeurs vides désactivent proprement le fournisseur correspondant sans empêcher le reste du parcours de fonctionner.
+Voir `.env.production` à la racine du dépôt pour la procédure de collecte des accès, et `.env.coolify.example` ou `.env.render.example` pour la liste des variables. Les valeurs vides désactivent proprement le fournisseur correspondant sans empêcher le reste du parcours de fonctionner.

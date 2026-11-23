@@ -22,6 +22,9 @@ export default function BookingsList({ role, notify }: { role: 'patient' | 'mede
   const [busy, setBusy] = useState(false)
   const [reportId, setReportId] = useState<number | null>(null)
   const [reportText, setReportText] = useState('')
+  const [notesId, setNotesId] = useState<number | null>(null)
+  const [notesText, setNotesText] = useState('')
+  const [viewReportId, setViewReportId] = useState<number | null>(null)
 
   const act = async (url: string, message: string) => {
     setBusy(true)
@@ -49,7 +52,23 @@ export default function BookingsList({ role, notify }: { role: 'patient' | 'mede
     }
   }
 
+  const saveNotes = async () => {
+    if (notesId === null) return
+    setBusy(true)
+    try {
+      await api.patch(`/api/teleconsultation/reservations/${notesId}/notes`, { notes: notesText })
+      await mutate()
+      notify(t('teleconsultation.meeting.notesSaved'))
+      setNotesId(null)
+    } catch {
+      notify(t('teleconsultation.messages.error'), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const items = data?.items ?? []
+  const viewedReport = items.find((item) => item.id === viewReportId) ?? null
   return (
     <div className={styles.card}>
       <h3 className={styles.cardTitle}>{t('teleconsultation.tabs.reservations')}</h3>
@@ -78,7 +97,21 @@ export default function BookingsList({ role, notify }: { role: 'patient' | 'mede
                     <td><span className={`${styles.pill} ${tone(item.statutRendezVous)}`}>{t(`teleconsultation.status.${item.statutRendezVous}`)}</span></td>
                     <td>
                       <div className={styles.row}>
-                        {item.compteRendu && <span className={styles.muted} title={item.compteRendu}>{t('teleconsultation.meeting.report')}</span>}
+                        {item.compteRendu && (
+                          <button type="button" className={`${styles.btn} ${styles.btnSmall} ${styles.btnGhost}`} onClick={() => setViewReportId(item.id)}>
+                            {t('teleconsultation.meeting.viewReport')}
+                          </button>
+                        )}
+                        {role === 'medecin' && !['ANNULE', 'TERMINE'].includes(item.statutRendezVous) && (
+                          <button
+                            type="button"
+                            className={`${styles.btn} ${styles.btnSmall} ${styles.btnGhost}`}
+                            disabled={busy}
+                            onClick={() => { setNotesId(item.id); setNotesText(item.notesTeleconsultation ?? '') }}
+                          >
+                            {t('teleconsultation.meeting.notes')}
+                          </button>
+                        )}
                         {item.meetingUrl && (
                           <button type="button" className={`${styles.btn} ${styles.btnSmall} ${styles.btnMint}`} disabled={busy || !item.meetingAccessible} onClick={() => void join(item)}>
                             <Video size={13} aria-hidden="true" />{t('teleconsultation.meeting.join')}
@@ -125,6 +158,35 @@ export default function BookingsList({ role, notify }: { role: 'patient' | 'mede
                 }
               }}>{t('teleconsultation.meeting.finish')}</button>
               <button type="button" className={`${styles.btn} ${styles.btnGhost}`} onClick={() => setReportId(null)}>{t('teleconsultation.list.cancel')}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {notesId !== null && (
+        <div className={styles.modalBackdrop} onClick={() => setNotesId(null)}>
+          <div className={styles.card} role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()} style={{ maxWidth: 560 }}>
+            <h3 className={styles.cardTitle}>{t('teleconsultation.meeting.notes')}</h3>
+            <p className={styles.help}>{t('teleconsultation.meeting.notesHint')}</p>
+            <textarea className={styles.textarea} value={notesText} onChange={(event) => setNotesText(event.target.value)} />
+            <div className={styles.row} style={{ marginTop: 12 }}>
+              <button type="button" className={`${styles.btn} ${styles.btnMint}`} disabled={busy} onClick={() => void saveNotes()}>
+                {t('teleconsultation.meeting.notesSaved')}
+              </button>
+              <button type="button" className={`${styles.btn} ${styles.btnGhost}`} onClick={() => setNotesId(null)}>{t('teleconsultation.list.cancel')}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {viewedReport !== null && (
+        <div className={styles.modalBackdrop} onClick={() => setViewReportId(null)}>
+          <div className={styles.card} role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()} style={{ maxWidth: 560 }}>
+            <h3 className={styles.cardTitle}>{t('teleconsultation.meeting.reportLabel')}</h3>
+            <p className={styles.help}>{viewedReport.dateDebut ? new Date(viewedReport.dateDebut).toLocaleString('fr-CM') : ''}</p>
+            <p className={styles.help} style={{ whiteSpace: 'pre-wrap' }}>{viewedReport.compteRendu || t('teleconsultation.meeting.noReport')}</p>
+            <div className={styles.row} style={{ marginTop: 12 }}>
+              <button type="button" className={`${styles.btn} ${styles.btnGhost}`} onClick={() => setViewReportId(null)}>{t('accreditations.medecin.actions.close')}</button>
             </div>
           </div>
         </div>

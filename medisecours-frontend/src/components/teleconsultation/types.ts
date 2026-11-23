@@ -3,6 +3,8 @@ export type Booking = {
   statut: string
   motif?: string | null
   compteRendu?: string | null
+  notesTeleconsultation?: string | null
+  dateConsultation?: string | null
   specialite?: string | null
   mode: string
   montant: number

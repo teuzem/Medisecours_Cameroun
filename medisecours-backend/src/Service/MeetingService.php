@@ -58,10 +58,11 @@ final class MeetingService
         ]);
     }
 
-    /** @return array{email: string, provider: string} */
+    /** @return array{email: string, provider: string, path: string} */
     public function handleGoogleCallback(string $code, string $state): array
     {
         $decoded = json_decode(base64_decode($state, true) ?: '', true);
+        $returnPath = $this->safePath(is_array($decoded) ? (string) ($decoded['path'] ?? '') : '');
         if (!is_array($decoded) || ($decoded['iat'] ?? 0) < time() - 600
             || !hash_equals(hash_hmac('sha256', (string) ($decoded['uid'] ?? ''), $this->appSecret), (string) ($decoded['sig'] ?? ''))) {
             throw new BadRequestHttpException('État de connexion invalide.');
@@ -102,7 +103,11 @@ final class MeetingService
             ->touch();
         $this->em->flush();
 
-        return ['email' => (string) ($info['email'] ?? ''), 'provider' => MeetingConnection::PROVIDER_GOOGLE];
+        return [
+            'email' => (string) ($info['email'] ?? ''),
+            'provider' => MeetingConnection::PROVIDER_GOOGLE,
+            'path' => $returnPath !== '' ? $returnPath : '/medecin/teleconsultation',
+        ];
     }
 
     /** Zoom fonctionne en Server-to-Server : les clés restent côté serveur. */
@@ -229,8 +234,10 @@ final class MeetingService
                 'timezone' => 'Africa/Doula',
                 'agenda' => 'Téléconsultation MediSecours+',
                 'settings' => [
-                    'join_before_host' => false,
-                    'waiting_room' => true,
+                    // Le patient doit pouvoir rejoindre cinq minutes avant l'heure,
+                    // comme pour Google Meet. La salle d'attente bloquerait cet accès.
+                    'join_before_host' => true,
+                    'waiting_room' => false,
                     'host_video' => true,
                     'participant_video' => true,
                     'mute_upon_entry' => true,
@@ -272,6 +279,12 @@ final class MeetingService
     /** @return array{plainToken: string, encryptedToken: string} */
     public function zoomUrlValidation(string $plainToken): array
     {
+        // Zoom envoie un jeton alphanumérique court. Refuser les autres formes
+        // empêche l'endpoint de servir d'oracle HMAC sur un message choisi.
+        if (!preg_match('/^[A-Za-z0-9_-]{8,128}$/', $plainToken)) {
+            throw new \InvalidArgumentException('Jeton de validation Zoom invalide.');
+        }
+
         return [
             'plainToken' => $plainToken,
             'encryptedToken' => hash_hmac('sha256', $plainToken, $this->zoomWebhookSecret),

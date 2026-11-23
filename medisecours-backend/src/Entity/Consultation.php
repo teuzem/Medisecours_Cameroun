@@ -123,6 +123,14 @@ class Consultation
     private ?string $compteRendu = null;
 
     /**
+     * Notes de travail du médecin, propres à cette consultation. Elles ne
+     * sont pas le rapport final : celui-ci reste `compteRendu`.
+     */
+    #[ORM\Column(name: 'notes_teleconsultation', type: 'text', nullable: true)]
+    #[Groups(['consultation:read'])]
+    private ?string $notesTeleconsultation = null;
+
+    /**
      * Canal de la consultation : PRESENTIEL (en établissement) ou
      * TELECONSULTATION (télémédecine à distance).
      */
@@ -360,6 +368,18 @@ class Consultation
     public function setCompteRendu(?string $compteRendu): static
     {
         $this->compteRendu = $compteRendu;
+
+        return $this;
+    }
+
+    public function getNotesTeleconsultation(): ?string
+    {
+        return $this->notesTeleconsultation;
+    }
+
+    public function setNotesTeleconsultation(?string $notes): static
+    {
+        $this->notesTeleconsultation = $notes === null ? null : mb_substr($notes, 0, 20000);
 
         return $this;
     }

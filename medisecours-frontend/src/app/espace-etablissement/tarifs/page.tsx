@@ -23,8 +23,20 @@ export default function EtablissementTarifsPage() {
     isEtablissement && mounted ? '/api/carte/mon-etablissement' : null,
     fetcher,
   )
-  const centreId = Number(managed?.centre?.id ?? 0) || undefined
+  const [adminCentre, setAdminCentre] = useState<number | undefined>()
+  const centreId = Number(managed?.centre?.id ?? 0) || adminCentre || undefined
   const [tab, setTab] = useState<'tarifs' | 'horaires'>('tarifs')
+
+  useEffect(() => {
+    // Un administrateur n'a pas d'établissement rattaché : il précise le
+    // centre à piloter avec ?centre= dans l'URL.
+    if (!isAdmin) return
+    const id = Number(new URLSearchParams(window.location.search).get('centre'))
+    if (id > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setAdminCentre(id)
+    }
+  }, [isAdmin])
 
   useEffect(() => {
     if (!mounted) return

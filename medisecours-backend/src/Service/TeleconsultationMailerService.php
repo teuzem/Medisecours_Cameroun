@@ -29,6 +29,41 @@ final class TeleconsultationMailerService
     ) {
     }
 
+    /** Accusé de réservation avant paiement : aucun lien de réunion n'existe encore. */
+    public function sendPendingPayment(Consultation $consultation, User $recipient): bool
+    {
+        if (!$this->enabled() || !$recipient->getEmail()) {
+            return false;
+        }
+        $doctor = $consultation->getMedecin();
+        $doctorName = $doctor !== null ? trim($doctor->getPrenom() . ' ' . $doctor->getNom()) : 'Médecin à confirmer';
+        $when = $consultation->getDateDebut() !== null
+            ? $consultation->getDateDebut()->format('d/m/Y à H:i')
+            : 'à confirmer';
+
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($recipient) . '</p>'
+            . '<p>Votre demande de consultation a bien été enregistrée.</p>'
+            . EmailBrand::callout(
+                'Date : <strong>' . EmailBrand::escape($when) . '</strong><br>'
+                . 'Médecin : <strong>' . EmailBrand::escape($doctorName) . '</strong><br>'
+                . 'Motif : ' . EmailBrand::escape((string) ($consultation->getMotif() ?? '')) . '<br>'
+                . 'Montant à régler : <strong>' . EmailBrand::escape(number_format($consultation->getMontant(), 0, ',', ' ') . ' FCFA') . '</strong>'
+            )
+            . '<p>Le lien de réunion vous sera envoyé après validation du paiement.</p>'
+            . EmailBrand::ctaButton(rtrim($this->appUrl, '/') . '/patient/teleconsultation#reservations', 'Suivre ma réservation');
+
+        $html = EmailBrand::layout(
+            'Votre demande de consultation est enregistrée',
+            'Le lien de réunion sera envoyé après le paiement.',
+            $body,
+            'Vous recevez cet email parce qu’une consultation vous concernant a été réservée.',
+            $this->appUrl,
+            $consultation->getEtablissement(),
+        );
+
+        return $this->send($recipient, 'Votre demande de consultation est enregistrée', $html, $consultation, 'reservation');
+    }
+
     public function sendConfirmation(Consultation $consultation, User $recipient, string $role): bool
     {
         if (!$this->enabled() || !$recipient->getEmail()) {
@@ -125,6 +160,7 @@ final class TeleconsultationMailerService
 
         try {
             $email = (new Email())
+                ->from(sprintf('%s <%s>', $this->senderName, $this->senderEmail))
                 ->to((string) $recipient->getEmail())
                 ->subject('Votre consultation est payée - facture ' . $invoiceNumber)
                 ->html($html)
@@ -143,6 +179,7 @@ final class TeleconsultationMailerService
     {
         try {
             $email = (new Email())
+                ->from(sprintf('%s <%s>', $this->senderName, $this->senderEmail))
                 ->to((string) $recipient->getEmail())
                 ->subject($subject)
                 ->html($html);

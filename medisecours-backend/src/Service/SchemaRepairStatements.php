@@ -1243,6 +1243,9 @@ final class SchemaRepairStatements
             'ALTER TABLE verification_event ADD CONSTRAINT fk_verif_event_user FOREIGN KEY (auteur_id) REFERENCES "user" (id) ON DELETE SET NULL NOT DEFERRABLE INITIALLY IMMEDIATE',
             'ALTER TABLE "user" DROP CONSTRAINT IF EXISTS fk_user_etab_actif',
             'ALTER TABLE "user" ADD CONSTRAINT fk_user_etab_actif FOREIGN KEY (etablissement_actif_id) REFERENCES centre_de_sante (id) ON DELETE SET NULL NOT DEFERRABLE INITIALLY IMMEDIATE',
+
+            // Notes propres à une consultation de télémédecine (Version20261123140000)
+            'ALTER TABLE consultation ADD COLUMN IF NOT EXISTS notes_teleconsultation TEXT DEFAULT NULL',
         ];
     }
 }

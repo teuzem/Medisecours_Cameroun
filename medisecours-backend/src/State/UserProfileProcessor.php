@@ -139,9 +139,6 @@ class UserProfileProcessor implements ProcessorInterface
             if (!in_array($day, $allowedDays, true)) {
                 throw new UnprocessableEntityHttpException(sprintf('Jour de disponibilité invalide : %s.', $day));
             }
-            if (isset($seenDays[$day])) {
-                throw new UnprocessableEntityHttpException(sprintf('Le jour %s est présent plusieurs fois.', $day));
-            }
             if (
                 preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $start) !== 1
                 || preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $end) !== 1
@@ -156,7 +153,22 @@ class UserProfileProcessor implements ProcessorInterface
                 );
             }
 
-            $seenDays[$day] = true;
+            // Un médecin peut déclarer deux plages séparées dans la même
+            // journée. Le miroir historique du profil n'accepte qu'une plage
+            // par jour : on fusionne en conservant les bornes extremes.
+            if (isset($seenDays[$day])) {
+                $index = $seenDays[$day];
+                if ($start < $normalized[$index]['debut']) {
+                    $normalized[$index]['debut'] = $start;
+                }
+                if ($end > $normalized[$index]['fin']) {
+                    $normalized[$index]['fin'] = $end;
+                }
+
+                continue;
+            }
+
+            $seenDays[$day] = count($normalized);
             $normalized[] = [
                 'jour' => $day,
                 'debut' => $start,

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import api from '@/api/axios'
 import WeekGridEditor, { type WeekSlot } from './WeekGridEditor'
+import AbsenceEditor from './AbsenceEditor'
 import type { AvailabilityBlock } from './types'
 
 type Props = {
@@ -55,5 +56,10 @@ export default function AvailabilityEditor({ apiBase, medecinId, initial, notify
     }
   }
 
-  return <WeekGridEditor initial={asSlots} onSave={save} />
+  return (
+    <>
+      <WeekGridEditor initial={asSlots} onSave={save} />
+      <AbsenceEditor medecinId={medecinId} notify={notify} />
+    </>
+  )
 }

@@ -55,7 +55,16 @@
       "thursday": "Thursday",
       "friday": "Friday",
       "saturday": "Saturday",
-      "sunday": "Sunday"
+      "sunday": "Sunday",
+      "absenceTypes": {
+        "CONGE": "Leave",
+        "FERIE": "Public holiday",
+        "MALADIE": "Sickness",
+        "EXTERNE": "External assignment",
+        "AUTRE": "Other",
+        "saved": "Time off saved.",
+        "removed": "Time off removed."
+      }
     },
     "booking": {
       "doctor": "Doctor",
@@ -107,7 +116,13 @@
       "ended": "Consultation finished",
       "report": "Report available",
       "reportTitle": "Consultation report",
-      "reportHint": "Observations, diagnosis and advice for the patient."
+      "reportHint": "Observations, diagnosis and advice for the patient.",
+      "notes": "Notes",
+      "notesHint": "Working notes, visible only to the doctor.",
+      "notesSaved": "Notes saved.",
+      "viewReport": "View report",
+      "reportLabel": "Doctor report",
+      "noReport": "No report yet."
     },
     "list": {
       "patient": "Patient",

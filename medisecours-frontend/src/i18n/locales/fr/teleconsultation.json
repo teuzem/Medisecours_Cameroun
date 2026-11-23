@@ -55,7 +55,16 @@
       "thursday": "Jeudi",
       "friday": "Vendredi",
       "saturday": "Samedi",
-      "sunday": "Dimanche"
+      "sunday": "Dimanche",
+      "absenceTypes": {
+        "CONGE": "Congé",
+        "FERIE": "Jour férié",
+        "MALADIE": "Maladie",
+        "EXTERNE": "Mission externe",
+        "AUTRE": "Autre",
+        "saved": "Absence enregistrée.",
+        "removed": "Absence supprimée."
+      }
     },
     "booking": {
       "doctor": "Médecin",
@@ -107,7 +116,13 @@
       "ended": "Consultation terminée",
       "report": "Compte rendu disponible",
       "reportTitle": "Rapport de consultation",
-      "reportHint": "Observations, diagnostic et conduite à tenir pour le patient."
+      "reportHint": "Observations, diagnostic et conduite à tenir pour le patient.",
+      "notes": "Notes",
+      "notesHint": "Notes de travail, visibles uniquement par le médecin.",
+      "notesSaved": "Notes enregistrées.",
+      "viewReport": "Voir le rapport",
+      "reportLabel": "Compte rendu du médecin",
+      "noReport": "Aucun compte rendu pour le moment."
     },
     "list": {
       "patient": "Patient",

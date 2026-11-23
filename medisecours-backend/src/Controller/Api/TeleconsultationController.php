@@ -19,6 +19,7 @@ use App\Entity\PaymentTransaction;
 use App\Entity\PersonnelSante;
 use App\Entity\User;
 use App\Repository\EtablissementEquipeRepository;
+use App\Service\ConsultationClosureService;
 use App\Service\MeetingService;
 use App\Service\TeleconsultationAvailabilityService;
 use App\Service\TeleconsultationAnalyticsService;
@@ -26,6 +27,7 @@ use App\Service\TeleconsultationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -42,6 +44,7 @@ class TeleconsultationController extends AbstractController
         private readonly TeleconsultationService $service,
         private readonly TeleconsultationAnalyticsService $analytics,
         private readonly MeetingService $meetings,
+        private readonly ConsultationClosureService $closure,
         private readonly string $appUrl = '',
     ) {
     }
@@ -680,7 +683,9 @@ class TeleconsultationController extends AbstractController
             throw new AccessDeniedHttpException('Cette consultation ne vous appartient pas.');
         }
         $data = $request->toArray();
-        $callback = rtrim($this->appUrl !== '' ? $this->appUrl : 'https://medisecours.batirlepays.com', '/') . '/patient/consultations';
+        // Le retour du payeur doit rouvrir l'onglet des réservations, pas le
+        // tableau général : c'est là que se trouvent le paiement et le lien.
+        $callback = rtrim($this->appUrl !== '' ? $this->appUrl : 'https://medisecours.batirlepays.com', '/') . '/patient/teleconsultation#reservations';
         $result = $this->service->initiatePayment(
             $consultation,
             $patient,
@@ -768,6 +773,33 @@ class TeleconsultationController extends AbstractController
         return new JsonResponse(['url' => $consultation->getMeetingUrl()]);
     }
 
+    /**
+     * Notes de travail du médecin pour UNE consultation donnée. Elles sont
+     * distinctes du compte rendu final transmis au patient à la clôture.
+     */
+    #[Route('/api/teleconsultation/reservations/{id}/notes', name: 'api_teleconsultation_notes', methods: ['PATCH'], requirements: ['id' => '\d+'])]
+    public function saveNotes(int $id, Request $request): JsonResponse
+    {
+        $consultation = $this->findConsultation($id);
+        if ($consultation->getMedecin()?->getId() !== $this->user()->getId()
+            && !$this->user() instanceof Admin) {
+            throw new AccessDeniedHttpException('Seul le médecin de la consultation peut saisir ses notes.');
+        }
+        if (in_array($consultation->getStatutRendezVous(), ['ANNULE', 'TERMINE'], true)) {
+            throw new BadRequestHttpException('Cette consultation est clos, ses notes ne peuvent plus être modifiées.');
+        }
+
+        $data = $request->toArray();
+        $notes = $data['notes'] ?? null;
+        if ($notes !== null && !is_string($notes)) {
+            throw new BadRequestHttpException('Le format des notes est invalide.');
+        }
+        $consultation->setNotesTeleconsultation($notes === null ? null : trim($notes));
+        $this->em->flush();
+
+        return new JsonResponse(['consultation' => $this->serialize($consultation)]);
+    }
+
     #[Route('/api/teleconsultation/reservations/{id}/terminer', name: 'api_teleconsultation_finish', methods: ['POST'])]
     public function finish(int $id, Request $request): JsonResponse
     {
@@ -780,13 +812,20 @@ class TeleconsultationController extends AbstractController
         if (isset($data['compteRendu'])) {
             $consultation->setCompteRendu((string) $data['compteRendu']);
         }
-        if (isset($data['ordonnanceSortie'])) {
-            $consultation->setOrdonnanceSortie((string) $data['ordonnanceSortie']);
+        if (isset($data['ordonnanceSortie']) && is_string($data['ordonnanceSortie']) && trim($data['ordonnanceSortie']) !== '') {
+            $compteRendu = (string) ($consultation->getCompteRendu() ?? '');
+            $compteRendu .= ($compteRendu !== '' ? "\n\n" : '') . 'Ordonnance de sortie : ' . trim($data['ordonnanceSortie']);
+            $consultation->setCompteRendu($compteRendu);
         }
         $consultation->setTermineeAt(new \DateTimeImmutable())
             ->setStatut(Consultation::STATUT_TERMINEE)
             ->setStatutRendezVous('TERMINE');
         $this->em->flush();
+
+        // Le rapport est propre à cette consultation et déclenche les mêmes
+        // effets que la clôture du circuit classique : acte au dossier,
+        // notification patient et email avec l'ordonnance si elle existe.
+        $this->closure->finalize($consultation);
 
         return new JsonResponse(['consultation' => $this->serialize($consultation)]);
     }
@@ -798,7 +837,7 @@ class TeleconsultationController extends AbstractController
         foreach ($request->headers->all() as $name => $values) {
             $headers[strtolower($name)] = $values;
         }
-        $this->service->handlePaymentWebhook($provider, $request->getContent(), $headers);
+        $this->service->handlePaymentWebhook($provider, $request->getContent(), $headers, $request->query->all());
 
         return new JsonResponse(['ok' => true]);
     }
@@ -834,7 +873,12 @@ class TeleconsultationController extends AbstractController
             throw new BadRequestHttpException('Paramètres de connexion manquants.');
         }
 
-        return new JsonResponse($this->meetings->handleGoogleCallback($code, $state));
+        $result = $this->meetings->handleGoogleCallback($code, $state);
+        $path = is_string($result['path'] ?? null) && $result['path'] !== ''
+            ? $result['path']
+            : '/medecin/teleconsultation';
+
+        return new RedirectResponse(rtrim($this->appUrl, '/') . $path);
     }
 
     #[Route('/api/teleconsultation/meeting/status', name: 'api_teleconsultation_meeting_status', methods: ['GET'])]
@@ -859,12 +903,15 @@ class TeleconsultationController extends AbstractController
         foreach ($request->headers->all() as $name => $values) {
             $headers[strtolower($name)] = $values;
         }
+        // La validation d'endpoint fait l'objet d'une signature Zoom au même
+        // titre qu'un événement. La vérifier avant de répondre évite qu'un
+        // tiers utilise cette route comme oracle HMAC pour forger un webhook.
+        if (!$this->meetings->verifyZoomWebhook($raw, $headers)) {
+            throw new BadRequestHttpException('Signature Zoom invalide.');
+        }
         $data = json_decode($raw, true);
         if (is_array($data) && ($data['event'] ?? '') === 'endpoint.url_validation') {
             return new JsonResponse($this->meetings->zoomUrlValidation((string) ($data['payload']['plainToken'] ?? '')));
-        }
-        if (!$this->meetings->verifyZoomWebhook($raw, $headers)) {
-            throw new BadRequestHttpException('Signature Zoom invalide.');
         }
         $event = $this->meetings->parseZoomWebhook($raw);
         $this->recordMeetingEvent('ZOOM', $event);
@@ -1043,6 +1090,10 @@ class TeleconsultationController extends AbstractController
             'statut' => $c->getStatut(),
             'motif' => $c->getMotif(),
             'compteRendu' => $c->getCompteRendu(),
+            // Les notes de travail restent privées au médecin et aux admins.
+            'notesTeleconsultation' => ($this->user() instanceof Medecin || $this->user() instanceof Admin)
+                ? $c->getNotesTeleconsultation()
+                : null,
             'specialite' => $c->getSpecialite(),
             'mode' => $c->getMode(),
             'montant' => $c->getMontant(),

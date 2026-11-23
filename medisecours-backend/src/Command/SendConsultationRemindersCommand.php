@@ -28,7 +28,17 @@ final class SendConsultationRemindersCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if ($input->getOption('dry-run')) {
-            $output->writeln('<info>Mode simulation : aucun envoi.</info>');
+            $rows = $this->reminders->dueReminders();
+            $output->writeln(sprintf('<info>Mode simulation : %d rappel(s) arrivés à échéance.</info>', count($rows)));
+            foreach ($rows as $row) {
+                $output->writeln(sprintf(
+                    '  consultation #%d · %s · palier %d min · échéance %s',
+                    $row->getConsultation()?->getId() ?? 0,
+                    $row->getDestinataire()?->getEmail() ?? 'destinataire inconnu',
+                    $row->getOffsetMinutes(),
+                    $row->getFireAt()->format('c'),
+                ));
+            }
 
             return Command::SUCCESS;
         }

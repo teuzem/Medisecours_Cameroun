@@ -117,7 +117,7 @@ final class TeleconsultationService
 
             $this->reminders->plan($consultation);
             $this->notify($consultation, 'Votre consultation est réservée', 'Le paiement doit être effectué pour confirmer le rendez-vous.');
-            $this->mailer->sendConfirmation($consultation, $patient, 'patient');
+            $this->mailer->sendPendingPayment($consultation, $patient);
             $created = $consultation;
         });
 
@@ -180,10 +180,13 @@ final class TeleconsultationService
         return ['succes' => $result['succes'], 'statut' => $result['statut']];
     }
 
-    /** @param array<string, string> $headers */
-    public function handlePaymentWebhook(string $provider, string $rawBody, array $headers): void
+    /**
+     * @param array<string, array<int, string>> $headers
+     * @param array<string, mixed>              $query
+     */
+    public function handlePaymentWebhook(string $provider, string $rawBody, array $headers, array $query = []): void
     {
-        if (!$this->payments->verifyWebhook($provider, $rawBody, $headers)) {
+        if (!$this->payments->verifyWebhook($provider, $rawBody, $headers, $query)) {
             throw new BadRequestHttpException('Signature de paiement invalide.');
         }
         $event = $this->payments->parseWebhook($provider, $rawBody);

@@ -143,6 +143,18 @@ export interface Consultation {
   closedAt?: string | null
   dateConsultation?: string | null
   priorite: PrioriteConsultation
+  /** Champs partagés avec le circuit télémédecine. */
+  mode?: 'PRESENTIEL' | 'TELECONSULTATION'
+  statutRendezVous?: string | null
+  montant?: number
+  devise?: string
+  dateDebut?: string | null
+  dateFin?: string | null
+  paymentStatus?: string | null
+  meetingProvider?: string | null
+  meetingUrl?: string | null
+  compteRendu?: string | null
+  notesTeleconsultation?: string | null
   messages?: Message[]
   prescriptions?: Prescription[]
   '@id'?: Iri

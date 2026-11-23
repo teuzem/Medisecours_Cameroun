@@ -68,12 +68,25 @@ class CurrentUserExtension implements QueryCollectionExtensionInterface
         }
 
         if ($this->security->isGranted('ROLE_MEDECIN')) {
-            $queryBuilder
-                ->andWhere(sprintf(
-                    '(%s.patient = :current_user OR %s.medecin = :current_user OR %s.medecin IS NULL)',
-                    $rootAlias, $rootAlias, $rootAlias
-                ))
-                ->setParameter('current_user', $user);
+            $actif = $user instanceof \App\Entity\Medecin ? $user->getEtablissementActif() : null;
+            if ($actif !== null) {
+                // Les demandes non attribuées ne sont visibles que dans
+                // l'établissement courant du médecin.
+                $queryBuilder
+                    ->andWhere(sprintf(
+                        '(%s.patient = :current_user OR %s.medecin = :current_user OR (%s.medecin IS NULL AND %s.etablissement = :etab_actif))',
+                        $rootAlias, $rootAlias, $rootAlias, $rootAlias
+                    ))
+                    ->setParameter('current_user', $user)
+                    ->setParameter('etab_actif', $actif);
+            } else {
+                $queryBuilder
+                    ->andWhere(sprintf(
+                        '(%s.patient = :current_user OR %s.medecin = :current_user OR %s.medecin IS NULL)',
+                        $rootAlias, $rootAlias, $rootAlias
+                    ))
+                    ->setParameter('current_user', $user);
+            }
         } else {
             $queryBuilder
                 ->andWhere(sprintf(

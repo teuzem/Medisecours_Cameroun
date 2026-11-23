@@ -6,13 +6,10 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\State\ProcessorInterface;
 use App\Entity\Consultation;
-use App\Entity\DossierEvenement;
-use App\Entity\DossierMedical;
 use App\Entity\Medecin;
 use App\Entity\Patient;
-use App\Entity\User;
 use App\Message\WebSocketNotification;
-use App\Service\ConsultationEmailService;
+use App\Service\ConsultationClosureService;
 use App\Service\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -29,7 +26,7 @@ class ConsultationProcessor implements ProcessorInterface
         private readonly Security $security,
         private readonly EntityManagerInterface $em,
         private readonly MessageBusInterface $messageBus,
-        private readonly ConsultationEmailService $emailService,
+        private readonly ConsultationClosureService $closure,
         private readonly LoggerInterface $logger,
         private readonly NotificationService $notificationService,
     ) {
@@ -58,78 +55,22 @@ class ConsultationProcessor implements ProcessorInterface
         $result = $this->persistProcessor->process($data, $operation, $uriVariables, $context);
 
         if ($result instanceof Consultation) {
+            if ($result->getStatut() === Consultation::STATUT_TERMINEE) {
+                // Les deux tableaux de bord doivent rester cohérents : une
+                // consultation terminée depuis le board général clôture aussi
+                // la réservation de télémédecine correspondante.
+                if ($result->getStatutRendezVous() !== 'TERMINE') {
+                    $result->setStatutRendezVous('TERMINE');
+                }
+                if ($result->getTermineeAt() === null) {
+                    $result->setTermineeAt(new \DateTimeImmutable());
+                }
+                $this->em->flush();
+            }
             $this->notifyStatusChange($result, $originalStatut);
         }
 
         return $result;
-    }
-
-    /**
-     * Rattache la consultation au dossier medical du patient dans
-     * l'etablissement et y inscrit un acte trace (horodate, auteur, cachet).
-     *
-     * C'est ce qui transforme une consultation isolee en une visite de plus
-     * dans le dossier : la chaine de suivi du patient devient complete
-     * (accueil -> consultation -> soins -> pharmacie).
-     */
-    private function rattacherAuDossier(Consultation $consultation): void
-    {
-        $centre = $consultation->getEtablissement();
-        $patient = $consultation->getPatient();
-        if (!$centre || !$patient) {
-            return;
-        }
-
-        $dossier = $this->em->getRepository(DossierMedical::class)->findOneBy([
-            'centre' => $centre,
-            'patient' => $patient,
-        ]);
-
-        if (!$dossier) {
-            $dossier = new DossierMedical();
-            $dossier->setCentre($centre);
-            $dossier->setPatient($patient);
-            $this->em->persist($dossier);
-            $this->em->flush();
-        }
-
-        $consultation->setDossier($dossier);
-
-        $dossier
-            ->setNombreVisites($dossier->getNombreVisites() + 1)
-            ->setDerniereVisiteAt(new \DateTimeImmutable());
-
-        $evenement = new DossierEvenement();
-
-        // L'auteur de l'acte est le médecin (Medecin extends User) ou, à
-        // défaut, l'utilisateur connecté - mais uniquement s'il s'agit bien
-        // d'une entité User : getUser() renvoie une interface.
-        $auteur = $consultation->getMedecin();
-        if (!$auteur instanceof User) {
-            $connecte = $this->security->getUser();
-            $auteur = $connecte instanceof User ? $connecte : null;
-        }
-
-        $evenement
-            ->setDossier($dossier)
-            ->setPatient($patient)
-            ->setCentre($centre)
-            ->setType(DossierEvenement::TYPE_CONSULTATION)
-            ->setTitre('Consultation médicale')
-            ->setDetails([
-                'consultationId' => $consultation->getId(),
-                'motif' => $consultation->getMotif(),
-                'priorite' => $consultation->getPriorite(),
-                'mode' => $consultation->getMode(),
-                'medecinId' => $consultation->getMedecin()?->getId(),
-                'compteRendu' => $consultation->getCompteRendu(),
-            ])
-            ->setAuteur($auteur)
-            // Cachet de l'etablissement appose au moment de l'acte : l'acte
-            // reste lie au cachet qui l'a scelle, meme si le cachet change.
-            ->setCachetUrl($centre->getCachetUrl());
-
-        $this->em->persist($evenement);
     }
 
     private function assertAllowedUpdate(Consultation $consultation, mixed $user, ?string $originalStatut): void
@@ -165,7 +106,14 @@ class ConsultationProcessor implements ProcessorInterface
             throw new AccessDeniedHttpException('Vous ne pouvez modifier que les consultations dont vous êtes responsable.');
         }
 
-        if ($originalStatut !== Consultation::STATUT_EN_COURS || !in_array($consultation->getStatut(), [Consultation::STATUT_EN_COURS, Consultation::STATUT_TERMINEE], true)) {
+        // Une réservation de télémédecine est déjà rattachée à son médecin mais
+        // reste `OUVERTE` jusqu'à la prise en charge. Autoriser la transition
+        // OUVERTE -> EN_COURS évite un rejet du tableau de bord général.
+        $reservationTeleconsultation = $consultation->getMode() === Consultation::MODE_TELECONSULTATION
+            && $consultation->getStatutRendezVous() !== null;
+        $originalAutorise = $originalStatut === Consultation::STATUT_EN_COURS
+            || ($reservationTeleconsultation && $originalStatut === Consultation::STATUT_OUVERTE);
+        if (!$originalAutorise || !in_array($consultation->getStatut(), [Consultation::STATUT_EN_COURS, Consultation::STATUT_TERMINEE], true)) {
             throw new AccessDeniedHttpException('Transition de consultation non autorisée.');
         }
     }
@@ -201,32 +149,7 @@ class ConsultationProcessor implements ProcessorInterface
         }
 
         if ($statut === Consultation::STATUT_TERMINEE) {
-            if ($consultation->getPatient()) {
-                $this->notificationService->create(
-                    $consultation->getPatient(),
-                    'consultation_closed',
-                    'Consultation terminée',
-                    'Votre consultation est terminée. Consultez son historique pour les informations de suivi.',
-                    '/patient/consultations',
-                );
-                $this->em->flush();
-            }
-            $this->logger->info('Dispatch consultation_closed', ['id' => $consultation->getId()]);
-            $this->messageBus->dispatch(new WebSocketNotification(
-                event: 'consultation_closed',
-                payload: $this->buildPayload($consultation),
-            ));
-            // La consultation devient une visite du dossier medical : l'acte
-            // est inscrit, horodate, avec le cachet de l'etablissement.
-            $this->rattacherAuDossier($consultation);
-            $this->em->flush();
-            $prescription = $consultation->getPrescriptions()->last() ?: null;
-            try {
-                $this->emailService->sendClosingEmail($consultation, $prescription);
-            } catch (\Throwable $emailException) {
-                // L'email ne bloque pas la clôture : l'ordonnance reste disponible dans l'app.
-                $this->logger->error('Échec envoi email de clôture.', ['exception' => $emailException]);
-            }
+            $this->closure->finalize($consultation);
         }
     }
 

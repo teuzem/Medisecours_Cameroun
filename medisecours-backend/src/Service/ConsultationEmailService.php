@@ -46,9 +46,15 @@ class ConsultationEmailService
         $doctorName = trim('Dr ' . trim($medPrenom . ' ' . $medNom));
         $centre = $consultation->getEtablissement() ?? $this->findFirstAffiliatedCentre($medecin);
 
+        $compteRendu = trim((string) ($consultation->getCompteRendu() ?? ''));
         $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($patient) . '</p>'
-            . '<p style="margin:0 0 12px 0">Votre consultation avec le ' . EmailBrand::strong($doctorName) . ' est terminée.</p>'
-            . EmailBrand::callout('Votre ordonnance est jointe à cet email au format ' . EmailBrand::strong('PDF signé') . '.', 'success')
+            . '<p style="margin:0 0 12px 0">Votre consultation avec le ' . EmailBrand::strong($doctorName) . ' est terminée. Le compte rendu du médecin figure ci-dessous.</p>'
+            . ($compteRendu !== ''
+                ? EmailBrand::callout('<strong>Compte rendu</strong><br>' . nl2br(EmailBrand::escape($compteRendu)), 'info')
+                : '')
+            . ($prescription !== null
+                ? EmailBrand::callout('Votre ordonnance est jointe à cet email au format ' . EmailBrand::strong('PDF signé') . '.', 'success')
+                : '')
             . EmailBrand::ctaButton($appUrl . '/patient/consultations', 'Voir mes consultations');
 
         $html = EmailBrand::layout(
@@ -63,7 +69,10 @@ class ConsultationEmailService
         $prenomText = trim((string) ($patient->getPrenom() ?? ''));
         $nomText = trim((string) ($patient->getNom() ?? ''));
         $fullNameText = trim($prenomText . ' ' . $nomText) ?: 'vous';
-        $text = "Bonjour {$fullNameText},\n\nVotre consultation avec le {$doctorName} est terminée.\n\nVotre ordonnance est jointe à cet email.\n\nVoir mes consultations : {$appUrl}/patient/consultations\n\nMediSecours+ · support@medisecours.batirlepays.com";
+        $text = "Bonjour {$fullNameText},\n\nVotre consultation avec le {$doctorName} est terminée.\n\n"
+            . ($compteRendu !== '' ? "Compte rendu du médecin :\n{$compteRendu}\n\n" : '')
+            . ($prescription !== null ? "Votre ordonnance est jointe à cet email.\n\n" : '')
+            . "Voir mes consultations : {$appUrl}/patient/consultations\n\nMediSecours+ · support@medisecours.batirlepays.com";
 
         try {
             $email = (new Email())

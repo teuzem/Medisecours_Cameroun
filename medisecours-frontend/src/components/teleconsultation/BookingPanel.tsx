@@ -54,8 +54,12 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
   const [transactionId, setTransactionId] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const { data: centres } = useSWR<{ items: Centre[]; member?: Centre[] }>('/api/carte/etablissements?limit=500', fetcher)
-  const centreList = centres?.items ?? centres?.member ?? []
+  const { data: centres } = useSWR<Centre[] | { items?: Centre[]; member?: Centre[] }>('/api/carte/etablissements?limit=500', fetcher)
+  // La route carte renvoie un tableau nu quand la pagination est désactivée.
+  // Les autres endpoints renvoient {items:[]}. Les deux formes sont acceptées.
+  const centreList = Array.isArray(centres)
+    ? centres
+    : (centres?.items ?? centres?.member ?? [])
   const params = new URLSearchParams()
   if (query.trim()) params.set('q', query.trim())
   if (specialite) params.set('specialite', specialite)
@@ -134,6 +138,12 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
     }
   }
 
+  const refreshBooking = async () => {
+    if (!booking) return
+    const response = await api.get(`/api/teleconsultation/reservations/${booking.id}`)
+    if (response.data?.consultation) setBooking(response.data.consultation)
+  }
+
   const verify = async () => {
     if (!transactionId) return
     setBusy(true)
@@ -142,11 +152,28 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
       if (response.data.succes) {
         notify(t('teleconsultation.messages.paymentOk'))
         setPaymentUrl(null)
+        await refreshBooking()
       } else {
         notify(t('teleconsultation.messages.paymentPending'), 'error')
       }
     } catch {
       notify(t('teleconsultation.messages.error'), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const join = async () => {
+    if (!booking) return
+    setBusy(true)
+    try {
+      // Passer par /ouvrir conserve le contrôle des cinq minutes et l'horodatage
+      // de l'ouverture de la réunion. Le lien brut n'est jamais exposé.
+      const response = await api.post(`/api/teleconsultation/reservations/${booking.id}/ouvrir`)
+      window.open(response.data.url, '_blank', 'noopener,noreferrer')
+      await refreshBooking()
+    } catch {
+      notify(t('teleconsultation.meeting.notYet'), 'error')
     } finally {
       setBusy(false)
     }
@@ -314,7 +341,12 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
               <p className={styles.help}>{new Date(booking.dateDebut ?? '').toLocaleString('fr-CM')}</p>
               {paymentUrl && <p className={styles.notice}><a href={paymentUrl} target="_blank" rel="noreferrer">{t('teleconsultation.messages.paymentStarted')}</a></p>}
               {booking.meetingUrl && booking.paymentStatus === 'PAYE' && (
-                <p className={styles.notice}><a href={booking.meetingUrl} target="_blank" rel="noreferrer">{t('teleconsultation.meeting.join')}</a></p>
+                <p className={styles.notice}>
+                  <button type="button" className={`${styles.btn} ${styles.btnMint}`} disabled={busy || !booking.meetingAccessible} onClick={() => void join()}>
+                    {t('teleconsultation.meeting.join')}
+                  </button>
+                  {!booking.meetingAccessible && <span className={styles.help}>{t('teleconsultation.meeting.notYet')}</span>}
+                </p>
               )}
               <div className={styles.grid} style={{ marginTop: 10 }}>
                 <label className={styles.field}>

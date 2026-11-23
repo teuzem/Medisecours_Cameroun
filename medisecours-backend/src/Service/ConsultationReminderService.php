@@ -90,11 +90,12 @@ final class ConsultationReminderService
         $this->em->flush();
     }
 
-    /** @return array{total: int, envoyes: int} */
-    public function sendDue(?\DateTimeImmutable $now = null): array
+    /** @return list<ConsultationReminder> */
+    public function dueReminders(?\DateTimeImmutable $now = null): array
     {
         $now = $now ?? new \DateTimeImmutable();
-        $rows = $this->em->createQueryBuilder()
+
+        return $this->em->createQueryBuilder()
             ->select('r')
             ->from(ConsultationReminder::class, 'r')
             ->where('r.statut = :statut')
@@ -105,6 +106,12 @@ final class ConsultationReminderService
             ->setMaxResults(200)
             ->getQuery()
             ->getResult();
+    }
+
+    /** @return array{total: int, envoyes: int} */
+    public function sendDue(?\DateTimeImmutable $now = null): array
+    {
+        $rows = $this->dueReminders($now);
 
         $sent = 0;
         foreach ($rows as $row) {

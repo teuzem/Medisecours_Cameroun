@@ -311,20 +311,47 @@ final class PaymentService
         ];
     }
 
-    /** Vérifie la signature brute du webhook avant tout parsing JSON. */
-    public function verifyWebhook(string $provider, string $rawBody, array $headers): bool
+    /**
+     * Vérifie la signature brute du webhook avant tout parsing JSON.
+     *
+     * @param array<string, array<int, string>> $headers
+     * @param array<string, mixed>              $query
+     */
+    public function verifyWebhook(string $provider, string $rawBody, array $headers, array $query = []): bool
     {
-        if ($provider === PaymentTransaction::PROVIDER_FLUTTERWAVE) {
-            $received = $headers['verif-hash'][0] ?? $headers['VERIF-HASH'][0] ?? '';
-            if ($received === '' || $this->flutterwaveWebhookHash === '') {
-                return false;
-            }
+        $header = static fn (string $name): string => (string) ($headers[$name][0] ?? '');
 
-            return hash_equals($this->flutterwaveWebhookHash, $received);
+        // MTN transmet le secret partagé en paramètre de l'URL de callback.
+        // Les autres fournisseurs peuvent le transmettre en en-tête.
+        $querySecret = isset($query['secret']) && is_string($query['secret']) ? $query['secret'] : '';
+        $sharedSecret = $header('secret') !== '' ? $header('secret') : $header('x-webhook-secret');
+        if ($sharedSecret === '') {
+            $sharedSecret = $querySecret;
+        }
+        if ($this->paymentSecret === '' || $sharedSecret === '' || !hash_equals($this->paymentSecret, $sharedSecret)) {
+            $sharedSecretOk = false;
+        } else {
+            $sharedSecretOk = true;
+        }
+
+        if ($provider === PaymentTransaction::PROVIDER_FLUTTERWAVE) {
+            $received = $header('verif-hash') !== '' ? $header('verif-hash') : $header('VERIF-HASH');
+
+            return $received !== '' && $this->flutterwaveWebhookHash !== ''
+                && hash_equals($this->flutterwaveWebhookHash, $received);
         }
 
         if ($provider === PaymentTransaction::PROVIDER_PAYSTACK) {
-            $signature = (string) ($headers['paystack-signature'][0] ?? '');
+            // Paystack envoie x-paystack-signature : HMAC-SHA512 du corps brut
+            // avec la clé secrète du compte. C'est le chemin principal.
+            $paystackSignature = $header('x-paystack-signature');
+            if ($paystackSignature !== '' && $this->paystackSecretKey !== '') {
+                return hash_equals(hash_hmac('sha512', $rawBody, $this->paystackSecretKey), $paystackSignature);
+            }
+
+            // Ancien format de type Stripe, conservé pour les configurations
+            // qui utilisent PAYSTACK_WEBHOOK_SECRET.
+            $signature = $header('paystack-signature');
             if ($signature !== '' && $this->paystackWebhookSecret !== '') {
                 $parts = [];
                 foreach (explode(',', $signature) as $part) {
@@ -346,39 +373,35 @@ final class PaymentService
 
                 return false;
             }
-            $legacy = (string) ($headers['x-paystack-signature'][0] ?? '');
 
-            return $legacy !== '' && $this->paystackSecretKey !== ''
-                && hash_equals(hash_hmac('sha512', $rawBody, $this->paystackSecretKey), $legacy);
-        }
-
-        if ($provider === PaymentTransaction::PROVIDER_PAWAPAY) {
-            $digest = (string) ($headers['content-digest'][0] ?? '');
-            if ($digest !== '') {
-                $expected = 'sha-512=:' . base64_encode(hash('sha512', $rawBody, true)) . ':';
-                if (!hash_equals($expected, $digest)) {
-                    return false;
-                }
-                $input = (string) ($headers['signature-input'][0] ?? '');
-                if (preg_match('/expires="?(\d+)"?/', $input, $m) && (int) $m[1] < time()) {
-                    return false;
-                }
-
-                return true;
-            }
-            // Les callbacks non signés restent possibles côté PawaPay : le
-            // secret partagé ou la revérification serveur fait alors foi.
-            $secret = (string) ($headers['secret'][0] ?? '');
-
-            return $secret !== '' && $this->paymentSecret !== '' && hash_equals($this->paymentSecret, $secret);
-        }
-
-        $secret = $headers['secret'][0] ?? '';
-        if ($secret === '' || $this->paymentSecret === '') {
             return false;
         }
 
-        return hash_equals($this->paymentSecret, $secret);
+        if ($provider === PaymentTransaction::PROVIDER_PAWAPAY) {
+            // Le digest HTTP message n'est pas signé : sans secret partagé, un
+            // tiers pourrait fabriquer un événement. Le secret est donc exigé
+            // dans tous les cas, le digest servant de contrôle d'intégrité.
+            if (!$sharedSecretOk) {
+                return false;
+            }
+            $digest = $header('content-digest');
+            if ($digest === '') {
+                return true;
+            }
+            $expected = 'sha-512=:' . base64_encode(hash('sha512', $rawBody, true)) . ':';
+            if (!hash_equals($expected, $digest)) {
+                return false;
+            }
+            $input = $header('signature-input');
+            if (preg_match('/expires="?(\d+)"?/', $input, $m) && (int) $m[1] < time()) {
+                return false;
+            }
+
+            return true;
+        }
+
+        // MTN MoMo et les autres rails utilisent le secret partagé.
+        return $sharedSecretOk;
     }
 
     /**
