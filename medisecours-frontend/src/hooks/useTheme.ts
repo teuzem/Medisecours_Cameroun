@@ -15,10 +15,32 @@ function subscribeTheme(onChange: () => void) {
   }
 }
 
-function getThemeSnapshot() {
-  if (typeof window === 'undefined') return false
+/**
+ * Certains contextes (mode privé, WebView, cookies bloqués) exposent un
+ * `window` mais refusent l'accès à `localStorage` avec une SecurityError.
+ * useSyncExternalStore appellant ce snapshot pendant le rendu, une seule
+ * lecture non protégée fait planter toute la page.
+ */
+function readTheme(): string | null {
+  if (typeof window === 'undefined') return null
+  try {
+    return window.localStorage.getItem(THEME_KEY)
+  } catch {
+    return null
+  }
+}
 
-  return localStorage.getItem(THEME_KEY) === 'dark'
+function writeTheme(value: string): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(THEME_KEY, value)
+  } catch {
+    // Le thème reste appliqué pour la session en cours, sans persistance.
+  }
+}
+
+function getThemeSnapshot() {
+  return readTheme() === 'dark'
 }
 
 function applyTheme(dark: boolean) {
@@ -34,7 +56,7 @@ export function useTheme() {
 
   const toggleTheme = () => {
     const next = !dark
-    localStorage.setItem(THEME_KEY, next ? 'dark' : 'light')
+    writeTheme(next ? 'dark' : 'light')
     applyTheme(next)
     window.dispatchEvent(new Event(THEME_EVENT))
   }

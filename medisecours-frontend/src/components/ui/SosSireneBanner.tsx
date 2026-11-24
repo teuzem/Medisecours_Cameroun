@@ -46,7 +46,7 @@ export default function SosSireneBanner({ alerte, sireneActivee, couperSirene, d
     <div
       role="alert"
       aria-live="assertive"
-      className={`fixed inset-x-0 top-0 z-[3000] ${
+      className={`fixed inset-x-0 top-0 z-[3000] pt-[env(safe-area-inset-top,0px)] ${
         enSirene
           ? 'bg-red-600 text-white'
           : 'bg-amber-600 text-white'

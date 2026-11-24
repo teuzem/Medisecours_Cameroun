@@ -471,10 +471,7 @@
     "noConsultationTitle": "Aucune consultation",
     "noConsultationDesc": "Aucune consultation ne correspond à ce filtre.",
     "seeAll": "Voir toutes les consultations",
-    "pendingCount": "{{count}} demande(s) en attente",
     "noPendingCount": "Aucune demande en attente",
-    "liveSync": "Synchronisation en temps réel",
-    "updatedNow": "Mise à jour à l'instant",
     "patient": "Patient",
     "reason": "Motif",
     "priority": "Priorité",
@@ -529,7 +526,9 @@
       "pdfError": "La génération du PDF a échoué.",
       "patientFallback": "Patient"
     },
-    "date": "Date"
+    "date": "Date",
+    "pendingCount_one": "{{count}} demande en attente",
+    "pendingCount_other": "{{count}} demandes en attente"
   },
   "prescriptions": {
     "title": "Prescriptions",
@@ -646,7 +645,10 @@
     "error": "L'activation a échoué. Vérifiez votre connexion puis réessayez.",
     "hintDenied": "Cliquez sur l'icône cadenas de la barre d'adresse, puis Notifications, puis Autoriser, rechargez la page et réessayez. Vous pouvez aussi les débloquer dans les réglages du site de votre navigateur.",
     "hintUnsupported": "Utilisez Chrome, Edge, Firefox ou Safari récent pour recevoir les notifications sur cet appareil.",
-    "disableConfirm": "Arrêter les notifications sur cet appareil ? Vous pourrez les réactiver dans les réglages."
+    "disableConfirm": "Arrêter les notifications sur cet appareil ? Vous pourrez les réactiver dans les réglages.",
+    "test": "Envoyer une notification de test",
+    "testSent": "Notification de test envoyée. Regardez sur cet appareil.",
+    "testFailed": "Aucun appareil abonné n'a pu recevoir le test. Vérifiez l'abonnement puis réessayez."
   },
   "remindersCard": {
     "title": "Rappels et agenda",
@@ -763,7 +765,6 @@
       "title": "Envoi d'emails verrouillé",
       "desc": "Les confirmations par email (code à 6 chiffres) sont désactivées sur la plateforme. Les autres moyens de double authentification (application TOTP, clé d'accès, codes de récupération) restent pleinement opérationnels."
     },
-
     "advanced": {
       "title": "Protection avancée",
       "subtitle": "Le niveau de protection le plus strict, inspiré du programme Advanced Protection de Google.",

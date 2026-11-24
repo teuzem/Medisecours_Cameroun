@@ -45,7 +45,7 @@ export default function DashboardAlerts({ alerts: data }: { alerts?: Alerts }) {
           <p className="text-xs text-[#6B7280]">{t('medecin.dashboard.alerts.subtitle')}</p>
         </div>
         {totalAlerts > 0 && (
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-red-100 text-[11px] font-semibold text-red-600">
+          <span className="flex h-6 min-w-6 items-center justify-center rounded-md bg-red-100 px-1 text-[11px] font-semibold text-red-600">
             {totalAlerts}
           </span>
         )}
@@ -53,10 +53,8 @@ export default function DashboardAlerts({ alerts: data }: { alerts?: Alerts }) {
 
       <div className="space-y-2.5">
         {items.map((item) => (
-          <div key={item.labelKey} className="flex items-center gap-3 rounded-xl p-3" style={{ backgroundColor: item.bg }}>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg" style={{ backgroundColor: item.color + '20' }}>
-              <item.icon className="h-4 w-4" style={{ color: item.color }} />
-            </div>
+          <div key={item.labelKey} className="flex items-center gap-3 rounded-md p-3" style={{ backgroundColor: item.bg }}>
+            <item.icon className="h-[18px] w-[18px] shrink-0" style={{ color: item.color }} />
             <div className="flex-1 min-w-0">
               <p className="text-xs font-semibold text-[#374151]">{t(item.labelKey)}</p>
               <p className="text-[11px] text-[#6B7280] truncate">{t(item.descKey)}</p>

@@ -12,9 +12,9 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BellRing, CheckCircle2, Loader2, ShieldAlert, Unplug } from 'lucide-react'
+import { BellRing, CheckCircle2, Loader2, Send, ShieldAlert, Unplug } from 'lucide-react'
 import {
-  disablePushReminders, enablePushReminders, getPushSupport, type PushSupport,
+  disablePushReminders, enablePushReminders, getPushSupport, sendTestPush, type PushSupport,
 } from '../../lib/pushNotifications'
 import { PUSH_GATE_DECISION_KEY } from './PushPermissionGate'
 import { useToast } from '../ui/Toast'
@@ -62,6 +62,20 @@ export default function PushNotificationsSettings() {
         return
       }
       toast.error(t('pushNotifications.error'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const test = async () => {
+    setBusy(true)
+    try {
+      const ok = await sendTestPush()
+      if (ok) {
+        toast.success(t('pushNotifications.testSent'))
+      } else {
+        toast.error(t('pushNotifications.testFailed'))
+      }
     } finally {
       setBusy(false)
     }
@@ -130,17 +144,28 @@ export default function PushNotificationsSettings() {
             <p className="mt-2 text-[11px] leading-5 text-slate-500 dark:text-slate-400">{t('pushNotifications.hintUnsupported')}</p>
           ) : null}
 
-          <div className="mt-3">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             {subscribed ? (
-              <button
-                type="button"
-                onClick={() => void disable()}
-                disabled={busy}
-                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-red-200 bg-white px-4 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-red-900/50 dark:bg-transparent dark:text-red-300 dark:hover:bg-red-950/30"
-              >
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Unplug className="h-4 w-4" aria-hidden="true" />}
-                {t('pushNotifications.disable')}
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => void test()}
+                  disabled={busy}
+                  className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-primary-200 bg-white px-4 text-xs font-semibold text-primary-600 transition hover:bg-primary-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-primary-800 dark:bg-transparent dark:text-mint-300 dark:hover:bg-primary-900/30"
+                >
+                  {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Send className="h-4 w-4" aria-hidden="true" />}
+                  {t('pushNotifications.test')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void disable()}
+                  disabled={busy}
+                  className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-red-200 bg-white px-4 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-red-900/50 dark:bg-transparent dark:text-red-300 dark:hover:bg-red-950/30"
+                >
+                  {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Unplug className="h-4 w-4" aria-hidden="true" />}
+                  {t('pushNotifications.disable')}
+                </button>
+              </>
             ) : (
               <button
                 type="button"

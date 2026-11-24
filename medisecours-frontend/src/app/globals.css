@@ -2580,6 +2580,33 @@ html.pwa-banner-visible #app-topbar + div {
   margin-top: 56px;
 }
 
+/* Les routes médecin masquent le header global : seul le bandeau PWA peut
+   recouvrir leur navigation. On décale donc le shell et ses éléments sticky
+   de la hauteur du bandeau, faute de quoi le menu mobile était inatteignable. */
+html.pwa-banner-visible .medecin-shell {
+  padding-top: 56px;
+}
+html.pwa-banner-visible .medecin-sidebar-rail {
+  top: 56px;
+  height: calc(100dvh - 56px);
+}
+html.pwa-banner-visible .medecin-mobile-header,
+html.pwa-banner-visible .medecin-desktop-header,
+html.pwa-banner-visible .medecin-drawer {
+  top: 56px;
+}
+
+/* Surface plate et angles serrés sur l'espace médecin uniquement : le tableau
+   de bord patient garde ses propres rayons. Aucune pastille d'icône doublée. */
+.medecin-shell .wdg,
+.medecin-shell .dashboard-panel,
+.medecin-shell section.rounded-2xl {
+  border-radius: 6px;
+}
+.medecin-shell .wdg__tile {
+  border-radius: 4px;
+}
+
 /* Panneau de coordination de la démo SOS : masqué sur mobile pour laisser
    voir l'établissement, affiché à partir de la tablette. Classe CSS stable
    (plutôt que hidden sm:block) pour éviter tout écart d'hydratation. */

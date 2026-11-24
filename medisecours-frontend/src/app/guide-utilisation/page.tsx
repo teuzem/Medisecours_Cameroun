@@ -129,6 +129,15 @@ const doctorSteps = [
       { href: '/medecin/patients', labelKey: 'visitor.guide.d5.link2' },
     ],
   },
+  {
+    icon: CalendarClock,
+    titleKey: 'visitor.guide.d6.title',
+    descriptionKey: 'visitor.guide.d6.desc',
+    links: [
+      { href: '/medecin/teleconsultation', labelKey: 'visitor.guide.d6.link1' },
+      { href: '/confidentialite', labelKey: 'visitor.guide.d6.link2' },
+    ],
+  },
 ]
 
 const faq = [

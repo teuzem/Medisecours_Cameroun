@@ -104,7 +104,9 @@ final class WebPushService
         }
 
         $ok = $status >= 200 && $status < 300;
-        $gone = in_array($status, [404, 410], true);
+        // 404/410 : endpoint supprimé. 403 : le serveur de push rejette
+        // l'authentification VAPID, typiquement après une rotation de clés.
+        $gone = in_array($status, [403, 404, 410], true);
         if (!$ok) {
             $this->logger?->warning('Échec envoi push', ['status' => $status, 'error' => $error]);
         }

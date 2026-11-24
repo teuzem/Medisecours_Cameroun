@@ -20,7 +20,7 @@ import { BellRing, Loader2, X } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../ui/Toast'
 import {
-  enablePushReminders, getPushSupport, isPushSupported,
+  enablePushReminders, getPushSupport, isPushSupported, resyncPushSubscription,
 } from '../../lib/pushNotifications'
 
 export const PUSH_GATE_DECISION_KEY = 'medisecours.pushGate.decision'
@@ -65,6 +65,10 @@ export default function PushPermissionGate() {
     const evaluate = async () => {
       // Déjà abonné sur cet appareil : décision « enabled » définitive
       // jusqu'au désabonnement explicite depuis le profil.
+      // Une rotation des clés VAPID rend l'ancien abonnement muet : on le
+      // renouvelle avant d'évaluer l'état affiché à l'utilisateur.
+      await resyncPushSubscription()
+      if (cancelled) return
       const support = await getPushSupport()
       if (cancelled) return
       if (support === 'subscribed') {

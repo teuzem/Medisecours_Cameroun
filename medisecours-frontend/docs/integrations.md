@@ -6,11 +6,14 @@ Toutes les clés ci-dessous restent côté serveur. Aucune clé secrète ne doit
 
 1. Ouvrir la console Google Cloud et créer ou choisir un projet.
 2. Activer l'API Google Calendar.
-3. Créer un identifiant OAuth de type « Application Web ».
-4. Ajouter l'URI de redirection autorisée :
-   `https://medisecours.batirlepays.com/api/teleconsultation/meeting/callback`
-5. Copier l'ID client et le secret client dans `GOOGLE_CALENDAR_CLIENT_ID` et `GOOGLE_CALENDAR_CLIENT_SECRET`.
-6. La portée demandée est `openid email https://www.googleapis.com/auth/calendar.events`. Le lien Meet est créé par `conferenceDataVersion=1` lors de l'insertion de l'événement.
+3. Créer un identifiant OAuth de type « Application Web » avec deux URI de redirection autorisées :
+   - `https://medisecours.batirlepays.com/api/teleconsultation/meeting/callback`
+   - `https://medisecours.batirlepays.com/api/agenda/google/callback`
+4. Copier l'ID client et le secret client dans `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET`. Le service `MeetingService`, qui crée les liens Meet pour la téléconsultation, lit ces deux variables ainsi que `GOOGLE_REDIRECT_URI` (dont la valeur par défaut est la première URI ci-dessus).
+5. Le même ID client doit être repris dans `GOOGLE_CALENDAR_CLIENT_ID` et `GOOGLE_CALENDAR_CLIENT_SECRET`, avec `GOOGLE_CALENDAR_REDIRECT_URI` pointant vers la deuxième URI. Ces variables alimentent `GoogleCalendarService`, qui synchronise les rappels de santé vers l'agenda de l'utilisateur.
+6. Déclarer `NEXT_PUBLIC_GOOGLE_CLIENT_ID` côté frontend avec le même ID client : cette valeur est gravée dans le bundle au build et commande l'affichage du bouton « Continuer avec Google ».
+7. La portée demandée est `openid email https://www.googleapis.com/auth/calendar.events`. Le lien Meet est créé par `conferenceDataVersion=1` lors de l'insertion de l'événement.
+8. `calendar.events` est une portée sensible : la mise en production externe exige la vérification de la marque puis de l'accès aux données dans le centre de vérification Google. La politique de confidentialité publiée doit décrire les données transmises à Google et les moyens de révoquer l'accès.
 
 Le logo utilisé est l'asset officiel 2026 servi par Google :
 `https://www.gstatic.com/images/branding/productlogos/meet_2026/v2/web/192px.svg`

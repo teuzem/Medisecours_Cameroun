@@ -1,16 +1,17 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Menu } from 'lucide-react'
+import { Bell, Menu } from 'lucide-react'
 import { SWRConfig } from 'swr'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../hooks/useAuth'
 import LoadingSpinner from '../../components/ui/LoadingSpinner'
 import MedecinSidebar from '../../components/medecin/MedecinSidebar'
 import MedecinHeader from '../../components/medecin/MedecinHeader'
-import { NotificationProvider } from '../../contexts/NotificationContext'
+import { NotificationProvider, useNotification } from '../../contexts/NotificationContext'
 import { swrConfig } from '../../lib/fetcher'
 import { destinationForUser } from '../../lib/auth-routing'
 
@@ -32,98 +33,109 @@ const PAGE_TITLE_KEYS: Record<string, string> = {
   '/medecin/accreditations': 'accreditations.medecin.title',
 }
 
-function SidebarWrapper({ setMobileOpen }: { setMobileOpen: (open: boolean) => void }) {
+function MedecinShell({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation()
+  const pathname = usePathname()
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const { notificationCount } = useNotification()
+  const prev = useRef(pathname)
+
+  useEffect(() => {
+    if (prev.current !== pathname) {
+      prev.current = pathname
+      queueMicrotask(() => setMobileOpen(false))
+    }
+  }, [pathname])
+
+  const pageTitle = t(PAGE_TITLE_KEYS[pathname] || 'layout.medecinSpace')
+
   return (
-    <div className="hidden md:block">
-      <div className="sticky top-0 h-screen w-[256px] shrink-0 overflow-y-auto">
+    <div className="dashboard-theme dashboard-shell medecin-shell flex min-h-dvh">
+      <aside className="medecin-sidebar-rail sticky top-0 hidden h-dvh w-[276px] shrink-0 flex-col overflow-hidden lg:flex">
         <MedecinSidebar setMobileOpen={setMobileOpen} />
+      </aside>
+
+      <AnimatePresence>
+        {mobileOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-40 bg-[#06101F]/60 lg:hidden"
+              onClick={() => setMobileOpen(false)}
+              aria-hidden="true"
+            />
+            <motion.aside
+              initial={{ x: -300 }}
+              animate={{ x: 0 }}
+              exit={{ x: -300 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 34 }}
+              className="medecin-drawer fixed bottom-0 left-0 top-0 z-50 w-[300px] lg:hidden"
+            >
+              <MedecinSidebar setMobileOpen={setMobileOpen} />
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+
+      <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
+        <div className="medecin-mobile-header sticky top-0 z-30 flex h-[52px] items-center justify-between bg-[#0B1A33] px-2.5 text-white lg:hidden">
+          <div className="flex min-w-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-white/80 hover:bg-white/10"
+              aria-label={t('medecin.openMenu')}
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <span className="truncate text-[13px] font-semibold">{pageTitle}</span>
+          </div>
+          <Link href="/medecin/notifications" className="relative flex h-9 w-9 items-center justify-center rounded-lg text-white/80 hover:bg-white/10" aria-label={t('medecin.sidebar.notifications')}>
+            <Bell className="h-4 w-4" aria-hidden="true" />
+            {notificationCount > 0 && (
+              <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold">
+                {notificationCount > 99 ? '99+' : notificationCount}
+              </span>
+            )}
+          </Link>
+        </div>
+
+        <header className="medecin-desktop-header sticky top-0 z-30 hidden h-[65px] items-center justify-between border-b border-[#E7E4DD] bg-white px-4 shadow-none dark:border-white/10 dark:bg-[#0a1622] sm:px-6 lg:flex lg:px-8">
+          <h1 className="font-display text-lg font-semibold text-[#0F2C52] dark:text-white">{pageTitle}</h1>
+          <MedecinHeader />
+        </header>
+
+        <main className="min-w-0 flex-1 px-4 sm:px-6 lg:px-8">{children}</main>
       </div>
     </div>
-  )
-}
-
-function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
-  return (
-    <AnimatePresence>
-      {open && (
-        <>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-black/30 md:hidden"
-            onClick={onClose}
-          />
-          <motion.aside
-            initial={{ x: -288 }}
-            animate={{ x: 0 }}
-            exit={{ x: -288 }}
-            transition={{ type: 'tween', duration: 0.2 }}
-            className="fixed inset-y-0 left-0 z-50 w-[288px] md:hidden"
-          >
-            <MedecinSidebar setMobileOpen={onClose} />
-          </motion.aside>
-        </>
-      )}
-    </AnimatePresence>
   )
 }
 
 export default function MedecinLayout({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated, isMedecin, mounted } = useAuth()
   const { t } = useTranslation()
-  const pathname = usePathname()
   const router = useRouter()
-  const [mobileOpen, setMobileOpen] = useState(false)
 
   useEffect(() => {
     if (!mounted || isMedecin) return
     router.replace(isAuthenticated ? destinationForUser(user ?? {}) : '/login')
   }, [mounted, isMedecin, isAuthenticated, user, router])
 
-  const prevPathname = useRef(pathname)
-  useEffect(() => {
-    if (prevPathname.current !== pathname) {
-      prevPathname.current = pathname
-      queueMicrotask(() => setMobileOpen(false))
-    }
-  }, [pathname])
-
   if (!mounted || !isMedecin) {
     return (
-      <div className="dashboard-theme dashboard-shell flex min-h-screen items-center justify-center">
+      <div className="dashboard-theme dashboard-shell flex min-h-dvh items-center justify-center">
         <LoadingSpinner label={t('medecin.loadingSpace')} />
       </div>
     )
   }
 
-  const pageTitle = t(PAGE_TITLE_KEYS[pathname as keyof typeof PAGE_TITLE_KEYS] || 'layout.medecinSpace')
-
   return (
-    <div className="dashboard-theme dashboard-shell flex min-h-screen">
-      <NotificationProvider>
-        <SWRConfig value={swrConfig}>
-          <SidebarWrapper setMobileOpen={setMobileOpen} />
-          <MobileDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} />
-
-          <div className="flex min-w-0 flex-1 flex-col">
-            <header className="dashboard-panel sticky top-0 z-30 flex h-16 items-center justify-between border-b px-4 shadow-none sm:px-6">
-              <div className="flex items-center gap-4">
-                <button
-                  className="flex items-center justify-center rounded-xl p-2 text-[#6B7280] hover:bg-[#F3F4F6] md:hidden"
-                  onClick={() => setMobileOpen(true)}
-                  aria-label={t('medecin.openMenu')}
-                >
-                  <Menu className="h-5 w-5" />
-                </button>
-                <h1 className="font-display text-lg font-semibold text-[#0F2C52] dark:text-white">{pageTitle}</h1>
-              </div>
-              <MedecinHeader />
-            </header>
-            <main className="flex-1 overflow-y-auto">{children}</main>
-          </div>
-        </SWRConfig>
-      </NotificationProvider>
-    </div>
+    <NotificationProvider>
+      <SWRConfig value={swrConfig}>
+        <MedecinShell>{children}</MedecinShell>
+      </SWRConfig>
+    </NotificationProvider>
   )
 }

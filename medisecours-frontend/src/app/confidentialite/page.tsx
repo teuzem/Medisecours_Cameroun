@@ -9,6 +9,7 @@ const SECTIONS = [
   { id: 'dataCollected', label: 'visitor.legal.dataCollected' },
   { id: 'purposes', label: 'visitor.legal.purposes' },
   { id: 'recipients', label: 'visitor.legal.recipients' },
+  { id: 'googleConnection', label: 'visitor.legal.googleConnection' },
   { id: 'retention', label: 'visitor.legal.retention' },
   { id: 'rights', label: 'visitor.legal.rights' },
   { id: 'security', label: 'visitor.legal.security' },

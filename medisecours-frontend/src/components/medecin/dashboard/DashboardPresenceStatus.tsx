@@ -62,13 +62,11 @@ export default function DashboardPresenceStatus({ user }: { user: Medecin }) {
       <button
         onClick={togglePresence}
         disabled={toggling}
-        className={`flex w-full items-center gap-3 rounded-xl p-4 transition ${
-          online ? 'bg-[#ECFDF5] hover:bg-[#D1FAE5]' : 'bg-[#F3F4F6] hover:bg-[#E5E7EB]'
+        className={`flex w-full items-center gap-3 rounded-md p-4 transition ${
+          online ? 'bg-emerald-50 hover:bg-emerald-100' : 'bg-slate-100 hover:bg-slate-200'
         }`}
       >
-        <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${online ? 'bg-[#10B981]/20' : 'bg-[#9CA3AF]/20'}`}>
-          {online ? <Power className="h-5 w-5 text-[#10B981]" /> : <PowerOff className="h-5 w-5 text-[#9CA3AF]" />}
-        </div>
+        {online ? <Power className="h-5 w-5 shrink-0 text-[#10B981]" /> : <PowerOff className="h-5 w-5 shrink-0 text-[#9CA3AF]" />}
         <div className="flex-1 text-left">
           <p className="text-sm font-semibold text-[#374151]">{online ? t('medecin.dashboard.presence.online') : t('medecin.dashboard.presence.offline')}</p>
           <p className="text-xs text-[#6B7280]">{t('medecin.dashboard.presence.clickToChange')}</p>

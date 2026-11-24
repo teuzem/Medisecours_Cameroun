@@ -91,7 +91,7 @@ export default function DashboardBloodAllergies({
             {allergies!.slice(0, 4).map((a) => (
               <span
                 key={a.name}
-                className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700"
+                className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700"
                 title={t('medecin.dashboard.blood.patientCount', { count: a.count })}
               >
                 {a.name}

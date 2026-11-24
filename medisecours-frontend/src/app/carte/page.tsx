@@ -370,7 +370,12 @@ export default function CartePage() {
   const [recentIds, setRecentIds] = useState<number[]>(() => readRecentCentres())
   const [basemap, setBasemap] = useState<BasemapMode>(() => {
     if (typeof window === 'undefined') return 'plan'
-    const stored = window.localStorage.getItem(BASEMAP_STORAGE_KEY)
+    let stored: string | null = null
+    try {
+      stored = window.localStorage.getItem(BASEMAP_STORAGE_KEY)
+    } catch {
+      // Stockage refusé sur cet appareil : fond par défaut.
+    }
     return stored === 'plan' || stored === 'satellite' || stored === 'relief' ? stored : 'plan'
   })
   const [trafficOn, setTrafficOn] = useState(false)
@@ -392,7 +397,11 @@ export default function CartePage() {
 
   // Préférences locales : fond de carte persisté
   useEffect(() => {
-    window.localStorage.setItem(BASEMAP_STORAGE_KEY, basemap)
+    try {
+      window.localStorage.setItem(BASEMAP_STORAGE_KEY, basemap)
+    } catch {
+      // Préférence non persistée sur cet appareil, sans impact sur la carte.
+    }
   }, [basemap])
 
   useEffect(() => {

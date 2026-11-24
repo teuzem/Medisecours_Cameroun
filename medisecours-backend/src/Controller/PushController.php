@@ -9,6 +9,7 @@ use App\Service\WebPushService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -40,6 +41,69 @@ class PushController extends AbstractController
         }
 
         return new JsonResponse(['publicKey' => $this->push->vapidPublicKey(), 'configured' => true]);
+    }
+
+    /**
+     * Envoie une notification de contrôle à tous les appareils abonnés.
+     *
+     * La réponse indique le nombre d'abonnements chez qui la livraison a
+     * réussi et le nombre d'abonnements retirés (endpoint expiré ou clé VAPID
+     * remplacée). Aucune donnée de santé n'est incluse dans le message.
+     */
+    #[Route('/test', name: 'api_push_test', methods: ['POST'])]
+    public function test(): JsonResponse
+    {
+        $user = $this->getUser();
+        $subscriptions = $this->em->getRepository(PushSubscription::class)->findBy(['user' => $user]);
+        if ($subscriptions === []) {
+            return new JsonResponse([
+                'error' => 'Aucun appareil abonné. Activez les notifications depuis la page Sécurité.',
+                'delivered' => 0,
+                'subscriptions' => 0,
+            ], Response::HTTP_NOT_FOUND);
+        }
+
+        $payload = [
+            'title' => 'MediSecours+',
+            'body' => 'Notification de contrôle : les notifications push fonctionnent sur cet appareil.',
+            'appName' => 'MediSecours+',
+            'url' => '/notifications',
+            'tag' => 'push-test-' . date('Y-m-d-H-i-s'),
+            'requireInteraction' => true,
+            'renotify' => true,
+        ];
+
+        $delivered = 0;
+        $removed = 0;
+        $dirty = false;
+        foreach ($subscriptions as $subscription) {
+            $result = $this->push->send(
+                $subscription->getEndpoint(),
+                $subscription->getPublicKey(),
+                $subscription->getAuthSecret(),
+                $payload,
+            );
+            if ($result['ok']) {
+                $delivered++;
+                $subscription->setLastSuccessAt(new \DateTimeImmutable());
+                $dirty = true;
+                continue;
+            }
+            if ($result['gone']) {
+                $this->em->remove($subscription);
+                $removed++;
+                $dirty = true;
+            }
+        }
+        if ($dirty) {
+            $this->em->flush();
+        }
+
+        return new JsonResponse([
+            'delivered' => $delivered,
+            'subscriptions' => count($subscriptions),
+            'removed' => $removed,
+        ], $delivered > 0 ? Response::HTTP_OK : Response::HTTP_BAD_GATEWAY);
     }
 
     /** Enregistre (ou met à jour) un abonnement push de l'appareil courant. */

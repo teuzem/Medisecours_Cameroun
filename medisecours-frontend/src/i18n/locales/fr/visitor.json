@@ -2239,6 +2239,10 @@
       "d5.desc": "Ajoutez les prescriptions et les rapports nécessaires. La rubrique Mes patients contient uniquement les personnes avec lesquelles une consultation a été réalisée.",
       "d5.link1": "Rapports",
       "d5.link2": "Mes patients",
+      "d6.title": "Relier Google Meet à votre agenda",
+      "d6.desc": "Depuis la téléconsultation, reliez votre compte Google pour générer automatiquement un lien de réunion Meet et inscrire les rappels de santé dans votre agenda. Cette connexion est facultative et peut être révoquée à tout moment depuis votre compte Google.",
+      "d6.link1": "Téléconsultation",
+      "d6.link2": "Politique de confidentialité",
       "faq1.q": "Faut-il un compte pour consulter les premiers soins ?",
       "faq1.a": "Non. Les premiers soins, l'orientation, les centres de santé et la liste des médecins sont accessibles sans inscription.",
       "faq2.q": "Pourquoi mon compte médecin n'est-il pas accessible immédiatement ?",
@@ -3464,7 +3468,7 @@
       "back": "Retour à l’accueil",
       "summary": "Sommaire",
       "updatedAt": "Dernière révision : {{date}}",
-      "updatedDate": "octobre 2026",
+      "updatedDate": "novembre 2026",
       "editor": "Éditeur du site",
       "hosting": "Hébergement",
       "contact": "Contact",
@@ -3475,6 +3479,7 @@
       "dataCollected": "Données collectées",
       "purposes": "Finalités et bases légales",
       "recipients": "Destinataires",
+      "googleConnection": "Connexion à Google et données d'agenda",
       "retention": "Durées de conservation",
       "rights": "Vos droits",
       "security": "Sécurité des données",
@@ -3545,7 +3550,14 @@
             "Les équipes de régulation des urgences SOS, lorsqu’une intervention est déclenchée par le patient.",
             "Les autorités administratives et judiciaires, uniquement sur réquisition légale ou obligation légale applicable.",
             "Les prestataires techniques de la plateforme sont Contabo (infrastructure VPS), Hostinger (enregistrement du domaine et des DNS), Brevo (acheminement principal des emails transactionnels) et Resend (relais automatique si le quota Brevo est épuisé) ; ils ne traitent que les données strictement nécessaires à ces services, sous contrat, et n’accèdent pas au contenu clinique : les emails ne contiennent aucun dossier, aucun diagnostic, aucune constante vitale.",
-            "Aucune donnée de santé n’est vendue, louée ou cédée à des tiers à des fins commerciales."
+            "Aucune donnée de santé n'est vendue, louée ou cédée à des tiers à des fins commerciales."
+          ],
+          "googleConnection": [
+            "Lorsque vous choisissez de relier votre compte Google à la plateforme, nous demandons les autorisations openid, email et calendar.events. Cette connexion est facultative : la plateforme reste utilisable sans elle.",
+            "Pour une téléconsultation, nous créons un événement dans votre agenda Google afin de générer le lien de réunion Google Meet. L'événement contient le titre « Consultation MediSecours+ », la date et l'heure de la consultation, une description courte, ainsi que les adresses e-mail du médecin organisateur et du patient comme participantes. Deux rappels sont réglés dans l'événement, 24 heures et 30 minutes avant la consultation.",
+            "Pour la synchronisation des rappels de santé, nous inscrivons dans votre agenda le titre du rappel, son détail tel qu'affiché dans la plateforme, son lieu lorsqu'il est renseigné, sa date, sa durée et un lien d'ouverture vers MediSecours+. Nous créons, mettons à jour ou supprimons uniquement les événements que la plateforme a elle-même créés : nous ne parcourons pas le reste de votre agenda.",
+            "Aucun dossier médical, aucune constante vitale, aucune ordonnance et aucune pièce justificative n'est transmis à Google. Les jetons d'accès et de rafraîchissement sont chiffrés au repos sur nos serveurs et ne sont jamais exposés au navigateur ni inscrits dans les journaux techniques.",
+            "Vous pouvez révoquer cette autorisation à tout moment depuis la page « Applications et sites web » de votre compte Google, puis déconnecter le service depuis la page Sécurité de MediSecours+. La révocation n'efface pas les événements déjà créés dans votre agenda : vous pouvez les supprimer directement dans Google Agenda."
           ],
           "retention": [
             "Dossier médical : conservé aussi longtemps que l’exigent les obligations légales applicables aux dossiers de santé, puis archivé ou détruit selon les procédures documentées.",
@@ -3609,7 +3621,8 @@
           "userData": [
             "Vous restez propriétaire des contenus que vous publiez et des données que vous saisissez dans votre dossier.",
             "En publiant un avis, vous nous concédez une licence non exclusive et gratuite pour l’afficher sur la plateforme et le partager sur les réseaux de la plateforme.",
-            "Vous pouvez demander le retrait d’un avis ; la demande est traitée dans un délai raisonnable et la traçabilité légale des accès est maintenue."
+            "Vous pouvez demander le retrait d'un avis ; la demande est traitée dans un délai raisonnable et la traçabilité légale des accès est maintenue.",
+            "La connexion d'un compte Google est facultative. Les données transmises à Google et les moyens de révoquer cette autorisation sont décrits dans la politique de confidentialité."
           ],
           "disputes": [
             "Toute réclamation relative à l’utilisation de la plateforme est adressée à notre service client, qui s’efforce d’y répondre dans les meilleurs délais.",
@@ -3677,7 +3690,8 @@
             "Le Ministère de la Santé Publique : uniquement sous forme agrégée et anonymisée, si une transmission est requise par la réglementation dans le cadre du Système d’Information Sanitaire National (DHIS2) — aucune donnée individuelle n’est transmise.",
             "Les services d’état civil ne reçoivent aucune donnée de santé de la plateforme.",
             "Les autorités judiciaires et administratives uniquement sur réquisition légale écrite, motivée et proportionnée, et jamais de manière préventive ou exploratoire.",
-            "Aucun tiers commercial, régie publicitaire, plateforme d’analyse comportementale ou fournisseur de services marketing n’est destinataire de données de santé."
+            "Aucun tiers commercial, régie publicitaire, plateforme d’analyse comportementale ou fournisseur de services marketing n’est destinataire de données de santé.",
+            "Google n'est destinataire que des événements d'agenda créés à votre demande pour la téléconsultation ou le suivi des rappels : intitulé, date, détail du rappel et adresses e-mail des participantes à une réunion. Aucun dossier médical, diagnostic, constante vitale ni pièce justificative n'est transmis. Cette connexion reste facultative et révocable depuis votre compte Google."
           ],
           "limites": [
             "MediSecours est une plateforme de coordination des soins, pas un dispositif médical. Elle ne pose aucun diagnostic et ne délivre aucun certificat d’aptitude physique. Les actes de soins sont accomplis sous la responsabilité exclusive des professionnels habilités qui vous prennent en charge.",

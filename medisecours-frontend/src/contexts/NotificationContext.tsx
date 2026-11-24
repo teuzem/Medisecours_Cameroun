@@ -739,6 +739,26 @@ useEffect(() => {
 
   const notificationCount = notificationCountData?.unreadCount || 0
 
+  // Badge sur l'icône de la PWA installée. iOS 16.4+ l'affiche dès que la
+  // permission de notification est accordée ; Android gère son point seul.
+  useEffect(() => {
+    if (typeof navigator === 'undefined') return
+    type BadgeNavigator = Navigator & {
+      setAppBadge?: (contents?: number) => Promise<void>
+      clearAppBadge?: () => Promise<void>
+    }
+    const nav = navigator as BadgeNavigator
+    try {
+      if (notificationCount > 0 && typeof nav.setAppBadge === 'function') {
+        void nav.setAppBadge(notificationCount).catch(() => undefined)
+      } else if (notificationCount === 0 && typeof nav.clearAppBadge === 'function') {
+        void nav.clearAppBadge().catch(() => undefined)
+      }
+    } catch {
+      // API absente ou refusée : le badge reste facultatif.
+    }
+  }, [notificationCount])
+
   const msgDisplayCount = msgItems.length
 
   const ctxValue = useMemo(() => ({

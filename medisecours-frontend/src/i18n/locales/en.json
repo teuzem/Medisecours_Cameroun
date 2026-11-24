@@ -471,10 +471,7 @@
     "noConsultationTitle": "No consultations",
     "noConsultationDesc": "No consultation matches this filter.",
     "seeAll": "View all consultations",
-    "pendingCount": "{{count}} pending request(s)",
     "noPendingCount": "No pending requests",
-    "liveSync": "Real-time synchronization",
-    "updatedNow": "Updated just now",
     "patient": "Patient",
     "reason": "Reason",
     "priority": "Priority",
@@ -529,7 +526,9 @@
       "pdfError": "PDF generation failed.",
       "patientFallback": "Patient"
     },
-    "date": "Date"
+    "date": "Date",
+    "pendingCount_one": "{{count}} pending request",
+    "pendingCount_other": "{{count}} pending requests"
   },
   "prescriptions": {
     "title": "Prescriptions",
@@ -646,7 +645,10 @@
     "error": "Could not turn on notifications. Check your connection and try again.",
     "hintDenied": "Click the padlock icon in the address bar, then Notifications, then Allow, reload the page and try again. You can also allow them in your browser site settings.",
     "hintUnsupported": "Use a recent version of Chrome, Edge, Firefox or Safari to receive notifications on this device.",
-    "disableConfirm": "Unsubscribe from push notifications on this device? You will be asked again on your next visit."
+    "disableConfirm": "Unsubscribe from push notifications on this device? You will be asked again on your next visit.",
+    "test": "Send a test notification",
+    "testSent": "Test notification sent. Check this device.",
+    "testFailed": "No subscribed device could receive the test. Check the subscription and try again."
   },
   "remindersCard": {
     "title": "Reminders & calendar",
@@ -763,7 +765,6 @@
       "title": "Email sending locked",
       "desc": "Email confirmations (6-digit codes) are disabled on the platform. Other two-factor methods (TOTP app, passkey, recovery codes) remain fully operational."
     },
-
     "advanced": {
       "title": "Advanced protection",
       "subtitle": "The strictest level of protection, inspired by Google's Advanced Protection program.",

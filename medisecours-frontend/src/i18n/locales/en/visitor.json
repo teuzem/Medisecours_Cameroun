@@ -2239,6 +2239,10 @@
       "d5.desc": "Add the required prescriptions and reports. The My patients section contains only the people with whom a consultation has been carried out.",
       "d5.link1": "Reports",
       "d5.link2": "My patients",
+      "d6.title": "Connect Google Meet to your calendar",
+      "d6.desc": "From teleconsultation, link your Google account to generate a Meet meeting link automatically and add health reminders to your calendar. This connection is optional and can be revoked at any time from your Google Account.",
+      "d6.link1": "Teleconsultation",
+      "d6.link2": "Privacy policy",
       "faq1.q": "Do I need an account to consult the first aid guides?",
       "faq1.a": "No. First aid, orientation, health centres and the list of doctors are all accessible without registering.",
       "faq2.q": "Why is my doctor account not immediately accessible?",
@@ -3464,7 +3468,7 @@
       "back": "Back to home",
       "summary": "Summary",
       "updatedAt": "Last updated: {{date}}",
-      "updatedDate": "October 2026",
+      "updatedDate": "November 2026",
       "editor": "Site publisher",
       "hosting": "Hosting",
       "contact": "Contact",
@@ -3475,6 +3479,7 @@
       "dataCollected": "Data collected",
       "purposes": "Purposes and legal bases",
       "recipients": "Recipients",
+      "googleConnection": "Google connection and calendar data",
       "retention": "Retention periods",
       "rights": "Your rights",
       "security": "Data security",
@@ -3547,6 +3552,13 @@
             "The platform’s technical providers are Contabo (VPS infrastructure), Hostinger (domain registration and DNS), Brevo (primary carrier of transactional email) and Resend (automatic fallback if the Brevo quota is exhausted); they process only the data strictly necessary for those services, under contract, and do not access clinical content: emails contain no record, no diagnosis, no vital signs.",
             "No health data is sold, rented or transferred to third parties for commercial purposes."
           ],
+          "googleConnection": [
+            "When you choose to link your Google account to the platform, we request the openid, email and calendar.events permissions. This connection is optional: the platform remains usable without it.",
+            "For a teleconsultation, we create an event in your Google Calendar to generate the Google Meet joining link. The event contains the title \"Consultation MediSecours+\", the date and time of the consultation, a short description, and the email addresses of the organising doctor and the patient as attendees. Two reminders are set on the event, 24 hours and 30 minutes before the consultation.",
+            "For health reminder synchronisation, we write the reminder title, its detail as displayed in the platform, its location when provided, its date, its duration and a link back to MediSecours+ into your calendar. We only create, update or delete the events that the platform itself created: we do not browse the rest of your calendar.",
+            "No medical record, vital sign, prescription or supporting document is transmitted to Google. Access and refresh tokens are encrypted at rest on our servers and are never exposed to the browser or written to technical logs.",
+            "You can revoke this permission at any time from the \"Apps with access to your account\" page of your Google Account, then disconnect the service from the Security page of MediSecours+. Revoking does not delete events already created in your calendar: you can remove them directly in Google Calendar."
+          ],
           "retention": [
             "Medical record: kept for as long as the legal obligations applicable to health records require, then archived or destroyed per the documented procedures.",
             "Account and identification data: kept for the duration of the account, then deleted subject to evidence and billing obligations.",
@@ -3609,7 +3621,8 @@
           "userData": [
             "You remain the owner of the content you publish and of the data you enter in your record.",
             "By publishing a review, you grant us a non-exclusive, free licence to display it on the platform and share it across the platform channels.",
-            "You may request the removal of a review; the request is handled within a reasonable time and the legal access traceability is maintained."
+            "You may request the removal of a review; the request is handled within a reasonable time and the legal access traceability is maintained.",
+            "Linking a Google account is optional. The data transmitted to Google and the means to revoke that permission are described in the privacy policy."
           ],
           "disputes": [
             "Any complaint about the use of the platform is addressed to our customer service, which aims to respond as soon as possible.",
@@ -3677,7 +3690,8 @@
             "The Ministry of Public Health: only in aggregated and anonymised form, if a transmission is required by regulation under the National Health Information System (DHIS2) — no individual data is transmitted.",
             "Civil registry services receive no health data from the platform.",
             "Judicial and administrative authorities only upon a written, reasoned and proportionate legal requisition, and never on a preventive or exploratory basis.",
-            "No commercial third party, advertising network, behavioural analytics platform or marketing service provider ever receives health data."
+            "No commercial third party, advertising network, behavioural analytics platform or marketing service provider ever receives health data.",
+            "Google only receives the calendar events created at your request for a teleconsultation or for reminder tracking: title, date, reminder detail and the email addresses of meeting attendees. No medical record, diagnosis, vital sign or supporting document is transmitted. This connection remains optional and can be revoked from your Google Account."
           ],
           "limites": [
             "MediSecours is a care coordination platform, not a medical device. It makes no diagnosis and issues no fitness certificate. Care acts are carried out under the sole responsibility of the qualified professionals looking after you.",
