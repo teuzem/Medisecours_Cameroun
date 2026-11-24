@@ -66,7 +66,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null)
   const [menuId, setMenuId] = useState<number | null>(null)
   const [reactionFor, setReactionFor] = useState<number | null>(null)
-  const [emojiOpen, setEmojiOpen] = useState(false)
+  const [picker, setPicker] = useState<{ mode: 'emoji' | 'reaction' | 'sticker'; messageId?: number } | null>(null)
   const [editId, setEditId] = useState<number | null>(null)
   const [editText, setEditText] = useState('')
   const [typing, setTyping] = useState<Record<number, number>>({})
@@ -333,7 +333,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           {reactionFor === m.id && (
             <div className={styles.quickReactions} style={{ right: mine ? 0 : 'auto', left: mine ? 'auto' : 0 }}>
               {QUICK_REACTIONS.map((e) => <button key={e} onClick={() => { void react(m.id, e); setReactionFor(null) }}>{e}</button>)}
-              <button title={t('messaging.moreReactions', 'Plus')} onClick={() => { setEmojiOpen(true); setReactionFor(null) }}><Plus size={16} /></button>
+              <button title={t('messaging.moreReactions', 'Plus')} onClick={() => { setPicker({ mode: 'reaction', messageId: m.id }); setReactionFor(null) }}><Plus size={16} /></button>
             </div>
           )}
 
@@ -475,6 +475,9 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               <strong style={{ fontSize: 14, color: '#111b21' }}>📹 {t('messaging.callLinkMessage', 'Rejoignez l’appel')}</strong>
               <a href={String(m.payload?.url ?? '#')} target="_blank" rel="noreferrer" style={{ display: 'block', color: '#00a884', fontSize: 11.5, wordBreak: 'break-all', marginTop: 4 }}>{String(m.payload?.url ?? '')}</a>
             </div>
+          )}
+          {(m.payload?.gifUrl || m.payload?.stickerUrl) && (
+            <img src={String(m.payload.gifUrl ?? m.payload.stickerUrl)} alt={String(m.contenu ?? 'sticker')} style={{ width: 180, height: 180, objectFit: 'cover', borderRadius: 6 }} />
           )}
           {m.typeMessage === 'STICKER' && m.media && <img src={mediaUrl(m)} alt="sticker" style={{ width: 112, height: 112, objectFit: 'contain' }} />}
 
@@ -632,12 +635,24 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             )}
 
             <div className={styles.composer} onClick={() => setMenuId(null)}>
-              <AttachmentMenu role={role} onFile={(f) => void onFile(f)}
-                onContact={() => setShowContact(true)} onLocation={() => setShowLocation(true)}
-                onPoll={() => setShowPoll(true)} onSticker={() => setEmojiOpen((v) => !v)} />
               <div className={styles.composerBox} style={{ position: 'relative' }}>
-                <button className={styles.iconBtn} onClick={() => setEmojiOpen((v) => !v)}><Smile size={23} /></button>
-                {emojiOpen && <div style={{ position: 'absolute', bottom: 46, left: 0, zIndex: 40 }}><EmojiPicker mode="emoji" onPick={(e) => setDraft((d) => d + e)} onClose={() => setEmojiOpen(false)} /></div>}
+                <AttachmentMenu role={role} onFile={(f) => void onFile(f)}
+                  onContact={() => setShowContact(true)} onLocation={() => setShowLocation(true)}
+                  onPoll={() => setShowPoll(true)} onEvent={() => setShowEvent(true)}
+                  onSticker={() => setPicker({ mode: 'sticker' })} />
+                <button className={styles.iconBtn} onClick={() => setPicker({ mode: 'emoji' })}><Smile size={23} /></button>
+                {picker && picker.mode !== 'reaction' && (
+                  <EmojiPicker mode={picker.mode}
+                    onPick={(value, kind) => {
+                      if (kind === 'gif' || kind === 'sticker') {
+                        if (activeId) {
+                          const payload = kind === 'gif' ? { gifUrl: value } : { stickerUrl: value }
+                          void sendMessage(activeId, kind === 'gif' ? t('messaging.gifMessage', 'GIF') : t('messaging.stickerMessage', 'Sticker'), { typeMessage: 'STICKER', payload })
+                        }
+                      } else setDraft((d) => d + value)
+                    }}
+                    onClose={() => setPicker(null)} />
+                )}
                 <textarea className={styles.textInput} rows={1} value={draft}
                   onChange={(e) => onInput(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void doSend() } }}
@@ -648,6 +663,12 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 {recording ? <Mic size={18} /> : <Send size={18} />}
               </button>}
             </div>
+
+            {picker?.mode === 'reaction' && (
+              <div style={{ position: 'absolute', bottom: 76, left: 20, zIndex: 45 }}>
+                <EmojiPicker mode="reaction" onPick={(value) => { if (picker.messageId) void react(picker.messageId, value) }} onClose={() => setPicker(null)} />
+              </div>
+            )}
 
             {recording && (
               <div style={{ position: 'absolute', bottom: 70, left: '50%', transform: 'translateX(-50%)', zIndex: 5, background: '#fff', borderRadius: 20, padding: '8px 16px', boxShadow: '0 4px 18px rgba(0,0,0,.15)', display: 'flex', gap: 10, alignItems: 'center', color: '#ea4335', fontSize: 13 }}>

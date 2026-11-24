@@ -2,15 +2,15 @@
 
 /**
  * Menu d'attachement WhatsApp : document, photos et vidéos, caméra, audio,
- * contact, position, sondage et sticker. Les actions dépendent du rôle : un
- * patient ne peut pas, par exemple, envoyer un contact professionnel.
+ * contact, position, sondage, événement et sticker. Les actions dépendent du
+ * rôle : un patient ne peut pas, par exemple, envoyer un contact professionnel.
  */
 
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  BarChart3, Camera, Contact, FileText, Image as ImageIcon,
-  MapPin, Mic, Smile, Sticker,
+  BarChart3, CalendarDays, Camera, Contact, FileText, Image as ImageIcon,
+  MapPin, Mic, Plus, Sticker,
 } from 'lucide-react'
 
 type Props = {
@@ -18,11 +18,25 @@ type Props = {
   onContact: () => void
   onLocation: () => void
   onPoll: () => void
+  onEvent: () => void
   onSticker: () => void
   role?: string
 }
 
-export default function AttachmentMenu({ onFile, onContact, onLocation, onPoll, onSticker, role }: Props) {
+/** Couleurs officielles des icônes du menu WhatsApp. */
+const ICON_COLORS = {
+  document: '#7C5CE7',
+  media: '#2196F3',
+  camera: '#E91E8C',
+  audio: '#FF8A00',
+  contact: '#2196F3',
+  location: '#E91E8C',
+  poll: '#FF9F0A',
+  event: '#E91E63',
+  sticker: '#00A884',
+}
+
+export default function AttachmentMenu({ onFile, onContact, onLocation, onPoll, onEvent, onSticker, role }: Props) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const docRef = useRef<HTMLInputElement>(null)
@@ -32,18 +46,18 @@ export default function AttachmentMenu({ onFile, onContact, onLocation, onPoll, 
 
   const close = () => setOpen(false)
   const pick = (ref: React.RefObject<HTMLInputElement>) => { ref.current?.click(); close() }
-
   const canContact = role !== 'patient'
 
   return (
-    <div style={{ position: 'relative' }}>
+    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label={t('messaging.attach', 'Joindre')}
-        style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 6, color: '#54656f' }}
+        aria-expanded={open}
+        style={{ border: 'none', background: 'transparent', color: '#54656f', cursor: 'pointer', padding: 4, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
       >
-        <FileText size={20} />
+        <Plus size={24} />
       </button>
 
       <input ref={docRef} type="file" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"
@@ -62,14 +76,15 @@ export default function AttachmentMenu({ onFile, onContact, onLocation, onPoll, 
             position: 'absolute', bottom: 42, left: 0, zIndex: 41, width: 250,
             background: '#fff', borderRadius: 12, boxShadow: '0 8px 30px rgba(0,0,0,.18)', overflow: 'hidden', padding: 6,
           }}>
-            <Item icon={<FileText size={19} color="#667781" />} label={t('messaging.attachDocument', 'Document')} onClick={() => pick(docRef)} />
-            <Item icon={<ImageIcon size={19} color="#667781" />} label={t('messaging.attachPhotosVideos', 'Photos et vidéos')} onClick={() => pick(mediaRef)} />
-            <Item icon={<Camera size={19} color="#667781" />} label={t('messaging.attachCamera', 'Caméra')} onClick={() => pick(cameraRef)} />
-            <Item icon={<Mic size={19} color="#667781" />} label={t('messaging.attachAudio', 'Audio')} onClick={() => pick(audioRef)} />
-            {canContact && <Item icon={<Contact size={19} color="#667781" />} label={t('messaging.attachContact', 'Contact')} onClick={() => { onContact(); close() }} />}
-            <Item icon={<MapPin size={19} color="#667781" />} label={t('messaging.attachLocation', 'Position')} onClick={() => { onLocation(); close() }} />
-            <Item icon={<BarChart3 size={19} color="#667781" />} label={t('messaging.attachPoll', 'Sondage')} onClick={() => { onPoll(); close() }} />
-            <Item icon={<Sticker size={19} color="#667781" />} label={t('messaging.attachSticker', 'Nouveau sticker')} onClick={() => { onSticker(); close() }} />
+            <Item icon={<FileText size={20} color={ICON_COLORS.document} />} label={t('messaging.attachDocument', 'Document')} onClick={() => pick(docRef)} />
+            <Item icon={<ImageIcon size={20} color={ICON_COLORS.media} />} label={t('messaging.attachPhotosVideos', 'Photos et vidéos')} onClick={() => pick(mediaRef)} />
+            <Item icon={<Camera size={20} color={ICON_COLORS.camera} />} label={t('messaging.attachCamera', 'Caméra')} onClick={() => pick(cameraRef)} />
+            <Item icon={<Mic size={20} color={ICON_COLORS.audio} />} label={t('messaging.attachAudio', 'Audio')} onClick={() => pick(audioRef)} />
+            {canContact && <Item icon={<Contact size={20} color={ICON_COLORS.contact} />} label={t('messaging.attachContact', 'Contact')} onClick={() => { onContact(); close() }} />}
+            <Item icon={<MapPin size={20} color={ICON_COLORS.location} />} label={t('messaging.attachLocation', 'Position')} onClick={() => { onLocation(); close() }} />
+            <Item icon={<BarChart3 size={20} color={ICON_COLORS.poll} />} label={t('messaging.attachPoll', 'Sondage')} onClick={() => { onPoll(); close() }} />
+            <Item icon={<CalendarDays size={20} color={ICON_COLORS.event} />} label={t('messaging.attachEvent', 'Événement')} onClick={() => { onEvent(); close() }} />
+            <Item icon={<Sticker size={20} color={ICON_COLORS.sticker} />} label={t('messaging.attachSticker', 'Nouveau sticker')} onClick={() => { onSticker(); close() }} />
           </div>
         </>
       )}

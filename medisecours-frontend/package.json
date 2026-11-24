@@ -39,6 +39,7 @@
     "@tiptap/starter-kit": "^2.27.3",
     "axios": "^1.18.1",
     "docx-preview": "^0.4.1",
+    "emoji-picker-react": "^5.1.4",
     "framer-motion": "^12.42.2",
     "healthicons-react": "^3.5.0",
     "html-to-image": "^1.11.13",

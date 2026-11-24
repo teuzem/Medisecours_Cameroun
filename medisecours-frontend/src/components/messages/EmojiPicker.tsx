@@ -1,81 +1,127 @@
 'use client'
 
-/** Sélecteur d'émojis complet : catégories, recherche et récents. */
+/**
+ * Sélecteur WhatsApp alimenté par emoji-picker-react (recette officielle
+ * « WhatsApp keyboard »). Le jeu d'emoji est chargé automatiquement par la
+ * bibliothèque, y compris la recherche, les catégories, les tons de peau et
+ * les récents. Les GIF et stickers utilisent la fonctionnalité « custom
+ * emojis » de la même bibliothèque : aucun tableau d'emoji codé en dur.
+ */
 
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Car, Clock, Lightbulb, Search, Smile, Sparkles, Trophy, Flag, Utensils, Users } from 'lucide-react'
+import * as Picker from 'emoji-picker-react/primitives'
+import type { EmojiClickData } from 'emoji-picker-react'
+import frData from 'emoji-picker-react/data/emojis-fr'
+import { Smile } from 'lucide-react'
+import styles from './EmojiPicker.module.css'
 
-const CATEGORIES: Record<string, string[]> = {
-  recent: ['😅','😃','🙌','🥰','😢','🥺','🤗','🥰','😍','🙏','❤️'],
-  smileys: ['😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇','🙂','🙃','😉','😌','😍','🥰','😘','😗','😙','😚','😋','😛','😝','😜','🤪','🤨','🧐','🤓','😎','🥳','😏','😒','😞','😔','😟','😕','🙁','😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤯','😳','🥵','🥶','😱','😨','😰','😥','😓','🤗','🤔','🤭','🤫','🤥','😶','😐','😑','😬','🙄','😯','😦','😧','😮','😲','🥱','😴','🤤','😪','😵','🤐','🥴','🤢','🤮','🤧','😷','🤒','🤕'],
-  people: ['👶','👧','🧒','👦','👩','🧑','👨','👩‍🦱','🧑‍🦱','👨‍🦱','👩‍🦰','🧑‍🦰','👨‍🦰','👱‍♀️','👱','👱‍♂️','🧓','👴','👵','🙴','🤵','👰','🤰','🤱','👼','🎅','🤶','🦸','🦹','🧙','🧚','🧛','🧜','🧝','💂','🕵️','👷','🤖','👹','👺','💀','👻','👽','👾'],
-  nature: ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🐤','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🐜','🕷️','🦂','🐢','🐍','🦎','🦖','🦕','🐙','🦑','🦐','🦀','🐠','🐟','🐬','🐳','🦈','🌱','🌿','🍀','🍁','🍂','🌸','🌺','🌻','🌹','🌷'],
-  food: ['🍏','🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🍆','🥑','🥦','🥬','🥒','🌶️','🌽','🥕','🧄','🧅','🥔','🍠','🥐','🥯','🍞','🥖','🧀','🥚','🍳','🥞','🧇','🥓','🍔','🍟','🍕','🌭','🥪','🌮','🌯','🥗','🍜','🍝','🍣','🍱','🍤','🍙','🎂','🍰','🧁','🍫','🍬','🍭','☕','🍵','🧃','🍺','🍻','🥂','🍷'],
-  activity: ['⚽','🏀','🏈','⚾','🥎','🎾','🏐','🏉','🎱','🏓','🏸','🥅','🏒','🏑','🏏','🥍','🏹','🎣','🥊','🥋','🎽','🛹','🛼','🛷','⛸️','🥌','🎿','⛷️','🏂','🏋️','🤼','🤸','⛹️','🤺','🤾','🏌️','🏇','🧘','🏄','🏊','🤽','🚣','🧗','🚴','🚵','🎯','🎮','🎲','🎭','🎨','🎤','🎧','🎼','🎹','🥁','🎷','🎺','🎸','🎻'],
-  travel: ['🚗','🚕','🚙','🚌','🚎','🏎️','🚓','🚑','🚒','🚐','🛻','🚚','🚛','🚜','🏍️','🛵','🚲','🛴','🛹','🚁','✈️','🛫','🛬','🪂','💺','🚀','🛸','🚢','⛵','🛶','🚤','🛥️','⚓','🗺️','🗿','🗽','🗼','🏰','🏯','🏟️','🎡','🎢','🎠','⛲','⛺','🌋','🗻','🏔️','🏕️','🏖️','🏜️','🏝️','🏞️','🏙️','🌃','🌉','🌌'],
-  objects: ['⌚','📱','📲','💻','⌨️','🖥️','🖨️','🖱️','🖲️','💽','💾','💿','📀','📷','📸','📹','🎥','📞','☎️','📟','📠','📺','📻','🎙️','🎚️','🎛️','🧭','⏱️','⏲️','⏰','🕰️','⌛','⏳','📡','🔋','🔌','💡','🔦','🕯️','🧯','🛢️','💸','💵','💴','💶','💷','💰','💳','🧾','💎','⚖️','🔧','🔨','⚒️','🛠️','⛏️','🔩','⚙️','🧰','🧲','🔫','💣','🔪','🗡️','⚔️','🛡️','🚬','⚰️','⚱️','🏺'],
-  symbols: ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','💟','☮️','✝️','☪️','🕉️','☸️','✡️','🔯','🕎','☯️','☦️','🛐','⛎','♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓','🆔','⚡','🔥','💥','❄️','☃️','⛄','☄️','💫','⭐','🌟','✨','⚠️','🚫','⛔','📛','🔰','✅','☑️','✔️','❌','❎','➕','➖','➗','✖️','💯','💢','💬','💭','🗯️'],
-  flags: ['🇨🇲','🇫🇷','🇺🇸','🇬🇧','🇩🇪','🇪🇸','🇮🇹','🇨🇳','🇯🇵','🇰🇷','🇮🇳','🇧🇷','🇨🇦','🇦🇺','🇿🇦','🇳🇬','🇸🇳','🇨🇮','🇲🇦','🇩🇿','🇹🇳','🇪🇬','🇰🇪','🇬🇭','🇺🇬','🇹🇿','🇷🇼','🇧🇪','🇨🇭','🇸🇪','🇳🇴','🇳🇱','🇵🇹','🇬🇷','🇹🇷','🇷🇺','🇺🇦','🇵🇱','🇦🇪','🇸🇦','🇶🇦','🇮🇱','🇮🇷','🇮🇶','🇵🇰','🇧🇩','🇳🇵','🇱🇰','🇹🇭','🇻🇳','🇵🇭','🇲🇾','🇮🇩','🇸🇬'],
+export type PickKind = 'emoji' | 'gif' | 'sticker'
+
+/** GIF publics Giphy : diffusés par leur CDN, sans clé d'API requise. */
+const GIF_ITEMS = [
+  { gifId: '3o7abKhOpu0NwenH3O', label: 'Oui' },
+  { gifId: '26FLdmIp6wJr91JAI', label: 'Super' },
+  { gifId: 'gPhN8h25PBpTM', label: 'Bravo' },
+  { gifId: 'd5HtyLodzPhdG', label: 'Merci' },
+  { gifId: '3o6Zs9Isk6bcU', label: 'Joie' },
+  { gifId: '3o7TKMt1VVNkHV2PaE', label: 'Félicitations' },
+  { gifId: '3o85xIO33l7RlmLR4I', label: 'Danser' },
+  { gifId: '3o7qE1YN7aBOFPRw8E', label: 'Applaudissements' },
+]
+
+/** Stickers : images Twemoji servies par jsDelivr, gérées comme des emoji personnalisés. */
+const STICKER_CODES = [
+  '1f600', '1f602', '1f60d', '1f44d', '2764-fe0f', '1f389', '1f525', '1f62d',
+  '1f60e', '1f44f', '1f64c', '1f31f', '1f4a1', '1f47d', '1f4a9', '1f91d',
+  '1f469-200d-2695-fe0f', '1f48a', '1f4c5', '1f3a0',
+]
+
+type Props = {
+  onPick: (value: string, kind?: PickKind) => void
+  onClose: () => void
+  mode?: 'emoji' | 'reaction' | 'sticker'
 }
-
-type Props = { onPick: (value: string) => void; onClose: () => void; mode?: 'emoji' | 'reaction' | 'sticker' }
-const stickerPack = ['👍','❤️','😂','🎉','🙏','💪','🔥','✨','🤝','😍','🚑','🩺','💊','☕','🌿','⭐','🎂','🤗','🥳','😎','🤔','😴','🙌','👏']
 
 export default function EmojiPicker({ onPick, onClose, mode = 'emoji' }: Props) {
   const { t } = useTranslation()
-  const [category, setCategory] = useState('recent')
-  const [query, setQuery] = useState('')
-  const isSticker = mode === 'sticker'
+  const [tab, setTab] = useState<PickKind>(mode === 'sticker' ? 'sticker' : 'emoji')
 
-  const list = useMemo(() => {
-    if (isSticker) return stickerPack
-    if (query.trim()) {
-      const needle = query.trim().toLowerCase()
-      return Object.values(CATEGORIES).flat().filter((e, i, arr) => arr.indexOf(e) === i && e.toLowerCase().includes(needle))
+  const gifs = useMemo(() => GIF_ITEMS.map((g) => ({
+    id: `gif-${g.gifId}`,
+    names: [g.label, 'gif', g.gifId],
+    imgUrl: `https://media.giphy.com/media/${g.gifId}/giphy.gif`,
+    group: 'gifs',
+  })), [])
+
+  const stickers = useMemo(() => STICKER_CODES.map((code) => ({
+    id: `sticker-${code}`,
+    names: ['sticker', code],
+    imgUrl: `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/${code}.png`,
+    group: 'stickers',
+  })), [])
+
+  const isEmoji = tab === 'emoji'
+  const customEmojis = tab === 'gif' ? gifs : tab === 'sticker' ? stickers : []
+  const categories = isEmoji ? undefined : [{
+    category: Picker.Categories.CUSTOM,
+    group: tab,
+    name: tab === 'gif' ? t('messaging.gif', 'GIF') : t('messaging.stickers', 'Stickers'),
+  }]
+
+  const handleClick = (data: EmojiClickData) => {
+    if (data.isCustom) {
+      const item = customEmojis.find((c) => c.id === data.unified)
+      onPick(item?.imgUrl ?? data.imageUrl, tab)
+    } else {
+      onPick(data.emoji, 'emoji')
     }
-    return CATEGORIES[category] ?? CATEGORIES.recent
-  }, [category, query, isSticker])
-
-  const tabs = [
-    { id: 'recent', icon: <Clock size={17} /> },
-    { id: 'smileys', icon: <Smile size={17} /> },
-    { id: 'people', icon: <Users size={17} /> },
-    { id: 'nature', icon: <Sparkles size={17} /> },
-    { id: 'food', icon: <Utensils size={17} /> },
-    { id: 'activity', icon: <Trophy size={17} /> },
-    { id: 'travel', icon: <Car size={17} /> },
-    { id: 'objects', icon: <Lightbulb size={17} /> },
-    { id: 'symbols', icon: <Smile size={17} /> },
-    { id: 'flags', icon: <Flag size={17} /> },
-  ]
+    onClose()
+  }
 
   return (
-    <div style={{ position: 'absolute', bottom: 46, right: 0, zIndex: 45, width: 460, maxWidth: 'calc(100vw - 24px)', background: '#fff', borderRadius: 12, boxShadow: '0 8px 30px rgba(0,0,0,.2)', padding: 10 }}>
-      {!isSticker && (
-        <>
-          <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid #e9edef', paddingBottom: 6, overflowX: 'auto' }}>
-            {tabs.map((tab) => (
-              <button key={tab.id} onClick={() => { setCategory(tab.id); setQuery('') }}
-                style={{ border: 'none', background: 'transparent', borderBottom: category === tab.id && !query ? '3px solid #00a884' : '3px solid transparent', padding: '6px 8px', cursor: 'pointer', color: category === tab.id ? '#00a884' : '#8696a0' }}>
-                {tab.icon}
-              </button>
-            ))}
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, border: '2px solid #00a884', borderRadius: 22, padding: '7px 12px', margin: '10px 0' }}>
-            <Search size={17} />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('messaging.searchEmoji', 'Rechercher un emoji')}
-              style={{ flex: 1, border: 'none', outline: 'none', fontSize: 13 }} />
-          </div>
-        </>
-      )}
-      <div style={{ fontSize: 12, fontWeight: 600, color: '#667781', margin: '6px 4px 8px' }}>
-        {isSticker ? t('messaging.stickers', 'Stickers') : query ? t('messaging.results', 'Résultats') : t('messaging.recent', 'Récent')}
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(9,1fr)', gap: 2, maxHeight: 200, overflowY: 'auto' }}>
-        {list.map((e, i) => (
-          <button key={`${e}-${i}`} onClick={() => { onPick(e); onClose() }} style={{ border: 'none', background: 'transparent', fontSize: 23, padding: 4, cursor: 'pointer', borderRadius: 6 }}>{e}</button>
-        ))}
+    <div className={styles.wrapper}>
+      <Picker.Root
+        appearance="default"
+        colorScheme="light"
+        className={styles.waPicker}
+        emojiData={isEmoji ? frData : undefined}
+        customEmojis={customEmojis}
+        categories={categories}
+        onEmojiClick={handleClick}
+        labels={{
+          searchPlaceholder: isEmoji
+            ? t('messaging.searchEmoji', 'Rechercher un emoji')
+            : t('messaging.searchMedia', 'Rechercher un GIF ou un sticker'),
+          searchLabel: t('messaging.searchEmoji', 'Rechercher un emoji'),
+          searchClear: t('messaging.clear', 'Effacer'),
+          searchResultsNone: t('messaging.noResult', 'Aucun résultat'),
+          categoryNavigation: t('messaging.categories', 'Catégories'),
+        }}
+      >
+        {isEmoji && <Picker.CategoryNav />}
+        <Picker.Search />
+        <Picker.Viewport>
+          <Picker.List />
+          <Picker.Empty />
+          <Picker.Loading />
+          <Picker.LoadError />
+        </Picker.Viewport>
+      </Picker.Root>
+
+      <div className={styles.tabs} role="tablist" aria-label={t('messaging.mediaTabs', 'Type de contenu')}>
+        <button type="button" role="tab" aria-selected={isEmoji}
+          className={isEmoji ? styles.tabActive : ''} onClick={() => setTab('emoji')}>
+          <Smile size={17} /> {t('messaging.emojiTab', 'Emojis')}
+        </button>
+        <button type="button" role="tab" aria-selected={tab === 'gif'}
+          className={tab === 'gif' ? styles.tabActive : ''} onClick={() => setTab('gif')}>
+          GIF
+        </button>
+        <button type="button" role="tab" aria-selected={tab === 'sticker'}
+          className={tab === 'sticker' ? styles.tabActive : ''} onClick={() => setTab('sticker')}>
+          {t('messaging.stickers', 'Stickers')}
+        </button>
       </div>
     </div>
   )

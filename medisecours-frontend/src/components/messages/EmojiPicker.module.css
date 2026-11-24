@@ -1,0 +1,117 @@
+/* Sélecteur WhatsApp piloté par emoji-picker-react (recette officielle). */
+
+.wrapper {
+  position: absolute;
+  bottom: 46px;
+  right: 0;
+  z-index: 45;
+  width: 460px;
+  max-width: calc(100vw - 24px);
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .22);
+  overflow: hidden;
+}
+
+/* Variables de la recette « WhatsApp keyboard » de emoji-picker-react. */
+.waPicker {
+  --epr-bg-color: #ffffff;
+  --epr-text-color: #54656f;
+  --epr-highlight-color: #00a884;
+  --epr-hover-bg-color: #f5f6f6;
+  --epr-focus-bg-color: #e9edef;
+  --epr-search-input-bg-color: #f0f2f5;
+  --epr-search-input-bg-color-active: #f0f2f5;
+  --epr-search-border-color: transparent;
+  --epr-search-border-color-active: #00a884;
+  --epr-search-input-height: 38px;
+  --epr-search-input-border-radius: 19px;
+  --epr-search-input-padding: 0 14px 0 38px;
+  --epr-search-input-text-color: #111b21;
+  --epr-search-input-placeholder-color: #667781;
+  --epr-category-label-bg-color: #fffffff2;
+  --epr-category-label-text-color: #667781;
+  --epr-category-label-height: 28px;
+  --epr-category-icon-active-color: #00a884;
+  --epr-category-icon-inactive-color: #8696a0;
+  --epr-category-navigation-button-size: 24px;
+  --epr-emoji-size: 30px;
+  --epr-emoji-padding: 6px;
+  --epr-horizontal-padding: 16px;
+  width: 100%;
+  height: 300px;
+  background: #fff;
+}
+
+.waPicker [data-epr-part='search'] > * {
+  padding: 10px 16px 4px;
+}
+
+.waPicker [data-epr-part='category-label'] {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.waPicker [data-epr-part='emoji'] {
+  border-radius: 50%;
+}
+
+.waPicker [data-epr-part='category-nav'] > * {
+  justify-content: space-between;
+  padding: 6px 40px;
+}
+
+.waPicker [data-epr-part='category-tab'][aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  right: -10px;
+  bottom: -6px;
+  left: -10px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: #00a884;
+}
+
+/* Onglets Emojis / GIF / Stickers en bas du panneau. */
+.tabs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 12px 10px;
+  border-top: 1px solid #e9edef;
+  background: #fff;
+}
+
+.tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 84px;
+  padding: 7px 12px;
+  border: 1px solid #e9edef;
+  background: #fff;
+  color: #54656f;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tabs button:first-child { border-radius: 18px 0 0 18px; }
+.tabs button:last-child { border-radius: 0 18px 18px 0; }
+
+.tabActive {
+  background: #e9edef !important;
+  color: #00a884 !important;
+  border-color: #d9dee1 !important;
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #8696a0;
+  font-size: 13px;
+}

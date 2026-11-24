@@ -157,6 +157,16 @@
     "unimportant": "Remove importance",
     "from": "From",
     "date": "Date",
-    "type": "Type"
+    "type": "Type",
+    "gif": "GIF",
+    "searchMedia": "Search a GIF or a sticker",
+    "clear": "Clear",
+    "noResult": "No result",
+    "categories": "Categories",
+    "mediaTabs": "Content type",
+    "emojiTab": "Emojis",
+    "gifMessage": "GIF",
+    "stickerMessage": "Sticker",
+    "attachEvent": "Event"
   }
 }
