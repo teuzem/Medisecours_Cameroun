@@ -125,7 +125,9 @@
       "notesSaved": "Notes saved.",
       "viewReport": "View report",
       "reportLabel": "Doctor report",
-      "noReport": "No report yet."
+      "noReport": "No report yet.",
+      "resync": "Re-sync",
+      "disconnected": "Account disconnected."
     },
     "list": {
       "patient": "Patient",

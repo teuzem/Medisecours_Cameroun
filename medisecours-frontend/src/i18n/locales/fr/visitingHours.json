@@ -23,15 +23,15 @@
     "errorSave": "Impossible d'enregistrer les horaires. Réessayez dans un instant.",
     "addServiceHint": "Ajoutez un service pour commencer à publier ses horaires de visite.",
     "noHours": "Aucun horaire de visite publié pour ce service.",
-    "days": {
-      "monday": "Lundi",
-      "tuesday": "Mardi",
-      "wednesday": "Mercredi",
-      "thursday": "Jeudi",
-      "friday": "Vendredi",
-      "saturday": "Samedi",
-      "sunday": "Dimanche"
-    },
+    "days": [
+      "Dimanche",
+      "Lundi",
+      "Mardi",
+      "Mercredi",
+      "Jeudi",
+      "Vendredi",
+      "Samedi"
+    ],
     "patient": {
       "title": "Horaires de visite",
       "subtitle": "Retrouvez les heures de visite des proches hospitalisés, service par service, dans tous les établissements de la plateforme.",
@@ -60,6 +60,26 @@
       "error": "Les horaires n'ont pas pu être chargés.",
       "edit": "Modifier",
       "closeEditor": "Fermer l'éditeur"
-    }
+    },
+    "scheduleTitle": "Horaires d’accueil et de visite",
+    "scheduleSubtitle": "Horaires communs, par service et exceptions, actualisés en temps réel.",
+    "openNow": "Ouvert maintenant",
+    "closedNow": "Fermé",
+    "nextOpening": "Prochaine ouverture à {{time}}",
+    "legendCommon": "Commun à tous",
+    "legendGroup": "Groupe de services",
+    "legendService": "Par service",
+    "legendException": "Exception",
+    "exceptionsTitle": "Exceptions et fermetures",
+    "noExceptions": "Aucune exception programmée",
+    "noSchedule": "Horaires non renseignés",
+    "updatedAt": "Mis à jour le {{date}}",
+    "teamTitle": "L’équipe de l’établissement",
+    "doctorsTab": "Médecins",
+    "staffTab": "Personnel",
+    "noDoctors": "Aucun médecin publié",
+    "noStaff": "Aucun personnel publié",
+    "allServices": "Tous les services",
+    "today": "Aujourd’hui"
   }
 }

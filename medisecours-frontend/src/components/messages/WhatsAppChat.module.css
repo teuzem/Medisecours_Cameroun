@@ -140,6 +140,37 @@
 .voicePlayer { display: flex; align-items: center; gap: 8px; min-width: 230px; }
 .voicePlayer audio { height: 32px; width: 100%; }
 
+/* Actions de message (réaction + menu) : position WhatsApp, visibles au survol. */
+.messageActions {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease;
+  z-index: 7;
+}
+.messageActionsIn { right: 0; transform: translate(38%, -50%); }
+.messageActionsOut { left: 0; transform: translate(-38%, -50%); }
+.bubbleRow:hover .messageActions,
+.messageActions[data-open='true'] { opacity: 1; pointer-events: auto; }
+.messageActions button {
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  color: #8696a0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .16);
+}
+.messageActions button:hover { color: #00a884; }
+
 /* Réactions sous la bulle (pastille blanche) */
 .reactionsSummary { display: flex; gap: 3px; position: absolute; bottom: -12px; z-index: 2; }
 .reactionBadge { background: #fff; border: 1px solid #e9edef; border-radius: 12px; padding: 1px 6px; font-size: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }

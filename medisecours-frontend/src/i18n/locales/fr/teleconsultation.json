@@ -125,7 +125,9 @@
       "notesSaved": "Notes enregistrées.",
       "viewReport": "Voir le rapport",
       "reportLabel": "Compte rendu du médecin",
-      "noReport": "Aucun compte rendu pour le moment."
+      "noReport": "Aucun compte rendu pour le moment.",
+      "resync": "Resynchroniser",
+      "disconnected": "Compte déconnecté."
     },
     "list": {
       "patient": "Patient",

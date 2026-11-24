@@ -4,7 +4,7 @@
 
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CalendarDays, Clock, MapPin, Plus, Send, Smile, Video, X } from 'lucide-react'
+import { MapPin, Plus, Send, Smile, Video, X } from 'lucide-react'
 import EmojiPicker from './EmojiPicker'
 import LocationMap, { googleMapsUrl } from './LocationMap'
 import styles from './WhatsAppChat.module.css'
@@ -44,29 +44,32 @@ export default function EventCreateModal({ onClose, onCreate }: Props) {
         </div>
 
         <div style={{ padding: '18px 22px' }}>
-          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', borderBottom: '2px solid #00a884', paddingBottom: 4 }}>
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('messaging.eventName', 'Nom de l’événement')}
-              style={{ flex: 1, border: 'none', outline: 'none', fontSize: 16, padding: '8px 0', color: '#111b21' }} />
-            <button onClick={() => setEmojiFor(emojiFor === 'name' ? null : 'name')} style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}><Smile size={20} color="#54656f" /></button>
-            {emojiFor === 'name' && <div style={{ position: 'absolute', top: 40, right: 0, zIndex: 50 }}><EmojiPicker onPick={(e) => setName((v) => v + e)} onClose={() => setEmojiFor(null)} /></div>}
+          <div style={{ borderBottom: '2px solid #00a884', paddingBottom: 4 }}>
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('messaging.eventName', 'Nom de l’événement')}
+                style={{ flex: 1, border: 'none', outline: 'none', fontSize: 16, padding: '8px 0', color: '#111b21' }} />
+              <button onClick={() => setEmojiFor(emojiFor === 'name' ? null : 'name')} style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}><Smile size={20} color="#54656f" /></button>
+            </div>
+            {emojiFor === 'name' && <EmojiPicker placement="inline" onPick={(e) => setName((v) => v + e)} onClose={() => setEmojiFor(null)} />}
           </div>
 
-          <div style={{ position: 'relative', background: '#f7f8fa', borderRadius: 8, padding: '10px 12px', marginTop: 16 }}>
-            <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t('messaging.eventDescription', 'Description (facultative)')}
-              style={{ width: '100%', minHeight: 70, border: 'none', outline: 'none', background: 'transparent', resize: 'vertical', fontSize: 14, color: '#111b21' }} />
-            <button onClick={() => setEmojiFor(emojiFor === 'desc' ? null : 'desc')} style={{ position: 'absolute', top: 10, right: 10, border: 'none', background: 'transparent', cursor: 'pointer' }}><Smile size={20} color="#54656f" /></button>
+          <div style={{ background: '#f7f8fa', borderRadius: 8, padding: '10px 12px', marginTop: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+              <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t('messaging.eventDescription', 'Description (facultative)')}
+                style={{ flex: 1, minHeight: 70, border: 'none', outline: 'none', background: 'transparent', resize: 'vertical', fontSize: 14, color: '#111b21' }} />
+              <button onClick={() => setEmojiFor(emojiFor === 'desc' ? null : 'desc')} style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}><Smile size={20} color="#54656f" /></button>
+            </div>
+            {emojiFor === 'desc' && <EmojiPicker placement="inline" onPick={(e) => setDescription((v) => v + e)} onClose={() => setEmojiFor(null)} />}
           </div>
 
           <div style={{ marginTop: 18 }}>
             <div style={{ fontSize: 13, color: '#54656f', marginBottom: 6 }}>{t('messaging.startDateTime', 'Date et heure du début')}</div>
             <div style={{ display: 'flex', gap: 14 }}>
               <label style={{ flex: 1, display: 'flex', alignItems: 'center', borderBottom: '1px solid #9aa5ab', paddingBottom: 6 }}>
-                <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} style={{ flex: 1, border: 'none', outline: 'none', fontSize: 14 }} />
-                <CalendarDays size={18} color="#54656f" />
+                <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} style={{ flex: 1, border: 'none', outline: 'none', fontSize: 14, color: '#111b21' }} />
               </label>
               <label style={{ flex: 1, display: 'flex', alignItems: 'center', borderBottom: '1px solid #9aa5ab', paddingBottom: 6 }}>
-                <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} style={{ flex: 1, border: 'none', outline: 'none', fontSize: 14 }} />
-                <Clock size={18} color="#54656f" />
+                <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} style={{ flex: 1, border: 'none', outline: 'none', fontSize: 14, color: '#111b21' }} />
               </label>
             </div>
             <button onClick={() => setEndTime(endTime ? '' : (startTime || '23:00'))} style={{ display: 'flex', alignItems: 'center', gap: 8, border: 'none', background: 'transparent', color: '#00a884', fontWeight: 600, fontSize: 13, cursor: 'pointer', padding: '10px 0' }}>
@@ -89,8 +92,8 @@ export default function EventCreateModal({ onClose, onCreate }: Props) {
             </div>
             <button onClick={() => navigator.geolocation?.getCurrentPosition((pos) => {
               setPlace({ name: place?.name || t('messaging.myPosition', 'Ma position'), latitude: pos.coords.latitude, longitude: pos.coords.longitude })
-            })} style={{ border: 'none', background: 'transparent', color: '#00a884', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', padding: '8px 0' }}>
-              📍 {t('messaging.useCurrentPosition', 'Utiliser ma position actuelle (Google Maps)')}
+            })} style={{ display: 'flex', alignItems: 'center', gap: 8, border: 'none', background: 'transparent', color: '#00a884', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', padding: '8px 0' }}>
+              <MapPin size={16} /> {t('messaging.useCurrentPosition', 'Utiliser ma position actuelle (Google Maps)')}
             </button>
             {place && (
               <div style={{ marginTop: 6 }}>

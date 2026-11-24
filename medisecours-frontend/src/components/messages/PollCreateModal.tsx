@@ -44,23 +44,27 @@ export default function PollCreateModal({ onCreate, onClose }: {
 
         <div style={{ padding: '18px 24px', overflowY: 'auto', flex: 1 }}>
           <h4 style={{ margin: '0 0 6px', fontSize: 18, color: '#111b21' }}>{t('messaging.question', 'Question')}</h4>
-          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', borderBottom: '1px solid #9aa5ab', paddingBottom: 6 }}>
-            <input autoFocus value={question} onChange={(e) => setQuestion(e.target.value)} placeholder={t('messaging.pollQuestion', 'Poser une question')}
-              style={{ flex: 1, border: 'none', outline: 'none', fontSize: 16, color: '#111b21', padding: '8px 0' }} />
-            <button onClick={() => setEmojiFor(emojiFor === 'question' ? null : 'question')} style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}><Smile size={20} color="#54656f" /></button>
-            {emojiFor === 'question' && <div style={{ position: 'absolute', top: 42, right: 0, zIndex: 50 }}><EmojiPicker onPick={(e) => setQuestion((q) => q + e)} onClose={() => setEmojiFor(null)} /></div>}
+          <div style={{ borderBottom: '1px solid #9aa5ab', paddingBottom: 6 }}>
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <input autoFocus value={question} onChange={(e) => setQuestion(e.target.value)} placeholder={t('messaging.pollQuestion', 'Poser une question')}
+                style={{ flex: 1, border: 'none', outline: 'none', fontSize: 16, color: '#111b21', padding: '8px 0' }} />
+              <button onClick={() => setEmojiFor(emojiFor === 'question' ? null : 'question')} style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}><Smile size={20} color="#54656f" /></button>
+            </div>
+            {emojiFor === 'question' && <EmojiPicker placement="inline" onPick={(e) => setQuestion((q) => q + e)} onClose={() => setEmojiFor(null)} />}
           </div>
 
           <h4 style={{ margin: '26px 0 6px', fontSize: 18, color: '#111b21' }}>{t('messaging.options', 'Options')}</h4>
           <div style={{ maxHeight: 220, overflowY: 'auto', paddingRight: 6 }}>
             {options.map((opt, i) => (
-              <div key={i} style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid #d9dee1', padding: '6px 0' }}>
-                <button onClick={() => move(i, -1)} disabled={i === 0} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#8696a0', padding: 2 }}><GripVertical size={16} /></button>
-                <input value={opt.text} onChange={(e) => update(i, e.target.value)} placeholder={t('messaging.addText', 'Ajouter du texte')}
-                  style={{ flex: 1, border: 'none', outline: 'none', fontSize: 15, color: '#111b21', padding: '8px 0' }} />
-                <button onClick={() => setEmojiFor(emojiFor === i ? null : i)} style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}><Smile size={20} color="#54656f" /></button>
-                <button onClick={() => move(i, 1)} disabled={i === options.length - 1} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#8696a0', padding: 2 }}>≡</button>
-                {emojiFor === i && <div style={{ position: 'absolute', top: 40, right: 0, zIndex: 50 }}><EmojiPicker onPick={(e) => setOptions(options.map((o, j) => j === i ? { ...o, emoji: e } : o))} onClose={() => setEmojiFor(null)} /></div>}
+              <div key={i} style={{ borderBottom: '1px solid #d9dee1', padding: '6px 0' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <button onClick={() => move(i, -1)} disabled={i === 0} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#8696a0', padding: 2 }}><GripVertical size={16} /></button>
+                  <input value={opt.text} onChange={(e) => update(i, e.target.value)} placeholder={t('messaging.addText', 'Ajouter du texte')}
+                    style={{ flex: 1, border: 'none', outline: 'none', fontSize: 15, color: '#111b21', padding: '8px 0' }} />
+                  <button onClick={() => setEmojiFor(emojiFor === i ? null : i)} style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}><Smile size={20} color="#54656f" /></button>
+                  <button onClick={() => move(i, 1)} disabled={i === options.length - 1} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#8696a0', padding: 2 }}>≡</button>
+                </div>
+                {emojiFor === i && <EmojiPicker placement="inline" onPick={(e) => setOptions(options.map((o, j) => j === i ? { ...o, emoji: e } : o))} onClose={() => setEmojiFor(null)} />}
               </div>
             ))}
           </div>

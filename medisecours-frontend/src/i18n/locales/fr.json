@@ -445,7 +445,11 @@
     "boundaryPanelTitle": "Cette section n’a pas pu s’afficher",
     "boundaryPanelDesc": "Le reste de votre espace reste disponible. Relancez seulement cette section.",
     "boundaryPageTitle": "Votre espace n’a pas pu s’afficher",
-    "boundaryRetry": "Réessayer"
+    "boundaryRetry": "Réessayer",
+    "document": "Document",
+    "greetingMorning": "Bonjour, {{name}}",
+    "greetingAfternoon": "Bon après-midi, {{name}}",
+    "greetingEvening": "Bonsoir, {{name}}"
   },
   "layout": {
     "overview": "Vue d'ensemble",

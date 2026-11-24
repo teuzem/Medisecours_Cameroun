@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowDown, ArrowLeft, BadgeCheck, BarChart3, Camera, CheckCheck, ChevronLeft, ChevronRight,
-  Clock, Contact, Copy, FileText, Flag, Forward, Image as ImageIcon, Info, Link2, Loader2,
+  CalendarDays, Clock, Contact, Copy, FileText, Flag, Forward, Image as ImageIcon, Info, Link2, Loader2,
   MapPin, MessageCircle, Mic, MoreVertical, Phone, Pin, Plus, RotateCcw, Search,
   Send, Smile, Star, Trash2, Users, Video, X,
 } from 'lucide-react'
@@ -384,7 +384,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               <div className={styles.locationCard} style={{ padding: 0, overflow: 'hidden' }}>
                 <LocationMap latitude={lat} longitude={lng} label={String(m.payload.label ?? 'Position partagée')} height={170} />
                 <div style={{ padding: '9px 11px' }}>
-                  <div style={{ fontWeight: 600, fontSize: 13, color: '#111b21' }}>📍 {String(m.payload.label ?? 'Position')}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, fontSize: 13, color: '#111b21' }}><MapPin size={15} color="#00a884" /> {String(m.payload.label ?? 'Position')}</div>
                   <a href={googleMapsUrl(lat, lng)} target="_blank" rel="noreferrer" style={{ display: 'inline-block', fontSize: 11.5, color: '#00a884', fontWeight: 600, marginTop: 3 }}>
                     {t('messaging.openInMaps', 'Ouvrir dans Google Maps')}
                   </a>
@@ -458,7 +458,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             const lieu = m.payload?.lieu as { name?: string; latitude?: number; longitude?: number } | undefined
             return (
               <div style={{ minWidth: 230 }}>
-                <strong style={{ fontSize: 14, color: '#111b21' }}>📅 {String(m.payload?.titre ?? '')}</strong>
+                <strong style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#111b21' }}><CalendarDays size={15} color="#00a884" /> {String(m.payload?.titre ?? '')}</strong>
                 {m.payload?.description ? <div style={{ fontSize: 12.5, color: '#54656f', margin: '4px 0' }}>{String(m.payload.description)}</div> : null}
                 {m.payload?.dateDebut ? <div style={{ fontSize: 12, color: '#667781' }}>{new Date(String(m.payload.dateDebut)).toLocaleString('fr-FR')}</div> : null}
                 {lieu?.name ? (
@@ -472,7 +472,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           })()}
           {m.typeMessage === 'INTERACTIF' && m.payload?.kind === 'call' && (
             <div style={{ minWidth: 210 }}>
-              <strong style={{ fontSize: 14, color: '#111b21' }}>📹 {t('messaging.callLinkMessage', 'Rejoignez l’appel')}</strong>
+              <strong style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#111b21' }}><Video size={15} color="#00a884" /> {t('messaging.callLinkMessage', 'Rejoignez l’appel')}</strong>
               <a href={String(m.payload?.url ?? '#')} target="_blank" rel="noreferrer" style={{ display: 'block', color: '#00a884', fontSize: 11.5, wordBreak: 'break-all', marginTop: 4 }}>{String(m.payload?.url ?? '')}</a>
             </div>
           )}
@@ -482,7 +482,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           {m.typeMessage === 'STICKER' && m.media && <img src={mediaUrl(m)} alt="sticker" style={{ width: 112, height: 112, objectFit: 'contain' }} />}
 
           {!deleted && !['IMAGE','VIDEO','VOIX','STICKER','FICHIER','LOCALISATION','CONTACT','SONDAGE','INTERACTIF'].includes(m.typeMessage) && <div className={styles.bubbleText}>{m.contenu}</div>}
-          {deleted && <div className={styles.bubbleText}>🚫 {t('messaging.deletedMessage', 'Message supprimé')}</div>}
+          {deleted && <div style={{ display: 'flex', alignItems: 'center', gap: 6 }} className={styles.bubbleText}><Trash2 size={13} /> {t('messaging.deletedMessage', 'Message supprimé')}</div>}
 
           <div className={styles.bubbleMeta}>
             {m.estModifie && <span style={{ fontSize: 9 }}>{t('messaging.edited', 'modifié')}</span>}
@@ -494,9 +494,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             <div className={styles.reactionsSummary}>{reactions.map((r, i) => <span key={i} className={styles.reactionBadge}>{r.emoji} {r.count}</span>)}</div>
           )}
 
-          <div style={{ position: 'absolute', top: -2, right: -2, display: 'flex', gap: 2 }}>
-            <button onClick={() => setReactionFor(reactionFor === m.id ? null : m.id)} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#8696a0', padding: 2 }}><Smile size={13} /></button>
-            <button onClick={() => setMenuId(menuId === m.id ? null : m.id)} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#8696a0', padding: 2 }}><MoreVertical size={13} /></button>
+          <div className={`${styles.messageActions} ${mine ? styles.messageActionsOut : styles.messageActionsIn}`}
+            data-open={reactionFor === m.id || menuId === m.id ? 'true' : undefined}>
+            <button title={t('messaging.react', 'Réagir')}
+              onClick={() => setReactionFor(reactionFor === m.id ? null : m.id)}><Smile size={14} /></button>
+            <button title={t('messaging.more', 'Plus')} onClick={() => setMenuId(menuId === m.id ? null : m.id)}><MoreVertical size={14} /></button>
           </div>
         </div>
       </div>
@@ -536,7 +538,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                     <span className={styles.convTime}>{fmtTime(c.dernierMessage?.createdAt ?? c.updatedAt)}</span>
                   </div>
                   <div className={styles.convBottom}>
-                    <span className={styles.convPreview}>{c.dernierMessage?.typeMessage === 'VOIX' ? '🎙 ' : ''}{c.dernierMessage?.contenu || t('messaging.noMessage', 'Aucun message')}</span>
+                    <span className={styles.convPreview} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>{c.dernierMessage?.typeMessage === 'VOIX' && <Mic size={12} />}{c.dernierMessage?.contenu || t('messaging.noMessage', 'Aucun message')}</span>
                   </div>
                   {c.contexteLabel && <span className={styles.contextChip}>{c.contexteLabel}</span>}
                 </div>
@@ -665,8 +667,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             </div>
 
             {picker?.mode === 'reaction' && (
-              <div style={{ position: 'absolute', bottom: 76, left: 20, zIndex: 45 }}>
-                <EmojiPicker mode="reaction" onPick={(value) => { if (picker.messageId) void react(picker.messageId, value) }} onClose={() => setPicker(null)} />
+              <div style={{ position: 'absolute', bottom: 76, left: 20, zIndex: 45, width: 460, maxWidth: 'calc(100vw - 32px)' }}>
+                <EmojiPicker placement="inline" mode="reaction" onPick={(value) => { if (picker.messageId) void react(picker.messageId, value) }} onClose={() => setPicker(null)} />
               </div>
             )}
 
@@ -684,7 +686,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         setShowContact(false)
       }} />}
       {showLocation && <LocationPickerModal onClose={() => setShowLocation(false)} onPick={(loc: SharedLocation) => {
-        if (activeId) void sendMessage(activeId, `📍 ${loc.label}`, { typeMessage: 'LOCALISATION', payload: { ...loc } })
+        if (activeId) void sendMessage(activeId, loc.label, { typeMessage: 'LOCALISATION', payload: { ...loc } })
         setShowLocation(false)
       }} />}
       {showPoll && <PollCreateModal onClose={() => setShowPoll(false)} onCreate={(question, options, multiple) => {

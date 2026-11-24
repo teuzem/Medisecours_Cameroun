@@ -2596,7 +2596,8 @@
       "pregnancyLabel": "Grossesse déclarée",
       "pregnancyDate": "Date de début (DDR)",
       "editFacility": "Modifier la fiche de l’établissement",
-      "editSecurity": "Gérer la sécurité du compte"
+      "editSecurity": "Gérer la sécurité du compte",
+      "available": "En ligne"
     },
     "chatPreview": {
       "messages": "MESSAGES",

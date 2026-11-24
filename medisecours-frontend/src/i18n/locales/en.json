@@ -445,7 +445,11 @@
     "boundaryPanelTitle": "This section could not be displayed",
     "boundaryPanelDesc": "The rest of your workspace is still available. Reload just this section.",
     "boundaryPageTitle": "Your workspace could not be displayed",
-    "boundaryRetry": "Try again"
+    "boundaryRetry": "Try again",
+    "document": "Document",
+    "greetingMorning": "Good morning, {{name}}",
+    "greetingAfternoon": "Good afternoon, {{name}}",
+    "greetingEvening": "Good evening, {{name}}"
   },
   "layout": {
     "overview": "Overview",

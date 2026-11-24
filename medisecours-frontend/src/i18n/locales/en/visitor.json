@@ -2596,7 +2596,8 @@
       "pregnancyLabel": "Pregnancy declared",
       "pregnancyDate": "Start date (LMP)",
       "editFacility": "Edit the facility record",
-      "editSecurity": "Manage account security"
+      "editSecurity": "Manage account security",
+      "available": "Online"
     },
     "chatPreview": {
       "messages": "MESSAGES",

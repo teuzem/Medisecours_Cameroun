@@ -41,9 +41,11 @@ type Props = {
   onPick: (value: string, kind?: PickKind) => void
   onClose: () => void
   mode?: 'emoji' | 'reaction' | 'sticker'
+  /** « floating » au-dessus du composeur, « inline » dans un formulaire. */
+  placement?: 'floating' | 'inline'
 }
 
-export default function EmojiPicker({ onPick, onClose, mode = 'emoji' }: Props) {
+export default function EmojiPicker({ onPick, onClose, mode = 'emoji', placement = 'floating' }: Props) {
   const { t } = useTranslation()
   const [tab, setTab] = useState<PickKind>(mode === 'sticker' ? 'sticker' : 'emoji')
 
@@ -80,7 +82,7 @@ export default function EmojiPicker({ onPick, onClose, mode = 'emoji' }: Props) 
   }
 
   return (
-    <div className={styles.wrapper}>
+    <div className={`${styles.wrapper} ${placement === 'inline' ? styles.wrapperInline : styles.wrapperFloating}`}>
       <Picker.Root
         appearance="default"
         colorScheme="light"

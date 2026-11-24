@@ -1,9 +1,6 @@
 /* Sélecteur WhatsApp piloté par emoji-picker-react (recette officielle). */
 
 .wrapper {
-  position: absolute;
-  bottom: 46px;
-  right: 0;
   z-index: 45;
   width: 460px;
   max-width: calc(100vw - 24px);
@@ -11,6 +8,22 @@
   border-radius: 12px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, .22);
   overflow: hidden;
+}
+
+/* Posé au-dessus du composeur, aligné sur le bouton emoji. */
+.wrapperFloating {
+  position: absolute;
+  bottom: 46px;
+  left: 0;
+}
+
+/* Dans un formulaire : flux normal, sous le champ, sans clip ni chevauchement. */
+.wrapperInline {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  margin-top: 8px;
+  border: 1px solid #e9edef;
 }
 
 /* Variables de la recette « WhatsApp keyboard » de emoji-picker-react. */

@@ -61,7 +61,7 @@ export default function LocationPickerModal({ onPick, onClose, onShareLive }: { 
             <MapPin size={20} />{t('messaging.shareCurrent', 'Partager ma localisation actuelle')}
           </button>
           <div className={styles.locationSection}>{t('messaging.nearby', 'Lieux à proximité')}</div>
-          {address && <div style={{ padding: '10px 8px', color: '#e9edef', fontSize: 13 }}>📍 {address}</div>}
+          {address && <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 8px', color: '#e9edef', fontSize: 13 }}><MapPin size={14} color="#00a884" /> {address}</div>}
           <div style={{ padding: '10px 8px', color: '#aeb8bd', fontSize: 12 }}>
             {lat !== undefined && lng !== undefined ? `${lat.toFixed(5)}, ${lng.toFixed(5)} ${accuracy ? `· ±${Math.round(accuracy)} m` : ''}` : t('messaging.noPosition', 'Position indisponible')}
           </div>

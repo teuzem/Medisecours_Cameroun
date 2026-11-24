@@ -23,15 +23,15 @@
     "errorSave": "Could not save the visiting hours. Try again shortly.",
     "addServiceHint": "Add a service to start publishing its visiting hours.",
     "noHours": "No visiting hours published for this service.",
-    "days": {
-      "monday": "Monday",
-      "tuesday": "Tuesday",
-      "wednesday": "Wednesday",
-      "thursday": "Thursday",
-      "friday": "Friday",
-      "saturday": "Saturday",
-      "sunday": "Sunday"
-    },
+    "days": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
     "patient": {
       "title": "Visiting hours",
       "subtitle": "Find when relatives can visit, service by service, across every facility on the platform.",
@@ -60,6 +60,26 @@
       "error": "Visiting hours could not be loaded.",
       "edit": "Edit",
       "closeEditor": "Close editor"
-    }
+    },
+    "scheduleTitle": "Opening and visiting hours",
+    "scheduleSubtitle": "Shared hours, per-service hours and exceptions, updated in real time.",
+    "openNow": "Open now",
+    "closedNow": "Closed",
+    "nextOpening": "Next opening at {{time}}",
+    "legendCommon": "Shared by all",
+    "legendGroup": "Service group",
+    "legendService": "Per service",
+    "legendException": "Exception",
+    "exceptionsTitle": "Exceptions and closures",
+    "noExceptions": "No scheduled exception",
+    "noSchedule": "No hours provided",
+    "updatedAt": "Updated on {{date}}",
+    "teamTitle": "Facility team",
+    "doctorsTab": "Doctors",
+    "staffTab": "Staff",
+    "noDoctors": "No doctor published",
+    "noStaff": "No staff published",
+    "allServices": "All services",
+    "today": "Today"
   }
 }
