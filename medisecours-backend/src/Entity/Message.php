@@ -49,10 +49,13 @@ class Message
     public const TYPE_INTERACTIF = 'INTERACTIF';
     public const TYPE_APPEL = 'APPEL';
     public const TYPE_SYSTEME = 'SYSTEME';
+    public const TYPE_SONDAGE = 'SONDAGE';
+    public const TYPE_STICKER = 'STICKER';
 
     public const TYPES = [
         self::TYPE_TEXTE, self::TYPE_VOIX, self::TYPE_IMAGE, self::TYPE_VIDEO, self::TYPE_FICHIER,
         self::TYPE_LOCALISATION, self::TYPE_CONTACT, self::TYPE_INTERACTIF, self::TYPE_APPEL, self::TYPE_SYSTEME,
+        self::TYPE_SONDAGE, self::TYPE_STICKER,
     ];
 
     #[ORM\Id]

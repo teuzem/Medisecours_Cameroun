@@ -1,0 +1,158 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller\Api;
+
+use App\Entity\Conversation;
+use App\Entity\Message;
+use App\Entity\PollVote;
+use App\Entity\User;
+use App\Message\WebSocketNotification;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Routing\Annotation\Route;
+
+/** Sondages dans les conversations de messagerie. */
+class PollController extends AbstractController
+{
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly MessageBusInterface $bus,
+    ) {
+    }
+
+    #[Route('/api/messages/{id}/poll/vote', name: 'api_message_poll_vote', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function vote(int $id, Request $request): JsonResponse
+    {
+        $user = $this->user();
+        $message = $this->em->getRepository(Message::class)->find($id);
+        if (!$message instanceof Message || $message->getTypeMessage() !== Message::TYPE_SONDAGE) {
+            throw new NotFoundHttpException('Sondage introuvable.');
+        }
+        $this->assertParticipant($message, $user);
+
+        $data = $request->toArray();
+        $option = (int) ($data['option'] ?? -1);
+        $options = $message->getPayload()['options'] ?? [];
+        if ($option < 0 || $option >= count($options)) {
+            throw new BadRequestHttpException('Option invalide.');
+        }
+
+        $repo = $this->em->getRepository(PollVote::class);
+        $existing = $repo->findOneBy(['message' => $message, 'user' => $user]);
+        if ($existing instanceof PollVote) {
+            if ($existing->getOptionIndex() === $option) {
+                $this->em->remove($existing);
+            } else {
+                $existing->setOptionIndex($option);
+            }
+        } else {
+            $vote = (new PollVote())->setMessage($message)->setUser($user)->setOptionIndex($option);
+            $this->em->persist($vote);
+        }
+        $this->em->flush();
+
+        $result = $this->results($message, $user);
+        $this->broadcast($message, $result);
+
+        return new JsonResponse($result);
+    }
+
+    #[Route('/api/messages/{id}/poll/vote', name: 'api_message_poll_unvote', methods: ['DELETE'], requirements: ['id' => '\d+'])]
+    public function unvote(int $id): JsonResponse
+    {
+        $user = $this->user();
+        $message = $this->em->getRepository(Message::class)->find($id);
+        if (!$message instanceof Message || $message->getTypeMessage() !== Message::TYPE_SONDAGE) {
+            throw new NotFoundHttpException('Sondage introuvable.');
+        }
+        $this->assertParticipant($message, $user);
+        $existing = $this->em->getRepository(PollVote::class)->findOneBy(['message' => $message, 'user' => $user]);
+        if ($existing instanceof PollVote) {
+            $this->em->remove($existing);
+            $this->em->flush();
+        }
+        $result = $this->results($message, $user);
+        $this->broadcast($message, $result);
+
+        return new JsonResponse($result);
+    }
+
+    #[Route('/api/messages/{id}/poll/results', name: 'api_message_poll_results', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function getResults(int $id): JsonResponse
+    {
+        $user = $this->user();
+        $message = $this->em->getRepository(Message::class)->find($id);
+        if (!$message instanceof Message || $message->getTypeMessage() !== Message::TYPE_SONDAGE) {
+            throw new NotFoundHttpException('Sondage introuvable.');
+        }
+        $this->assertParticipant($message, $user);
+
+        return new JsonResponse($this->results($message, $user));
+    }
+
+    private function results(Message $message, User $user): array
+    {
+        $options = $message->getPayload()['options'] ?? [];
+        $votes = $this->em->getRepository(PollVote::class)->findBy(['message' => $message]);
+        $counts = array_fill(0, count($options), 0);
+        $mine = null;
+        foreach ($votes as $vote) {
+            if (!$vote instanceof PollVote) continue;
+            $idx = $vote->getOptionIndex();
+            if (isset($counts[$idx])) $counts[$idx]++;
+            if ($vote->getUser()?->getId() === $user->getId()) $mine = $idx;
+        }
+        $total = array_sum($counts);
+        $out = [];
+        foreach ($options as $i => $label) {
+            $out[] = [
+                'index' => $i,
+                'label' => $label,
+                'votes' => $counts[$i] ?? 0,
+                'percentage' => $total > 0 ? (int) round(($counts[$i] / $total) * 100) : 0,
+            ];
+        }
+
+        return ['messageId' => $message->getId(), 'options' => $out, 'totalVotes' => $total, 'myOption' => $mine];
+    }
+
+    private function broadcast(Message $message, array $result): void
+    {
+        $conv = $message->getConversation();
+        if (!$conv) return;
+        $targets = array_values(array_map(
+            static fn (User $u): string => (string) $u->getId(),
+            array_filter($conv->getParticipants()->toArray(), static fn (User $u): bool => $u->getId() !== $message->getExpediteur()?->getId()),
+        ));
+        if ($targets) {
+            $this->bus->dispatch(new WebSocketNotification(
+                event: 'message.reaction',
+                payload: ['_type' => 'poll.updated', 'messageId' => $message->getId(), 'conversationId' => (string) $conv->getId()] + $result,
+                targetUserIds: $targets,
+            ));
+        }
+    }
+
+    private function assertParticipant(Message $message, User $user): void
+    {
+        $conv = $message->getConversation();
+        if (!$conv instanceof Conversation || (!$conv->getParticipants()->contains($user))) {
+            throw new AccessDeniedHttpException('Vous ne participez pas à cette conversation.');
+        }
+    }
+
+    private function user(): User
+    {
+        $u = $this->getUser();
+        if (!$u instanceof User) throw new AccessDeniedHttpException('Authentification requise.');
+        return $u;
+    }
+}

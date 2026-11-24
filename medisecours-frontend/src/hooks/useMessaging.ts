@@ -16,7 +16,7 @@ export const CONVERSATIONS_KEY = '/api/conversations'
 export const messagesKey = (conversationId: number | string) =>
   `/api/messages?conversation=/api/conversations/${conversationId}&order[createdAt]=DESC&order[id]=DESC&itemsPerPage=30&page=1`
 
-export type MessageType = 'TEXTE' | 'VOIX' | 'IMAGE' | 'VIDEO' | 'FICHIER' | 'LOCALISATION' | 'CONTACT' | 'INTERACTIF' | 'APPEL' | 'SYSTEME'
+export type MessageType = 'TEXTE' | 'VOIX' | 'IMAGE' | 'VIDEO' | 'FICHIER' | 'LOCALISATION' | 'CONTACT' | 'INTERACTIF' | 'APPEL' | 'SYSTEME' | 'SONDAGE' | 'STICKER'
 
 export interface ChatMessage {
   id: number
@@ -199,6 +199,31 @@ export function useMessaging(activeConversationId?: number | null) {
     return response.data.items as ChatMessage[]
   }, [])
 
+  /** Vote sur un sondage, avec bascule et retrait. */
+  const votePoll = useCallback(async (messageId: number, option: number) => {
+    const response = await api.post(`/api/messages/${messageId}/poll/vote`, { option })
+    if (activeConversationId) await mutateGlobal(messagesKey(activeConversationId))
+    return response.data
+  }, [activeConversationId])
+
+  const resultsPoll = useCallback(async (messageId: number) => {
+    const response = await api.get(`/api/messages/${messageId}/poll/results`)
+    return response.data
+  }, [])
+
+  /** Transfert d'un message vers une autre conversation autorisée. */
+  const forward = useCallback(async (messageId: number, targetConversationId: number) => {
+    const original = messages.find((m) => m.id === messageId)
+    if (!original) throw new Error('Message introuvable.')
+    const options: { typeMessage?: MessageType; media?: string; dureeVoix?: number; payload?: Record<string, unknown> } = {
+      typeMessage: original.typeMessage,
+      payload: original.payload ?? undefined,
+      dureeVoix: original.dureeVoix ?? undefined,
+    }
+    if (original.media?.['@id']) options.media = original.media['@id']
+    return sendMessage(targetConversationId, original.contenu ?? '', options)
+  }, [messages, sendMessage])
+
   return {
     conversations: conversationList,
     messages,
@@ -211,6 +236,9 @@ export function useMessaging(activeConversationId?: number | null) {
     sendTyping,
     uploadMedia,
     search,
+    votePoll,
+    resultsPoll,
+    forward,
     refresh: () => { mutateConversations(); if (activeConversationId) mutateGlobal(messagesKey(activeConversationId)) },
     mutateMessages,
   }

@@ -270,7 +270,7 @@ export default function MedecinHeader() {
 
       {/* Messagerie : ouvre la conversation avec le compteur de non-lus */}
       <button
-        onClick={() => router.push('/medecin/chat')}
+        onClick={() => router.push('/medecin/messages')}
         className="relative flex h-10 w-10 items-center justify-center rounded-xl transition hover:bg-[#F3F4F6]"
         aria-label={t('medecin.sidebar.messages')}
         title={t('medecin.sidebar.messages')}

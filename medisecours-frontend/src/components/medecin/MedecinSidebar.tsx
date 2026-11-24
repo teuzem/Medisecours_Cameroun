@@ -52,7 +52,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     labelKey: 'medecin.sidebar.communication',
     items: [
-      { href: '/medecin/chat', labelKey: 'medecin.sidebar.messages', icon: MessageCircle, badge: 'unread' },
+      { href: '/medecin/messages', labelKey: 'medecin.sidebar.messages', icon: MessageCircle, badge: 'unread' },
       { href: '/medecin/notifications', labelKey: 'medecin.sidebar.notifications', icon: Bell, badge: 'notifications' },
     ],
   },
@@ -87,7 +87,7 @@ export default function MedecinSidebar({ setMobileOpen }: { setMobileOpen?: (ope
   const { unreadCount, pendingConsultationCount, notificationCount } = useNotification()
   const { t } = useTranslation()
 
-  const onMessages = pathname.startsWith('/medecin/messages')
+  const onMessages = pathname.startsWith('/medecin/messages') || pathname.startsWith('/medecin/chat')
   const displayUnread = onMessages ? 0 : unreadCount
   const isActive = (href: string, exact?: boolean) => exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`)
 

@@ -40,7 +40,7 @@ export default function Navbar({ breadcrumb = true, showMobileBar = true }: { br
   const isPatientAccount = staffHome === '/patient'
   const accountHref = isStaff || isPatientAccount ? staffHome : '/profil'
   const accountLabel = isStaff || isPatientAccount ? t('visitor.nav.myDashboard') : t('visitor.nav.myProfile')
-  const messagesHref = isMedecin ? '/medecin/messages' : '/messages'
+  const messagesHref = isMedecin ? '/medecin/messages' : isPersonnel ? '/chat' : isAuthenticated && staffHome === '/patient' ? '/patient/messages' : '/messages'
   const notificationsHref = isMedecin ? '/medecin/notifications' : '/notifications'
   const profileHref = isMedecin ? '/medecin/profil' : isPersonnel ? '/personnel/profil' : '/profil'
   const fullName = [user?.prenom, user?.nom].filter(Boolean).join(' ')

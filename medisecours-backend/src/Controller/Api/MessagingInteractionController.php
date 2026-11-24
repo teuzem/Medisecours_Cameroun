@@ -237,6 +237,16 @@ class MessagingInteractionController extends AbstractController
         if (in_array($message->getTypeMessage(), [Message::TYPE_SYSTEME, Message::TYPE_APPEL], true)) {
             throw new BadRequestHttpException('Ce message ne peut pas être supprimé pour tous.');
         }
+
+        // Comportement WhatsApp : suppression définitive pour tout le monde
+        // uniquement tant que le message n'a pas été délivré. Une fois remis
+        // à un destinataire, seul le retrait local reste possible.
+        $delivered = $this->em->getRepository(\App\Entity\MessageReceipt::class)->findOneBy(['message' => $message]);
+        if ($delivered instanceof \App\Entity\MessageReceipt || $message->getStatut() !== Message::STATUT_ENVOYE) {
+            throw new BadRequestHttpException(
+                'Ce message a déjà été délivré. Vous pouvez uniquement le supprimer pour vous.'
+            );
+        }
         $limit = new \DateTimeImmutable('-' . self::DELETE_ALL_WINDOW_HOURS . ' hours');
         if ($message->getCreatedAt() < $limit) {
             throw new BadRequestHttpException('Le délai de suppression est dépassé.');

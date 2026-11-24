@@ -81,7 +81,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     labelKey: 'patient.layout.groupeCompte',
     items: [
-      { href: '/patient/chat', key: 'messages', icon: MessageCircle, badge: 'messages' },
+      { href: '/patient/messages', key: 'messages', icon: MessageCircle, badge: 'messages' },
       { href: '/patient/notifications', key: 'notifications', icon: Bell },
       { href: '/patient/securite', key: 'securite', icon: ShieldCheck },
       { href: '/patient/parametres', key: 'parametres', icon: Settings },
