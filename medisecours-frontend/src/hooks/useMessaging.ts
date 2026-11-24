@@ -12,7 +12,7 @@ import api from '@/api/axios'
 import { fetcher } from '@/lib/fetcher'
 import { UNREAD_MESSAGES_KEY } from '@/lib/keys'
 
-export const CONVERSATIONS_KEY = '/api/conversations'
+export const CONVERSATIONS_KEY = '/api/messaging/conversations'
 export const messagesKey = (conversationId: number | string) =>
   `/api/messages?conversation=/api/conversations/${conversationId}&order[createdAt]=DESC&order[id]=DESC&itemsPerPage=30&page=1`
 
@@ -46,6 +46,7 @@ export interface ChatMessage {
 export interface ChatConversation {
   id: number
   type?: string
+  estEpingle?: boolean
   titre?: string | null
   contexteLabel?: string
   updatedAt?: string
@@ -76,7 +77,7 @@ export function useMessaging(activeConversationId?: number | null) {
 
   const conversationList = useMemo<ChatConversation[]>(() => {
     const raw = conversations
-    const arr = Array.isArray(raw) ? raw : (raw?.['hydra:member'] ?? raw?.member ?? [])
+    const arr = Array.isArray(raw) ? raw : (raw?.items ?? raw?.['hydra:member'] ?? raw?.member ?? [])
     return arr as ChatConversation[]
   }, [conversations])
 

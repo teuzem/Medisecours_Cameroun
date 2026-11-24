@@ -76,6 +76,27 @@
     "shareLive": "Partager la localisation en direct",
     "shareCurrent": "Partager ma localisation actuelle",
     "nearby": "Lieux à proximité",
-    "noPosition": "Position indisponible"
+    "noPosition": "Position indisponible",
+    "newConversation": "Nouvelle discussion",
+    "selectMembers": "Ajouter des membres au groupe",
+    "selectMembersHint": "Les membres sont proposés selon votre périmètre de soin.",
+    "searchContactPlaceholder": "Rechercher par nom, numéro ou @nomdeprofil",
+    "newGroup": "Nouveau groupe",
+    "newContact": "Nouveau contact",
+    "newCommunity": "Nouvelle communauté",
+    "noContact": "Aucun contact disponible.",
+    "continue": "Continuer",
+    "addGroupIcon": "Ajouter une icône au groupe",
+    "groupSubject": "Sujet du groupe (facultatif)",
+    "ephemeralMessages": "Messages éphémères",
+    "yes": "Oui",
+    "no": "Non",
+    "groupPermissions": "Autorisations du groupe",
+    "everyone": "Tous",
+    "adminsOnly": "Admins seulement",
+    "members": "Membres",
+    "groupNameRequired": "Le nom du groupe est obligatoire.",
+    "groupCreated": "Groupe créé.",
+    "directHint": "Cette conversation sera disponible depuis un acte de soin."
   }
 }

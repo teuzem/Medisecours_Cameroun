@@ -6,7 +6,6 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import Image from 'next/image'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowLeft, BadgeCheck, BarChart3, Camera, CheckCheck, ChevronLeft, ChevronRight,
@@ -17,6 +16,7 @@ import {
 import { useAuth } from '@/hooks/useAuth'
 import { useMessaging, type ChatConversation, type ChatMessage } from '@/hooks/useMessaging'
 import { useNotification } from '@/contexts/NotificationContext'
+import api from '@/api/axios'
 import UserAvatar from './UserAvatar'
 import AttachmentMenu from './AttachmentMenu'
 import ContactPickerModal, { type SharedContact } from './ContactPickerModal'
@@ -24,6 +24,8 @@ import LocationPickerModal, { type SharedLocation } from './LocationPickerModal'
 import PollCreateModal from './PollCreateModal'
 import EmojiPicker from './EmojiPicker'
 import VoicePlayer from './VoicePlayer'
+import NewConversationModal from './NewConversationModal'
+import CreateGroupModal from './CreateGroupModal'
 import styles from './WhatsAppChat.module.css'
 
 type Role = 'patient' | 'medecin' | 'personnel' | 'admin' | 'etablissement'
@@ -71,6 +73,10 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [page, setPage] = useState(1)
   const [mobileChat, setMobileChat] = useState(false)
   const [pollResults, setPollResults] = useState<Record<number, any>>({})
+  const [filterCounts, setFilterCounts] = useState<Record<string, number>>({ toutes: 0, nonlues: 0, favoris: 0, groupes: 0 })
+  const [showNewConversation, setShowNewConversation] = useState(false)
+  const [groupDraft, setGroupDraft] = useState<{ contacts: any[]; community: boolean } | null>(null)
+  const [canCreateGroup, setCanCreateGroup] = useState(false)
   const [recording, setRecording] = useState(false)
   const [recordSeconds, setRecordSeconds] = useState(0)
   const recorderRef = useRef<MediaRecorder | null>(null)
@@ -85,6 +91,15 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   } = useMessaging(activeId)
 
   const active = conversations.find((c) => c.id === activeId) ?? null
+
+  const loadFilters = useCallback(() => {
+    void api.get('/api/messaging/filters').then((r) => setFilterCounts(r.data)).catch(() => {})
+  }, [])
+
+  useEffect(() => { loadFilters() }, [loadFilters, conversations.length])
+  useEffect(() => {
+    void api.get('/api/messaging/contacts').then((r) => setCanCreateGroup(!!r.data.canCreateGroup)).catch(() => {})
+  }, [])
 
   useEffect(() => subscribeToMessages((p: any) => {
     if (p?.event === 'typing' || p?._type === 'typing') {
@@ -184,8 +199,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       const p = peerOf(c, meId)
       if (!`${p?.prenom ?? ''} ${p?.nom ?? ''} ${c.contexteLabel ?? ''}`.toLowerCase().includes(q)) return false
     }
-    if (filter === 'favoris') return false
-    if (filter === 'groupes') return c.participants?.length > 2
+    if (filter === 'favoris') return (c as any).estEpingle === true
+    if (filter === 'groupes') return ['GROUPE', 'COMMUNAUTE', 'EQUIPE_SOINS'].includes(c.type ?? '') || (c.participants?.length ?? 0) > 2
     return true
   })
 
@@ -314,11 +329,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       <aside className={`${styles.listPane} ${mobileChat ? styles.mobileHidden : ''}`}>
         <div className={styles.listHeader}>
           <div className={styles.listTitleRow}>
-            <h2 className={styles.listTitle}>
-              <Image src="/brand/medisecours-logo.png" alt="MediSecours+" width={26} height={26} className={styles.brandLogo} />
-              MediSecours+
-            </h2>
-            <button className={styles.addBtn} title={t('messaging.newChat', 'Nouvelle discussion')}><Plus size={20} /></button>
+            <h2 className={styles.listTitle}>MediSecours+</h2>
+            <button className={styles.addBtn} title={t('messaging.newChat', 'Nouvelle discussion')} onClick={() => setShowNewConversation(true)}><Plus size={20} /></button>
           </div>
           <div className={styles.searchRow}>
             <Search size={17} color="#8696a0" />
@@ -326,7 +338,9 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           </div>
           <div className={styles.filterRow}>
             {([['toutes', t('messaging.filterAll', 'Toutes')], ['nonlues', t('messaging.filterUnread', 'Non lues')], ['favoris', t('messaging.filterFavorites', 'Favoris')], ['groupes', t('messaging.filterGroups', 'Groupes')]] as const).map(([k, label]) => (
-              <button key={k} className={`${styles.filterChip} ${filter === k ? styles.filterChipActive : ''}`} onClick={() => setFilter(k)}>{label}</button>
+              <button key={k} className={`${styles.filterChip} ${filter === k ? styles.filterChipActive : ''}`} onClick={() => setFilter(k)}>
+                {label}{(filterCounts[k] ?? 0) > 0 ? ` ${filterCounts[k]}` : ''}
+              </button>
             ))}
           </div>
         </div>
@@ -446,6 +460,38 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         if (activeId) void sendMessage(activeId, question, { typeMessage: 'SONDAGE', payload: { question, options } })
         setShowPoll(false)
       }} />}
+      {showNewConversation && (
+        <NewConversationModal
+          canCreateGroup={canCreateGroup}
+          onClose={() => setShowNewConversation(false)}
+          onDirect={(contact) => {
+            setShowNewConversation(false)
+            void api.get('/api/messaging/conversations').then((r) => {
+              const found = (r.data.items ?? r.data['hydra:member'] ?? r.data ?? []).find((c: any) =>
+                (c.participants ?? []).some((p: any) => String(p.id) === String(contact.id)))
+              if (found) setActiveId(found.id)
+              else notify?.(t('messaging.directHint', 'Ouvrez la conversation depuis un acte de soin.'), 'error')
+            }).catch(() => {})
+          }}
+          onNewGroup={(contacts, community) => {
+            setShowNewConversation(false)
+            setGroupDraft({ contacts, community })
+          }}
+        />
+      )}
+      {groupDraft && (
+        <CreateGroupModal
+          initial={groupDraft.contacts}
+          community={groupDraft.community}
+          onClose={() => setGroupDraft(null)}
+          onCreated={(conv) => {
+            setGroupDraft(null)
+            setActiveId(conv.id)
+            loadFilters()
+            notify?.(t('messaging.groupCreated', 'Groupe créé.'))
+          }}
+        />
+      )}
       {editId !== null && (
         <div className={styles.modalBackdrop} onClick={() => setEditId(null)}>
           <div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>

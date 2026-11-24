@@ -39,7 +39,11 @@ final class MessagingAuthorizationChecker
         }
 
         $patients = array_values(array_filter($users, static fn (User $u): bool => $u instanceof Patient));
-        if (count($patients) > 1) {
+        $isGroup = in_array($type, [Conversation::TYPE_GROUPE, Conversation::TYPE_COMMUNAUTE], true);
+        // La messagerie directe entre patients reste interdite. Les groupes et
+        // communautés sont créés par une autorité de soin et peuvent régir
+        // plusieurs patients dans un périmètre d'établissement contrôlé.
+        if (!$isGroup && count($patients) > 1) {
             return $this->deny('La messagerie entre patients est interdite.');
         }
 
@@ -49,6 +53,9 @@ final class MessagingAuthorizationChecker
             }
         }
 
+        if ($isGroup) {
+            return $this->canCreateGroup($users, $context);
+        }
         if ($type === Conversation::TYPE_SOS) {
             return $this->canCreateSos($users, $context);
         }
@@ -85,6 +92,52 @@ final class MessagingAuthorizationChecker
         }
         if (!$this->hasCareRelationship($patient, $professional)) {
             return $this->deny('Aucune relation de soin active entre ces deux personnes.');
+        }
+
+        return $this->allow();
+    }
+
+    /**
+     * Groupes et communautés : seuls les managers d'établissement, médecins
+     * validés et personnels soignants validés peuvent en créer. Tous les
+     * membres doivent appartenir au périmètre de soin déclaré.
+     *
+     * @param list<User> $users
+     */
+    private function canCreateGroup(array $users, array $context): array
+    {
+        $creator = $context['creator'] ?? null;
+        if (!$creator instanceof User) {
+            return $this->deny('Créateur de groupe inconnu.');
+        }
+        $canCreate = $creator instanceof Medecin
+            || $creator instanceof PersonnelSante
+            || $creator->isPlatformAdmin()
+            || in_array('ROLE_ETABLISSEMENT', $creator->getRoles(), true);
+        if (!$canCreate) {
+            return $this->deny('Seuls les professionnels de santé et les responsables d’établissement peuvent créer un groupe.');
+        }
+        if ($creator instanceof Medecin && (!$creator->isEstValide() || !$creator->isActif())) {
+            return $this->deny('Le médecin n’est pas validé pour exercer.');
+        }
+        if ($creator instanceof PersonnelSante && !$creator->estValide()) {
+            return $this->deny('Le personnel de santé n’est pas validé.');
+        }
+        if (count($users) < 3) {
+            return $this->deny('Un groupe doit contenir au moins trois participants.');
+        }
+
+        $etablissement = $context['etablissement'] ?? null;
+        if ($etablissement !== null) {
+            $centreId = (int) $etablissement->getId();
+            foreach ($users as $user) {
+                if ($user instanceof Patient) {
+                    continue;
+                }
+                if (!$this->belongsToEstablishment($user, $centreId)) {
+                    return $this->deny('Un membre n’appartient pas à cet établissement.');
+                }
+            }
         }
 
         return $this->allow();

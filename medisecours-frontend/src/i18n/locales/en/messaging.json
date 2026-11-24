@@ -76,6 +76,27 @@
     "shareLive": "Share live location",
     "shareCurrent": "Share my current location",
     "nearby": "Nearby places",
-    "noPosition": "Location unavailable"
+    "noPosition": "Location unavailable",
+    "newConversation": "New chat",
+    "selectMembers": "Add group members",
+    "selectMembersHint": "Members are suggested from your care scope.",
+    "searchContactPlaceholder": "Search by name, number or @username",
+    "newGroup": "New group",
+    "newContact": "New contact",
+    "newCommunity": "New community",
+    "noContact": "No contact available.",
+    "continue": "Continue",
+    "addGroupIcon": "Add group icon",
+    "groupSubject": "Group subject (optional)",
+    "ephemeralMessages": "Ephemeral messages",
+    "yes": "Yes",
+    "no": "No",
+    "groupPermissions": "Group permissions",
+    "everyone": "Everyone",
+    "adminsOnly": "Admins only",
+    "members": "Members",
+    "groupNameRequired": "The group name is required.",
+    "groupCreated": "Group created.",
+    "directHint": "This conversation will be available from a care act."
   }
 }

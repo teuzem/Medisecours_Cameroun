@@ -76,9 +76,12 @@ class Conversation
     public const TYPE_EQUIPE_SOINS = 'EQUIPE_SOINS';
     public const TYPE_SOS = 'SOS';
     public const TYPE_SUPPORT_ADMIN = 'SUPPORT_ADMIN';
+    public const TYPE_GROUPE = 'GROUPE';
+    public const TYPE_COMMUNAUTE = 'COMMUNAUTE';
 
     public const TYPES = [
-        self::TYPE_DIRECT_SOINS, self::TYPE_EQUIPE_SOINS, self::TYPE_SOS, self::TYPE_SUPPORT_ADMIN,
+        self::TYPE_DIRECT_SOINS, self::TYPE_EQUIPE_SOINS, self::TYPE_SOS,
+        self::TYPE_SUPPORT_ADMIN, self::TYPE_GROUPE, self::TYPE_COMMUNAUTE,
     ];
 
     #[ORM\Column(length: 30, options: ['default' => 'DIRECT_SOINS'])]
@@ -123,6 +126,10 @@ class Conversation
 
     #[ORM\Column(length: 160, nullable: true, unique: true)]
     private ?string $contexteKey = null;
+
+    #[ORM\Column(length: 40, nullable: true)]
+    #[Groups(['conversation:read'])]
+    private ?string $contexteKeyLabel = null;
 
     #[ORM\Column(nullable: true)]
     #[Groups(['conversation:read'])]
@@ -257,6 +264,8 @@ class Conversation
 
     public function getContexteKey(): ?string { return $this->contexteKey; }
     public function setContexteKey(?string $key): static { $this->contexteKey = $key; return $this; }
+    public function getContexteKeyLabel(): ?string { return $this->contexteKeyLabel; }
+    public function setContexteKeyLabel(?string $label): static { $this->contexteKeyLabel = $label; return $this; }
 
     public function getArchiveAt(): ?\DateTimeImmutable { return $this->archiveAt; }
     public function setArchiveAt(?\DateTimeImmutable $date): static { $this->archiveAt = $date; return $this; }

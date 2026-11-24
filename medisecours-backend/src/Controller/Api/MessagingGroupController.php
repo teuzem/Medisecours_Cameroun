@@ -1,0 +1,501 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller\Api;
+
+use App\Entity\AffiliationMedecin;
+use App\Entity\CentreDeSante;
+use App\Entity\Consultation;
+use App\Entity\Conversation;
+use App\Entity\ConversationParticipant;
+use App\Entity\DossierEvenement;
+use App\Entity\DossierMedical;
+use App\Entity\EtablissementEquipe;
+use App\Entity\Medecin;
+use App\Entity\Patient;
+use App\Entity\PersonnelSante;
+use App\Entity\User;
+use App\Repository\ConversationRepository;
+use App\Repository\EtablissementEquipeRepository;
+use App\Service\MessagingAuthorizationChecker;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\Routing\Annotation\Route;
+
+/**
+ * Contacts et groupes de la messagerie de santé.
+ *
+ * Le client ne choisit jamais librement ses destinataires : la liste des
+ * contacts est calculée côté serveur à partir du rôle et du périmètre de soin.
+ */
+class MessagingGroupController extends AbstractController
+{
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly EtablissementEquipeRepository $equipe,
+        private readonly ConversationRepository $conversations,
+        private readonly MessagingAuthorizationChecker $authorization,
+    ) {
+    }
+
+    /**
+     * Liste des contacts avec lesquels l'utilisateur peut discuter.
+     * Tri alphabétique par nom puis prénom, regroupé par lettre côté client.
+     */
+    #[Route('/api/messaging/contacts', name: 'api_messaging_contacts', methods: ['GET'])]
+    public function contacts(Request $request): JsonResponse
+    {
+        $user = $this->requireUser();
+        $q = trim((string) $request->query->get('q', ''));
+        $centre = $this->resolveCentre($user, $request);
+        $users = [];
+
+        if ($user instanceof Patient) {
+            // Un patient ne peut contacter que les professionnels ayant une
+            // relation de soin active avec lui.
+            $users = $this->professionalsForPatient($user);
+        } elseif ($user instanceof Medecin) {
+            $users = $this->patientsForMedecin($user);
+            $users = array_merge($users, $this->colleaguesForMedecin($user));
+        } elseif ($user instanceof PersonnelSante) {
+            $users = $this->patientsForPersonnel($user);
+            $users = array_merge($users, $this->colleaguesForPersonnel($user));
+        } elseif ($user->isPlatformAdmin() || in_array('ROLE_ETABLISSEMENT', $user->getRoles(), true)) {
+            if ($centre !== null) {
+                $users = $this->allEstablishmentMembers($centre);
+            }
+        }
+
+        // Déduplication et tri alphabétique.
+        $seen = [];
+        $items = [];
+        foreach ($users as $candidate) {
+            if (!$candidate instanceof User) {
+                continue;
+            }
+            $candidateId = (string) $candidate->getId();
+            if ($candidateId === (string) $user->getId() || isset($seen[$candidateId])) {
+                continue;
+            }
+            $seen[$candidateId] = true;
+            $items[] = $this->serializeContact($candidate);
+        }
+        if ($q !== '') {
+            $needle = mb_strtolower($q);
+            $items = array_values(array_filter($items, static function (array $c) use ($needle): bool {
+                return str_contains(mb_strtolower((string) ($c['displayName'] ?? '')), $needle)
+                    || str_contains(mb_strtolower((string) ($c['telephone'] ?? '')), $needle);
+            }));
+        }
+        usort($items, static fn (array $a, array $b): int => strcasecmp((string) $a['nom'], (string) $b['nom']) ?: strcasecmp((string) $a['prenom'], (string) $b['prenom']));
+
+        return new JsonResponse([
+            'items' => $items,
+            'total' => count($items),
+            'canCreateGroup' => $this->canCreateGroup($user),
+            'centre' => $centre ? ['id' => $centre->getId(), 'nom' => $centre->getNom()] : null,
+        ]);
+    }
+
+    /** Crée un groupe ou une communauté à partir d'une liste d'identifiants. */
+    #[Route('/api/messaging/groups', name: 'api_messaging_group_create', methods: ['POST'])]
+    public function createGroup(Request $request): JsonResponse
+    {
+        $creator = $this->requireUser();
+        if (!$this->canCreateGroup($creator)) {
+            throw new AccessDeniedHttpException('Votre rôle ne permet pas de créer un groupe.');
+        }
+        $data = $request->toArray();
+        $titre = trim((string) ($data['titre'] ?? ''));
+        if ($titre === '' || mb_strlen($titre) > 120) {
+            throw new BadRequestHttpException('Le nom du groupe est obligatoire (120 caractères maximum).');
+        }
+        $type = strtoupper((string) ($data['type'] ?? Conversation::TYPE_GROUPE));
+        if (!in_array($type, [Conversation::TYPE_GROUPE, Conversation::TYPE_COMMUNAUTE], true)) {
+            throw new BadRequestHttpException('Type de groupe inconnu.');
+        }
+        $ids = $data['userIds'] ?? [];
+        if (!is_array($ids) || count($ids) < 2) {
+            throw new BadRequestHttpException('Sélectionnez au moins deux membres.');
+        }
+        $ids = array_values(array_unique(array_map('strval', $ids)));
+        $users = [$creator];
+        foreach ($ids as $id) {
+            $member = $this->em->getRepository(User::class)->find($id);
+            if ($member instanceof User) {
+                $users[] = $member;
+            }
+        }
+        $dedup = [];
+        foreach ($users as $candidate) {
+            $dedup[(string) $candidate->getId()] = $candidate;
+        }
+        $users = array_values($dedup);
+
+        $centre = $this->resolveCentre($creator, $request);
+        $decision = $this->authorization->canCreate($users, $type, [
+            'creator' => $creator,
+            'etablissement' => $centre,
+        ]);
+        if (!$decision['ok']) {
+            throw new AccessDeniedHttpException($decision['motif']);
+        }
+
+        $suffix = $centre ? (string) $centre->getId() : 'global';
+        $contextKey = 'groupe|' . $suffix . '|' . mb_strtolower($titre) . '|' . implode(',', array_map(static fn (User $u): string => (string) $u->getId(), $users));
+
+        $this->conversations->acquirePairLock($contextKey);
+        try {
+            $existing = $this->conversations->findOneBy(['contexteKey' => $contextKey]);
+            if ($existing instanceof Conversation) {
+                return new JsonResponse(['conversation' => $this->serializeConversation($existing), 'created' => false]);
+            }
+
+            $conversation = (new Conversation())
+                ->setType($type)
+                ->setTitre($titre)
+                ->setContexteKey($contextKey)
+                ->setEtablissement($centre)
+                ->setContexteKeyLabel($type === Conversation::TYPE_COMMUNAUTE ? 'Communauté' : 'Groupe');
+            foreach ($users as $member) {
+                $conversation->addParticipant($member);
+                $row = (new ConversationParticipant())
+                    ->setConversation($conversation)
+                    ->setUser($member)
+                    ->setRole($member->getId() === $creator->getId()
+                        ? ConversationParticipant::ROLE_MODERATEUR
+                        : ConversationParticipant::ROLE_MEMBRE);
+                $conversation->addParticipantRow($row);
+                $this->em->persist($row);
+            }
+            $this->em->persist($conversation);
+            $this->em->flush();
+
+            return new JsonResponse(['conversation' => $this->serializeConversation($conversation), 'created' => true], 201);
+        } finally {
+            $this->conversations->releasePairLock($contextKey);
+        }
+    }
+
+    /** Ajoute des membres à un groupe existant (modérateurs uniquement). */
+    #[Route('/api/messaging/groups/{id}/members', name: 'api_messaging_group_members', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function addMembers(int $id, Request $request): JsonResponse
+    {
+        $user = $this->requireUser();
+        $conversation = $this->em->getRepository(Conversation::class)->find($id);
+        if (!$conversation instanceof Conversation || !in_array($conversation->getType(), [Conversation::TYPE_GROUPE, Conversation::TYPE_COMMUNAUTE], true)) {
+            throw new BadRequestHttpException('Groupe introuvable.');
+        }
+        $row = $this->authorization->findParticipantRow($conversation, $user);
+        if ($row === null || $row->getRole() !== ConversationParticipant::ROLE_MODERATEUR) {
+            throw new AccessDeniedHttpException('Seuls les modérateurs peuvent ajouter des membres.');
+        }
+
+        $data = $request->toArray();
+        $ids = $data['userIds'] ?? [];
+        if (!is_array($ids)) {
+            throw new BadRequestHttpException('Liste de membres invalide.');
+        }
+        $added = 0;
+        foreach ($ids as $memberId) {
+            $member = $this->em->getRepository(User::class)->find((string) $memberId);
+            if (!$member instanceof User || $conversation->getParticipants()->contains($member)) {
+                continue;
+            }
+            $conversation->addParticipant($member);
+            $newRow = (new ConversationParticipant())
+                ->setConversation($conversation)
+                ->setUser($member)
+                ->setRole(ConversationParticipant::ROLE_MEMBRE);
+            $conversation->addParticipantRow($newRow);
+            $this->em->persist($newRow);
+            $added++;
+        }
+        $conversation->setUpdatedAt(new \DateTimeImmutable());
+        $this->em->flush();
+
+        return new JsonResponse(['conversation' => $this->serializeConversation($conversation), 'added' => $added]);
+    }
+
+    /** Liste des conversations de l'utilisateur avec les champs de l'UI (épinglé, type). */
+    #[Route('/api/messaging/conversations', name: 'api_messaging_conversations', methods: ['GET'])]
+    public function myConversations(): JsonResponse
+    {
+        $user = $this->requireUser();
+        $rows = $this->em->getRepository(Conversation::class)->createQueryBuilder('c')
+            ->innerJoin('c.participants', 'p')
+            ->where('p = :user')
+            ->orderBy('c.updatedAt', 'DESC')
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->getResult();
+
+        $items = [];
+        foreach ($rows as $c) {
+            if (!$c instanceof Conversation) continue;
+            $data = $this->serializeConversation($c);
+            $row = $this->authorization->findParticipantRow($c, $user);
+            $data['estEpingle'] = $row?->isEstEpingle() ?? false;
+            $data['updatedAt'] = $c->getUpdatedAt()?->format('c');
+            $data['dernierMessage'] = $c->getDernierMessage() ? [
+                'id' => $c->getDernierMessage()->getId(),
+                'contenu' => $c->getDernierMessage()->getContenu(),
+                'typeMessage' => $c->getDernierMessage()->getTypeMessage(),
+                'createdAt' => $c->getDernierMessage()->getCreatedAt()?->format('c'),
+            ] : null;
+            $items[] = $data;
+        }
+
+        return new JsonResponse(['items' => $items, 'total' => count($items)]);
+    }
+
+    /** Marque une conversation comme épinglée pour l'utilisateur courant (alias). */
+    #[Route('/api/messaging/conversations/{id}/favorite', name: 'api_messaging_favorite', methods: ['PATCH'], requirements: ['id' => '\d+'])]
+    public function toggleFavorite(int $id): JsonResponse
+    {
+        return $this->togglePin($id);
+    }
+
+    /** Compteurs des filtres de la liste des conversations. */
+    #[Route('/api/messaging/filters', name: 'api_messaging_filters', methods: ['GET'])]
+    public function filterCounts(): JsonResponse
+    {
+        $user = $this->requireUser();
+        $conversations = $this->em->getRepository(Conversation::class)->createQueryBuilder('c')
+            ->innerJoin('c.participants', 'p')
+            ->where('p = :user')
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->getResult();
+
+        $unread = 0; $groups = 0; $favorites = 0; $all = 0;
+        foreach ($conversations as $c) {
+            if (!$c instanceof Conversation) continue;
+            $all++;
+            $row = $this->authorization->findParticipantRow($c, $user);
+            if ($row?->isEstEpingle()) $favorites++;
+            if (in_array($c->getType(), [Conversation::TYPE_GROUPE, Conversation::TYPE_COMMUNAUTE, Conversation::TYPE_EQUIPE_SOINS], true)
+                || $c->getParticipants()->count() > 2) $groups++;
+            $received = $this->em->getRepository(\App\Entity\Message::class)->createQueryBuilder('m')
+                ->select('COUNT(m.id)')
+                ->where('m.conversation = :c')
+                ->andWhere('m.expediteur != :user')
+                ->andWhere("m.statut != 'LU'")
+                ->andWhere('m.supprimePourTousAt IS NULL')
+                ->setParameter('c', $c)
+                ->setParameter('user', $user)
+                ->getQuery()->getSingleScalarResult();
+            $unread += (int) $received;
+        }
+
+        return new JsonResponse([
+            'toutes' => $all, 'nonlues' => $unread, 'favoris' => $favorites, 'groupes' => $groups,
+        ]);
+    }
+
+    /** Bascule l'épinglage d'une conversation pour l'utilisateur courant. */
+    #[Route('/api/messaging/conversations/{id}/pin', name: 'api_messaging_pin', methods: ['PATCH'], requirements: ['id' => '\d+'])]
+    public function togglePin(int $id): JsonResponse
+    {
+        $user = $this->requireUser();
+        $conversation = $this->em->getRepository(Conversation::class)->find($id);
+        if (!$conversation instanceof Conversation) {
+            throw new BadRequestHttpException('Conversation introuvable.');
+        }
+        $row = $this->authorization->findParticipantRow($conversation, $user);
+        if ($row === null) {
+            throw new AccessDeniedHttpException('Vous ne participez pas à cette conversation.');
+        }
+        $row->setEstEpingle(!$row->isEstEpingle());
+        $this->em->flush();
+
+        return new JsonResponse(['epingle' => $row->isEstEpingle()]);
+    }
+
+    // ---------------------------------------------------------------------
+    // Sources de contacts par rôle
+    // ---------------------------------------------------------------------
+
+    /** @return list<User> */
+    private function professionalsForPatient(Patient $patient): array
+    {
+        $rows = $this->em->createQueryBuilder()
+            ->select('DISTINCT c.medecin')
+            ->from(Consultation::class, 'c')
+            ->where('c.patient = :patient')
+            ->andWhere('c.medecin IS NOT NULL')
+            ->setParameter('patient', $patient)
+            ->getQuery()
+            ->getResult();
+
+        $users = array_values(array_filter($rows, static fn ($u): bool => $u instanceof User));
+        foreach ($this->em->getRepository(PersonnelSante::class)->findBy(['statutValidation' => 'VALIDE'], null, 100) as $staff) {
+            if ($staff->getEtablissement() !== null) {
+                $users[] = $staff;
+            }
+        }
+
+        return $users;
+    }
+
+    /** @return list<User> */
+    private function patientsForMedecin(Medecin $medecin): array
+    {
+        return $this->em->getRepository(User::class)->findActivePatientsForMedecin($medecin, null);
+    }
+
+    /** @return list<User> */
+    private function colleaguesForMedecin(Medecin $medecin): array
+    {
+        $users = [];
+        foreach ($this->em->getRepository(AffiliationMedecin::class)->findBy(['medecin' => $medecin, 'statut' => 'ACCEPTEE']) as $affiliation) {
+            $centre = $affiliation->getEtablissement();
+            if ($centre === null) continue;
+            foreach ($this->em->getRepository(PersonnelSante::class)->findBy(['etablissement' => $centre, 'statutValidation' => 'VALIDE'], null, 100) as $staff) {
+                $users[] = $staff;
+            }
+        }
+
+        return $users;
+    }
+
+    /** @return list<User> */
+    private function patientsForPersonnel(PersonnelSante $personnel): array
+    {
+        $centre = $personnel->getEtablissement();
+        if ($centre === null) return [];
+
+        // Patients du centre (dossier médical ouvert).
+        $users = [];
+        foreach ($this->em->getRepository(DossierMedical::class)->findBy(['centre' => $centre], null, 200) as $dossier) {
+            $patient = $dossier->getPatient();
+            if ($patient instanceof User) $users[] = $patient;
+        }
+        // Patients dont ce personnel est l'auteur d'un acte.
+        $acted = $this->em->createQueryBuilder()
+            ->select('DISTINCT e.patient')
+            ->from(DossierEvenement::class, 'e')
+            ->where('e.auteur = :user')
+            ->setParameter('user', $personnel)
+            ->getQuery()
+            ->getResult();
+        foreach ($acted as $patient) {
+            if ($patient instanceof User) $users[] = $patient;
+        }
+
+        return $users;
+    }
+
+    /** @return list<User> */
+    private function colleaguesForPersonnel(PersonnelSante $personnel): array
+    {
+        $centre = $personnel->getEtablissement();
+        if ($centre === null) return [];
+        $users = [];
+        foreach ($this->em->getRepository(PersonnelSante::class)->findBy(['etablissement' => $centre, 'statutValidation' => 'VALIDE'], null, 100) as $staff) {
+            $users[] = $staff;
+        }
+        foreach ($this->em->getRepository(AffiliationMedecin::class)->findBy(['etablissement' => $centre, 'statut' => 'ACCEPTEE'], null, 100) as $affiliation) {
+            $medecin = $affiliation->getMedecin();
+            if ($medecin instanceof User) $users[] = $medecin;
+        }
+
+        return $users;
+    }
+
+    /** @return list<User> */
+    private function allEstablishmentMembers(CentreDeSante $centre): array
+    {
+        $users = [];
+        foreach ($this->em->getRepository(DossierMedical::class)->findBy(['centre' => $centre], null, 300) as $dossier) {
+            $patient = $dossier->getPatient();
+            if ($patient instanceof User) $users[] = $patient;
+        }
+        foreach ($this->em->getRepository(PersonnelSante::class)->findBy(['etablissement' => $centre, 'statutValidation' => 'VALIDE'], null, 200) as $staff) {
+            $users[] = $staff;
+        }
+        foreach ($this->em->getRepository(AffiliationMedecin::class)->findBy(['etablissement' => $centre, 'statut' => 'ACCEPTEE'], null, 200) as $affiliation) {
+            $medecin = $affiliation->getMedecin();
+            if ($medecin instanceof User) $users[] = $medecin;
+        }
+
+        return $users;
+    }
+
+    private function canCreateGroup(User $user): bool
+    {
+        return $user instanceof Medecin
+            || $user instanceof PersonnelSante
+            || $user->isPlatformAdmin()
+            || in_array('ROLE_ETABLISSEMENT', $user->getRoles(), true);
+    }
+
+    private function resolveCentre(User $user, Request $request): ?CentreDeSante
+    {
+        if ($user->isPlatformAdmin()) {
+            $id = $request->query->get('centre') ?? $request->request->get('centre');
+            if ($id) {
+                $centre = $this->em->getRepository(CentreDeSante::class)->find((int) $id);
+                if ($centre instanceof CentreDeSante) return $centre;
+            }
+        }
+        if ($user instanceof PersonnelSante) return $user->getEtablissement();
+        if (in_array('ROLE_ETABLISSEMENT', $user->getRoles(), true)) return $this->equipe->findManagedCentre($user);
+
+        return null;
+    }
+
+    private function serializeContact(User $user): array
+    {
+        $type = $user instanceof Patient ? 'patient' : ($user instanceof Medecin ? 'medecin' : ($user instanceof PersonnelSante ? 'personnel' : 'utilisateur'));
+        $role = $user instanceof PersonnelSante ? $user->getTypePersonnel() : null;
+        return [
+            'id' => (string) $user->getId(),
+            'nom' => $user->getNom(),
+            'prenom' => $user->getPrenom(),
+            'displayName' => trim(($user->getPrenom() ?? '') . ' ' . ($user->getNom() ?? '')),
+            'telephone' => $user->getTelephone(),
+            'photoProfil' => $user->getPhotoProfil(),
+            'type' => $type,
+            'role' => $role,
+            'specialite' => $user instanceof Medecin ? $user->getSpecialite() : null,
+            'etablissement' => $user instanceof PersonnelSante && $user->getEtablissement()
+                ? ['id' => $user->getEtablissement()->getId(), 'nom' => $user->getEtablissement()->getNom()]
+                : null,
+        ];
+    }
+
+    private function serializeConversation(Conversation $c): array
+    {
+        return [
+            'id' => $c->getId(),
+            'type' => $c->getType(),
+            'titre' => $c->getTitre(),
+            'etiquette' => $c->getContexteKeyLabel(),
+            'participants' => array_map(function (User $u): array {
+                return [
+                    'id' => (string) $u->getId(),
+                    'nom' => $u->getNom(),
+                    'prenom' => $u->getPrenom(),
+                    'photoProfil' => $u->getPhotoProfil(),
+                    'type' => $u instanceof Patient ? 'patient' : ($u instanceof Medecin ? 'medecin' : ($u instanceof PersonnelSante ? 'personnel' : 'utilisateur')),
+                ];
+            }, $c->getParticipants()->toArray()),
+            'createdAt' => $c->getCreatedAt()?->format('c'),
+        ];
+    }
+
+    private function requireUser(): User
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw new AccessDeniedHttpException('Authentification requise.');
+        }
+        return $user;
+    }
+}
