@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Loader2, MapPin, Navigation, RotateCcw, Search, X } from 'lucide-react'
 import { useGeolocation } from '@/hooks/useGeolocation'
+import LocationMap, { googleMapsUrl } from './LocationMap'
 import styles from './WhatsAppChat.module.css'
 
 export type SharedLocation = { latitude: number; longitude: number; label: string; accuracy?: number; mapsUrl: string; live?: boolean }
@@ -33,9 +34,7 @@ export default function LocationPickerModal({ onPick, onClose, onShareLive }: { 
 
   const lat = position?.lat
   const lng = position?.lng
-  const mapsUrl = lat !== undefined && lng !== undefined
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lng}`)}`
-    : ''
+  const mapsUrl = lat !== undefined && lng !== undefined ? googleMapsUrl(lat, lng) : ''
 
   return (
     <div className={styles.modalBackdrop} onClick={onClose}>
@@ -48,15 +47,12 @@ export default function LocationPickerModal({ onPick, onClose, onShareLive }: { 
 
         <div className={styles.locationSearch}><Search size={15} style={{ verticalAlign: 'middle', marginRight: 8 }} />{t('messaging.searchAddress', 'Cherchez ou saisissez une adresse')}</div>
 
-        <div className={styles.locationMapLarge}>
-          {loading && <div style={{ display: 'flex', gap: 8, alignItems: 'center', color: '#aeb8bd', fontSize: 13 }}><Loader2 size={16} className={styles.spin} /> {t('messaging.locating', 'Localisation en cours…')}</div>}
+        <div className={styles.locationMapLarge} style={{ padding: 0 }}>
+          {loading && <div style={{ position: 'absolute', inset: 0, zIndex: 2, display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', background: 'rgba(31,44,52,.6)', color: '#fff', fontSize: 13 }}><Loader2 size={16} className={styles.spin} /> {t('messaging.locating', 'Localisation en cours…')}</div>}
           {!loading && lat !== undefined && lng !== undefined && (
-            <>
-              <div style={{ position: 'absolute', inset: 0, backgroundImage: 'url(/images/whatsapp-bg.webp)', opacity: .08, backgroundSize: 'cover' }} />
-              <a href={mapsUrl} target="_blank" rel="noreferrer" style={{ position: 'relative', width: 46, height: 46, borderRadius: '50%', background: '#00a884', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 3px 12px rgba(0,0,0,.35)' }}><MapPin size={24} color="#fff" /></a>
-            </>
+            <LocationMap latitude={lat} longitude={lng} label={address || label} height={320} interactive />
           )}
-          {error && <p style={{ color: '#ff8a80', fontSize: 12, padding: 16, textAlign: 'center' }}>{error}</p>}
+          {error && <p style={{ position: 'absolute', zIndex: 3, color: '#ff8a80', fontSize: 12, padding: 16, textAlign: 'center', width: '100%' }}>{error}</p>}
         </div>
 
         <div className={styles.locationActions}>

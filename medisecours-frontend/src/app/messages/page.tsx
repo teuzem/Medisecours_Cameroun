@@ -14,7 +14,7 @@ export default function MessagesPage() {
   const role = isMedecin ? 'medecin' : isPersonnel ? 'personnel' : (isAdmin || isEtablissement) ? 'admin' : 'patient'
 
   return (
-    <main style={{ padding: '16px', height: 'calc(100vh - 4.5rem)' }}>
+    <main style={{ padding: '16px', height: 'calc(100vh - 4.5rem)', minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       <WhatsAppChat
         role={role}
         notify={(message, kind) => kind === 'error' ? toast.error(message) : toast.success(message)}

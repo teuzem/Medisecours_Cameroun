@@ -3,8 +3,9 @@
 .shell {
   display: grid;
   grid-template-columns: 400px 1fr;
-  height: calc(100vh - 5.5rem);
-  min-height: 600px;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
   background: #fff;
   border-radius: 12px;
   overflow: hidden;
@@ -85,7 +86,7 @@
 .contextChip { display: inline-block; margin-top: 4px; font-size: 10px; color: #075e54; background: #d9fdd3; border-radius: 4px; padding: 2px 6px; }
 
 /* ---------- Panneau chat ---------- */
-.chatPane { position: relative; display: flex; flex-direction: column; min-width: 0; background: #efeae2; }
+.chatPane { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100%; overflow: hidden; background: #efeae2; }
 
 .chatHeader {
   display: flex; align-items: center; gap: 10px; padding: 8px 16px;
@@ -97,13 +98,13 @@
 
 /* Fond WhatsApp réel, avec opacité fidèle à la capture */
 .wallpaper {
-  position: absolute; inset: 0;
+  position: absolute; inset: 0; pointer-events: none;
   background-image: url('/images/whatsapp-bg.webp');
   background-size: 760px 1396px; background-repeat: repeat; background-position: top center;
   opacity: .45;
 }
 
-.messagesScroll { position: relative; z-index: 1; flex: 1; overflow-y: auto; padding: 12px 6% 10px; }
+.messagesScroll { position: relative; z-index: 1; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 6% 10px; }
 .dateDivider { display: flex; justify-content: center; margin: 10px 0 16px; }
 .dateChip { background: #fff; color: #667781; font-size: 11.5px; font-weight: 500; padding: 6px 13px; border-radius: 7px; box-shadow: 0 1px 1px rgba(0,0,0,.05); }
 
@@ -127,6 +128,9 @@
 .bubble.system { background: #fdf3c6; color: #5c4b00; }
 .bubble.deleted { font-style: italic; color: #667781; }
 .bubble.accent { box-shadow: inset 3px 0 0 #d97706, 0 1px .5px rgba(0,0,0,.08); }
+.bubble.pinned { box-shadow: inset 3px 0 0 #00a884, 0 1px .5px rgba(0,0,0,.08); }
+.bubble.important { box-shadow: inset 3px 0 0 #f5c518, 0 1px .5px rgba(0,0,0,.08); }
+.bubble.important.pinned { box-shadow: inset 6px 0 0 #00a884, inset 3px 0 0 #f5c518, 0 1px .5px rgba(0,0,0,.08); }
 .bubbleText { white-space: pre-wrap; }
 .bubbleMeta { display: flex; align-items: center; justify-content: flex-end; gap: 3px; margin-top: 2px; font-size: 10px; color: #667781; float: right; clear: both; }
 .tick { color: #8696a0; }

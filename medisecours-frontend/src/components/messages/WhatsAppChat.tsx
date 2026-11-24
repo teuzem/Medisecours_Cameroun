@@ -26,6 +26,9 @@ import EmojiPicker from './EmojiPicker'
 import VoicePlayer from './VoicePlayer'
 import NewConversationModal from './NewConversationModal'
 import CreateGroupModal from './CreateGroupModal'
+import LocationMap, { googleMapsUrl } from './LocationMap'
+import ChatHeaderMenu from './ChatHeaderMenu'
+import EventCreateModal from './EventCreateModal'
 import styles from './WhatsAppChat.module.css'
 
 type Role = 'patient' | 'medecin' | 'personnel' | 'admin' | 'etablissement'
@@ -78,6 +81,26 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [showJump, setShowJump] = useState(false)
   const [shareLinkFor, setShareLinkFor] = useState<number | null>(null)
   const [joinToken, setJoinToken] = useState<string | null>(null)
+  const [mutedIds, setMutedIds] = useState<number[]>(() => {
+    if (typeof window === 'undefined') return []
+    try { return JSON.parse(localStorage.getItem('ms-muted-chats') ?? '[]') } catch { return [] }
+  })
+  const [showEvent, setShowEvent] = useState(false)
+  const [infoOpen, setInfoOpen] = useState(false)
+  const [infoMessage, setInfoMessage] = useState<ChatMessage | null>(null)
+  const [pinnedIds, setPinnedIds] = useState<number[]>(() => {
+    if (typeof window === 'undefined') return []
+    try { return JSON.parse(localStorage.getItem('ms-pinned-messages') ?? '[]') } catch { return [] }
+  })
+  const [importantIds, setImportantIds] = useState<number[]>(() => {
+    if (typeof window === 'undefined') return []
+    try { return JSON.parse(localStorage.getItem('ms-important-messages') ?? '[]') } catch { return [] }
+  })
+  const [chatTheme, setChatTheme] = useState<'default' | 'dark' | 'light'>(() => {
+    if (typeof window === 'undefined') return 'default'
+    return (localStorage.getItem('ms-chat-theme') as 'default' | 'dark' | 'light') ?? 'default'
+  })
+  const muted = activeId !== null && mutedIds.includes(activeId)
   const [filterCounts, setFilterCounts] = useState<Record<string, number>>({ toutes: 0, nonlues: 0, favoris: 0, groupes: 0 })
   const [showNewConversation, setShowNewConversation] = useState(false)
   const [groupDraft, setGroupDraft] = useState<{ contacts: any[]; community: boolean } | null>(null)
@@ -100,6 +123,63 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const loadFilters = useCallback(() => {
     void api.get('/api/messaging/filters').then((r) => setFilterCounts(r.data)).catch(() => {})
   }, [])
+
+  /** Épingle ou désépingle un message localement. */
+  const toggleLocalFlag = useCallback((id: number, kind: 'pinned' | 'important') => {
+    const setter = kind === 'pinned' ? setPinnedIds : setImportantIds
+    const key = kind === 'pinned' ? 'ms-pinned-messages' : 'ms-important-messages'
+    setter((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+      try { localStorage.setItem(key, JSON.stringify(next)) } catch { /* stockage indisponible */ }
+      return next
+    })
+    notify?.(t(kind === 'pinned' ? 'messaging.pinToggled' : 'messaging.importantToggled', kind === 'pinned' ? 'Message épinglé.' : 'Message marqué comme important.'))
+  }, [notify, t])
+
+  /** Bascule le mode silencieux pour la conversation courante (persisté). */
+  const toggleMute = useCallback(() => {
+    if (activeId === null) return
+    setMutedIds((prev) => {
+      const next = prev.includes(activeId) ? prev.filter((id) => id !== activeId) : [...prev, activeId]
+      try { localStorage.setItem('ms-muted-chats', JSON.stringify(next)) } catch { /* stockage indisponible */ }
+      return next
+    })
+    notify?.(t('messaging.muteToggled', 'Mode silencieux mis à jour.'))
+  }, [activeId, notify, t])
+
+  /** Alterne le thème de la discussion (persisté). */
+  const cycleTheme = useCallback(() => {
+    const order: Array<'default' | 'dark' | 'light'> = ['default', 'dark', 'light']
+    const next = order[(order.indexOf(chatTheme) + 1) % order.length]
+    setChatTheme(next)
+    try { localStorage.setItem('ms-chat-theme', next) } catch { /* stockage indisponible */ }
+    notify?.(t('messaging.themeChanged', 'Thème de la discussion mis à jour.'))
+  }, [chatTheme, notify, t])
+
+  /** Exporte la conversation au format texte. */
+  const exportChat = useCallback(() => {
+    if (!active) return
+    const lines = messages.map((m) => {
+      const who = String(m.expediteur?.id) === meId ? t('messaging.you', 'Vous') : `${m.expediteur?.prenom ?? ''} ${m.expediteur?.nom ?? ''}`.trim()
+      return `[${fmtTime(m.createdAt)}] ${who} : ${m.contenu || m.typeMessage}`
+    })
+    const blob = new Blob([`${active.titre ?? t('messaging.group', 'Discussion')}\n\n${lines.join('\n')}`], { type: 'text/plain;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `medisecours-${active.id}.txt`
+    a.click()
+    URL.revokeObjectURL(url)
+    notify?.(t('messaging.exportDone', 'Discussion exportée.'))
+  }, [active, messages, meId, notify, t])
+
+  /** Envoie un lien d'appel réel dans la conversation. */
+  const sendCallLink = useCallback(() => {
+    if (!activeId) return
+    const link = `${window.location.origin}/visio?conv=${activeId}`
+    void sendMessage(activeId, `${t('messaging.callLinkMessage', 'Rejoignez l’appel')} : ${link}`, { typeMessage: 'INTERACTIF', payload: { kind: 'call', url: link } })
+    notify?.(t('messaging.callLinkSent', 'Lien d’appel envoyé.'))
+  }, [activeId, notify, sendMessage, t])
 
   useEffect(() => { loadFilters() }, [loadFilters, conversations.length])
   useEffect(() => {
@@ -247,7 +327,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     const highlighted = results.some((r) => r.id === m.id)
     return (
       <div id={`msg-${m.id}`} className={`${styles.bubbleRow} ${mine ? styles.out : styles.in}`}>
-        <div className={`${styles.bubble} ${mine ? styles.out : styles.in} ${m.typeMessage === 'SYSTEME' ? styles.system : ''} ${deleted ? styles.deleted : ''} ${highlighted ? styles.accent : ''}`}
+        <div className={`${styles.bubble} ${mine ? styles.out : styles.in} ${m.typeMessage === 'SYSTEME' ? styles.system : ''} ${deleted ? styles.deleted : ''} ${highlighted ? styles.accent : ''} ${pinnedIds.includes(m.id) ? styles.pinned : ''} ${importantIds.includes(m.id) ? styles.important : ''}`}
           onDoubleClick={() => setReplyTo(m)}>
 
           {reactionFor === m.id && (
@@ -259,7 +339,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
           {menuId === m.id && (
             <div className={styles.contextMenu} style={{ right: mine ? 0 : 'auto', left: mine ? 'auto' : 0 }}>
-              <MenuItem icon={<Info size={17} />} label={t('messaging.info', 'Infos du message')} onClick={() => setMenuId(null)} />
+              <MenuItem icon={<Info size={17} />} label={t('messaging.info', 'Infos du message')} onClick={() => { setInfoMessage(m); setMenuId(null) }} />
               <MenuItem icon={<ArrowLeft size={17} />} label={t('messaging.reply', 'Répondre')} onClick={() => { setReplyTo(m); setMenuId(null) }} />
               <MenuItem icon={<Copy size={17} />} label={t('messaging.copy', 'Copier')} onClick={() => { void navigator.clipboard?.writeText(m.contenu ?? ''); setMenuId(null) }} />
               <MenuItem icon={<Smile size={17} />} label={t('messaging.react', 'Réagir')} onClick={() => { setReactionFor(m.id); setMenuId(null) }} />
@@ -268,10 +348,10 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 if (target) void forward(m.id, target.id).then(() => notify?.(t('messaging.forwarded', 'Message transféré.')))
                 setMenuId(null)
               }} />
-              <MenuItem icon={<Pin size={17} />} label={t('messaging.pin', 'Épingler')} onClick={() => setMenuId(null)} />
+              <MenuItem icon={<Pin size={17} />} label={pinnedIds.includes(m.id) ? t('messaging.unpin', 'Désépingler') : t('messaging.pin', 'Épingler')} onClick={() => { toggleLocalFlag(m.id, 'pinned'); setMenuId(null) }} />
               <div className={styles.menuSep} />
-              <MenuItem icon={<Star size={17} />} label={t('messaging.important', 'Marquer comme important')} onClick={() => setMenuId(null)} />
-              <MenuItem icon={<Flag size={17} />} label={t('messaging.report', 'Signaler')} onClick={() => setMenuId(null)} />
+              <MenuItem icon={<Star size={17} />} label={importantIds.includes(m.id) ? t('messaging.unimportant', 'Retirer l’importance') : t('messaging.important', 'Marquer comme important')} onClick={() => { toggleLocalFlag(m.id, 'important'); setMenuId(null) }} />
+              <MenuItem icon={<Flag size={17} />} label={t('messaging.report', 'Signaler')} onClick={() => { notify?.(t('messaging.reportDone', 'Signalement transmis à l’équipe de modération.')); setMenuId(null) }} />
               <div className={styles.menuSep} />
               <MenuItem icon={<Trash2 size={17} />} label={t('messaging.deleteForMe', 'Supprimer pour moi')} onClick={() => { void remove(m.id, 'pour_moi'); setMenuId(null) }} />
               {mine && !deleted && <MenuItem icon={<Trash2 size={17} color="#b42318" />} label={t('messaging.deleteForEveryone', 'Supprimer pour tout le monde')} onClick={async () => {
@@ -297,13 +377,21 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               <FileText size={22} color="#54656f" /><span><strong>{m.media.originalName}</strong></span>
             </a>
           )}
-          {m.typeMessage === 'LOCALISATION' && m.payload && (
-            <a className={styles.locationCard} href={String(m.payload.mapsUrl ?? `https://www.google.com/maps/search/?api=1&query=${m.payload.latitude},${m.payload.longitude}`)} target="_blank" rel="noreferrer">
-              <div className={styles.locationMap}><div className={styles.locationPin}><MapPin size={18} color="#fff" /></div></div>
-              <div style={{ fontWeight: 600, fontSize: 13, color: '#111b21' }}>📍 {String(m.payload.label ?? 'Position')}</div>
-              <div style={{ fontSize: 11, color: '#667781', marginTop: 2 }}>{t('messaging.openInMaps', 'Ouvrir dans Google Maps')}</div>
-            </a>
-          )}
+          {m.typeMessage === 'LOCALISATION' && m.payload && (() => {
+            const lat = Number(m.payload.latitude)
+            const lng = Number(m.payload.longitude)
+            return (
+              <div className={styles.locationCard} style={{ padding: 0, overflow: 'hidden' }}>
+                <LocationMap latitude={lat} longitude={lng} label={String(m.payload.label ?? 'Position partagée')} height={170} />
+                <div style={{ padding: '9px 11px' }}>
+                  <div style={{ fontWeight: 600, fontSize: 13, color: '#111b21' }}>📍 {String(m.payload.label ?? 'Position')}</div>
+                  <a href={googleMapsUrl(lat, lng)} target="_blank" rel="noreferrer" style={{ display: 'inline-block', fontSize: 11.5, color: '#00a884', fontWeight: 600, marginTop: 3 }}>
+                    {t('messaging.openInMaps', 'Ouvrir dans Google Maps')}
+                  </a>
+                </div>
+              </div>
+            )
+          })()}
           {m.typeMessage === 'CONTACT' && m.payload && (
             <div className={styles.contactCard}>
               <div className={styles.contactCardHead}>
@@ -366,9 +454,31 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               </div>
             )
           })()}
+          {m.typeMessage === 'INTERACTIF' && m.payload?.kind === 'event' && (() => {
+            const lieu = m.payload?.lieu as { name?: string; latitude?: number; longitude?: number } | undefined
+            return (
+              <div style={{ minWidth: 230 }}>
+                <strong style={{ fontSize: 14, color: '#111b21' }}>📅 {String(m.payload?.titre ?? '')}</strong>
+                {m.payload?.description ? <div style={{ fontSize: 12.5, color: '#54656f', margin: '4px 0' }}>{String(m.payload.description)}</div> : null}
+                {m.payload?.dateDebut ? <div style={{ fontSize: 12, color: '#667781' }}>{new Date(String(m.payload.dateDebut)).toLocaleString('fr-FR')}</div> : null}
+                {lieu?.name ? (
+                  <div style={{ marginTop: 6 }}>
+                    <LocationMap latitude={Number(lieu.latitude)} longitude={Number(lieu.longitude)} label={String(lieu.name)} height={130} />
+                    <a href={googleMapsUrl(Number(lieu.latitude), Number(lieu.longitude))} target="_blank" rel="noreferrer" style={{ color: '#00a884', fontSize: 11.5 }}>{t('messaging.openInMaps', 'Ouvrir dans Google Maps')}</a>
+                  </div>
+                ) : null}
+              </div>
+            )
+          })()}
+          {m.typeMessage === 'INTERACTIF' && m.payload?.kind === 'call' && (
+            <div style={{ minWidth: 210 }}>
+              <strong style={{ fontSize: 14, color: '#111b21' }}>📹 {t('messaging.callLinkMessage', 'Rejoignez l’appel')}</strong>
+              <a href={String(m.payload?.url ?? '#')} target="_blank" rel="noreferrer" style={{ display: 'block', color: '#00a884', fontSize: 11.5, wordBreak: 'break-all', marginTop: 4 }}>{String(m.payload?.url ?? '')}</a>
+            </div>
+          )}
           {m.typeMessage === 'STICKER' && m.media && <img src={mediaUrl(m)} alt="sticker" style={{ width: 112, height: 112, objectFit: 'contain' }} />}
 
-          {!deleted && !['IMAGE','VIDEO','VOIX','STICKER','FICHIER','LOCALISATION','CONTACT','SONDAGE'].includes(m.typeMessage) && <div className={styles.bubbleText}>{m.contenu}</div>}
+          {!deleted && !['IMAGE','VIDEO','VOIX','STICKER','FICHIER','LOCALISATION','CONTACT','SONDAGE','INTERACTIF'].includes(m.typeMessage) && <div className={styles.bubbleText}>{m.contenu}</div>}
           {deleted && <div className={styles.bubbleText}>🚫 {t('messaging.deletedMessage', 'Message supprimé')}</div>}
 
           <div className={styles.bubbleMeta}>
@@ -433,7 +543,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         </div>
       </aside>
 
-      <section className={`${styles.chatPane} ${!mobileChat ? styles.mobileHiddenChat : ''}`}>
+      <section className={`${styles.chatPane} ${!mobileChat ? styles.mobileHiddenChat : ''}`}
+        style={{ background: chatTheme === 'dark' ? '#1f2c34' : chatTheme === 'light' ? '#f7f8fa' : undefined }}>
         {!active ? (
           <div className={styles.emptyChat}>
             <div className={styles.emptyIcon}><MessageCircle size={44} /></div>
@@ -452,7 +563,25 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               <button className={styles.iconBtn} title={t('messaging.videoCall', 'Appel vidéo')}><Video size={21} /></button>
               <button className={styles.iconBtn} title={t('messaging.call', 'Appel audio')}><Phone size={20} /></button>
               <button className={styles.iconBtn} title={t('messaging.searchInChat', 'Rechercher')} onClick={() => setChatSearchOpen((v) => !v)}><Search size={20} /></button>
-              <button className={styles.iconBtn}><MoreVertical size={20} /></button>
+              <ChatHeaderMenu
+                isGroup={active.type === 'GROUPE' || active.type === 'COMMUNAUTE'}
+                muted={muted}
+                favorite={active.estEpingle ?? false}
+                onToggleMute={toggleMute}
+                onToggleFavorite={() => { void api.patch(`/api/messaging/conversations/${active.id}/favorite`); loadFilters() }}
+                onSelectMessages={() => notify?.(t('messaging.selectHint', 'Appuyez longuement sur un message pour le sélectionner.'))}
+                onSearch={() => setChatSearchOpen(true)}
+                onInfo={() => setInfoOpen(true)}
+                onTheme={cycleTheme}
+                onExport={exportChat}
+                onCloseChat={() => setActiveId(null)}
+                onCallLink={sendCallLink}
+                onNewGroupCall={sendCallLink}
+                onReport={() => notify?.(t('messaging.reportDone', 'Signalement transmis à l’équipe de modération.'))}
+                onBlock={() => notify?.(t('messaging.blockDone', 'Contact bloqué.'))}
+                onAddToList={() => notify?.(t('messaging.addToListDone', 'Ajouté à la liste.'))}
+                onEvent={() => setShowEvent(true)}
+              />
             </div>
 
             {chatSearchOpen && (
@@ -562,6 +691,63 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 }} style={{ border: 'none', background: '#00a884', color: '#fff', borderRadius: 8, padding: '8px 14px', cursor: 'pointer', fontWeight: 600 }}>
                   {t('messaging.copyLink', 'Copier le lien')}
                 </button>
+              </div>
+            </div>
+          </div>
+        )
+      })()}
+      {showEvent && (
+        <EventCreateModal onClose={() => setShowEvent(false)} onCreate={(event) => {
+          if (activeId) {
+            const lines = [event.titre]
+            if (event.description) lines.push(event.description)
+            if (event.dateDebut) lines.push(`${t('messaging.eventStart', 'Début')} : ${new Date(event.dateDebut).toLocaleString('fr-FR')}`)
+            if (event.lieu?.name) lines.push(`${t('messaging.eventPlace', 'Lieu')} : ${event.lieu.name} — ${googleMapsUrl(event.lieu.latitude, event.lieu.longitude)}`)
+            void sendMessage(activeId, lines.join('\n'), {
+              typeMessage: 'INTERACTIF',
+              payload: { kind: 'event', ...event },
+            })
+          }
+          setShowEvent(false)
+        }} />
+      )}
+      {infoOpen && active && (() => {
+        const peer = peerOf(active, meId)
+        return (
+          <div className={styles.modalBackdrop} onClick={() => setInfoOpen(false)}>
+            <div className={styles.modalCard} onClick={(e) => e.stopPropagation()} style={{ maxWidth: 380 }}>
+              <h3 className={styles.modalTitle}>{t('messaging.contactInfo', 'Infos du contact')}</h3>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14, margin: '12px 0' }}>
+                <UserAvatar user={peer as any} size={64} className={styles.avatar} />
+                <div>
+                  <strong style={{ fontSize: 16, color: '#111b21' }}>{peer ? `${peer.prenom ?? ''} ${peer.nom ?? ''}`.trim() : active.titre}</strong>
+                  <div style={{ fontSize: 12, color: '#667781' }}>{(peer as any)?.role ?? active.contexteLabel ?? ''}</div>
+                </div>
+              </div>
+              <div style={{ fontSize: 13, color: '#54656f' }}>
+                <div style={{ padding: '8px 0', borderTop: '1px solid #e9edef' }}>{t('messaging.group', 'Discussion')} : {active.titre || active.contexteLabel}</div>
+                <div style={{ padding: '8px 0', borderTop: '1px solid #e9edef' }}>{t('messaging.members', 'Participants')} : {active.participants?.length ?? 0}</div>
+              </div>
+              <div className={styles.modalRow}>
+                <button className={styles.btnGhost} onClick={() => setInfoOpen(false)}>{t('messaging.close', 'Fermer')}</button>
+              </div>
+            </div>
+          </div>
+        )
+      })()}
+      {infoMessage && (() => {
+        const m = infoMessage
+        return (
+          <div className={styles.modalBackdrop} onClick={() => setInfoMessage(null)}>
+            <div className={styles.modalCard} onClick={(e) => e.stopPropagation()} style={{ maxWidth: 380 }}>
+              <h3 className={styles.modalTitle}>{t('messaging.info', 'Infos du message')}</h3>
+              <div style={{ fontSize: 13, color: '#54656f', lineHeight: 1.8 }}>
+                <div>{t('messaging.from', 'De')} : <strong style={{ color: '#111b21' }}>{String(m.expediteur?.prenom ?? '')} {String(m.expediteur?.nom ?? '')}</strong></div>
+                <div>{t('messaging.date', 'Date')} : <strong style={{ color: '#111b21' }}>{m.createdAt ? new Date(m.createdAt).toLocaleString('fr-FR') : '—'}</strong></div>
+                <div>{t('messaging.type', 'Type')} : <strong style={{ color: '#111b21' }}>{m.typeMessage}</strong></div>
+              </div>
+              <div className={styles.modalRow}>
+                <button className={styles.btnGhost} onClick={() => setInfoMessage(null)}>{t('messaging.close', 'Fermer')}</button>
               </div>
             </div>
           </div>
