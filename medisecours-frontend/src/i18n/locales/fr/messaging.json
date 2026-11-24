@@ -2,7 +2,7 @@
   "messaging": {
     "title": "Messages",
     "refresh": "Actualiser",
-    "searchPlaceholder": "Rechercher une conversation",
+    "searchPlaceholder": "Rechercher ou démarrer une discussion",
     "noConversation": "Aucune conversation pour le moment.",
     "unknown": "Correspondant",
     "noMessage": "Aucun message",
@@ -58,6 +58,24 @@
     "deletedMessage": "Message supprimé",
     "error": "Une erreur est survenue.",
     "contactTypeMedecin": "Médecin",
-    "contactTypePatient": "Patient"
+    "contactTypePatient": "Patient",
+    "newChat": "Nouvelle discussion",
+    "filterAll": "Toutes",
+    "filterUnread": "Non lues",
+    "filterFavorites": "Favoris",
+    "filterGroups": "Groupes",
+    "online": "En ligne",
+    "moreReactions": "Plus de réactions",
+    "report": "Signaler",
+    "message": "Message",
+    "saveContact": "Enregistrer le contact",
+    "recording": "Enregistrement",
+    "voiceNotSupported": "Enregistrement vocal non pris en charge.",
+    "micDenied": "Microphone refusé.",
+    "searchAddress": "Cherchez ou saisissez une adresse",
+    "shareLive": "Partager la localisation en direct",
+    "shareCurrent": "Partager ma localisation actuelle",
+    "nearby": "Lieux à proximité",
+    "noPosition": "Position indisponible"
   }
 }

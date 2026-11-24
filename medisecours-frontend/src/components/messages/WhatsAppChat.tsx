@@ -1,19 +1,19 @@
 'use client'
 
 /**
- * Interface de messagerie de santé inspirée de WhatsApp, branchée sur l'API
- * réelle. Tous les types de contenus sont pris en charge : texte, image,
- * vidéo, document, audio, message vocal, position, contact, sondage et sticker.
- * Les participants sont déterminés côté serveur à partir du contexte de soin.
+ * Messagerie de santé : interface fidèle à WhatsApp, branchée sur l'API réelle.
+ * Les conversations sont déterminées côté serveur depuis le contexte de soin.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  ArrowLeft, BadgeCheck, CheckCheck, ChevronLeft, ChevronRight, Clock,
-  Copy, FileText, Forward, Image as ImageIcon, Info, MoreVertical, Phone,
-  Pin, Search, Send, Smile, Star, Trash2, Video, X,
-} from 'lucide-react'
+import Image from 'next/image'
 import { useTranslation } from 'react-i18next'
+import {
+  ArrowLeft, BadgeCheck, BarChart3, Camera, CheckCheck, ChevronLeft, ChevronRight,
+  Clock, Contact, Copy, FileText, Flag, Forward, Image as ImageIcon, Info, Loader2,
+  MapPin, MessageCircle, Mic, MoreVertical, Phone, Pin, Plus, RotateCcw, Search,
+  Send, Smile, Star, Trash2, Video, X,
+} from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useMessaging, type ChatConversation, type ChatMessage } from '@/hooks/useMessaging'
 import { useNotification } from '@/contexts/NotificationContext'
@@ -27,8 +27,9 @@ import VoicePlayer from './VoicePlayer'
 import styles from './WhatsAppChat.module.css'
 
 type Role = 'patient' | 'medecin' | 'personnel' | 'admin' | 'etablissement'
+type Filter = 'toutes' | 'nonlues' | 'favoris' | 'groupes'
 const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏']
-const SEARCH_PAGE_SIZE = 30
+const PAGE_SIZE = 30
 
 function peerOf(conv: ChatConversation, meId: string) {
   return conv.participants?.find((p) => String(p.id) !== String(meId)) ?? conv.participants?.[0]
@@ -41,17 +42,7 @@ function fmtDay(iso?: string) {
   if (!iso) return ''
   try { return new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(iso)) } catch { return '' }
 }
-function fmtSize(bytes?: number) {
-  if (!bytes) return ''
-  return bytes > 1048576 ? `${(bytes / 1048576).toFixed(1)} Mo` : `${Math.round(bytes / 1024)} Ko`
-}
-function duration(seconds?: number | null) {
-  if (!seconds) return '0:00'
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
-}
-function mediaUrl(m: ChatMessage) {
-  return m.media?.contentUrl ?? m.media?.['@id'] ?? ''
-}
+function mediaUrl(m: ChatMessage) { return m.media?.contentUrl ?? m.media?.['@id'] ?? '' }
 
 export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (message: string, kind?: 'success' | 'error') => void }) {
   const { t } = useTranslation()
@@ -62,24 +53,29 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [activeId, setActiveId] = useState<number | null>(null)
   const [draft, setDraft] = useState('')
   const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState<Filter>('toutes')
   const [chatSearchOpen, setChatSearchOpen] = useState(false)
   const [chatSearch, setChatSearch] = useState('')
-  const [searchResults, setSearchResults] = useState<ChatMessage[]>([])
-  const [searchIndex, setSearchIndex] = useState(0)
+  const [results, setResults] = useState<ChatMessage[]>([])
+  const [resultIdx, setResultIdx] = useState(0)
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null)
   const [menuId, setMenuId] = useState<number | null>(null)
   const [reactionFor, setReactionFor] = useState<number | null>(null)
   const [emojiOpen, setEmojiOpen] = useState(false)
   const [editId, setEditId] = useState<number | null>(null)
   const [editText, setEditText] = useState('')
-  const [typingUsers, setTypingUsers] = useState<Record<number, number>>({})
+  const [typing, setTyping] = useState<Record<number, number>>({})
   const [showContact, setShowContact] = useState(false)
   const [showLocation, setShowLocation] = useState(false)
   const [showPoll, setShowPoll] = useState(false)
   const [page, setPage] = useState(1)
-  const [mobileShowChat, setMobileShowChat] = useState(false)
+  const [mobileChat, setMobileChat] = useState(false)
   const [pollResults, setPollResults] = useState<Record<number, any>>({})
-
+  const [recording, setRecording] = useState(false)
+  const [recordSeconds, setRecordSeconds] = useState(0)
+  const recorderRef = useRef<MediaRecorder | null>(null)
+  const chunksRef = useRef<Blob[]>([])
+  const recordTimer = useRef<ReturnType<typeof setInterval> | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -90,18 +86,18 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
   const active = conversations.find((c) => c.id === activeId) ?? null
 
-  useEffect(() => subscribeToMessages((payload: any) => {
-    if (payload?.event === 'typing' || payload?._type === 'typing') {
-      const cid = Number(payload.conversationId)
-      if (cid && payload.isTyping) {
-        setTypingUsers((p) => ({ ...p, [cid]: Date.now() }))
+  useEffect(() => subscribeToMessages((p: any) => {
+    if (p?.event === 'typing' || p?._type === 'typing') {
+      const cid = Number(p.conversationId)
+      if (cid && p.isTyping) {
+        setTyping((s) => ({ ...s, [cid]: Date.now() }))
         if (typingTimer.current) clearTimeout(typingTimer.current)
-        typingTimer.current = setTimeout(() => setTypingUsers({}), 25000)
-      } else setTypingUsers((p) => { const n = { ...p }; delete n[cid]; return n })
+        typingTimer.current = setTimeout(() => setTyping({}), 25000)
+      } else setTyping((s) => { const n = { ...s }; delete n[cid]; return n })
     }
-    if (activeId && Number(payload?.conversationId) === activeId) {
-      if (payload?._type === 'poll.updated' || payload?.event === 'message.reaction') {
-        void resultsPoll(payload.messageId).then((r) => setPollResults((prev) => ({ ...prev, [payload.messageId]: r }))).catch(() => {})
+    if (activeId && Number(p?.conversationId) === activeId) {
+      if (p?.messageId && (p?._type === 'poll.updated' || p?.event === 'message.reaction')) {
+        void resultsPoll(p.messageId).then((r) => setPollResults((v) => ({ ...v, [p.messageId]: r }))).catch(() => {})
       }
       refresh()
     }
@@ -123,119 +119,175 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
   const doSend = async () => {
     if (!activeId || !draft.trim()) return
-    const text = draft.trim()
-    const parent = replyTo?.id
+    const text = draft.trim(); const parent = replyTo?.id
     setDraft(''); setReplyTo(null); void sendTyping(activeId, false)
     try { await sendMessage(activeId, text, parent ? { messageParent: parent } : {}) }
     catch { notify?.(t('messaging.sendError', 'Message non envoyé.'), 'error') }
   }
+  const onInput = (v: string) => { setDraft(v); if (activeId) void sendTyping(activeId, v.length > 0) }
 
-  const onInput = (v: string) => {
-    setDraft(v)
-    if (activeId) void sendTyping(activeId, v.length > 0)
+  const startRecording = async () => {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      notify?.(t('messaging.voiceNotSupported', 'Enregistrement vocal non pris en charge.'), 'error'); return
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const rec = new MediaRecorder(stream)
+      chunksRef.current = []
+      rec.ondataavailable = (e) => { if (e.data.size) chunksRef.current.push(e.data) }
+      rec.onstop = async () => {
+        stream.getTracks().forEach((tr) => tr.stop())
+        const blob = new Blob(chunksRef.current, { type: rec.mimeType || 'audio/webm' })
+        if (blob.size && activeId) {
+          try {
+            const up = await uploadMedia(blob as File)
+            await sendMessage(activeId, t('messaging.voiceMessage', 'Message vocal'), { typeMessage: 'VOIX', media: up['@id'], dureeVoix: recordSeconds })
+          } catch { notify?.(t('messaging.attachError', 'Pièce jointe refusée.'), 'error') }
+        }
+        setRecording(false); setRecordSeconds(0)
+      }
+      recorderRef.current = rec
+      rec.start()
+      setRecording(true); setRecordSeconds(0)
+      recordTimer.current = setInterval(() => setRecordSeconds((s) => s + 1), 1000)
+    } catch { notify?.(t('messaging.micDenied', 'Microphone refusé.'), 'error') }
+  }
+  const stopRecording = () => {
+    if (recordTimer.current) clearInterval(recordTimer.current)
+    recorderRef.current?.stop()
   }
 
-  const onFile = async (file: File, kind: 'document' | 'media' | 'camera' | 'audio') => {
+  const onFile = async (file: File) => {
     if (!activeId) return
     try {
       const up = await uploadMedia(file)
       const mime = file.type
-      let type: ChatMessage['typeMessage'] = 'FICHIER'
-      if (mime.startsWith('image/')) type = 'IMAGE'
-      else if (mime.startsWith('video/')) type = 'VIDEO'
-      else if (mime.startsWith('audio/')) type = kind === 'audio' ? 'VOIX' : 'VOIX'
+      const type: ChatMessage['typeMessage'] = mime.startsWith('image/') ? 'IMAGE'
+        : mime.startsWith('video/') ? 'VIDEO' : mime.startsWith('audio/') ? 'VOIX' : 'FICHIER'
       await sendMessage(activeId, file.name, { typeMessage: type, media: up['@id'] })
     } catch { notify?.(t('messaging.attachError', 'Pièce jointe refusée.'), 'error') }
   }
 
-  const runChatSearch = async (q: string) => {
-    if (!activeId || q.trim().length < 2) { setSearchResults([]); return }
+  const runSearch = async (q: string) => {
+    if (!activeId || q.trim().length < 2) { setResults([]); return }
     try {
       const items = await apiSearch(q.trim(), activeId)
-      setSearchResults(items); setSearchIndex(0)
-      if (items[0]) scrollToMessage(items[0].id)
-    } catch { setSearchResults([]) }
+      setResults(items); setResultIdx(0)
+      if (items[0]) scrollTo(items[0].id)
+    } catch { setResults([]) }
   }
-
-  const scrollToMessage = (id: number) => {
-    const el = document.getElementById(`msg-${id}`)
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  }
+  const scrollTo = (id: number) => document.getElementById(`msg-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 
   const visible = conversations.filter((c) => {
     const q = search.trim().toLowerCase()
-    if (!q) return true
-    const p = peerOf(c, meId)
-    return `${p?.prenom ?? ''} ${p?.nom ?? ''} ${c.contexteLabel ?? ''}`.toLowerCase().includes(q)
+    if (q) {
+      const p = peerOf(c, meId)
+      if (!`${p?.prenom ?? ''} ${p?.nom ?? ''} ${c.contexteLabel ?? ''}`.toLowerCase().includes(q)) return false
+    }
+    if (filter === 'favoris') return false
+    if (filter === 'groupes') return c.participants?.length > 2
+    return true
   })
 
-  const grouped = useMemo(() => {
-    const start = Math.max(0, messages.length - page * SEARCH_PAGE_SIZE)
-    return messages.slice(start)
-  }, [messages, page])
+  const grouped = useMemo(() => messages.slice(Math.max(0, messages.length - page * PAGE_SIZE)), [messages, page])
 
   const MessageBubble = ({ m }: { m: ChatMessage }) => {
     const mine = String(m.expediteur?.id) === meId
     const deleted = m.supprimePourTousAt != null
     const poll = pollResults[m.id]
+    const reactions = m.payload?.reactions as Array<{ emoji: string; count: number }> | undefined
+    const highlighted = results.some((r) => r.id === m.id)
     return (
       <div id={`msg-${m.id}`} className={`${styles.bubbleRow} ${mine ? styles.out : styles.in}`}>
-        <div className={`${styles.bubble} ${m.typeMessage === 'SYSTEME' ? styles.system : ''} ${deleted ? styles.deleted : ''}`}
+        <div className={`${styles.bubble} ${mine ? styles.out : styles.in} ${m.typeMessage === 'SYSTEME' ? styles.system : ''} ${deleted ? styles.deleted : ''} ${highlighted ? styles.accent : ''}`}
           onDoubleClick={() => setReplyTo(m)}>
+
+          {reactionFor === m.id && (
+            <div className={styles.quickReactions} style={{ right: mine ? 0 : 'auto', left: mine ? 'auto' : 0 }}>
+              {QUICK_REACTIONS.map((e) => <button key={e} onClick={() => { void react(m.id, e); setReactionFor(null) }}>{e}</button>)}
+              <button title={t('messaging.moreReactions', 'Plus')} onClick={() => { setEmojiOpen(true); setReactionFor(null) }}><Plus size={16} /></button>
+            </div>
+          )}
+
+          {menuId === m.id && (
+            <div className={styles.contextMenu} style={{ right: mine ? 0 : 'auto', left: mine ? 'auto' : 0 }}>
+              <MenuItem icon={<Info size={17} />} label={t('messaging.info', 'Infos du message')} onClick={() => setMenuId(null)} />
+              <MenuItem icon={<ArrowLeft size={17} />} label={t('messaging.reply', 'Répondre')} onClick={() => { setReplyTo(m); setMenuId(null) }} />
+              <MenuItem icon={<Copy size={17} />} label={t('messaging.copy', 'Copier')} onClick={() => { void navigator.clipboard?.writeText(m.contenu ?? ''); setMenuId(null) }} />
+              <MenuItem icon={<Smile size={17} />} label={t('messaging.react', 'Réagir')} onClick={() => { setReactionFor(m.id); setMenuId(null) }} />
+              <MenuItem icon={<Forward size={17} />} label={t('messaging.forward', 'Transférer')} onClick={() => {
+                const target = conversations.find((c) => c.id !== activeId)
+                if (target) void forward(m.id, target.id).then(() => notify?.(t('messaging.forwarded', 'Message transféré.')))
+                setMenuId(null)
+              }} />
+              <MenuItem icon={<Pin size={17} />} label={t('messaging.pin', 'Épingler')} onClick={() => setMenuId(null)} />
+              <div className={styles.menuSep} />
+              <MenuItem icon={<Star size={17} />} label={t('messaging.important', 'Marquer comme important')} onClick={() => setMenuId(null)} />
+              <MenuItem icon={<Flag size={17} />} label={t('messaging.report', 'Signaler')} onClick={() => setMenuId(null)} />
+              <div className={styles.menuSep} />
+              <MenuItem icon={<Trash2 size={17} />} label={t('messaging.deleteForMe', 'Supprimer pour moi')} onClick={() => { void remove(m.id, 'pour_moi'); setMenuId(null) }} />
+              {mine && !deleted && <MenuItem icon={<Trash2 size={17} color="#b42318" />} label={t('messaging.deleteForEveryone', 'Supprimer pour tout le monde')} onClick={async () => {
+                try { await remove(m.id, 'pour_tous'); notify?.(t('messaging.deletedForEveryone', 'Message supprimé pour tout le monde.')) }
+                catch (e: any) { notify?.(e?.response?.data?.detail ?? t('messaging.error'), 'error') }
+                setMenuId(null)
+              }} />}
+            </div>
+          )}
+
           {m.messageParent && (
-            <div style={{ borderLeft: '3px solid #06cf9c', paddingLeft: 6, marginBottom: 4, fontSize: 11, color: '#54656f' }}>
+            <div style={{ borderLeft: '3px solid #06cf9c', paddingLeft: 7, marginBottom: 5, fontSize: 11.5, color: '#54656f' }}>
               <strong>{m.messageParent.expediteur || ''}</strong>
               <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.messageParent.contenu}</div>
             </div>
           )}
 
-          {m.typeMessage === 'IMAGE' && m.media && <img src={mediaUrl(m)} alt="" className={styles.mediaImg} onLoad={() => { const el = scrollRef.current; if (el) el.scrollTop = el.scrollHeight }} />}
+          {m.typeMessage === 'IMAGE' && m.media && <img src={mediaUrl(m)} alt="" className={styles.mediaImg} />}
           {m.typeMessage === 'VIDEO' && m.media && <video src={mediaUrl(m)} controls playsInline style={{ maxWidth: '100%', borderRadius: 6 }} />}
           {m.typeMessage === 'VOIX' && m.media && <VoicePlayer src={mediaUrl(m)} duration={m.dureeVoix} bars={(m.payload?.wave as number[]) ?? undefined} />}
           {m.typeMessage === 'FICHIER' && m.media && (
-            <a href={mediaUrl(m)} target="_blank" rel="noreferrer" style={{ display: 'flex', gap: 8, alignItems: 'center', textDecoration: 'none' }}>
-              <FileText size={20} color="#54656f" />
-              <span><strong>{m.media.originalName}</strong><br /><small style={{ color: '#667781' }}>{fmtSize(m.media.size)}</small></span>
+            <a href={mediaUrl(m)} target="_blank" rel="noreferrer" style={{ display: 'flex', gap: 8, alignItems: 'center', textDecoration: 'none', color: '#111b21' }}>
+              <FileText size={22} color="#54656f" /><span><strong>{m.media.originalName}</strong></span>
             </a>
           )}
           {m.typeMessage === 'LOCALISATION' && m.payload && (
-            <a href={String(m.payload.mapsUrl ?? `https://www.google.com/maps/search/?api=1&query=${m.payload.latitude},${m.payload.longitude}`)} target="_blank" rel="noreferrer" style={{ display: 'block', textDecoration: 'none' }}>
-              <div style={{ background: '#eef7f3', borderRadius: 8, padding: 10, marginBottom: 4 }}>
-                <strong style={{ color: '#123b2f' }}>📍 {String(m.payload.label ?? 'Position')}</strong>
-                <div style={{ fontSize: 11, color: '#3c6b5a', marginTop: 3 }}>Ouvrir dans Google Maps</div>
-              </div>
+            <a className={styles.locationCard} href={String(m.payload.mapsUrl ?? `https://www.google.com/maps/search/?api=1&query=${m.payload.latitude},${m.payload.longitude}`)} target="_blank" rel="noreferrer">
+              <div className={styles.locationMap}><div className={styles.locationPin}><MapPin size={18} color="#fff" /></div></div>
+              <div style={{ fontWeight: 600, fontSize: 13, color: '#111b21' }}>📍 {String(m.payload.label ?? 'Position')}</div>
+              <div style={{ fontSize: 11, color: '#667781', marginTop: 2 }}>{t('messaging.openInMaps', 'Ouvrir dans Google Maps')}</div>
             </a>
           )}
           {m.typeMessage === 'CONTACT' && m.payload && (
-            <div style={{ background: '#fff', borderRadius: 8, padding: 10, marginBottom: 4, minWidth: 190 }}>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                <UserAvatar user={{ prenom: String(m.payload.prenom ?? ''), nom: String(m.payload.nom ?? '') }} size={36} />
-                <div><strong style={{ fontSize: 13 }}>{String(m.payload.prenom ?? '')} {String(m.payload.nom ?? '')}</strong><div style={{ fontSize: 11, color: '#667781' }}>{String(m.payload.telephone ?? '')}</div></div>
+            <div className={styles.contactCard}>
+              <div className={styles.contactCardHead}>
+                <UserAvatar user={{ prenom: String(m.payload.prenom ?? ''), nom: String(m.payload.nom ?? '') }} size={42} />
+                <div style={{ fontWeight: 600, fontSize: 14, color: '#111b21' }}>{String(m.payload.prenom ?? '')} {String(m.payload.nom ?? '')}</div>
+              </div>
+              <div className={styles.contactCardActions}>
+                <button onClick={() => setReplyTo(m)}>{t('messaging.message', 'Message')}</button>
+                <button>{t('messaging.saveContact', 'Enregistrer le contact')}</button>
               </div>
             </div>
           )}
-          {m.typeMessage === 'STICKER' && m.media && <img src={mediaUrl(m)} alt="sticker" style={{ width: 110, height: 110, objectFit: 'contain' }} />}
           {m.typeMessage === 'SONDAGE' && m.payload && (
-            <div style={{ minWidth: 230 }}>
+            <div className={styles.pollWrap}>
               <strong style={{ fontSize: 13 }}>{String(m.payload.question ?? '')}</strong>
               {(poll?.options ?? (m.payload.options as any[]) ?? []).map((o: any, i: number) => {
                 const pct = o.percentage ?? 0
-                return (
-                  <button key={i} onClick={async () => { try { const r = await votePoll(m.id, i); setPollResults((p) => ({ ...p, [m.id]: r })) } catch (e: any) { notify?.(e?.response?.data?.detail ?? t('messaging.error'), 'error') } }}
-                    style={{ display: 'block', width: '100%', marginTop: 5, padding: '6px 8px', border: '1px solid #d9fdd3', borderRadius: 6, background: o.votes ? '#eef7f3' : '#fff', cursor: 'pointer', position: 'relative', textAlign: 'left', fontSize: 12 }}>
-                    <span style={{ position: 'relative', zIndex: 1 }}>{o.label}</span>
-                    {pct > 0 && <span style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pct}%`, background: '#d9fdd3', zIndex: 0, borderRadius: 6 }} />}
-                    {pct > 0 && <strong style={{ position: 'absolute', right: 8, zIndex: 1 }}>{pct}%</strong>}
-                  </button>
-                )
+                return <button key={i} className={styles.pollOption} onClick={async () => {
+                  try { const r = await votePoll(m.id, i); setPollResults((v) => ({ ...v, [m.id]: r })) }
+                  catch (e: any) { notify?.(e?.response?.data?.detail ?? t('messaging.error'), 'error') }
+                }}>
+                  {pct > 0 && <span className={styles.pollFill} style={{ width: `${pct}%` }} />}
+                  <span className={styles.pollLabel}>{o.label}</span>
+                  {pct > 0 && <span className={styles.pollPct}>{pct}%</span>}
+                </button>
               })}
               <small style={{ color: '#667781' }}>{poll?.totalVotes ?? 0} {t('messaging.votes', 'votes')}</small>
             </div>
           )}
+          {m.typeMessage === 'STICKER' && m.media && <img src={mediaUrl(m)} alt="sticker" style={{ width: 112, height: 112, objectFit: 'contain' }} />}
 
-          {!deleted && !['IMAGE','VIDEO','VOIX','STICKER','FICHIER','LOCALISATION','CONTACT','SONDAGE'].includes(m.typeMessage) && (
-            <div className={styles.bubbleText}>{m.contenu}</div>
-          )}
+          {!deleted && !['IMAGE','VIDEO','VOIX','STICKER','FICHIER','LOCALISATION','CONTACT','SONDAGE'].includes(m.typeMessage) && <div className={styles.bubbleText}>{m.contenu}</div>}
           {deleted && <div className={styles.bubbleText}>🚫 {t('messaging.deletedMessage', 'Message supprimé')}</div>}
 
           <div className={styles.bubbleMeta}>
@@ -244,41 +296,14 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             {mine && !deleted && (m._sending ? <Clock size={13} className={styles.tick} /> : <CheckCheck size={14} className={m.statut === 'LU' ? styles.tickSeen : styles.tick} />)}
           </div>
 
-          <div style={{ position: 'absolute', top: -4, right: -4, display: 'flex', gap: 2 }}>
-            <button onClick={() => setReactionFor(reactionFor === m.id ? null : m.id)} style={{ border: 'none', background: '#fff', borderRadius: '50%', width: 22, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,.12)' }}><Smile size={12} /></button>
-            <button onClick={() => setMenuId(menuId === m.id ? null : m.id)} style={{ border: 'none', background: '#fff', borderRadius: '50%', width: 22, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,.12)' }}><MoreVertical size={12} /></button>
+          {reactions && reactions.length > 0 && (
+            <div className={styles.reactionsSummary}>{reactions.map((r, i) => <span key={i} className={styles.reactionBadge}>{r.emoji} {r.count}</span>)}</div>
+          )}
+
+          <div style={{ position: 'absolute', top: -2, right: -2, display: 'flex', gap: 2 }}>
+            <button onClick={() => setReactionFor(reactionFor === m.id ? null : m.id)} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#8696a0', padding: 2 }}><Smile size={13} /></button>
+            <button onClick={() => setMenuId(menuId === m.id ? null : m.id)} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#8696a0', padding: 2 }}><MoreVertical size={13} /></button>
           </div>
-
-          {reactionFor === m.id && (
-            <div style={{ position: 'absolute', bottom: '100%', right: 0, zIndex: 6, background: '#fff', borderRadius: 20, padding: '4px 6px', boxShadow: '0 4px 16px rgba(0,0,0,.15)', display: 'flex', gap: 2 }}>
-              {QUICK_REACTIONS.map((e) => <button key={e} onClick={() => { void react(m.id, e); setReactionFor(null) }} style={{ border: 'none', background: 'transparent', fontSize: 18, cursor: 'pointer' }}>{e}</button>)}
-            </div>
-          )}
-
-          {menuId === m.id && (
-            <div style={{ position: 'absolute', top: 24, right: 0, zIndex: 7, background: '#fff', borderRadius: 10, boxShadow: '0 6px 20px rgba(0,0,0,.15)', padding: 4, minWidth: 210 }}>
-              <MenuItem icon={<Info size={15} />} label={t('messaging.info', 'Infos du message')} onClick={() => setMenuId(null)} />
-              <MenuItem icon={<ArrowLeft size={15} />} label={t('messaging.reply', 'Répondre')} onClick={() => { setReplyTo(m); setMenuId(null) }} />
-              <MenuItem icon={<Copy size={15} />} label={t('messaging.copy', 'Copier')} onClick={() => { void navigator.clipboard?.writeText(m.contenu ?? ''); setMenuId(null) }} />
-              <MenuItem icon={<Smile size={15} />} label={t('messaging.react', 'Réagir')} onClick={() => { setReactionFor(m.id); setMenuId(null) }} />
-              <MenuItem icon={<Forward size={15} />} label={t('messaging.forward', 'Transférer')} onClick={() => {
-                const target = conversations.find((c) => c.id !== activeId)
-                if (target) void forward(m.id, target.id).then(() => { notify?.(t('messaging.forwarded', 'Message transféré.')); setMenuId(null) })
-                setMenuId(null)
-              }} />
-              <MenuItem icon={<Pin size={15} />} label={t('messaging.pin', 'Épingler')} onClick={() => setMenuId(null)} />
-              <MenuItem icon={<Star size={15} />} label={t('messaging.important', 'Marquer comme important')} onClick={() => setMenuId(null)} />
-              {mine && m.typeMessage === 'TEXTE' && <MenuItem icon={<FileText size={15} />} label={t('messaging.edit', 'Modifier')} onClick={() => { setEditId(m.id); setEditText(m.contenu ?? ''); setMenuId(null) }} />}
-              <MenuItem icon={<Trash2 size={15} />} label={t('messaging.deleteForMe', 'Supprimer pour moi')} onClick={() => { void remove(m.id, 'pour_moi'); setMenuId(null) }} />
-              {mine && !deleted && (
-                <MenuItem icon={<Trash2 size={15} color="#b42318" />} label={t('messaging.deleteForEveryone', 'Supprimer pour tout le monde')} onClick={async () => {
-                  try { await remove(m.id, 'pour_tous'); notify?.(t('messaging.deletedForEveryone', 'Message supprimé pour tout le monde.')) }
-                  catch (e: any) { notify?.(e?.response?.data?.detail ?? t('messaging.error'), 'error') }
-                  setMenuId(null)
-                }} />
-              )}
-            </div>
-          )}
         </div>
       </div>
     )
@@ -286,27 +311,35 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
   return (
     <div className={styles.shell}>
-      <aside className={`${styles.listPane} ${mobileShowChat ? styles.mobileHidden : ''}`}>
+      <aside className={`${styles.listPane} ${mobileChat ? styles.mobileHidden : ''}`}>
         <div className={styles.listHeader}>
           <div className={styles.listTitleRow}>
-            <h2 className={styles.listTitle}>{t('messaging.title', 'Messages')}</h2>
-            <input type="file" hidden ref={undefined} />
+            <h2 className={styles.listTitle}>
+              <Image src="/brand/medisecours-logo.png" alt="MediSecours+" width={26} height={26} className={styles.brandLogo} />
+              MediSecours+
+            </h2>
+            <button className={styles.addBtn} title={t('messaging.newChat', 'Nouvelle discussion')}><Plus size={20} /></button>
           </div>
           <div className={styles.searchRow}>
-            <Search size={16} color="#8696a0" />
-            <input className={styles.searchInput} value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('messaging.searchPlaceholder', 'Rechercher une conversation')} />
+            <Search size={17} color="#8696a0" />
+            <input className={styles.searchInput} value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('messaging.searchPlaceholder', 'Rechercher ou démarrer une discussion')} />
+          </div>
+          <div className={styles.filterRow}>
+            {([['toutes', t('messaging.filterAll', 'Toutes')], ['nonlues', t('messaging.filterUnread', 'Non lues')], ['favoris', t('messaging.filterFavorites', 'Favoris')], ['groupes', t('messaging.filterGroups', 'Groupes')]] as const).map(([k, label]) => (
+              <button key={k} className={`${styles.filterChip} ${filter === k ? styles.filterChipActive : ''}`} onClick={() => setFilter(k)}>{label}</button>
+            ))}
           </div>
         </div>
         <div className={styles.listScroll}>
           {visible.length === 0 && <p style={{ padding: 20, fontSize: 13, color: '#667781' }}>{t('messaging.noConversation', 'Aucune conversation pour le moment.')}</p>}
           {visible.map((c) => {
-            const peer = peerOf(c, meId)
+            const p = peerOf(c, meId)
             return (
-              <button key={c.id} className={`${styles.convItem} ${activeId === c.id ? styles.convItemActive : ''}`} onClick={() => { setActiveId(c.id); setReplyTo(null); setMobileShowChat(true); void resultsPoll(0).catch(() => {}) }}>
-                <UserAvatar user={peer as any} size={46} className={styles.avatar} />
+              <button key={c.id} className={`${styles.convItem} ${activeId === c.id ? styles.convItemActive : ''}`} onClick={() => { setActiveId(c.id); setReplyTo(null); setMobileChat(true) }}>
+                <UserAvatar user={p as any} size={49} className={styles.avatar} />
                 <div className={styles.convBody}>
                   <div className={styles.convTop}>
-                    <span className={styles.convName}>{peer ? `${peer.prenom ?? ''} ${peer.nom ?? ''}`.trim() : t('messaging.unknown', 'Correspondant')}</span>
+                    <span className={styles.convName}>{p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : t('messaging.unknown', 'Correspondant')}</span>
                     <span className={styles.convTime}>{fmtTime(c.dernierMessage?.createdAt ?? c.updatedAt)}</span>
                   </div>
                   <div className={styles.convBottom}>
@@ -320,44 +353,44 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         </div>
       </aside>
 
-      <section className={`${styles.chatPane} ${!mobileShowChat ? styles.mobileHiddenChat : ''}`}>
+      <section className={`${styles.chatPane} ${!mobileChat ? styles.mobileHiddenChat : ''}`}>
         {!active ? (
           <div className={styles.emptyChat}>
-            <div className={styles.emptyIcon}><BadgeCheck size={34} /></div>
+            <div className={styles.emptyIcon}><MessageCircle size={44} /></div>
             <h3 style={{ margin: 0, color: '#0f2c52' }}>{t('messaging.selectConversation', 'Sélectionnez une conversation')}</h3>
-            <p style={{ margin: 0, maxWidth: 360 }}>{t('messaging.intro', 'Vos échanges sont liés à vos soins et à votre établissement. Aucune discussion entre patients n’est possible.')}</p>
+            <p style={{ margin: 0, maxWidth: 360 }}>{t('messaging.intro', 'Vos échanges sont liés à vos soins. Aucune discussion entre patients n’est possible.')}</p>
           </div>
         ) : (
           <>
             <div className={styles.chatHeader}>
-              <button className={styles.iconBtn} onClick={() => setMobileShowChat(false)}><ArrowLeft size={20} /></button>
-              <UserAvatar user={peerOf(active, meId) as any} size={40} className={styles.avatar} />
+              <button className={styles.iconBtn} onClick={() => setMobileChat(false)}><ArrowLeft size={21} /></button>
+              <UserAvatar user={peerOf(active, meId) as any} size={42} className={styles.avatar} />
               <div className={styles.chatHeaderInfo}>
-                <div className={styles.chatName}>{(() => { const p = peerOf(active, meId); return p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : '' })()}<BadgeCheck size={15} className={styles.tickSeen} /></div>
-                <div className={styles.chatContext}>{active.contexteLabel || active.titre || ''}</div>
+                <div className={styles.chatName}>{(() => { const p = peerOf(active, meId); return p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : '' })()}<BadgeCheck size={16} className={styles.tickSeen} /></div>
+                <div className={styles.chatContext}>{active.contexteLabel || active.titre || t('messaging.online', 'En ligne')}</div>
               </div>
-              <button className={styles.iconBtn} title={t('messaging.call', 'Appel audio')}><Phone size={19} /></button>
-              <button className={styles.iconBtn} title={t('messaging.videoCall', 'Appel vidéo')}><Video size={19} /></button>
-              <button className={styles.iconBtn} title={t('messaging.searchInChat', 'Rechercher')} onClick={() => setChatSearchOpen((v) => !v)}><Search size={19} /></button>
-              <button className={styles.iconBtn}><MoreVertical size={19} /></button>
+              <button className={styles.iconBtn} title={t('messaging.videoCall', 'Appel vidéo')}><Video size={21} /></button>
+              <button className={styles.iconBtn} title={t('messaging.call', 'Appel audio')}><Phone size={20} /></button>
+              <button className={styles.iconBtn} title={t('messaging.searchInChat', 'Rechercher')} onClick={() => setChatSearchOpen((v) => !v)}><Search size={20} /></button>
+              <button className={styles.iconBtn}><MoreVertical size={20} /></button>
             </div>
 
             {chatSearchOpen && (
-              <div style={{ position: 'relative', zIndex: 3, background: '#fff', padding: '8px 12px', display: 'flex', gap: 8, alignItems: 'center', borderBottom: '1px solid #e9edef' }}>
+              <div style={{ position: 'relative', zIndex: 4, background: '#fff', padding: '8px 14px', display: 'flex', gap: 8, alignItems: 'center', borderBottom: '1px solid #e9edef' }}>
                 <Search size={16} color="#8696a0" />
-                <input autoFocus value={chatSearch} onChange={(e) => { setChatSearch(e.target.value); void runChatSearch(e.target.value) }} placeholder={t('messaging.searchInChatPlaceholder', 'Rechercher dans la conversation')} style={{ flex: 1, border: 'none', outline: 'none', fontSize: 13 }} />
-                <button onClick={() => { const prev = searchResults[searchIndex - 1]; if (prev) { setSearchIndex(searchIndex - 1); scrollToMessage(prev.id) } }} disabled={searchIndex <= 0}><ChevronLeft size={16} /></button>
-                <span style={{ fontSize: 11, color: '#667781' }}>{searchResults.length ? `${searchIndex + 1}/${searchResults.length}` : '0/0'}</span>
-                <button onClick={() => { const next = searchResults[searchIndex + 1]; if (next) { setSearchIndex(searchIndex + 1); scrollToMessage(next.id) } }} disabled={searchIndex >= searchResults.length - 1}><ChevronRight size={16} /></button>
-                <button onClick={() => { setChatSearchOpen(false); setChatSearch(''); setSearchResults([]) }}><X size={16} /></button>
+                <input autoFocus value={chatSearch} onChange={(e) => { setChatSearch(e.target.value); void runSearch(e.target.value) }} placeholder={t('messaging.searchInChatPlaceholder', 'Rechercher dans la conversation')} style={{ flex: 1, border: 'none', outline: 'none', fontSize: 13 }} />
+                <button className={styles.iconBtn} onClick={() => { const p = results[resultIdx - 1]; if (p) { setResultIdx(resultIdx - 1); scrollTo(p.id) } }} disabled={resultIdx <= 0}><ChevronLeft size={17} /></button>
+                <span style={{ fontSize: 11, color: '#667781' }}>{results.length ? `${resultIdx + 1}/${results.length}` : '0/0'}</span>
+                <button className={styles.iconBtn} onClick={() => { const n = results[resultIdx + 1]; if (n) { setResultIdx(resultIdx + 1); scrollTo(n.id) } }} disabled={resultIdx >= results.length - 1}><ChevronRight size={17} /></button>
+                <button className={styles.iconBtn} onClick={() => { setChatSearchOpen(false); setChatSearch(''); setResults([]) }}><X size={17} /></button>
               </div>
             )}
 
             <div className={styles.wallpaper} aria-hidden="true" />
             <div className={styles.messagesScroll} ref={scrollRef}>
-              {messages.length > page * SEARCH_PAGE_SIZE && (
+              {messages.length > page * PAGE_SIZE && (
                 <div style={{ textAlign: 'center', marginBottom: 8 }}>
-                  <button onClick={() => setPage((p) => p + 1)} style={{ border: 'none', background: '#fff', borderRadius: 12, padding: '5px 12px', fontSize: 12, color: '#075e54', cursor: 'pointer' }}>{t('messaging.loadOlder', 'Charger les anciens messages')}</button>
+                  <button onClick={() => setPage((v) => v + 1)} style={{ border: 'none', background: '#fff', borderRadius: 12, padding: '5px 12px', fontSize: 12, color: '#075e54', cursor: 'pointer' }}>{t('messaging.loadOlder', 'Charger les anciens messages')}</button>
                 </div>
               )}
               {replyTo && (
@@ -371,44 +404,46 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 const newDay = !prev || fmtDay(prev.createdAt) !== fmtDay(m.createdAt)
                 return <div key={m.uuid || m.id}>{newDay && <div className={styles.dateDivider}><span className={styles.dateChip}>{fmtDay(m.createdAt)}</span></div>}<MessageBubble m={m} /></div>
               })}
-              {typingUsers[active.id] && <div className={styles.typing}><span className={styles.typingDot}/><span className={styles.typingDot}/><span className={styles.typingDot}/></div>}
+              {typing[active.id] && <div className={styles.typing}><span className={styles.typingDot} /><span className={styles.typingDot} /><span className={styles.typingDot} /></div>}
             </div>
 
-            <div className={styles.composer}>
-              <AttachmentMenu
-                role={role}
-                onFile={(f, k) => void onFile(f, k)}
-                onContact={() => setShowContact(true)}
-                onLocation={() => setShowLocation(true)}
-                onPoll={() => setShowPoll(true)}
-                onSticker={() => setEmojiOpen((v) => !v)}
-              />
+            <div className={styles.composer} onClick={() => setMenuId(null)}>
+              <AttachmentMenu role={role} onFile={(f) => void onFile(f)}
+                onContact={() => setShowContact(true)} onLocation={() => setShowLocation(true)}
+                onPoll={() => setShowPoll(true)} onSticker={() => setEmojiOpen((v) => !v)} />
               <div className={styles.composerBox} style={{ position: 'relative' }}>
-                <button className={styles.iconBtn} onClick={() => setEmojiOpen((v) => !v)}><Smile size={20} /></button>
-                {emojiOpen && <EmojiPicker mode="emoji" onPick={(e) => setDraft((d) => d + e)} onClose={() => setEmojiOpen(false)} />}
-                <textarea className={styles.textInput} rows={1} value={draft} onChange={(e) => onInput(e.target.value)}
+                <button className={styles.iconBtn} onClick={() => setEmojiOpen((v) => !v)}><Smile size={23} /></button>
+                {emojiOpen && <div style={{ position: 'absolute', bottom: 46, left: 0, zIndex: 40 }}><EmojiPicker mode="emoji" onPick={(e) => setDraft((d) => d + e)} onClose={() => setEmojiOpen(false)} /></div>}
+                <textarea className={styles.textInput} rows={1} value={draft}
+                  onChange={(e) => onInput(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void doSend() } }}
                   placeholder={t('messaging.typeHere', 'Écrivez un message')} />
+                {!draft.trim() && <button className={`${styles.iconBtn} ${styles.micBtn}`} onClick={() => void startRecording()}><Mic size={19} /></button>}
               </div>
-              <button className={styles.sendBtn} disabled={!draft.trim()} onClick={() => void doSend()}><Send size={18} /></button>
+              {(draft.trim() || recording) && <button className={styles.sendBtn} onClick={() => { if (recording) stopRecording(); else void doSend() }}>
+                {recording ? <Mic size={18} /> : <Send size={18} />}
+              </button>}
             </div>
+
+            {recording && (
+              <div style={{ position: 'absolute', bottom: 70, left: '50%', transform: 'translateX(-50%)', zIndex: 5, background: '#fff', borderRadius: 20, padding: '8px 16px', boxShadow: '0 4px 18px rgba(0,0,0,.15)', display: 'flex', gap: 10, alignItems: 'center', color: '#ea4335', fontSize: 13 }}>
+                <span className={styles.recDot} /> {t('messaging.recording', 'Enregistrement')} · {Math.floor(recordSeconds / 60)}:{String(recordSeconds % 60).padStart(2, '0')}
+              </div>
+            )}
           </>
         )}
       </section>
 
       {showContact && <ContactPickerModal onClose={() => setShowContact(false)} onPick={(c: SharedContact) => {
-        if (!activeId) return
-        void sendMessage(activeId, `${c.prenom ?? ''} ${c.nom ?? ''}`.trim(), { typeMessage: 'CONTACT', payload: { ...c } })
+        if (activeId) void sendMessage(activeId, `${c.prenom ?? ''} ${c.nom ?? ''}`.trim(), { typeMessage: 'CONTACT', payload: { ...c } })
         setShowContact(false)
       }} />}
       {showLocation && <LocationPickerModal onClose={() => setShowLocation(false)} onPick={(loc: SharedLocation) => {
-        if (!activeId) return
-        void sendMessage(activeId, `📍 ${loc.label}`, { typeMessage: 'LOCALISATION', payload: { ...loc } })
+        if (activeId) void sendMessage(activeId, `📍 ${loc.label}`, { typeMessage: 'LOCALISATION', payload: { ...loc } })
         setShowLocation(false)
       }} />}
       {showPoll && <PollCreateModal onClose={() => setShowPoll(false)} onCreate={(question, options) => {
-        if (!activeId) return
-        void sendMessage(activeId, question, { typeMessage: 'SONDAGE', payload: { question, options } })
+        if (activeId) void sendMessage(activeId, question, { typeMessage: 'SONDAGE', payload: { question, options } })
         setShowPoll(false)
       }} />}
       {editId !== null && (
@@ -428,5 +463,5 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 }
 
 function MenuItem({ icon, label, onClick }: { icon: React.ReactNode; label: string; onClick: () => void }) {
-  return <button onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '7px 9px', border: 'none', background: 'transparent', borderRadius: 6, cursor: 'pointer', fontSize: 12.5, color: '#111b21', textAlign: 'left' }} onMouseEnter={(e) => { e.currentTarget.style.background = '#f5f6f6' }} onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}>{icon}{label}</button>
+  return <button className={styles.menuItem} onClick={onClick}>{icon}{label}</button>
 }

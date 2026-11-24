@@ -2,7 +2,7 @@
   "messaging": {
     "title": "Messages",
     "refresh": "Refresh",
-    "searchPlaceholder": "Search a conversation",
+    "searchPlaceholder": "Search or start a chat",
     "noConversation": "No conversation yet.",
     "unknown": "Contact",
     "noMessage": "No message",
@@ -58,6 +58,24 @@
     "deletedMessage": "Message deleted",
     "error": "An error occurred.",
     "contactTypeMedecin": "Doctor",
-    "contactTypePatient": "Patient"
+    "contactTypePatient": "Patient",
+    "newChat": "New chat",
+    "filterAll": "All",
+    "filterUnread": "Unread",
+    "filterFavorites": "Favorites",
+    "filterGroups": "Groups",
+    "online": "Online",
+    "moreReactions": "More reactions",
+    "report": "Report",
+    "message": "Message",
+    "saveContact": "Save contact",
+    "recording": "Recording",
+    "voiceNotSupported": "Voice recording not supported.",
+    "micDenied": "Microphone denied.",
+    "searchAddress": "Search or enter an address",
+    "shareLive": "Share live location",
+    "shareCurrent": "Share my current location",
+    "nearby": "Nearby places",
+    "noPosition": "Location unavailable"
   }
 }
