@@ -97,6 +97,26 @@
     "members": "Members",
     "groupNameRequired": "The group name is required.",
     "groupCreated": "Group created.",
-    "directHint": "This conversation will be available from a care act."
+    "directHint": "This conversation will be available from a care act.",
+    "createPoll": "Create poll",
+    "question": "Question",
+    "options": "Options",
+    "addText": "Add text",
+    "allowMultiple": "Allow multiple answers",
+    "selectSeveral": "Select one or more options",
+    "selectOne": "Select one option",
+    "viewVotes": "View votes",
+    "noVotes": "No votes",
+    "searchEmoji": "Search an emoji",
+    "recent": "Recent",
+    "results": "Results",
+    "jumpToLatest": "Jump to latest message",
+    "shareGroupLink": "Share group link",
+    "inviteGroup": "Group invitation",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied.",
+    "groupJoined": "You joined the group.",
+    "invalidJoinLink": "This group link is invalid.",
+    "group": "Group"
   }
 }

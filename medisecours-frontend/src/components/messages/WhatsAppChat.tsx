@@ -8,10 +8,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  ArrowLeft, BadgeCheck, BarChart3, Camera, CheckCheck, ChevronLeft, ChevronRight,
-  Clock, Contact, Copy, FileText, Flag, Forward, Image as ImageIcon, Info, Loader2,
+  ArrowDown, ArrowLeft, BadgeCheck, BarChart3, Camera, CheckCheck, ChevronLeft, ChevronRight,
+  Clock, Contact, Copy, FileText, Flag, Forward, Image as ImageIcon, Info, Link2, Loader2,
   MapPin, MessageCircle, Mic, MoreVertical, Phone, Pin, Plus, RotateCcw, Search,
-  Send, Smile, Star, Trash2, Video, X,
+  Send, Smile, Star, Trash2, Users, Video, X,
 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useMessaging, type ChatConversation, type ChatMessage } from '@/hooks/useMessaging'
@@ -73,6 +73,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [page, setPage] = useState(1)
   const [mobileChat, setMobileChat] = useState(false)
   const [pollResults, setPollResults] = useState<Record<number, any>>({})
+  const [voterLists, setVoterLists] = useState<Record<number, any>>({})
+  const [pollVotersFor, setPollVotersFor] = useState<number | null>(null)
+  const [showJump, setShowJump] = useState(false)
+  const [shareLinkFor, setShareLinkFor] = useState<number | null>(null)
+  const [joinToken, setJoinToken] = useState<string | null>(null)
   const [filterCounts, setFilterCounts] = useState<Record<string, number>>({ toutes: 0, nonlues: 0, favoris: 0, groupes: 0 })
   const [showNewConversation, setShowNewConversation] = useState(false)
   const [groupDraft, setGroupDraft] = useState<{ contacts: any[]; community: boolean } | null>(null)
@@ -87,7 +92,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
   const {
     conversations, messages, sendMessage, markAsRead, react, edit, remove,
-    sendTyping, uploadMedia, search: apiSearch, votePoll, resultsPoll, forward, refresh,
+    sendTyping, uploadMedia, search: apiSearch, votePoll, resultsPoll, votersPoll, joinGroup, forward, refresh,
   } = useMessaging(activeId)
 
   const active = conversations.find((c) => c.id === activeId) ?? null
@@ -127,6 +132,34 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   }, [activeId])
 
   useEffect(() => { const el = scrollRef.current; if (el) el.scrollTop = el.scrollHeight }, [messages.length, activeId])
+
+  // Détection du scroll pour afficher le bouton « aller au dernier message ».
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const onScroll = () => setShowJump(el.scrollHeight - el.scrollTop - el.clientHeight > 180)
+    el.addEventListener('scroll', onScroll)
+    return () => el.removeEventListener('scroll', onScroll)
+  }, [active])
+
+  // Rejoint un groupe depuis un lien partagé ?join=...
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const token = new URLSearchParams(window.location.search).get('join')
+    if (!token) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setJoinToken(token)
+  }, [])
+
+  useEffect(() => {
+    if (!joinToken) return
+    void joinGroup(joinToken).then((conv) => {
+      setActiveId(conv.id)
+      notify?.(t('messaging.groupJoined', 'Vous avez rejoint le groupe.'))
+      window.history.replaceState({}, '', window.location.pathname)
+    }).catch(() => notify?.(t('messaging.invalidJoinLink', 'Ce lien de groupe est invalide.'), 'error'))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [joinToken])
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (page !== 1) setPage(1)
@@ -283,23 +316,56 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               </div>
             </div>
           )}
-          {m.typeMessage === 'SONDAGE' && m.payload && (
-            <div className={styles.pollWrap}>
-              <strong style={{ fontSize: 13 }}>{String(m.payload.question ?? '')}</strong>
-              {(poll?.options ?? (m.payload.options as any[]) ?? []).map((o: any, i: number) => {
-                const pct = o.percentage ?? 0
-                return <button key={i} className={styles.pollOption} onClick={async () => {
-                  try { const r = await votePoll(m.id, i); setPollResults((v) => ({ ...v, [m.id]: r })) }
-                  catch (e: any) { notify?.(e?.response?.data?.detail ?? t('messaging.error'), 'error') }
-                }}>
-                  {pct > 0 && <span className={styles.pollFill} style={{ width: `${pct}%` }} />}
-                  <span className={styles.pollLabel}>{o.label}</span>
-                  {pct > 0 && <span className={styles.pollPct}>{pct}%</span>}
-                </button>
-              })}
-              <small style={{ color: '#667781' }}>{poll?.totalVotes ?? 0} {t('messaging.votes', 'votes')}</small>
-            </div>
-          )}
+          {m.typeMessage === 'SONDAGE' && m.payload && (() => {
+            const multiple = !!m.payload.multiple
+            const mine: number[] = poll?.myOptions ?? (poll?.myOption !== null && poll?.myOption !== undefined ? [poll.myOption] : [])
+            return (
+              <div className={styles.pollWrap} style={{ minWidth: 270 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                  <strong style={{ fontSize: 14.5, color: '#111b21' }}>{String(m.payload.question ?? '')}</strong>
+                  <button className={styles.iconBtn} onClick={() => setPollVotersFor(pollVotersFor === m.id ? null : m.id)} style={{ width: 26, height: 26 }}><ChevronRight size={16} /></button>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#667781', fontSize: 11.5, margin: '4px 0 10px' }}>
+                  <Users size={13} /> {multiple ? t('messaging.selectSeveral', 'Sélectionnez une ou plusieurs options') : t('messaging.selectOne', 'Sélectionnez une option')}
+                </div>
+                {(poll?.options ?? (m.payload.options as any[]) ?? []).map((o: any, i: number) => {
+                  const pct = o.percentage ?? 0
+                  const voted = mine.includes(i)
+                  return <button key={i} className={styles.pollOption} onClick={async () => {
+                    try { const r = await votePoll(m.id, i); setPollResults((v) => ({ ...v, [m.id]: r })) }
+                    catch (e: any) { notify?.(e?.response?.data?.detail ?? t('messaging.error'), 'error') }
+                  }}>
+                    {pct > 0 && <span className={styles.pollFill} style={{ width: `${pct}%` }} />}
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                      <span style={{ width: 16, height: 16, borderRadius: '50%', border: `2px solid ${voted ? '#00a884' : '#8696a0'}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                        {voted && <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#00a884' }} />}
+                      </span>
+                      <span className={styles.pollLabel}>{o.label}</span>
+                    </span>
+                    {o.votes > 0 && <span className={styles.pollPct}>{o.votes}</span>}
+                  </button>
+                })}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, borderTop: '1px solid #e9edef', paddingTop: 6 }}>
+                  <small style={{ color: '#667781' }}>{fmtTime(m.createdAt)}</small>
+                  <button onClick={async () => {
+                    setPollVotersFor(m.id)
+                    try { const r = await votersPoll(m.id); setVoterLists((v) => ({ ...v, [m.id]: r })) }
+                    catch { /* silencieux */ }
+                  }} style={{ border: 'none', background: 'transparent', color: '#00a884', fontWeight: 600, fontSize: 12.5, cursor: 'pointer' }}>
+                    {t('messaging.viewVotes', 'Voir les votes')}
+                  </button>
+                </div>
+                {pollVotersFor === m.id && (voterLists[m.id]?.options ?? []).map((o: any) => (
+                  <div key={o.index} style={{ marginTop: 6, padding: '6px 8px', background: '#f7f8fa', borderRadius: 6 }}>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: '#111b21' }}>{o.label} ({o.voters.length})</div>
+                    <div style={{ fontSize: 11.5, color: '#54656f', marginTop: 2 }}>
+                      {o.voters.length ? o.voters.map((v: any) => v.nom).join(', ') : t('messaging.noVotes', 'Aucun vote')}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )
+          })()}
           {m.typeMessage === 'STICKER' && m.media && <img src={mediaUrl(m)} alt="sticker" style={{ width: 112, height: 112, objectFit: 'contain' }} />}
 
           {!deleted && !['IMAGE','VIDEO','VOIX','STICKER','FICHIER','LOCALISATION','CONTACT','SONDAGE'].includes(m.typeMessage) && <div className={styles.bubbleText}>{m.contenu}</div>}
@@ -421,6 +487,21 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               {typing[active.id] && <div className={styles.typing}><span className={styles.typingDot} /><span className={styles.typingDot} /><span className={styles.typingDot} /></div>}
             </div>
 
+            {showJump && (
+              <button onClick={() => { const el = scrollRef.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }); setShowJump(false) }}
+                style={{ position: 'absolute', right: 22, bottom: 86, zIndex: 5, width: 42, height: 42, borderRadius: '50%', border: 'none', background: '#fff', color: '#54656f', boxShadow: '0 3px 12px rgba(0,0,0,.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                title={t('messaging.jumpToLatest', 'Aller au dernier message')}>
+                <ArrowDown size={20} />
+              </button>
+            )}
+
+            {(active.type === 'GROUPE' || active.type === 'COMMUNAUTE') && (active as any).shareUrl && (
+              <button onClick={() => { setShareLinkFor(active.id); void navigator.clipboard?.writeText(`${window.location.origin}${(active as any).shareUrl}`) }}
+                style={{ position: 'absolute', right: 22, bottom: showJump ? 138 : 86, zIndex: 5, padding: '7px 12px', borderRadius: 18, border: 'none', background: '#fff', color: '#00a884', boxShadow: '0 3px 12px rgba(0,0,0,.12)', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+                <Link2 size={14} /> {t('messaging.shareGroupLink', 'Partager le lien du groupe')}
+              </button>
+            )}
+
             <div className={styles.composer} onClick={() => setMenuId(null)}>
               <AttachmentMenu role={role} onFile={(f) => void onFile(f)}
                 onContact={() => setShowContact(true)} onLocation={() => setShowLocation(true)}
@@ -456,10 +537,36 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         if (activeId) void sendMessage(activeId, `📍 ${loc.label}`, { typeMessage: 'LOCALISATION', payload: { ...loc } })
         setShowLocation(false)
       }} />}
-      {showPoll && <PollCreateModal onClose={() => setShowPoll(false)} onCreate={(question, options) => {
-        if (activeId) void sendMessage(activeId, question, { typeMessage: 'SONDAGE', payload: { question, options } })
+      {showPoll && <PollCreateModal onClose={() => setShowPoll(false)} onCreate={(question, options, multiple) => {
+        if (activeId) void sendMessage(activeId, question, { typeMessage: 'SONDAGE', payload: { question, options, multiple } })
         setShowPoll(false)
       }} />}
+      {shareLinkFor !== null && (() => {
+        const conv = conversations.find((c) => c.id === shareLinkFor)
+        const url = conv ? `${typeof window !== 'undefined' ? window.location.origin : ''}${(conv as any).shareUrl ?? ''}` : ''
+        return (
+          <div className={styles.modalBackdrop} onClick={() => setShareLinkFor(null)}>
+            <div className={styles.modalCard} onClick={(e) => e.stopPropagation()} style={{ maxWidth: 400 }}>
+              <h3 className={styles.modalTitle}>{t('messaging.inviteGroup', 'Invitation à une discussion de groupe')}</h3>
+              <div style={{ background: '#f7f8fa', borderRadius: 8, padding: 12, margin: '10px 0' }}>
+                <strong style={{ fontSize: 14, color: '#111b21' }}>{conv?.titre ?? t('messaging.group', 'Groupe')}</strong>
+                <div style={{ fontSize: 12, color: '#54656f', marginTop: 4, wordBreak: 'break-all' }}>{url}</div>
+              </div>
+              <a href={url} target="_blank" rel="noreferrer" style={{ display: 'block', color: '#00a884', fontSize: 13, wordBreak: 'break-all' }}>{url}</a>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 }}>
+                <span style={{ color: '#00a884', fontWeight: 600, fontSize: 13 }}>@all</span>
+                <button onClick={async () => {
+                  await navigator.clipboard?.writeText(url)
+                  notify?.(t('messaging.linkCopied', 'Lien copié.'))
+                  setShareLinkFor(null)
+                }} style={{ border: 'none', background: '#00a884', color: '#fff', borderRadius: 8, padding: '8px 14px', cursor: 'pointer', fontWeight: 600 }}>
+                  {t('messaging.copyLink', 'Copier le lien')}
+                </button>
+              </div>
+            </div>
+          </div>
+        )
+      })()}
       {showNewConversation && (
         <NewConversationModal
           canCreateGroup={canCreateGroup}

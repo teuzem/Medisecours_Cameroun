@@ -97,6 +97,26 @@
     "members": "Membres",
     "groupNameRequired": "Le nom du groupe est obligatoire.",
     "groupCreated": "Groupe créé.",
-    "directHint": "Cette conversation sera disponible depuis un acte de soin."
+    "directHint": "Cette conversation sera disponible depuis un acte de soin.",
+    "createPoll": "Créer un sondage",
+    "question": "Question",
+    "options": "Options",
+    "addText": "Ajouter du texte",
+    "allowMultiple": "Autoriser plusieurs réponses",
+    "selectSeveral": "Sélectionnez une ou plusieurs options",
+    "selectOne": "Sélectionnez une option",
+    "viewVotes": "Voir les votes",
+    "noVotes": "Aucun vote",
+    "searchEmoji": "Rechercher un emoji",
+    "recent": "Récent",
+    "results": "Résultats",
+    "jumpToLatest": "Aller au dernier message",
+    "shareGroupLink": "Partager le lien du groupe",
+    "inviteGroup": "Invitation à une discussion de groupe",
+    "copyLink": "Copier le lien",
+    "linkCopied": "Lien copié.",
+    "groupJoined": "Vous avez rejoint le groupe.",
+    "invalidJoinLink": "Ce lien de groupe est invalide.",
+    "group": "Groupe"
   }
 }

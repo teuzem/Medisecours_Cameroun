@@ -39,23 +39,40 @@ class PollController extends AbstractController
         $this->assertParticipant($message, $user);
 
         $data = $request->toArray();
-        $option = (int) ($data['option'] ?? -1);
         $options = $message->getPayload()['options'] ?? [];
-        if ($option < 0 || $option >= count($options)) {
-            throw new BadRequestHttpException('Option invalide.');
+        $multiple = (bool) ($message->getPayload()['multiple'] ?? false);
+        $requested = $data['option'] ?? -1;
+        $indices = is_array($requested) ? array_map('intval', $requested) : [(int) $requested];
+        foreach ($indices as $option) {
+            if ($option < 0 || $option >= count($options)) {
+                throw new BadRequestHttpException('Option invalide.');
+            }
         }
 
         $repo = $this->em->getRepository(PollVote::class);
-        $existing = $repo->findOneBy(['message' => $message, 'user' => $user]);
-        if ($existing instanceof PollVote) {
-            if ($existing->getOptionIndex() === $option) {
-                $this->em->remove($existing);
-            } else {
-                $existing->setOptionIndex($option);
+        $existing = $repo->findBy(['message' => $message, 'user' => $user]);
+        $byIndex = [];
+        foreach ($existing as $vote) {
+            if ($vote instanceof PollVote) $byIndex[$vote->getOptionIndex()] = $vote;
+        }
+        if ($multiple) {
+            // Bascule chaque option demandée, conserve les autres.
+            foreach ($indices as $option) {
+                if (isset($byIndex[$option])) {
+                    $this->em->remove($byIndex[$option]);
+                } else {
+                    $vote = (new PollVote())->setMessage($message)->setUser($user)->setOptionIndex($option);
+                    $this->em->persist($vote);
+                }
             }
         } else {
-            $vote = (new PollVote())->setMessage($message)->setUser($user)->setOptionIndex($option);
-            $this->em->persist($vote);
+            foreach ($existing as $vote) {
+                if ($vote instanceof PollVote) $this->em->remove($vote);
+            }
+            foreach ($indices as $option) {
+                $vote = (new PollVote())->setMessage($message)->setUser($user)->setOptionIndex($option);
+                $this->em->persist($vote);
+            }
         }
         $this->em->flush();
 
@@ -98,17 +115,49 @@ class PollController extends AbstractController
         return new JsonResponse($this->results($message, $user));
     }
 
+    /** Détail des votes : qui a voté quoi, pour le bouton « Voir les votes ». */
+    #[Route('/api/messages/{id}/poll/voters', name: 'api_message_poll_voters', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function voters(int $id): JsonResponse
+    {
+        $user = $this->user();
+        $message = $this->em->getRepository(Message::class)->find($id);
+        if (!$message instanceof Message || $message->getTypeMessage() !== Message::TYPE_SONDAGE) {
+            throw new NotFoundHttpException('Sondage introuvable.');
+        }
+        $this->assertParticipant($message, $user);
+
+        $votes = $this->em->getRepository(PollVote::class)->findBy(['message' => $message], ['createdAt' => 'ASC']);
+        $options = $message->getPayload()['options'] ?? [];
+        $groups = [];
+        foreach ($votes as $vote) {
+            if (!$vote instanceof PollVote) continue;
+            $idx = $vote->getOptionIndex();
+            $voter = $vote->getUser();
+            $groups[$idx][] = [
+                'id' => (string) $voter?->getId(),
+                'nom' => trim(($voter?->getPrenom() ?? '') . ' ' . ($voter?->getNom() ?? '')),
+                'photoProfil' => $voter?->getPhotoProfil(),
+            ];
+        }
+        $out = [];
+        foreach ($options as $i => $label) {
+            $out[] = ['index' => $i, 'label' => $label, 'voters' => $groups[$i] ?? []];
+        }
+
+        return new JsonResponse(['messageId' => $id, 'options' => $out]);
+    }
+
     private function results(Message $message, User $user): array
     {
         $options = $message->getPayload()['options'] ?? [];
         $votes = $this->em->getRepository(PollVote::class)->findBy(['message' => $message]);
         $counts = array_fill(0, count($options), 0);
-        $mine = null;
+        $mine = [];
         foreach ($votes as $vote) {
             if (!$vote instanceof PollVote) continue;
             $idx = $vote->getOptionIndex();
             if (isset($counts[$idx])) $counts[$idx]++;
-            if ($vote->getUser()?->getId() === $user->getId()) $mine = $idx;
+            if ($vote->getUser()?->getId() === $user->getId()) $mine[] = $idx;
         }
         $total = array_sum($counts);
         $out = [];
@@ -121,7 +170,13 @@ class PollController extends AbstractController
             ];
         }
 
-        return ['messageId' => $message->getId(), 'options' => $out, 'totalVotes' => $total, 'myOption' => $mine];
+        return [
+            'messageId' => $message->getId(),
+            'options' => $out,
+            'totalVotes' => $total,
+            'myOption' => $mine[0] ?? null,
+            'myOptions' => $mine,
+        ];
     }
 
     private function broadcast(Message $message, array $result): void

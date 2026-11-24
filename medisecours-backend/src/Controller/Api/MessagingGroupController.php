@@ -161,6 +161,7 @@ class MessagingGroupController extends AbstractController
                 ->setTitre($titre)
                 ->setContexteKey($contextKey)
                 ->setEtablissement($centre)
+                ->setShareToken(bin2hex(random_bytes(16)))
                 ->setContexteKeyLabel($type === Conversation::TYPE_COMMUNAUTE ? 'Communauté' : 'Groupe');
             foreach ($users as $member) {
                 $conversation->addParticipant($member);
@@ -220,6 +221,54 @@ class MessagingGroupController extends AbstractController
         $this->em->flush();
 
         return new JsonResponse(['conversation' => $this->serializeConversation($conversation), 'added' => $added]);
+    }
+
+    /** Rejoint un groupe à partir d'un lien de partage. */
+    #[Route('/api/messaging/groups/join', name: 'api_messaging_group_join', methods: ['POST'])]
+    public function joinGroup(Request $request): JsonResponse
+    {
+        $user = $this->requireUser();
+        $token = trim((string) ($request->toArray()['token'] ?? ''));
+        if ($token === '') {
+            throw new BadRequestHttpException('Lien de groupe invalide.');
+        }
+        $conversation = $this->conversations->findOneBy(['shareToken' => $token]);
+        if (!$conversation instanceof Conversation || !in_array($conversation->getType(), [Conversation::TYPE_GROUPE, Conversation::TYPE_COMMUNAUTE], true)) {
+            throw new BadRequestHttpException('Ce groupe n’existe plus ou le lien est invalide.');
+        }
+
+        $row = $this->authorization->findParticipantRow($conversation, $user);
+        if ($row === null) {
+            // Vérifie le périmètre d'établissement pour un groupe lié à un centre.
+            $centre = $conversation->getEtablissement();
+            $allowed = $centre === null
+                || $this->belongsToCentre($user, (int) $centre->getId());
+            if (!$allowed) {
+                throw new AccessDeniedHttpException('Ce groupe est réservé aux membres de cet établissement.');
+            }
+            $conversation->addParticipant($user);
+            $newRow = (new ConversationParticipant())
+                ->setConversation($conversation)
+                ->setUser($user)
+                ->setRole(ConversationParticipant::ROLE_MEMBRE);
+            $conversation->addParticipantRow($newRow);
+            $this->em->persist($newRow);
+            $this->em->flush();
+        }
+
+        return new JsonResponse(['conversation' => $this->serializeConversation($conversation), 'joined' => $row === null]);
+    }
+
+    private function belongsToCentre(User $user, int $centreId): bool
+    {
+        if ($user instanceof PersonnelSante) return $user->getEtablissement()?->getId() === $centreId;
+        foreach ($this->em->getRepository(AffiliationMedecin::class)->findBy(['medecin' => $user, 'statut' => 'ACCEPTEE']) as $a) {
+            if ($a->getEtablissement()?->getId() === $centreId) return true;
+        }
+        foreach ($this->em->getRepository(DossierMedical::class)->findBy(['centre' => $centreId, 'patient' => $user]) as $d) {
+            if ($d instanceof DossierMedical) return true;
+        }
+        return $user->isPlatformAdmin();
     }
 
     /** Liste des conversations de l'utilisateur avec les champs de l'UI (épinglé, type). */
@@ -477,6 +526,10 @@ class MessagingGroupController extends AbstractController
             'type' => $c->getType(),
             'titre' => $c->getTitre(),
             'etiquette' => $c->getContexteKeyLabel(),
+            'shareToken' => $c->getShareToken(),
+            'shareUrl' => in_array($c->getType(), [Conversation::TYPE_GROUPE, Conversation::TYPE_COMMUNAUTE], true) && $c->getShareToken()
+                ? '/chat?join=' . $c->getShareToken()
+                : null,
             'participants' => array_map(function (User $u): array {
                 return [
                     'id' => (string) $u->getId(),

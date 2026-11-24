@@ -131,6 +131,11 @@ class Conversation
     #[Groups(['conversation:read'])]
     private ?string $contexteKeyLabel = null;
 
+    /** Jeton de partage permettant de rejoindre un groupe ou une communauté. */
+    #[ORM\Column(length: 40, nullable: true, unique: true)]
+    #[Groups(['conversation:read'])]
+    private ?string $shareToken = null;
+
     #[ORM\Column(nullable: true)]
     #[Groups(['conversation:read'])]
     private ?\DateTimeImmutable $archiveAt = null;
@@ -266,6 +271,8 @@ class Conversation
     public function setContexteKey(?string $key): static { $this->contexteKey = $key; return $this; }
     public function getContexteKeyLabel(): ?string { return $this->contexteKeyLabel; }
     public function setContexteKeyLabel(?string $label): static { $this->contexteKeyLabel = $label; return $this; }
+    public function getShareToken(): ?string { return $this->shareToken; }
+    public function setShareToken(?string $token): static { $this->shareToken = $token; return $this; }
 
     public function getArchiveAt(): ?\DateTimeImmutable { return $this->archiveAt; }
     public function setArchiveAt(?\DateTimeImmutable $date): static { $this->archiveAt = $date; return $this; }

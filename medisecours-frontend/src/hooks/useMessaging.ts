@@ -200,8 +200,8 @@ export function useMessaging(activeConversationId?: number | null) {
     return response.data.items as ChatMessage[]
   }, [])
 
-  /** Vote sur un sondage, avec bascule et retrait. */
-  const votePoll = useCallback(async (messageId: number, option: number) => {
+  /** Vote sur un sondage, avec bascule, retrait et réponses multiples. */
+  const votePoll = useCallback(async (messageId: number, option: number | number[]) => {
     const response = await api.post(`/api/messages/${messageId}/poll/vote`, { option })
     if (activeConversationId) await mutateGlobal(messagesKey(activeConversationId))
     return response.data
@@ -210,6 +210,18 @@ export function useMessaging(activeConversationId?: number | null) {
   const resultsPoll = useCallback(async (messageId: number) => {
     const response = await api.get(`/api/messages/${messageId}/poll/results`)
     return response.data
+  }, [])
+
+  const votersPoll = useCallback(async (messageId: number) => {
+    const response = await api.get(`/api/messages/${messageId}/poll/voters`)
+    return response.data
+  }, [])
+
+  /** Rejoint un groupe via un lien de partage. */
+  const joinGroup = useCallback(async (token: string) => {
+    const response = await api.post('/api/messaging/groups/join', { token })
+    await mutateGlobal(CONVERSATIONS_KEY)
+    return response.data.conversation
   }, [])
 
   /** Transfert d'un message vers une autre conversation autorisée. */
@@ -239,6 +251,8 @@ export function useMessaging(activeConversationId?: number | null) {
     search,
     votePoll,
     resultsPoll,
+    votersPoll,
+    joinGroup,
     forward,
     refresh: () => { mutateConversations(); if (activeConversationId) mutateGlobal(messagesKey(activeConversationId)) },
     mutateMessages,
