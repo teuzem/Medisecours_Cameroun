@@ -12,6 +12,30 @@ import { registerServiceWorker, updateServiceWorker } from './serviceWorker'
 
 export type PushSupport = 'unsupported' | 'subscribed' | 'granted' | 'denied' | 'default'
 
+export type PushServerStatus = {
+  configured: boolean
+  publicKey: string | null
+  count: number
+  subscriptions: Array<{ host: string; lastSuccessAt: string | null }>
+}
+
+/** État côté serveur : le badge peut s'afficher sans qu'aucun abonnement existe. */
+export async function getPushServerStatus(): Promise<PushServerStatus | null> {
+  try {
+    const res = await api.get('/api/push/status')
+    const data = res.data
+    if (!data || typeof data.count !== 'number') return null
+    return {
+      configured: Boolean(data.configured),
+      publicKey: typeof data.publicKey === 'string' ? data.publicKey : null,
+      count: data.count,
+      subscriptions: Array.isArray(data.subscriptions) ? data.subscriptions : [],
+    }
+  } catch {
+    return null
+  }
+}
+
 /**
  * Empreinte de la clé publique VAPID utilisée lors de l'abonnement.
  * Elle est publique : elle sert uniquement à détecter une rotation de clés
@@ -70,13 +94,20 @@ export async function getPushSupport(): Promise<PushSupport> {
   const permission = Notification.permission
   if (permission === 'denied') return 'denied'
 
+  const server = await getPushServerStatus()
+  let browserSubscribed = false
   try {
     const registration = await navigator.serviceWorker.getRegistration()
-    const subscription = await registration?.pushManager.getSubscription()
-    if (subscription) return 'subscribed'
+    browserSubscribed = Boolean(await registration?.pushManager.getSubscription())
   } catch {
     // Pas d'enregistrement existant : on retombe sur la permission.
   }
+
+  if (browserSubscribed && server && server.count > 0) return 'subscribed'
+  // Abonnement présent dans le navigateur mais absent du serveur : il faut
+  // le réenregistrer, sinon aucun message ne peut être livré.
+  if (browserSubscribed && server && server.count === 0) return 'granted'
+  if (browserSubscribed && !server) return 'granted'
 
   return permission === 'granted' ? 'granted' : 'default'
 }
@@ -111,11 +142,18 @@ export async function resyncPushSubscription(): Promise<void> {
   try {
     const registration = await navigator.serviceWorker.getRegistration()
     if (!registration) return
-    const publicKey = await fetchVapidPublicKey()
+    const server = await getPushServerStatus()
+    if (!server?.configured) return
+    const publicKey = server.publicKey ?? await fetchVapidPublicKey()
     if (!publicKey) return
 
     const current = await registration.pushManager.getSubscription()
-    if (current && readLocal(VAPID_FINGERPRINT_KEY) === publicKey) return
+    if (current && readLocal(VAPID_FINGERPRINT_KEY) === publicKey) {
+      // Abonnement présent mais absent du serveur (base réinitialisée) :
+      // on le réenregistre sans demander une nouvelle permission.
+      if (server.count === 0) await persistSubscription(current, publicKey)
+      return
+    }
     if (current) {
       try {
         await current.unsubscribe()

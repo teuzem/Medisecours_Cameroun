@@ -48,6 +48,17 @@ const ALLOWED_EVENTS = new Set([
   'sos_relayee',
   'sos_suivi',
   'sos_admin',
+  // Messagerie de santé de type WhatsApp
+  'message.new',
+  'message.delivered',
+  'message.read',
+  'message.edited',
+  'message.deleted',
+  'message.reaction',
+  'typing',
+  'presence',
+  'call.signal',
+  'call.ended',
 ])
 
 if (!PUBLISH_SECRET || PUBLISH_SECRET.length < 32) {

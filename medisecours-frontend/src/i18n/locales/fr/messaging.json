@@ -1,0 +1,25 @@
+{
+  "messaging": {
+    "title": "Messages",
+    "refresh": "Actualiser",
+    "searchPlaceholder": "Rechercher une conversation",
+    "noConversation": "Aucune conversation pour le moment.",
+    "unknown": "Correspondant",
+    "noMessage": "Aucun message",
+    "selectConversation": "Sélectionnez une conversation",
+    "intro": "Vos échanges sont liés à vos soins et à votre établissement. Aucune discussion entre patients n’est possible.",
+    "typeHere": "Écrivez un message",
+    "sendError": "Message non envoyé.",
+    "attachError": "Pièce jointe refusée.",
+    "voiceMessage": "Message vocal",
+    "edited": "modifié",
+    "you": "Vous",
+    "reply": "Répondre",
+    "edit": "Modifier",
+    "react": "Réagir",
+    "deleteForMe": "Supprimer pour moi",
+    "attach": "Joindre un fichier",
+    "call": "Appel audio",
+    "videoCall": "Appel vidéo"
+  }
+}

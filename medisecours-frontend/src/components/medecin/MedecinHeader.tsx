@@ -268,6 +268,21 @@ export default function MedecinHeader() {
 
       <LanguageSwitcher />
 
+      {/* Messagerie : ouvre la conversation avec le compteur de non-lus */}
+      <button
+        onClick={() => router.push('/medecin/chat')}
+        className="relative flex h-10 w-10 items-center justify-center rounded-xl transition hover:bg-[#F3F4F6]"
+        aria-label={t('medecin.sidebar.messages')}
+        title={t('medecin.sidebar.messages')}
+      >
+        <MessageCircle className="h-5 w-5 text-[#6B7280]" />
+        {msgDisplayCount > 0 && (
+          <span className="absolute right-1.5 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#25D366] px-1 text-[11px] font-semibold leading-none text-white">
+            {msgDisplayCount > 99 ? '99+' : msgDisplayCount}
+          </span>
+        )}
+      </button>
+
       {/* Notification icon + dropdown */}
       <div ref={notifRef} className="relative">
         <button

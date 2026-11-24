@@ -24,7 +24,7 @@
       "text": "An SOS opens with the name, the place and what has already been done. You see what needs doing and answer the alert.",
       "points": [
         "Who called, where, and why",
-        "Your consultations in one place",
+        "Your consultations and schedule",
         "A direct message to the team"
       ],
       "widget": "SOS alert",
@@ -34,7 +34,7 @@
     "personnel": {
       "label": "Health worker",
       "title": "You know what is waiting for you when you reach the ward",
-      "text": "Care to give, SOS arrivals and team notes are in one place. You start your shift without hunting them down.",
+      "text": "Care tasks, SOS arrivals and team notes are gathered in your workspace.",
       "points": [
         "The ward care list",
         "SOS arrivals as they happen",
@@ -189,13 +189,13 @@
   },
   "sos": {
     "titre": "SOS alerts",
-    "sousTitre": "Your establishment's real-time reports",
+    "sousTitre": "Reports from your facility",
     "ouvertesCount": "{{count}} open",
     "filtreToutes": "All",
     "filtreOuvertes": "Open",
     "filtreTerminees": "Closed",
     "aucune": "No alerts",
-    "aucuneDesc": "SOS reports received by your establishment will appear here in real time.",
+    "aucuneDesc": "SOS reports received by your facility will appear here.",
     "chargement": "Loading alerts…",
     "actualiser": "Refresh",
     "erreurChargement": "Could not load alerts.",
@@ -236,7 +236,7 @@
     "relayerHint": "Re-route to the nearest facility (no doctor available)",
     "relayOk": "Alert relayed to the nearest facility.",
     "journal": "Audit log",
-    "statsTitre": "Real-time SOS control",
+    "statsTitre": "SOS report overview",
     "statsDesc": "Alert volumes, delays and quality, refreshed on every event.",
     "statsTotal": "Total alerts",
     "statsOuvertes": "Open",
@@ -323,7 +323,9 @@
     "videFiltreDesc_one": "{{count}} alert is recorded for your establishment.",
     "videFiltreDesc_other": "{{count}} alerts are recorded for your establishment.",
     "voirToutes_one": "View the recorded alert",
-    "voirToutes_other": "View the {{count}} recorded alerts"
+    "voirToutes_other": "View the {{count}} recorded alerts",
+    "ouvertesCount_one": "{{count}} open",
+    "ouvertesCount_other": "{{count}} open"
   },
   "common": {
     "cover": {
@@ -399,7 +401,7 @@
     },
     "errors": {
       "photoCaption": "Doctor and nurse · Happi Raphael, CC BY-SA 4.0",
-      "photoLine": "Care teams, within reach.",
+      "photoLine": "Care teams you can reach quickly.",
       "copyReport": "Copy the report",
       "copied": "Report copied",
       "detailsShow": "Show technical details",
@@ -467,7 +469,7 @@
     "tab_inProgress": "In progress",
     "tab_finished": "Finished",
     "noPendingTitle": "No pending requests",
-    "noPendingDesc": "New requests will appear here in real time.",
+    "noPendingDesc": "New requests will appear here as they arrive.",
     "noConsultationTitle": "No consultations",
     "noConsultationDesc": "No consultation matches this filter.",
     "seeAll": "View all consultations",
@@ -533,8 +535,8 @@
   "prescriptions": {
     "title": "Prescriptions",
     "eyebrow": "Workspace",
-    "draftCount": "{{count}} draft(s) in progress",
-    "totalCount": "{{count}} prescription(s) in total",
+    "draftCount": "{{count}} drafts in progress",
+    "totalCount": "{{count}} prescriptions in total",
     "active": "Active",
     "drafts": "Drafts",
     "thisMonth": "This month",
@@ -571,7 +573,7 @@
     "errorDesc": "Unable to load prescriptions. Please try again.",
     "diagnostic": "Diagnostic",
     "version": "Version",
-    "medicamentsCount": "{{count}} medication(s)",
+    "medicamentsCount": "{{count}} medications",
     "consultationSource": "Source consultation",
     "medicalConsultation": "Medical consultation",
     "deleteTitle": "Delete draft",
@@ -580,7 +582,13 @@
     "deleted": "Draft deleted.",
     "actionSuccess": "Action completed successfully.",
     "actionError": "Action failed.",
-    "showing": "Showing {{from}} to {{to}} of {{total}}"
+    "showing": "Showing {{from}} to {{to}} of {{total}}",
+    "draftCount_one": "{{count}} draft in progress",
+    "draftCount_other": "{{count}} drafts in progress",
+    "totalCount_one": "{{count}} prescription in total",
+    "totalCount_other": "{{count}} prescriptions in total",
+    "medicamentsCount_one": "{{count}} medication",
+    "medicamentsCount_other": "{{count}} medications"
   },
   "dashboard": {
     "profil": {
@@ -606,7 +614,7 @@
       "erreurDetail": "The file could not be read. You can download it to view it offline.",
       "taille": "Size",
       "type": "Type",
-      "affiche": "Live preview",
+      "affiche": "Preview",
       "signe": "Signed document · read only",
       "lectureSeule": "Read only: you did not author this document.",
       "csvLignesTronquees": "Only the first {{count}} rows are shown.",
@@ -648,7 +656,13 @@
     "disableConfirm": "Unsubscribe from push notifications on this device? You will be asked again on your next visit.",
     "test": "Send a test notification",
     "testSent": "Test notification sent. Check this device.",
-    "testFailed": "No subscribed device could receive the test. Check the subscription and try again."
+    "testFailed": "No subscribed device could receive the test. Check the subscription and try again.",
+    "serverConfigured": "Notifications are configured on the server.",
+    "serverMissing": "VAPID keys are missing on the server: notifications cannot be sent.",
+    "serverDevices_one": "{{count}} device registered on the account",
+    "serverDevices_other": "{{count}} devices registered on the account",
+    "serverNone": "No device registered on the server.",
+    "serverLastSuccess": "Last successful delivery: {{date}}"
   },
   "remindersCard": {
     "title": "Reminders & calendar",
@@ -852,7 +866,7 @@
     "recovery": {
       "title": "Recovery codes",
       "subtitle": "Ten single-use codes to regain access without your usual device.",
-      "remaining": "{{count}} code(s) remaining",
+      "remaining": "{{count}} codes remaining",
       "generate": "Generate codes",
       "regenerate": "Regenerate",
       "modalTitle": "Your recovery codes",
@@ -862,7 +876,9 @@
       "done": "I saved my codes",
       "copied": "Codes copied",
       "neverStored": "We do not store these codes in plain text. Nobody can view them after this screen.",
-      "generated": "New codes generated"
+      "generated": "New codes generated",
+      "remaining_one": "{{count}} code remaining",
+      "remaining_other": "{{count}} codes remaining"
     },
     "sessions": {
       "title": "Active sessions",
@@ -1038,5 +1054,28 @@
     "whatsappIntroVisiteur": "I am writing as a public site visitor.",
     "whatsappIntroRole": "I am writing as {{role}}.",
     "whatsappIntroRoleEtablissement": "I am writing as {{role}} at {{etablissement}}."
+  },
+  "messaging": {
+    "sendError": "Message not sent.",
+    "voiceMessage": "Voice message",
+    "attachError": "Attachment rejected.",
+    "title": "Messages",
+    "refresh": "Refresh",
+    "searchPlaceholder": "Search a conversation",
+    "noConversation": "No conversation yet.",
+    "unknown": "Contact",
+    "noMessage": "No message",
+    "selectConversation": "Select a conversation",
+    "intro": "Your exchanges are linked to your care and your facility. Patient-to-patient discussions are not possible.",
+    "call": "Audio call",
+    "videoCall": "Video call",
+    "you": "You",
+    "edited": "edited",
+    "reply": "Reply",
+    "edit": "Edit",
+    "react": "React",
+    "deleteForMe": "Delete for me",
+    "attach": "Attach",
+    "typeHere": "Write a message"
   }
 }

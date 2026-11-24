@@ -1,0 +1,25 @@
+{
+  "messaging": {
+    "title": "Messages",
+    "refresh": "Refresh",
+    "searchPlaceholder": "Search a conversation",
+    "noConversation": "No conversation yet.",
+    "unknown": "Contact",
+    "noMessage": "No message",
+    "selectConversation": "Select a conversation",
+    "intro": "Your conversations are tied to your care and your facility. Patient-to-patient messaging is not available.",
+    "typeHere": "Type a message",
+    "sendError": "Message not sent.",
+    "attachError": "Attachment rejected.",
+    "voiceMessage": "Voice message",
+    "edited": "edited",
+    "you": "You",
+    "reply": "Reply",
+    "edit": "Edit",
+    "react": "React",
+    "deleteForMe": "Delete for me",
+    "attach": "Attach a file",
+    "call": "Voice call",
+    "videoCall": "Video call"
+  }
+}

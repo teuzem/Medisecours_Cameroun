@@ -153,6 +153,20 @@ class CentreDeSanteRepository extends ServiceEntityRepository
             ->getOneOrNullResult();
     }
 
+    /** Ramène les caractères accentués à leur base (recherche insensible aux accents). */
+    private static function foldAccents(string $value): string
+    {
+        return strtr($value, [
+            'à' => 'a', 'â' => 'a', 'ä' => 'a', 'á' => 'a', 'ã' => 'a', 'å' => 'a',
+            'è' => 'e', 'é' => 'e', 'ê' => 'e', 'ë' => 'e', 'ẽ' => 'e',
+            'ì' => 'i', 'î' => 'i', 'ï' => 'i', 'í' => 'i',
+            'ò' => 'o', 'ô' => 'o', 'ö' => 'o', 'ó' => 'o', 'õ' => 'o',
+            'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'ú' => 'u',
+            'ý' => 'y', 'ÿ' => 'y', 'ç' => 'c', 'ñ' => 'n',
+            'œ' => 'oe', 'æ' => 'ae',
+        ]);
+    }
+
     /**
      * Recherche textuelle + filtres pour le moteur de la carte Santé
      * (endpoint GET /api/carte/etablissements).
@@ -174,12 +188,12 @@ class CentreDeSanteRepository extends ServiceEntityRepository
         if ($q !== null && $q !== '') {
             $qb->andWhere(
                 $qb->expr()->orX(
-                    $qb->expr()->like('LOWER(c.nom)', ':q'),
-                    $qb->expr()->like('LOWER(c.adresse)', ':q'),
-                    $qb->expr()->like('LOWER(c.ville)', ':q'),
-                    $qb->expr()->like('LOWER(c.quartier)', ':q')
+                    $qb->expr()->like('unaccent(LOWER(c.nom))', ':q'),
+                    $qb->expr()->like('unaccent(LOWER(c.adresse))', ':q'),
+                    $qb->expr()->like('unaccent(LOWER(c.ville))', ':q'),
+                    $qb->expr()->like('unaccent(LOWER(c.quartier))', ':q')
                 )
-            )->setParameter('q', '%' . strtolower($q) . '%');
+            )->setParameter('q', '%' . self::foldAccents(strtolower($q)) . '%');
 
             // Les établissements les mieux notés et les plus avisés passent
             // en tête des suggestions de recherche temps réel.

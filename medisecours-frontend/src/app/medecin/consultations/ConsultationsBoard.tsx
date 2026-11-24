@@ -149,10 +149,6 @@ export default function MedecinConsultationsPage() {
             ? t('consultations.pendingCount', { count: counts.OUVERTE })
             : t('consultations.noPendingCount')}
         </p>
-        <div className="medecin-consultations-live">
-          <span className="medecin-consultations-live-dot" />
-          {t('consultations.liveSync')}
-        </div>
       </div>
 
       {/* Cartes statistiques */}
@@ -171,14 +167,9 @@ export default function MedecinConsultationsPage() {
           >
             <div className="medecin-consultation-stat-top">
               <span className="medecin-consultation-stat-label">{stat.label}</span>
-              <div className="medecin-consultation-stat-icon-wrapper">
-                <stat.icon className="w-4 h-4" />
-              </div>
+              <stat.icon className="h-[18px] w-[18px] shrink-0 text-current opacity-60" />
             </div>
             <div className="medecin-consultation-stat-value">{stat.value}</div>
-            <div className="medecin-consultation-stat-trend neutral">
-              <span>{t('consultations.updatedNow')}</span>
-            </div>
           </motion.div>
         ))}
       </div>
@@ -240,7 +231,7 @@ export default function MedecinConsultationsPage() {
                   {/* Card Header */}
                   <div className="medecin-consultation-card-header">
                     <span className="medecin-consultation-card-id">#{c.id.toString().padStart(5, '0')}</span>
-                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeClass}`}>
+                    <span className={`px-2.5 py-0.5 rounded-md text-xs font-semibold ${badgeClass}`}>
                       {statutLabel}
                     </span>
                   </div>

@@ -1259,7 +1259,7 @@ table th {
 }
 
 .medecin-consultation-stat {
-  border-radius: 0.55rem;
+  border-radius: 6px;
   transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
 }
 
@@ -1292,7 +1292,7 @@ table th {
 }
 
 .medecin-consultation-card {
-  border-radius: 0.6rem !important;
+  border-radius: 6px !important;
   transition: border-color 160ms var(--ease-out);
 }
 

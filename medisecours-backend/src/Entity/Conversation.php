@@ -66,11 +66,81 @@ class Conversation
     #[Groups(['conversation:read'])]
     private ?Message $dernierMessage = null;
 
+    // ---------------------------------------------------------------------
+    // Messagerie de santé contextuelle (Phase 0)
+    // Les anciens champs restent pour compatibilité avec les conversations
+    // patient-médecin existantes. Les nouveaux champs sont nullable.
+    // ---------------------------------------------------------------------
+
+    public const TYPE_DIRECT_SOINS = 'DIRECT_SOINS';
+    public const TYPE_EQUIPE_SOINS = 'EQUIPE_SOINS';
+    public const TYPE_SOS = 'SOS';
+    public const TYPE_SUPPORT_ADMIN = 'SUPPORT_ADMIN';
+
+    public const TYPES = [
+        self::TYPE_DIRECT_SOINS, self::TYPE_EQUIPE_SOINS, self::TYPE_SOS, self::TYPE_SUPPORT_ADMIN,
+    ];
+
+    #[ORM\Column(length: 30, options: ['default' => 'DIRECT_SOINS'])]
+    #[Groups(['conversation:read'])]
+    private string $type = self::TYPE_DIRECT_SOINS;
+
+    #[ORM\ManyToOne(targetEntity: Consultation::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    #[Groups(['conversation:read'])]
+    private ?Consultation $consultation = null;
+
+    #[ORM\ManyToOne(targetEntity: Consultation::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Consultation $teleconsultation = null;
+
+    #[ORM\ManyToOne(targetEntity: Hospitalisation::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    #[Groups(['conversation:read'])]
+    private ?Hospitalisation $hospitalisation = null;
+
+    #[ORM\ManyToOne(targetEntity: ExamenLaboratoire::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?ExamenLaboratoire $examenLaboratoire = null;
+
+    #[ORM\ManyToOne(targetEntity: ExamenImagerie::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?ExamenImagerie $examenImagerie = null;
+
+    #[ORM\ManyToOne(targetEntity: DemandeSos::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    #[Groups(['conversation:read'])]
+    private ?DemandeSos $sos = null;
+
+    #[ORM\ManyToOne(targetEntity: CentreDeSante::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    #[Groups(['conversation:read'])]
+    private ?CentreDeSante $etablissement = null;
+
+    #[ORM\Column(length: 120, nullable: true)]
+    #[Groups(['conversation:read'])]
+    private ?string $service = null;
+
+    #[ORM\Column(length: 160, nullable: true, unique: true)]
+    private ?string $contexteKey = null;
+
+    #[ORM\Column(nullable: true)]
+    #[Groups(['conversation:read'])]
+    private ?\DateTimeImmutable $archiveAt = null;
+
+    #[ORM\Column(nullable: true)]
+    #[Groups(['conversation:read'])]
+    private ?\DateTimeImmutable $closedAt = null;
+
+    #[ORM\OneToMany(targetEntity: ConversationParticipant::class, mappedBy: 'conversation', cascade: ['persist', 'remove'])]
+    private Collection $participantRows;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
         $this->participants = new ArrayCollection();
         $this->messages = new ArrayCollection();
+        $this->participantRows = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -156,5 +226,69 @@ class Conversation
     {
         $this->dernierMessage = $dernierMessage;
         return $this;
+    }
+
+    public function getType(): string { return $this->type; }
+    public function setType(string $type): static { $this->type = in_array($type, self::TYPES, true) ? $type : self::TYPE_DIRECT_SOINS; return $this; }
+
+    public function getConsultation(): ?Consultation { return $this->consultation; }
+    public function setConsultation(?Consultation $consultation): static { $this->consultation = $consultation; return $this; }
+
+    public function getTeleconsultation(): ?Consultation { return $this->teleconsultation; }
+    public function setTeleconsultation(?Consultation $consultation): static { $this->teleconsultation = $consultation; return $this; }
+
+    public function getHospitalisation(): ?Hospitalisation { return $this->hospitalisation; }
+    public function setHospitalisation(?Hospitalisation $hospitalisation): static { $this->hospitalisation = $hospitalisation; return $this; }
+
+    public function getExamenLaboratoire(): ?ExamenLaboratoire { return $this->examenLaboratoire; }
+    public function setExamenLaboratoire(?ExamenLaboratoire $examen): static { $this->examenLaboratoire = $examen; return $this; }
+
+    public function getExamenImagerie(): ?ExamenImagerie { return $this->examenImagerie; }
+    public function setExamenImagerie(?ExamenImagerie $examen): static { $this->examenImagerie = $examen; return $this; }
+
+    public function getSos(): ?DemandeSos { return $this->sos; }
+    public function setSos(?DemandeSos $sos): static { $this->sos = $sos; return $this; }
+
+    public function getEtablissement(): ?CentreDeSante { return $this->etablissement; }
+    public function setEtablissement(?CentreDeSante $etablissement): static { $this->etablissement = $etablissement; return $this; }
+
+    public function getService(): ?string { return $this->service; }
+    public function setService(?string $service): static { $this->service = $service; return $this; }
+
+    public function getContexteKey(): ?string { return $this->contexteKey; }
+    public function setContexteKey(?string $key): static { $this->contexteKey = $key; return $this; }
+
+    public function getArchiveAt(): ?\DateTimeImmutable { return $this->archiveAt; }
+    public function setArchiveAt(?\DateTimeImmutable $date): static { $this->archiveAt = $date; return $this; }
+
+    public function getClosedAt(): ?\DateTimeImmutable { return $this->closedAt; }
+    public function setClosedAt(?\DateTimeImmutable $date): static { $this->closedAt = $date; return $this; }
+
+    /** @return Collection<int, ConversationParticipant> */
+    public function getParticipantRows(): Collection { return $this->participantRows; }
+
+    public function addParticipantRow(ConversationParticipant $row): static
+    {
+        if (!$this->participantRows->contains($row)) {
+            $this->participantRows->add($row);
+            $row->setConversation($this);
+        }
+
+        return $this;
+    }
+
+    /**
+     * Libellé lisible du contexte, utilisé dans le bandeau du chat.
+     */
+    public function getContexteLabel(): string
+    {
+        return match (true) {
+            $this->sos !== null => 'Alerte SOS',
+            $this->hospitalisation !== null => 'Hospitalisation en cours',
+            $this->consultation !== null => 'Consultation',
+            $this->teleconsultation !== null => 'Téléconsultation',
+            $this->examenLaboratoire !== null, $this->examenImagerie !== null => 'Examen',
+            default => $this->etablissement !== null ? 'Établissement ' . $this->etablissement->getNom() : '',
+        };
     }
 }

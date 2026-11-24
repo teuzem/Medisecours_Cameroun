@@ -1,0 +1,389 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller\Api;
+
+use App\Entity\AuditLog;
+use App\Entity\Conversation;
+use App\Entity\Message;
+use App\Entity\MessageDeletion;
+use App\Entity\MessageEditHistory;
+use App\Entity\MessageReceipt;
+use App\Entity\Reaction;
+use App\Entity\User;
+use App\Message\WebSocketNotification;
+use App\Repository\MessageRepository;
+use App\Service\MessagingAuthorizationChecker;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Routing\Annotation\Route;
+
+/**
+ * Interactions WhatsApp-like sur les messages : accusés de lecture, réactions,
+ * édition, suppression, indicateur de frappe et signalisation de modération.
+ */
+class MessagingInteractionController extends AbstractController
+{
+    private const EDIT_WINDOW_MINUTES = 15;
+    private const DELETE_ALL_WINDOW_HOURS = 24;
+
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly MessageRepository $messages,
+        private readonly MessagingAuthorizationChecker $authorization,
+        private readonly MessageBusInterface $bus,
+    ) {
+    }
+
+    /**
+     * Marque comme lu jusqu'à un message donné, pour l'utilisateur courant.
+     * Sémantique WhatsApp : marquer le dernier message comme lu.
+     */
+    #[Route('/api/conversations/{id}/read', name: 'api_messaging_conversation_read', methods: ['PATCH'], requirements: ['id' => '\d+'], priority: 30)]
+    public function markRead(int $id, Request $request): JsonResponse
+    {
+        $user = $this->requireUser();
+        $conversation = $this->em->getRepository(Conversation::class)->find($id);
+        if (!$conversation instanceof Conversation) {
+            throw new NotFoundHttpException('Conversation introuvable.');
+        }
+        $row = $this->authorization->findParticipantRow($conversation, $user);
+        if ($row === null && !$conversation->getParticipants()->contains($user)) {
+            throw new AccessDeniedHttpException('Vous ne participez pas à cette conversation.');
+        }
+
+        $data = $request->toArray();
+        $lastReadId = isset($data['lastReadMessageId']) ? (int) $data['lastReadMessageId'] : null;
+
+        $qb = $this->em->createQueryBuilder()
+            ->update(Message::class, 'm')
+            ->set('m.statut', ':lu')
+            ->where('m.conversation = :conv')
+            ->andWhere('m.expediteur != :user')
+            ->setParameter('lu', Message::STATUT_LU)
+            ->setParameter('conv', $conversation)
+            ->setParameter('user', $user);
+        if ($lastReadId !== null) {
+            $qb->andWhere('m.id <= :lastId')->setParameter('lastId', $lastReadId);
+        }
+        $marked = (int) $qb->getQuery()->execute();
+
+        $now = new \DateTimeImmutable();
+        if ($row !== null) {
+            $row->setLastReadAt($now);
+            if ($lastReadId !== null) {
+                $last = $this->em->getRepository(Message::class)->find($lastReadId);
+                if ($last instanceof Message) {
+                    $row->setLastReadMessage($last);
+                }
+            }
+        }
+
+        // Reçus de lecture par destinataire.
+        $unread = $this->em->getRepository(MessageReceipt::class)->createQueryBuilder('r')
+            ->where('r.user = :user')
+            ->andWhere('r.statut = :livre')
+            ->setParameter('user', $user)
+            ->setParameter('livre', MessageReceipt::STATUT_LIVRE)
+            ->getQuery()
+            ->getResult();
+        foreach ($unread as $receipt) {
+            if ($receipt instanceof MessageReceipt && $receipt->getMessage()?->getConversation() === $conversation) {
+                $receipt->setStatut(MessageReceipt::STATUT_LU)->setDate($now);
+            }
+        }
+
+        $this->em->flush();
+
+        // Accusé de lecture vers l'expéditeur du dernier message lu.
+        if ($lastReadId !== null) {
+            $last = $this->em->getRepository(Message::class)->find($lastReadId);
+            if ($last instanceof Message && $last->getExpediteur() !== null) {
+                $this->bus->dispatch(new WebSocketNotification(
+                    event: 'message_read',
+                    payload: [
+                        'conversationId' => (string) $conversation->getId(),
+                        'messageId' => $last->getId(),
+                        'uuid' => $last->getUuid(),
+                        'userId' => (string) $user->getId(),
+                        'statut' => Message::STATUT_LU,
+                    ],
+                    targetUserIds: [(string) $last->getExpediteur()->getId()],
+                ));
+            }
+        }
+
+        return new JsonResponse([
+            'conversationId' => $id,
+            'markedCount' => $marked,
+            'lastReadAt' => $now->format('c'),
+        ]);
+    }
+
+    /** Ajoute ou retire une réaction à un message. */
+    #[Route('/api/messages/{id}/react', name: 'api_messaging_message_react', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function react(int $id, Request $request): JsonResponse
+    {
+        $user = $this->requireUser();
+        $message = $this->findMessage($id, $user);
+        $data = $request->toArray();
+        $emoji = trim((string) ($data['emoji'] ?? ''));
+        if ($emoji === '' || mb_strlen($emoji) > 8) {
+            throw new BadRequestHttpException('Émoji invalide.');
+        }
+        if (in_array($message->getTypeMessage(), [Message::TYPE_SYSTEME, Message::TYPE_APPEL], true)) {
+            throw new BadRequestHttpException('Ce type de message ne peut pas recevoir de réaction.');
+        }
+
+        $repo = $this->em->getRepository(Reaction::class);
+        $existing = $repo->findOneBy(['message' => $message, 'user' => $user]);
+        $action = 'ajout';
+        if ($existing instanceof Reaction && $existing->getEmoji() === $emoji) {
+            $this->em->remove($existing);
+            $action = 'retrait';
+        } elseif ($existing instanceof Reaction) {
+            $existing->setEmoji($emoji);
+        } else {
+            $reaction = (new Reaction())->setMessage($message)->setUser($user)->setEmoji($emoji);
+            $this->em->persist($reaction);
+        }
+        $this->em->flush();
+
+        $this->broadcastToConversation($message, 'message.reaction', [
+            'messageId' => $id,
+            'conversationId' => (string) $message->getConversation()?->getId(),
+            'userId' => (string) $user->getId(),
+            'emoji' => $emoji,
+            'action' => $action,
+        ]);
+
+        return new JsonResponse(['ok' => true, 'action' => $action, 'emoji' => $emoji]);
+    }
+
+    /** Édite un message texte dans les 15 minutes suivant l'envoi. */
+    #[Route('/api/messages/{id}', name: 'api_messaging_message_edit', methods: ['PATCH'], requirements: ['id' => '\d+'])]
+    public function edit(int $id, Request $request): JsonResponse
+    {
+        $user = $this->requireUser();
+        $message = $this->findMessage($id, $user);
+        if ($message->getExpediteur()?->getId() !== $user->getId()) {
+            throw new AccessDeniedHttpException('Seul l’expéditeur peut modifier un message.');
+        }
+        if ($message->getTypeMessage() !== Message::TYPE_TEXTE) {
+            throw new BadRequestHttpException('Seuls les messages texte peuvent être modifiés.');
+        }
+        $limit = new \DateTimeImmutable('-' . self::EDIT_WINDOW_MINUTES . ' minutes');
+        if ($message->getCreatedAt() < $limit) {
+            throw new BadRequestHttpException('Le délai de modification est dépassé.');
+        }
+
+        $data = $request->toArray();
+        $contenu = trim((string) ($data['contenu'] ?? ''));
+        if ($contenu === '' || mb_strlen($contenu) > 10000) {
+            throw new BadRequestHttpException('Contenu invalide.');
+        }
+
+        $history = (new MessageEditHistory())
+            ->setMessage($message)
+            ->setAncienContenu((string) $message->getContenu());
+        $this->em->persist($history);
+        $message->setContenu($contenu)->setEstModifie(true)->setModifieAt(new \DateTimeImmutable());
+        $this->em->flush();
+
+        $this->broadcastToConversation($message, 'message.edited', [
+            'id' => $id,
+            'uuid' => $message->getUuid(),
+            'conversationId' => (string) $message->getConversation()?->getId(),
+            'contenu' => $contenu,
+            'modifieAt' => $message->getModifieAt()?->format('c'),
+        ]);
+
+        return new JsonResponse(['ok' => true, 'contenu' => $contenu]);
+    }
+
+    /** Supprime un message pour soi ou pour tous. */
+    #[Route('/api/messages/{id}', name: 'api_messaging_message_delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]
+    public function delete(int $id, Request $request): JsonResponse
+    {
+        $user = $this->requireUser();
+        $message = $this->findMessage($id, $user);
+        $mode = $request->query->get('mode', 'pour_moi');
+
+        if ($mode === 'pour_moi') {
+            $existing = $this->em->getRepository(MessageDeletion::class)->findOneBy(['message' => $message, 'user' => $user]);
+            if (!$existing instanceof MessageDeletion) {
+                $deletion = (new MessageDeletion())->setMessage($message)->setUser($user);
+                $this->em->persist($deletion);
+                $this->em->flush();
+            }
+
+            return new JsonResponse(['ok' => true, 'mode' => 'pour_moi']);
+        }
+
+        if ($mode !== 'pour_tous') {
+            throw new BadRequestHttpException('Mode de suppression inconnu.');
+        }
+        if ($message->getExpediteur()?->getId() !== $user->getId()) {
+            throw new AccessDeniedHttpException('Seul l’expéditeur peut supprimer pour tous.');
+        }
+        if (in_array($message->getTypeMessage(), [Message::TYPE_SYSTEME, Message::TYPE_APPEL], true)) {
+            throw new BadRequestHttpException('Ce message ne peut pas être supprimé pour tous.');
+        }
+        $limit = new \DateTimeImmutable('-' . self::DELETE_ALL_WINDOW_HOURS . ' hours');
+        if ($message->getCreatedAt() < $limit) {
+            throw new BadRequestHttpException('Le délai de suppression est dépassé.');
+        }
+
+        $now = new \DateTimeImmutable();
+        $message->setSupprimePourTousAt($now)->setContenu('Message supprimé');
+        $media = $message->getMedia();
+        if ($media !== null) {
+            $message->setMedia(null);
+        }
+
+        $audit = (new AuditLog())
+            ->setActeur($user)
+            ->setConversation($message->getConversation())
+            ->setAction(AuditLog::ACTION_SUPPRESSION_TOTALE)
+            ->setMotif('Suppression pour tous d’un message')
+            ->setIp($request->getClientIp());
+        $this->em->persist($audit);
+        $this->em->flush();
+
+        $this->broadcastToConversation($message, 'message.deleted', [
+            'id' => $id,
+            'uuid' => $message->getUuid(),
+            'conversationId' => (string) $message->getConversation()?->getId(),
+            'mode' => 'pour_tous',
+            'supprimePourTousAt' => $now->format('c'),
+        ]);
+
+        return new JsonResponse(['ok' => true, 'mode' => 'pour_tous']);
+    }
+
+    /** Signalement d'indicateur de frappe, relayé aux autres participants. */
+    #[Route('/api/conversations/{id}/typing', name: 'api_messaging_typing', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function typing(int $id, Request $request): JsonResponse
+    {
+        $user = $this->requireUser();
+        $conversation = $this->em->getRepository(Conversation::class)->find($id);
+        if (!$conversation instanceof Conversation || !$conversation->getParticipants()->contains($user)) {
+            throw new AccessDeniedHttpException('Conversation non autorisée.');
+        }
+        $data = $request->toArray();
+        $isTyping = (bool) ($data['isTyping'] ?? false);
+
+        $targets = array_values(array_map(
+            static fn (User $p): string => (string) $p->getId(),
+            array_filter($conversation->getParticipants()->toArray(), static fn (User $p): bool => $p->getId() !== $user->getId()),
+        ));
+        if ($targets !== []) {
+            $this->bus->dispatch(new WebSocketNotification(
+                event: 'typing',
+                payload: [
+                    'conversationId' => (string) $id,
+                    'userId' => (string) $user->getId(),
+                    'isTyping' => $isTyping,
+                ],
+                targetUserIds: $targets,
+            ));
+        }
+
+        return new JsonResponse(['ok' => true]);
+    }
+
+    /** Recherche dans les conversations de l'utilisateur. */
+    #[Route('/api/messages/search', name: 'api_messaging_search', methods: ['GET'])]
+    public function search(Request $request): JsonResponse
+    {
+        $user = $this->requireUser();
+        $q = trim((string) $request->query->get('q', ''));
+        if (mb_strlen($q) < 2) {
+            return new JsonResponse(['items' => []]);
+        }
+        $conversationId = $request->query->get('conversation');
+
+        $qb = $this->em->createQueryBuilder()
+            ->select('m', 'c')
+            ->from(Message::class, 'm')
+            ->join('m.conversation', 'c')
+            ->join('c.participants', 'p')
+            ->where('p = :user')
+            ->andWhere('m.contenu LIKE :q')
+            ->andWhere('m.supprimePourTousAt IS NULL')
+            ->setParameter('user', $user)
+            ->setParameter('q', '%' . $q . '%')
+            ->orderBy('m.createdAt', 'DESC')
+            ->setMaxResults(50);
+        if ($conversationId) {
+            $qb->andWhere('c.id = :cid')->setParameter('cid', (int) $conversationId);
+        }
+
+        $rows = $qb->getQuery()->getResult();
+        $items = array_map(static function (Message $m): array {
+            return [
+                'id' => $m->getId(),
+                'uuid' => $m->getUuid(),
+                'contenu' => $m->getContenu(),
+                'typeMessage' => $m->getTypeMessage(),
+                'createdAt' => $m->getCreatedAt()?->format('c'),
+                'conversationId' => (string) $m->getConversation()?->getId(),
+                'expediteur' => [
+                    'id' => (string) $m->getExpediteur()?->getId(),
+                    'nom' => $m->getExpediteur()?->getNom(),
+                    'prenom' => $m->getExpediteur()?->getPrenom(),
+                ],
+            ];
+        }, $rows);
+
+        return new JsonResponse(['items' => $items]);
+    }
+
+    private function requireUser(): User
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw new AccessDeniedHttpException('Authentification requise.');
+        }
+
+        return $user;
+    }
+
+    private function findMessage(int $id, User $user): Message
+    {
+        $message = $this->em->getRepository(Message::class)->find($id);
+        if (!$message instanceof Message) {
+            throw new NotFoundHttpException('Message introuvable.');
+        }
+        $conversation = $message->getConversation();
+        if ($conversation === null
+            || (!$conversation->getParticipants()->contains($user) && $this->authorization->findParticipantRow($conversation, $user) === null)) {
+            throw new AccessDeniedHttpException('Vous ne participez pas à cette conversation.');
+        }
+
+        return $message;
+    }
+
+    private function broadcastToConversation(Message $message, string $event, array $payload): void
+    {
+        $conversation = $message->getConversation();
+        if ($conversation === null) {
+            return;
+        }
+        $targets = array_values(array_map(
+            static fn (User $p): string => (string) $p->getId(),
+            array_filter($conversation->getParticipants()->toArray(), static fn (User $p): bool => $p->getId() !== $message->getExpediteur()?->getId()),
+        ));
+        if ($targets !== []) {
+            $this->bus->dispatch(new WebSocketNotification(event: $event, payload: $payload, targetUserIds: $targets));
+        }
+    }
+}

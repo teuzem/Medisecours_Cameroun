@@ -44,6 +44,16 @@ class Message
     public const TYPE_IMAGE = 'IMAGE';
     public const TYPE_VIDEO = 'VIDEO';
     public const TYPE_FICHIER = 'FICHIER';
+    public const TYPE_LOCALISATION = 'LOCALISATION';
+    public const TYPE_CONTACT = 'CONTACT';
+    public const TYPE_INTERACTIF = 'INTERACTIF';
+    public const TYPE_APPEL = 'APPEL';
+    public const TYPE_SYSTEME = 'SYSTEME';
+
+    public const TYPES = [
+        self::TYPE_TEXTE, self::TYPE_VOIX, self::TYPE_IMAGE, self::TYPE_VIDEO, self::TYPE_FICHIER,
+        self::TYPE_LOCALISATION, self::TYPE_CONTACT, self::TYPE_INTERACTIF, self::TYPE_APPEL, self::TYPE_SYSTEME,
+    ];
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -62,9 +72,21 @@ class Message
     private string $statut = self::STATUT_ENVOYE;
 
     #[ORM\Column(length: 20)]
-    #[Assert\Choice(choices: [self::TYPE_TEXTE, self::TYPE_VOIX, self::TYPE_IMAGE, self::TYPE_VIDEO, self::TYPE_FICHIER])]
+    #[Assert\Choice(choices: self::TYPES)]
     #[Groups(['message:read', 'message:create', 'conversation:read'])]
     private string $typeMessage = self::TYPE_TEXTE;
+
+    #[ORM\Column(length: 36, nullable: true, unique: true)]
+    #[Groups(['message:read', 'message:create', 'conversation:read'])]
+    private ?string $uuid = null;
+
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    #[Groups(['message:read', 'message:create', 'conversation:read'])]
+    private ?array $payload = null;
+
+    #[ORM\Column(nullable: true)]
+    #[Groups(['message:read'])]
+    private ?\DateTimeImmutable $supprimePourTousAt = null;
 
     #[ORM\Column(nullable: true)]
     #[Groups(['message:read', 'message:create', 'conversation:read'])]
@@ -127,6 +149,19 @@ class Message
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getUuid(): ?string { return $this->uuid; }
+    public function setUuid(?string $uuid): static { $this->uuid = $uuid; return $this; }
+    public function getPayload(): ?array { return $this->payload; }
+    public function setPayload(?array $payload): static { $this->payload = $payload; return $this; }
+    public function getSupprimePourTousAt(): ?\DateTimeImmutable { return $this->supprimePourTousAt; }
+    public function setSupprimePourTousAt(?\DateTimeImmutable $date): static { $this->supprimePourTousAt = $date; return $this; }
+
+    /** Vrai si le message ne doit plus être affiché dans le fil. */
+    public function estSupprimePourTous(): bool
+    {
+        return $this->supprimePourTousAt !== null;
     }
 
     public function getContenu(): ?string

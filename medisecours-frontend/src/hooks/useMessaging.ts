@@ -1,0 +1,217 @@
+'use client'
+
+/**
+ * Hook métier de la messagerie de santé. Centralise les appels API, les clés
+ * SWR, l'envoi optimiste avec uuid et les réconciliations. Les pages et les
+ * composants UI n'ont qu'à consommer ce hook.
+ */
+
+import { useCallback, useMemo } from 'react'
+import useSWR, { mutate as mutateGlobal } from 'swr'
+import api from '@/api/axios'
+import { fetcher } from '@/lib/fetcher'
+import { UNREAD_MESSAGES_KEY } from '@/lib/keys'
+
+export const CONVERSATIONS_KEY = '/api/conversations'
+export const messagesKey = (conversationId: number | string) =>
+  `/api/messages?conversation=/api/conversations/${conversationId}&order[createdAt]=DESC&order[id]=DESC&itemsPerPage=30&page=1`
+
+export type MessageType = 'TEXTE' | 'VOIX' | 'IMAGE' | 'VIDEO' | 'FICHIER' | 'LOCALISATION' | 'CONTACT' | 'INTERACTIF' | 'APPEL' | 'SYSTEME'
+
+export interface ChatMessage {
+  id: number
+  uuid?: string | null
+  contenu: string | null
+  statut: 'ENVOYE' | 'LIVRE' | 'LU'
+  typeMessage: MessageType
+  dureeVoix?: number | null
+  payload?: Record<string, unknown> | null
+  createdAt: string
+  modifieAt?: string | null
+  estModifie?: boolean
+  supprimePourTousAt?: string | null
+  messageParent?: { id: number; contenu: string | null; expediteur?: string } | null
+  expediteur: { id: string; nom?: string | null; prenom?: string | null }
+  media?: {
+    '@id'?: string
+    contentUrl?: string
+    originalName?: string
+    mimeType?: string
+    size?: number
+  } | null
+  _sending?: boolean
+  _failed?: boolean
+}
+
+export interface ChatConversation {
+  id: number
+  type?: string
+  titre?: string | null
+  contexteLabel?: string
+  updatedAt?: string
+  etablissement?: { id: number; nom: string } | null
+  participants: Array<{
+    id: string
+    nom?: string | null
+    prenom?: string | null
+    type?: string
+  }>
+  dernierMessage?: ChatMessage | null
+}
+
+function newUuid(): string {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = Math.floor(Math.random() * 16)
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16)
+  })
+}
+
+export function useMessaging(activeConversationId?: number | null) {
+  const { data: conversations, mutate: mutateConversations } = useSWR<any>(CONVERSATIONS_KEY, fetcher)
+  const { data: messagesData, mutate: mutateMessages } = useSWR<any>(
+    activeConversationId ? messagesKey(activeConversationId) : null,
+    fetcher,
+  )
+
+  const conversationList = useMemo<ChatConversation[]>(() => {
+    const raw = conversations
+    const arr = Array.isArray(raw) ? raw : (raw?.['hydra:member'] ?? raw?.member ?? [])
+    return arr as ChatConversation[]
+  }, [conversations])
+
+  const messages = useMemo<ChatMessage[]>(() => {
+    const raw = messagesData
+    const arr = Array.isArray(raw) ? raw : (raw?.['hydra:member'] ?? raw?.member ?? [])
+    return (arr as ChatMessage[]).slice().reverse()
+  }, [messagesData])
+
+  /** Retrouve ou crée une conversation à partir d'un contexte de soin. */
+  const openForContext = useCallback(async (type: string, context: Record<string, unknown>) => {
+    const response = await api.post('/api/conversations/for-context', { type, ...context })
+    await mutateConversations()
+    return response.data.conversation as ChatConversation
+  }, [mutateConversations])
+
+  /** Envoie un message avec un uuid client, puis réconcilie la réponse serveur. */
+  const sendMessage = useCallback(async (
+    conversationId: number,
+    contenu: string,
+    options: { typeMessage?: MessageType; media?: string; dureeVoix?: number; payload?: Record<string, unknown>; messageParent?: number } = {},
+  ) => {
+    const uuid = newUuid()
+    const temp: ChatMessage = {
+      id: -Date.now(),
+      uuid,
+      contenu,
+      statut: 'ENVOYE',
+      typeMessage: options.typeMessage ?? 'TEXTE',
+      dureeVoix: options.dureeVoix,
+      payload: options.payload,
+      createdAt: new Date().toISOString(),
+      expediteur: { id: 'me' },
+      _sending: true,
+    }
+    const key = messagesKey(conversationId)
+    await mutateGlobal(key, (current: any) => {
+      const arr = Array.isArray(current) ? current : (current?.['hydra:member'] ?? current?.member ?? [])
+      return { 'hydra:member': [...arr, temp], 'hydra:totalItems': arr.length + 1 }
+    }, { revalidate: false })
+
+    try {
+      const body: Record<string, unknown> = {
+        uuid,
+        contenu,
+        conversation: `/api/conversations/${conversationId}`,
+        typeMessage: options.typeMessage ?? 'TEXTE',
+      }
+      if (options.media) body.media = options.media
+      if (options.dureeVoix) body.dureeVoix = options.dureeVoix
+      if (options.payload) body.payload = options.payload
+      if (options.messageParent) body.messageParent = `/api/messages/${options.messageParent}`
+
+      const response = await api.post('/api/messages', body)
+      const saved = response.data as ChatMessage
+      await mutateGlobal(key, (current: any) => {
+        const arr = Array.isArray(current) ? current : (current?.['hydra:member'] ?? current?.member ?? [])
+        return {
+          'hydra:member': arr.map((m: ChatMessage) => (m.uuid === uuid ? saved : m)),
+          'hydra:totalItems': arr.length,
+        }
+      }, { revalidate: false })
+      await mutateConversations()
+      await mutateGlobal(UNREAD_MESSAGES_KEY)
+      return saved
+    } catch (error) {
+      await mutateGlobal(key, (current: any) => {
+        const arr = Array.isArray(current) ? current : (current?.['hydra:member'] ?? current?.member ?? [])
+        return {
+          'hydra:member': arr.map((m: ChatMessage) => (m.uuid === uuid ? { ...m, _sending: false, _failed: true } : m)),
+          'hydra:totalItems': arr.length,
+        }
+      }, { revalidate: false })
+      throw error
+    }
+  }, [mutateConversations])
+
+  const markAsRead = useCallback(async (conversationId: number, lastMessageId?: number) => {
+    await api.patch(`/api/conversations/${conversationId}/read`, lastMessageId ? { lastReadMessageId: lastMessageId } : {})
+    await mutateGlobal(UNREAD_MESSAGES_KEY)
+    await mutateConversations()
+  }, [mutateConversations])
+
+  const react = useCallback(async (messageId: number, emoji: string) => {
+    const response = await api.post(`/api/messages/${messageId}/react`, { emoji })
+    if (activeConversationId) await mutateGlobal(messagesKey(activeConversationId))
+    return response.data
+  }, [activeConversationId])
+
+  const edit = useCallback(async (messageId: number, contenu: string) => {
+    const response = await api.patch(`/api/messages/${messageId}`, { contenu })
+    if (activeConversationId) await mutateGlobal(messagesKey(activeConversationId))
+    return response.data
+  }, [activeConversationId])
+
+  const remove = useCallback(async (messageId: number, mode: 'pour_moi' | 'pour_tous' = 'pour_moi') => {
+    await api.delete(`/api/messages/${messageId}?mode=${mode}`)
+    if (activeConversationId) await mutateGlobal(messagesKey(activeConversationId))
+  }, [activeConversationId])
+
+  const sendTyping = useCallback(async (conversationId: number, isTyping: boolean) => {
+    try {
+      await api.post(`/api/conversations/${conversationId}/typing`, { isTyping })
+    } catch {
+      // Le typing est un signalement best-effort.
+    }
+  }, [])
+
+  const uploadMedia = useCallback(async (file: File) => {
+    const data = new FormData()
+    data.append('file', file)
+    const response = await api.post('/api/messages/media/upload', data)
+    return response.data as { '@id': string; contentUrl: string; originalName: string; mimeType: string; size: number }
+  }, [])
+
+  const search = useCallback(async (q: string, conversationId?: number) => {
+    const params = new URLSearchParams({ q })
+    if (conversationId) params.set('conversation', String(conversationId))
+    const response = await api.get(`/api/messages/search?${params}`)
+    return response.data.items as ChatMessage[]
+  }, [])
+
+  return {
+    conversations: conversationList,
+    messages,
+    sendMessage,
+    openForContext,
+    markAsRead,
+    react,
+    edit,
+    remove,
+    sendTyping,
+    uploadMedia,
+    search,
+    refresh: () => { mutateConversations(); if (activeConversationId) mutateGlobal(messagesKey(activeConversationId)) },
+    mutateMessages,
+  }
+}

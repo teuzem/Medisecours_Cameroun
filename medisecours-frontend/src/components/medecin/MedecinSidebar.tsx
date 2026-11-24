@@ -52,7 +52,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     labelKey: 'medecin.sidebar.communication',
     items: [
-      { href: '/medecin/messages', labelKey: 'medecin.sidebar.messages', icon: MessageCircle, badge: 'unread' },
+      { href: '/medecin/chat', labelKey: 'medecin.sidebar.messages', icon: MessageCircle, badge: 'unread' },
       { href: '/medecin/notifications', labelKey: 'medecin.sidebar.notifications', icon: Bell, badge: 'notifications' },
     ],
   },

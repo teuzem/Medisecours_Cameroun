@@ -23,6 +23,7 @@ const PAGE_TITLE_KEYS: Record<string, string> = {
   '/medecin/prescriptions': 'prescriptions.title',
   '/medecin/pharmacy': 'layout.pharmacy',
   '/medecin/messages': 'layout.messages',
+  '/medecin/chat': 'layout.messages',
   '/medecin/rapports': 'layout.reports',
   '/medecin/notifications': 'layout.notifications',
   '/medecin/parametres': 'medecin.settings.title',

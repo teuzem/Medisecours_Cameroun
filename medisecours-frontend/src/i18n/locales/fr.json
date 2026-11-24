@@ -24,7 +24,7 @@
       "text": "Un SOS s’ouvre avec le nom, l’endroit et ce qui a déjà été fait. Vous voyez ce qu’il faut faire et vous répondez à l’alerte.",
       "points": [
         "Qui appelle, où, et pourquoi",
-        "Vos consultations au même endroit",
+        "Vos consultations et votre planning",
         "Un message direct à l’équipe"
       ],
       "widget": "Alerte SOS",
@@ -34,7 +34,7 @@
     "personnel": {
       "label": "Personnel de santé",
       "title": "Vous savez ce qui vous attend en arrivant au service",
-      "text": "Les soins à faire, les arrivées SOS et les notes de l’équipe sont au même endroit. Vous commencez votre service sans chercher.",
+      "text": "Les soins à faire, les arrivées SOS et les notes de l’équipe sont réunis dans votre espace de service.",
       "points": [
         "La liste des soins du service",
         "Les arrivées SOS en direct",
@@ -189,13 +189,13 @@
   },
   "sos": {
     "titre": "Alertes SOS",
-    "sousTitre": "Signalements temps réel de votre établissement",
-    "ouvertesCount": "{{count}} ouverte(s)",
+    "sousTitre": "Signalements de votre établissement",
+    "ouvertesCount": "{{count}} ouvertes",
     "filtreToutes": "Toutes",
     "filtreOuvertes": "Ouvertes",
     "filtreTerminees": "Traitées",
     "aucune": "Aucune alerte",
-    "aucuneDesc": "Les signalements SOS reçus par votre établissement apparaîtront ici en temps réel.",
+    "aucuneDesc": "Les signalements SOS reçus par votre établissement apparaîtront ici.",
     "chargement": "Chargement des alertes…",
     "actualiser": "Actualiser",
     "erreurChargement": "Impossible de charger les alertes.",
@@ -236,7 +236,7 @@
     "relayerHint": "Rebasculer vers l'établissement le plus proche (aucun médecin disponible)",
     "relayOk": "Alerte relayée vers l'établissement le plus proche.",
     "journal": "Journal",
-    "statsTitre": "Pilotage SOS temps réel",
+    "statsTitre": "Pilotage des signalements SOS",
     "statsDesc": "Volumes, délais et qualité des alertes, actualisés à chaque événement.",
     "statsTotal": "Alertes totales",
     "statsOuvertes": "Ouvertes",
@@ -323,7 +323,9 @@
     "videFiltreDesc_one": "{{count}} alerte est enregistrée pour votre établissement.",
     "videFiltreDesc_other": "{{count}} alertes sont enregistrées pour votre établissement.",
     "voirToutes_one": "Voir l’alerte enregistrée",
-    "voirToutes_other": "Voir les {{count}} alertes enregistrées"
+    "voirToutes_other": "Voir les {{count}} alertes enregistrées",
+    "ouvertesCount_one": "{{count}} ouverte",
+    "ouvertesCount_other": "{{count}} ouvertes"
   },
   "common": {
     "cover": {
@@ -399,7 +401,7 @@
     },
     "errors": {
       "photoCaption": "Médecin et infirmière · Happi Raphael, CC BY-SA 4.0",
-      "photoLine": "Des équipes soignantes, à portée de main.",
+      "photoLine": "Des équipes soignantes joignables rapidement.",
       "copyReport": "Copier le rapport",
       "copied": "Rapport copié",
       "detailsShow": "Afficher le détail technique",
@@ -467,7 +469,7 @@
     "tab_inProgress": "En cours",
     "tab_finished": "Terminées",
     "noPendingTitle": "Aucune demande en attente",
-    "noPendingDesc": "Les nouvelles demandes apparaîtront ici en temps réel.",
+    "noPendingDesc": "Les nouvelles demandes s’afficheront ici dès leur arrivée.",
     "noConsultationTitle": "Aucune consultation",
     "noConsultationDesc": "Aucune consultation ne correspond à ce filtre.",
     "seeAll": "Voir toutes les consultations",
@@ -533,8 +535,8 @@
   "prescriptions": {
     "title": "Prescriptions",
     "eyebrow": "Espace de travail",
-    "draftCount": "{{count}} brouillon(s) en cours",
-    "totalCount": "{{count}} ordonnance(s) au total",
+    "draftCount": "{{count}} brouillons en cours",
+    "totalCount": "{{count}} ordonnances au total",
     "active": "Actives",
     "drafts": "Brouillons",
     "thisMonth": "Ce mois",
@@ -571,7 +573,7 @@
     "errorDesc": "Impossible de charger les prescriptions. Réessayez.",
     "diagnostic": "Diagnostic",
     "version": "Version",
-    "medicamentsCount": "{{count}} médicament(s)",
+    "medicamentsCount": "{{count}} médicaments",
     "consultationSource": "Consultation source",
     "medicalConsultation": "Consultation médicale",
     "deleteTitle": "Supprimer le brouillon",
@@ -580,7 +582,13 @@
     "deleted": "Brouillon supprimé.",
     "actionSuccess": "Action effectuée avec succès.",
     "actionError": "Échec de l'action.",
-    "showing": "Affichage de {{from}} à {{to}} sur {{total}}"
+    "showing": "Affichage de {{from}} à {{to}} sur {{total}}",
+    "draftCount_one": "{{count}} brouillon en cours",
+    "draftCount_other": "{{count}} brouillons en cours",
+    "totalCount_one": "{{count}} ordonnance au total",
+    "totalCount_other": "{{count}} ordonnances au total",
+    "medicamentsCount_one": "{{count}} médicament",
+    "medicamentsCount_other": "{{count}} médicaments"
   },
   "dashboard": {
     "profil": {
@@ -606,7 +614,7 @@
       "erreurDetail": "Le fichier n'a pas pu être lu. Vous pouvez le télécharger pour le consulter hors ligne.",
       "taille": "Taille",
       "type": "Type",
-      "affiche": "Aperçu temps réel",
+      "affiche": "Aperçu",
       "signe": "Document signé · lecture seule",
       "lectureSeule": "Lecture seule : vous n'êtes pas l'auteur de ce document.",
       "csvLignesTronquees": "Seules les {{count}} premières lignes sont affichées.",
@@ -648,7 +656,13 @@
     "disableConfirm": "Arrêter les notifications sur cet appareil ? Vous pourrez les réactiver dans les réglages.",
     "test": "Envoyer une notification de test",
     "testSent": "Notification de test envoyée. Regardez sur cet appareil.",
-    "testFailed": "Aucun appareil abonné n'a pu recevoir le test. Vérifiez l'abonnement puis réessayez."
+    "testFailed": "Aucun appareil abonné n'a pu recevoir le test. Vérifiez l'abonnement puis réessayez.",
+    "serverConfigured": "Notifications configurées sur le serveur.",
+    "serverMissing": "Clés VAPID absentes du serveur : les notifications ne peuvent pas être envoyées.",
+    "serverDevices_one": "{{count}} appareil enregistré sur le compte",
+    "serverDevices_other": "{{count}} appareils enregistrés sur le compte",
+    "serverNone": "Aucun appareil enregistré sur le serveur.",
+    "serverLastSuccess": "Dernier envoi réussi : {{date}}"
   },
   "remindersCard": {
     "title": "Rappels et agenda",
@@ -680,7 +694,7 @@
     "googleDisconnected": "Google Agenda déconnecté.",
     "googleSync": "Synchroniser maintenant",
     "googleSyncing": "Synchronisation…",
-    "googleSyncSuccess": "Agenda synchronisé : {{created}} créé(s), {{updated}} mis à jour, {{deleted}} retiré(s).",
+    "googleSyncSuccess": "Agenda synchronisé : {{created}} créations, {{updated}} mises à jour, {{deleted}} suppressions.",
     "googleSyncError": "La synchronisation a échoué.",
     "googleSyncReconnect": "Votre session Google a expiré. Reconnectez-vous, puis relancez la synchronisation.",
     "googleConnectedToast": "Google Agenda connecté. Vos rappels et rendez-vous y sont ajoutés automatiquement.",
@@ -852,7 +866,7 @@
     "recovery": {
       "title": "Codes de récupération",
       "subtitle": "Dix codes à usage unique pour retrouver l’accès sans votre appareil habituel.",
-      "remaining": "{{count}} code(s) restant(s)",
+      "remaining": "{{count}} codes restants",
       "generate": "Générer des codes",
       "regenerate": "Régénérer",
       "modalTitle": "Vos codes de récupération",
@@ -862,7 +876,9 @@
       "done": "J’ai enregistré mes codes",
       "copied": "Codes copiés",
       "neverStored": "Nous ne conservons pas ces codes en clair. Personne ne peut les consulter après cette fenêtre.",
-      "generated": "Nouveaux codes générés"
+      "generated": "Nouveaux codes générés",
+      "remaining_one": "{{count}} code restant",
+      "remaining_other": "{{count}} codes restants"
     },
     "sessions": {
       "title": "Sessions actives",
@@ -1038,5 +1054,28 @@
     "whatsappIntroVisiteur": "Je vous écris en tant que Visiteur du site public.",
     "whatsappIntroRole": "Je vous écris en tant que {{role}}.",
     "whatsappIntroRoleEtablissement": "Je vous écris en tant que {{role}} de l’établissement {{etablissement}}."
+  },
+  "messaging": {
+    "sendError": "Message non envoyé.",
+    "voiceMessage": "Message vocal",
+    "attachError": "Pièce jointe refusée.",
+    "title": "Messages",
+    "refresh": "Actualiser",
+    "searchPlaceholder": "Rechercher une conversation",
+    "noConversation": "Aucune conversation pour le moment.",
+    "unknown": "Correspondant",
+    "noMessage": "Aucun message",
+    "selectConversation": "Sélectionnez une conversation",
+    "intro": "Vos échanges sont liés à vos soins et à votre établissement. Aucune discussion entre patients n’est possible.",
+    "call": "Appel audio",
+    "videoCall": "Appel vidéo",
+    "you": "Vous",
+    "edited": "modifié",
+    "reply": "Répondre",
+    "edit": "Modifier",
+    "react": "Réagir",
+    "deleteForMe": "Supprimer pour moi",
+    "attach": "Joindre",
+    "typeHere": "Écrivez un message"
   }
 }

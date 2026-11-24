@@ -43,6 +43,28 @@ class PushController extends AbstractController
         return new JsonResponse(['publicKey' => $this->push->vapidPublicKey(), 'configured' => true]);
     }
 
+    /** État de la configuration VAPID et des abonnements enregistrés. */
+    #[Route('/status', name: 'api_push_status', methods: ['GET'])]
+    public function status(): JsonResponse
+    {
+        $user = $this->getUser();
+        $subscriptions = $this->em->getRepository(PushSubscription::class)->findBy(['user' => $user]);
+
+        return new JsonResponse([
+            'configured' => $this->push->isConfigured(),
+            'publicKey' => $this->push->isConfigured() ? $this->push->vapidPublicKey() : null,
+            'count' => count($subscriptions),
+            'subscriptions' => array_map(static function (PushSubscription $subscription): array {
+                $endpoint = $subscription->getEndpoint();
+
+                return [
+                    'host' => (string) (parse_url($endpoint, PHP_URL_HOST) ?? ''),
+                    'lastSuccessAt' => $subscription->getLastSuccessAt()?->format('c'),
+                ];
+            }, $subscriptions),
+        ]);
+    }
+
     /**
      * Envoie une notification de contrôle à tous les appareils abonnés.
      *

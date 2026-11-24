@@ -12,8 +12,10 @@ use App\Entity\Medecin;
 use App\Entity\Message;
 use App\Entity\Patient;
 use App\Entity\User;
+use App\Entity\ConversationParticipant;
 use App\Message\WebSocketNotification;
 use App\Repository\ConversationRepository;
+use App\Service\MessagingAuthorizationChecker;
 use App\Service\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -32,6 +34,7 @@ class MessageProcessor implements ProcessorInterface
         private readonly MessageBusInterface $messageBus,
         private readonly NotificationService $notificationService,
         private readonly ConversationRepository $conversations,
+        private readonly MessagingAuthorizationChecker $authorization,
     ) {
     }
 
@@ -45,6 +48,19 @@ class MessageProcessor implements ProcessorInterface
             }
             if (!$user->isActif()) {
                 throw new AccessDeniedHttpException('Votre compte ne peut pas envoyer de messages.');
+            }
+
+            // Idempotie : un uuid déjà reçu renvoie le message existant au lieu
+            // d'en créer un doublon (réconciliation optimiste après reconnexion).
+            $uuid = $data->getUuid();
+            if ($uuid !== null && $uuid !== '') {
+                $existing = $this->em->getRepository(Message::class)->findOneBy(['uuid' => $uuid]);
+                if ($existing instanceof Message) {
+                    return $existing;
+                }
+                if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $uuid)) {
+                    throw new BadRequestHttpException('Format d’identifiant de message invalide.');
+                }
             }
 
             $data->setExpediteur($user);
@@ -63,15 +79,24 @@ class MessageProcessor implements ProcessorInterface
                 throw new AccessDeniedHttpException('Vous ne participez pas à cette conversation.');
             }
 
-            if ($conversation->getParticipants()->count() !== 2) {
-                throw new BadRequestHttpException('Cette conversation ne respecte pas le format patient-médecin.');
-            }
-            $participants = $conversation->getParticipants()->toArray();
-            if (
-                count(array_filter($participants, static fn (User $participant): bool => $participant instanceof Patient)) !== 1
-                || count(array_filter($participants, static fn (User $participant): bool => $participant instanceof Medecin)) !== 1
-            ) {
-                throw new BadRequestHttpException('Une conversation doit associer un patient et un médecin.');
+            // La conversation doit rester dans un état actif et l'utilisateur
+            // doit avoir le droit d'y écrire. Pour les conversations historiques
+            // sans ConversationParticipant, le contrôle retombe sur la règle
+            // patient + médecin qui les a créées.
+            if ($conversation->getParticipantRows()->count() > 0) {
+                $decision = $this->authorization->canWrite($conversation, $user);
+                if (!$decision['ok']) {
+                    throw new AccessDeniedHttpException($decision['motif']);
+                }
+            } else {
+                $participants = $conversation->getParticipants()->toArray();
+                $patients = array_values(array_filter($participants, static fn (User $p): bool => $p instanceof Patient));
+                if (count($patients) > 1) {
+                    throw new AccessDeniedHttpException('La messagerie entre patients est interdite.');
+                }
+                if (count($participants) !== 2) {
+                    throw new BadRequestHttpException('Format de conversation non pris en charge.');
+                }
             }
 
             $media = $data->getMedia();
@@ -160,9 +185,16 @@ class MessageProcessor implements ProcessorInterface
             event: 'new_message',
             payload: [
                 'id' => $message->getId(),
+                'uuid' => $message->getUuid(),
                 'contenu' => $message->getContenu(),
                 'typeMessage' => $message->getTypeMessage(),
                 'statut' => $message->getStatut(),
+                'payload' => $message->getPayload(),
+                'messageParent' => $message->getMessageParent() ? [
+                    'id' => $message->getMessageParent()->getId(),
+                    'contenu' => $message->getMessageParent()->getContenu(),
+                    'expediteur' => $message->getMessageParent()->getExpediteur()?->getPrenom(),
+                ] : null,
                 'createdAt' => $message->getCreatedAt()?->format('c'),
                 'expediteur' => [
                     'id' => $message->getExpediteur()?->getId(),
@@ -220,9 +252,13 @@ class MessageProcessor implements ProcessorInterface
 
             $conversation = new Conversation();
             $conversation
+                ->setType(Conversation::TYPE_DIRECT_SOINS)
                 ->addParticipant($patient)
                 ->addParticipant($doctor)
-                ->setPairKey($pairKey);
+                ->setPairKey($pairKey)
+                ->setContexteKey('direct|' . $pairKey);
+            $this->createParticipantRow($conversation, $patient);
+            $this->createParticipantRow($conversation, $doctor);
             $this->em->persist($conversation);
             $this->em->flush();
 
@@ -230,5 +266,17 @@ class MessageProcessor implements ProcessorInterface
         } finally {
             $this->conversations->releasePairLock($pairKey);
         }
+    }
+
+    private function createParticipantRow(Conversation $conversation, User $user): ConversationParticipant
+    {
+        $row = (new ConversationParticipant())
+            ->setConversation($conversation)
+            ->setUser($user)
+            ->setRole(ConversationParticipant::ROLE_MEMBRE);
+        $conversation->addParticipantRow($row);
+        $this->em->persist($row);
+
+        return $row;
     }
 }

@@ -77,6 +77,12 @@ export default function PushPermissionGate() {
       }
       if (support === 'denied') return
 
+      // Une décision « enabled » sans abonnement effectif est obsolète :
+      // on la retire pour que l'invitation réapparaisse.
+      if (support === 'granted' && readDecision().decision === 'enabled') {
+        writeDecision(null)
+      }
+
       const { decision, dismissedAt } = readDecision()
       if (decision === 'enabled') return
       if (decision === 'dismissed' && Date.now() - dismissedAt < DISMISS_COOLDOWN_MS) return

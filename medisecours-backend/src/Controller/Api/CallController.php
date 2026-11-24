@@ -1,0 +1,306 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller\Api;
+
+use App\Entity\Call;
+use App\Entity\CallPolicy;
+use App\Entity\Conversation;
+use App\Entity\Message;
+use App\Entity\User;
+use App\Message\WebSocketNotification;
+use App\Service\MessagingAuthorizationChecker;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Routing\Annotation\Route;
+
+/**
+ * Signalisation des appels audio et vidéo. Le backend reste l'autorité : il
+ * vérifie la relation de soin et les horaires à chaque étape. Le média circule
+ * en pair à pair via WebRTC, la signalisation passe par le WebSocket existant.
+ */
+class CallController extends AbstractController
+{
+    private const RING_TIMEOUT_SECONDS = 45;
+
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly MessagingAuthorizationChecker $authorization,
+        private readonly MessageBusInterface $bus,
+    ) {
+    }
+
+    /** initiate : POST /api/calls { conversationId, kind } */
+    #[Route('/api/calls', name: 'api_call_create', methods: ['POST'])]
+    public function create(Request $request): JsonResponse
+    {
+        $caller = $this->requireUser();
+        $data = $request->toArray();
+        $conversation = $this->em->getRepository(Conversation::class)->find((int) ($data['conversationId'] ?? 0));
+        if (!$conversation instanceof Conversation) {
+            throw new NotFoundHttpException('Conversation introuvable.');
+        }
+
+        $callee = $this->otherParticipant($conversation, $caller);
+        if ($callee === null) {
+            throw new AccessDeniedHttpException('Participant introuvable.');
+        }
+        $write = $this->authorization->canWrite($conversation, $caller);
+        if (!$write['ok']) {
+            throw new AccessDeniedHttpException($write['motif']);
+        }
+        if ($conversation->getSos() === null && !$this->isWithinHours($conversation)) {
+            throw new BadRequestHttpException('Les appels ne sont pas autorisés en dehors des horaires établis.');
+        }
+
+        $kind = strtoupper((string) ($data['kind'] ?? Call::KIND_AUDIO));
+        $call = (new Call())
+            ->setConversation($conversation)
+            ->setCaller($caller)
+            ->setCallee($callee)
+            ->setKind($kind === Call::KIND_VIDEO ? Call::KIND_VIDEO : Call::KIND_AUDIO)
+            ->setStatut(Call::STATUT_SONNERIE);
+        $this->em->persist($call);
+
+        $this->appendCallMessage($conversation, $caller, 'Appel sortant');
+        $this->em->flush();
+
+        $this->signal($call, $caller, $callee, 'offer', [
+            'callId' => $call->getId(),
+            'kind' => $call->getKind(),
+            'sdp' => $data['sdp'] ?? null,
+        ]);
+
+        return new JsonResponse(['call' => $this->serialize($call)], 201);
+    }
+
+    /** Relaie une offre, une réponse SDP ou un candidat ICE. */
+    #[Route('/api/calls/{id}/signal', name: 'api_call_signal', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function signalEndpoint(int $id, Request $request): JsonResponse
+    {
+        $user = $this->requireUser();
+        $call = $this->findCall($id);
+        if ($user->getId() !== $call->getCaller()?->getId() && $user->getId() !== $call->getCallee()?->getId()) {
+            throw new AccessDeniedHttpException('Vous ne participez pas à cet appel.');
+        }
+        $data = $request->toArray();
+        $kind = (string) ($data['kind'] ?? '');
+        if (!in_array($kind, ['offer', 'answer', 'ice', 'hangup'], true)) {
+            throw new BadRequestHttpException('Type de signal inconnu.');
+        }
+        $target = $user->getId() === $call->getCaller()?->getId() ? $call->getCallee() : $call->getCaller();
+        $this->signal($call, $user, $target, $kind, [
+            'callId' => $call->getId(),
+            'sdp' => $data['sdp'] ?? null,
+            'candidate' => $data['candidate'] ?? null,
+        ]);
+
+        if ($kind === 'hangup') {
+            $this->end($call, 'TERMINE');
+        }
+
+        return new JsonResponse(['ok' => true]);
+    }
+
+    #[Route('/api/calls/{id}/accept', name: 'api_call_accept', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function accept(int $id): JsonResponse
+    {
+        $user = $this->requireUser();
+        $call = $this->findCall($id);
+        if ($user->getId() !== $call->getCallee()?->getId()) {
+            throw new AccessDeniedHttpException('Seul le destinataire peut accepter.');
+        }
+        $call->setStatut(Call::STATUT_EN_COURS)->setStartedAt(new \DateTimeImmutable());
+        $this->em->flush();
+        $this->signal($call, $user, $call->getCaller(), 'answer', ['callId' => $call->getId()]);
+
+        return new JsonResponse(['call' => $this->serialize($call)]);
+    }
+
+    #[Route('/api/calls/{id}/decline', name: 'api_call_decline', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function decline(int $id): JsonResponse
+    {
+        $user = $this->requireUser();
+        $call = $this->findCall($id);
+        if ($user->getId() !== $call->getCallee()?->getId()) {
+            throw new AccessDeniedHttpException('Seul le destinataire peut refuser.');
+        }
+        $this->end($call, 'REFUSE');
+
+        return new JsonResponse(['call' => $this->serialize($call)]);
+    }
+
+    #[Route('/api/calls/{id}/end', name: 'api_call_end', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function endEndpoint(int $id): JsonResponse
+    {
+        $user = $this->requireUser();
+        $call = $this->findCall($id);
+        if ($user->getId() !== $call->getCaller()?->getId() && $user->getId() !== $call->getCallee()?->getId()) {
+            throw new AccessDeniedHttpException('Vous ne participez pas à cet appel.');
+        }
+        $this->end($call, 'TERMINE');
+
+        return new JsonResponse(['call' => $this->serialize($call)]);
+    }
+
+    /** Identifiants TURN éphémères pour le client WebRTC. */
+    #[Route('/api/calls/turn-credentials', name: 'api_call_turn', methods: ['GET'])]
+    public function turnCredentials(): JsonResponse
+    {
+        $this->requireUser();
+        $ttl = (int) ($_ENV['WEBRTC_TURN_TTL'] ?? 3600);
+        $username = time() + $ttl;
+        $secret = (string) ($_ENV['WEBRTC_TURN_SECRET'] ?? '');
+        $credential = $secret !== '' ? base64_encode(hash_hmac('sha1', (string) $username, $secret, true)) : '';
+
+        return new JsonResponse([
+            'urls' => array_values(array_filter(array_map('trim', explode(',', (string) ($_ENV['WEBRTC_STUN_URLS'] ?? 'stun:stun.l.google.com:19302'))))),
+            'turnUrl' => (string) ($_ENV['WEBRTC_TURN_URL'] ?? ''),
+            'username' => (string) $username,
+            'credential' => $credential,
+            'ttl' => $ttl,
+        ]);
+    }
+
+    private function end(Call $call, string $issue): void
+    {
+        $now = new \DateTimeImmutable();
+        $call->setStatut($issue === 'REFUSE' ? Call::STATUT_REFUSE : Call::STATUT_TERMINE)
+            ->setIssue($issue)
+            ->setEndedAt($now);
+        if ($call->getStartedAt() !== null) {
+            $call->setDureeSecondes(max(0, $now->getTimestamp() - $call->getStartedAt()->getTimestamp()));
+        }
+        $this->em->flush();
+
+        $label = $issue === 'REFUSE' ? 'Appel refusé'
+            : ($call->getStartedAt() === null ? 'Appel manqué' : 'Appel de ' . $this->formatDuration($call->getDureeSecondes()));
+        $this->appendCallMessage($call->getConversation(), $call->getCaller(), $label);
+        $this->em->flush();
+
+        if ($call->getCaller() !== null && $call->getCallee() !== null) {
+            $this->bus->dispatch(new WebSocketNotification(
+                event: 'call.ended',
+                payload: [
+                    'callId' => $call->getId(),
+                    'conversationId' => (string) $call->getConversation()?->getId(),
+                    'issue' => $issue,
+                    'duree' => $call->getDureeSecondes(),
+                ],
+                targetUserIds: [(string) $call->getCaller()->getId(), (string) $call->getCallee()->getId()],
+            ));
+        }
+    }
+
+    private function signal(Call $call, User $from, ?User $to, string $kind, array $extra): void
+    {
+        if ($to === null) {
+            return;
+        }
+        $this->bus->dispatch(new WebSocketNotification(
+            event: 'call.signal',
+            payload: array_merge([
+                'callId' => $call->getId(),
+                'conversationId' => (string) $call->getConversation()?->getId(),
+                'fromUserId' => (string) $from->getId(),
+                'toUserId' => (string) $to->getId(),
+                'kind' => $kind,
+                'callMode' => $call->getKind(),
+            ], $extra),
+            targetUserIds: [(string) $to->getId()],
+        ));
+    }
+
+    private function appendCallMessage(?Conversation $conversation, ?User $author, string $label): void
+    {
+        if ($conversation === null || $author === null) {
+            return;
+        }
+        $message = (new Message())
+            ->setConversation($conversation)
+            ->setExpediteur($author)
+            ->setContenu($label)
+            ->setStatut(Message::STATUT_ENVOYE)
+            ->setTypeMessage(Message::TYPE_APPEL);
+        $this->em->persist($message);
+        $conversation->setDernierMessage($message)->setUpdatedAt(new \DateTimeImmutable());
+    }
+
+    private function isWithinHours(Conversation $conversation): bool
+    {
+        $centre = $conversation->getEtablissement();
+        if ($centre === null) {
+            return true;
+        }
+        $policy = $this->em->getRepository(CallPolicy::class)->findOneBy(['etablissement' => $centre]);
+        if ($policy === null) {
+            return true;
+        }
+        $now = new \DateTimeImmutable('Africa/Doula');
+        $time = $now->format('H:i');
+        $day = strtoupper(substr($now->format('D'), 0, 3));
+        $map = ['MON' => 'LUN', 'TUE' => 'MAR', 'WED' => 'MER', 'THU' => 'JEU', 'FRI' => 'VEN', 'SAT' => 'SAM', 'SUN' => 'DIM'];
+        $day = $map[$day] ?? $day;
+
+        return str_contains($policy->getJours(), $day)
+            && $time >= $policy->getHeureDebut()
+            && $time <= $policy->getHeureFin();
+    }
+
+    private function otherParticipant(Conversation $conversation, User $user): ?User
+    {
+        foreach ($conversation->getParticipants() as $participant) {
+            if ($participant->getId() !== $user->getId()) {
+                return $participant;
+            }
+        }
+
+        return null;
+    }
+
+    private function findCall(int $id): Call
+    {
+        $call = $this->em->getRepository(Call::class)->find($id);
+        if (!$call instanceof Call) {
+            throw new NotFoundHttpException('Appel introuvable.');
+        }
+
+        return $call;
+    }
+
+    private function requireUser(): User
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw new AccessDeniedHttpException('Authentification requise.');
+        }
+
+        return $user;
+    }
+
+    private function serialize(Call $call): array
+    {
+        return [
+            'id' => $call->getId(),
+            'conversationId' => (string) $call->getConversation()?->getId(),
+            'callerId' => (string) $call->getCaller()?->getId(),
+            'calleeId' => (string) $call->getCallee()?->getId(),
+            'kind' => $call->getKind(),
+            'statut' => $call->getStatut(),
+            'issue' => $call->getIssue(),
+            'duree' => $call->getDureeSecondes(),
+        ];
+    }
+
+    private function formatDuration(int $seconds): string
+    {
+        return $seconds >= 60 ? floor($seconds / 60) . ' minute(s)' : $seconds . ' seconde(s)';
+    }
+}

@@ -11,6 +11,9 @@ doctrine:
             array: Doctrine\DBAL\Types\JsonType
             
     orm:
+        dql:
+            string_functions:
+                unaccent: App\Doctrine\Query\Unaccent
         auto_generate_proxy_classes: true
         enable_lazy_ghost_objects: true
         validate_xml_mapping: true

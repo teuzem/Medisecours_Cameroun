@@ -1,0 +1,150 @@
+/* Messagerie de santé, inspiration WhatsApp : palettes, bulles et mouvements. */
+
+.shell {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  height: calc(100vh - 4.5rem);
+  min-height: 560px;
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 30px rgba(15, 44, 82, .08);
+}
+
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  .listPane.mobileHidden { display: none; }
+  .chatPane.mobileHiddenChat { display: none; }
+}
+
+.listPane {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #e9edef;
+  background: #fff;
+  min-width: 0;
+}
+
+.listHeader {
+  padding: 16px 16px 12px;
+  background: #f7f8fa;
+  border-bottom: 1px solid #e9edef;
+}
+
+.listTitleRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.listTitle { margin: 0; font-size: 19px; font-weight: 700; color: #0f2c52; }
+.iconBtn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border: none; border-radius: 50%;
+  background: transparent; color: #54656f; cursor: pointer;
+}
+.iconBtn:hover { background: #e9edef; }
+.iconBtnActive { background: #d9fdd3; color: #075e54; }
+
+.searchRow { margin-top: 10px; display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 8px; padding: 7px 10px; border: 1px solid #e9edef; }
+.searchInput { border: none; outline: none; flex: 1; font-size: 13px; color: #111b21; background: transparent; }
+.searchInput::placeholder { color: #8696a0; }
+
+.listScroll { overflow-y: auto; flex: 1; }
+
+.convItem {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 11px 13px; border: none; background: transparent; cursor: pointer;
+  border-bottom: 1px solid #f0f2f5;
+}
+.convItem:hover { background: #f5f6f6; }
+.convItemActive { background: #f0f2f5; }
+
+.avatar {
+  width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+  background: #dbe4ea; display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 700; font-size: 14px;
+}
+.convBody { min-width: 0; flex: 1; }
+.convTop { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.convName { font-weight: 600; font-size: 14px; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.convTime { font-size: 11px; color: #8696a0; flex-shrink: 0; }
+.convBottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+.convPreview { font-size: 12.5px; color: #667781; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.unreadBadge { background: #25d366; color: #fff; font-size: 11px; font-weight: 700; border-radius: 10px; min-width: 19px; height: 19px; padding: 0 5px; display: inline-flex; align-items: center; justify-content: center; }
+
+.contextChip { display: inline-block; margin-top: 3px; font-size: 10px; color: #075e54; background: #d9fdd3; border-radius: 4px; padding: 1px 5px; }
+
+.chatPane { position: relative; display: flex; flex-direction: column; min-width: 0; background: #efeae2; }
+
+.chatHeader {
+  display: flex; align-items: center; gap: 10px; padding: 9px 14px;
+  background: #f0f2f5; border-bottom: 1px solid #e4e6eb; z-index: 2;
+}
+.chatHeaderInfo { flex: 1; min-width: 0; }
+.chatName { font-weight: 600; font-size: 15px; color: #111b21; display: flex; align-items: center; gap: 5px; }
+.chatContext { font-size: 11.5px; color: #667781; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.wallpaper {
+  position: absolute; inset: 0; background-image: url('/images/whatsapp-bg.webp');
+  background-size: 760px 1396px; background-repeat: repeat; background-position: top center; opacity: .55;
+}
+
+.messagesScroll { position: relative; z-index: 1; flex: 1; overflow-y: auto; padding: 14px 6% 10px; }
+.dateDivider { display: flex; justify-content: center; margin: 8px 0 14px; }
+.dateChip { background: #fff; color: #667781; font-size: 11px; padding: 5px 12px; border-radius: 6px; box-shadow: 0 1px 1px rgba(0,0,0,.04); }
+
+.bubbleRow { display: flex; margin: 3px 0; }
+.bubbleRow.out { justify-content: flex-end; }
+.bubbleRow.in { justify-content: flex-start; }
+.bubble {
+  position: relative; max-width: 68%; min-width: 90px; padding: 6px 9px 7px; border-radius: 8px;
+  font-size: 13.5px; line-height: 1.42; color: #111b21; box-shadow: 0 1px .5px rgba(0,0,0,.06);
+  word-break: break-word;
+}
+.bubble.in { background: #fff; border-top-left-radius: 0; }
+.bubble.out { background: #d9fdd3; border-top-right-radius: 0; }
+.bubble.system { background: #fdf3c6; color: #5c4b00; }
+.bubble.deleted { font-style: italic; color: #667781; }
+.bubbleText { white-space: pre-wrap; }
+.bubbleMeta { display: flex; align-items: center; justify-content: flex-end; gap: 3px; margin-top: 2px; font-size: 10px; color: #667781; }
+.tick { color: #8696a0; }
+.tickSeen { color: #53bdeb; }
+
+.mediaImg { max-width: 100%; border-radius: 6px; display: block; margin-bottom: 4px; }
+.voicePlayer { display: flex; align-items: center; gap: 8px; min-width: 220px; }
+.voicePlayer audio { height: 32px; width: 100%; }
+
+.reactionRow { display: flex; gap: 4px; margin-top: 3px; }
+.reactionChip { background: #fff; border-radius: 10px; padding: 1px 6px; font-size: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+.replyBar {
+  display: flex; align-items: center; gap: 8px; padding: 6px 12px;
+  background: #f0f2f5; border-left: 3px solid #06cf9c; font-size: 12px; color: #111b21;
+}
+.replyBar .replyText { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #667781; }
+
+.typing { display: flex; gap: 4px; padding: 6px 12px; }
+.typingDot { width: 7px; height: 7px; border-radius: 50%; background: #8696a0; animation: pulse 1.2s infinite ease-in-out; }
+.typingDot:nth-child(2) { animation-delay: .2s; }
+.typingDot:nth-child(3) { animation-delay: .4s; }
+@keyframes pulse { 0%, 60%, 100% { opacity: .35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+
+.composer {
+  position: relative; z-index: 2; display: flex; align-items: flex-end; gap: 8px;
+  padding: 8px 12px; background: #f0f2f5;
+}
+.composerBox { flex: 1; display: flex; align-items: flex-end; gap: 6px; background: #fff; border-radius: 8px; padding: 6px 8px; }
+.textInput { flex: 1; border: none; outline: none; resize: none; font-size: 14px; color: #111b21; max-height: 100px; background: transparent; }
+.textInput::placeholder { color: #8696a0; }
+.sendBtn { width: 40px; height: 40px; border: none; border-radius: 50%; background: #00a884; color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+.sendBtn:disabled { background: #b8c4c9; cursor: not-allowed; }
+
+.recording { display: flex; align-items: center; gap: 10px; flex: 1; color: #ea4335; font-size: 13px; }
+.recDot { width: 10px; height: 10px; border-radius: 50%; background: #ea4335; animation: pulse 1s infinite; }
+
+.modalBackdrop { position: fixed; inset: 0; z-index: 60; background: rgba(11,20,26,.55); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.modalCard { background: #fff; border-radius: 14px; padding: 18px; max-width: 420px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.modalTitle { margin: 0 0 10px; font-size: 16px; font-weight: 700; color: #0f2c52; }
+.modalTextarea { width: 100%; min-height: 80px; border: 1px solid #e9edef; border-radius: 8px; padding: 8px; font-size: 13px; resize: vertical; outline: none; }
+.modalRow { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+.btnPrimary { border: none; background: #00a884; color: #fff; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.btnGhost { border: 1px solid #e9edef; background: #fff; color: #54656f; border-radius: 8px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+
+.emptyChat { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #667781; text-align: center; padding: 20px; }
+.emptyIcon { width: 72px; height: 72px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; color: #00a884; }

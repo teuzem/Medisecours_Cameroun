@@ -9,6 +9,7 @@ use App\Entity\CentreDeSante;
 use App\Entity\Medecin;
 use App\Entity\User;
 use App\Repository\AffiliationMedecinRepository;
+use App\Repository\DemandeIntegrationEtablissementRepository;
 use App\Repository\EtablissementEquipeRepository;
 use App\Service\EmailVerificationService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -40,6 +41,7 @@ class AffiliationController extends AbstractController
         private AffiliationMedecinRepository $affiliationRepository,
         private EtablissementEquipeRepository $equipeRepository,
         private EmailVerificationService $emailVerificationService,
+        private DemandeIntegrationEtablissementRepository $demandeIntegrationRepository,
     ) {
     }
 
@@ -94,11 +96,23 @@ class AffiliationController extends AbstractController
             ? $this->affiliationRepository->findByMedecin($user)
             : [];
 
+        $demandes = $user instanceof Medecin
+            ? $this->demandeIntegrationRepository->findBy(['medecin' => $user], ['createdAt' => 'DESC'])
+            : [];
+
         return new JsonResponse([
             'affiliations' => array_map(
                 static fn (AffiliationMedecin $a): array => self::serializeAffiliation($a),
                 $rows
             ),
+            'demandesIntegration' => array_map(static fn ($d): array => [
+                'id' => $d->getId(),
+                'nom' => $d->getNom(),
+                'ville' => $d->getVille(),
+                'type' => $d->getType(),
+                'statut' => $d->getStatut(),
+                'createdAt' => $d->getCreatedAt()->format(\DATE_ATOM),
+            ], $demandes),
         ]);
     }
 

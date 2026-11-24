@@ -14,7 +14,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BellRing, CheckCircle2, Loader2, Send, ShieldAlert, Unplug } from 'lucide-react'
 import {
-  disablePushReminders, enablePushReminders, getPushSupport, sendTestPush, type PushSupport,
+  disablePushReminders, enablePushReminders, getPushServerStatus, getPushSupport,
+  sendTestPush, type PushServerStatus, type PushSupport,
 } from '../../lib/pushNotifications'
 import { PUSH_GATE_DECISION_KEY } from './PushPermissionGate'
 import { useToast } from '../ui/Toast'
@@ -23,17 +24,24 @@ export default function PushNotificationsSettings() {
   const { t } = useTranslation()
   const toast = useToast()
   const [support, setSupport] = useState<PushSupport | 'loading'>('loading')
+  const [server, setServer] = useState<PushServerStatus | null>(null)
   const [busy, setBusy] = useState(false)
 
   const refresh = useCallback(async () => {
     setSupport(await getPushSupport())
+    setServer(await getPushServerStatus())
   }, [])
 
   useEffect(() => {
     let cancelled = false
-    getPushSupport().then((value) => {
-      if (!cancelled) setSupport(value)
-    })
+    void (async () => {
+      const value = await getPushSupport()
+      const state = await getPushServerStatus()
+      if (!cancelled) {
+        setSupport(value)
+        setServer(state)
+      }
+    })()
     return () => { cancelled = true }
   }, [])
 
@@ -43,7 +51,7 @@ export default function PushNotificationsSettings() {
       const result = await enablePushReminders()
       if (result.ok) {
         try { window.localStorage.setItem(PUSH_GATE_DECISION_KEY, 'enabled') } catch { /* ignore */ }
-        setSupport('subscribed')
+        await refresh()
         toast.success(t('pushNotifications.enabled'))
         return
       }
@@ -73,8 +81,10 @@ export default function PushNotificationsSettings() {
       const ok = await sendTestPush()
       if (ok) {
         toast.success(t('pushNotifications.testSent'))
+        await refresh()
       } else {
         toast.error(t('pushNotifications.testFailed'))
+        await refresh()
       }
     } finally {
       setBusy(false)
@@ -88,7 +98,7 @@ export default function PushNotificationsSettings() {
       const ok = await disablePushReminders()
       if (ok) {
         try { window.localStorage.setItem(PUSH_GATE_DECISION_KEY, 'unsubscribed') } catch { /* ignore */ }
-        setSupport('granted')
+        await refresh()
         toast.success(t('pushNotifications.disabled'))
       } else {
         toast.error(t('pushNotifications.error'))
@@ -136,6 +146,16 @@ export default function PushNotificationsSettings() {
             {subscribed ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> : <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />}
             {statusLabel}
           </p>
+
+          {server ? (
+            <div className="mt-2 space-y-0.5 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
+              <p>{server.configured ? t('pushNotifications.serverConfigured') : t('pushNotifications.serverMissing')}</p>
+              <p>{server.count > 0 ? t('pushNotifications.serverDevices', { count: server.count }) : t('pushNotifications.serverNone')}</p>
+              {server.subscriptions.find((item) => item.lastSuccessAt) ? (
+                <p>{t('pushNotifications.serverLastSuccess', { date: server.subscriptions.find((item) => item.lastSuccessAt)?.lastSuccessAt })}</p>
+              ) : null}
+            </div>
+          ) : null}
 
           {support === 'denied' ? (
             <p className="mt-2 text-[11px] leading-5 text-slate-500 dark:text-slate-400">{t('pushNotifications.hintDenied')}</p>

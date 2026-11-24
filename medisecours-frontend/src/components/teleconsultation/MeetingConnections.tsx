@@ -43,26 +43,39 @@ export default function MeetingConnections({ notify }: { notify: (message: strin
     <div className={styles.card}>
       <h3 className={styles.cardTitle}>{t('teleconsultation.meeting.connected')}</h3>
       <div className={styles.grid}>
-        {(['GOOGLE_MEET', 'ZOOM'] as const).map((provider) => (
-          <div key={provider} className={styles.provider}>
-            <img className={provider === 'ZOOM' ? styles.zoomLogo : styles.meetLogo} src={provider === 'ZOOM' ? '/brand/zoom.png' : '/brand/google-meet.svg'} alt="" />
-            <div style={{ flex: 1 }}>
-              <span className={styles.strong}>{t(`teleconsultation.meeting.${provider === 'ZOOM' ? 'zoom' : 'google'}`)}</span>
-              <p className={styles.help} style={{ margin: 0 }}>
-                {active(provider) ? t('teleconsultation.meeting.connected') : t('teleconsultation.meeting.connect')}
-              </p>
+        {(['GOOGLE_MEET', 'ZOOM'] as const).map((provider) => {
+          const isZoom = provider === 'ZOOM'
+          const providerActive = active(provider)
+          return (
+            <div key={provider} className={styles.provider}>
+              <img className={isZoom ? styles.zoomLogo : styles.meetLogo} src={isZoom ? '/brand/zoom.png' : '/brand/google-meet.svg'} alt="" />
+              <div style={{ flex: 1 }}>
+                <span className={styles.strong}>{t(`teleconsultation.meeting.${isZoom ? 'zoom' : 'google'}`)}</span>
+                <p className={styles.help} style={{ margin: 0 }}>
+                  {isZoom
+                    ? providerActive
+                      ? t('teleconsultation.meeting.zoomServiceReady')
+                      : t('teleconsultation.meeting.zoomCheck')
+                    : providerActive
+                      ? t('teleconsultation.meeting.connected')
+                      : t('teleconsultation.meeting.connect')}
+                </p>
+                {isZoom && providerActive ? (
+                  <p className={styles.help} style={{ margin: 0 }}>{t('teleconsultation.meeting.zoomServiceHint')}</p>
+                ) : null}
+              </div>
+              {providerActive ? (
+                <button type="button" className={`${styles.btn} ${styles.btnSmall} ${styles.btnGhost}`} onClick={() => void disconnect(provider)}>
+                  {t('teleconsultation.meeting.disconnect')}
+                </button>
+              ) : (
+                <button type="button" className={`${styles.btn} ${styles.btnSmall} ${styles.btnMint}`} onClick={() => void connect(provider)}>
+                  <ExternalLink size={13} aria-hidden="true" />{isZoom ? t('teleconsultation.meeting.zoomCheck') : t('teleconsultation.meeting.connect')}
+                </button>
+              )}
             </div>
-            {active(provider) ? (
-              <button type="button" className={`${styles.btn} ${styles.btnSmall} ${styles.btnGhost}`} onClick={() => void disconnect(provider)}>
-                {t('teleconsultation.meeting.disconnect')}
-              </button>
-            ) : (
-              <button type="button" className={`${styles.btn} ${styles.btnSmall} ${styles.btnMint}`} onClick={() => void connect(provider)}>
-                <ExternalLink size={13} aria-hidden="true" />{t('teleconsultation.meeting.connect')}
-              </button>
-            )}
-          </div>
-        ))}
+          )
+        })}
       </div>
     </div>
   )

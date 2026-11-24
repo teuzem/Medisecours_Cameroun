@@ -110,17 +110,47 @@ final class MeetingService
         ];
     }
 
-    /** Zoom fonctionne en Server-to-Server : les clés restent côté serveur. */
+    /**
+     * Zoom fonctionne en Server-to-Server : il n'existe pas de connexion du
+     * compte personnel de l'utilisateur. On vérifie donc réellement le compte
+     * Zoom de la plateforme avant de marquer le service comme actif, sinon
+     * l'interface affichait « connecté » alors qu'aucun appel Zoom n'était
+     * possible.
+     */
     public function activateZoom(User $user): array
     {
         if ($this->zoomAccountId === '' || $this->zoomClientId === '' || $this->zoomClientSecret === '') {
             throw new BadRequestHttpException('Zoom n\'est pas configuré sur le serveur.');
         }
+
+        $token = $this->zoomToken();
+        try {
+            $response = $this->http->request('GET', 'https://api.zoom.us/v2/users/me', [
+                'headers' => ['Authorization' => 'Bearer ' . $token],
+                'timeout' => 12,
+            ]);
+            $status = $response->getStatusCode();
+            $data = $response->toArray(false);
+        } catch (\Throwable) {
+            throw new BadRequestHttpException('Zoom n\'a pas pu être joint. Vérifiez la configuration du serveur.');
+        }
+
+        if ($status >= 400 || (!isset($data['id']) && !isset($data['email']))) {
+            throw new BadRequestHttpException('Le compte Zoom de la plateforme n\'a pas pu être vérifié. Vérifiez les portées de l\'application Zoom.');
+        }
+
+        $email = is_string($data['email'] ?? null) && $data['email'] !== ''
+            ? $data['email']
+            : (string) $user->getEmail();
         $connection = $this->connection($user, MeetingConnection::PROVIDER_ZOOM);
-        $connection->setActif(true)->setEmail((string) $user->getEmail())->touch();
+        $connection
+            ->setActif(true)
+            ->setEmail($email)
+            ->setExternalId(is_string($data['id'] ?? null) ? $data['id'] : null)
+            ->touch();
         $this->em->flush();
 
-        return ['email' => (string) $user->getEmail(), 'provider' => MeetingConnection::PROVIDER_ZOOM];
+        return ['email' => $email, 'provider' => MeetingConnection::PROVIDER_ZOOM, 'platformAccount' => true];
     }
 
     /** @return list<array{provider: string, actif: bool, email: ?string}> */
