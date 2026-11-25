@@ -67,3 +67,20 @@ Frontend :
 - Le transport email reste désactivé localement (`MAIL_ENABLED=0`).
 - La modération administrative complète (motif obligatoire via endpoint dédié, bandeau de présence, fin d'accès journalisée) et le job de rétention 30 jours avec exceptions cliniques restent à implémenter pour la phase 5.
 - L'interface d'appel plein écran avec contrôles muet/caméra/haut-parleur et la sonnerie SOS prioritaire sont à ajouter côté client. La signalisation backend est prête.
+
+## Complément : notifications Push complètes et compteurs unifiés
+
+Tous les événements de messagerie passent désormais par
+`MessagingNotificationService` : réception, mention, réaction, édition,
+suppression pour tous, accusé de lecture, appels entrants/manqués/terminés,
+création et adhésion de groupes, vote de sondage. Chaque notification est
+écrite en base puis diffusée en Web Push avec un lien direct vers la
+conversation et un tag de regroupement.
+
+`GET /api/messaging/counters` fournit une seule source de vérité pour les
+compteurs des headers : messages non lus, notifications non lues, nombre de
+conversations et filtres (non lues, favoris, groupes, appels manqués). Le
+marquage comme lu met aussi à jour les notifications « message reçu », ce qui
+garde les badges exacts. Côté client, `useMessagingCounters`, le WebSocket et
+un message du service worker rafraîchissent les badges dès qu'un push arrive,
+même lorsque l'onglet est masqué.
