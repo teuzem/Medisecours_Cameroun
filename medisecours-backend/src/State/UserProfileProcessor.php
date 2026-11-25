@@ -68,8 +68,13 @@ class UserProfileProcessor implements ProcessorInterface
                 && ($original['typePersonnel'] ?? null) !== $data->getTypePersonnel()
             ) {
                 $data->setStatutValidation(PersonnelSante::VALIDATION_EN_ATTENTE)
+                    ->setValidationMotif(null)
                     ->setValidatedBy(null)
-                    ->setValidatedAt(null);
+                    ->setValidatedAt(null)
+                    ->setVerificationOrdreStatut(PersonnelSante::ORDRE_NON_VERIFIE)
+                    ->setVerificationOrdreReference(null)
+                    ->setVerificationOrdrePar(null)
+                    ->setVerificationOrdreAt(null);
             }
 
             if (is_array($requestData) && (

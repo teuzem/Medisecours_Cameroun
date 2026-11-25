@@ -39,6 +39,16 @@ class PersonnelSante extends User
     public const VALIDATION_EN_ATTENTE = 'EN_ATTENTE';
     public const VALIDATION_VALIDE = 'VALIDE';
     public const VALIDATION_REJETE = 'REJETE';
+    public const VALIDATION_EN_REVUE = 'EN_REVUE';
+    public const VALIDATION_SUSPENDU = 'SUSPENDU';
+    public const VALIDATIONS = [
+        self::VALIDATION_EN_ATTENTE, self::VALIDATION_VALIDE, self::VALIDATION_REJETE,
+        self::VALIDATION_EN_REVUE, self::VALIDATION_SUSPENDU,
+    ];
+
+    public const ORDRE_NON_VERIFIE = 'NON_VERIFIE';
+    public const ORDRE_VERIFIE = 'VERIFIE';
+    public const ORDRE_INTROUVABLE = 'INTROUVABLE';
 
     /** Rôles équipe correspondant à chaque type de personnel. */
     public const ROLE_EQUIPE_MAP = [
@@ -81,6 +91,31 @@ class PersonnelSante extends User
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $validatedAt = null;
+
+    #[ORM\Column(length: 60, nullable: true)]
+    private ?string $numeroOrdreNormalise = null;
+
+    #[ORM\Column(length: 20, options: ['default' => 'NON_VERIFIE'])]
+    private string $verificationOrdreStatut = self::ORDRE_NON_VERIFIE;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $verificationOrdreReference = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $verificationOrdreAt = null;
+
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?User $verificationOrdrePar = null;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $commentaireAdmin = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $soumisAt = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $reviewedAt = null;
 
     /** @see UserInterface */
     public function getRoles(): array
@@ -188,4 +223,28 @@ class PersonnelSante extends User
 
         return $this;
     }
+
+    public function getNumeroOrdreNormalise(): ?string { return $this->numeroOrdreNormalise; }
+    public function setNumeroOrdreNormalise(?string $value): static { $this->numeroOrdreNormalise = $value; return $this; }
+
+    public function getVerificationOrdreStatut(): string { return $this->verificationOrdreStatut; }
+    public function setVerificationOrdreStatut(string $value): static { $this->verificationOrdreStatut = $value; return $this; }
+
+    public function getVerificationOrdreReference(): ?string { return $this->verificationOrdreReference; }
+    public function setVerificationOrdreReference(?string $value): static { $this->verificationOrdreReference = $value; return $this; }
+
+    public function getVerificationOrdreAt(): ?\DateTimeImmutable { return $this->verificationOrdreAt; }
+    public function setVerificationOrdreAt(?\DateTimeImmutable $value): static { $this->verificationOrdreAt = $value; return $this; }
+
+    public function getVerificationOrdrePar(): ?User { return $this->verificationOrdrePar; }
+    public function setVerificationOrdrePar(?User $value): static { $this->verificationOrdrePar = $value; return $this; }
+
+    public function getCommentaireAdmin(): ?string { return $this->commentaireAdmin; }
+    public function setCommentaireAdmin(?string $value): static { $this->commentaireAdmin = $value; return $this; }
+
+    public function getSoumisAt(): ?\DateTimeImmutable { return $this->soumisAt; }
+    public function setSoumisAt(?\DateTimeImmutable $value): static { $this->soumisAt = $value; return $this; }
+
+    public function getReviewedAt(): ?\DateTimeImmutable { return $this->reviewedAt; }
+    public function setReviewedAt(?\DateTimeImmutable $value): static { $this->reviewedAt = $value; return $this; }
 }

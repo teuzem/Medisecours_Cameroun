@@ -173,6 +173,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     labelKey: 'personnel.layout.groupeCompte',
     items: [
+      { href: '/personnel/verification', key: 'verification', icon: ClipboardList },
       { href: '/personnel/notifications', key: 'notifications', icon: Bell },
       { href: '/personnel/securite', key: 'securite', icon: SecurityShield },
       { href: '/personnel/parametres', key: 'parametres', icon: Settings },
@@ -448,7 +449,9 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
     )
   }
 
-  if (!estValide) {
+  const verificationOpen = pathname === '/personnel/verification'
+
+  if (!estValide && !verificationOpen) {
     return (
       <div className="dashboard-theme dashboard-shell flex min-h-dvh items-center justify-center p-4">
         <GlassCard className="w-full max-w-lg p-8 text-center">
@@ -484,13 +487,25 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
               {t('personnel.attente.deconnexion')}
             </button>
           </div>
+          <Link
+            href="/personnel/verification"
+            className="mt-4 inline-flex min-h-10 items-center justify-center rounded-lg bg-[#0F8A6D] px-4 text-sm font-semibold text-white transition hover:bg-[#0c775e]"
+          >
+            {t('personnel.attente.deposerNouvellesPieces')}
+          </Link>
         </GlassCard>
       </div>
     )
   }
 
   const pageKey = findPageKey(pathname)
-  const pageTitle = pageKey ? t(`personnel.layout.${pageKey}`) : t('personnel.layout.espace')
+  const pageTitle = pathname === '/personnel/profil'
+    ? t('visitor.profil.titlePersonnelPersonal', {
+        fonction: profil?.user?.fonction || user?.fonction || t('visitor.profil.notProvided'),
+      })
+    : pageKey
+      ? t(`personnel.layout.${pageKey}`)
+      : t('personnel.layout.espace')
   const deniedRule = ACCESS_RULES.find(
     (entry) => pathname === entry.prefix || pathname.startsWith(`${entry.prefix}/`),
   )

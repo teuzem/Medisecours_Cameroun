@@ -33,11 +33,15 @@ export default function DocumentDropzone({
   onUpload,
   onUploaded,
   disabled = false,
+  types = DOCUMENT_TYPES,
+  maxBytes = MAX_BYTES,
 }: {
   existingTypes?: string[]
   onUpload: (file: File, type: string, onProgress: (percent: number) => void) => Promise<void>
   onUploaded?: () => void
   disabled?: boolean
+  types?: readonly string[]
+  maxBytes?: number
 }) {
   const { t } = useTranslation()
   const inputRef = useRef<HTMLInputElement | null>(null)
@@ -61,8 +65,8 @@ export default function DocumentDropzone({
         const validType = ACCEPTED.includes(file.type) || (file.type === '' && /\.(pdf|jpe?g|png|webp)$/i.test(file.name))
         const error = !validType
           ? t('verification.drop.badType')
-          : file.size > MAX_BYTES || file.size === 0
-            ? t('verification.drop.tooLarge')
+          : file.size > maxBytes || file.size === 0
+            ? t('verification.drop.tooLarge', { max: Math.round(maxBytes / 1024 / 1024) })
             : null
         const type = defaultType(used)
         used.push(type)
@@ -73,7 +77,7 @@ export default function DocumentDropzone({
       }
       return next
     })
-  }, [defaultType, t])
+  }, [defaultType, maxBytes, t])
 
   const update = (id: string, patch: Partial<PendingFile>) => {
     setFiles((current) => current.map((item) => (item.id === id ? { ...item, ...patch } : item)))
@@ -200,7 +204,7 @@ export default function DocumentDropzone({
                       onChange={(event) => update(item.id, { type: event.target.value })}
                       className="h-8 min-w-0 flex-1 rounded-sm border border-slate-200 bg-white px-2 text-[11px] font-medium text-slate-700 outline-none transition focus:border-mint-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
                     >
-                      {DOCUMENT_TYPES.map((type) => (
+                      {types.map((type) => (
                         <option key={type} value={type}>{t(`verification.docTypes.${type}`)}</option>
                       ))}
                     </select>

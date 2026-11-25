@@ -23,6 +23,7 @@ import {
   LifeBuoy,
   Star,
   Stethoscope,
+  UserCheck,
   Users,
   Video,
   X,
@@ -67,6 +68,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         { href: '/admin/utilisateurs', label: t('admin.layout.navUtilisateurs'), icon: Users },
         { href: '/admin/medecins', label: t('admin.layout.navMedecins'), icon: Stethoscope, badge: 'pending' },
         { href: '/admin/verification', label: t('verification.nav.admin'), icon: BadgeCheck },
+        { href: '/admin/verification-personnel', label: t('personnelVerification.nav.admin'), icon: UserCheck },
         { href: '/admin/centres', label: t('admin.layout.navCentres'), icon: Building2 },
         ...(isSuperAdmin ? [{ href: '/admin/promotions', label: t('admin.layout.navPromotions'), icon: ShieldCheck }] : []),
       ],
@@ -110,6 +112,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     '/admin/verification': {
       title: t('verification.title.admin'),
       subtitle: t('verification.subtitle.admin'),
+    },
+    '/admin/verification-personnel': {
+      title: t('personnelVerification.title.admin'),
+      subtitle: t('personnelVerification.subtitle.admin'),
     },
     '/admin/accreditations': {
       title: t('verification.title.admin'),
@@ -169,6 +175,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     },
   }
   const fullWidth = pathname === '/admin/verification' || pathname === '/admin/accreditations'
+    || pathname === '/admin/verification-personnel'
   const [mobileOpen, setMobileOpen] = useState(false)
   const [now, setNow] = useState(new Date())
   const [pendingCount, setPendingCount] = useState(0)

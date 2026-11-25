@@ -5,8 +5,9 @@ import { useRouter } from 'next/navigation'
 import SecurityShield from '../security/SecurityShield'
 import EmergencyContactsEditor from '../forms/EmergencyContactsEditor'
 import MediaCropModal from '../forms/MediaCropModal'
+import VerifiedMark from '../ui/VerifiedMark'
 import {
-  Camera, Edit3, Save, X, Phone, MapPin, Droplet,
+  AtSign, Camera, Edit3, Save, X, Phone, MapPin, Droplet,
   HeartPulse, Siren, Plus, Stethoscope, BadgeCheck, CalendarClock, Lock, AlertTriangle,
   CheckCircle2, AlertCircle, Info, Flag, Clock3, MessageSquareText, XCircle, Eye,
   ChevronRight, Moon, Sun, UserRound, Globe, Star,
@@ -869,7 +870,6 @@ export default function UserProfilePage({ role }: { role?: ProfileRole } = {}) {
   const visibleContacts = form.contactsUrgence.filter((c: any) => c.nom || c.telephone)
 
   const roleLabel = isMedecin ? t('visitor.profil.healthProfessional') : isPersonnel ? t('visitor.profil.personnelLabel') : t('visitor.profil.patient')
-  const pageTitle = isMedecin ? t('visitor.profil.titleDoctor') : isPersonnel ? t('visitor.profil.titlePersonnel') : t('visitor.profil.titlePatient')
   const pageIntro = isMedecin || isPersonnel ? t('visitor.profil.introStaff') : t('visitor.profil.intro')
   const fonction = typeof user?.fonction === 'string' && user.fonction.trim() !== '' ? user.fonction : null
   const etablissementNom = typeof user?.etablissement?.nom === 'string' ? user.etablissement.nom : (typeof user?.etablissementNom === 'string' ? user.etablissementNom : null)
@@ -897,6 +897,9 @@ export default function UserProfilePage({ role }: { role?: ProfileRole } = {}) {
       ? [isFilled(form.telephone), Boolean(etablissementNom), Boolean(fonction), Boolean(user?.photoProfil)]
       : [isFilled(form.telephone), isFilled(form.quartier), isFilled(form.groupeSanguin), form.allergies.length > 0, visibleContacts.length > 0, Boolean(user?.photoProfil)]
   const completion = Math.round((profileChecks.filter(Boolean).length / profileChecks.length) * 100)
+  const personalTitle = isMedecin
+    ? t('visitor.profil.titleDoctorPersonal', { specialite: form.specialite || t('visitor.profil.specialityNotProvided') })
+    : t('visitor.profil.titlePatientPersonal')
 
   return (
     <div className="min-h-[calc(100dvh-6rem)] bg-[#F7FAFC] dark:bg-primary-900">
@@ -932,8 +935,8 @@ export default function UserProfilePage({ role }: { role?: ProfileRole } = {}) {
       <div className="mx-auto w-full max-w-none py-5 sm:py-6 px-1.5 sm:px-2.5 lg:px-3">
         <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-3xl">{pageTitle}</h1>
-            <p className="mt-2 max-w-2xl text-sm text-slate-500 dark:text-slate-300">
+            <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-3xl">{personalTitle}</h1>
+            <p className="mt-2 text-[15px] leading-7 text-slate-500 dark:text-slate-300">
               {pageIntro}
             </p>
           </div>
@@ -986,12 +989,11 @@ export default function UserProfilePage({ role }: { role?: ProfileRole } = {}) {
               </div>
               <div className="mt-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-mint-100 bg-mint-50 px-3 py-1 text-xs font-semibold text-primary-600 dark:border-primary-500/20 dark:bg-primary-500/10 dark:text-mint-200">
-                    <BadgeCheck className="h-3.5 w-3.5" /> {roleLabel}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-200">
-                    <Lock className="h-3.5 w-3.5" /> {t('visitor.profil.protectedData')}
-                  </span>
+                  {isMedecin
+                    ? (user?.estValide ? <VerifiedMark className="h-5 w-5" /> : null)
+                    : <span className="inline-flex items-center gap-1.5 rounded-full border border-mint-100 bg-mint-50 px-3 py-1 text-xs font-semibold text-primary-600 dark:border-primary-500/20 dark:bg-primary-500/10 dark:text-mint-200">
+                        <BadgeCheck className="h-3.5 w-3.5" /> {roleLabel}
+                      </span>}
                 </div>
                 <h2 className="mt-3 break-words font-display text-2xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-3xl">{user.prenom} {user.nom}</h2>
                 <p className="mt-1 break-all text-sm font-medium text-slate-500 dark:text-slate-300">{user.email}</p>
@@ -1110,6 +1112,15 @@ export default function UserProfilePage({ role }: { role?: ProfileRole } = {}) {
                       editing={editing}
                       onChange={set('nom')}
                       onRequestEdit={() => setEditing(true)}
+                    />
+                    <FieldRow
+                      icon={<AtSign className="w-4 h-4" />}
+                      label={t('visitor.profil.email')}
+                      value={user?.email ?? ''}
+                      placeholder={t('visitor.profil.email')}
+                      emptyLabel={t('visitor.profil.notProvided')}
+                      editing={false}
+                      onRequestEdit={() => setEditing(true)}
                     />
                     <FieldRow
                       icon={<Phone className="w-4 h-4" />}

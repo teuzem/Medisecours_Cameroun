@@ -1,0 +1,62 @@
+{
+  "personnelVerification": {
+    "nav": {
+      "manager": "Vérification du personnel",
+      "admin": "Vérification du personnel",
+      "personnel": "Mon dossier de vérification"
+    },
+    "title": {
+      "manager": "Vérification de l’équipe",
+      "admin": "Centre de vérification du personnel",
+      "personnel": "Mon dossier de vérification"
+    },
+    "subtitle": {
+      "manager": "Vérifiez chaque membre de votre équipe et validez son dossier.",
+      "admin": "Retrouvez tous les dossiers du personnel et reprenez la main si besoin.",
+      "personnel": "Ajoutez vos pièces et suivez la décision de votre établissement."
+    },
+    "intro": {
+      "manager": "Vous êtes l’autorité finale pour votre établissement : chaque pièce est consultable avant votre décision.",
+      "admin": "Les décisions des établissements et des administrateurs sont centralisées au même endroit.",
+      "personnel": "Votre dossier reste ouvert tant qu’il n’est pas validé. Vous pouvez corriger une pièce demandée."
+    },
+    "common": {
+      "typePersonnel": "Métier",
+      "fonction": "Fonction",
+      "numeroOrdre": "Numéro d’ordre",
+      "etablissement": "Établissement",
+      "soumisLe": "Transmis le",
+      "decisionLe": "Décision du",
+      "motif": "Motif",
+      "personnel": "Membre",
+      "pieces": "Pièces",
+      "dossiers": "Dossiers",
+      "registered": "Inscrit le"
+    },
+    "docTypes": {
+      "DIPLOME": "Diplôme",
+      "ATTESTATION_FONCTION": "Attestation de fonction",
+      "CARMED": "CARMED",
+      "CERTIFICAT": "Certificat",
+      "AUTRE": "Autre pièce"
+    },
+    "action": {
+      "submit": "Transmettre mon dossier",
+      "upload": "Ajouter une pièce",
+      "backDashboard": "Tableau de bord",
+      "refresh": "Actualiser"
+    },
+    "review": {
+      "validateBlocked": "Le dossier doit être complet avant la validation définitive.",
+      "decisionHint": "Votre décision est enregistrée dans l’historique et notée au membre du personnel.",
+      "registerDone": "Registre vérifié le {{date}} · {{who}}"
+    },
+    "checks": {
+      "title": "Pièces attendues"
+    },
+    "toast": {
+      "submitted": "Dossier transmis à votre établissement.",
+      "deleted": "Pièce retirée."
+    }
+  }
+}

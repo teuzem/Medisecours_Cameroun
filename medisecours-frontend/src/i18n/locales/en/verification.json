@@ -62,7 +62,8 @@
       "EN_REVUE": "More information requested",
       "VALIDE": "Validated",
       "REJETE": "Rejected",
-      "SUSPENDU": "Suspended"
+      "SUSPENDU": "Suspended",
+      "EN_ATTENTE": "Pending"
     },
     "orderStatus": {
       "NON_VERIFIE": "Register not checked",
@@ -192,7 +193,7 @@
       "hint": "Drop your files here or click to choose. PDF, JPG, PNG or WebP, 5 MB max per document.",
       "active": "Drop to add the files",
       "browse": "Browse files",
-      "tooLarge": "File too large (5 MB maximum).",
+      "tooLarge": "File too large ({{max}} MB maximum).",
       "badType": "Unsupported format: use a PDF, JPG, PNG or WebP.",
       "selected": "Documents ready to upload",
       "uploadAll": "Upload all",

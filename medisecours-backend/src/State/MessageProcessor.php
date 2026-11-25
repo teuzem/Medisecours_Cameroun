@@ -143,6 +143,45 @@ class MessageProcessor implements ProcessorInterface
                     );
                 }
             }
+
+            // Mentions : notification prioritaire pour chaque membre tagué.
+            $payload = $result->getPayload() ?? [];
+            $mentionIds = $payload['mentions'] ?? [];
+            $mentionAll = !empty($payload['mentionAll']);
+            $targets = [];
+            if (\is_array($mentionIds)) {
+                foreach ($mentionIds as $mentionId) {
+                    $target = $this->em->getRepository(User::class)->find((string) $mentionId);
+                    if ($target instanceof User && $target !== $result->getExpediteur() && !isset($targets[(string) $target->getId()])) {
+                        $targets[(string) $target->getId()] = $target;
+                    }
+                }
+            }
+            if ($mentionAll && $conv !== null) {
+                foreach ($conv->getParticipants() as $participant) {
+                    if ($participant !== $result->getExpediteur() && !isset($targets[(string) $participant->getId()])) {
+                        $targets[(string) $participant->getId()] = $participant;
+                    }
+                }
+            }
+            if ($targets !== [] && $conv !== null) {
+                $senderName = trim(sprintf(
+                    '%s %s',
+                    (string) $result->getExpediteur()?->getPrenom(),
+                    (string) $result->getExpediteur()?->getNom(),
+                ));
+                foreach ($targets as $target) {
+                    $this->notificationService->create(
+                        $target,
+                        'message_mention',
+                        $senderName !== '' ? $senderName . ' vous a mentionné' : 'Vous avez été mentionné',
+                        $this->messagePreview($result),
+                        ($target instanceof Medecin ? '/medecin/messages?conversation=' : '/patient/messages?conversation=') . $conv->getId(),
+                        ['tag' => 'mention-' . $result->getId()],
+                    );
+                }
+            }
+
             $this->em->flush();
             $this->notifyWebSocket($result);
         }

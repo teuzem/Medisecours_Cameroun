@@ -62,7 +62,8 @@
       "EN_REVUE": "Complément demandé",
       "VALIDE": "Validé",
       "REJETE": "Refusé",
-      "SUSPENDU": "Suspendu"
+      "SUSPENDU": "Suspendu",
+      "EN_ATTENTE": "En attente"
     },
     "orderStatus": {
       "NON_VERIFIE": "Registre non consulté",
@@ -192,7 +193,7 @@
       "hint": "Déposez vos fichiers ici ou cliquez pour choisir. PDF, JPG, PNG ou WebP, 5 Mo maximum par pièce.",
       "active": "Relâchez pour ajouter les fichiers",
       "browse": "Parcourir les fichiers",
-      "tooLarge": "Fichier trop volumineux (5 Mo maximum).",
+      "tooLarge": "Fichier trop volumineux ({{max}} Mo maximum).",
       "badType": "Format non accepté : utilisez un PDF, JPG, PNG ou WebP.",
       "selected": "Pièces prêtes à déposer",
       "uploadAll": "Tout déposer",

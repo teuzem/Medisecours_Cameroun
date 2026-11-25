@@ -36,6 +36,8 @@ import MediaLibraryModal from './MediaLibraryModal'
 import PhotoEditorModal, { type EditedPhoto } from './PhotoEditorModal'
 import PhotoGallery, { type GalleryImage } from './PhotoGallery'
 import ForwardModal from './ForwardModal'
+import ExpandableText from './ExpandableText'
+import MentionPicker from './MentionPicker'
 import { downloadMessage, messageItems } from './downloadMessage'
 import styles from './WhatsAppChat.module.css'
 
@@ -97,6 +99,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [mediaOpen, setMediaOpen] = useState(false)
   const [photoFiles, setPhotoFiles] = useState<File[] | null>(null)
   const [forwardFor, setForwardFor] = useState<ChatMessage | null>(null)
+  const [mentionOpen, setMentionOpen] = useState(false)
+  const [expandedBubbles, setExpandedBubbles] = useState<number[]>([])
+  const mentionIdsRef = useRef<string[]>([])
+  const mentionAllRef = useRef(false)
+  const textRef = useRef<HTMLTextAreaElement>(null)
   const [mediaCounts, setMediaCounts] = useState({ medias: 0, documents: 0, links: 0 })
   const [infoOpen, setInfoOpen] = useState(false)
   const [infoMessage, setInfoMessage] = useState<ChatMessage | null>(null)
@@ -137,6 +144,27 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       : role === 'admin' && user?.roles?.some((r: string) => r.includes('ETABLISSEMENT')) ? '/espace-etablissement/profil'
         : role === 'admin' ? '/admin/profil' : '/profil'
   const unreadTotal = conversations.reduce((sum, c) => sum + Number(c.nonLues ?? 0), 0)
+
+  const insertMention = (text: string, id?: string) => {
+    if (text === '@tous') mentionAllRef.current = true
+    else if (id) mentionIdsRef.current = Array.from(new Set([...mentionIdsRef.current, id]))
+    const el = textRef.current
+    const start = el?.selectionStart ?? draft.length
+    const end = el?.selectionEnd ?? draft.length
+    const prefix = draft.slice(0, start)
+    const insert = start > 0 && !/\s$/.test(prefix) ? ` ${text}` : text
+    setDraft(`${prefix}${insert} ${draft.slice(end)}`)
+    requestAnimationFrame(() => {
+      el?.focus()
+      const pos = prefix.length + insert.length + 1
+      el?.setSelectionRange(pos, pos)
+    })
+  }
+
+  const mentionNames = useMemo(() => {
+    const names = (active?.participants ?? []).map((p) => `@${p.prenom ?? ''} ${p.nom ?? ''}`.trim())
+    return [...names, '@tous']
+  }, [active])
 
   const loadFilters = useCallback(() => {
     void api.get('/api/messaging/filters').then((r) => setFilterCounts(r.data)).catch(() => {})

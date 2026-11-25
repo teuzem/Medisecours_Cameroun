@@ -20,6 +20,7 @@ import TagEditor from '../forms/TagEditor'
 import EmergencyContactsEditor from '../forms/EmergencyContactsEditor'
 import SecurityShield from '../security/SecurityShield'
 import MediaCropModal from '../forms/MediaCropModal'
+import VerifiedMark from '../ui/VerifiedMark'
 import { useMedicalCatalogue } from '../../hooks/useMedicalCatalogue'
 import { checkPhone, countryFromPhone, e164Phone, type CountryCode } from '../../lib/phone'
 import { resolveImgPath } from '../../lib/config'
@@ -298,14 +299,21 @@ export default function RoleProfilePage({ role }: { role: Role }) {
   const publicHref = role === 'personnel' && profile.id ? `/personnel/${profile.id}` : null
   const securityHref = role === 'admin' ? '/admin/securite' : role === 'manager' ? '/espace-etablissement/securite' : role === 'personnel' ? '/personnel/securite' : '/patient/securite'
   const documents: any[] = Array.isArray(personnelInfo?.documents) ? personnelInfo.documents : []
+  const personalTitle = role === 'patient'
+    ? t('visitor.profil.titlePatientPersonal')
+    : role === 'personnel'
+      ? t('visitor.profil.titlePersonnelPersonal', { fonction: form.fonction || form.typePersonnel || t('visitor.profil.notProvided') })
+      : role === 'manager'
+        ? t('visitor.profil.titleManagerPersonal', { etablissement: form.etablissementNom || t('visitor.profil.notProvided') })
+        : t('visitor.profil.titleAdminPersonal')
 
   return (
     <div className="min-h-[calc(100dvh-65px)] w-full bg-[#F7FAFC] px-1.5 py-5 sm:px-2.5 lg:px-3 dark:bg-[#0a1622]">
       <div className="mx-auto w-full max-w-none">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="font-display text-2xl font-semibold tracking-tight text-[#0F2C52] dark:text-white sm:text-3xl">{t(config.title)}</h1>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500 dark:text-slate-400">{t(config.intro)}</p>
+            <h1 className="font-display text-2xl font-semibold tracking-tight text-[#0F2C52] dark:text-white sm:text-3xl">{personalTitle}</h1>
+            <p className="mt-2 text-[15px] leading-7 text-slate-500 dark:text-slate-400">{t(config.intro)}</p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {editing && (
@@ -376,12 +384,11 @@ export default function RoleProfilePage({ role }: { role: Role }) {
               </div>
               <div className="min-w-0 flex-1 pb-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-mint-200 bg-mint-50 px-2.5 py-1 text-[11px] font-semibold text-mint-700 dark:border-mint-400/30 dark:bg-mint-400/10 dark:text-mint-300">
-                    <BadgeCheck className="h-3.5 w-3.5" />{t(config.badge)}
-                  </span>
-                  {role === 'personnel' && (
-                    <span className="rounded-md border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-500 dark:border-white/10">
-                      {t(`visitor.profil.personnelValidation.${profile.statutValidation ?? 'EN_ATTENTE'}`, { defaultValue: profile.statutValidation ?? '' })}
+                  {role === 'personnel' ? (
+                    profile.estValide ? <VerifiedMark className="h-5 w-5" /> : null
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 rounded-md border border-mint-200 bg-mint-50 px-2.5 py-1 text-[11px] font-semibold text-mint-700 dark:border-mint-400/30 dark:bg-mint-400/10 dark:text-mint-300">
+                      <BadgeCheck className="h-3.5 w-3.5" />{t(config.badge)}
                     </span>
                   )}
                 </div>
@@ -397,7 +404,11 @@ export default function RoleProfilePage({ role }: { role: Role }) {
                 </p>
               </div>
             </div>
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-md border border-slate-100 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-white/5">
+                <p className="text-[11px] font-semibold text-slate-400">{t('visitor.profil.email')}</p>
+                <p className="mt-1 break-all text-sm font-semibold text-slate-800 dark:text-white">{profile.email || '—'}</p>
+              </div>
               <div className="rounded-md border border-slate-100 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-white/5">
                 <p className="text-[11px] font-semibold text-slate-400">{t('visitor.profil.mainContact')}</p>
                 <p className="mt-1 break-words text-sm font-semibold text-slate-800 dark:text-white">{form.telephone || '—'}</p>
@@ -443,6 +454,16 @@ export default function RoleProfilePage({ role }: { role: Role }) {
                   </label>
                 )}
               </div>
+              {!editing && (
+                <div className="mt-4 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-3 dark:border-white/10">
+                  <div><span className={labelClass}>{t('visitor.profil.region')}</span>
+                    <p className="text-sm font-medium text-slate-800 dark:text-white">{form.region || '—'}</p></div>
+                  <div><span className={labelClass}>{t('visitor.profil.department')}</span>
+                    <p className="text-sm font-medium text-slate-800 dark:text-white">{form.departement || '—'}</p></div>
+                  <div><span className={labelClass}>{t('visitor.profil.arrondissement')}</span>
+                    <p className="text-sm font-medium text-slate-800 dark:text-white">{form.arrondissement || '—'}</p></div>
+                </div>
+              )}
               {editing && (
                 <div className="mt-5 border-t border-slate-100 pt-5 dark:border-white/10">
                   <CameroonGeographyFields compact value={form} onChange={(value: any) => setForm((c: any) => ({ ...c, ...value }))} inputClass={inputClass} />

@@ -4,10 +4,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import useSWR from 'swr'
 import SecurityShield from '../security/SecurityShield'
+import VerifiedMark from '../ui/VerifiedMark'
 import MediaCropModal from '../forms/MediaCropModal'
 import {
   AtSign, BadgeCheck, BriefcaseBusiness, Camera, Check, Clock3, Edit3,
-  Globe, ImagePlus, Loader2, Lock, MapPin, Save, ShieldCheck, Trash2, X,
+  Globe, ImagePlus, Loader2, Lock, MapPin, Save, Trash2, X,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import api from '../../api/axios'
@@ -220,6 +221,7 @@ export default function MedecinProfilePage() {
   }
 
   const initials = `${profile.prenom?.[0] ?? ''}${profile.nom?.[0] ?? ''}`.toUpperCase() || 'MD'
+  const specialityLabel = form.specialite || t('visitor.profil.specialityNotProvided')
   const dateLocale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
 
   return (
@@ -228,9 +230,9 @@ export default function MedecinProfilePage() {
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <h1 className="font-display text-2xl font-semibold tracking-tight text-[#0F2C52] dark:text-white sm:text-3xl">
-              {t('visitor.profil.titleDoctor')}
+              {t('visitor.profil.titleDoctorPersonal', { specialite: specialityLabel })}
             </h1>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500 dark:text-slate-400">{t('visitor.profil.introStaff')}</p>
+            <p className="mt-2 text-[15px] leading-7 text-slate-500 dark:text-slate-400">{t('visitor.profil.introStaff')}</p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {editing && (
@@ -303,14 +305,7 @@ export default function MedecinProfilePage() {
               </div>
               <div className="min-w-0 flex-1 pb-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-mint-200 bg-mint-50 px-2.5 py-1 text-[11px] font-semibold text-mint-700 dark:border-mint-400/30 dark:bg-mint-400/10 dark:text-mint-300">
-                    <BadgeCheck className="h-3.5 w-3.5" />{t('visitor.profil.healthProfessional')}
-                  </span>
-                  {profile.estValide && (
-                    <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-400/10 dark:text-emerald-300">
-                      <ShieldCheck className="h-3.5 w-3.5" />{t('visitor.profil.verifiedAccount', { defaultValue: 'Compte vérifié' })}
-                    </span>
-                  )}
+                  {profile.estValide ? <VerifiedMark className="h-5 w-5" /> : null}
                 </div>
                 <h2 className="mt-3 break-words font-display text-2xl font-semibold tracking-tight text-[#0F2C52] dark:text-white sm:text-3xl">
                   Dr {profile.prenom} {profile.nom}
@@ -348,6 +343,10 @@ export default function MedecinProfilePage() {
                   {editing ? <input className={inputClass} value={form.prenom} onChange={set('prenom')} /> : <p className="text-sm font-medium text-slate-800 dark:text-white">{form.prenom || '—'}</p>}</label>
                 <label><span className={labelClass}>{t('visitor.profil.lastName', { defaultValue: 'Nom' })}</span>
                   {editing ? <input className={inputClass} value={form.nom} onChange={set('nom')} /> : <p className="text-sm font-medium text-slate-800 dark:text-white">{form.nom || '—'}</p>}</label>
+                <label className="sm:col-span-2"><span className={labelClass}>{t('visitor.profil.email')}</span>
+                  <p className="flex items-center gap-2 break-all text-sm font-medium text-slate-800 dark:text-white">
+                    <AtSign className="h-3.5 w-3.5 shrink-0 text-slate-400" />{profile.email || '—'}
+                  </p></label>
                 <label className="sm:col-span-2"><span className={labelClass}>{t('visitor.profil.phoneLabel', { defaultValue: 'Téléphone' })}</span>
                   {editing
                     ? <PhoneField value={form.telephone} onChange={(value) => setForm((c: any) => ({ ...c, telephone: value }))} country={phoneCountry} onCountryChange={setPhoneCountry} />
@@ -357,6 +356,16 @@ export default function MedecinProfilePage() {
                     ? <QuartierAutocomplete value={form.quartier} onChange={(value) => setForm((c: any) => ({ ...c, quartier: value }))} inputClass={inputClass} />
                     : <p className="text-sm font-medium text-slate-800 dark:text-white">{form.quartier || '—'}</p>}</label>
               </div>
+              {!editing && (
+                <div className="mt-4 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-3 dark:border-white/10">
+                  <div><span className={labelClass}>{t('visitor.profil.region')}</span>
+                    <p className="text-sm font-medium text-slate-800 dark:text-white">{form.region || '—'}</p></div>
+                  <div><span className={labelClass}>{t('visitor.profil.department')}</span>
+                    <p className="text-sm font-medium text-slate-800 dark:text-white">{form.departement || '—'}</p></div>
+                  <div><span className={labelClass}>{t('visitor.profil.arrondissement')}</span>
+                    <p className="text-sm font-medium text-slate-800 dark:text-white">{form.arrondissement || '—'}</p></div>
+                </div>
+              )}
               {editing && (
                 <div className="mt-5 border-t border-slate-100 pt-5 dark:border-white/10">
                   <CameroonGeographyFields compact value={form} onChange={(value: any) => setForm((current: any) => ({ ...current, ...value }))} inputClass={inputClass} />
@@ -371,6 +380,14 @@ export default function MedecinProfilePage() {
                     : <p className="text-sm font-medium text-slate-800 dark:text-white">{form.specialite || '—'}</p>}</label>
                 <label><span className={labelClass}>{t('visitor.profil.orderNumber')}</span>
                   {editing ? <input className={inputClass} value={form.numeroOrdre} onChange={set('numeroOrdre')} placeholder={t('visitor.profil.orderNumberHint')} /> : <p className="text-sm font-medium text-slate-800 dark:text-white">{form.numeroOrdre || '—'}</p>}</label>
+                <label><span className={labelClass}>{t('visitor.profil.specialities')}</span>
+                  <p className="break-words text-sm font-medium text-slate-800 dark:text-white">
+                    {Array.isArray(profile.specialites) && profile.specialites.length > 0 ? profile.specialites.join(', ') : '—'}
+                  </p></label>
+                <label><span className={labelClass}>{t('visitor.profil.establishment')}</span>
+                  <p className="break-words text-sm font-medium text-slate-800 dark:text-white">
+                    {profile.etablissementActif?.nom || '—'}
+                  </p></label>
                 <label><span className={labelClass}>{t('visitor.profil.availability')}</span>
                   <p className="flex items-center gap-1.5 text-sm font-medium text-slate-800 dark:text-white">
                     <Clock3 className="h-4 w-4 text-mint-600" />{slots.length} {t('visitor.profil.availability', { defaultValue: 'créneaux' }).toLowerCase()}

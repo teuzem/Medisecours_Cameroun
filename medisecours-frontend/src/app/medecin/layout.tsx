@@ -37,6 +37,7 @@ const PAGE_TITLE_KEYS: Record<string, string> = {
 
 function MedecinShell({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation()
+  const { user } = useAuth()
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
   const { notificationCount } = useNotification()
@@ -49,7 +50,11 @@ function MedecinShell({ children }: { children: React.ReactNode }) {
     }
   }, [pathname])
 
-  const pageTitle = t(PAGE_TITLE_KEYS[pathname] || 'layout.medecinSpace')
+  const pageTitle = pathname === '/medecin/profil'
+    ? t('visitor.profil.titleDoctorPersonal', {
+        specialite: (user as any)?.specialite || t('visitor.profil.specialityNotProvided'),
+      })
+    : t(PAGE_TITLE_KEYS[pathname] || 'layout.medecinSpace')
   const fullWidth = pathname === '/medecin/verification' || pathname === '/medecin/accreditations' || pathname === '/medecin/profil'
 
   return (

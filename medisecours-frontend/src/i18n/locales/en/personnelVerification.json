@@ -1,0 +1,62 @@
+{
+  "personnelVerification": {
+    "nav": {
+      "manager": "Staff verification",
+      "admin": "Staff verification",
+      "personnel": "My verification file"
+    },
+    "title": {
+      "manager": "Staff verification",
+      "admin": "Staff verification centre",
+      "personnel": "My verification file"
+    },
+    "subtitle": {
+      "manager": "Review every team member and validate their file.",
+      "admin": "Find all staff files and take over when needed.",
+      "personnel": "Add your documents and follow your facility’s decision."
+    },
+    "intro": {
+      "manager": "You are the final authority for your facility: every document can be viewed before you decide.",
+      "admin": "Facility and administrator decisions are centralised in one place.",
+      "personnel": "Your file stays open until it is validated. You can replace a document that was rejected."
+    },
+    "common": {
+      "typePersonnel": "Role",
+      "fonction": "Function",
+      "numeroOrdre": "Registration number",
+      "etablissement": "Facility",
+      "soumisLe": "Submitted on",
+      "decisionLe": "Decided on",
+      "motif": "Reason",
+      "personnel": "Member",
+      "pieces": "Documents",
+      "dossiers": "Files",
+      "registered": "Registered on"
+    },
+    "docTypes": {
+      "DIPLOME": "Degree",
+      "ATTESTATION_FONCTION": "Job certificate",
+      "CARMED": "CARMED",
+      "CERTIFICAT": "Certificate",
+      "AUTRE": "Other document"
+    },
+    "action": {
+      "submit": "Submit my file",
+      "upload": "Add a document",
+      "backDashboard": "Dashboard",
+      "refresh": "Refresh"
+    },
+    "review": {
+      "validateBlocked": "The file must be complete before final validation.",
+      "decisionHint": "Your decision is recorded in the history and sent to the staff member.",
+      "registerDone": "Register checked on {{date}} · {{who}}"
+    },
+    "checks": {
+      "title": "Expected documents"
+    },
+    "toast": {
+      "submitted": "File sent to your facility.",
+      "deleted": "Document removed."
+    }
+  }
+}
