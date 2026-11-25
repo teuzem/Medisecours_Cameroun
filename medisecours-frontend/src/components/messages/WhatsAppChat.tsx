@@ -802,8 +802,12 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       {forwardFor && (
         <ForwardModal conversations={conversations} excludeId={activeId} onClose={() => setForwardFor(null)}
           onForward={async (ids) => {
-            await Promise.all(ids.map((id) => forward(forwardFor.id, id)))
-            notify?.(t('messaging.forwarded', 'Message transféré.'))
+            try {
+              await Promise.all(ids.map((id) => forward(forwardFor.id, id)))
+              notify?.(t('messaging.forwarded', 'Message transféré.'))
+            } catch {
+              notify?.(t('messaging.sendError', 'Message non envoyé.'), 'error')
+            }
           }} />
       )}
       {photoFiles && (
