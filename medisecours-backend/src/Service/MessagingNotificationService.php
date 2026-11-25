@@ -57,6 +57,14 @@ final class MessagingNotificationService
             ['tag' => 'reaction-' . $message->getId()]);
     }
 
+    public function pin(Message $message, User $sender, string $duree, User $recipient): void
+    {
+        $label = $duree === '24h' ? '24 heures' : ($duree === 'always' ? 'toujours' : '7 jours');
+        $this->send($recipient, 'message_pinned', $sender->getPrenom() . ' a épinglé un message (' . $label . ')',
+            $this->preview($message), $this->link($recipient, $message->getConversation()),
+            ['tag' => 'pin-' . $message->getId(), 'requireInteraction' => false]);
+    }
+
     public function edited(Message $message, User $editor, User $recipient): void
     {
         $this->send($recipient, 'message_edited', $editor->getPrenom() . ' a modifié un message',

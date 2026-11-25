@@ -35,6 +35,15 @@
 @import "tailwindcss";
 @import 'leaflet/dist/leaflet.css';
 
+/* Icônes Leaflet servies en absolu : les URL relatives du CSS se résolvaient
+   contre la route courante (/medecin/...) et produisaient des 404. */
+.leaflet-default-icon-path {
+  background-image: url('/images/leaflet/marker-icon.png') !important;
+}
+.leaflet-marker-icon.leaflet-div-icon {
+  background-image: url('/images/leaflet/marker-icon.png');
+}
+
 /* One provider-neutral map shell; provider attribution remains untouched. */
 .medisecours-map {
   font-family: Arial, sans-serif;

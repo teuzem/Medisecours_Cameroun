@@ -1006,6 +1006,8 @@ final class SchemaRepairStatements
             'ALTER TABLE message ADD COLUMN IF NOT EXISTS type_message VARCHAR(20) NOT NULL',
             'ALTER TABLE message ADD COLUMN IF NOT EXISTS duree_voix INT DEFAULT NULL',
             'ALTER TABLE message ADD COLUMN IF NOT EXISTS modifie_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL',
+            'ALTER TABLE message ADD COLUMN IF NOT EXISTS pine_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL',
+            'ALTER TABLE message ADD COLUMN IF NOT EXISTS pin_until TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL',
             'ALTER TABLE message ADD COLUMN IF NOT EXISTS est_transfere BOOLEAN DEFAULT false NOT NULL',
             'ALTER TABLE message ADD COLUMN IF NOT EXISTS supprime_pour_expediteur BOOLEAN DEFAULT false NOT NULL',
             'ALTER TABLE message ADD COLUMN IF NOT EXISTS supprime_pour_destinataire BOOLEAN DEFAULT false NOT NULL',

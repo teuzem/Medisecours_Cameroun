@@ -1580,6 +1580,19 @@ function RecoveryEmailCard({ overview, onRefresh }: { overview: SecurityOverview
 
 export default function SecurityCenter({ backHref }: { backHref: string }) {
   const { t } = useTranslation()
+  const { user } = useAuth()
+  const roles: string[] = Array.isArray((user as { roles?: unknown } | null)?.roles)
+    ? (user as { roles: string[] }).roles
+    : []
+  const accountHref = roles.includes('ROLE_MEDECIN')
+    ? '/medecin/profil'
+    : roles.includes('ROLE_PERSONNEL')
+      ? '/personnel/profil'
+      : roles.includes('ROLE_ETABLISSEMENT')
+        ? '/espace-etablissement/profil'
+        : roles.includes('ROLE_ADMIN')
+          ? '/admin/profil'
+          : '/profil'
   const [overview, setOverview] = useState<SecurityOverview | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -1691,7 +1704,7 @@ export default function SecurityCenter({ backHref }: { backHref: string }) {
           </div>
         </div>
         <Link
-          href="/profil"
+          href={accountHref}
           className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-[3px] border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
         >
           {t('security.manageAccount')}

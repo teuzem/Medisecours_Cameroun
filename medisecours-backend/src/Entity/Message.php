@@ -10,6 +10,8 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use App\Repository\MessageRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Annotation\Groups;
@@ -99,6 +101,20 @@ class Message
     #[Groups(['message:read', 'conversation:read'])]
     private ?\DateTimeImmutable $createdAt = null;
 
+    /** Date à laquelle le message a été épinglé dans la conversation. */
+    #[ORM\Column(nullable: true)]
+    #[Groups(['message:read', 'conversation:read'])]
+    private ?\DateTimeImmutable $pineAt = null;
+
+    /** Fin de validité de l'épinglage (null = épinglé pour toujours). */
+    #[ORM\Column(nullable: true)]
+    #[Groups(['message:read', 'conversation:read'])]
+    private ?\DateTimeImmutable $pinUntil = null;
+
+    /** @var Collection<int, Reaction> */
+    #[ORM\OneToMany(mappedBy: 'message', targetEntity: Reaction::class, cascade: ['remove'])]
+    private Collection $reactions;
+
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'messages')]
     #[ORM\JoinColumn(nullable: false)]
     #[Groups(['message:read', 'conversation:read'])]
@@ -147,6 +163,7 @@ class Message
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
+        $this->reactions = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -220,6 +237,59 @@ class Message
     {
         $this->createdAt = $createdAt;
         return $this;
+    }
+
+    public function getPineAt(): ?\DateTimeImmutable
+    {
+        return $this->pineAt;
+    }
+
+    public function setPineAt(?\DateTimeImmutable $pineAt): static
+    {
+        $this->pineAt = $pineAt;
+        return $this;
+    }
+
+    public function getPinUntil(): ?\DateTimeImmutable
+    {
+        return $this->pinUntil;
+    }
+
+    public function setPinUntil(?\DateTimeImmutable $pinUntil): static
+    {
+        $this->pinUntil = $pinUntil;
+        return $this;
+    }
+
+    /** @return Collection<int, Reaction> */
+    public function getReactions(): Collection
+    {
+        return $this->reactions;
+    }
+
+    public function addReaction(Reaction $reaction): static
+    {
+        if (!$this->reactions->contains($reaction)) {
+            $this->reactions->add($reaction);
+            $reaction->setMessage($this);
+        }
+        return $this;
+    }
+
+    /** Réactions agrégées, exposées dans `message:read` pour la messagerie. */
+    #[Groups(['message:read', 'conversation:read'])]
+    public function getReactionSummary(): array
+    {
+        $counts = [];
+        foreach ($this->reactions as $reaction) {
+            $emoji = $reaction->getEmoji();
+            $counts[$emoji] = ($counts[$emoji] ?? 0) + 1;
+        }
+        $out = [];
+        foreach ($counts as $emoji => $count) {
+            $out[] = ['emoji' => $emoji, 'count' => $count];
+        }
+        return $out;
     }
 
     public function getExpediteur(): ?User

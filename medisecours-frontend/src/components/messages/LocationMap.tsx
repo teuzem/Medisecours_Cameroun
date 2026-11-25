@@ -50,6 +50,11 @@ export default function LocationMap({ latitude, longitude, label, height = 160, 
       try {
         const L = (await import('leaflet')).default
         await import('leaflet/dist/leaflet.css')
+        L.Icon.Default.mergeOptions({
+          iconUrl: '/images/leaflet/marker-icon.png',
+          iconRetinaUrl: '/images/leaflet/marker-icon-2x.png',
+          shadowUrl: '/images/leaflet/marker-shadow.png',
+        })
         if (cancelled || !host.current) return
         const map = L.map(host.current, {
           center: [latitude, longitude],

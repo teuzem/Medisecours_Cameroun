@@ -523,7 +523,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     email={user?.email}
                     photo={user?.photoProfil}
                     roleLabel={t('admin.layout.adminConsole')}
-                    profileHref="/profil"
+                    profileHref="/admin/profil"
                     settingsHref="/admin/parametres"
                     securityHref="/admin/securite"
                     guideHref="/guide-utilisation"

@@ -167,6 +167,7 @@ class MessagingInteractionController extends AbstractController
             $existing->setEmoji($emoji);
         } else {
             $reaction = (new Reaction())->setMessage($message)->setUser($user)->setEmoji($emoji);
+            $message->addReaction($reaction);
             $this->em->persist($reaction);
         }
         $this->em->flush();
@@ -183,6 +184,56 @@ class MessagingInteractionController extends AbstractController
         }
 
         return new JsonResponse(['ok' => true, 'action' => $action, 'emoji' => $emoji]);
+    }
+
+    /** Épingle un message dans la conversation pour une durée choisie. */
+    #[Route('/api/messages/{id}/pin', name: 'api_messaging_message_pin', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function pin(int $id, Request $request): JsonResponse
+    {
+        $user = $this->requireUser();
+        $message = $this->findMessage($id, $user);
+        $duree = (string) ($request->toArray()['duree'] ?? '7j');
+        if (!\in_array($duree, ['24h', '7j', 'always'], true)) {
+            throw new BadRequestHttpException('Durée d’épinglage invalide.');
+        }
+        $now = new \DateTimeImmutable();
+        $until = match ($duree) {
+            '24h' => $now->modify('+24 hours'),
+            '7j' => $now->modify('+7 days'),
+            default => null,
+        };
+        $message->setPineAt($now)->setPinUntil($until);
+        $this->em->flush();
+
+        $this->broadcastToConversation($message, 'message.pinned', [
+            'messageId' => $id,
+            'conversationId' => (string) $message->getConversation()?->getId(),
+            'duree' => $duree,
+            'pineAt' => $now->format(\DATE_ATOM),
+            'pinUntil' => $until?->format(\DATE_ATOM),
+        ]);
+        $this->notifyOthers($message, $user, fn (User $recipient) => $this->alerts->pin($message, $user, $duree, $recipient));
+
+        return new JsonResponse([
+            'epingle' => true,
+            'duree' => $duree,
+            'pineAt' => $now->format(\DATE_ATOM),
+            'pinUntil' => $until?->format(\DATE_ATOM),
+        ]);
+    }
+
+    /** Détache un message épinglé. */
+    #[Route('/api/messages/{id}/pin', name: 'api_messaging_message_unpin', methods: ['DELETE'], requirements: ['id' => '\d+'])]
+    public function unpin(int $id): JsonResponse
+    {
+        $message = $this->findMessage($id, $this->requireUser());
+        $message->setPineAt(null)->setPinUntil(null);
+        $this->em->flush();
+        $this->broadcastToConversation($message, 'message.unpinned', [
+            'messageId' => $id,
+            'conversationId' => (string) $message->getConversation()?->getId(),
+        ]);
+        return new JsonResponse(['epingle' => false]);
     }
 
     /** Édite un message texte dans les 15 minutes suivant l'envoi. */
