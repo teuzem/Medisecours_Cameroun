@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  ArrowDown, ArrowLeft, BadgeCheck, BarChart3, Camera, CheckCheck, ChevronDown, ChevronLeft, ChevronRight,
+  ArrowDown, ArrowLeft, BadgeCheck, BarChart3, Bell, CheckCheck, ChevronDown, ChevronLeft, ChevronRight,
   CalendarDays, Clock, Contact, Copy, Download, Eye, FileText, Flag, Forward, Image as ImageIcon, Info, Link2, Loader2,
   MapPin, MessageCircle, Mic, MoreVertical, Phone, Pin, Plus, RotateCcw, Search,
   Send, Smile, Star, Trash2, UserRound, Users, UsersRound, Video, X,
@@ -165,6 +165,17 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       const pos = prefix.length + insert.length + 1
       el?.setSelectionRange(pos, pos)
     })
+  }
+
+  const openContactChat = async (contact: any) => {
+    try {
+      const r = await api.get('/api/messaging/conversations')
+      const items = r.data.items ?? r.data['hydra:member'] ?? r.data ?? []
+      const found = (Array.isArray(items) ? items : []).find((c: any) =>
+        (c.participants ?? []).some((p: any) => String(p.id) === String(contact?.id)))
+      if (found) { setActiveId(found.id); setMobileChat(true) }
+      else notify?.(t('messaging.directHint', 'Ouvrez la conversation depuis un acte de soin.'), 'error')
+    } catch { notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error') }
   }
 
   const mentionNames = useMemo(() => {
@@ -483,14 +494,14 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             )
           })()}
           {m.typeMessage === 'CONTACT' && m.payload && (
-            <div className={styles.contactCard}>
-              <div className={styles.contactCardHead}>
-                <UserAvatar user={{ prenom: String(m.payload.prenom ?? ''), nom: String(m.payload.nom ?? '') }} size={42} />
-                <div style={{ fontWeight: 600, fontSize: 14, color: '#111b21' }}>{String(m.payload.prenom ?? '')} {String(m.payload.nom ?? '')}</div>
+            <div className={styles.contactCard} style={{ minWidth: 250 }}>
+              <div className={styles.contactCardHead} style={{ paddingBottom: 12 }}>
+                <UserAvatar user={{ prenom: String(m.payload.prenom ?? ''), nom: String(m.payload.nom ?? ''), photoProfil: m.payload.photoProfil }} size={56} />
+                <div style={{ fontWeight: 700, fontSize: 15, color: '#111b21' }}>{String(m.payload.prenom ?? '')} {String(m.payload.nom ?? '')}</div>
               </div>
               <div className={styles.contactCardActions}>
-                <button onClick={() => setReplyTo(m)}>{t('messaging.message', 'Message')}</button>
-                <button>{t('messaging.saveContact', 'Enregistrer le contact')}</button>
+                <button onClick={() => void openContactChat(m.payload)}>{t('messaging.message', 'Message')}</button>
+                <button title={t('messaging.forward', 'Transférer')} onClick={() => { setForwardFor(m); setMenuId(null) }}><Forward size={18} color="#00a884" /></button>
               </div>
             </div>
           )}
