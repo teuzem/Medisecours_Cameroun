@@ -39,7 +39,7 @@ final class MessagingAuthorizationChecker
         }
 
         $patients = array_values(array_filter($users, static fn (User $u): bool => $u instanceof Patient));
-        $isGroup = in_array($type, [Conversation::TYPE_GROUPE, Conversation::TYPE_COMMUNAUTE], true);
+        $isGroup = in_array($type, [Conversation::TYPE_GROUPE, Conversation::TYPE_COMMUNAUTE, Conversation::TYPE_DIFFUSION], true);
         // La messagerie directe entre patients reste interdite. Les groupes et
         // communautés sont créés par une autorité de soin et peuvent régir
         // plusieurs patients dans un périmètre d'établissement contrôlé.

@@ -43,6 +43,7 @@ import ExpandableText from './ExpandableText'
 import MentionPicker from './MentionPicker'
 import MentionText from './MentionText'
 import PinDurationModal from './PinDurationModal'
+import NewContactModal from './NewContactModal'
 import { useCalls } from './CallProvider'
 import { downloadMessage, messageItems } from './downloadMessage'
 import styles from './WhatsAppChat.module.css'
@@ -125,6 +126,13 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     try { return JSON.parse(localStorage.getItem('ms-archived-conversations') ?? '[]') } catch { return [] }
   })
   const [showArchived, setShowArchived] = useState(false)
+  const [newContactOpen, setNewContactOpen] = useState(false)
+  const [communityOpen, setCommunityOpen] = useState(false)
+  const [communityTitle, setCommunityTitle] = useState('')
+  const [communityAll, setCommunityAll] = useState(false)
+  const [broadcastOpen, setBroadcastOpen] = useState(false)
+  const [broadcastTitle, setBroadcastTitle] = useState('')
+  const [frequent, setFrequent] = useState<any[]>([])
   const [previewDoc, setPreviewDoc] = useState<{ url: string; name?: string; mimeType?: string; size?: number } | null>(null)
   const mentionIdsRef = useRef<string[]>([])
   const mentionAllRef = useRef(false)
@@ -157,11 +165,14 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
   const {
     conversations, messages, sendMessage, markAsRead, react, edit, remove,
-    sendTyping, uploadMedia, sendGallery, search: apiSearch, votePoll, resultsPoll, mediaLibrary, votersPoll, joinGroup, forward, pinMessage, unpinMessage, refresh,
+    sendTyping, uploadMedia, sendGallery, search: apiSearch, votePoll, resultsPoll, mediaLibrary, createContact, frequentContacts, createCommunity, createBroadcast, votersPoll, joinGroup, forward, pinMessage, unpinMessage, refresh,
   } = useMessaging(activeId)
 
   const active = conversations.find((c) => c.id === activeId) ?? null
   const dashboardHref = user ? destinationForUser(user) : '/patient'
+  const roles: string[] = user?.roles ?? []
+  const canCreateCommunity = roles.includes('ROLE_ETABLISSEMENT') || roles.includes('ROLE_ADMIN') || roles.includes('ROLE_SUPER_ADMIN')
+  const canBroadcast = role === 'medecin' || role === 'personnel' || canCreateCommunity
   const notificationsHref = role === 'medecin' ? '/medecin/notifications'
     : role === 'personnel' ? '/personnel/notifications'
       : role === 'admin' ? '/admin/notifications' : '/patient/notifications'
@@ -313,6 +324,10 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   useEffect(() => {
     void api.get('/api/notifications/unread-count').then((r) => setNotifUnread(Number(r.data.unreadCount ?? 0))).catch(() => {})
   }, [])
+
+  useEffect(() => {
+    void frequentContacts().then(setFrequent).catch(() => setFrequent([]))
+  }, [frequentContacts])
   useEffect(() => {
     void api.get('/api/messaging/contacts').then((r) => setCanCreateGroup(!!r.data.canCreateGroup)).catch(() => {})
   }, [])
@@ -1112,6 +1127,74 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           </div>
         )
       })()}
+      {newContactOpen && (
+        <NewContactModal onClose={() => setNewContactOpen(false)} onCreated={(contact) => {
+          if (contact?.id && !String(contact.id).startsWith('invite-')) {
+            void api.get('/api/messaging/conversations').then((r) => {
+              const found = (r.data.items ?? []).find((c: any) =>
+                (c.participants ?? []).some((p: any) => String(p.id) === String(contact.id)))
+              if (found) { setActiveId(found.id); setMobileChat(true) }
+            }).catch(() => {})
+          }
+          notify?.(contact?.invited
+            ? t('messaging.inviteSent', 'Invitation envoyée par e-mail.')
+            : t('messaging.contactAdded', 'Contact ajouté.'))
+        }} />
+      )}
+      {communityOpen && (
+        <div className={mobileStyles.sheetBackdrop} onClick={() => setCommunityOpen(false)}>
+          <div className={mobileStyles.sheetPanel} style={{ maxWidth: 440 }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ padding: '18px 20px', borderBottom: '1px solid #e9edef' }}>
+              <h3 className={styles.modalTitle} style={{ margin: 0, fontSize: 19 }}>{t('messaging.newCommunity', 'Nouvelle communauté')}</h3>
+              <p style={{ fontSize: 12.5, color: '#667781', margin: '6px 0 0' }}>
+                {canCreateCommunity ? t('messaging.communityHint', 'Tous les patients, médecins et personnels de votre établissement.') : ''}
+              </p>
+            </div>
+            <div style={{ padding: '18px 20px' }}>
+              <input className={styles.modalTextarea} style={{ minHeight: 44 }} value={communityTitle} onChange={(e) => setCommunityTitle(e.target.value)} placeholder={t('messaging.groupSubject', 'Nom de la communauté')} />
+              {roles.some((r) => r.includes('ADMIN')) && (
+                <label style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 14, fontSize: 14 }}>
+                  <input type="checkbox" checked={communityAll} onChange={(e) => setCommunityAll(e.target.checked)} />
+                  {t('messaging.includeWholeBase', 'Inclure toute la plateforme')}
+                </label>
+              )}
+            </div>
+            <div className={styles.modalRow} style={{ justifyContent: 'space-between', padding: '14px 20px' }}>
+              <button className={styles.btnGhost} onClick={() => setCommunityOpen(false)}>{t('messaging.cancel', 'Annuler')}</button>
+              <button className={styles.btnPrimary} onClick={async () => {
+                try {
+                  const conv = await createCommunity(communityTitle.trim() || t('messaging.newCommunity', 'Nouvelle communauté'), communityAll)
+                  setActiveId(conv.id); setMobileChat(true); setCommunityOpen(false); setCommunityTitle('')
+                  notify?.(t('messaging.groupCreated', 'Groupe créé.'))
+                } catch { notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error') }
+              }}>{t('messaging.create', 'Créer')}</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {broadcastOpen && (
+        <div className={mobileStyles.sheetBackdrop} onClick={() => setBroadcastOpen(false)}>
+          <div className={mobileStyles.sheetPanel} style={{ maxWidth: 440 }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ padding: '18px 20px', borderBottom: '1px solid #e9edef' }}>
+              <h3 className={styles.modalTitle} style={{ margin: 0, fontSize: 19 }}>{t('messaging.newBroadcast', 'Nouvelle diffusion')}</h3>
+              <p style={{ fontSize: 12.5, color: '#667781', margin: '6px 0 0' }}>{t('messaging.broadcastHint', 'Votre audience est sélectionnée automatiquement selon votre rôle.')}</p>
+            </div>
+            <div style={{ padding: '18px 20px' }}>
+              <input className={styles.modalTextarea} style={{ minHeight: 44 }} value={broadcastTitle} onChange={(e) => setBroadcastTitle(e.target.value)} placeholder={t('messaging.groupSubject', 'Objet du message')} />
+            </div>
+            <div className={styles.modalRow} style={{ justifyContent: 'space-between', padding: '14px 20px' }}>
+              <button className={styles.btnGhost} onClick={() => setBroadcastOpen(false)}>{t('messaging.cancel', 'Annuler')}</button>
+              <button className={styles.btnPrimary} onClick={async () => {
+                try {
+                  const conv = await createBroadcast(broadcastTitle.trim() || t('messaging.newBroadcast', 'Nouvelle diffusion'))
+                  setActiveId(conv.id); setMobileChat(true); setBroadcastOpen(false); setBroadcastTitle('')
+                  notify?.(t('messaging.groupCreated', 'Groupe créé.'))
+                } catch { notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error') }
+              }}>{t('messaging.create', 'Créer')}</button>
+            </div>
+          </div>
+        </div>
+      )}
       {mobileMenuOpen && (
         <>
           <div style={{ position: 'fixed', inset: 0, zIndex: 48 }} onClick={() => setMobileMenuOpen(false)} />
@@ -1266,13 +1349,12 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             }).catch(() => {})
           }}
           onNewEvent={() => setShowEvent(true)}
-          frequent={conversations.slice(0, 6).map((c) => ({
-            id: String(peerOf(c, meId)?.id ?? c.id),
-            prenom: peerOf(c, meId)?.prenom ?? null,
-            nom: peerOf(c, meId)?.nom ?? null,
-            displayName: `${peerOf(c, meId)?.prenom ?? ''} ${peerOf(c, meId)?.nom ?? ''}`.trim(),
-            photoProfil: (peerOf(c, meId) as any)?.photoProfil ?? null,
-          })).filter((c) => c.displayName)}
+          onNewContact={() => setNewContactOpen(true)}
+          onNewCommunity={() => setCommunityOpen(true)}
+          onNewBroadcast={() => setBroadcastOpen(true)}
+          canCreateCommunity={canCreateCommunity}
+          canBroadcast={canBroadcast}
+          frequent={frequent}
           onNewGroup={(contacts, community) => {
             setShowNewConversation(false)
             setGroupDraft({ contacts, community })

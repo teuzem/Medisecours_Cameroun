@@ -271,6 +271,22 @@
     "selectedCount": "sélectionné",
     "markRead": "Marquer comme lu",
     "allReadDone": "Tous les messages sont marqués comme lus.",
-    "discussions": "Discussions"
+    "discussions": "Discussions",
+    "addContact": "Ajouter",
+    "contactCreateError": "Impossible de créer ce contact.",
+    "country": "Pays",
+    "email": "Adresse e-mail",
+    "firstName": "Prénom",
+    "inviteHint": "S’il n’est pas encore inscrit, une invitation personnalisée lui sera envoyée par e-mail.",
+    "lastName": "Nom",
+    "phone": "Téléphone",
+    "profileName": "Nom de profil",
+    "sending": "Envoi…",
+    "inviteSent": "Invitation envoyée par e-mail.",
+    "contactAdded": "Contact ajouté.",
+    "communityHint": "Tous les patients, médecins et personnels de votre établissement.",
+    "includeWholeBase": "Inclure toute la plateforme",
+    "broadcastHint": "Votre audience est sélectionnée automatiquement selon votre rôle.",
+    "create": "Créer"
   }
 }

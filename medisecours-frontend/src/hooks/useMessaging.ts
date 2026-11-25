@@ -258,6 +258,29 @@ export function useMessaging(activeConversationId?: number | null) {
     return response.data
   }, [])
 
+  const createContact = useCallback(async (data: { prenom: string; nom: string; username?: string; telephone?: string; email?: string; pays?: string }) => {
+    const response = await api.post('/api/messaging/contacts', data)
+    await mutateGlobal(CONVERSATIONS_KEY)
+    return response.data
+  }, [])
+
+  const frequentContacts = useCallback(async () => {
+    const response = await api.get('/api/messaging/frequent-contacts')
+    return response.data.items as any[]
+  }, [])
+
+  const createCommunity = useCallback(async (titre: string, all = false, centre?: number) => {
+    const response = await api.post('/api/messaging/communities', { titre, all, centre })
+    await mutateGlobal(CONVERSATIONS_KEY)
+    return response.data.conversation
+  }, [])
+
+  const createBroadcast = useCallback(async (titre: string) => {
+    const response = await api.post('/api/messaging/broadcasts', { titre })
+    await mutateGlobal(CONVERSATIONS_KEY)
+    return response.data.conversation
+  }, [])
+
   /** Annuaire des médias, documents et liens de toutes les conversations. */
   const mediaLibrary = useCallback(async () => {
     const response = await api.get('/api/messaging/media-library')
@@ -312,6 +335,10 @@ export function useMessaging(activeConversationId?: number | null) {
     votePoll,
     resultsPoll,
     mediaLibrary,
+    createContact,
+    frequentContacts,
+    createCommunity,
+    createBroadcast,
     votersPoll,
     joinGroup,
     forward,

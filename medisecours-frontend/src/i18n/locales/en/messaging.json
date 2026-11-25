@@ -271,6 +271,22 @@
     "selectedCount": "selected",
     "markRead": "Mark as read",
     "allReadDone": "All messages are marked as read.",
-    "discussions": "Chats"
+    "discussions": "Chats",
+    "addContact": "Add",
+    "contactCreateError": "Unable to create this contact.",
+    "country": "Country",
+    "email": "Email address",
+    "firstName": "First name",
+    "inviteHint": "If not registered yet, a personalized invitation will be emailed.",
+    "lastName": "Last name",
+    "phone": "Phone",
+    "profileName": "Profile name",
+    "sending": "Sending…",
+    "inviteSent": "Invitation sent by email.",
+    "contactAdded": "Contact added.",
+    "communityHint": "All patients, doctors and staff of your establishment.",
+    "includeWholeBase": "Include the whole platform",
+    "broadcastHint": "Your audience is selected automatically based on your role.",
+    "create": "Create"
   }
 }

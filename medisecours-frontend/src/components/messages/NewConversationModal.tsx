@@ -24,11 +24,16 @@ type Props = {
   onDirect: (contact: Contact) => void
   onNewGroup: (contacts: Contact[], community: boolean) => void
   onNewEvent?: () => void
+  onNewContact?: () => void
+  onNewCommunity?: () => void
+  onNewBroadcast?: () => void
   canCreateGroup: boolean
+  canCreateCommunity?: boolean
+  canBroadcast?: boolean
   frequent?: Contact[]
 }
 
-export default function NewConversationModal({ onClose, onDirect, onNewGroup, onNewEvent, canCreateGroup, frequent = [] }: Props) {
+export default function NewConversationModal({ onClose, onDirect, onNewGroup, onNewEvent, onNewContact, onNewCommunity, onNewBroadcast, canCreateGroup, canCreateCommunity, canBroadcast, frequent = [] }: Props) {
   const { t } = useTranslation()
   const [q, setQ] = useState('')
   const [contacts, setContacts] = useState<Contact[]>([])
@@ -64,12 +69,9 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, on
   const toggle = (id: string) => setSelected((s) => s.includes(id) ? s.filter((x) => x !== id) : [...s, id])
 
   return (
-    <div className={`${styles.modalBackdrop} ${mobileStyles.sheet}`} onClick={onClose}>
-      <div className={mobileStyles.sheetPanel} style={{
-        background: '#fff', borderRadius: 12, width: 'min(500px,100%)', height: 'min(720px,92vh)',
-        display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 20px 60px rgba(0,0,0,.25)',
-      }} onClick={(e) => e.stopPropagation()}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '16px 18px', borderBottom: '1px solid #e9edef' }}>
+    <div className={mobileStyles.sheetBackdrop} onClick={onClose}>
+      <div className={mobileStyles.sheetPanel} onClick={(e) => e.stopPropagation()}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '16px 18px', borderBottom: '1px solid #e9edef', flexShrink: 0 }}>
           <button className={styles.iconBtn} onClick={onClose}><ArrowLeft size={22} /></button>
           <h3 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: '#111b21' }}>
             {selected.length ? t('messaging.selectMembers', 'Ajouter des membres au groupe') : t('messaging.newConversation', 'Nouvelle discussion')}
@@ -77,6 +79,7 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, on
           {selected.length > 0 && <button className={styles.iconBtn} onClick={() => setSelected([])}><X size={20} /></button>}
         </div>
 
+        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain' }}>
         {selected.length === 0 && (
           <div style={{ padding: '12px 16px 8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, border: '2px solid #00a884', borderRadius: 24, padding: '10px 14px' }}>
@@ -87,9 +90,9 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, on
 
             <div style={{ marginTop: 14 }}>
               {canCreateGroup && <Action icon={<Users size={20} color="#fff" />} label={t('messaging.newGroup', 'Nouveau groupe')} onClick={() => onNewGroup([], false)} />}
-              {canCreateGroup && <Action icon={<UserPlus size={20} color="#fff" />} label={t('messaging.newContact', 'Nouveau contact')} onClick={() => document.querySelector<HTMLInputElement>('[data-contact-search]')?.focus()} />}
-              {canCreateGroup && <Action icon={<UsersRound size={20} color="#fff" />} label={t('messaging.newCommunity', 'Nouvelle communauté')} onClick={() => onNewGroup([], true)} />}
-              {canCreateGroup && <Action icon={<Radio size={20} color="#fff" />} label={t('messaging.newBroadcast', 'Nouvelle diffusion')} onClick={() => onNewGroup([], false)} />}
+              {canCreateGroup && <Action icon={<UserPlus size={20} color="#fff" />} label={t('messaging.newContact', 'Nouveau contact')} onClick={() => { if (onNewContact) { onClose(); onNewContact() } else document.querySelector<HTMLInputElement>('[data-contact-search]')?.focus() }} />}
+              {canCreateCommunity && <Action icon={<UsersRound size={20} color="#fff" />} label={t('messaging.newCommunity', 'Nouvelle communauté')} onClick={() => { onClose(); onNewCommunity?.() }} />}
+              {canBroadcast && <Action icon={<Radio size={20} color="#fff" />} label={t('messaging.newBroadcast', 'Nouvelle diffusion')} onClick={() => { onClose(); onNewBroadcast?.() }} />}
               {onNewEvent && <Action icon={<CalendarDays size={20} color="#fff" />} label={t('messaging.attachEvent', 'Événement')} onClick={() => { onClose(); onNewEvent() }} />}
             </div>
 
@@ -109,7 +112,7 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, on
           </div>
         )}
 
-        <div style={{ flex: 1, overflowY: 'auto', padding: '6px 16px 16px' }}>
+        <div style={{ padding: '6px 16px 16px' }}>
           {loading && <p style={{ color: '#667781', fontSize: 13 }}>{t('common.loading', 'Chargement…')}</p>}
           {!loading && filtered.length === 0 && <p style={{ color: '#667781', fontSize: 13 }}>{t('messaging.noContact', 'Aucun contact disponible.')}</p>}
           {grouped.map(([letter, list]) => (
@@ -136,9 +139,10 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, on
             </div>
           ))}
         </div>
+        </div>
 
         {selected.length > 0 && (
-          <div style={{ padding: 12, borderTop: '1px solid #e9edef', display: 'flex', justifyContent: 'flex-end' }}>
+          <div style={{ padding: 12, borderTop: '1px solid #e9edef', display: 'flex', justifyContent: 'flex-end', flexShrink: 0 }}>
             <button onClick={() => onNewGroup(contacts.filter((c) => selected.includes(c.id)), false)}
               style={{ border: 'none', background: '#00a884', color: '#fff', borderRadius: 24, padding: '10px 22px', fontWeight: 600, cursor: 'pointer' }}>
               {t('messaging.continue', 'Continuer')}

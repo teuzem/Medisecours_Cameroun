@@ -78,10 +78,12 @@ class Conversation
     public const TYPE_SUPPORT_ADMIN = 'SUPPORT_ADMIN';
     public const TYPE_GROUPE = 'GROUPE';
     public const TYPE_COMMUNAUTE = 'COMMUNAUTE';
+    public const TYPE_DIFFUSION = 'DIFFUSION';
 
     public const TYPES = [
         self::TYPE_DIRECT_SOINS, self::TYPE_EQUIPE_SOINS, self::TYPE_SOS,
         self::TYPE_SUPPORT_ADMIN, self::TYPE_GROUPE, self::TYPE_COMMUNAUTE,
+        self::TYPE_DIFFUSION,
     ];
 
     #[ORM\Column(length: 30, options: ['default' => 'DIRECT_SOINS'])]
