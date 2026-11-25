@@ -1,0 +1,154 @@
+{
+  "sosOperations": {
+    "nav": {
+      "medecin": "SOS alerts",
+      "ambulancier": "SOS responses"
+    },
+    "title": {
+      "medecin": "SOS response centre",
+      "ambulancier": "SOS rescue desk"
+    },
+    "subtitle": {
+      "medecin": "Every second counts: claim, depart, arrive, transport.",
+      "ambulancier": "Your ongoing responses and your facility’s alerts."
+    },
+    "intro": {
+      "medecin": "The siren stays on until someone takes charge. Evidence and the route are available before departure.",
+      "ambulancier": "Light cases from your facility are assigned to you as soon as they are verified."
+    },
+    "tabs": {
+      "ouvertes": "To handle",
+      "miennes": "My responses"
+    },
+    "status": {
+      "EN_COURS": "Under verification",
+      "VERIFIEE": "Verified",
+      "EN_PRISE_EN_CHARGE": "On the way",
+      "TRAITEE": "Handled",
+      "CLOTUREE": "Closed",
+      "FRAUDULEUSE": "False alert"
+    },
+    "gravity": {
+      "LEGERE": "Light",
+      "URGENTE": "Urgent",
+      "CRITIQUE": "Critical"
+    },
+    "stats": {
+      "open": "To handle",
+      "mine": "My responses",
+      "sirens": "Active sirens",
+      "handled": "Handled"
+    },
+    "detail": {
+      "patient": "Patient",
+      "role": "Role",
+      "facility": "Facility",
+      "created": "Triggered on",
+      "description": "Reason",
+      "evidence": "Incident evidence",
+      "noEvidence": "No evidence submitted.",
+      "map": "Patient location",
+      "itinerary": "Route",
+      "timeline": "Response log",
+      "steps": "Progress",
+      "noSelection": "Choose an alert from the list."
+    },
+    "nearby": {
+      "title": "Nearest facilities",
+      "empty": "No nearby facility.",
+      "relay": "Relay here",
+      "distance": "km"
+    },
+    "action": {
+      "take": "Take charge",
+      "depart": "Depart",
+      "arrive": "On scene",
+      "transport": "Patient on board",
+      "close": "Finish",
+      "sendRoute": "Send route",
+      "chat": "Open SOS chat",
+      "admit": "Admit patient",
+      "relay": "Relay to nearest",
+      "refresh": "Refresh",
+      "call": "Call",
+      "available": "Available for SOS",
+      "unavailable": "Unavailable"
+    },
+    "register": {
+      "title": "Register review",
+      "save": "Save"
+    },
+    "toast": {
+      "taken": "Alert claimed. The siren is off.",
+      "advanced": "Progress recorded.",
+      "closed": "Response completed.",
+      "route": "Route sent to the chat and by email.",
+      "admitted": "Patient admitted to the facility.",
+      "relayed": "Alert relayed to the nearest facility.",
+      "chat": "SOS chat opened.",
+      "error": "The action could not be completed."
+    },
+    "siren": {
+      "active": "Siren active",
+      "inactive": "Siren off",
+      "hint": "It stays on until the alert is claimed."
+    },
+    "triage": {
+      "title": "Rapid clinical triage",
+      "hint": "A few signs are enough to guide the response without losing time.",
+      "conscience": "Consciousness",
+      "respiration": "Breathing",
+      "saignement": "Bleeding",
+      "douleur": "Pain",
+      "mobilisation": "Movement",
+      "save": "Save triage",
+      "level": "Level",
+      "source": "Assessed by",
+      "recommendations": "Actions to take",
+      "none": "No recommendation recorded.",
+      "requestTeam": "Request a specialised team",
+      "teamOnSite": "Team on site",
+      "deterioration": "Report deterioration",
+      "handover": "Handover to ambulance",
+      "quality": "Evidence quality",
+      "qualityHint": "Low-quality evidence must be completed on site.",
+      "specialty": "Required specialty",
+      "motif": "Reason",
+      "note": "Note",
+      "elderly": "Elderly patient: close monitoring during transport.",
+      "auto": "Automatic triage",
+      "human": "Clinical triage by responder"
+    },
+    "signes": {
+      "CONSCIENT": "Conscious",
+      "CONFUS": "Confused",
+      "INCONSCIENT": "Unconscious",
+      "NORMALE": "Normal",
+      "DIFFICILE": "Difficult",
+      "ARRET": "Stopped",
+      "AUCUN": "None",
+      "LEGER": "Light",
+      "HEMORRAGIE": "Haemorrhage",
+      "AUCUNE": "None",
+      "MODEREE": "Moderate",
+      "SEVERE": "Severe",
+      "DOULOUREUSE": "Painful",
+      "IMPOSSIBLE": "Impossible"
+    },
+    "specialites": {
+      "REANIMATION": "Resuscitation",
+      "CHIRURGIE": "Surgery",
+      "OBSTETRIQUE": "Obstetrics",
+      "CARDIOLOGIE": "Cardiology",
+      "NEONATOLOGIE": "Neonatology",
+      "NEUROLOGIE": "Neurology"
+    },
+    "toast2": {
+      "triage": "Clinical triage recorded.",
+      "team": "Specialised team requested, route sent.",
+      "onSite": "Specialised team on site.",
+      "deterioration": "Deterioration reported: alert escalated.",
+      "handover": "Handover to ambulance recorded."
+    }
+  }
+}

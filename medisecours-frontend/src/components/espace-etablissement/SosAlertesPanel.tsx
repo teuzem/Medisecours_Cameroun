@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   CircleSlash,
   Forward,
+  HeartPulse,
   History,
   Loader2,
   Radio,
@@ -40,6 +41,15 @@ interface SosItem {
   preuvePhoto: string | null
   /** Nature de la preuve renvoyée par l'API (PHOTO / VIDEO). */
   preuveType: 'PHOTO' | 'VIDEO' | null
+  preuveQualite?: string | null
+  preuveDureeSec?: number | null
+  triageNiveau?: string
+  triageSource?: string
+  recommandations?: string[] | null
+  besoinEquipeSpecialisee?: boolean
+  specialiteRequise?: string | null
+  deterioration?: { note?: string } | null
+  remiseAmbulanceAt?: string | null
   etablissement: { id: number; nom: string } | null
   verifiePar: string | null
   verifieAt: string | null
@@ -288,6 +298,23 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
     }
   }
 
+  const demanderEquipe = async (sos: SosItem) => {
+    setBusyId(sos.id)
+    setActionError(null)
+    try {
+      await api.post(`/api/sos/${sos.id}/equipe-specialisee`, {
+        specialite: sos.specialiteRequise || 'REANIMATION',
+        motif: sos.recommandations?.join(' · ') || 'Geste technique urgent avant transport',
+      })
+      await charger()
+      toast.success('Équipe spécialisée demandée, itinéraire envoyé.')
+    } catch (err) {
+      setActionError(msgErreur(err))
+    } finally {
+      setBusyId(null)
+    }
+  }
+
   const ouvrirJournal = async (sos: SosItem) => {
     if (traces[sos.id]) {
       setExpandId(expandId === sos.id ? null : sos.id)
@@ -339,6 +366,21 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
           <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
             {t(`sos.statut.${sos.statut}`)}
           </span>
+          {sos.triageNiveau && sos.triageNiveau !== 'A_EVALUER' ? (
+            <span className="rounded-md border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-300">
+              Triage {sos.triageNiveau}
+            </span>
+          ) : null}
+          {sos.preuveQualite ? (
+            <span className="rounded-md border border-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-600 dark:border-white/10 dark:text-slate-300">
+              Preuve {sos.preuveQualite}{sos.preuveDureeSec ? ` · ${sos.preuveDureeSec}s` : ''}
+            </span>
+          ) : null}
+          {sos.deterioration?.note ? (
+            <span className="rounded-md bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
+              Détérioration : {sos.deterioration.note}
+            </span>
+          ) : null}
           {sos.sireneActive && (
             <span className="inline-flex items-center gap-1.5 rounded-md bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
               <BellRing className="h-3.5 w-3.5" />
@@ -409,6 +451,17 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
 
             {/* Décision / intervention */}
             <div className="flex flex-wrap items-center gap-2 px-5 py-3.5">
+              {sos.statut !== 'TRAITEE' && sos.statut !== 'CLOTUREE' && sos.statut !== 'FRAUDULEUSE' && (
+                <button
+                  type="button"
+                  onClick={() => void demanderEquipe(sos)}
+                  disabled={busyId === sos.id}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-50 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-300"
+                >
+                  <HeartPulse className="h-4 w-4" />
+                  Demander une équipe spécialisée
+                </button>
+              )}
               {(sos.statut === 'EN_COURS' || sos.statut === 'VERIFIEE') && !sos.prisEnChargePar && (
                 <button
                   type="button"

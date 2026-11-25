@@ -47,6 +47,20 @@ final class ContactController extends AbstractController
     ) {
     }
 
+    /** @return list<string> */
+    private function adminEmails(): array
+    {
+        $rows = $this->em->getConnection()->fetchAllAssociative(
+            'SELECT email FROM "user" WHERE (roles::text LIKE :admin OR roles::text LIKE :super) AND actif = true AND banni = false',
+            ['admin' => '%ROLE_ADMIN%', 'super' => '%ROLE_SUPER_ADMIN%'],
+        );
+
+        return array_values(array_unique(array_filter(array_map(
+            static fn (array $row): string => mb_strtolower(trim((string) ($row['email'] ?? ''))),
+            $rows,
+        ))));
+    }
+
     /**
      * Notifie chaque administrateur actif : notification persistée + Web Push
      * ouvrant la fiche de la demande dans la console.
@@ -54,8 +68,8 @@ final class ContactController extends AbstractController
     private function notifyAdmins(ContactMessage $contactMessage): void
     {
         $rows = $this->em->getConnection()->fetchAllAssociative(
-            'SELECT id FROM "user" WHERE roles::text LIKE :role AND actif = true AND banni = false',
-            ['role' => '%ROLE_ADMIN%'],
+            'SELECT id FROM "user" WHERE (roles::text LIKE :admin OR roles::text LIKE :super) AND actif = true AND banni = false',
+            ['admin' => '%ROLE_ADMIN%', 'super' => '%ROLE_SUPER_ADMIN%'],
         );
         $adminIds = array_map(static fn (array $row): int => (int) $row['id'], $rows);
 
@@ -130,7 +144,9 @@ final class ContactController extends AbstractController
         $this->em->flush();
 
         // La notification est best-effort : le message est conservé même si l'envoi échoue.
-        $this->contactEmailService->notifySupport($contactMessage);
+        // Les administrateurs reçoivent le mail en copie et la notification push
+        // via notifyAdmins() ci-dessous.
+        $this->contactEmailService->notifySupport($contactMessage, $this->adminEmails());
 
         // Push + notification in-app aux administrateurs : la demande s'ouvre
         // directement sur la fiche (/admin/demandes-contact). Best-effort.

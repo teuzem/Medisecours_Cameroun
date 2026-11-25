@@ -439,7 +439,11 @@
         "importTooLarge": "File too large: 20 MB maximum.",
         "importWrongFormat": "Unsupported format. Choose an image or a video.",
         "importVideoFormat": "Unsupported video. Use MP4, WebM or MOV.",
-        "importFailed": "Could not read this file. Try another one."
+        "importFailed": "Could not read this file. Try another one.",
+        "suiviTriage": "Triage level: {{niveau}}",
+        "suiviDeterioration": "Deterioration reported: {{note}}",
+        "suiviPreuve": "Evidence received: {{qualite}}",
+        "preuveVideoHint": "Video recommended: 20 seconds are enough to show the scene and guide triage."
       },
       "railLabel": "My places",
       "viewExplore": "Explore",
@@ -2420,7 +2424,7 @@
       "emailVerified": "Address confirmed",
       "accountActive": "Active account",
       "specialities": "Specialties",
-      "establishment": "Facility",
+      "establishment": "Establishment",
       "region": "Region",
       "department": "Division",
       "arrondissement": "Subdivision",
@@ -2567,7 +2571,6 @@
       "postType": "Staff type",
       "postTypeShort": "Role",
       "functionNumber": "Function",
-      "establishment": "Establishment",
       "positionManagedByEstablishment": "Your role, function and establishment are managed by your establishment.",
       "profileLabel": "My profile",
       "completionHintStaff": "A complete profile reassures your patients and your team: up to date, validated, ready for consultation.",
@@ -3874,6 +3877,7 @@
       "sending": "Sending…",
       "successTitle": "Message received",
       "successDesc": "Thank you. We will get back to you within a few business days at the address you provided.",
+      "successPersonal": "Thank you, {{name}}. Your request is recorded and we will reply to your account address.",
       "errorGeneric": "Sending failed. Please try again in a few minutes.",
       "messageTooShort": "Your message must be at least 10 characters long.",
       "consentRequired": "Tick the consent box to send the form.",
@@ -3978,7 +3982,6 @@
           "a": "Yes. Tap the button: the chat opens with a pre-filled message identifying your workspace (name, role, practice number if any). Complete it and send."
         }
       ],
-      "formAutofill": "Signed in as {{name}} — your request will be linked to this account.",
       "motifMedecin": "Doctor workspace",
       "motifPersonnel": "Health staff",
       "motifPartenariat": "Partnership",

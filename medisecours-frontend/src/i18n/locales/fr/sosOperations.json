@@ -1,0 +1,154 @@
+{
+  "sosOperations": {
+    "nav": {
+      "medecin": "Alertes SOS",
+      "ambulancier": "Interventions SOS"
+    },
+    "title": {
+      "medecin": "Centre de réponse SOS",
+      "ambulancier": "Poste de secours SOS"
+    },
+    "subtitle": {
+      "medecin": "Chaque seconde compte : prenez l’alerte, partez, arrivez, transportez.",
+      "ambulancier": "Vos interventions en cours et les alertes de votre établissement."
+    },
+    "intro": {
+      "medecin": "La sirène reste active jusqu’à la prise en charge. Les preuves et l’itinéraire sont consultables avant le départ.",
+      "ambulancier": "Les cas légers de votre établissement vous sont confiés dès leur vérification."
+    },
+    "tabs": {
+      "ouvertes": "À traiter",
+      "miennes": "Mes prises"
+    },
+    "status": {
+      "EN_COURS": "En vérification",
+      "VERIFIEE": "Vérifiée",
+      "EN_PRISE_EN_CHARGE": "En route",
+      "TRAITEE": "Traitée",
+      "CLOTUREE": "Clôturée",
+      "FRAUDULEUSE": "Fausse alerte"
+    },
+    "gravity": {
+      "LEGERE": "Légère",
+      "URGENTE": "Urgente",
+      "CRITIQUE": "Critique"
+    },
+    "stats": {
+      "open": "À traiter",
+      "mine": "Mes interventions",
+      "sirens": "Sirènes actives",
+      "handled": "Traitées"
+    },
+    "detail": {
+      "patient": "Patient",
+      "role": "Métier",
+      "facility": "Établissement",
+      "created": "Déclenchée le",
+      "description": "Motif",
+      "evidence": "Preuve de l’incident",
+      "noEvidence": "Aucune preuve transmise.",
+      "map": "Position du patient",
+      "itinerary": "Itinéraire",
+      "timeline": "Journal de l’intervention",
+      "steps": "Avancement",
+      "noSelection": "Choisissez une alerte dans la liste."
+    },
+    "nearby": {
+      "title": "Établissements les plus proches",
+      "empty": "Aucun établissement à proximité.",
+      "relay": "Relayer ici",
+      "distance": "km"
+    },
+    "action": {
+      "take": "Prendre en charge",
+      "depart": "Départ",
+      "arrive": "Sur place",
+      "transport": "Patient à bord",
+      "close": "Terminer",
+      "sendRoute": "Envoyer l’itinéraire",
+      "chat": "Ouvrir la discussion SOS",
+      "admit": "Admettre le patient",
+      "relay": "Relayer au plus proche",
+      "refresh": "Actualiser",
+      "call": "Appeler",
+      "available": "Disponible pour les SOS",
+      "unavailable": "Indisponible"
+    },
+    "register": {
+      "title": "Consultation du registre",
+      "save": "Enregistrer"
+    },
+    "toast": {
+      "taken": "Alerte prise en charge. La sirène est éteinte.",
+      "advanced": "Avancement enregistré.",
+      "closed": "Intervention terminée.",
+      "route": "Itinéraire envoyé dans la discussion et par email.",
+      "admitted": "Patient admis dans l’établissement.",
+      "relayed": "Alerte relayée à l’établissement le plus proche.",
+      "chat": "Discussion SOS ouverte.",
+      "error": "L’action n’a pas pu aboutir."
+    },
+    "siren": {
+      "active": "Sirène active",
+      "inactive": "Sirène éteinte",
+      "hint": "Elle reste active jusqu’à la prise en charge."
+    },
+    "triage": {
+      "title": "Triage clinique rapide",
+      "hint": "Quelques signes suffisent pour orienter le secours et éviter toute perte de temps.",
+      "conscience": "Conscience",
+      "respiration": "Respiration",
+      "saignement": "Saignement",
+      "douleur": "Douleur",
+      "mobilisation": "Mobilisation",
+      "save": "Enregistrer le triage",
+      "level": "Niveau",
+      "source": "Évalué par",
+      "recommendations": "Conduite à tenir",
+      "none": "Aucune recommandation enregistrée.",
+      "requestTeam": "Demander une équipe spécialisée",
+      "teamOnSite": "Équipe sur place",
+      "deterioration": "Signaler une détérioration",
+      "handover": "Remise à l’ambulance",
+      "quality": "Qualité de la preuve",
+      "qualityHint": "Une preuve de faible qualité doit être complétée sur place.",
+      "specialty": "Spécialité requise",
+      "motif": "Motif",
+      "note": "Note",
+      "elderly": "Personne âgée : surveillance renforcée pendant le transport.",
+      "auto": "Triage automatique",
+      "human": "Triage clinique humain"
+    },
+    "signes": {
+      "CONSCIENT": "Conscient",
+      "CONFUS": "Confus",
+      "INCONSCIENT": "Inconscient",
+      "NORMALE": "Normale",
+      "DIFFICILE": "Difficile",
+      "ARRET": "Arrêt",
+      "AUCUN": "Aucun",
+      "LEGER": "Léger",
+      "HEMORRAGIE": "Hémorragie",
+      "AUCUNE": "Aucune",
+      "MODEREE": "Modérée",
+      "SEVERE": "Sévère",
+      "DOULOUREUSE": "Douloureuse",
+      "IMPOSSIBLE": "Impossible"
+    },
+    "specialites": {
+      "REANIMATION": "Réanimation",
+      "CHIRURGIE": "Chirurgie",
+      "OBSTETRIQUE": "Obstétrique",
+      "CARDIOLOGIE": "Cardiologie",
+      "NEONATOLOGIE": "Néonatologie",
+      "NEUROLOGIE": "Neurologie"
+    },
+    "toast2": {
+      "triage": "Triage clinique enregistré.",
+      "team": "Équipe spécialisée demandée, itinéraire envoyé.",
+      "onSite": "Équipe spécialisée arrivée sur place.",
+      "deterioration": "Détérioration signalée : alerte renforcée.",
+      "handover": "Remise à l’ambulance enregistrée."
+    }
+  }
+}

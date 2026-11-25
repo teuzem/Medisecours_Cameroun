@@ -440,7 +440,11 @@
         "importTooLarge": "Fichier trop lourd : 20 Mo maximum.",
         "importWrongFormat": "Format non pris en charge. Choisissez une image ou une vidéo.",
         "importVideoFormat": "Vidéo non prise en charge. Utilisez MP4, WebM ou MOV.",
-        "importFailed": "Impossible de lire ce fichier. Essayez-en un autre."
+        "importFailed": "Impossible de lire ce fichier. Essayez-en un autre.",
+        "suiviTriage": "Niveau de triage : {{niveau}}",
+        "suiviDeterioration": "Détérioration signalée : {{note}}",
+        "suiviPreuve": "Preuve reçue : {{qualite}}",
+        "preuveVideoHint": "Vidéo recommandée : 20 secondes suffisent pour montrer la scène et guider le triage."
       },
       "railLabel": "Mes lieux",
       "viewExplore": "Explorer",
@@ -2567,7 +2571,6 @@
       "postType": "Type de personnel",
       "postTypeShort": "Poste",
       "functionNumber": "Fonction",
-      "establishment": "Établissement",
       "positionManagedByEstablishment": "Le poste, la fonction et l’établissement sont gérés par votre établissement.",
       "profileLabel": "Mon profil",
       "completionHintStaff": "Un profil complet rassure vos patients et vos équipes : mise à jour, validée, prête pour la consultation.",
@@ -3874,6 +3877,7 @@
       "sending": "Envoi…",
       "successTitle": "Message bien reçu",
       "successDesc": "Merci. Nous revenons vers vous sous quelques jours ouvrés à l’adresse indiquée.",
+      "successPersonal": "Merci {{name}}. Votre demande est enregistrée, nous vous répondrons à l’adresse de votre compte.",
       "errorGeneric": "L’envoi a échoué. Réessayez dans quelques minutes.",
       "messageTooShort": "Votre message doit contenir au moins 10 caractères.",
       "consentRequired": "Cochez la case de consentement pour envoyer le formulaire.",
@@ -3978,7 +3982,6 @@
           "a": "Oui. Touchez le bouton : la conversation s’ouvre avec un message pré-rempli identifiant votre espace (nom, rôle, numéro d’ordre le cas échéant). Complétez et envoyez."
         }
       ],
-      "formAutofill": "Connecté en tant que {{name}} — votre demande sera liée à ce compte.",
       "motifMedecin": "Espace médecin",
       "motifPersonnel": "Personnel de santé",
       "motifPartenariat": "Partenariat",

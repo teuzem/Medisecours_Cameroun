@@ -11,6 +11,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use App\Repository\DemandeSosRepository;
 use App\State\DemandeSosProcessor;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -101,6 +102,28 @@ class DemandeSos
     public const GRAVITE_CRITIQUE = 'CRITIQUE';
     public const GRAVITES = [self::GRAVITE_LEGERE, self::GRAVITE_URGENTE, self::GRAVITE_CRITIQUE];
 
+    /** Niveaux de triage clinique : ROUGE = prise en charge immédiate sur place. */
+    public const TRIAGE_ROUGE = 'ROUGE';
+    public const TRIAGE_ORANGE = 'ORANGE';
+    public const TRIAGE_JAUNE = 'JAUNE';
+    public const TRIAGE_VERT = 'VERT';
+    public const TRIAGES = [self::TRIAGE_ROUGE, self::TRIAGE_ORANGE, self::TRIAGE_JAUNE, self::TRIAGE_VERT];
+
+    public const SPECIALITE_REANIMATION = 'REANIMATION';
+    public const SPECIALITE_CHIRURGIE = 'CHIRURGIE';
+    public const SPECIALITE_OBSTETRIQUE = 'OBSTETRIQUE';
+    public const SPECIALITE_CARDIOLOGIE = 'CARDIOLOGIE';
+    public const SPECIALITE_NEONATOLOGIE = 'NEONATOLOGIE';
+    public const SPECIALITE_NEUROLOGIE = 'NEUROLOGIE';
+    public const SPECIALITES = [
+        self::SPECIALITE_REANIMATION, self::SPECIALITE_CHIRURGIE, self::SPECIALITE_OBSTETRIQUE,
+        self::SPECIALITE_CARDIOLOGIE, self::SPECIALITE_NEONATOLOGIE, self::SPECIALITE_NEUROLOGIE,
+    ];
+
+    public const PREUVE_SUFFISANTE = 'SUFFISANTE';
+    public const PREUVE_FAIBLE = 'FAIBLE';
+    public const PREUVE_INDISPONIBLE = 'INDISPONIBLE';
+
     #[ORM\Column(length: 20, options: ['default' => 'LEGERE'])]
     #[Groups(['demande_sos:read'])]
     private string $gravite = self::GRAVITE_LEGERE;
@@ -181,6 +204,61 @@ class DemandeSos
      */
     #[Groups(['demande_sos:write'])]
     private bool $preuveIndisponible = false;
+
+    #[ORM\Column(length: 10, options: ['default' => 'A_EVALUER'])]
+    #[Groups(['demande_sos:read'])]
+    private string $triageNiveau = 'A_EVALUER';
+
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?User $triagePar = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $triageAt = null;
+
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    #[Groups(['demande_sos:read'])]
+    private ?array $signesVitaux = null;
+
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    #[Groups(['demande_sos:read'])]
+    private ?array $recommandations = null;
+
+    #[ORM\Column(options: ['default' => false])]
+    #[Groups(['demande_sos:read'])]
+    private bool $besoinEquipeSpecialisee = false;
+
+    #[ORM\Column(length: 80, nullable: true)]
+    #[Groups(['demande_sos:read'])]
+    private ?string $specialiteRequise = null;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $motifSpecialisation = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $equipeSpecialiseeDemandeeAt = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $equipeSpecialiseeSurPlaceAt = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $remiseAmbulanceAt = null;
+
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    #[Groups(['demande_sos:read'])]
+    private ?array $deterioration = null;
+
+    #[ORM\Column(length: 20, nullable: true)]
+    #[Groups(['demande_sos:read'])]
+    private ?string $preuveQualite = null;
+
+    #[ORM\Column(type: Types::INTEGER, nullable: true)]
+    #[Groups(['demande_sos:read', 'demande_sos:write'])]
+    private ?int $preuveDureeSec = null;
+
+    #[ORM\Column(length: 20, options: ['default' => 'AUTOMATIQUE'])]
+    #[Groups(['demande_sos:read'])]
+    private string $triageSource = 'AUTOMATIQUE';
 
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
@@ -646,4 +724,49 @@ class DemandeSos
 
         return $this;
     }
+
+    public function getTriageNiveau(): string { return $this->triageNiveau; }
+    public function setTriageNiveau(string $niveau): static { $this->triageNiveau = in_array($niveau, self::TRIAGES, true) ? $niveau : 'A_EVALUER'; return $this; }
+
+    public function getTriagePar(): ?User { return $this->triagePar; }
+    public function setTriagePar(?User $user): static { $this->triagePar = $user; return $this; }
+
+    public function getTriageAt(): ?\DateTimeImmutable { return $this->triageAt; }
+    public function setTriageAt(?\DateTimeImmutable $date): static { $this->triageAt = $date; return $this; }
+
+    public function getSignesVitaux(): ?array { return $this->signesVitaux; }
+    public function setSignesVitaux(?array $signes): static { $this->signesVitaux = $signes; return $this; }
+
+    public function getRecommandations(): ?array { return $this->recommandations; }
+    public function setRecommandations(?array $recommandations): static { $this->recommandations = $recommandations; return $this; }
+
+    public function isBesoinEquipeSpecialisee(): bool { return $this->besoinEquipeSpecialisee; }
+    public function setBesoinEquipeSpecialisee(bool $besoin): static { $this->besoinEquipeSpecialisee = $besoin; return $this; }
+
+    public function getSpecialiteRequise(): ?string { return $this->specialiteRequise; }
+    public function setSpecialiteRequise(?string $specialite): static { $this->specialiteRequise = $specialite; return $this; }
+
+    public function getMotifSpecialisation(): ?string { return $this->motifSpecialisation; }
+    public function setMotifSpecialisation(?string $motif): static { $this->motifSpecialisation = $motif; return $this; }
+
+    public function getEquipeSpecialiseeDemandeeAt(): ?\DateTimeImmutable { return $this->equipeSpecialiseeDemandeeAt; }
+    public function setEquipeSpecialiseeDemandeeAt(?\DateTimeImmutable $date): static { $this->equipeSpecialiseeDemandeeAt = $date; return $this; }
+
+    public function getEquipeSpecialiseeSurPlaceAt(): ?\DateTimeImmutable { return $this->equipeSpecialiseeSurPlaceAt; }
+    public function setEquipeSpecialiseeSurPlaceAt(?\DateTimeImmutable $date): static { $this->equipeSpecialiseeSurPlaceAt = $date; return $this; }
+
+    public function getRemiseAmbulanceAt(): ?\DateTimeImmutable { return $this->remiseAmbulanceAt; }
+    public function setRemiseAmbulanceAt(?\DateTimeImmutable $date): static { $this->remiseAmbulanceAt = $date; return $this; }
+
+    public function getDeterioration(): ?array { return $this->deterioration; }
+    public function setDeterioration(?array $deterioration): static { $this->deterioration = $deterioration; return $this; }
+
+    public function getPreuveQualite(): ?string { return $this->preuveQualite; }
+    public function setPreuveQualite(?string $qualite): static { $this->preuveQualite = $qualite; return $this; }
+
+    public function getPreuveDureeSec(): ?int { return $this->preuveDureeSec; }
+    public function setPreuveDureeSec(?int $duree): static { $this->preuveDureeSec = $duree; return $this; }
+
+    public function getTriageSource(): string { return $this->triageSource; }
+    public function setTriageSource(string $source): static { $this->triageSource = $source; return $this; }
 }

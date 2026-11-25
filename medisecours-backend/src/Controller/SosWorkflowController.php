@@ -15,6 +15,7 @@ use App\Entity\User;
 use App\Message\WebSocketNotification;
 use App\Repository\DemandeSosRepository;
 use App\Repository\EtablissementEquipeRepository;
+use App\Service\SosEmergencyService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -54,6 +55,7 @@ class SosWorkflowController extends AbstractController
         private DemandeSosRepository $sosRepository,
         private EtablissementEquipeRepository $equipeRepository,
         private MessageBusInterface $messageBus,
+        private SosEmergencyService $emergency,
     ) {
     }
 
@@ -131,6 +133,7 @@ class SosWorkflowController extends AbstractController
             'verifiePar' => $this->displayName($user),
             'verifieAt' => $sos->getVerifieAt()?->format('c'),
         ]);
+        $this->emergency->notifyVerified($sos, $user, $decision);
 
         return new JsonResponse(['sos' => $this->serializeSos($sos, true)]);
     }
@@ -228,6 +231,7 @@ class SosWorkflowController extends AbstractController
             'prisEnChargeAt' => $sos->getPrisEnChargeAt()?->format('c'),
             'habilitation' => $habilitation['type'],
         ]);
+        $this->emergency->notifyTakenOver($sos, $user);
 
         return new JsonResponse([
             'sos' => $this->serializeSos($sos, true),
@@ -293,6 +297,7 @@ class SosWorkflowController extends AbstractController
             'cloturePar' => $this->displayName($user),
             'resoluAt' => $sos->getResoluAt()?->format('c'),
         ]);
+        $this->emergency->notifyClosed($sos, $user);
 
         return new JsonResponse(['sos' => $this->serializeSos($sos, true)]);
     }
@@ -382,6 +387,7 @@ class SosWorkflowController extends AbstractController
             'arriveeAt' => $sos->getArriveeAt()?->format('c'),
             'patientEmbarqueAt' => $sos->getPatientEmbarqueAt()?->format('c'),
         ]);
+        $this->emergency->notifyProgress($sos, $user, $etape);
 
         return new JsonResponse(['sos' => $this->serializeSos($sos, false)]);
     }
@@ -894,6 +900,7 @@ class SosWorkflowController extends AbstractController
             'ancienEtablissementId' => $ancienCentre?->getId(),
             'etablissement' => ['id' => $cible->getId(), 'nom' => $cible->getNom()],
         ]);
+        $this->emergency->notifyRelayed($sos, $user, $cible);
 
         return new JsonResponse(['sos' => $this->serializeSos($sos, true)]);
     }
@@ -1157,6 +1164,18 @@ class SosWorkflowController extends AbstractController
             // renifler la data-URL (une vidéo traitée comme une image
             // devient une icône cassée, donc une vérification impossible).
             'preuveType' => $avecPreuve ? $sos->getPreuveType() : null,
+            'preuveQualite' => $sos->getPreuveQualite(),
+            'preuveDureeSec' => $sos->getPreuveDureeSec(),
+            'triageNiveau' => $sos->getTriageNiveau(),
+            'triageSource' => $sos->getTriageSource(),
+            'signesVitaux' => $sos->getSignesVitaux(),
+            'recommandations' => $sos->getRecommandations(),
+            'besoinEquipeSpecialisee' => $sos->isBesoinEquipeSpecialisee(),
+            'specialiteRequise' => $sos->getSpecialiteRequise(),
+            'deterioration' => $sos->getDeterioration(),
+            'equipeSpecialiseeDemandeeAt' => $sos->getEquipeSpecialiseeDemandeeAt()?->format('c'),
+            'equipeSpecialiseeSurPlaceAt' => $sos->getEquipeSpecialiseeSurPlaceAt()?->format('c'),
+            'remiseAmbulanceAt' => $sos->getRemiseAmbulanceAt()?->format('c'),
             'etablissement' => $sos->getEtablissement() ? [
                 'id' => $sos->getEtablissement()->getId(),
                 'nom' => $sos->getEtablissement()->getNom(),
@@ -1185,6 +1204,15 @@ class SosWorkflowController extends AbstractController
             'id' => $sos->getId(),
             'statut' => $sos->getStatut(),
             'gravite' => $sos->getGravite(),
+            'triageNiveau' => $sos->getTriageNiveau(),
+            'triageSource' => $sos->getTriageSource(),
+            'recommandations' => $sos->getRecommandations(),
+            'besoinEquipeSpecialisee' => $sos->isBesoinEquipeSpecialisee(),
+            'specialiteRequise' => $sos->getSpecialiteRequise(),
+            'deterioration' => $sos->getDeterioration(),
+            'preuveQualite' => $sos->getPreuveQualite(),
+            'preuveDureeSec' => $sos->getPreuveDureeSec(),
+            'remiseAmbulanceAt' => $sos->getRemiseAmbulanceAt()?->format('c'),
             'sireneActive' => $sos->isSireneActive(),
             'etablissement' => $sos->getEtablissement() ? [
                 'id' => $sos->getEtablissement()->getId(),

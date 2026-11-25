@@ -362,6 +362,12 @@ final class AdminSosController extends AbstractController
             'longitude' => $sos->getLongitude(),
             'sireneActive' => $sos->isSireneActive(),
             'preuveType' => $sos->getPreuveType(),
+            'preuveQualite' => $sos->getPreuveQualite(),
+            'preuveDureeSec' => $sos->getPreuveDureeSec(),
+            'triageNiveau' => $sos->getTriageNiveau(),
+            'triageSource' => $sos->getTriageSource(),
+            'specialiteRequise' => $sos->getSpecialiteRequise(),
+            'deterioration' => $sos->getDeterioration(),
             'etablissement' => $etablissement instanceof CentreDeSante ? [
                 'id' => $etablissement->getId(),
                 'nom' => $etablissement->getNom(),

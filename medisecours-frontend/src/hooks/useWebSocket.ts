@@ -77,6 +77,7 @@ export function useWebSocket(userId: string, token: string | null, handlers: {
   onSosCloturee?: (data: any) => void
   onSosRelayee?: (data: any) => void
   onSosSuivi?: (data: any) => void
+  onSosAvancement?: (data: any) => void
   /** Canal du centre de contrôle admin : jamais de sirène, juste un rafraîchissement. */
   onSosAdmin?: (data: any) => void
   onDossierUpdated?: (data: any) => void
@@ -203,7 +204,8 @@ export function useWebSocket(userId: string, token: string | null, handlers: {
           if (evt === 'sos_cloturee' && h.onSosCloturee) h.onSosCloturee(payload)
           if (evt === 'sos_relayee' && h.onSosRelayee) h.onSosRelayee(payload)
           if (evt === 'sos_suivi' && h.onSosSuivi) h.onSosSuivi(payload)
-    if (evt === 'sos_admin' && h.onSosAdmin) h.onSosAdmin(payload)
+          if (evt === 'sos_avancement' && h.onSosAvancement) h.onSosAvancement(payload)
+          if (evt === 'sos_admin' && h.onSosAdmin) h.onSosAdmin(payload)
           if (evt === 'dossier_mis_a_jour' && h.onDossierUpdated) h.onDossierUpdated(payload)
           if (evt === 'soin_mis_a_jour' && h.onSoinUpdated) h.onSoinUpdated(payload)
           if (evt === 'pharmacie_mise_a_jour' && h.onPharmacieUpdated) h.onPharmacieUpdated(payload)

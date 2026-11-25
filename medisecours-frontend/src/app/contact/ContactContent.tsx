@@ -223,7 +223,7 @@ export default function ContactContent() {
   const inputClass =
     'h-11 w-full border border-primary-500/25 bg-white px-3 text-sm text-primary-900 outline-none transition-all placeholder:text-primary-400 focus:border-mint-500 focus:ring-2 focus:ring-mint-500/25 disabled:opacity-60 dark:border-white/15 dark:bg-white/5 dark:text-white dark:placeholder:text-primary-300'
   const labelClass =
-    'mb-1.5 block text-[11px] font-bold uppercase tracking-[0.07em] text-primary-500 dark:text-primary-100'
+    'mb-1.5 block text-[12px] font-extrabold text-primary-900 dark:text-white'
 
   if (status === 'success') {
     return (
@@ -239,7 +239,9 @@ export default function ContactContent() {
             {t('visitor.contact.successTitle')}
           </h1>
           <p className="mt-4 max-w-md text-justify text-base leading-7 text-primary-700 dark:text-primary-100">
-            {t('visitor.contact.successDesc')}
+            {displayName
+              ? t('visitor.contact.successPersonal', { name: displayName })
+              : t('visitor.contact.successDesc')}
           </p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-5">
             <button
@@ -428,7 +430,7 @@ export default function ContactContent() {
           >
             <ArrowUpRight size={17} className="absolute right-4 top-4 text-primary-300 transition-colors group-hover:text-mint-600 dark:text-primary-400 dark:group-hover:text-mint-300" aria-hidden="true" />
             <Mail size={30} strokeWidth={1.6} className="text-[#0F2C52] dark:text-mint-300" aria-hidden="true" />
-            <span className="mt-4 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#8A97A8] dark:text-primary-300">
+            <span className="mt-4 text-[12px] font-extrabold text-primary-900 dark:text-white">
               {t('visitor.contact.channelsEmailKicker')}
             </span>
             <span className="mt-1 break-all text-[13px] font-bold leading-6 text-primary-900 underline-offset-4 group-hover:underline dark:text-white">
@@ -446,7 +448,7 @@ export default function ContactContent() {
           >
             <ArrowUpRight size={17} className="absolute right-4 top-4 text-primary-300 transition-colors group-hover:text-mint-600 dark:text-primary-400 dark:group-hover:text-mint-300" aria-hidden="true" />
             <WhatsappGlyph className="h-[30px] w-[30px] text-[#25D366]" />
-            <span className="mt-4 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#8A97A8] dark:text-primary-300">
+            <span className="mt-4 text-[12px] font-extrabold text-primary-900 dark:text-white">
               {t('visitor.contact.channelsWhatsappKicker')}
             </span>
             <span className="mt-1 text-[14px] font-bold leading-6 text-primary-900 tabular-nums underline-offset-4 group-hover:underline dark:text-white">
@@ -458,7 +460,7 @@ export default function ContactContent() {
           {/* Téléphones cliquables */}
           <div className="relative flex min-h-[180px] flex-col border border-primary-500/12 bg-white p-5 shadow-[var(--shadow-card)] dark:border-white/10 dark:bg-primary-800">
             <Phone size={30} strokeWidth={1.6} className="text-[#0F2C52] dark:text-mint-300" aria-hidden="true" />
-            <span className="mt-4 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#8A97A8] dark:text-primary-300">
+            <span className="mt-4 text-[12px] font-extrabold text-primary-900 dark:text-white">
               {t('visitor.contact.channelsPhoneKicker')}
             </span>
             <span className="mt-1 flex flex-col gap-1">
@@ -484,7 +486,7 @@ export default function ContactContent() {
           >
             <ArrowUpRight size={17} className="absolute right-4 top-4 text-primary-300 transition-colors group-hover:text-mint-600 dark:text-primary-400 dark:group-hover:text-mint-300" aria-hidden="true" />
             <MapPin size={30} strokeWidth={1.6} className="text-[#0F2C52] dark:text-mint-300" aria-hidden="true" />
-            <span className="mt-4 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#8A97A8] dark:text-primary-300">
+            <span className="mt-4 text-[12px] font-extrabold text-primary-900 dark:text-white">
               {t('visitor.contact.channelsAddressKicker')}
             </span>
             <span className="mt-1 text-[14px] font-bold leading-6 text-primary-900 dark:text-white">
@@ -503,21 +505,7 @@ export default function ContactContent() {
           onSubmit={submit}
           noValidate
         >
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="font-display text-center text-xl font-bold text-primary-900 sm:text-left sm:text-2xl dark:text-white">{t('visitor.contact.formTitle')}</h2>
-            {displayName ? (
-              <span className="hidden shrink-0 items-center gap-1.5 text-[11px] font-semibold text-mint-700 sm:inline-flex dark:text-mint-300">
-                <Check size={13} strokeWidth={3} aria-hidden="true" />
-                {t('visitor.contact.formAutofill', { name: displayName })}
-              </span>
-            ) : null}
-          </div>
-          {displayName ? (
-            <p className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-mint-700 sm:hidden dark:text-mint-300">
-              <Check size={13} strokeWidth={3} aria-hidden="true" />
-              {t('visitor.contact.formAutofill', { name: displayName })}
-            </p>
-          ) : null}
+          <h2 className="font-display text-center text-xl font-bold text-primary-900 sm:text-left sm:text-2xl dark:text-white">{t('visitor.contact.formTitle')}</h2>
 
           {/* Honeypot */}
           <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
@@ -726,7 +714,7 @@ export default function ContactContent() {
             {faqGroups.map((group) =>
               group.items.length === 0 ? null : (
                 <div key={group.id}>
-                  <h3 className="border-l-[3px] border-mint-500 pl-3 text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#0E7A5F] dark:text-mint-300">
+                  <h3 className="border-b border-primary-500/15 pb-2 text-[15px] font-extrabold text-primary-900 dark:border-white/10 dark:text-white">
                     {group.title}
                   </h3>
                   <div className="mt-3 divide-y divide-primary-500/10 dark:divide-white/10">

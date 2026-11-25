@@ -54,6 +54,12 @@ interface AlerteAdmin {
   longitude: number | null
   sireneActive: boolean
   preuveType: 'PHOTO' | 'VIDEO' | null
+  preuveQualite?: string | null
+  preuveDureeSec?: number | null
+  triageNiveau?: string
+  triageSource?: string
+  specialiteRequise?: string | null
+  deterioration?: { note?: string } | null
   etablissement: { id: number; nom: string; ville: string | null } | null
   prisEnChargePar: string | null
   priseEnChargeType: string | null
@@ -540,6 +546,21 @@ export default function AdminSosPage() {
                   >
                     {t(`sos.statut.${alerte.statut}`)}
                   </span>
+                  {alerte.triageNiveau && alerte.triageNiveau !== 'A_EVALUER' ? (
+                    <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-semibold text-red-700 dark:bg-red-500/15 dark:text-red-300">
+                      Triage {alerte.triageNiveau}
+                    </span>
+                  ) : null}
+                  {alerte.preuveQualite ? (
+                    <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300">
+                      Preuve {alerte.preuveQualite}{alerte.preuveDureeSec ? ` · ${alerte.preuveDureeSec}s` : ''}
+                    </span>
+                  ) : null}
+                  {alerte.deterioration?.note ? (
+                    <span className="inline-flex items-center rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                      Détérioration signalée
+                    </span>
+                  ) : null}
                   {alerte.sireneActive && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
                       <Siren className="h-3 w-3 animate-pulse" />

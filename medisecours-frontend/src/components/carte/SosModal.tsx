@@ -48,6 +48,11 @@ interface SuiviSos {
   verifieAt: string | null
   resoluAt: string | null
   createdAt: string
+  triageNiveau?: string
+  preuveQualite?: string | null
+  besoinEquipeSpecialisee?: boolean
+  specialiteRequise?: string | null
+  deterioration?: { note?: string } | null
 }
 
 const STATUTS_TERMINAUX = ['TRAITEE', 'FRAUDULEUSE', 'CLOTUREE']
@@ -74,7 +79,7 @@ async function compressVideoBlob(source: Blob): Promise<Blob> {
       })
       const srcW = video.videoWidth || 640
       const srcH = video.videoHeight || 360
-      const targetW = Math.min(480, srcW)
+      const targetW = Math.min(640, srcW)
       const targetH = Math.max(2, Math.round(((srcH * targetW) / srcW / 2)) * 2)
       const canvas = document.createElement('canvas')
       canvas.width = targetW
@@ -85,7 +90,7 @@ async function compressVideoBlob(source: Blob): Promise<Blob> {
       if (!stream) return source
       let recorder: MediaRecorder
       try {
-        recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9', videoBitsPerSecond: 400_000 })
+        recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9', videoBitsPerSecond: 600_000 })
       } catch {
         recorder = new MediaRecorder(stream)
       }
@@ -160,7 +165,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
   const [preuve, setPreuve] = useState<string | null>(null)
   const [sansCamera, setSansCamera] = useState(false)
   // Studio vidéo : enregistrement live court (validation immédiate).
-  const [preuveMode, setPreuveMode] = useState<'photo' | 'video'>('photo')
+  const [preuveMode, setPreuveMode] = useState<'photo' | 'video'>('video')
   const [recording, setRecording] = useState(false)
   const [recordSecs, setRecordSecs] = useState(0)
   const [compressing, setCompressing] = useState(false)
@@ -253,7 +258,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
     let recorder: MediaRecorder
     try {
       recorder = mime
-        ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 600_000 })
+        ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 800_000 })
         : new MediaRecorder(stream)
     } catch {
       try {
@@ -547,6 +552,7 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
         urgenceVitale: urgenceVitale || undefined,
         etablissementId: etablissementId ?? undefined,
         preuvePhoto: preuve ?? undefined,
+        preuveDureeSec: preuveIsVideo && videoMeta ? videoMeta.secs : undefined,
         preuveIndisponible: preuve ? undefined : true,
       })
       const brut = data as SosResult & { suiviToken?: string }
@@ -753,6 +759,21 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                       {t('visitor.carte.sos.suiviResponder', { nom: suivi.prisEnChargePar })}
                     </p>
                   )}
+                  {suivi?.triageNiveau && suivi.triageNiveau !== 'A_EVALUER' ? (
+                    <p className="text-xs font-semibold text-red-700 dark:text-red-300">
+                      {t('visitor.carte.sos.suiviTriage', { niveau: suivi.triageNiveau })}
+                    </p>
+                  ) : null}
+                  {suivi?.preuveQualite ? (
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      {t('visitor.carte.sos.suiviPreuve', { qualite: suivi.preuveQualite })}
+                    </p>
+                  ) : null}
+                  {suivi?.deterioration?.note ? (
+                    <p className="text-xs font-semibold text-red-700 dark:text-red-300">
+                      {t('visitor.carte.sos.suiviDeterioration', { note: suivi.deterioration.note })}
+                    </p>
+                  ) : null}
                   {statut !== 'TRAITEE' && statut !== 'FRAUDULEUSE' && statut !== 'CLOTUREE' && (
                     <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                       <Loader2 className="h-3 w-3 animate-spin" />
@@ -942,6 +963,11 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
                           </button>
                         ))}
                       </div>
+                    )}
+                    {mediaRecorderSupported && (
+                      <p className="mb-2 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
+                        {t('visitor.carte.sos.preuveVideoHint')}
+                      </p>
                     )}
                     {preuveMode === 'video' ? (
                       <div className="relative overflow-hidden rounded-xl border border-slate-300 dark:border-white/15">

@@ -55,7 +55,8 @@ final class ContactEmailService
         return self::MOTIF_LABELS[$motif] ?? self::MOTIF_LABELS['general'];
     }
 
-    public function notifySupport(ContactMessage $message): bool
+    /** @param list<string> $adminEmails */
+    public function notifySupport(ContactMessage $message, array $adminEmails = []): bool
     {
         if (!$this->isEnabled()) {
             $this->logger->info('Transport mail désactivé : message de contact conservé en base uniquement.', ['id' => $message->getId()]);
@@ -88,6 +89,14 @@ final class ContactEmailService
             ->subject('[Contact] ' . $subjectLabel)
             ->html($html)
             ->text($text);
+
+        $copies = array_values(array_filter(
+            $adminEmails,
+            static fn (string $address): bool => $address !== '' && $address !== mb_strtolower(trim($this->supportEmail)),
+        ));
+        if ($copies !== []) {
+            $email->bcc(...$copies);
+        }
 
         try {
             $this->mailer->send($email);

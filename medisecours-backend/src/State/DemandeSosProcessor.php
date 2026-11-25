@@ -14,6 +14,7 @@ use App\Controller\AdminSosController;
 use App\Message\WebSocketNotification;
 use App\Repository\CentreDeSanteRepository;
 use App\Repository\EtablissementEquipeRepository;
+use App\Service\SosEmergencyService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -39,6 +40,7 @@ class DemandeSosProcessor implements ProcessorInterface
 {
     private const MAX_PREUVE_OCTETS = 1_500_000;
     private const MAX_PREUVE_VIDEO_OCTETS = 20 * 1024 * 1024;
+    private const MAX_PREUVE_DUREE_SEC = 25;
 
     public function __construct(
         #[Autowire(service: 'api_platform.doctrine.orm.state.persist_processor')]
@@ -49,6 +51,7 @@ class DemandeSosProcessor implements ProcessorInterface
         private readonly MessageBusInterface $messageBus,
         private readonly EntityManagerInterface $em,
         private readonly \App\Service\ClinicalMailerService $clinicalMailer,
+        private readonly SosEmergencyService $emergency,
     ) {
     }
 
@@ -103,6 +106,17 @@ class DemandeSosProcessor implements ProcessorInterface
                 // Le type est persisté : l'interface affiche une <video> sans
                 // avoir à deviner à partir de la chaîne base64.
                 $data->setPreuveType($estVideo ? DemandeSos::PREUVE_VIDEO : DemandeSos::PREUVE_PHOTO);
+                if ($estVideo) {
+                    $duree = (int) ($data->getPreuveDureeSec() ?? 0);
+                    if ($duree > self::MAX_PREUVE_DUREE_SEC) {
+                        throw new BadRequestHttpException('Vidéo trop longue : 25 secondes maximum pour un triage rapide.');
+                    }
+                    $data->setPreuveQualite($tailleReelle >= 500_000 && $duree >= 3
+                        ? DemandeSos::PREUVE_SUFFISANTE : DemandeSos::PREUVE_FAIBLE);
+                } else {
+                    $data->setPreuveQualite($tailleReelle >= 60_000
+                        ? DemandeSos::PREUVE_SUFFISANTE : DemandeSos::PREUVE_FAIBLE);
+                }
             } elseif (!$data->isPreuveIndisponible()) {
                 throw new BadRequestHttpException(
                     'La preuve photo (capture caméra) est requise. Déclarez preuveIndisponible si la caméra est inaccessible.'
@@ -110,6 +124,7 @@ class DemandeSosProcessor implements ProcessorInterface
             } else {
                 $data->setPreuvePhoto(null);
                 $data->setPreuveType(null);
+                $data->setPreuveQualite(DemandeSos::PREUVE_INDISPONIBLE);
             }
 
             $data->setStatut('EN_COURS');
@@ -124,11 +139,13 @@ class DemandeSosProcessor implements ProcessorInterface
             if ($age !== null && ($age < 0 || $age > 120)) {
                 throw new BadRequestHttpException('Âge du patient invalide (0-120).');
             }
-            $data->setGravite(
-                ($data->isUrgenceVitale() || $data->isEnceinte() || ($age !== null && ($age < 6 || $age >= 65)))
-                    ? DemandeSos::GRAVITE_URGENTE
-                    : DemandeSos::GRAVITE_LEGERE
-            );
+            $graviteInitiale = ($data->isUrgenceVitale() || $data->isEnceinte() || ($age !== null && ($age < 6 || $age >= 65)))
+                ? DemandeSos::GRAVITE_URGENTE
+                : DemandeSos::GRAVITE_LEGERE;
+            $data->setGravite($graviteInitiale)
+                ->setTriageNiveau($graviteInitiale === DemandeSos::GRAVITE_URGENTE
+                    ? DemandeSos::TRIAGE_ORANGE : DemandeSos::TRIAGE_VERT)
+                ->setTriageSource('AUTOMATIQUE');
 
             $proches = array_map(
                 static function (CentreDeSante $centre): array {
@@ -290,6 +307,10 @@ class DemandeSosProcessor implements ProcessorInterface
                 $admins
             ));
         }
+
+        // In-app + Web Push : la sirène et le suivi doivent atteindre tous les
+        // intervenants même quand le WebSocket n'est pas connecté.
+        $this->emergency->notifyCreation($sos, $sos->getUser());
     }
 
     /**

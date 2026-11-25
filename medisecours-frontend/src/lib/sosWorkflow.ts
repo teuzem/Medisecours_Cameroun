@@ -29,6 +29,17 @@ export interface AlerteSos {
   resoluAt?: string | null
   createdAt: string
   habilitation?: string
+  triageNiveau?: string
+  triageSource?: string
+  signesVitaux?: Record<string, string> | null
+  recommandations?: string[] | null
+  besoinEquipeSpecialisee?: boolean
+  specialiteRequise?: string | null
+  deterioration?: Record<string, unknown> | null
+  equipeSpecialiseeDemandeeAt?: string | null
+  equipeSpecialiseeSurPlaceAt?: string | null
+  remiseAmbulanceAt?: string | null
+  preuveQualite?: string | null
 }
 
 export interface SosStatsMoi {

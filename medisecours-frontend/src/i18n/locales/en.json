@@ -284,7 +284,8 @@
       "DEPART_EN_ROUTE": "Departed",
       "ARRIVEE_SUR_PLACE": "Arrived on site",
       "PATIENT_A_BORD": "Patient aboard",
-      "NOTE_INTERVENTION": "Intervention note"
+      "NOTE_INTERVENTION": "Intervention note",
+      "RELAYE_ETABLISSEMENT": "Alert relayed to another facility"
     },
     "statsEnCours": "In progress",
     "statsTraitees": "Handled",

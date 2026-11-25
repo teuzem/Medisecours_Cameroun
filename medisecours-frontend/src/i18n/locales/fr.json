@@ -284,7 +284,8 @@
       "DEPART_EN_ROUTE": "Départ en route",
       "ARRIVEE_SUR_PLACE": "Arrivée sur place",
       "PATIENT_A_BORD": "Patient embarqué",
-      "NOTE_INTERVENTION": "Note d’intervention"
+      "NOTE_INTERVENTION": "Note d’intervention",
+      "RELAYE_ETABLISSEMENT": "Alerte relayée vers un autre établissement"
     },
     "statsEnCours": "En cours",
     "statsTraitees": "Traitées",
