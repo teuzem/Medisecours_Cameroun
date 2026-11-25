@@ -56,7 +56,7 @@ function MedecinShell({ children }: { children: React.ReactNode }) {
         specialite: (user as any)?.specialite || t('visitor.profil.specialityNotProvided'),
       })
     : t(PAGE_TITLE_KEYS[pathname] || 'layout.medecinSpace')
-  const fullWidth = pathname === '/medecin/verification' || pathname === '/medecin/accreditations' || pathname === '/medecin/profil' || pathname === '/medecin/securite' || pathname === '/medecin/alertes'
+  const fullWidth = pathname === '/medecin/verification' || pathname === '/medecin/accreditations' || pathname === '/medecin/profil' || pathname === '/medecin/securite' || pathname === '/medecin/alertes' || pathname === '/medecin/consultations-presentielles'
 
   return (
     <div className="dashboard-theme dashboard-shell medecin-shell flex min-h-dvh">

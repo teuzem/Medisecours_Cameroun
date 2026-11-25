@@ -32,6 +32,7 @@ function buildResources(lang) {
     ...loadJson(lang, 'verification.json'),
     ...loadJson(lang, 'personnelVerification.json'),
     ...loadJson(lang, 'sosOperations.json'),
+    ...loadJson(lang, 'consultationFlow.json'),
     ...visitor,
     etablissement: visitor.visitor.etablissement,
   }

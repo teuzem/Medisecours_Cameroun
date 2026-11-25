@@ -86,6 +86,11 @@ class AffiliationMedecin
     #[Groups(['affiliation_medecin:read', 'affiliation_medecin:write'])]
     private ?string $fonction = null;
 
+    /** Service médical dans lequel le médecin exerce au sein de l'établissement. */
+    #[ORM\Column(length: 120, nullable: true)]
+    #[Groups(['affiliation_medecin:read', 'affiliation_medecin:write'])]
+    private ?string $serviceMedical = null;
+
     #[ORM\Column(length: 120, nullable: true)]
     #[Groups(['affiliation_medecin:read', 'affiliation_medecin:write'])]
     private ?string $salle = null;
@@ -164,6 +169,9 @@ class AffiliationMedecin
 
         return $this;
     }
+
+    public function getServiceMedical(): ?string { return $this->serviceMedical; }
+    public function setServiceMedical(?string $service): static { $this->serviceMedical = $service; return $this; }
 
     public function getSalle(): ?string
     {

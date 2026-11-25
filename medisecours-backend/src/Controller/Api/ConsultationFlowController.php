@@ -1,0 +1,311 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller\Api;
+
+use App\Entity\Consultation;
+use App\Entity\DossierEvenement;
+use App\Entity\DossierMedical;
+use App\Entity\EtablissementEquipe;
+use App\Entity\Medecin;
+use App\Entity\Patient;
+use App\Entity\PersonnelSante;
+use App\Entity\User;
+use App\Message\WebSocketNotification;
+use App\Service\ConsultationClosureService;
+use App\Service\ConsultationNotificationService;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Routing\Annotation\Route;
+
+/** Parcours consultation présentielle, du dossier de soins à la consultation. */
+class ConsultationFlowController extends AbstractController
+{
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly ConsultationNotificationService $alerts,
+        private readonly ConsultationClosureService $closure,
+        private readonly MessageBusInterface $bus,
+    ) {
+    }
+
+    #[Route('/api/personnel/dossiers/{id}/orienter-consultation', name: 'api_personnel_orienter_consultation', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function refer(int $id, Request $request): JsonResponse
+    {
+        $actor = $this->activePersonnel();
+        $dossier = $this->em->getRepository(DossierMedical::class)->find($id);
+        if (!$dossier instanceof DossierMedical) {
+            throw new NotFoundHttpException('Dossier introuvable.');
+        }
+        $centre = $dossier->getCentre();
+        if (!$centre || $centre->getId() !== $actor->getEtablissement()?->getId()) {
+            throw new AccessDeniedHttpException('Ce dossier ne relève pas de votre établissement.');
+        }
+        $patient = $dossier->getPatient();
+        if (!$patient instanceof Patient) {
+            throw new BadRequestHttpException('Dossier sans patient exploitable.');
+        }
+
+        $data = $request->toArray();
+        $specialite = trim((string) ($data['specialite'] ?? 'Médecine générale'));
+        $motif = trim((string) ($data['motif'] ?? 'Orientation depuis le dossier de soins'));
+        $priorite = strtoupper(trim((string) ($data['priorite'] ?? 'NORMALE')));
+        if (!in_array($priorite, ['NORMALE', 'URGENTE', 'CRITIQUE'], true)) {
+            $priorite = 'NORMALE';
+        }
+
+        $consultation = (new Consultation())
+            ->setPatient($patient)
+            ->setEtablissement($centre)
+            ->setDossier($dossier)
+            ->setSpecialite(mb_substr($specialite, 0, 120))
+            ->setMotif(mb_substr($motif, 0, 2000))
+            ->setPriorite($priorite)
+            ->setStatut('OUVERTE')
+            ->setMode('PRESENTIEL');
+        $this->em->persist($consultation);
+        $this->em->persist((new DossierEvenement())
+            ->setDossier($dossier)
+            ->setPatient($patient)
+            ->setType(DossierEvenement::TYPE_CONSULTATION)
+            ->setTitre('Orientation vers une consultation ' . $specialite)
+            ->setDetails([
+                'motif' => $motif,
+                'priorite' => $priorite,
+                'specialite' => $specialite,
+            ])
+            ->setAuteur($actor));
+        $this->em->flush();
+
+        $this->alerts->referral($consultation, $actor);
+        $this->publish('consultation_created', $consultation, $this->targets($consultation));
+
+        return new JsonResponse(['consultation' => $this->serialize($consultation)], 201);
+    }
+
+    #[Route('/api/consultations-presentielles', name: 'api_consultations_presentielles_liste', methods: ['GET'])]
+    public function list(Request $request): JsonResponse
+    {
+        $user = $this->requireUser();
+        $qb = $this->em->getRepository(Consultation::class)->createQueryBuilder('c')
+            ->where('c.mode = :mode')->setParameter('mode', 'PRESENTIEL')
+            ->orderBy('c.createdAt', 'DESC')->setMaxResults(200);
+
+        if ($dossierId = (int) $request->query->get('dossier')) {
+            $qb->andWhere('c.dossier = :dossier')->setParameter('dossier', $dossierId);
+        }
+        if ($statut = (string) $request->query->get('statut')) {
+            $qb->andWhere('c.statut = :statut')->setParameter('statut', $statut);
+        }
+        if ($user instanceof Patient) {
+            $qb->andWhere('c.patient = :user')->setParameter('user', $user);
+        } elseif ($user instanceof Medecin) {
+            $qb->andWhere('c.etablissement = :centre')->setParameter('centre', $user->getEtablissementActif());
+        } elseif ($user instanceof PersonnelSante) {
+            $qb->andWhere('c.etablissement = :centre')->setParameter('centre', $user->getEtablissement());
+        }
+
+        $rows = $qb->getQuery()->getResult();
+
+        return new JsonResponse([
+            'consultations' => array_map(fn (Consultation $c): array => $this->serialize($c), $rows),
+            'comptes' => $this->counts($rows),
+        ]);
+    }
+
+    #[Route('/api/consultations-presentielles/{id}', name: 'api_consultations_presentielles_detail', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function detail(int $id): JsonResponse
+    {
+        $c = $this->find($id);
+        $dossier = $c->getDossier();
+        $events = [];
+        if ($dossier instanceof DossierMedical) {
+            foreach ($this->em->getRepository(DossierEvenement::class)->findBy(
+                ['dossier' => $dossier], ['createdAt' => 'DESC'], 100
+            ) as $event) {
+                if (!$event instanceof DossierEvenement) continue;
+                $events[] = [
+                    'id' => $event->getId(), 'type' => $event->getType(), 'titre' => $event->getTitre(),
+                    'details' => $event->getDetails(),
+                    'auteur' => $event->getAuteur() ? trim($event->getAuteur()->getPrenom() . ' ' . $event->getAuteur()->getNom()) : 'Système',
+                    'date' => $event->getCreatedAt()->format('c'),
+                ];
+            }
+        }
+
+        return new JsonResponse([
+            'consultation' => $this->serialize($c),
+            'dossier' => $dossier ? [
+                'id' => $dossier->getId(), 'numero' => $dossier->getNumero(), 'statut' => $dossier->getStatut(),
+                'nombreVisites' => $dossier->getNombreVisites(),
+            ] : null,
+            'evenements' => $events,
+        ]);
+    }
+
+    #[Route('/api/consultations-presentielles/{id}/prendre', name: 'api_consultations_presentielles_prendre', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function take(int $id): JsonResponse
+    {
+        $doctor = $this->requireDoctor();
+        $c = $this->find($id);
+        if ($c->getStatut() !== 'OUVERTE' || $c->getMedecin() !== null) {
+            throw new BadRequestHttpException('Cette consultation n’est plus disponible.');
+        }
+        if ($c->getEtablissement()?->getId() !== $doctor->getEtablissementActif()?->getId()) {
+            throw new AccessDeniedHttpException('Cette consultation ne relève pas de votre établissement actif.');
+        }
+        $c->setMedecin($doctor)->setStatut('EN_COURS');
+        $this->em->flush();
+        $this->alerts->accepted($c, $doctor);
+        $this->publish('consultation_accepted', $c, $this->targets($c));
+
+        return new JsonResponse(['consultation' => $this->serialize($c)]);
+    }
+
+    #[Route('/api/consultations-presentielles/{id}/terminer', name: 'api_consultations_presentielles_terminer', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function finish(int $id, Request $request): JsonResponse
+    {
+        $doctor = $this->requireDoctor();
+        $c = $this->find($id);
+        if ($c->getMedecin()?->getId() !== $doctor->getId() || $c->getStatut() !== 'EN_COURS') {
+            throw new AccessDeniedHttpException('Seul le médecin en charge peut terminer cette consultation.');
+        }
+        $data = $request->toArray();
+        $compteRendu = trim((string) ($data['compteRendu'] ?? ''));
+        if ($compteRendu === '') {
+            throw new BadRequestHttpException('Le compte rendu est obligatoire.');
+        }
+        $c->setCompteRendu(mb_substr($compteRendu, 0, 20000));
+        $c->setStatut('TERMINEE');
+        $this->em->flush();
+        $this->closure->finalize($c);
+        $this->alerts->closed($c, $doctor);
+        $this->publish('consultation_closed', $c, $this->targets($c));
+
+        return new JsonResponse(['consultation' => $this->serialize($c)]);
+    }
+
+    #[Route('/api/consultations-presentielles/{id}/absent', name: 'api_consultations_presentielles_absent', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function absent(int $id, Request $request): JsonResponse
+    {
+        $actor = $this->requireUser();
+        $c = $this->find($id);
+        if (!in_array($c->getStatut(), ['OUVERTE', 'EN_COURS'], true)) {
+            throw new BadRequestHttpException('Statut incompatible.');
+        }
+        $motif = trim((string) ($request->toArray()['motif'] ?? 'Patient absent au rendez-vous'));
+        $c->setStatut('ANNULEE')->setCompteRendu(mb_substr($motif, 0, 2000));
+        $this->em->flush();
+        $this->alerts->noShow($c, $actor);
+        $this->publish('consultation_closed', $c, $this->targets($c));
+
+        return new JsonResponse(['consultation' => $this->serialize($c)]);
+    }
+
+    // ---------- Helpers ----------
+
+    private function requireUser(): User
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User) throw new AccessDeniedHttpException('Authentification requise.');
+        return $user;
+    }
+
+    private function requireDoctor(): Medecin
+    {
+        $user = $this->requireUser();
+        if (!$user instanceof Medecin || !$user->isEstValide()) {
+            throw new AccessDeniedHttpException('Réservé aux médecins validés.');
+        }
+        return $user;
+    }
+
+    private function activePersonnel(): PersonnelSante
+    {
+        $user = $this->requireUser();
+        if (!$user instanceof PersonnelSante || !$user->estValide() || !$user->getEtablissement()) {
+            throw new AccessDeniedHttpException('Personnel de santé actif requis.');
+        }
+        $member = $this->em->getRepository(EtablissementEquipe::class)->findOneBy([
+            'user' => $user, 'etablissement' => $user->getEtablissement(), 'statut' => 'ACTIF',
+        ]);
+        if (!$member instanceof EtablissementEquipe) {
+            throw new AccessDeniedHttpException('Vous n’êtes pas en service dans cet établissement.');
+        }
+        return $user;
+    }
+
+    private function find(int $id): Consultation
+    {
+        $c = $this->em->getRepository(Consultation::class)->find($id);
+        if (!$c instanceof Consultation) throw new NotFoundHttpException('Consultation introuvable.');
+        return $c;
+    }
+
+    /** @return list<string> */
+    private function targets(Consultation $c): array
+    {
+        $ids = [];
+        $patient = $c->getPatient();
+        if ($patient instanceof User) $ids[] = (string) $patient->getId();
+        $doctor = $c->getMedecin();
+        if ($doctor instanceof User) $ids[] = (string) $doctor->getId();
+        return array_values(array_unique($ids));
+    }
+
+    private function publish(string $event, Consultation $c, array $targets): void
+    {
+        if ($targets === []) return;
+        $this->bus->dispatch(new WebSocketNotification(
+            event: $event,
+            payload: ['id' => $c->getId(), 'statut' => $c->getStatut(), 'motif' => $c->getMotif(), 'specialite' => $c->getSpecialite()],
+            targetUserIds: $targets,
+        ));
+    }
+
+    /** @param Consultation[] $rows */
+    private function counts(array $rows): array
+    {
+        $out = ['OUVERTE' => 0, 'EN_COURS' => 0, 'TERMINEE' => 0, 'ANNULEE' => 0];
+        foreach ($rows as $c) {
+            $statut = $c->getStatut();
+            $out[$statut] = ($out[$statut] ?? 0) + 1;
+        }
+        return $out;
+    }
+
+    private function serialize(Consultation $c): array
+    {
+        $patient = $c->getPatient();
+        $doctor = $c->getMedecin();
+        return [
+            'id' => $c->getId(),
+            'statut' => $c->getStatut(),
+            'motif' => $c->getMotif(),
+            'specialite' => $c->getSpecialite(),
+            'priorite' => $c->getPriorite(),
+            'mode' => $c->getMode(),
+            'compteRendu' => $c->getCompteRendu(),
+            'createdAt' => $c->getCreatedAt()?->format('c'),
+            'closedAt' => $c->getClosedAt()?->format('c'),
+            'dossierId' => $c->getDossier()?->getId(),
+            'etablissementId' => $c->getEtablissement()?->getId(),
+            'patient' => $patient ? [
+                'id' => (string) $patient->getId(),
+                'nom' => trim($patient->getPrenom() . ' ' . $patient->getNom()),
+                'telephone' => $patient->getTelephone(),
+            ] : null,
+            'medecin' => $doctor ? [
+                'id' => (string) $doctor->getId(),
+                'nom' => trim($doctor->getPrenom() . ' ' . $doctor->getNom()),
+            ] : null,
+        ];
+    }
+}

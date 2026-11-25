@@ -166,6 +166,7 @@ foreach ($docteurs as [$email, $prenom, $nom, $code, $specialite, $fonction]) {
         ->setSosAlertesActive(true)
         ->setLatitude($latC)->setLongitude($lngC);
     teamMember($em, $med, $centre, 'MEDECIN');
+    $med->setEtablissementActif($centre)->setServiceActif($fonction);
     $affiliation = $em->getRepository(AffiliationMedecin::class)->findOneBy([
         'medecin' => $med, 'etablissement' => $centre,
     ]);
@@ -173,7 +174,8 @@ foreach ($docteurs as [$email, $prenom, $nom, $code, $specialite, $fonction]) {
         $affiliation = (new AffiliationMedecin())->setMedecin($med)->setEtablissement($centre);
         $em->persist($affiliation);
     }
-    $affiliation->setStatut('ACCEPTEE')->setFonction($fonction)->setUpdatedAt(new DateTimeImmutable());
+    $affiliation->setStatut('ACCEPTEE')->setFonction($fonction)
+        ->setServiceMedical($fonction)->setUpdatedAt(new DateTimeImmutable());
     $em->persist($med);
     $medecins[$code] = $med;
 }

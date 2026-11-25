@@ -337,7 +337,7 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
   const toast = useToast()
-  const fullWidth = pathname === '/personnel/profil' || pathname === '/personnel/securite' || pathname === '/personnel/ambulance'
+  const fullWidth = pathname === '/personnel/profil' || pathname === '/personnel/securite' || pathname === '/personnel/ambulance' || pathname === '/personnel/orientations'
   const [mobileOpen, setMobileOpen] = useState(false)
   const [profil, setProfil] = useState<any>(null)
   const [profilLoaded, setProfilLoaded] = useState(false)

@@ -14,6 +14,7 @@ import frAccreditations from './locales/fr/accreditations.json'
 import frVerification from './locales/fr/verification.json'
 import frPersonnelVerification from './locales/fr/personnelVerification.json'
 import frSosOperations from './locales/fr/sosOperations.json'
+import frConsultationFlow from './locales/fr/consultationFlow.json'
 import frMessaging from './locales/fr/messaging.json'
 import enBase from './locales/en.json'
 import enAdmin from './locales/en/admin.json'
@@ -28,6 +29,7 @@ import enAccreditations from './locales/en/accreditations.json'
 import enVerification from './locales/en/verification.json'
 import enPersonnelVerification from './locales/en/personnelVerification.json'
 import enSosOperations from './locales/en/sosOperations.json'
+import enConsultationFlow from './locales/en/consultationFlow.json'
 import enMessaging from './locales/en/messaging.json'
 
 export const LOCALES = ['fr', 'en'] as const
@@ -61,6 +63,7 @@ const fr = {
   ...frVerification,
   ...frPersonnelVerification,
   ...frSosOperations,
+  ...frConsultationFlow,
   ...frMessaging,
   etablissement: frVisitor.visitor.etablissement,
 }
@@ -78,6 +81,7 @@ const en = {
   ...enVerification,
   ...enPersonnelVerification,
   ...enSosOperations,
+  ...enConsultationFlow,
   ...enMessaging,
   etablissement: enVisitor.visitor.etablissement,
 }

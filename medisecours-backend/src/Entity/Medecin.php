@@ -46,6 +46,11 @@ class Medecin extends User
     #[Groups(['user:read'])]
     private ?CentreDeSante $etablissementActif = null;
 
+    /** Service médical courant, pour un médecin qui exerce plusieurs fonctions. */
+    #[ORM\Column(length: 120, nullable: true)]
+    #[Groups(['user:read'])]
+    private ?string $serviceActif = null;
+
     #[ORM\Column(length: 100, nullable: true)]
     #[Assert\Length(max: 100, maxMessage: 'Le numéro d\'ordre ne peut pas dépasser {{ limit }} caractères')]
     #[Groups(['user:read', 'user:write'])]
@@ -119,6 +124,9 @@ class Medecin extends User
 
         return $this;
     }
+
+    public function getServiceActif(): ?string { return $this->serviceActif; }
+    public function setServiceActif(?string $service): static { $this->serviceActif = $service; return $this; }
 
     public function getSpecialite(): ?string
     {

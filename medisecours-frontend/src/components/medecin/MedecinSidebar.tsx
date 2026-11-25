@@ -37,6 +37,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/medecin', labelKey: 'medecin.sidebar.overview', icon: LayoutDashboard, exact: true },
       { href: '/medecin/consultations', labelKey: 'medecin.sidebar.consultations', icon: CalendarClock, badge: 'consultations' },
+      { href: '/medecin/consultations-presentielles', labelKey: 'consultationFlow.nav.medecin', icon: Stethoscope },
       { href: '/medecin/alertes', labelKey: 'medecin.sidebar.sosAlerts', icon: Siren },
     ],
   },

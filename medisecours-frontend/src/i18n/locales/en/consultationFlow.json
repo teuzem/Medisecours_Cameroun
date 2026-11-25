@@ -1,0 +1,95 @@
+{
+  "consultationFlow": {
+    "nav": {
+      "medecin": "In-person consultations",
+      "patient": "My consultations",
+      "personnel": "Referrals",
+      "manager": "Consultations",
+      "admin": "Consultations"
+    },
+    "title": {
+      "medecin": "In-person consultations",
+      "patient": "My facility consultations",
+      "personnel": "Refer to a consultation",
+      "manager": "Consultation monitoring",
+      "admin": "National consultation centre"
+    },
+    "subtitle": {
+      "medecin": "Take charge of the patient and write the report in the dossier.",
+      "patient": "Your care pathway, from reception to consultation.",
+      "personnel": "Turn a care dossier into a specialist consultation.",
+      "manager": "All requests and interventions in your facility.",
+      "admin": "National view of all in-person consultations."
+    },
+    "intro": {
+      "medecin": "The patient dossier and its history stay available throughout the consultation.",
+      "patient": "The care team refers you; the doctor takes over.",
+      "personnel": "The referral creates the request and alerts the relevant specialist.",
+      "manager": "Referrals and reports stay linked to the patient dossier.",
+      "admin": "Every step is traced and notified to the responders."
+    },
+    "stats": {
+      "open": "To take",
+      "progress": "In progress",
+      "done": "Handled",
+      "cancelled": "Cancelled"
+    },
+    "list": {
+      "title": "Consultation requests",
+      "empty": "No consultation for this filter.",
+      "all": "All",
+      "search": "Patient, reason or dossier number"
+    },
+    "fields": {
+      "specialite": "Specialty",
+      "motif": "Reason",
+      "priorite": "Priority",
+      "compteRendu": "Consultation report",
+      "diagnostic": "Diagnosis",
+      "conduite": "Plan",
+      "dossier": "Dossier",
+      "patient": "Patient",
+      "doctor": "Doctor",
+      "created": "Requested on"
+    },
+    "priority": {
+      "NORMALE": "Normal",
+      "URGENTE": "Urgent",
+      "CRITIQUE": "Critical"
+    },
+    "status": {
+      "OUVERTE": "To take",
+      "EN_COURS": "In progress",
+      "TERMINEE": "Handled",
+      "ANNULEE": "Cancelled"
+    },
+    "context": {
+      "title": "Practice context",
+      "facility": "Facility",
+      "service": "Medical service",
+      "serviceHint": "For a doctor with several roles."
+    },
+    "action": {
+      "refer": "Refer to consultation",
+      "take": "Take charge",
+      "finish": "Complete consultation",
+      "absent": "Patient absent",
+      "openDossier": "Open dossier",
+      "refresh": "Refresh",
+      "close": "Close"
+    },
+    "detail": {
+      "report": "Dossier history",
+      "noSelection": "Choose a consultation from the list.",
+      "noReport": "No report written yet."
+    },
+    "toast": {
+      "referred": "Consultation created and specialist alerted.",
+      "taken": "Consultation claimed.",
+      "finished": "Consultation completed, dossier updated.",
+      "absent": "Absence recorded.",
+      "context": "Practice context updated.",
+      "error": "The action could not be completed."
+    }
+  }
+}

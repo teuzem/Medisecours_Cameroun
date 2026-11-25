@@ -1,0 +1,95 @@
+{
+  "consultationFlow": {
+    "nav": {
+      "medecin": "Consultations présentielles",
+      "patient": "Mes consultations",
+      "personnel": "Orientations",
+      "manager": "Consultations",
+      "admin": "Consultations"
+    },
+    "title": {
+      "medecin": "Consultations en présentiel",
+      "patient": "Mes consultations à l’établissement",
+      "personnel": "Orienter vers une consultation",
+      "manager": "Suivi des consultations",
+      "admin": "Centre national des consultations"
+    },
+    "subtitle": {
+      "medecin": "Prenez le patient en charge et rédigez le compte rendu dans le dossier.",
+      "patient": "Votre parcours de soins, de l’accueil à la consultation.",
+      "personnel": "Transformez un dossier de soins en consultation spécialisée.",
+      "manager": "Toutes les demandes et interventions de votre établissement.",
+      "admin": "Vue nationale de toutes les consultations présentielles."
+    },
+    "intro": {
+      "medecin": "Le dossier du patient et son historique restent accessibles pendant toute la consultation.",
+      "patient": "Vous êtes orienté par l’équipe de soins ; le médecin prend le relais.",
+      "personnel": "L’orientation crée la demande et prévient le spécialiste concerné.",
+      "manager": "Les orientations et les comptes rendus restent liés au dossier du patient.",
+      "admin": "Chaque étape est tracée et notifiée aux intervenants."
+    },
+    "stats": {
+      "open": "À prendre",
+      "progress": "En cours",
+      "done": "Terminées",
+      "cancelled": "Annulées"
+    },
+    "list": {
+      "title": "Demandes de consultation",
+      "empty": "Aucune consultation pour ce filtre.",
+      "all": "Toutes",
+      "search": "Patient, motif ou numéro de dossier"
+    },
+    "fields": {
+      "specialite": "Spécialité",
+      "motif": "Motif",
+      "priorite": "Priorité",
+      "compteRendu": "Compte rendu",
+      "diagnostic": "Diagnostic",
+      "conduite": "Conduite à tenir",
+      "dossier": "Dossier",
+      "patient": "Patient",
+      "doctor": "Médecin",
+      "created": "Demandée le"
+    },
+    "priority": {
+      "NORMALE": "Normale",
+      "URGENTE": "Urgente",
+      "CRITIQUE": "Critique"
+    },
+    "status": {
+      "OUVERTE": "À prendre",
+      "EN_COURS": "En cours",
+      "TERMINEE": "Terminée",
+      "ANNULEE": "Annulée"
+    },
+    "context": {
+      "title": "Contexte d’exercice",
+      "facility": "Établissement",
+      "service": "Service médical",
+      "serviceHint": "Pour un médecin qui exerce plusieurs fonctions."
+    },
+    "action": {
+      "refer": "Orienter en consultation",
+      "take": "Prendre en charge",
+      "finish": "Terminer la consultation",
+      "absent": "Patient absent",
+      "openDossier": "Ouvrir le dossier",
+      "refresh": "Actualiser",
+      "close": "Fermer"
+    },
+    "detail": {
+      "report": "Historique du dossier",
+      "noSelection": "Choisissez une consultation dans la liste.",
+      "noReport": "Aucun compte rendu rédigé."
+    },
+    "toast": {
+      "referred": "Consultation créée et spécialiste prévenu.",
+      "taken": "Consultation prise en charge.",
+      "finished": "Consultation terminée, dossier mis à jour.",
+      "absent": "Absence enregistrée.",
+      "context": "Contexte d’exercice mis à jour.",
+      "error": "L’action n’a pas pu aboutir."
+    }
+  }
+}

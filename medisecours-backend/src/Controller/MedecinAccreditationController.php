@@ -310,6 +310,7 @@ class MedecinAccreditationController extends AbstractController
                 'nom' => $centre->getNom(),
                 'ville' => $centre->getVille(),
                 'fonction' => $affiliation->getFonction(),
+                'serviceMedical' => $affiliation->getServiceMedical(),
             ];
         }
 
@@ -319,9 +320,23 @@ class MedecinAccreditationController extends AbstractController
             $actifId = $acceptees[0]['etablissementId'];
         }
 
+        $services = [];
+        if ($actifId !== null) {
+            foreach ($this->em->getRepository(\App\Entity\HospitalService::class)->findBy([
+                'actif' => true,
+            ], ['ordre' => 'ASC']) as $service) {
+                if (!$service instanceof \App\Entity\HospitalService) continue;
+                $config = $service->getConfig();
+                if (!$config || $config->getCentre()?->getId() !== $actifId) continue;
+                $services[] = ['id' => $service->getId(), 'code' => $service->getCode(), 'nom' => $service->getNom(), 'type' => $service->getType()];
+            }
+        }
+
         return new JsonResponse([
             'etablissementActifId' => $actifId,
             'etablissementActifNom' => $actif?->getNom() ?? ($acceptees[0]['nom'] ?? null),
+            'serviceActif' => $medecin->getServiceActif(),
+            'services' => $services,
             'etablissements' => $acceptees,
             'specialites' => $medecin->getSpecialites(),
         ]);
@@ -329,7 +344,7 @@ class MedecinAccreditationController extends AbstractController
 
     /** PATCH /api/medecin/affiliations/{id}/actif */
     #[Route('/api/medecin/affiliations/{id}/actif', name: 'api_medecin_affiliation_actif', methods: ['PATCH'], requirements: ['id' => '\d+'])]
-    public function setActiveEstablishment(int $id): JsonResponse
+    public function setActiveEstablishment(int $id, Request $request): JsonResponse
     {
         $medecin = $this->requireMedecin();
         $affiliation = $this->affiliations->find($id);
@@ -345,12 +360,22 @@ class MedecinAccreditationController extends AbstractController
             throw new BadRequestHttpException('Établissement introuvable.');
         }
 
+        $data = $request->toArray();
+        $service = isset($data['service']) && is_string($data['service']) ? trim($data['service']) : null;
+        if ($service !== null) {
+            $service = mb_substr($service, 0, 120) ?: null;
+            $affiliation->setServiceMedical($service);
+            $medecin->setServiceActif($service);
+        } else {
+            $medecin->setServiceActif($affiliation->getServiceMedical());
+        }
         $medecin->setEtablissementActif($centre);
         $this->em->flush();
 
         return new JsonResponse([
             'etablissementActifId' => $centre->getId(),
             'etablissementActifNom' => $centre->getNom(),
+            'serviceActif' => $medecin->getServiceActif(),
         ]);
     }
 

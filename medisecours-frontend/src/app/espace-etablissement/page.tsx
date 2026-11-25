@@ -1683,6 +1683,13 @@ function EtablissementSidebar({
               <span className="truncate">{t('personnelVerification.nav.manager')}</span>
             </Link>
             <Link
+              href="/espace-etablissement/consultations"
+              className="flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium text-white/60 transition hover:bg-white/[0.06] hover:text-white"
+            >
+              <Stethoscope className="h-4 w-4 shrink-0 text-white/45" aria-hidden="true" />
+              <span className="truncate">{t('consultationFlow.nav.manager')}</span>
+            </Link>
+            <Link
               href="/espace-etablissement/hospitalisations"
               className="flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium text-white/60 transition hover:bg-white/[0.06] hover:text-white"
             >
