@@ -742,6 +742,25 @@
       "devices": "Appareils",
       "activity": "Activité"
     },
+    "trustedDevices": {
+      "title": "Appareils de confiance",
+      "subtitle": "Les appareils que vous avez approuvés restent reconnus après une déconnexion ou une révocation de session. La confiance expire après six mois.",
+      "trustCurrent": "Faire confiance à cet appareil",
+      "empty": "Aucun appareil de confiance enregistré.",
+      "active": "Actif",
+      "inactive": "Révoqué ou expiré",
+      "lastSeen": "Dernière activité : {{date}}",
+      "expires": "Expire le {{date}}",
+      "revoke": "Révoquer",
+      "revokeAll": "Révoquer tous les appareils",
+      "trusted": "Cet appareil est désormais reconnu.",
+      "revoked": "Appareil révoqué.",
+      "revokedAll": "Tous les appareils de confiance ont été révoqués.",
+      "failed": "L'action n'a pas pu aboutir. Réessayez dans un instant.",
+      "confirmTitle": "Approuver cet appareil",
+      "confirmIntro": "Saisissez votre mot de passe pour mémoriser cet appareil comme appareil de confiance.",
+      "confirm": "Approuver"
+    },
     "backToDashboard": "Retour au tableau de bord",
     "loadError": "Impossible de charger vos informations de sécurité.",
     "retry": "Réessayer",
@@ -995,7 +1014,8 @@
         "account_deactivated": "Compte désactivé",
         "account_reactivated": "Compte réactivé",
         "account_closed": "Compte fermé",
-        "account_deletion_requested": "Demande de suppression enregistrée"
+        "account_deletion_requested": "Demande de suppression enregistrée",
+        "trusted_device_login": "Connexion depuis un appareil de confiance"
       }
     },
     "danger": {
@@ -1054,6 +1074,7 @@
       "emailSent": "Code envoyé. Vérifiez votre boîte mail.",
       "codeLabel": "Code à 6 chiffres",
       "recoveryCodeLabel": "Code de récupération",
+      "trustDevice": "Faire confiance à cet appareil pendant 6 mois. Vous ne passerez plus par cette vérification sur cet appareil.",
       "expiresIn": "Expire dans {{time}}",
       "expired": "Session de vérification expirée. Recommencez la connexion.",
       "verify": "Vérifier et continuer",

@@ -11,6 +11,7 @@ use App\Entity\Message;
 use App\Entity\User;
 use App\Message\WebSocketNotification;
 use App\Service\MessagingAuthorizationChecker;
+use App\Service\MessagingNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -34,6 +35,7 @@ class CallController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly MessagingAuthorizationChecker $authorization,
         private readonly MessageBusInterface $bus,
+        private readonly MessagingNotificationService $alerts,
     ) {
     }
 
@@ -71,6 +73,7 @@ class CallController extends AbstractController
 
         $this->appendCallMessage($conversation, $caller, 'Appel sortant');
         $this->em->flush();
+        $this->alerts->callInitiated($call, $callee);
 
         $this->signal($call, $caller, $callee, 'offer', [
             'callId' => $call->getId(),
@@ -133,6 +136,10 @@ class CallController extends AbstractController
             throw new AccessDeniedHttpException('Seul le destinataire peut refuser.');
         }
         $this->end($call, 'REFUSE');
+        $caller = $call->getCaller();
+        if ($caller instanceof User) {
+            $this->alerts->callMissed($call, $caller);
+        }
 
         return new JsonResponse(['call' => $this->serialize($call)]);
     }
@@ -145,7 +152,16 @@ class CallController extends AbstractController
         if ($user->getId() !== $call->getCaller()?->getId() && $user->getId() !== $call->getCallee()?->getId()) {
             throw new AccessDeniedHttpException('Vous ne participez pas à cet appel.');
         }
+        $wasRinging = $call->getStartedAt() === null;
         $this->end($call, 'TERMINE');
+        $target = $user->getId() === $call->getCaller()?->getId() ? $call->getCallee() : $call->getCaller();
+        if ($target instanceof User) {
+            if ($wasRinging) {
+                $this->alerts->callMissed($call, $target);
+            } else {
+                $this->alerts->callEnded($call, $target);
+            }
+        }
 
         return new JsonResponse(['call' => $this->serialize($call)]);
     }

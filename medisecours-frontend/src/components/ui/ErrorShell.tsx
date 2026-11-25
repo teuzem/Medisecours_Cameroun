@@ -81,7 +81,7 @@ export default function ErrorShell({
         <aside className="relative isolate flex min-h-[240px] flex-col overflow-hidden bg-[#0d2340] text-white sm:min-h-[280px] lg:min-h-dvh">
           {/* Image par balise img, volontairement : la page de secours doit s'afficher même si l'optimiseur next/image est cassé */}
           <img
-            src="/images/landing/hero-consultation.jpg"
+            src="/images/landing/soins-salle.jpg"
             alt={t('common.errors.photoCaption')}
             className="absolute inset-0 -z-10 h-full w-full object-cover object-[62%_28%]"
           />

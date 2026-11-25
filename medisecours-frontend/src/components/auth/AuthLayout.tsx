@@ -31,12 +31,12 @@ const VISUALS = {
     creditKey: 'visitor.authLayout.photoRegisterCredit',
   },
   account: {
-    src: '/images/landing/hero-consultation.jpg',
+    src: '/images/landing/soins-salle.jpg',
     altKey: 'visitor.authLayout.photoAccountCaption',
     creditKey: 'visitor.authLayout.photoAccountCredit',
   },
   admin: {
-    src: '/images/landing/hero-equipes.jpg',
+    src: '/images/landing/soins-infirmiere.jpg',
     altKey: 'visitor.authLayout.photoAdminCaption',
     creditKey: 'visitor.authLayout.photoAdminCredit',
   },

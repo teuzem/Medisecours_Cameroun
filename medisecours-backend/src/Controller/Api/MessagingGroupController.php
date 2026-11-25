@@ -20,6 +20,7 @@ use App\Entity\User;
 use App\Repository\ConversationRepository;
 use App\Repository\EtablissementEquipeRepository;
 use App\Service\MessagingAuthorizationChecker;
+use App\Service\MessagingNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -41,6 +42,7 @@ class MessagingGroupController extends AbstractController
         private readonly EtablissementEquipeRepository $equipe,
         private readonly ConversationRepository $conversations,
         private readonly MessagingAuthorizationChecker $authorization,
+        private readonly MessagingNotificationService $alerts,
     ) {
     }
 
@@ -177,6 +179,11 @@ class MessagingGroupController extends AbstractController
             }
             $this->em->persist($conversation);
             $this->em->flush();
+            foreach ($users as $member) {
+                if ($member->getId() !== $creator->getId()) {
+                    $this->alerts->groupCreated($conversation, $creator, $member);
+                }
+            }
 
             return new JsonResponse(['conversation' => $this->serializeConversation($conversation), 'created' => true], 201);
         } finally {
@@ -204,6 +211,7 @@ class MessagingGroupController extends AbstractController
             throw new BadRequestHttpException('Liste de membres invalide.');
         }
         $added = 0;
+        $addedUsers = [];
         foreach ($ids as $memberId) {
             $member = $this->em->getRepository(User::class)->find((string) $memberId);
             if (!$member instanceof User || $conversation->getParticipants()->contains($member)) {
@@ -216,10 +224,14 @@ class MessagingGroupController extends AbstractController
                 ->setRole(ConversationParticipant::ROLE_MEMBRE);
             $conversation->addParticipantRow($newRow);
             $this->em->persist($newRow);
+            $addedUsers[] = $member;
             $added++;
         }
         $conversation->setUpdatedAt(new \DateTimeImmutable());
         $this->em->flush();
+        foreach ($addedUsers as $member) {
+            $this->alerts->memberAdded($conversation, $user, $member);
+        }
 
         return new JsonResponse(['conversation' => $this->serializeConversation($conversation), 'added' => $added]);
     }

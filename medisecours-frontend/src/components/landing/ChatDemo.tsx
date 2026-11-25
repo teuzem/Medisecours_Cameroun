@@ -21,7 +21,7 @@ import { useDemoPlayback } from './useDemoPlayback'
 type Step = { label: string; title: string; text: string }
 type Message = { from: 'me' | 'doctor'; text?: string; time: string; photo?: boolean; seen?: boolean }
 
-const DOCTOR_PHOTO = '/images/landing/hero-consultation.jpg'
+const DOCTOR_PHOTO = '/images/landing/soins-salle.jpg'
 const PATIENT_PHOTO = '/images/landing/terrain-consultation.jpg'
 
 /** Le vrai fond WhatsApp, appliqué en tuile sur toute la zone de conversation. */

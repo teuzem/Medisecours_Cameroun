@@ -45,6 +45,7 @@ export default function MfaChallenge({
   const [method, setMethod] = useState<Method>(available[0] ?? 'totp')
   const [factorId, setFactorId] = useState<number>(challenge.mfaMethods.totp[0]?.id ?? 0)
   const [code, setCode] = useState('')
+  const [trustDevice, setTrustDevice] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [emailCodeSent, setEmailCodeSent] = useState(false)
@@ -80,6 +81,7 @@ export default function MfaChallenge({
         code: normalized,
         method: method === 'email' ? 'email' : method === 'recovery' ? 'recovery' : 'totp',
         factorId: method === 'totp' ? factorId : undefined,
+        trustDevice,
       })
       await onVerified(session)
     } catch (caught: unknown) {
@@ -256,6 +258,17 @@ export default function MfaChallenge({
                 aria-label={method === 'recovery' ? t('security.challenge.recoveryCodeLabel') : t('security.challenge.codeLabel')}
                 className="min-h-14 w-full rounded-lg border border-slate-200 bg-slate-50 px-4 text-center font-mono text-2xl font-semibold tracking-[0.35em] text-slate-900 outline-none transition placeholder:text-slate-300 focus:border-primary-500 focus:bg-white focus:ring-4 focus:ring-primary-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-mint-400"
               />
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-white/10 dark:bg-white/5">
+                <input
+                  type="checkbox"
+                  checked={trustDevice}
+                  onChange={(event) => setTrustDevice(event.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#0F8A6D]"
+                />
+                <span className="text-xs leading-5 text-slate-600 dark:text-slate-300">
+                  {t('security.challenge.trustDevice')}
+                </span>
+              </label>
               <button
                 type="submit"
                 disabled={loading || expired || (method === 'recovery' ? code.replace(/-/g, '').length !== 12 : code.length !== 6)}

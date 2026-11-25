@@ -71,7 +71,7 @@ export default function GlobalError({
             alignItems: 'flex-end',
             padding: '48px',
             backgroundImage:
-              'linear-gradient(180deg, rgba(12,31,56,0.85) 0%, rgba(18,41,74,0.5) 55%, rgba(12,31,56,0.92) 100%), url(/images/landing/hero-consultation.jpg)',
+              'linear-gradient(180deg, rgba(12,31,56,0.85) 0%, rgba(18,41,74,0.5) 55%, rgba(12,31,56,0.92) 100%), url(/images/landing/soins-salle.jpg)',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
           }}

@@ -22,6 +22,7 @@ final class SessionService
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         #[Autowire('%kernel.environment%')] private readonly string $environment,
+        private readonly TrustedDeviceService $trustedDevices,
     )
     {
     }
@@ -58,7 +59,10 @@ final class SessionService
             ->setCountry($this->nullableTruncate($device['country'] ?? null, 120))
             ->setCountryCode($this->nullableTruncate($device['countryCode'] ?? null, 10))
             ->setLastActiveAt($device['lastActiveAt'] ?? $now)
-            ->setIsTrusted((bool) ($device['isTrusted'] ?? false));
+            ->setIsTrusted(
+                (bool) ($device['isTrusted'] ?? false)
+                || $this->trustedDevices->isTrusted($user, $device['deviceFingerprint'] ?? null, $device['deviceSignal'] ?? null)
+            );
 
         $this->entityManager->persist($refreshToken);
 

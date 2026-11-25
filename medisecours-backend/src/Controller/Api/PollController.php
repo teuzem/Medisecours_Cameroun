@@ -9,6 +9,7 @@ use App\Entity\Message;
 use App\Entity\PollVote;
 use App\Entity\User;
 use App\Message\WebSocketNotification;
+use App\Service\MessagingNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -25,6 +26,7 @@ class PollController extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly MessageBusInterface $bus,
+        private readonly MessagingNotificationService $alerts,
     ) {
     }
 
@@ -78,6 +80,10 @@ class PollController extends AbstractController
 
         $result = $this->results($message, $user);
         $this->broadcast($message, $result);
+        $author = $message->getExpediteur();
+        if ($author instanceof User && $author->getId() !== $user->getId()) {
+            $this->alerts->pollVoted($message, $user, $author);
+        }
 
         return new JsonResponse($result);
     }
@@ -98,6 +104,10 @@ class PollController extends AbstractController
         }
         $result = $this->results($message, $user);
         $this->broadcast($message, $result);
+        $author = $message->getExpediteur();
+        if ($author instanceof User && $author->getId() !== $user->getId()) {
+            $this->alerts->pollVoted($message, $user, $author);
+        }
 
         return new JsonResponse($result);
     }

@@ -7,6 +7,7 @@ import { Sun, Moon, MessageCircle, UserCircle, LogOut, Home, MapPin, Cross, User
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/hooks/useAuth'
 import { useUnreadCount } from '@/hooks/useUnreadCount'
+import { useMessagingCounters } from '@/hooks/useMessagingCounters'
 import { useNotification } from '@/contexts/NotificationContext'
 import { useTheme } from '@/hooks/useTheme'
 import { resolveImgPath } from '@/lib/config'
@@ -28,8 +29,11 @@ export default function Navbar({ breadcrumb = true, showMobileBar = true }: { br
   const { t } = useTranslation()
   const pathname = usePathname()
   const router = useRouter()
-  const { unreadCount } = useUnreadCount()
-  const { notificationCount } = useNotification()
+  const { unreadCount: legacyUnreadCount } = useUnreadCount()
+  const counters = useMessagingCounters()
+  const unreadCount = counters.unreadMessages || legacyUnreadCount
+  const { notificationCount: contextNotificationCount } = useNotification()
+  const notificationCount = counters.unreadNotifications || contextNotificationCount
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)

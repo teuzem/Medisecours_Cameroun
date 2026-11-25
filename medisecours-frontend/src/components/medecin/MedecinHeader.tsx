@@ -98,7 +98,7 @@ export default function MedecinHeader() {
   const sevLabel = (level?: string) => { const k = severityLabelKey(level); return k ? t(k) : level }
   const estSurPageNotifications = pathname?.includes('/medecin/notifications')
   const {
-    notifications, notifLoading, notifOpen, notificationCount, msgDisplayCount,
+    notifications, notifLoading, notifOpen, notificationCount, msgDisplayCount, unreadCount,
     msgNotifications, msgLoading, msgOpen,
     openNotif, dismissNotif, clearAllNotifications, closeNotif,
     openMsg, dismissMsg, closeMsg,
@@ -276,9 +276,9 @@ export default function MedecinHeader() {
         title={t('medecin.sidebar.messages')}
       >
         <MessageCircle className="h-5 w-5 text-[#6B7280]" />
-        {msgDisplayCount > 0 && (
+        {(unreadCount || msgDisplayCount) > 0 && (
           <span className="absolute right-1.5 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#25D366] px-1 text-[11px] font-semibold leading-none text-white">
-            {msgDisplayCount > 99 ? '99+' : msgDisplayCount}
+            {(unreadCount || msgDisplayCount) > 99 ? '99+' : (unreadCount || msgDisplayCount)}
           </span>
         )}
       </button>

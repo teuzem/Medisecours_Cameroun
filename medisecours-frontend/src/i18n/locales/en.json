@@ -742,6 +742,25 @@
       "devices": "Devices",
       "activity": "Activity"
     },
+    "trustedDevices": {
+      "title": "Trusted devices",
+      "subtitle": "Approved devices stay recognised after sign-out or session revocation. Trust expires after six months.",
+      "trustCurrent": "Trust this device",
+      "empty": "No trusted device recorded.",
+      "active": "Active",
+      "inactive": "Revoked or expired",
+      "lastSeen": "Last activity: {{date}}",
+      "expires": "Expires on {{date}}",
+      "revoke": "Revoke",
+      "revokeAll": "Revoke every device",
+      "trusted": "This device is now recognised.",
+      "revoked": "Device revoked.",
+      "revokedAll": "All trusted devices have been revoked.",
+      "failed": "The action could not be completed. Try again shortly.",
+      "confirmTitle": "Approve this device",
+      "confirmIntro": "Enter your password to remember this device as trusted.",
+      "confirm": "Approve"
+    },
     "backToDashboard": "Back to dashboard",
     "loadError": "Unable to load your security information.",
     "retry": "Try again",
@@ -995,7 +1014,8 @@
         "account_deactivated": "Account deactivated",
         "account_reactivated": "Account reactivated",
         "account_closed": "Account closed",
-        "account_deletion_requested": "Deletion request recorded"
+        "account_deletion_requested": "Deletion request recorded",
+        "trusted_device_login": "Sign-in from a trusted device"
       }
     },
     "danger": {
@@ -1054,6 +1074,7 @@
       "emailSent": "Code sent. Check your inbox.",
       "codeLabel": "6-digit code",
       "recoveryCodeLabel": "Recovery code",
+      "trustDevice": "Trust this device for 6 months. You will not need this check again on this device.",
       "expiresIn": "Expires in {{time}}",
       "expired": "Verification session expired. Start signing in again.",
       "verify": "Verify and continue",

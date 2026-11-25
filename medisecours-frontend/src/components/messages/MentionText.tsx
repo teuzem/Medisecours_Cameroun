@@ -1,21 +1,37 @@
 'use client'
 
-/** Met en évidence les mentions @membre et @tous dans le contenu d'un message. */
+/** Met en évidence les mentions @membre/@tous et les occurrences recherchées. */
 
 import styles from './WhatsAppChat.module.css'
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-export default function MentionText({ text, mentions, detect }: { text: string; mentions: string[]; detect?: boolean }) {
+export default function MentionText({ text, mentions, detect, query }: {
+  text: string
+  mentions: string[]
+  detect?: boolean
+  query?: string
+}) {
   const tokens = detect ? (text.match(/@[^\s@]+/g) ?? []) : []
   const names = Array.from(new Set([...mentions, ...tokens].filter(Boolean))).sort((a, b) => b.length - a.length)
-  if (!names.length) return <>{text}</>
-  const regex = new RegExp(`(${names.map(escape).join('|')})`, 'g')
+  const needle = (query ?? '').trim()
+  if (!names.length && !needle) return <>{text}</>
+
+  const parts = names.length || needle
+    ? text.split(new RegExp(`(${[...names.map(escape), ...(needle ? [escape(needle)] : [])].join('|')})`, 'gi'))
+    : [text]
+
   return (
     <>
-      {text.split(regex).map((part, i) => names.includes(part)
-        ? <span key={i} className={styles.mention}>{part}</span>
-        : <span key={i}>{part}</span>)}
+      {parts.map((part, i) => {
+        if (needle && part.toLowerCase() === needle.toLowerCase()) {
+          return <mark key={i} className={styles.searchHit}>{part}</mark>
+        }
+        if (names.some((n) => n.toLowerCase() === part.toLowerCase())) {
+          return <span key={i} className={styles.mention}>{part}</span>
+        }
+        return <span key={i}>{part}</span>
+      })}
     </>
   )
 }

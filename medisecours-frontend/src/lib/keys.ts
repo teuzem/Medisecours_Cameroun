@@ -35,6 +35,9 @@ export const NOTIFICATIONS_KEY = '/api/notifications?itemsPerPage=100&order[crea
 /** Compteur léger des notifications persistées non lues. */
 export const UNREAD_NOTIFICATIONS_KEY = '/api/notifications/unread-count'
 
+/** Compteurs unifiés messagerie + notifications, partagés par tous les headers. */
+export const MESSAGING_COUNTERS_KEY = '/api/messaging/counters'
+
 /** Dashboard agrégé du médecin connecté. */
 export const DASHBOARD_KEY = '/api/me/dashboard'
 

@@ -31,6 +31,7 @@ import { registerPasskey } from '@/lib/webauthn'
 import { useWebAuthnSupported } from '@/hooks/useWebAuthnSupported'
 import PushNotificationsSettings from '@/components/settings/PushNotificationsSettings'
 import DangerZone from './DangerZone'
+import TrustedDevicesCard from './TrustedDevicesCard'
 
 type Locale = 'fr' | 'en'
 
@@ -1673,9 +1674,10 @@ export default function SecurityCenter({ backHref }: { backHref: string }) {
         <SecuritySettingsCard settings={overview.settings} onUpdated={updateSettingsLocally} />
       </div>
 
-      <div id="security-devices">
+      <div id="security-devices" className="space-y-5">
+        <TrustedDevicesCard />
         <PushNotificationsSettings />
-        <div className="mt-5"><SessionsCard /></div>
+        <SessionsCard />
       </div>
 
       <div id="security-activity"><AuditLogCard /></div>

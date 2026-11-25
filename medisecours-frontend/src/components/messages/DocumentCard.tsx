@@ -25,7 +25,7 @@ function sizeLabel(size?: number) {
   return `${Math.round(size / 1024)} Ko`
 }
 
-export default function DocumentCard({ message }: { message: ChatMessage }) {
+export default function DocumentCard({ message, onOpen }: { message: ChatMessage; onOpen?: () => void }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const url = message.media?.contentUrl ?? message.media?.['@id'] ?? ''
@@ -40,7 +40,7 @@ export default function DocumentCard({ message }: { message: ChatMessage }) {
   return (
     <div style={{ minWidth: 220, width: '100%' }}>
       {preview && <img src={preview} alt="" style={{ width: '100%', maxHeight: 150, objectFit: 'cover', borderRadius: 6, marginBottom: 6 }} />}
-      <a href={url} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: 12, textDecoration: 'none', color: '#111b21' }}>
+      <button type="button" onClick={onOpen} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', border: 'none', background: 'transparent', padding: 0, cursor: onOpen ? 'pointer' : 'default', textAlign: 'left', color: '#111b21' }}>
         <span style={{ width: 46, height: 46, borderRadius: 6, background: `${color}18`, color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, position: 'relative' }}>
           <Icon size={30} />
           <small style={{ position: 'absolute', bottom: 2, fontSize: 8, fontWeight: 800 }}>{ext.slice(0, 4)}</small>
@@ -49,7 +49,7 @@ export default function DocumentCard({ message }: { message: ChatMessage }) {
           <strong style={{ display: 'block', fontSize: 13.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</strong>
           <small style={{ display: 'block', color: '#667781', fontSize: 11.5, marginTop: 3 }}>{parts.join(' · ')}</small>
         </span>
-      </a>
+      </button>
       <button onClick={() => setOpen((v) => !v)} title={t('messaging.details', 'Détails')}
         style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', border: 'none', background: 'transparent', color: '#8696a0', cursor: 'pointer', padding: '4px 0' }}>
         <ChevronDown size={16} style={{ transform: open ? 'rotate(180deg)' : undefined }} />

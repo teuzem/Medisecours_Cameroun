@@ -34,11 +34,11 @@ type Tab = { label: string; icon: React.ComponentType<{ className?: string; 'ari
 /** Jeu de données réaliste : spécialités, établissements, services, disponibilités. */
 const DOCTORS = [
   { name: 'Dr Roger Ngono', spec: 'general', facility: 'central', service: 'consult', online: false, photo: '/images/home-doctor-visit.jpg', rating: '4,8', reviews: '128' },
-  { name: 'Dr Ngaïdé Amina', spec: 'dental', facility: 'central', service: 'emergency', online: true, photo: '/images/landing/hero-consultation.jpg', rating: '4,9', reviews: '96' },
+  { name: 'Dr Ngaïdé Amina', spec: 'dental', facility: 'central', service: 'emergency', online: true, photo: '/images/landing/soins-salle.jpg', rating: '4,9', reviews: '96' },
   { name: 'Dr Léa Fogue', spec: 'cardio', facility: 'general', service: 'consult', online: false, photo: '/images/landing/soins-ophtalmologie.jpg', rating: '4,7', reviews: '74' },
   { name: 'Dr Paul Mbarga', spec: 'dental', facility: 'general', service: 'hygiene', online: false, photo: '/images/landing/terrain-consultation.jpg', rating: '4,6', reviews: '52' },
   { name: 'Dr Clarisse Ewane', spec: 'dermato', facility: 'chu', service: 'consult', online: true, photo: '/images/landing/soins-infirmiere.jpg', rating: '4,8', reviews: '61' },
-  { name: 'Dr Jean-Pierre Fotso', spec: 'dental', facility: 'chu', service: 'emergency', online: false, photo: '/images/landing/hero-equipes.jpg', rating: '4,5', reviews: '39' },
+  { name: 'Dr Jean-Pierre Fotso', spec: 'dental', facility: 'chu', service: 'emergency', online: false, photo: '/images/landing/soins-infirmiere.jpg', rating: '4,5', reviews: '39' },
   { name: 'Dr Madeleine Etoundi', spec: 'pediatric', facility: 'central', service: 'maternity', online: true, photo: '/images/landing/soins-kangourou.jpg', rating: '4,9', reviews: '88' },
   { name: 'Dr Aristide Nkoulou', spec: 'surgery', facility: 'chu', service: 'consult', online: false, photo: '/images/doctor_illustration.png', rating: '4,6', reviews: '43' },
 ]

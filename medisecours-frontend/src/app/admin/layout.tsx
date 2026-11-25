@@ -34,6 +34,7 @@ import { useAuth } from '../../hooks/useAuth'
 import api from '../../api/axios'
 import useSWR from 'swr'
 import { fetcher } from '../../lib/fetcher'
+import { useMessagingCounters } from '../../hooks/useMessagingCounters'
 import LoadingSpinner from '../../components/ui/LoadingSpinner'
 import NotificationBell from '../../components/ui/NotificationBell'
 import DashboardThemeToggle from '../../components/ui/DashboardThemeToggle'
@@ -178,6 +179,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     || pathname === '/admin/verification-personnel'
   const [mobileOpen, setMobileOpen] = useState(false)
   const [now, setNow] = useState(new Date())
+  const counters = useMessagingCounters()
   const [pendingCount, setPendingCount] = useState(0)
   const [reportCount, setReportCount] = useState(0)
 
@@ -514,7 +516,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   <GlobalSearch />
                   <DashboardThemeToggle />
                   <LanguageSwitcher />
-                  <NotificationBell count={pendingCount} href="/admin/medecins" badgeColor="#10B981" dotColor="#10B981" />
+                  <NotificationBell count={counters.unreadNotifications} href="/notifications" badgeColor="#10B981" dotColor="#10B981" />
                   <DashboardProfileMenu
                     name={fullName}
                     avatarName={fullName}

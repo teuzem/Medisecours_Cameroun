@@ -40,6 +40,7 @@ import { destinationForUser } from '@/lib/auth-routing'
 import { fetcher } from '@/lib/fetcher'
 import { useMaternityAccess } from '@/lib/maternityAccess'
 import { UNREAD_MESSAGES_KEY, UNREAD_NOTIFICATIONS_KEY } from '@/lib/keys'
+import { useMessagingCounters } from '@/hooks/useMessagingCounters'
 
 type NavItem = {
   href: string
@@ -271,8 +272,9 @@ function PatientShell({ children }: { children: React.ReactNode }) {
   })
   const { materniteEntitled, vaccinationsEntitled } = useMaternityAccess()
 
-  const unreadMessages = Number((unread as { unreadCount?: number })?.unreadCount ?? 0)
-  const unreadNotifCount = Number((unreadNotifications as { unreadCount?: number })?.unreadCount ?? 0)
+  const counters = useMessagingCounters()
+  const unreadMessages = counters.unreadMessages || Number((unread as { unreadCount?: number })?.unreadCount ?? 0)
+  const unreadNotifCount = counters.unreadNotifications || Number((unreadNotifications as { unreadCount?: number })?.unreadCount ?? 0)
   const fullName = `${user?.prenom ?? ''} ${user?.nom ?? ''}`.replace(/\s+/g, ' ').trim()
 
   const previousPath = useRef(pathname)

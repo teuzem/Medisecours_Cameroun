@@ -352,7 +352,8 @@
       "minutesAgo": "Il y a {{count}} min",
       "hoursAgo": "Il y a {{count}} h",
       "daysAgo": "Il y a {{count}} j",
-      "monthsAgo": "Il y a {{count}} mois"
+      "monthsAgo": "Il y a {{count}} mois",
+      "unreadCount_one": "{{count}} notification non lue"
     },
     "settings": {
       "redirecting": "Redirection…",

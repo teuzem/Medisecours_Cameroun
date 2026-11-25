@@ -20,6 +20,7 @@ import { useMessaging, type ChatConversation, type ChatMessage } from '@/hooks/u
 import { useNotification } from '@/contexts/NotificationContext'
 import api from '@/api/axios'
 import { resolveImgPath } from '@/lib/config'
+import DocumentPreviewModal from '@/components/documents/DocumentPreviewModal'
 import UserAvatar from './UserAvatar'
 import AttachmentMenu from './AttachmentMenu'
 import ContactPickerModal, { type SharedContact } from './ContactPickerModal'
@@ -39,6 +40,7 @@ import PhotoGallery, { type GalleryImage } from './PhotoGallery'
 import ForwardModal from './ForwardModal'
 import ExpandableText from './ExpandableText'
 import MentionPicker from './MentionPicker'
+import MentionText from './MentionText'
 import { downloadMessage, messageItems } from './downloadMessage'
 import styles from './WhatsAppChat.module.css'
 
@@ -63,7 +65,7 @@ function mediaUrl(m: ChatMessage) { return m.media?.contentUrl ?? m.media?.['@id
 export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (message: string, kind?: 'success' | 'error') => void }) {
   const { t } = useTranslation()
   const { user } = useAuth()
-  const { subscribeToMessages } = useNotification()
+  const { subscribeToMessages, setActiveConversationId } = useNotification()
   const meId = String(user?.id ?? '')
 
   const [activeId, setActiveId] = useState<number | null>(null)
@@ -104,6 +106,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [expandedBubbles, setExpandedBubbles] = useState<number[]>([])
   const [textLimits, setTextLimits] = useState<Record<number, number>>({})
   const [notifUnread, setNotifUnread] = useState(0)
+  const [previewDoc, setPreviewDoc] = useState<{ url: string; name?: string; mimeType?: string; size?: number } | null>(null)
   const mentionIdsRef = useRef<string[]>([])
   const mentionAllRef = useRef(false)
   const textRef = useRef<HTMLTextAreaElement>(null)
@@ -275,6 +278,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   }), [activeId, refresh, resultsPoll, subscribeToMessages])
 
   useEffect(() => {
+    // Le conversation ouverte ne doit plus incrémenter le badge global.
+    setActiveConversationId(activeId === null ? null : String(activeId))
     if (activeId && messages.length) {
       const other = [...messages].reverse().find((m) => String(m.expediteur?.id) !== meId)
       void markAsRead(activeId, other?.id)
@@ -377,15 +382,39 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     } catch { notify?.(t('messaging.attachError', 'Pièce jointe refusée.'), 'error') }
   }
 
-  const runSearch = async (q: string) => {
-    if (!activeId || q.trim().length < 2) { setResults([]); return }
+  const autoResize = useCallback((el: HTMLTextAreaElement | null) => {
+    if (!el) return
+    el.style.height = 'auto'
+    const next = Math.min(el.scrollHeight, 120)
+    el.style.height = `${next}px`
+    el.style.overflowY = el.scrollHeight > 120 ? 'auto' : 'hidden'
+  }, [])
+
+  useEffect(() => { autoResize(textRef.current) }, [draft, autoResize])
+
+  const scrollTo = useCallback((id: number) => {
+    document.getElementById(`msg-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [])
+
+  const runSearch = useCallback(async (q: string) => {
+    if (!activeId || q.trim().length < 2) { setResults([]); setResultIdx(0); return }
     try {
       const items = await apiSearch(q.trim(), activeId)
       setResults(items); setResultIdx(0)
       if (items[0]) scrollTo(items[0].id)
     } catch { setResults([]) }
-  }
-  const scrollTo = (id: number) => document.getElementById(`msg-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [activeId, apiSearch, scrollTo])
+
+  useEffect(() => {
+    if (!chatSearchOpen) return
+    const q = chatSearch.trim()
+    if (q.length < 2) {
+      const clear = setTimeout(() => { setResults([]); setResultIdx(0) }, 0)
+      return () => clearTimeout(clear)
+    }
+    const timer = setTimeout(() => { void runSearch(q) }, 250)
+    return () => clearTimeout(timer)
+  }, [chatSearch, chatSearchOpen, runSearch])
 
   const visible = conversations.filter((c) => {
     const q = search.trim().toLowerCase()
@@ -477,7 +506,12 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           {m.typeMessage === 'IMAGE' && m.media && <img src={mediaUrl(m)} alt="" className={styles.mediaImg} />}
           {m.typeMessage === 'VIDEO' && m.media && <video src={mediaUrl(m)} controls playsInline style={{ maxWidth: '100%', borderRadius: 6 }} />}
           {m.typeMessage === 'VOIX' && m.media && <VoicePlayer src={mediaUrl(m)} duration={m.dureeVoix} bars={(m.payload?.wave as number[]) ?? undefined} />}
-          {m.typeMessage === 'FICHIER' && m.media && <DocumentCard message={m} />}
+          {m.typeMessage === 'FICHIER' && m.media && (
+            <DocumentCard message={m} onOpen={() => setPreviewDoc({
+              url: mediaUrl(m), name: m.media?.originalName ?? undefined,
+              mimeType: m.media?.mimeType ?? undefined, size: m.media?.size ?? undefined,
+            })} />
+          )}
           {m.typeMessage === 'LOCALISATION' && m.payload && (() => {
             const lat = Number(m.payload.latitude)
             const lng = Number(m.payload.longitude)
@@ -517,7 +551,9 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                   <UserAvatar user={m.expediteur as any} size={28} />
                   <strong style={{ fontSize: 12.5, color: '#e11d48' }}>{author || t('messaging.unknown', 'Inconnu')}</strong>
                 </div>
-                <strong style={{ fontSize: 15, color: '#111b21', display: 'block', marginBottom: 4 }}>{String(m.payload.question ?? '')}</strong>
+                <strong style={{ fontSize: 15, color: '#111b21', display: 'block', marginBottom: 4 }}>
+                  <MentionText text={String(m.payload.question ?? '')} mentions={[]} query={chatSearchOpen ? chatSearch : ''} />
+                </strong>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#667781', fontSize: 12, marginBottom: 12 }}>
                   <Eye size={14} /> {multiple ? t('messaging.selectSeveral', 'Sélectionnez une ou plusieurs options') : t('messaging.selectOne', 'Sélectionnez une option')}
                 </div>
@@ -607,6 +643,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               )}
               <ExpandableText text={m.contenu ?? ''} mentions={mentionNames}
                 detectMentions={!!m.payload?.mentions || !!m.payload?.mentionAll}
+                query={chatSearchOpen ? chatSearch : ''}
                 expanded={expandedBubbles.includes(m.id)} limit={textLimits[m.id]}
                 onMore={(next) => setTextLimits((s) => ({ ...s, [m.id]: next }))}
                 className={styles.bubbleText} />
@@ -763,7 +800,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             {chatSearchOpen && (
               <div style={{ position: 'relative', zIndex: 4, background: '#fff', padding: '8px 14px', display: 'flex', gap: 8, alignItems: 'center', borderBottom: '1px solid #e9edef' }}>
                 <Search size={16} color="#8696a0" />
-                <input autoFocus value={chatSearch} onChange={(e) => { setChatSearch(e.target.value); void runSearch(e.target.value) }} placeholder={t('messaging.searchInChatPlaceholder', 'Rechercher dans la conversation')} style={{ flex: 1, border: 'none', outline: 'none', fontSize: 13 }} />
+                <input autoFocus value={chatSearch} onChange={(e) => setChatSearch(e.target.value)} placeholder={t('messaging.searchInChatPlaceholder', 'Rechercher dans la conversation')} style={{ flex: 1, border: 'none', outline: 'none', fontSize: 13 }} />
                 <button className={styles.iconBtn} onClick={() => { const p = results[resultIdx - 1]; if (p) { setResultIdx(resultIdx - 1); scrollTo(p.id) } }} disabled={resultIdx <= 0}><ChevronLeft size={17} /></button>
                 <span style={{ fontSize: 11, color: '#667781' }}>{results.length ? `${resultIdx + 1}/${results.length}` : '0/0'}</span>
                 <button className={styles.iconBtn} onClick={() => { const n = results[resultIdx + 1]; if (n) { setResultIdx(resultIdx + 1); scrollTo(n.id) } }} disabled={resultIdx >= results.length - 1}><ChevronRight size={17} /></button>
@@ -892,6 +929,13 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           </div>
         )
       })()}
+      <DocumentPreviewModal
+        open={previewDoc !== null}
+        onClose={() => setPreviewDoc(null)}
+        src={previewDoc?.url ?? null}
+        fileName={previewDoc?.name ?? null}
+        mimeType={previewDoc?.mimeType ?? null}
+      />
       {forwardFor && (
         <ForwardModal conversations={conversations} excludeId={activeId} onClose={() => setForwardFor(null)}
           onForward={async (ids) => {

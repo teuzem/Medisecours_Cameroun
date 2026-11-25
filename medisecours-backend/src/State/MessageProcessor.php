@@ -16,6 +16,7 @@ use App\Entity\ConversationParticipant;
 use App\Message\WebSocketNotification;
 use App\Repository\ConversationRepository;
 use App\Service\MessagingAuthorizationChecker;
+use App\Service\MessagingNotificationService;
 use App\Service\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -35,6 +36,7 @@ class MessageProcessor implements ProcessorInterface
         private readonly NotificationService $notificationService,
         private readonly ConversationRepository $conversations,
         private readonly MessagingAuthorizationChecker $authorization,
+        private readonly MessagingNotificationService $alerts,
     ) {
     }
 
@@ -126,21 +128,7 @@ class MessageProcessor implements ProcessorInterface
             $conv?->setDernierMessage($result);
             foreach ($conv?->getParticipants() ?? [] as $participant) {
                 if ($participant !== $result->getExpediteur()) {
-                    $messageLink = $participant instanceof Medecin
-                        ? '/medecin/messages?conversation=' . $conv?->getId()
-                        : '/patient/messages?conversation=' . $conv?->getId();
-                    $senderName = trim(sprintf(
-                        '%s %s',
-                        (string) $result->getExpediteur()?->getPrenom(),
-                        (string) $result->getExpediteur()?->getNom(),
-                    ));
-                    $this->notificationService->create(
-                        $participant,
-                        'message_received',
-                        $senderName !== '' ? 'Message de ' . $senderName : 'Nouveau message',
-                        $this->messagePreview($result),
-                        $messageLink,
-                    );
+                    $this->alerts->messageReceived($result, $participant);
                 }
             }
 
@@ -165,20 +153,8 @@ class MessageProcessor implements ProcessorInterface
                 }
             }
             if ($targets !== [] && $conv !== null) {
-                $senderName = trim(sprintf(
-                    '%s %s',
-                    (string) $result->getExpediteur()?->getPrenom(),
-                    (string) $result->getExpediteur()?->getNom(),
-                ));
                 foreach ($targets as $target) {
-                    $this->notificationService->create(
-                        $target,
-                        'message_mention',
-                        $senderName !== '' ? $senderName . ' vous a mentionné' : 'Vous avez été mentionné',
-                        $this->messagePreview($result),
-                        ($target instanceof Medecin ? '/medecin/messages?conversation=' : '/patient/messages?conversation=') . $conv->getId(),
-                        ['tag' => 'mention-' . $result->getId()],
-                    );
+                    $this->alerts->mention($result, $target);
                 }
             }
 
@@ -187,24 +163,6 @@ class MessageProcessor implements ProcessorInterface
         }
 
         return $result;
-    }
-
-    private function messagePreview(Message $message): string
-    {
-        $content = preg_replace('/\s+/u', ' ', trim((string) $message->getContenu())) ?? '';
-        if ($content !== '') {
-            return mb_strlen($content) > 180
-                ? mb_substr($content, 0, 177) . '...'
-                : $content;
-        }
-
-        return match ($message->getTypeMessage()) {
-            Message::TYPE_VOIX => 'Vous avez reçu un message vocal.',
-            Message::TYPE_IMAGE => 'Vous avez reçu une image.',
-            Message::TYPE_VIDEO => 'Vous avez reçu une vidéo.',
-            Message::TYPE_FICHIER => 'Vous avez reçu un fichier.',
-            default => 'Vous avez reçu un nouveau message.',
-        };
     }
 
     private function notifyWebSocket(Message $message): void

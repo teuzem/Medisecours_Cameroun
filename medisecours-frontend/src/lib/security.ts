@@ -262,6 +262,7 @@ export async function verifyMfaLogin(payload: {
   code: string
   method: 'totp' | 'recovery' | 'email'
   factorId?: number
+  trustDevice?: boolean
 }): Promise<{ token: string; user: unknown; mfaVerified: boolean }> {
   const { data } = await api.post('/api/auth/mfa/verify', payload, {
     headers: { 'Content-Type': 'application/json', ...await deviceSignalHeaders() },

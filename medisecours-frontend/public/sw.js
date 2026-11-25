@@ -174,6 +174,11 @@ self.addEventListener('push', (event) => {
     data: { url: data.url || '/notifications', appName },
   };
   event.waitUntil(self.registration.showNotification(data.title || appName, options));
+  // La page ouverte (même masquée) rafraîchit ses compteurs dès que le push
+  // arrive : les badges restent justes sans attendre un focus ou un WebSocket.
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    .then((clients) => clients.forEach((client) => client.postMessage({ type: 'messaging-counters-refresh' })))
+    .catch(() => undefined));
 });
 
 self.addEventListener('notificationclick', (event) => {

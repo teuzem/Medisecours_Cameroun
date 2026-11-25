@@ -8,10 +8,12 @@ use App\Entity\SecurityChallenge;
 use App\Entity\User;
 use App\Entity\UserSecurityKey;
 use App\Service\AuthSessionFactory;
+use App\Service\DeviceParser;
 use App\Service\MfaVerificationService;
 use App\Service\SecurityAuditService;
 use App\Service\SecurityChallengeService;
 use App\Service\SecurityMailerService;
+use App\Service\TrustedDeviceService;
 use App\Service\WebAuthnService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -37,6 +39,8 @@ class AuthMfaController extends AbstractController
         private readonly SecurityMailerService $securityMailer,
         private readonly WebAuthnService $webAuthn,
         private readonly EntityManagerInterface $entityManager,
+        private readonly TrustedDeviceService $trustedDevices,
+        private readonly DeviceParser $deviceParser,
     ) {
     }
 
@@ -100,6 +104,23 @@ class AuthMfaController extends AbstractController
 
         if (!$this->challenges->consume($challenge)) {
             return new JsonResponse(['error' => 'Session de vérification invalide ou expirée.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        if (isset($data['trustDevice']) && (bool) $data['trustDevice']) {
+            $rawSignal = $request->headers->get('x-device-signal');
+            $signal = is_string($rawSignal) && preg_match('/^[a-f0-9]{64}$/i', $rawSignal) === 1
+                ? strtolower($rawSignal)
+                : null;
+            $parsed = $this->deviceParser->parse($request->headers->get('User-Agent') ?? '', $signal);
+            $this->trustedDevices->trust($user, [
+                'fingerprint' => $parsed['fingerprint'] ?? null,
+                'signal' => $signal,
+                'label' => trim(($parsed['browser'] ?? 'Navigateur') . ' sur ' . ($parsed['os'] ?? 'système inconnu')),
+                'browser' => $parsed['browser'] ?? null,
+                'os' => $parsed['os'] ?? null,
+                'deviceType' => $parsed['deviceType'] ?? null,
+            ]);
+            $this->audit->log($user, 'session_trusted', $request);
         }
 
         $session = $this->sessionFactory->issueFullSession($user, $request, $auditAction ?? 'login');

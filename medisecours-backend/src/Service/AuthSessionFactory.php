@@ -31,6 +31,7 @@ final class AuthSessionFactory
         private readonly GeoIpService $geoIp,
         private readonly WebSocketNotifier $notifier,
         private readonly EntityManagerInterface $entityManager,
+        private readonly TrustedDeviceService $trustedDevices,
     ) {
     }
 
@@ -42,9 +43,16 @@ final class AuthSessionFactory
     public function buildLoginResult(User $user, Request $request): array
     {
         $userAgent = $request->headers->get('User-Agent');
-        $parsed = $this->deviceParser->parse(is_string($userAgent) ? $userAgent : null);
+        $rawSignal = $request->headers->get('x-device-signal');
+        $signal = is_string($rawSignal) && preg_match('/^[a-f0-9]{64}$/i', $rawSignal) === 1
+            ? strtolower($rawSignal)
+            : null;
+        $parsed = $this->deviceParser->parse(is_string($userAgent) ? $userAgent : null, $signal);
+        $deviceTrusted = $this->trustedDevices->isTrusted($user, $parsed['fingerprint'] ?? null, $signal);
 
-        if ($this->mfaVerification->isEnabled($user)) {
+        // Un appareil déjà approuvé ne repasse pas par la double authentification :
+        // c'est le comportement attendu d'un appareil de confiance.
+        if ($this->mfaVerification->isEnabled($user) && !$deviceTrusted) {
             $challenge = $this->challenges->create($user, \App\Entity\SecurityChallenge::PURPOSE_MFA_LOGIN);
             $this->audit->log($user, 'mfa_challenged', $request);
 
@@ -54,6 +62,10 @@ final class AuthSessionFactory
                 'mfaExpiresAt' => $challenge['expiresAt']->getTimestamp(),
                 'mfaMethods' => $this->mfaVerification->methodsFor($user, $this->securityMailer->isEnabled()),
             ];
+        }
+
+        if ($deviceTrusted) {
+            $this->audit->log($user, 'trusted_device_login', $request);
         }
 
         return $this->issueFullSession($user, $request);

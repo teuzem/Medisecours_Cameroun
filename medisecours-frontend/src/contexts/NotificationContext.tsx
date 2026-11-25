@@ -23,6 +23,7 @@ import PushPermissionGate from '../components/settings/PushPermissionGate'
 import i18n, { changeLanguage } from '../i18n'
 import {
   CONVERSATIONS_KEY,
+  MESSAGING_COUNTERS_KEY,
   NOTIFICATIONS_KEY,
   UNREAD_MESSAGES_KEY,
   UNREAD_NOTIFICATIONS_KEY,
@@ -416,8 +417,8 @@ useEffect(() => {
       })
       .finally(() => {
         conversationReadRequests.current.delete(normalizedId)
-        globalMutate(UNREAD_MESSAGES_KEY)
-        globalMutate(UNREAD_NOTIFICATIONS_KEY)
+        globalMutate(UNREAD_MESSAGES_KEY); globalMutate(MESSAGING_COUNTERS_KEY)
+        globalMutate(UNREAD_NOTIFICATIONS_KEY); globalMutate(MESSAGING_COUNTERS_KEY)
         globalMutate(NOTIFICATIONS_KEY)
         globalMutate(CONVERSATIONS_KEY)
       })
@@ -499,7 +500,7 @@ useEffect(() => {
         return
       }
 
-      globalMutate(UNREAD_NOTIFICATIONS_KEY)
+      globalMutate(UNREAD_NOTIFICATIONS_KEY); globalMutate(MESSAGING_COUNTERS_KEY)
       globalMutate(NOTIFICATIONS_KEY)
 
       // 5. Compteur unread - revalidate:true pour sync serveur
@@ -514,7 +515,7 @@ useEffect(() => {
     onMessageRead: (payload: any) => {
       messageHandlers.current.forEach((h) => h({ _type: 'message_read', ...payload }))
       // Revalide le compteur pour récupérer la vraie valeur serveur
-      globalMutate(UNREAD_MESSAGES_KEY)
+      globalMutate(UNREAD_MESSAGES_KEY); globalMutate(MESSAGING_COUNTERS_KEY)
     },
     onUserOnline: (payload: any) => {
       if (payload?.userId) {
@@ -624,7 +625,7 @@ useEffect(() => {
     // revalide le compteur de notifications et fait carillonner l'appareil.
     onRappelSante: (_payload: any) => {
       playChime()
-      globalMutate(UNREAD_NOTIFICATIONS_KEY)
+      globalMutate(UNREAD_NOTIFICATIONS_KEY); globalMutate(MESSAGING_COUNTERS_KEY)
       globalMutate(NOTIFICATIONS_KEY)
       globalMutate((key: string) => typeof key === 'string'
         && (key.startsWith('/api/patient/rappels') || key.startsWith('/api/patient/vaccinations') || key.startsWith('/api/patient/maternite')))
@@ -634,7 +635,7 @@ useEffect(() => {
     // immédiatement, sans attendre le polling.
     onNotificationReceived: (_payload: { id?: string; type?: string; title?: string; body?: string }) => {
       playChime()
-      globalMutate(UNREAD_NOTIFICATIONS_KEY)
+      globalMutate(UNREAD_NOTIFICATIONS_KEY); globalMutate(MESSAGING_COUNTERS_KEY)
       globalMutate(NOTIFICATIONS_KEY)
     },
   })
@@ -732,7 +733,7 @@ useEffect(() => {
     } catch (err) {
       console.error('[clearAllNotifications] Erreur:', err)
       setNotifications(previousNotifications)
-      globalMutate(UNREAD_NOTIFICATIONS_KEY)
+      globalMutate(UNREAD_NOTIFICATIONS_KEY); globalMutate(MESSAGING_COUNTERS_KEY)
       globalMutate(NOTIFICATIONS_KEY)
     }
   }, [notifications])
@@ -758,6 +759,22 @@ useEffect(() => {
       // API absente ou refusée : le badge reste facultatif.
     }
   }, [notificationCount])
+
+  // Quand une notification Push arrive pendant que l'onglet est masqué, le
+  // service worker prévient la page : on rafraîchit tous les compteurs au retour.
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return
+    const controller = navigator.serviceWorker as ServiceWorkerContainer
+    const onMessage = (event: MessageEvent) => {
+      if (event.data?.type !== 'messaging-counters-refresh') return
+      globalMutate(MESSAGING_COUNTERS_KEY)
+      globalMutate(UNREAD_MESSAGES_KEY)
+      globalMutate(UNREAD_NOTIFICATIONS_KEY)
+      globalMutate(NOTIFICATIONS_KEY)
+    }
+    controller.addEventListener('message', onMessage)
+    return () => controller.removeEventListener('message', onMessage)
+  }, [])
 
   const msgDisplayCount = msgItems.length
 

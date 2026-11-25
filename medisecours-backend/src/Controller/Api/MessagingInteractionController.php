@@ -14,7 +14,9 @@ use App\Entity\Reaction;
 use App\Entity\User;
 use App\Message\WebSocketNotification;
 use App\Repository\MessageRepository;
+use App\Repository\NotificationRepository;
 use App\Service\MessagingAuthorizationChecker;
+use App\Service\MessagingNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -40,6 +42,8 @@ class MessagingInteractionController extends AbstractController
         private readonly MessageRepository $messages,
         private readonly MessagingAuthorizationChecker $authorization,
         private readonly MessageBusInterface $bus,
+        private readonly NotificationRepository $notificationRepository,
+        private readonly MessagingNotificationService $alerts,
     ) {
     }
 
@@ -101,12 +105,21 @@ class MessagingInteractionController extends AbstractController
             }
         }
 
+        // Les notifications « message reçu » de cette conversation deviennent
+        // obsolètes : on les marque lues pour que les compteurs restent justes.
+        $notificationMarkedCount = 0;
+        foreach ($this->notificationRepository->findUnreadMessageNotificationsForConversation($user, $conversation) as $notification) {
+            $notification->setReadAt($now);
+            $notificationMarkedCount++;
+        }
+
         $this->em->flush();
 
         // Accusé de lecture vers l'expéditeur du dernier message lu.
         if ($lastReadId !== null) {
             $last = $this->em->getRepository(Message::class)->find($lastReadId);
             if ($last instanceof Message && $last->getExpediteur() !== null) {
+                $this->alerts->read($last, $user);
                 $this->bus->dispatch(new WebSocketNotification(
                     event: 'message_read',
                     payload: [
@@ -124,6 +137,7 @@ class MessagingInteractionController extends AbstractController
         return new JsonResponse([
             'conversationId' => $id,
             'markedCount' => $marked,
+            'notificationMarkedCount' => $notificationMarkedCount,
             'lastReadAt' => $now->format('c'),
         ]);
     }
@@ -164,6 +178,9 @@ class MessagingInteractionController extends AbstractController
             'emoji' => $emoji,
             'action' => $action,
         ]);
+        if ($action === 'ajout') {
+            $this->notifyOthers($message, $user, fn (User $recipient) => $this->alerts->reaction($message, $user, $emoji, $recipient));
+        }
 
         return new JsonResponse(['ok' => true, 'action' => $action, 'emoji' => $emoji]);
     }
@@ -205,6 +222,7 @@ class MessagingInteractionController extends AbstractController
             'contenu' => $contenu,
             'modifieAt' => $message->getModifieAt()?->format('c'),
         ]);
+        $this->notifyOthers($message, $user, fn (User $recipient) => $this->alerts->edited($message, $user, $recipient));
 
         return new JsonResponse(['ok' => true, 'contenu' => $contenu]);
     }
@@ -275,6 +293,7 @@ class MessagingInteractionController extends AbstractController
             'mode' => 'pour_tous',
             'supprimePourTousAt' => $now->format('c'),
         ]);
+        $this->notifyOthers($message, $user, fn (User $recipient) => $this->alerts->deleted($message, $user, $recipient, true));
 
         return new JsonResponse(['ok' => true, 'mode' => 'pour_tous']);
     }
@@ -327,10 +346,10 @@ class MessagingInteractionController extends AbstractController
             ->join('m.conversation', 'c')
             ->join('c.participants', 'p')
             ->where('p = :user')
-            ->andWhere('m.contenu LIKE :q')
+            ->andWhere('LOWER(m.contenu) LIKE :q')
             ->andWhere('m.supprimePourTousAt IS NULL')
             ->setParameter('user', $user)
-            ->setParameter('q', '%' . $q . '%')
+            ->setParameter('q', '%' . mb_strtolower($q) . '%')
             ->orderBy('m.createdAt', 'DESC')
             ->setMaxResults(50);
         if ($conversationId) {
@@ -380,6 +399,20 @@ class MessagingInteractionController extends AbstractController
         }
 
         return $message;
+    }
+
+    /** @param callable(User): void $notify */
+    private function notifyOthers(Message $message, User $sender, callable $notify): void
+    {
+        $conversation = $message->getConversation();
+        if ($conversation === null) {
+            return;
+        }
+        foreach ($conversation->getParticipants() as $participant) {
+            if ($participant instanceof User && $participant->getId() !== $sender->getId()) {
+                $notify($participant);
+            }
+        }
     }
 
     private function broadcastToConversation(Message $message, string $event, array $payload): void

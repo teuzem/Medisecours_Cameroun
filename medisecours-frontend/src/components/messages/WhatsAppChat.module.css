@@ -219,6 +219,8 @@
 .seeMore { border: none; background: transparent; color: #00a884; font-weight: 700; font-size: inherit; cursor: pointer; padding: 0; display: inline; }
 .seeMore:hover { text-decoration: underline; }
 .mention { color: #00a884; font-weight: 700; background: rgba(0, 168, 132, .08); border-radius: 3px; padding: 0 2px; }
+.searchHit { background: #ffe08a; color: #111b21; border-radius: 3px; padding: 0 1px; }
+.searchHitActive { background: #ffb74d; }
 .expandChevron {
   position: absolute;
   top: -2px;
@@ -350,7 +352,7 @@
 }
 .micBtn { background: #00a884; color: #fff; }
 .composerBox { flex: 1; display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 20px; padding: 6px 14px; min-height: 42px; }
-.textInput { flex: 1; border: none; outline: none; resize: none; font-size: 14.5px; color: #111b21; max-height: 100px; background: transparent; line-height: 1.4; }
+.textInput { flex: 1; border: none; outline: none; resize: none; font-size: 14.5px; color: #111b21; height: 24px; max-height: 120px; background: transparent; line-height: 1.4; overflow-y: hidden; }
 .textInput::placeholder { color: #8696a0; }
 .sendBtn { width: 38px; height: 38px; border: none; border-radius: 50%; background: #00a884; color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
 .sendBtn:disabled { background: #e9edef; color: #aeb8bd; cursor: default; }

@@ -12,6 +12,7 @@ import {
   BadgeCheck,
   BedDouble,
   Bell,
+  MessageCircle,
   BookOpen,
   CalendarDays,
   ClipboardList,
@@ -49,6 +50,7 @@ import { usePhotoSrc } from '@/hooks/usePhotoSrc'
 import { destinationForUser } from '@/lib/auth-routing'
 import { fetcher } from '@/lib/fetcher'
 import { UNREAD_NOTIFICATIONS_KEY } from '@/lib/keys'
+import { useMessagingCounters } from '@/hooks/useMessagingCounters'
 
 type NavItem = {
   href: string
@@ -344,7 +346,8 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
   const { data: unreadNotifs } = useSWR(UNREAD_NOTIFICATIONS_KEY, fetcher, {
     revalidateOnFocus: true,
   })
-  const unreadNotifications = Number((unreadNotifs as { unreadCount?: number })?.unreadCount ?? 0)
+  const counters = useMessagingCounters()
+  const unreadNotifications = counters.unreadNotifications || Number((unreadNotifs as { unreadCount?: number })?.unreadCount ?? 0)
 
   useEffect(() => {
     if (!mounted) return
@@ -633,6 +636,19 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" aria-hidden="true" />
               {t('personnel.layout.enLigne')}
             </span>
+            <Link
+              href="/personnel/chat"
+              className="relative grid h-9 w-9 place-items-center rounded-full border border-[var(--dashboard-border)] bg-[var(--dashboard-surface)] text-[var(--dashboard-text-muted)] transition hover:text-[var(--dashboard-text)]"
+              aria-label={t('messaging.title')}
+              title={t('messaging.title')}
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              {counters.unreadMessages > 0 ? (
+                <span className="absolute -right-1 -top-1 inline-flex min-w-[20px] items-center justify-center rounded-full bg-[#25D366] px-1 text-[10px] font-semibold leading-[18px] text-white">
+                  {counters.unreadMessages > 99 ? '99+' : counters.unreadMessages}
+                </span>
+              ) : null}
+            </Link>
             <Link
               href="/personnel/notifications"
               className="relative grid h-9 w-9 place-items-center rounded-full border border-[var(--dashboard-border)] bg-[var(--dashboard-surface)] text-[var(--dashboard-text-muted)] transition hover:text-[var(--dashboard-text)]"

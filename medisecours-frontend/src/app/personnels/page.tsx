@@ -175,7 +175,7 @@ function PersonnelsDirectory({
   return (
     <div className="min-h-screen bg-sable dark:bg-primary-900">
       <DirectoryHero
-        image="/images/landing/hero-equipes.jpg"
+        image="/images/landing/soins-infirmiere.jpg"
         credit={t('personnel.annuaire.heroCredit')}
         title={t('personnel.annuaire.titrePage')}
         subtitle={t('personnel.annuaire.sousTitrePage')}
