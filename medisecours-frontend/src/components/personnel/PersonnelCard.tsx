@@ -112,7 +112,7 @@ export default function PersonnelCard({
           <div
             className={`${
               compact ? 'h-12 w-12' : 'h-14 w-14'
-            } relative shrink-0 overflow-hidden rounded-2xl border-[3px] border-white bg-[#E7F7F0] text-base font-semibold text-[#14735A] dark:border-[#0B1A33]`}
+            } relative shrink-0 overflow-hidden rounded-full border-[3px] border-white bg-[#E7F7F0] text-base font-semibold text-[#14735A] dark:border-[#0B1A33]`}
           >
             {photo ? (
               <Image src={photo} alt={fullName} fill unoptimized sizes="56px" className="object-cover" onError={onPhotoError} />

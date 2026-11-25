@@ -846,6 +846,21 @@ class TeleconsultationController extends AbstractController
     // Réunions
     // -----------------------------------------------------------------
 
+    /** Diagnostic à la demande, sans activer ni désactiver la connexion. */
+    #[Route('/api/teleconsultation/meeting/verify', name: 'api_teleconsultation_meeting_verify', methods: ['GET'])]
+    public function meetingVerify(Request $request): JsonResponse
+    {
+        $provider = (string) $request->query->get('provider', MeetingConnection::PROVIDER_ZOOM);
+        if ($provider !== MeetingConnection::PROVIDER_ZOOM) {
+            return new JsonResponse([
+                'provider' => $provider, 'configured' => true, 'reachable' => true,
+                'ok' => true, 'message' => 'Compte relié via OAuth.',
+            ]);
+        }
+
+        return new JsonResponse($this->meetings->verifyZoom($this->user()));
+    }
+
     #[Route('/api/teleconsultation/meeting/connect', name: 'api_teleconsultation_meeting_connect', methods: ['GET'])]
     public function meetingConnect(Request $request): JsonResponse
     {

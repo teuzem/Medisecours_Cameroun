@@ -74,6 +74,7 @@ security:
         - { path: ^/api/public/partenaires, methods: [GET], roles: PUBLIC_ACCESS }
         # Horaires de visite : consultation publique pour tous les établissements.
         - { path: ^/api/public/horaires-visite, methods: [GET], roles: PUBLIC_ACCESS }
+        - { path: ^/api/public/etablissements/[0-9]+/horaires-effectifs, methods: [GET], roles: PUBLIC_ACCESS }
         # Commentaires du fil d'activité : lecture publique, écriture authentifiée.
         - { path: ^/api/publications/[0-9]+/commentaires$, methods: [GET], roles: PUBLIC_ACCESS }
         # Témoignages publics (lecture seule) : carrousel, liste et détail.
@@ -117,6 +118,7 @@ security:
         # Moteur de recherche de la carte : les visiteurs (non connectés) peuvent
         # consulter tous les établissements, sans devoir créer de compte.
         - { path: ^/api/carte/etablissements$, methods: [GET], roles: PUBLIC_ACCESS }
+        - { path: ^/api/carte/catalogue$, methods: [GET], roles: PUBLIC_ACCESS }
         # Affiliation médecins : lecture publique restreinte aux seules
         # affiliations ACCEPTEE (filtrées par le provider) en collection.
         - { path: ^/api/affiliation_medecins$, methods: [GET], roles: PUBLIC_ACCESS }

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 
 import { useToast } from '@/components/ui/Toast'
+import SecurityShield from './SecurityShield'
 import GlassCard from '@/components/ui/GlassCard'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import Modal from '@/components/ui/Modal'
@@ -245,7 +246,7 @@ function ProofModal({
             disabled={working || (request.mfaRequired ? code.trim() === '' && password === '' : false)}
             className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary-500 px-4 text-sm font-semibold text-white transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {working ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" aria-hidden="true" />}
+            {working ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <SecurityShield className="h-4 w-4" />}
             {t('security.proof.confirm')}
           </button>
         </div>
@@ -340,8 +341,8 @@ function TwoFactorCard({ overview, onRefresh }: { overview: SecurityOverview; on
     <GlassCard className="p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 items-start gap-3">
-          <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${mfaEnabled ? 'bg-mint-50 text-mint-600 dark:bg-mint-500/10 dark:text-mint-400' : 'bg-primary-50 text-primary-600 dark:bg-primary-900/40 dark:text-mint-400'}`}>
-            {mfaEnabled ? <ShieldCheck className="h-6 w-6" aria-hidden="true" /> : <ShieldX className="h-6 w-6" aria-hidden="true" />}
+          <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-[4px] ${mfaEnabled ? 'bg-mint-50 text-mint-600 dark:bg-mint-500/10 dark:text-mint-400' : 'bg-primary-50 text-primary-600 dark:bg-primary-900/40 dark:text-mint-400'}`}>
+            {mfaEnabled ? <SecurityShield className="h-6 w-6" /> : <ShieldX className="h-6 w-6" aria-hidden="true" />}
           </div>
           <div className="min-w-0">
             <h3 className="font-display text-base font-semibold text-slate-900 dark:text-white">{t('security.twoFactor.title')}</h3>
@@ -462,7 +463,7 @@ function TwoFactorCard({ overview, onRefresh }: { overview: SecurityOverview; on
               {t('security.twoFactor.back')}
             </button>
             <button type="submit" disabled={working || verifyCode.length !== 6} className="flex min-h-10 items-center justify-center gap-2 rounded-lg bg-primary-500 px-4 text-xs font-semibold text-white transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-60">
-              {working ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" aria-hidden="true" />}
+              {working ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <SecurityShield className="h-4 w-4" />}
               {t('security.twoFactor.verify')}
             </button>
           </div>
@@ -1254,8 +1255,8 @@ function AdvancedProtectionCard({ overview, onRefresh }: { overview: SecurityOve
     <GlassCard className="p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 items-start gap-3">
-          <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${enabled ? 'bg-mint-50 text-mint-600 dark:bg-mint-500/10 dark:text-mint-400' : 'bg-primary-50 text-primary-600 dark:bg-primary-900/40 dark:text-mint-400'}`}>
-            <ShieldCheck className="h-6 w-6" aria-hidden="true" />
+          <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-[4px] ${enabled ? 'bg-mint-50 text-mint-600 dark:bg-mint-500/10 dark:text-mint-400' : 'bg-primary-50 text-primary-600 dark:bg-primary-900/40 dark:text-mint-400'}`}>
+            <SecurityShield className="h-6 w-6" />
           </div>
           <div className="min-w-0">
             <h3 className="font-display text-base font-semibold text-slate-900 dark:text-white">{t('security.advanced.title')}</h3>
@@ -1309,7 +1310,7 @@ function AdvancedProtectionCard({ overview, onRefresh }: { overview: SecurityOve
           ? 'mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-urgence-200 px-4 text-sm font-semibold text-urgence-700 transition hover:bg-urgence-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-urgence-500/30 dark:text-urgence-400 dark:hover:bg-urgence-500/10'
           : 'mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary-500 px-4 text-sm font-semibold text-white transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-60'}
       >
-        {working ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ShieldCheck className="h-4 w-4" aria-hidden="true" />}
+        {working ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : <SecurityShield className="h-4 w-4" />}
         {enabled ? t('security.advanced.disable') : t('security.advanced.enable')}
       </button>
 

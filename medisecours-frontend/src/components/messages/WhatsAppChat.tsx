@@ -26,6 +26,7 @@ import LocationPickerModal, { type SharedLocation } from './LocationPickerModal'
 import PollCreateModal from './PollCreateModal'
 import EmojiPicker from './EmojiPicker'
 import VoicePlayer from './VoicePlayer'
+import DocumentCard from './DocumentCard'
 import NewConversationModal from './NewConversationModal'
 import CreateGroupModal from './CreateGroupModal'
 import LocationMap, { googleMapsUrl } from './LocationMap'
@@ -307,7 +308,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       const mime = file.type
       const type: ChatMessage['typeMessage'] = mime.startsWith('image/') ? 'IMAGE'
         : mime.startsWith('video/') ? 'VIDEO' : mime.startsWith('audio/') ? 'VOIX' : 'FICHIER'
-      await sendMessage(activeId, file.name, { typeMessage: type, media: up['@id'] })
+      await sendMessage(activeId, file.name, {
+        typeMessage: type,
+        media: up['@id'],
+        payload: { mimeType: file.type, size: file.size, pages: up.pages ?? null },
+      })
     } catch { notify?.(t('messaging.attachError', 'Pièce jointe refusée.'), 'error') }
   }
 
@@ -387,11 +392,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           {m.typeMessage === 'IMAGE' && m.media && <img src={mediaUrl(m)} alt="" className={styles.mediaImg} />}
           {m.typeMessage === 'VIDEO' && m.media && <video src={mediaUrl(m)} controls playsInline style={{ maxWidth: '100%', borderRadius: 6 }} />}
           {m.typeMessage === 'VOIX' && m.media && <VoicePlayer src={mediaUrl(m)} duration={m.dureeVoix} bars={(m.payload?.wave as number[]) ?? undefined} />}
-          {m.typeMessage === 'FICHIER' && m.media && (
-            <a href={mediaUrl(m)} target="_blank" rel="noreferrer" style={{ display: 'flex', gap: 8, alignItems: 'center', textDecoration: 'none', color: '#111b21' }}>
-              <FileText size={22} color="#54656f" /><span><strong>{m.media.originalName}</strong></span>
-            </a>
-          )}
+          {m.typeMessage === 'FICHIER' && m.media && <DocumentCard message={m} />}
           {m.typeMessage === 'LOCALISATION' && m.payload && (() => {
             const lat = Number(m.payload.latitude)
             const lng = Number(m.payload.longitude)

@@ -1,7 +1,7 @@
 'use client'
 
-import UserProfilePage from '@/components/profile/UserProfilePage'
+import RoleProfilePage from '@/components/profile/RoleProfilePage'
 
 export default function PersonnelProfilPage() {
-  return <UserProfilePage role="personnel" />
+  return <RoleProfilePage role="personnel" />
 }

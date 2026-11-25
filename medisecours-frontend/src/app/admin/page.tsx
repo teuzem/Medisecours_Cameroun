@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import Link from 'next/link'
 import useSWR from 'swr'
+import { useGreeting } from '../../hooks/useGreeting'
 import {
   AlertTriangle,
   ArrowRight,
@@ -24,6 +25,7 @@ import { useTranslation } from 'react-i18next'
 import { fetcher } from '../../lib/fetcher'
 import LoadingSpinner from '../../components/ui/LoadingSpinner'
 import RemindersCard from '../../components/reminders/RemindersCard'
+import AdminAdvancedPanel from '../../components/admin/AdminAdvancedPanel'
 import { useToast } from '../../components/ui/Toast'
 
 const CHART_COLORS = ['#1E3A5F', '#0EA274', '#10B981', '#A7F3D0', '#D1FAE5']
@@ -97,6 +99,7 @@ export default function AdminOverview() {
   }, [dashboardData, period, toast, t])
 
   const stats = dashboardData?.stats
+  const greeting = useGreeting()
   const alerts = useMemo(() => dashboardData?.alerts ?? [], [dashboardData?.alerts])
   const activityFeed = dashboardData?.activityFeed ?? []
 
@@ -233,7 +236,7 @@ export default function AdminOverview() {
       <section className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div>
           <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-900">
-            {t('admin.dashboard.title')}
+            {greeting}
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-500">
             {t('admin.dashboard.description')}
@@ -404,6 +407,8 @@ export default function AdminOverview() {
           </div>
         </SoftPanel>
       </section>
+
+      <AdminAdvancedPanel data={dashboardData} />
     </div>
   )
 }

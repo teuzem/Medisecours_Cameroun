@@ -179,7 +179,7 @@ export default function MedecinDashboard() {
     { href: '/medecin/alertes', icon: Siren, label: 'medecin.overview.quickSos', desc: 'medecin.overview.quickSosDesc', urgent: true },
     { href: '/medecin/consultations', icon: CalendarClock, label: 'medecin.overview.quickConsultations', desc: 'medecin.overview.quickConsultationsDesc' },
     { href: '/medecin/patients', icon: Users, label: 'medecin.overview.quickPatients', desc: 'medecin.overview.quickPatientsDesc' },
-    { href: '/medecin/accreditations', icon: Stethoscope, label: 'medecin.overview.quickFacilities', desc: 'medecin.overview.quickFacilitiesDesc' },
+    { href: '/medecin/verification', icon: Stethoscope, label: 'verification.nav.medecin', desc: 'verification.subtitle.medecin' },
   ]
 
   return (

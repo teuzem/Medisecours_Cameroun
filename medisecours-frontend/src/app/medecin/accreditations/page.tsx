@@ -1,7 +1,7 @@
 'use client'
 
-import AccreditationsPanel from '../../../components/medecin/AccreditationsPanel'
+import VerificationWorkspace from '../../../components/verification/VerificationWorkspace'
 
 export default function MedecinAccreditationsPage() {
-  return <AccreditationsPanel />
+  return <VerificationWorkspace role="medecin" />
 }

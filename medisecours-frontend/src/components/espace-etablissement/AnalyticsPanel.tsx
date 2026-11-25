@@ -1061,7 +1061,7 @@ export default function AnalyticsPanel({ centreId, accent }: { centreId: number;
                     return (
                       <div key={m.medecinId} className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900/60">
                         <span
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg font-display text-sm font-semibold text-white"
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-sm font-semibold text-white"
                           style={{ background: accent }}
                         >
                           {initials || '?'}

@@ -75,7 +75,7 @@ function DoctorCard({
   return (
     <article className="flex min-h-[260px] flex-col border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-slate-900">
       <div className="flex min-w-0 items-start gap-4">
-        <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden bg-emerald-100 text-base font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200">
+        <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-emerald-100 text-base font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200">
           {photo ? (
             <Image
               src={photo}

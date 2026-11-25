@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import useSWR from 'swr'
+import { useGreeting } from '@/hooks/useGreeting'
 import {
   Activity,
   Ambulance,
@@ -578,10 +579,24 @@ export default function PersonnelDashboardPage() {
   const type = data?.typePersonnel
   const knownType = type != null && KNOWN_TYPES.includes(type) ? type : null
   const stats = data?.stats ?? {}
+  const statDetails = useMemo(() => {
+    const rows: Array<{ label: string; value: number }> = []
+    const walk = (value: any, prefix = '') => {
+      if (!value || typeof value !== 'object') return
+      for (const [key, entry] of Object.entries(value)) {
+        const label = prefix ? `${prefix} · ${key}` : key
+        if (typeof entry === 'number') rows.push({ label, value: entry })
+        else if (entry && typeof entry === 'object') walk(entry, label)
+      }
+    }
+    walk(stats)
+    return rows
+  }, [stats])
   const notation = data?.notation ?? {}
   const noteMoyenne = Number(notation.noteMoyenne ?? 0)
   const totalAvis = Number(notation.totalAvis ?? 0)
   const fullName = `${identite.prenom ?? ''} ${identite.nom ?? ''}`.replace(/\s+/g, ' ').trim()
+  const greeting = useGreeting()
   const initiales = personnelInitials({ prenom: identite.prenom ?? '', nom: identite.nom ?? '' })
   const actions = (knownType ? QUICK_ACTIONS[knownType] : undefined) ?? []
   const roleLabel = knownType ? t(`personnel.layout.poste.${knownType}`) : t('personnel.layout.espace')
@@ -595,7 +610,7 @@ export default function PersonnelDashboardPage() {
 
         <div className="relative flex flex-col gap-5 p-5 sm:p-7 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex items-center gap-4">
-            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-white/35 bg-[#E7F7F0] text-xl font-semibold text-[#14735A] sm:h-20 sm:w-20">
+            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border border-white/35 bg-[#E7F7F0] text-xl font-semibold text-[#14735A] sm:h-20 sm:w-20">
               {photo ? (
                 <Image src={photo} alt={fullName} fill unoptimized sizes="80px" className="object-cover" onError={onPhotoError} />
               ) : (
@@ -609,7 +624,7 @@ export default function PersonnelDashboardPage() {
                 {data?.etablissement?.nom ? <span className="text-white/45">· {data.etablissement.nom}</span> : null}
               </p>
               <h1 className="mt-1.5 break-words font-display text-[1.7rem] font-semibold sm:text-[2rem]">
-                {fullName || t('personnel.layout.espace')}
+                {greeting}
               </h1>
               <p className="mt-1 max-w-xl text-[12px] leading-5 text-white/58">{t('personnel.dashboard.heroSousTitre')}</p>
             </div>
@@ -668,6 +683,23 @@ export default function PersonnelDashboardPage() {
           </div>
         )}
       </div>
+
+      {statDetails.length > 0 && (
+        <section className="rounded-md border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-slate-900/50">
+          <h2 className="mb-1 text-[15px] font-semibold text-[#0F2C52] dark:text-white">
+            {t('personnel.dashboard.statDetailsTitle', { defaultValue: 'Détails du poste' })}
+          </h2>
+          <p className="mb-4 text-[12px] text-slate-500">{t('personnel.dashboard.statDetailsHint', { defaultValue: 'Tous les indicateurs transmis par votre établissement.' })}</p>
+          <div className="grid gap-2 sm:grid-cols-3 xl:grid-cols-4">
+            {statDetails.map((row) => (
+              <div key={row.label} className="flex items-center justify-between gap-2 rounded-md border border-slate-100 bg-slate-50 px-3 py-2 dark:border-white/10 dark:bg-white/5">
+                <span className="min-w-0 truncate text-[11px] font-medium text-slate-500">{row.label.replace(/([A-Z])/g, ' $1')}</span>
+                <span className="shrink-0 text-sm font-semibold tabular-nums text-[#0F2C52] dark:text-white">{row.value}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <RemindersCard />
 

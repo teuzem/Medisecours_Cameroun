@@ -1,7 +1,7 @@
 'use client'
 
-import UserProfilePage from '@/components/profile/UserProfilePage'
+import MedecinProfilePage from '@/components/medecin/MedecinProfilePage'
 
 export default function MedecinProfilPage() {
-  return <UserProfilePage role="medecin" />
+  return <MedecinProfilePage />
 }

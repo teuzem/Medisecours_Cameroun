@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Service\MessagingAuthorizationChecker;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Annotation\Route;
@@ -24,6 +25,8 @@ class MediaLibraryController extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly MessagingAuthorizationChecker $authorization,
+        #[Autowire('%kernel.project_dir%')]
+        private readonly string $projectDir,
     ) {
     }
 
@@ -105,6 +108,7 @@ class MediaLibraryController extends AbstractController
                     'mimeType' => $media->getMimeType(),
                     'size' => $media->getSize(),
                     'url' => $media->getContentUrl(),
+                    'pages' => $media->getMimeType() === 'application/pdf' ? $this->pdfPageCount($media->getFilePath()) : null,
                 ];
             } elseif (\in_array($type, [Message::TYPE_TEXTE, Message::TYPE_INTERACTIF], true)
                 && \is_string($message->getContenu())
@@ -126,6 +130,21 @@ class MediaLibraryController extends AbstractController
                 'links' => \count($links),
             ],
         ]);
+    }
+
+    /** Nombre approximatif de pages d'un PDF stocké. */
+    private function pdfPageCount(?string $filePath): ?int
+    {
+        if (!$filePath) {
+            return null;
+        }
+        $path = $this->projectDir . '/var/uploads/media/' . $filePath;
+        $content = @file_get_contents($path);
+        if ($content === false) {
+            return null;
+        }
+        $count = preg_match_all('/\/Type\s*\/Page\b/', $content);
+        return $count > 0 ? $count : null;
     }
 
     /** Première URL absolue trouvée dans un contenu de message. */

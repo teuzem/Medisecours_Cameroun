@@ -31,7 +31,8 @@ const PAGE_TITLE_KEYS: Record<string, string> = {
   '/medecin/avis': 'medecin.sidebar.patientReviews',
   '/medecin/guide-utilisation': 'medecin.sidebar.guide',
   '/medecin/profil': 'medecin.sidebar.profileTitle',
-  '/medecin/accreditations': 'accreditations.medecin.title',
+  '/medecin/verification': 'verification.nav.medecin',
+  '/medecin/accreditations': 'verification.nav.medecin',
 }
 
 function MedecinShell({ children }: { children: React.ReactNode }) {

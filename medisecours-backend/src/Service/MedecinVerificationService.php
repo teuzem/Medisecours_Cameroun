@@ -222,10 +222,19 @@ final class MedecinVerificationService
         $this->em->flush();
     }
 
-    /** Décision finale : validation, rejet ou demande de complément. */
-    public function decide(AccreditationMedecin $accreditation, string $decision, ?string $motif, User $admin): void
-    {
-        if (!in_array($decision, ['VALIDE', 'REJETE', 'EN_REVUE'], true)) {
+    /**
+     * Décision finale : validation, rejet, demande de complément ou suspension.
+     * `$admin` est l'administrateur OU le manager d'établissement habilité :
+     * l'auteur est tracé dans l'audit et dans l'historique du dossier.
+     */
+    public function decide(
+        AccreditationMedecin $accreditation,
+        string $decision,
+        ?string $motif,
+        User $admin,
+        ?string $commentaire = null,
+    ): void {
+        if (!in_array($decision, ['VALIDE', 'REJETE', 'EN_REVUE', 'SUSPENDU'], true)) {
             throw new BadRequestHttpException('Décision inconnue.');
         }
         if ($decision === 'REJETE' && ($motif === null || trim($motif) === '')) {
@@ -235,16 +244,25 @@ final class MedecinVerificationService
             throw new BadRequestHttpException('La consultation du registre public doit être enregistrée avant la validation.');
         }
 
-        $accreditation->setStatut($decision === 'VALIDE' ? AccreditationMedecin::STATUT_VALIDE
-            : ($decision === 'REJETE' ? AccreditationMedecin::STATUT_REJETE : AccreditationMedecin::STATUT_EN_REVUE))
-            ->setMotifRejet($decision === 'REJETE' ? $motif : null)
+        $statut = match ($decision) {
+            'VALIDE' => AccreditationMedecin::STATUT_VALIDE,
+            'REJETE' => AccreditationMedecin::STATUT_REJETE,
+            'SUSPENDU' => AccreditationMedecin::STATUT_SUSPENDU,
+            default => AccreditationMedecin::STATUT_EN_REVUE,
+        };
+        $commentairePropre = $commentaire !== null && trim($commentaire) !== '' ? trim(substr($commentaire, 0, 2000)) : null;
+
+        $accreditation->setStatut($statut)
+            ->setMotifRejet($decision === 'REJETE' || $decision === 'EN_REVUE' ? $motif : null)
+            ->setCommentaireAdmin($commentairePropre)
             ->setReviewedBy($admin)
             ->setReviewedAt(new \DateTimeImmutable())
             ->touch();
-        $this->log($accreditation, 'DECISION', 'Décision : ' . $decision . '.', $admin, ['motif' => $motif]);
+        $this->log($accreditation, 'DECISION', 'Décision : ' . $decision . ' par ' . trim($admin->getPrenom() . ' ' . $admin->getNom()) . '.',
+            $admin, ['motif' => $motif, 'commentaire' => $commentairePropre]);
         $this->em->flush();
 
-        if ($decision === 'VALIDE') {
+        if ($decision === 'VALIDE' || $decision === 'SUSPENDU') {
             $this->syncMedecin($accreditation->getMedecin());
         }
 
@@ -254,6 +272,7 @@ final class MedecinVerificationService
                 'VALIDE' => 'Accréditation validée',
                 'REJETE' => 'Accréditation refusée',
                 'EN_REVUE' => 'Complément demandé sur votre accréditation',
+                'SUSPENDU' => 'Accréditation suspendue',
             ];
             $this->notifications->create($medecin, 'accreditation_decision', $titles[$decision],
                 $accreditation->getSpecialite() . ($motif !== null && trim($motif) !== '' ? ' : ' . $motif : null),

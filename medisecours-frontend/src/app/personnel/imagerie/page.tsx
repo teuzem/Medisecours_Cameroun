@@ -34,6 +34,7 @@ import { imgUrl } from '../../../lib/config'
 import ImageViewer from '../../../components/ui/ImageViewer'
 import { reportTemplates } from '../../../lib/reportTemplates'
 import { useMySignature } from '../../../lib/documentSeals'
+import { CAMEROON_REGIONS } from '../../../lib/cameroonGeography'
 import DossierSearchPicker, { type DossierOption } from '../../../components/personnel/DossierSearchPicker'
 import AdvancedSearchInput from '../../../components/search/AdvancedSearchInput'
 
@@ -1002,7 +1003,10 @@ export default function ImageriePage() {
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className={LABEL_CLASS} htmlFor="region">{t('personnel.imagerie.nouveau.region')}</label>
-              <input id="region" type="text" value={region} onChange={(event) => setRegion(event.target.value)} placeholder={t('personnel.imagerie.nouveau.regionPlaceholder')} className={FIELD_CLASS} required />
+              <select id="region" value={region} onChange={(event) => setRegion(event.target.value)} className={FIELD_CLASS} required>
+                <option value="">{t('personnel.imagerie.nouveau.regionPlaceholder')}</option>
+                {CAMEROON_REGIONS.map((item) => <option key={item.id} value={item.nameLocal}>{item.nameLocal}</option>)}
+              </select>
             </div>
             <div>
               <label className={LABEL_CLASS} htmlFor="libelle">{t('personnel.imagerie.nouveau.libelle')}</label>

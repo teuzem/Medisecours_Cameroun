@@ -7,6 +7,7 @@ namespace App\State;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\Entity\Medecin;
+use App\Entity\PersonnelSante;
 use App\Entity\User;
 use App\Service\WebSocketNotifier;
 use Doctrine\ORM\EntityManagerInterface;
@@ -56,6 +57,19 @@ class UserProfileProcessor implements ProcessorInterface
                 && array_key_exists('disponibilites', $requestData)
             ) {
                 $data->setDisponibilites($this->normalizeDisponibilites($requestData['disponibilites']));
+            }
+
+            // Un changement de métier réinitialise la validation : les pièces
+            // fournies pour l'ancien type ne couvrent pas le nouveau.
+            if (
+                $data instanceof PersonnelSante
+                && is_array($requestData)
+                && array_key_exists('typePersonnel', $requestData)
+                && ($original['typePersonnel'] ?? null) !== $data->getTypePersonnel()
+            ) {
+                $data->setStatutValidation(PersonnelSante::VALIDATION_EN_ATTENTE)
+                    ->setValidatedBy(null)
+                    ->setValidatedAt(null);
             }
 
             if (is_array($requestData) && (

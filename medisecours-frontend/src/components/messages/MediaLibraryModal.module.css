@@ -160,7 +160,7 @@
   padding: 8px 12px;
   cursor: pointer;
 }
-.cancelBtn:hover { text-decoration: underline; }
+.cancelBtn:hover { background: transparent !important; text-decoration: underline; }
 
 .body { flex: 1; min-height: 0; overflow-y: auto; background: #fff; }
 .loading, .empty {

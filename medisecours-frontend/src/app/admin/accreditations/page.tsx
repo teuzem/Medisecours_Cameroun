@@ -1,7 +1,7 @@
 'use client'
 
-import AdminAccreditationsPanel from '../../../components/admin/AccreditationsPanel'
+import VerificationWorkspace from '../../../components/verification/VerificationWorkspace'
 
 export default function AdminAccreditationsPage() {
-  return <AdminAccreditationsPanel />
+  return <VerificationWorkspace role="admin" />
 }

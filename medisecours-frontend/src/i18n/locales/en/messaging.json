@@ -206,6 +206,11 @@
     "cancel": "Cancel",
     "selected": "selected",
     "favorite": "Favorite",
-    "delete": "Delete"
+    "delete": "Delete",
+    "pages": "pages",
+    "details": "Details",
+    "fileName": "Name",
+    "fileType": "Type",
+    "fileSize": "Size"
   }
 }

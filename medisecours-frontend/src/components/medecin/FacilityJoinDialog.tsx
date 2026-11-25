@@ -3,22 +3,23 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Check, CheckCircle2, ChevronLeft, Loader2, MapPin, Search, ShieldCheck, X,
+  BadgeCheck, Check, CheckCircle2, ChevronLeft, Loader2, MapPin, Search, SlidersHorizontal, X,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import api from '../../api/axios'
 import { extractArray } from '../../lib/api'
+import { useCatalogue } from '../../hooks/useCatalogue'
 import { useToast } from '../ui/Toast'
 
 type Facility = {
   id: number
   nom: string
   ville?: string | null
+  region?: string | null
   type?: string | null
+  adresse?: string | null
   statut?: string | null
   verificationStatut?: string | null
-  adresse?: string | null
-  estActif?: boolean
 }
 
 type Mode = 'listed' | 'unlisted'
@@ -27,8 +28,6 @@ type Step = 'choose' | 'details' | 'done'
 const DEBOUNCE_MS = 220
 const MIN_QUERY = 2
 const RESULTS_LIMIT = 12
-
-const PUBLIC_TYPES = ['hopital', 'centre_de_sante', 'dispensaire', 'cma', 'csi']
 
 function normalize(value: string): string {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -73,10 +72,16 @@ export default function FacilityJoinDialog({
   const toast = useToast()
   const listId = useId()
   const inputRef = useRef<HTMLInputElement | null>(null)
+  const { catalogue, groups, typeLabel } = useCatalogue()
+
   const [mode, setMode] = useState<Mode>('listed')
   const [step, setStep] = useState<Step>('choose')
   const [query, setQuery] = useState('')
   const [debounced, setDebounced] = useState('')
+  const [city, setCity] = useState('')
+  const [region, setRegion] = useState('')
+  const [type, setType] = useState('')
+  const [verification, setVerification] = useState<'all' | 'verified' | 'pending'>('all')
   const [results, setResults] = useState<Facility[]>([])
   const [searching, setSearching] = useState(false)
   const [filter, setFilter] = useState<'all' | 'public' | 'private'>('all')
@@ -87,14 +92,14 @@ export default function FacilityJoinDialog({
   const [sending, setSending] = useState(false)
   const [success, setSuccess] = useState<string>('')
   const [form, setForm] = useState({
-    nom: '', ville: '', type: 'CENTRE_DE_SANTE', adresse: '', telephone: '', email: '', fonction: '', motif: '',
+    nom: '', ville: '', region: '', type: 'CENTRE_DE_SANTE', adresse: '', telephone: '', email: '', fonction: '', motif: '',
   })
 
   const reset = useCallback(() => {
-    setMode('listed'); setStep('choose'); setQuery(''); setDebounced(''); setResults([])
-    setFilter('all'); setHighlight(-1); setSelected(null); setFonction(''); setTeleconsultation(false)
-    setSuccess('')
-    setForm({ nom: '', ville: '', type: 'CENTRE_DE_SANTE', adresse: '', telephone: '', email: '', fonction: '', motif: '' })
+    setMode('listed'); setStep('choose'); setQuery(''); setDebounced(''); setCity(''); setRegion(''); setType('')
+    setVerification('all'); setResults([]); setFilter('all'); setHighlight(-1); setSelected(null)
+    setFonction(''); setTeleconsultation(false); setSuccess('')
+    setForm({ nom: '', ville: '', region: '', type: 'CENTRE_DE_SANTE', adresse: '', telephone: '', email: '', fonction: '', motif: '' })
   }, [])
 
   useEffect(() => {
@@ -106,16 +111,18 @@ export default function FacilityJoinDialog({
   useEffect(() => {
     if (!open || step !== 'choose' || mode !== 'listed') return
     const controller = new AbortController()
-    const q = debounced
     const params = new URLSearchParams({ limit: String(RESULTS_LIMIT) })
-    if (q.length >= MIN_QUERY) params.set('q', q)
+    if (debounced.length >= MIN_QUERY) params.set('q', debounced)
+    if (city.trim().length >= MIN_QUERY) params.set('ville', city.trim())
+    if (region) params.set('region', region)
+    if (type && !type.startsWith('group:')) params.set('type', type)
     setSearching(true)
     api.get(`/api/carte/etablissements?${params.toString()}`, { signal: controller.signal })
       .then(({ data }) => setResults(extractArray(data) as Facility[]))
-      .catch((err) => { if (!controller.signal.aborted) setResults([]) })
+      .catch(() => { if (!controller.signal.aborted) setResults([]) })
       .finally(() => { if (!controller.signal.aborted) setSearching(false) })
     return () => controller.abort()
-  }, [open, step, mode, debounced])
+  }, [open, step, mode, debounced, city, region, type])
 
   useEffect(() => {
     if (!open) return
@@ -134,15 +141,25 @@ export default function FacilityJoinDialog({
   useEffect(() => { if (!open) reset() }, [open, reset])
 
   const filtered = useMemo(() => results.filter((item) => {
-    if (filter === 'all') return true
     const statut = String(item.statut ?? '').toLowerCase()
-    if (statut === 'public' || statut === 'prive' || statut === 'associatif') {
-      return filter === 'public' ? statut === 'public' : statut !== 'public'
+    if (filter === 'public' && statut !== 'public') return false
+    if (filter === 'private' && statut === 'public') return false
+    const verified = item.verificationStatut === 'VERIFIE'
+    if (verification === 'verified' && !verified) return false
+    if (verification === 'pending' && verified) return false
+    if (type.startsWith('group:')) {
+      const group = type.slice(6)
+      const entry = catalogue?.types.find((candidate) => candidate.value === item.type)
+      if (!entry || entry.groupe !== group) return false
     }
-    const type = String(item.type ?? '').toLowerCase()
-    const isPublic = PUBLIC_TYPES.some((candidate) => type.includes(candidate))
-    return filter === 'public' ? isPublic : !isPublic
-  }), [results, filter])
+    return true
+  }), [results, filter, verification, type, catalogue])
+
+  const hasFilters = Boolean(city || region || type || filter !== 'all' || verification !== 'all')
+
+  const clearFilters = () => {
+    setCity(''); setRegion(''); setType(''); setFilter('all'); setVerification('all'); setHighlight(-1)
+  }
 
   const submitAffiliation = async () => {
     if (!selected || sending) return
@@ -171,6 +188,7 @@ export default function FacilityJoinDialog({
       await api.post('/api/demande_integration_etablissements', {
         nom: form.nom.trim(),
         ville: form.ville.trim() || null,
+        region: form.region || null,
         type: form.type,
         adresse: form.adresse.trim() || null,
         telephone: form.telephone.trim() || null,
@@ -221,7 +239,7 @@ export default function FacilityJoinDialog({
             role="dialog" aria-modal="true" aria-label={t('medecin.affiliations.joinTitle')}
             initial={{ opacity: 0, y: 12, scale: 0.99 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.18 }}
-            className="flex max-h-[min(88dvh,820px)] w-full max-w-3xl flex-col rounded-md border border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0B1A33]"
+            className="flex max-h-[min(90dvh,880px)] w-full max-w-4xl flex-col rounded-md border border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0B1A33]"
           >
             <header className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-5 dark:border-white/10">
               <div className="min-w-0">
@@ -258,9 +276,10 @@ export default function FacilityJoinDialog({
                 <div className="mx-auto max-w-lg space-y-5">
                   <div className="rounded-md border border-slate-200 p-4 dark:border-white/10">
                     <p className="text-[15px] font-semibold text-[#0F2C52] dark:text-white">{selected?.nom}</p>
-                    <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
-                      {selected?.ville && <><MapPin className="h-3.5 w-3.5" />{selected.ville}</>}
-                      {selected?.type && <span className="ml-2">{String(selected.type).replaceAll('_', ' ')}</span>}
+                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                      {selected?.ville && <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />{selected.ville}</span>}
+                      {selected?.region && <span>{selected.region}</span>}
+                      {selected?.type && <span>{typeLabel(selected.type)}</span>}
                     </p>
                   </div>
                   <label className="block">
@@ -330,34 +349,82 @@ export default function FacilityJoinDialog({
                         </span>
                       </div>
 
-                      {query.trim().length < MIN_QUERY && (
+                      <div className="mt-4 rounded-md border border-slate-200 p-3 dark:border-white/10">
+                        <p className="mb-3 flex items-center gap-1.5 text-[12px] font-semibold text-slate-600 dark:text-slate-300">
+                          <SlidersHorizontal className="h-3.5 w-3.5" />{t('medecin.affiliations.advancedFilters')}
+                        </p>
+                        <div className="grid gap-2.5 sm:grid-cols-4">
+                          <input value={city} onChange={(e) => { setCity(e.target.value); setHighlight(-1) }}
+                            aria-label={t('medecin.affiliations.filterCity')}
+                            placeholder={t('medecin.affiliations.filterCityPlaceholder')}
+                            className="h-9 rounded-md border border-slate-200 bg-white px-2.5 text-xs outline-none focus:border-mint-500 dark:border-white/10 dark:bg-white/5 dark:text-white" />
+                          <select value={region} onChange={(e) => { setRegion(e.target.value); setHighlight(-1) }}
+                            aria-label={t('medecin.affiliations.filterRegion')}
+                            className="h-9 rounded-md border border-slate-200 bg-white px-2 text-xs outline-none focus:border-mint-500 dark:border-white/10 dark:bg-white/5 dark:text-white">
+                            <option value="">{t('medecin.affiliations.filterRegionAll')}</option>
+                            {(catalogue?.regions ?? []).map((item) => <option key={item} value={item}>{item}</option>)}
+                          </select>
+                          <select value={type} onChange={(e) => { setType(e.target.value); setHighlight(-1) }}
+                            aria-label={t('medecin.affiliations.filterType')}
+                            className="h-9 rounded-md border border-slate-200 bg-white px-2 text-xs outline-none focus:border-mint-500 dark:border-white/10 dark:bg-white/5 dark:text-white">
+                            <option value="">{t('medecin.affiliations.filterTypeAll')}</option>
+                            {groups.map((group) => (
+                              <option key={group} value={`group:${group}`}>
+                                {t(`medecin.affiliations.group${group.charAt(0).toUpperCase()}${group.slice(1)}`)}
+                              </option>
+                            ))}
+                          </select>
+                          <select value={verification} onChange={(e) => { setVerification(e.target.value as typeof verification); setHighlight(-1) }}
+                            aria-label={t('medecin.affiliations.filterVerification')}
+                            className="h-9 rounded-md border border-slate-200 bg-white px-2 text-xs outline-none focus:border-mint-500 dark:border-white/10 dark:bg-white/5 dark:text-white">
+                            <option value="all">{t('medecin.affiliations.verifiedAll')}</option>
+                            <option value="verified">{t('medecin.affiliations.verifiedYes')}</option>
+                            <option value="pending">{t('medecin.affiliations.verifiedNo')}</option>
+                          </select>
+                        </div>
+                        {hasFilters && (
+                          <button type="button" onClick={clearFilters}
+                            className="mt-2 text-[11px] font-semibold text-mint-700 hover:underline dark:text-mint-300">
+                            {t('medecin.affiliations.resetFilters')}
+                          </button>
+                        )}
+                      </div>
+
+                      {query.trim().length < MIN_QUERY && !city && !region && !type && (
                         <p className="mt-3 text-xs text-slate-400">{t('medecin.affiliations.searchHint')}</p>
                       )}
 
-                      <ul id="facility-results" role="listbox" className="mt-3 max-h-[300px] space-y-1.5 overflow-y-auto pr-1">
-                        {filtered.map((item, index) => (
-                          <li key={item.id} role="option" aria-selected={selected?.id === item.id || highlight === index}>
-                            <button type="button" onMouseEnter={() => setHighlight(index)}
-                              onClick={() => { setSelected(item); setStep('details') }}
-                              className={`flex w-full items-center justify-between gap-3 rounded-md border px-3.5 py-3 text-left transition ${highlight === index || selected?.id === item.id ? 'border-mint-400 bg-mint-50/60 dark:bg-mint-400/10' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:hover:bg-white/5'}`}>
-                              <span className="min-w-0">
-                                <span className="block truncate text-[14px] font-semibold text-[#0F2C52] dark:text-white">
-                                  <Highlight text={item.nom} query={query} />
+                      <ul id="facility-results" role="listbox" className="mt-3 max-h-[320px] space-y-1.5 overflow-y-auto pr-1">
+                        {filtered.map((item, index) => {
+                          const verified = item.verificationStatut === 'VERIFIE'
+                          return (
+                            <li key={item.id} role="option" aria-selected={selected?.id === item.id || highlight === index}>
+                              <button type="button" onMouseEnter={() => setHighlight(index)}
+                                onClick={() => { setSelected(item); setStep('details') }}
+                                className={`flex w-full items-start justify-between gap-3 rounded-md border px-3.5 py-3 text-left transition ${highlight === index || selected?.id === item.id ? 'border-mint-400 bg-mint-50/60 dark:bg-mint-400/10' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:hover:bg-white/5'}`}>
+                                <span className="min-w-0">
+                                  <span className="block truncate text-[14px] font-semibold text-[#0F2C52] dark:text-white">
+                                    <Highlight text={item.nom} query={query} />
+                                  </span>
+                                  <span className="mt-0.5 block truncate text-xs text-slate-500">
+                                    {typeLabel(item.type)}
+                                    {item.ville && <> · <Highlight text={item.ville} query={query} /></>}
+                                    {item.region && <> · {item.region}</>}
+                                  </span>
+                                  {item.adresse && <span className="mt-0.5 block truncate text-[11px] text-slate-400">{item.adresse}</span>}
                                 </span>
-                                <span className="mt-0.5 block truncate text-xs text-slate-500">
-                                  {item.ville && <><MapPin className="mr-1 inline h-3 w-3" /><Highlight text={item.ville} query={query} /></>}
-                                  {item.type && <span className="ml-2">{String(item.type).replaceAll('_', ' ')}</span>}
+                                <span className={`flex shrink-0 items-center gap-1 text-[11px] font-semibold ${verified ? 'text-mint-700 dark:text-mint-300' : 'text-slate-400'}`}>
+                                  {verified
+                                    ? <><BadgeCheck className="h-3.5 w-3.5" />{t('medecin.affiliations.verifiedFacility')}</>
+                                    : t('medecin.affiliations.unverifiedFacility')}
                                 </span>
-                              </span>
-                              <span className="flex shrink-0 items-center gap-1.5 text-xs font-semibold text-mint-700 dark:text-mint-300">
-                                <ShieldCheck className="h-3.5 w-3.5" />{t('medecin.affiliations.verifiedFacility')}
-                              </span>
-                            </button>
-                          </li>
-                        ))}
+                              </button>
+                            </li>
+                          )
+                        })}
                       </ul>
 
-                      {!searching && query.trim().length >= MIN_QUERY && filtered.length === 0 && (
+                      {!searching && (query.trim().length >= MIN_QUERY || city || region || type) && filtered.length === 0 && (
                         <div className="mt-4 rounded-md border border-dashed border-slate-200 px-4 py-6 text-center">
                           <p className="text-sm text-slate-500">{t('medecin.affiliations.noResult')}</p>
                           <button type="button" onClick={() => setMode('unlisted')}
@@ -381,14 +448,18 @@ export default function FacilityJoinDialog({
                             className="h-11 w-full rounded-md border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-mint-500 dark:border-white/10 dark:bg-white/5 dark:text-white" />
                         </label>
                         <label className="block">
+                          <span className="mb-1.5 block text-[13px] font-semibold text-slate-700 dark:text-slate-200">{t('medecin.affiliations.fieldRegion')} *</span>
+                          <select required value={form.region} onChange={(e) => setForm((c) => ({ ...c, region: e.target.value }))}
+                            className="h-11 w-full rounded-md border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-mint-500 dark:border-white/10 dark:bg-white/5 dark:text-white">
+                            <option value="">{t('medecin.affiliations.filterRegionAll')}</option>
+                            {(catalogue?.regions ?? []).map((item) => <option key={item} value={item}>{item}</option>)}
+                          </select>
+                        </label>
+                        <label className="block sm:col-span-2">
                           <span className="mb-1.5 block text-[13px] font-semibold text-slate-700 dark:text-slate-200">{t('medecin.affiliations.fieldType')} *</span>
                           <select {...field('type')}
                             className="h-11 w-full rounded-md border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-mint-500 dark:border-white/10 dark:bg-white/5 dark:text-white">
-                            {['Hospital', 'Clinic', 'HealthCenter', 'Dispensary', 'Other'].map((value) => (
-                              <option key={value} value={value === 'HealthCenter' ? 'CENTRE_DE_SANTE' : value.toUpperCase()}>
-                                {t(`medecin.affiliations.type${value}`)}
-                              </option>
-                            ))}
+                            {(catalogue?.types ?? []).map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                           </select>
                         </label>
                         <label className="block sm:col-span-2">
@@ -418,7 +489,7 @@ export default function FacilityJoinDialog({
                         </label>
                       </div>
                       <p className="flex items-center gap-2 rounded-md bg-slate-50 px-3 py-2.5 text-xs text-slate-500 dark:bg-white/5 dark:text-slate-400">
-                        <ShieldCheck className="h-4 w-4 shrink-0 text-mint-600 dark:text-mint-300" />
+                        <BadgeCheck className="h-4 w-4 shrink-0 text-mint-600 dark:text-mint-300" />
                         {t('medecin.affiliations.verificationNote')}
                       </p>
                       <div className="flex justify-end gap-2">

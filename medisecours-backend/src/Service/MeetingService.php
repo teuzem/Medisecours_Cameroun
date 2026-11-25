@@ -117,13 +117,28 @@ final class MeetingService
      * l'interface affichait « connecté » alors qu'aucun appel Zoom n'était
      * possible.
      */
-    public function activateZoom(User $user): array
+    /**
+     * Vérifie réellement le compte Zoom de la plateforme et renvoie un
+     * diagnostic structuré, sans modifier l'état de la connexion locale.
+     *
+     * @return array{provider: string, configured: bool, reachable: bool, ok: bool, email: ?string, externalId: ?string, message: string}
+     */
+    public function verifyZoom(User $user): array
     {
+        $base = ['provider' => MeetingConnection::PROVIDER_ZOOM, 'configured' => false,
+            'reachable' => false, 'ok' => false, 'email' => null, 'externalId' => null];
+
         if ($this->zoomAccountId === '' || $this->zoomClientId === '' || $this->zoomClientSecret === '') {
-            throw new BadRequestHttpException('Zoom n\'est pas configuré sur le serveur.');
+            return $base + ['message' => 'Zoom n\'est pas configuré sur le serveur. Renseignez ZOOM_ACCOUNT_ID, ZOOM_CLIENT_ID et ZOOM_CLIENT_SECRET.'];
+        }
+        $base['configured'] = true;
+
+        try {
+            $token = $this->zoomToken();
+        } catch (\Throwable $e) {
+            return $base + ['message' => 'Impossible d\'obtenir un jeton Zoom : ' . $this->shortError($e)];
         }
 
-        $token = $this->zoomToken();
         try {
             $response = $this->http->request('GET', 'https://api.zoom.us/v2/users/me', [
                 'headers' => ['Authorization' => 'Bearer ' . $token],
@@ -131,26 +146,56 @@ final class MeetingService
             ]);
             $status = $response->getStatusCode();
             $data = $response->toArray(false);
-        } catch (\Throwable) {
-            throw new BadRequestHttpException('Zoom n\'a pas pu être joint. Vérifiez la configuration du serveur.');
+        } catch (\Throwable $e) {
+            return $base + ['message' => 'Zoom n\'a pas pu être joint : ' . $this->shortError($e)];
         }
+        $base['reachable'] = true;
 
-        if ($status >= 400 || (!isset($data['id']) && !isset($data['email']))) {
-            throw new BadRequestHttpException('Le compte Zoom de la plateforme n\'a pas pu être vérifié. Vérifiez les portées de l\'application Zoom.');
+        if ($status >= 400) {
+            return $base + ['message' => sprintf('Zoom a répondu %d. Vérifiez les identifiants et la portée user:read de l\'application Zoom.', $status)];
+        }
+        if (!isset($data['id']) && !isset($data['email'])) {
+            return $base + ['message' => 'Le compte Zoom de la plateforme n\'a pas pu être vérifié. Vérifiez les portées de l\'application Zoom.'];
         }
 
         $email = is_string($data['email'] ?? null) && $data['email'] !== ''
             ? $data['email']
             : (string) $user->getEmail();
+
+        return array_replace($base, [
+            'ok' => true,
+            'email' => $email,
+            'externalId' => is_string($data['id'] ?? null) ? $data['id'] : null,
+            'message' => 'Service Zoom vérifié : ' . $email,
+        ]);
+    }
+
+    public function activateZoom(User $user): array
+    {
+        $check = $this->verifyZoom($user);
+        if (!$check['ok']) {
+            throw new BadRequestHttpException($check['message']);
+        }
+
         $connection = $this->connection($user, MeetingConnection::PROVIDER_ZOOM);
         $connection
             ->setActif(true)
-            ->setEmail($email)
-            ->setExternalId(is_string($data['id'] ?? null) ? $data['id'] : null)
+            ->setEmail($check['email'])
+            ->setExternalId($check['externalId'])
             ->touch();
         $this->em->flush();
 
-        return ['email' => $email, 'provider' => MeetingConnection::PROVIDER_ZOOM, 'platformAccount' => true];
+        return $check + ['platformAccount' => true];
+    }
+
+    private function shortError(\Throwable $e): string
+    {
+        $message = trim($e->getMessage());
+        if ($message === '') {
+            return get_class($e);
+        }
+
+        return mb_substr(preg_replace('/\s+/', ' ', $message) ?? $message, 0, 180);
     }
 
     /** @return list<array{provider: string, actif: bool, email: ?string}> */
@@ -167,9 +212,21 @@ final class MeetingService
 
     public function disconnect(User $user, string $provider): void
     {
+        if (!in_array($provider, [MeetingConnection::PROVIDER_GOOGLE, MeetingConnection::PROVIDER_ZOOM], true)) {
+            throw new BadRequestHttpException('Fournisseur de réunion inconnu.');
+        }
+
         $connection = $this->em->getRepository(MeetingConnection::class)->findOneBy(['user' => $user, 'provider' => $provider]);
         if ($connection instanceof MeetingConnection) {
-            $connection->setActif(false)->setAccessToken(null)->setRefreshToken(null)->touch();
+            $connection
+                ->setActif(false)
+                ->setAccessToken(null)
+                ->setRefreshToken(null)
+                ->setEmail(null)
+                ->setExternalId(null)
+                ->setZoomUserId(null)
+                ->setExpiryAt(null)
+                ->touch();
             $this->em->flush();
         }
     }

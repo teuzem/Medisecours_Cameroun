@@ -192,7 +192,7 @@ export function useMessaging(activeConversationId?: number | null) {
     const data = new FormData()
     data.append('file', file)
     const response = await api.post('/api/messages/media/upload', data)
-    return response.data as { '@id': string; contentUrl: string; originalName: string; mimeType: string; size: number }
+    return response.data as { '@id': string; contentUrl: string; originalName: string; mimeType: string; size: number; pages?: number | null }
   }, [])
 
   const search = useCallback(async (q: string, conversationId?: number) => {

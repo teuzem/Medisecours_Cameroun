@@ -28,6 +28,8 @@ function buildResources(lang) {
     ...loadJson(lang, 'teleconsultation.json'),
     ...loadJson(lang, 'visitingHours.json'),
     ...loadJson(lang, 'accreditations.json'),
+    ...loadJson(lang, 'messaging.json'),
+    ...loadJson(lang, 'verification.json'),
     ...visitor,
     etablissement: visitor.visitor.etablissement,
   }

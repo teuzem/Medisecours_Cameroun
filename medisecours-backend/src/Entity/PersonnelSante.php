@@ -54,6 +54,7 @@ class PersonnelSante extends User
     ];
 
     #[ORM\Column(length: 30)]
+    #[Groups(['user:read', 'user:write'])]
     private string $typePersonnel = self::TYPE_RECEPTIONNISTE;
 
     #[ORM\ManyToOne(targetEntity: CentreDeSante::class)]
@@ -61,9 +62,11 @@ class PersonnelSante extends User
     private ?CentreDeSante $etablissement = null;
 
     #[ORM\Column(length: 150, nullable: true)]
+    #[Groups(['user:read', 'user:write'])]
     private ?string $fonction = null;
 
     #[ORM\Column(length: 60, nullable: true)]
+    #[Groups(['user:read', 'user:write'])]
     private ?string $numeroOrdre = null;
 
     #[ORM\Column(length: 20, options: ['default' => 'EN_ATTENTE'])]

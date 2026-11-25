@@ -12,6 +12,7 @@ use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
 use ApiPlatform\Doctrine\Orm\Filter\BooleanFilter;
 use ApiPlatform\Doctrine\Orm\Filter\OrderFilter;
 use ApiPlatform\Metadata\ApiFilter;
+use App\Enum\EtablissementCatalogue;
 use App\Repository\CentreDeSanteRepository;
 use App\State\CentreDeSanteCarteProvider;
 use App\State\CentreDeSanteFicheProvider;
@@ -76,24 +77,7 @@ class CentreDeSante
     private ?string $nom = null;
 
     #[ORM\Column(length: 50)]
-    #[Assert\Choice(choices: [
-        'hopital_general',
-        'hopital_central',
-        'hopital_regional',
-        'hopital_de_district',
-        'hopital',
-        'chu',
-        'cma',
-        'dispensaire',
-        'csi',
-        'clinique_privee',
-        'polyclinique',
-        'cabinet_medical',
-        'centre_de_sante',
-        'pharmacie',
-        'laboratoire',
-        'centre_specialise',
-    ], message: 'Type de centre invalide')]
+    #[Assert\Choice(choices: EtablissementCatalogue::TYPES_VALUES, message: 'Type de centre invalide')]
     #[Groups(['centre_sante:read', 'centre_sante:write'])]
     private string $type = 'hopital_general';
 
@@ -109,10 +93,7 @@ class CentreDeSante
     private ?string $ville = null;
 
     #[ORM\Column(length: 100)]
-    #[Assert\Choice(choices: [
-        'Adamaoua', 'Centre', 'Est', 'Extrême-Nord', 'Littoral',
-        'Nord', 'Nord-Ouest', 'Ouest', 'Sud', 'Sud-Ouest'
-    ], message: 'Région invalide')]
+    #[Assert\Choice(choices: EtablissementCatalogue::REGIONS, message: 'Région invalide')]
     #[Groups(['centre_sante:read', 'centre_sante:write'])]
     private ?string $region = null;
 
@@ -206,7 +187,7 @@ class CentreDeSante
     private ?User $dirigeant = null;
 
     #[ORM\Column(length: 50, options: ['default' => 'prive'])]
-    #[Assert\Choice(choices: ['public', 'prive', 'associatif'])]
+    #[Assert\Choice(choices: EtablissementCatalogue::STATUTS)]
     #[Groups(['centre_sante:read', 'centre_sante:write'])]
     private string $statut = 'prive';
 

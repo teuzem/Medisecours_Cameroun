@@ -350,7 +350,7 @@
   width: 52px;
   height: 52px;
   flex: 0 0 52px;
-  border-radius: 6px;
+  border-radius: 50%;
   border: 1px solid #D7DEE7;
   object-fit: cover;
   background: #F7F8FA;
@@ -362,7 +362,7 @@
   flex: 0 0 52px;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
+  border-radius: 50%;
   background: #E8F4F7;
   color: #1E3A5F;
   font-size: 16px;

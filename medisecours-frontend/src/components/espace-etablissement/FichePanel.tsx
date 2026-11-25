@@ -38,6 +38,7 @@ import {
   type FacilityOptionGroup,
 } from '../../lib/facilityOptions'
 import CameroonGeographyFields, { type GeographyValue } from '../auth/CameroonGeographyFields'
+import QuartierAutocomplete from '../auth/QuartierAutocomplete'
 import PhoneField from '../forms/PhoneField'
 import UrlField from '../forms/UrlField'
 import { checkPhone, type CountryCode } from '../../lib/phone'
@@ -1166,10 +1167,10 @@ export default function FichePanel({
           />
 
           <FieldLabel>{t('etablissement.ficheDistrictLabel')}</FieldLabel>
-          <input
+          <QuartierAutocomplete
             value={draft.quartier}
-            onChange={(event) => update('quartier', event.target.value)}
-            className={inputCls}
+            onChange={(value) => update('quartier', value)}
+            inputClass={inputCls}
             placeholder={t('etablissement.ficheDistrictPlaceholder')}
           />
           <CameroonGeographyFields

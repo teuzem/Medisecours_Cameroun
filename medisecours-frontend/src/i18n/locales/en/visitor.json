@@ -2426,6 +2426,20 @@
       "locationNotProvided": "Location not provided",
       "medicalRecord": "Medical record",
       "completion": "Profile completeness",
+      "completionStep": {
+        "identity": "Identity",
+        "phone": "Phone",
+        "neighborhood": "Neighbourhood",
+        "presence": "Online presence",
+        "photo": "Profile photo",
+        "cover": "Cover banner",
+        "emergency": "Emergency contacts",
+        "position": "Role and function",
+        "order": "Registration number",
+        "documents": "Supporting documents",
+        "facility": "Facility",
+        "security": "Security"
+      },
       "group": "Group",
       "allergies": "Allergies",
       "completionHint": "A complete profile helps care teams prepare your visit.",
@@ -2598,7 +2612,14 @@
       "editFacility": "Edit the facility record",
       "editSecurity": "Manage account security",
       "available": "Online",
-      "tagDuplicate": "This value is already added."
+      "tagDuplicate": "This value is already added.",
+      "contactSearch": "Search for someone registered on MediSecours+",
+      "contactPick": "Select this profile",
+      "contactManual": "Enter a contact manually",
+      "contactFromPlatform": "Registered profile",
+      "contactRelation": "Relationship",
+      "contactRelationOther": "Other relationship",
+      "contactEmpty": "No person found. You can enter the contact manually."
     },
     "chatPreview": {
       "messages": "MESSAGES",

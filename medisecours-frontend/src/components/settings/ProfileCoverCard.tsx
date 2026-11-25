@@ -172,7 +172,7 @@ export default function ProfileCoverCard({
 
             {/* Identité superposée */}
             <div className="absolute inset-x-0 bottom-0 flex items-end gap-3 p-3 sm:gap-4 sm:p-5">
-              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl border-2 border-white/90 bg-[#1E3A5F] shadow-xl ring-4 ring-black/10 sm:h-20 sm:w-20">
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-white/90 bg-[#1E3A5F] shadow-xl ring-4 ring-black/10 sm:h-20 sm:w-20">
                 {avatarUrl ? (
                   <Image
                     src={avatarUrl}

@@ -72,6 +72,12 @@ export function e164Phone(value: string, country: CountryCode): string | null {
   return result.state === 'valid' ? result.e164 : null
 }
 
+/** Déduit l'indicatif pays d'un numéro déjà enregistré (E.164). */
+export function countryFromPhone(value?: string | null, fallback: CountryCode = 'CM'): CountryCode {
+  if (!value) return fallback
+  return parsePhoneNumberFromString(value)?.country ?? fallback
+}
+
 export function formatPhone(value: string, country: CountryCode): string {
   if (!value.trim()) return ''
   return new AsYouType(country).input(value)

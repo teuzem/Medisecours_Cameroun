@@ -124,7 +124,12 @@ export default function MediaLibraryModal({ onClose, load, meId }: {
     if (['ZIP', 'RAR', 'EXE'].includes(e)) return '#7a7a7a'
     return '#54656f'
   }
-  const sizeLabel = (size?: number) => size ? (size >= 1024 * 1024 ? `${(size / 1048576).toFixed(1)} Mo` : `${Math.round(size / 1024)} Ko`) : ''
+  const sizeLabel = (size?: number) => {
+    if (!size) return ''
+    if (size >= 1024 * 1024) return `${(size / 1048576).toFixed(1)} Mo`
+    if (size < 1024) return `${size} o`
+    return `${Math.round(size / 1024)} Ko`
+  }
 
   return (
     <div className={styles.backdrop} onClick={onClose}>
@@ -224,7 +229,7 @@ export default function MediaLibraryModal({ onClose, load, meId }: {
                   <div className={styles.tableRow} key={it.id}>
                     <div className={styles.docName}>
                       <span className={styles.fileIcon} style={{ color: extColor(e), background: `${extColor(e)}18` }}>{e}</span>
-                      <div><strong>{it.name}</strong><small>{sizeLabel(it.size)} · {e}</small></div>
+                      <div><strong>{it.name}</strong><small>{[it.pages ? `${it.pages} ${t('messaging.pages', 'pages')}` : null, e, sizeLabel(it.size)].filter(Boolean).join(' · ')}</small></div>
                     </div>
                     <div className={styles.muted}>{t('messaging.noCaption', 'Aucune légende')}</div>
                     {sender(it)}

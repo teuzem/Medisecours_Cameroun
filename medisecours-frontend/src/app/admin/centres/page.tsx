@@ -16,6 +16,7 @@ import LoadingSpinner from '../../../components/ui/LoadingSpinner'
 import EmptyState from '../../../components/ui/EmptyState'
 import { useToast } from '../../../components/ui/Toast'
 import { API_BASE } from '../../../lib/config'
+import { CAMEROON_REGIONS } from '../../../lib/cameroonGeography'
 
 import { apiErrorMessage } from '../../../lib/apiError'
 function imgUrl(img: any) {
@@ -24,14 +25,13 @@ function imgUrl(img: any) {
 }
 
 const TYPE_ORDER = [
-  'chu', 'hopital_general', 'hopital_de_district', 'cma', 'csi',
-  'clinique_privee', 'pharmacie', 'laboratoire', 'centre_specialise',
+  'chu', 'hopital_general', 'hopital_central', 'hopital_regional', 'hopital_de_district',
+  'hopital', 'cma', 'csi', 'dispensaire', 'centre_de_sante', 'poste_de_sante',
+  'clinique_privee', 'polyclinique', 'cabinet_medical', 'centre_specialise',
+  'laboratoire', 'pharmacie', 'clinique_mobile', 'autre',
 ]
 
-const REGIONS = [
-  'Adamaoua', 'Centre', 'Est', 'Extrême-Nord', 'Littoral',
-  'Nord', 'Nord-Ouest', 'Ouest', 'Sud', 'Sud-Ouest',
-]
+const REGIONS = CAMEROON_REGIONS.map((item) => item.nameLocal)
 
 function getTypeColor(type: string): string {
   const map: Record<string, string> = {

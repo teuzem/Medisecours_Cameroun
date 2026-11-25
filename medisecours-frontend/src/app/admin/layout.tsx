@@ -65,7 +65,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       items: [
         { href: '/admin/utilisateurs', label: t('admin.layout.navUtilisateurs'), icon: Users },
         { href: '/admin/medecins', label: t('admin.layout.navMedecins'), icon: Stethoscope, badge: 'pending' },
-        { href: '/admin/accreditations', label: t('accreditations.admin.title'), icon: BadgeCheck },
+        { href: '/admin/verification', label: t('verification.nav.admin'), icon: BadgeCheck },
         { href: '/admin/centres', label: t('admin.layout.navCentres'), icon: Building2 },
         ...(isSuperAdmin ? [{ href: '/admin/promotions', label: t('admin.layout.navPromotions'), icon: ShieldCheck }] : []),
       ],
@@ -106,9 +106,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       title: t('admin.layout.pageMeta.medecinsTitle'),
       subtitle: t('admin.layout.pageMeta.medecinsSubtitle'),
     },
+    '/admin/verification': {
+      title: t('verification.title.admin'),
+      subtitle: t('verification.subtitle.admin'),
+    },
     '/admin/accreditations': {
-      title: t('accreditations.admin.title'),
-      subtitle: t('accreditations.admin.subtitle'),
+      title: t('verification.title.admin'),
+      subtitle: t('verification.subtitle.admin'),
     },
     '/admin/centres': {
       title: t('admin.layout.pageMeta.centresTitle'),

@@ -56,9 +56,12 @@ final class StructureSyncService
         'polyclinique'        => ['polyclinique'],
         'cabinet_medical'     => ['cabinet médical', 'cabinet docteur'],
         'centre_de_sante'     => ['centre de santé'],
+        'poste_de_sante'      => ['poste de santé'],
         'pharmacie'           => ['pharmacie'],
         'laboratoire'         => ['laboratoire d’analyses médicales'],
         'centre_specialise'   => ['centre spécialisé'],
+        'clinique_mobile'     => ['clinique mobile'],
+        'autre'               => ['structure de santé'],
     ];
 
     private const DEFAULT_HORAIRES = 'Horaires non renseignés - vérifier à l’accueil';

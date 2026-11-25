@@ -68,6 +68,10 @@ class DemandeIntegrationEtablissement
     #[Groups(['demande_integration:read', 'demande_integration:write'])]
     private ?string $ville = null;
 
+    #[ORM\Column(length: 100, nullable: true)]
+    #[Groups(['demande_integration:read', 'demande_integration:write'])]
+    private ?string $region = null;
+
     #[ORM\Column(length: 50, nullable: true)]
     #[Groups(['demande_integration:read', 'demande_integration:write'])]
     private ?string $type = null;
@@ -156,6 +160,18 @@ class DemandeIntegrationEtablissement
     public function setVille(?string $ville): static
     {
         $this->ville = $ville;
+
+        return $this;
+    }
+
+    public function getRegion(): ?string
+    {
+        return $this->region;
+    }
+
+    public function setRegion(?string $region): static
+    {
+        $this->region = $region;
 
         return $this;
     }

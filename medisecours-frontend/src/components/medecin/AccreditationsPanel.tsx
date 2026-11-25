@@ -9,6 +9,8 @@ import {
 
 import api from '@/api/axios'
 import DocumentPreviewModal from '@/components/documents/DocumentPreviewModal'
+import CatalogueSelect from '@/components/ui/CatalogueSelect'
+import { useMedicalCatalogue } from '@/hooks/useMedicalCatalogue'
 
 type AccreditationDocument = {
   id: number
@@ -107,6 +109,7 @@ function orderStatusLabel(value: string, t: (key: string) => string): string {
 export default function AccreditationsPanel() {
   const { t, i18n } = useTranslation()
   const locale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
+  const { specialities } = useMedicalCatalogue()
 
   const [accreditations, setAccreditations] = useState<Accreditation[]>([])
   const [contexte, setContexte] = useState<Contexte | null>(null)
@@ -344,11 +347,11 @@ export default function AccreditationsPanel() {
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="space-y-1 text-xs font-medium text-slate-600 dark:text-slate-300">
               {t('accreditations.medecin.create.specialite')}
-              <input
+              <CatalogueSelect
                 value={form.specialite}
-                onChange={(e) => setForm({ ...form, specialite: e.target.value })}
+                onChange={(value) => setForm({ ...form, specialite: value })}
+                options={specialities}
                 placeholder={t('accreditations.medecin.create.specialitePlaceholder')}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 dark:border-white/10 dark:bg-white/5 dark:text-white"
               />
             </label>
             <label className="space-y-1 text-xs font-medium text-slate-600 dark:text-slate-300">

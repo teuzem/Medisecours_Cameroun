@@ -16,7 +16,7 @@ const SRC = join(ROOT, 'src')
 const LOCALES = join(SRC, 'i18n', 'locales')
 
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'))
-const NAMESPACE_FILES = ['admin', 'medecin', 'patient', 'personnel', 'visitor', 'hospitalisations', 'teleconsultation', 'visitingHours', 'accreditations', 'messaging']
+const NAMESPACE_FILES = ['admin', 'medecin', 'patient', 'personnel', 'visitor', 'hospitalisations', 'teleconsultation', 'visitingHours', 'accreditations', 'verification', 'messaging']
 
 const flatten = (obj, prefix = '', out = {}) => {
   for (const [k, v] of Object.entries(obj)) {

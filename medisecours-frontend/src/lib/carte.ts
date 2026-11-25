@@ -83,6 +83,9 @@ export interface CarteCentre {
   noteMoyenne?: number
   totalAvis?: number
   verificationStatut?: string
+  rccm?: string | null
+  niu?: string | null
+  agrement?: string | null
 }
 
 export interface MedecinFiche {

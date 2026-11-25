@@ -60,6 +60,7 @@ import EstablishmentVisitingPanel from '../../components/visiting/EstablishmentV
 import StoriesDashboardWidget from '../../components/stories/StoriesDashboardWidget'
 import PanelErrorBoundary from '../../components/ui/PanelErrorBoundary'
 import { useAuth } from '../../hooks/useAuth'
+import { useGreeting } from '../../hooks/useGreeting'
 import { destinationForUser } from '../../lib/auth-routing'
 import { useToast } from '../../components/ui/Toast'
 import { imgUrl } from '../../lib/config'
@@ -1668,6 +1669,13 @@ function EtablissementSidebar({
           </p>
           <div className="space-y-0.5">
             <Link
+              href="/espace-etablissement/verification"
+              className="flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium text-white/60 transition hover:bg-white/[0.06] hover:text-white"
+            >
+              <BadgeCheck className="h-4 w-4 shrink-0 text-white/45" aria-hidden="true" />
+              <span className="truncate">{t('verification.nav.etablissement')}</span>
+            </Link>
+            <Link
               href="/espace-etablissement/hospitalisations"
               className="flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium text-white/60 transition hover:bg-white/[0.06] hover:text-white"
             >
@@ -1942,6 +1950,7 @@ function DashboardHeader({
   prefs: Prefs
 }) {
   const { t, i18n } = useTranslation()
+  const greeting = useGreeting()
   const centre = mon?.centre
   const verification = centre?.verificationStatut
   const coverSource = centre?.imageUrl ? (imgUrl(centre.imageUrl) || centre.imageUrl) : null
@@ -1977,6 +1986,7 @@ function DashboardHeader({
               accent={accent}
             />
             <div className="min-w-0">
+              <p className="text-[12px] font-medium capitalize text-mint-600 dark:text-mint-300">{greeting}</p>
               <h1 className="break-words font-display text-[1.4rem] font-semibold text-slate-900 dark:text-white sm:text-[1.65rem]">
                 {centre?.nom || userNom || t('etablissement.subtitle')}
               </h1>

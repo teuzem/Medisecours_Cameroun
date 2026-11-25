@@ -18,6 +18,7 @@ import ConfirmModal from '../../../components/ui/ConfirmModal'
 import { useToast } from '../../../components/ui/Toast'
 
 import { apiErrorMessage } from '../../../lib/apiError'
+import { useMedicalCatalogue } from '../../../hooks/useMedicalCatalogue'
 const EMPTY_CREATE_FORM = {
   type: 'patient',
   nom: '',
@@ -123,6 +124,7 @@ function formFromUser(user) {
 
 export default function UtilisateursPage() {
   const { t, i18n } = useTranslation()
+  const { specialities, bloodGroups } = useMedicalCatalogue()
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState('')
@@ -561,13 +563,13 @@ export default function UtilisateursPage() {
             </div>
             {createForm.type === 'patient' && (
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <FormField label={t('admin.utilisateurs.groupeSanguin')} value={createForm.groupeSanguin} onChange={(e) => setCreateForm((prev) => ({ ...prev, groupeSanguin: e.target.value }))} placeholder="A+, O-, etc." />
+                <FormSelect label={t('admin.utilisateurs.groupeSanguin')} value={createForm.groupeSanguin} onChange={(e) => setCreateForm((prev) => ({ ...prev, groupeSanguin: e.target.value }))} options={[{ value: '', label: '—' }, ...bloodGroups]} />
                 <FormField label={t('admin.utilisateurs.allergies')} value={createForm.allergies} onChange={(e) => setCreateForm((prev) => ({ ...prev, allergies: e.target.value }))} placeholder="Penicilline, Aspirine" />
               </div>
             )}
             {createForm.type === 'medecin' && (
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <FormField label={t('admin.utilisateurs.specialite')} value={createForm.specialite} onChange={(e) => setCreateForm((prev) => ({ ...prev, specialite: e.target.value }))} />
+                <FormSelect label={t('admin.utilisateurs.specialite')} value={createForm.specialite} onChange={(e) => setCreateForm((prev) => ({ ...prev, specialite: e.target.value }))} options={[{ value: '', label: '—' }, ...specialities]} />
                 <FormField label={t('admin.utilisateurs.numeroOrdre')} value={createForm.numeroOrdre} onChange={(e) => setCreateForm((prev) => ({ ...prev, numeroOrdre: e.target.value }))} />
               </div>
             )}
@@ -593,13 +595,13 @@ export default function UtilisateursPage() {
             </div>
             {primaryRole(editModal.roles) === 'ROLE_PATIENT' && (
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <FormField label={t('admin.utilisateurs.groupeSanguin')} value={editForm.groupeSanguin} onChange={(e) => setEditForm((prev) => ({ ...prev, groupeSanguin: e.target.value }))} />
+                <FormSelect label={t('admin.utilisateurs.groupeSanguin')} value={editForm.groupeSanguin} onChange={(e) => setEditForm((prev) => ({ ...prev, groupeSanguin: e.target.value }))} options={[{ value: '', label: '—' }, ...bloodGroups]} />
                 <FormField label={t('admin.utilisateurs.allergies')} value={editForm.allergies} onChange={(e) => setEditForm((prev) => ({ ...prev, allergies: e.target.value }))} />
               </div>
             )}
             {primaryRole(editModal.roles) === 'ROLE_MEDECIN' && (
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <FormField label={t('admin.utilisateurs.specialite')} value={editForm.specialite} onChange={(e) => setEditForm((prev) => ({ ...prev, specialite: e.target.value }))} />
+                <FormSelect label={t('admin.utilisateurs.specialite')} value={editForm.specialite} onChange={(e) => setEditForm((prev) => ({ ...prev, specialite: e.target.value }))} options={[{ value: '', label: '—' }, ...specialities]} />
                 <FormField label={t('admin.utilisateurs.numeroOrdre')} value={editForm.numeroOrdre} onChange={(e) => setEditForm((prev) => ({ ...prev, numeroOrdre: e.target.value }))} />
               </div>
             )}

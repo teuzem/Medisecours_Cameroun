@@ -39,7 +39,9 @@ import QuartierAutocomplete from '../../components/auth/QuartierAutocomplete'
 import PhoneField from '../../components/forms/PhoneField'
 import { checkPhone, type CountryCode } from '../../lib/phone'
 import EstablishmentLogo from '../../components/ui/EstablishmentLogo'
+import CatalogueSelect from '../../components/ui/CatalogueSelect'
 import { useBackendStatus } from '../../hooks/useBackendStatus'
+import { useMedicalCatalogue } from '../../hooks/useMedicalCatalogue'
 
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../components/ui/Toast'
@@ -140,6 +142,7 @@ function readFileAsDataUrl(file: File): Promise<string> {
 }
 
 export default function RegisterPage() {
+  const { specialities, bloodGroups } = useMedicalCatalogue()
   const [step, setStep] = useState(0)
   const [type, setType] = useState<AccountType | null>(null)
   const [phoneCountry, setPhoneCountry] = useState<CountryCode>('CM')
@@ -894,12 +897,10 @@ export default function RegisterPage() {
                     />
                   </Field>
                   <Field label={t('visitor.register.bloodGroupLabel')} error={errors.groupeSanguin} hint={t('visitor.register.bloodGroupHint')}>
-                    <input
+                    <CatalogueSelect
                       value={form.groupeSanguin}
-                      onChange={setField('groupeSanguin')}
-                      onBlur={() => validateField('groupeSanguin')}
-                      aria-invalid={Boolean(errors.groupeSanguin)}
-                      className={inputClass}
+                      onChange={(value) => setForm((current) => ({ ...current, groupeSanguin: value }))}
+                      options={bloodGroups}
                       placeholder={t('visitor.register.bloodGroupPlaceholder')}
                     />
                   </Field>
@@ -1129,14 +1130,13 @@ export default function RegisterPage() {
                   required
                 >
                   <div className="relative">
-                    <Stethoscope className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-                    <input
+                    <Stethoscope className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                    <CatalogueSelect
                       value={form.specialite}
-                      onChange={setField('specialite')}
-                      onBlur={() => validateField('specialite')}
-                      aria-invalid={Boolean(errors.specialite)}
-                      className={`${inputClass} pl-10`}
+                      onChange={(value) => setForm((current) => ({ ...current, specialite: value }))}
+                      options={specialities}
                       placeholder={t('visitor.register.specialityPlaceholder')}
+                      className="pl-10"
                     />
                   </div>
                 </Field>

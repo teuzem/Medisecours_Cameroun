@@ -24,7 +24,7 @@ class EtablissementManager extends User
      */
     #[ORM\Column(length: 255, nullable: true)]
     #[Assert\Length(max: 255, maxMessage: "Le nom de l'établissement ne peut pas dépasser {{ limit }} caractères")]
-    #[Groups(['user:read'])]
+    #[Groups(['user:read', 'user:write'])]
     private ?string $etablissementNom = null;
 
     /**
@@ -32,7 +32,7 @@ class EtablissementManager extends User
      */
     #[ORM\Column(length: 120, nullable: true)]
     #[Assert\Length(max: 120, maxMessage: 'La fonction ne peut pas dépasser {{ limit }} caractères')]
-    #[Groups(['user:read'])]
+    #[Groups(['user:read', 'user:write'])]
     private ?string $fonction = null;
 
     public function getRoles(): array

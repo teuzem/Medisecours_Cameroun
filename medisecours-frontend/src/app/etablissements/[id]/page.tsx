@@ -44,6 +44,8 @@ import EstablishmentRecommendations, { EstablishmentFollowButton } from '@/compo
 import { ReviewAvatar } from '@/components/carte/ReviewMedia'
 import EstablishmentAnnouncements from '@/components/personnel/EstablishmentAnnouncements'
 import PersonnelActivityFeed from '@/components/personnel/PersonnelActivityFeed'
+import FacilitySchedulePanel from '@/components/facility/FacilitySchedulePanel'
+import FacilityTeamPanel from '@/components/facility/FacilityTeamPanel'
 import { useAuth } from '@/hooks/useAuth'
 import { usePhotoSrc } from '@/hooks/usePhotoSrc'
 import { useToast } from '@/components/ui/Toast'
@@ -678,6 +680,10 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
                   )}
                 </div>
               </div>
+
+              <div className="mt-5">
+                <FacilitySchedulePanel centreId={centre.id} />
+              </div>
             </motion.section>
 
             <motion.section id="equipe" {...reveal} className={styles.card}>
@@ -723,6 +729,10 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
                   ))}
                 </div>
               )}
+
+              <div className="mt-5">
+                <FacilityTeamPanel medecins={medecins} personnels={personnels} />
+              </div>
             </motion.section>
 
             <motion.section id="avis" {...reveal} className={`${styles.card} ${styles.reviews}`} aria-labelledby="avis-titre">

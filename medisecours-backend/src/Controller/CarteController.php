@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Enum\EtablissementCatalogue;
 use App\Entity\CentreDeSante;
 use App\Entity\EtablissementEquipe;
 use App\Entity\EtablissementManager;
@@ -1506,6 +1507,23 @@ return new JsonResponse([
         $stats = $this->structureSync->sync(null, max(1, min(100, $limitQuery)), max(1, min(2000, $cap)));
 
         return $this->json($stats);
+    }
+
+    /**
+     * Catalogue de référence des établissements (types, régions, statuts)
+     * utilisé par les filtres avancés et les formulaires d'intégration.
+     *
+     * GET /api/carte/catalogue
+     */
+    #[Route('/api/carte/catalogue', name: 'api_carte_catalogue', methods: ['GET'])]
+    public function catalogue(): JsonResponse
+    {
+        return $this->json([
+            'types' => EtablissementCatalogue::typesAsList(),
+            'regions' => EtablissementCatalogue::REGIONS,
+            'statuts' => EtablissementCatalogue::STATUTS,
+            'verification' => EtablissementCatalogue::VERIFICATION,
+        ]);
     }
 
     /**

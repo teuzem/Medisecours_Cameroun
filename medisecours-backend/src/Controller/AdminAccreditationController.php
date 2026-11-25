@@ -9,6 +9,7 @@ use App\Entity\Medecin;
 use App\Entity\User;
 use App\Repository\AccreditationMedecinRepository;
 use App\Service\MedecinVerificationService;
+use App\Service\VerificationContextService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -31,6 +32,7 @@ class AdminAccreditationController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly MedecinVerificationService $verification,
         private readonly AccreditationMedecinRepository $repository,
+        private readonly VerificationContextService $context,
     ) {
     }
 
@@ -79,6 +81,7 @@ class AdminAccreditationController extends AbstractController
         return new JsonResponse([
             'accreditation' => $this->verification->serialize($accreditation),
             'medecin' => $this->serializeMedecin($accreditation->getMedecin()),
+            'contexte' => $this->context->forMedecin($accreditation->getMedecin()),
         ]);
     }
 
@@ -108,12 +111,14 @@ class AdminAccreditationController extends AbstractController
 
         $decision = strtoupper(trim((string) ($data['decision'] ?? '')));
         $motif = isset($data['motif']) && is_string($data['motif']) ? trim($data['motif']) : null;
+        $commentaire = isset($data['commentaire']) && is_string($data['commentaire']) ? trim($data['commentaire']) : null;
 
-        $this->verification->decide($accreditation, $decision, $motif, $admin);
+        $this->verification->decide($accreditation, $decision, $motif, $admin, $commentaire);
 
         return new JsonResponse([
             'accreditation' => $this->verification->serialize($accreditation),
             'medecin' => $this->serializeMedecin($accreditation->getMedecin()),
+            'contexte' => $this->context->forMedecin($accreditation->getMedecin()),
         ]);
     }
 

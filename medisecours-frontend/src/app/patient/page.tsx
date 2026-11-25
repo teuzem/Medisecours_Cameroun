@@ -23,7 +23,7 @@ import {
   Syringe,
 } from 'lucide-react'
 import useSWR from 'swr'
-import { useAuth } from '../../hooks/useAuth'
+import { useGreeting } from '../../hooks/useGreeting'
 import { fetcher, fetcherIds } from '../../lib/fetcher'
 import {
   CONSULTATIONS_KEY,
@@ -89,7 +89,6 @@ type Vaccinations = {
 const RAPPEL_ICON = { ANC: CalendarDays, DPA: Baby, CPON: Heart, VACCIN: Syringe } as const
 
 export default function PatientHomePage() {
-  const { user } = useAuth()
   const { t, i18n } = useTranslation()
   const locale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
 
@@ -130,7 +129,6 @@ export default function PatientHomePage() {
   }, [nearby, position])
 
   const favoriteCount = Array.isArray(favoris) ? favoris.length : 0
-  const firstName = (user as any)?.prenom || (user as any)?.nom || ''
 
   /* Module santé (rappels / maternité / vaccinations) non encore déployé sur
      cette instance (404 côté backend) : on l'affiche franchement au lieu
@@ -142,10 +140,7 @@ export default function PatientHomePage() {
     void mutateVaccinations()
   }
 
-  const hour = new Date().getHours()
-  const greeting = firstName
-    ? t(hour < 18 ? 'patient.home.welcome' : 'patient.home.greetingEvening', { name: firstName })
-    : t('patient.home.title')
+  const greeting = useGreeting()
   const dateLine = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
   const rappelsSemaine = (rappelsData?.rappels ?? []).filter((r) => r.joursAvant >= 0 && r.joursAvant <= 7).length
 
@@ -262,6 +257,31 @@ export default function PatientHomePage() {
           <StatCard icon={Bell} label={t('patient.home.statUnreadNotifications')} value={statUnreadNotifs} tile="sky" delay={180} />
         </Link>
       </div>
+
+      {stats && (stats.pending > 0 || stats.inProgress > 0 || stats.finished > 0) && (
+        <GlassCard className="mt-4 p-5">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold text-[#0F2C52] dark:text-white">{t('patient.home.consultationStatusTitle', { defaultValue: 'Suivi de vos consultations' })}</h2>
+              <p className="text-[11px] text-slate-500">{t('patient.home.consultationStatusHint', { defaultValue: 'Répartition en temps réel de vos demandes.' })}</p>
+            </div>
+            <span className="text-lg font-semibold tabular-nums text-[#0F8A6D]">{stats.total}</span>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-4">
+            {[
+              ['pending', t('consultations.pending')],
+              ['inProgress', t('consultations.inProgress')],
+              ['finished', t('consultations.finished')],
+              ['cancelled', t('consultations.cancelled')],
+            ].map(([key, label]) => (
+              <div key={key} className="rounded-md border border-slate-100 bg-slate-50 px-3 py-2.5 dark:border-white/10 dark:bg-white/5">
+                <p className="truncate text-[11px] font-medium text-slate-500">{label}</p>
+                <p className="mt-1 text-lg font-semibold tabular-nums text-[#0F2C52] dark:text-white">{(stats as any)[key] ?? 0}</p>
+              </div>
+            ))}
+          </div>
+        </GlassCard>
+      )}
 
       {/* Module santé indisponible sur cette instance (backend non déployé) */}
       {healthModuleMissing ? (

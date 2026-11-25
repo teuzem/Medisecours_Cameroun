@@ -162,9 +162,9 @@ export default function MedecinHeader() {
   }, [router])
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex min-w-0 items-center justify-end gap-2.5 xl:gap-3">
       {/* Global search */}
-      <div ref={searchRef} className="relative hidden sm:block">
+      <div ref={searchRef} className="relative hidden xl:block">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
         <input
           ref={inputRef}
@@ -183,7 +183,7 @@ export default function MedecinHeader() {
           }}
           onFocus={() => setShowResults(true)}
           placeholder={t('medecin.header.searchPlaceholder')}
-          className="w-[320px] xl:w-[420px] rounded-full bg-[#F3F4F6] py-2 pl-10 pr-4 text-sm text-[#374151] placeholder-[#9CA3AF] outline-none transition focus:bg-white focus:ring-2 focus:ring-primary-500/20"
+          className="w-[300px] 2xl:w-[420px] rounded-full bg-[#F3F4F6] py-2 pl-10 pr-4 text-sm text-[#374151] placeholder-[#9CA3AF] outline-none transition focus:bg-white focus:ring-2 focus:ring-primary-500/20"
         />
         {showResults && debouncedQuery.trim().length >= 2 && (
           <div className="absolute right-0 top-full mt-2 w-full min-w-[360px] rounded-xl border border-[#E5E7EB] bg-white max-h-[70vh] overflow-y-auto">

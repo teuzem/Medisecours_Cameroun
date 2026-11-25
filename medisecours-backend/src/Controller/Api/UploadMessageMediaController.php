@@ -39,26 +39,37 @@ class UploadMessageMediaController extends AbstractController
             return $this->json(['error' => 'Aucun fichier fourni.'], Response::HTTP_BAD_REQUEST);
         }
 
-        $maxSize = 25 * 1024 * 1024;
-        if ($file->getSize() > $maxSize) {
-            return $this->json(['error' => 'Fichier trop volumineux (maximum 25 Mo).'], Response::HTTP_BAD_REQUEST);
+        $mime = (string) $file->getMimeType();
+        $size = (int) $file->getSize();
+        $isImage = str_starts_with($mime, 'image/');
+        $isVideo = str_starts_with($mime, 'video/');
+
+        // Limites par famille : 2 Mo pour les images, 50 Mo pour les vidéos,
+        // 25 Mo pour les documents et l'audio.
+        $maxSize = $isImage ? 2 * 1024 * 1024 : ($isVideo ? 50 * 1024 * 1024 : 25 * 1024 * 1024);
+        if ($size > $maxSize) {
+            $label = $isImage ? '2 Mo' : ($isVideo ? '50 Mo' : '25 Mo');
+            return $this->json(['error' => "Fichier trop volumineux (maximum $label)."], Response::HTTP_BAD_REQUEST);
         }
 
-        $allowedMimeTypes = [
-            'image/jpeg',
-            'image/png',
-            'image/webp',
-            'application/pdf',
-            'audio/mpeg',
-            'audio/ogg',
-            'audio/webm',
-            'video/mp4',
-            'video/webm',
-            'video/ogg',
-            'video/quicktime',
+        // Tous les formats de documents sont acceptés, sauf les types
+        // exécutables ou scripts qui pourraient être servis au navigateur.
+        $blocked = [
+            'application/x-php', 'application/x-httpd-php', 'application/x-sh',
+            'application/x-bat', 'application/x-msdownload', 'application/x-executable',
+            'application/javascript', 'text/javascript', 'text/html', 'image/svg+xml',
         ];
-        $mime = $file->getMimeType();
-        if (!in_array($mime, $allowedMimeTypes, true)) {
+        $allowedFamily = str_starts_with($mime, 'image/')
+            || str_starts_with($mime, 'video/')
+            || str_starts_with($mime, 'audio/')
+            || str_starts_with($mime, 'text/')
+            || str_starts_with($mime, 'application/');
+        $blockedExtensions = [
+            'php', 'php3', 'php4', 'php5', 'php7', 'phtml', 'phar', 'exe', 'sh', 'bat',
+            'cmd', 'js', 'mjs', 'html', 'htm', 'svg', 'jsp', 'asp', 'aspx', 'py', 'rb', 'pl',
+        ];
+        $extension = strtolower((string) $file->getClientOriginalExtension());
+        if (!$allowedFamily || in_array($mime, $blocked, true) || in_array($extension, $blockedExtensions, true)) {
             return $this->json(['error' => 'Type de fichier non autorisé.'], Response::HTTP_BAD_REQUEST);
         }
 
@@ -85,6 +96,9 @@ class UploadMessageMediaController extends AbstractController
             ], Response::HTTP_TOO_MANY_REQUESTS);
         }
 
+        // Calculé avant le déplacement du fichier par Vich Uploader.
+        $pages = $mime === 'application/pdf' ? $this->pdfPageCount($file->getPathname()) : null;
+
         $media = new MediaObject();
         $media->setFile($file);
         $media->setUploadedBy($user);
@@ -100,6 +114,18 @@ class UploadMessageMediaController extends AbstractController
             'originalName' => $media->getOriginalName(),
             'mimeType' => $media->getMimeType(),
             'size' => $media->getSize(),
+            'pages' => $pages,
         ]);
+    }
+
+    /** Nombre approximatif de pages d'un PDF (compte des objets /Type /Page). */
+    private function pdfPageCount(string $path): ?int
+    {
+        $content = @file_get_contents($path);
+        if ($content === false) {
+            return null;
+        }
+        $count = preg_match_all('/\/Type\s*\/Page\b/', $content);
+        return $count > 0 ? $count : null;
     }
 }

@@ -27,7 +27,6 @@ import {
   Search,
   Share2,
   Star,
-  Stethoscope,
   ThumbsUp,
   X,
 } from 'lucide-react'
@@ -63,6 +62,8 @@ import EstablishmentLogo from '../ui/EstablishmentLogo'
 import { useToast } from '../ui/Toast'
 import { FACILITY_OPTION_GROUPS, type FacilityOptionGroup } from '../../lib/facilityOptions'
 import { findCameroonLanguage } from '../../lib/cameroonLanguages'
+import FacilitySchedulePanel from '../facility/FacilitySchedulePanel'
+import FacilityTeamPanel from '../facility/FacilityTeamPanel'
 
 // Helpers UI
 
@@ -360,6 +361,10 @@ export function FicheInfos({
   onServiceSelect?: (label: string, kind: 'service' | 'specialite') => void
 }) {
   const { t, i18n } = useTranslation()
+  const { data: personnelsData } = useSWR<{ items?: any[] }>(
+    `/api/personnels-publics?centre=${fiche.id}&limit=24`
+  )
+  const personnels = personnelsData?.items ?? []
   const services = getServicesList(fiche)
   const specialites = getSpecialitesList(fiche)
   const listValue = (value: unknown): string[] => Array.isArray(value)
@@ -504,6 +509,28 @@ export function FicheInfos({
         </div>
       )}
 
+      {(fiche.rccm || fiche.niu || fiche.agrement || fiche.verificationStatut || fiche.urgences24h) && (
+        <div className="maps-about-facts">
+          <p className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-100">
+            {t('visitor.carte.info.legalInformation', { defaultValue: 'Informations légales et vérification' })}
+          </p>
+          <div className="maps-fact-grid">
+            {fiche.rccm && <div><strong>{t('visitor.carte.info.rccm', { defaultValue: 'RCCM' })}</strong><span>{fiche.rccm}</span></div>}
+            {fiche.niu && <div><strong>{t('visitor.carte.info.niu', { defaultValue: 'NIU' })}</strong><span>{fiche.niu}</span></div>}
+            {fiche.agrement && <div><strong>{t('visitor.carte.info.approval', { defaultValue: 'Agrément' })}</strong><span>{fiche.agrement}</span></div>}
+            {fiche.verificationStatut && (
+              <div>
+                <strong>{t('visitor.carte.info.verification', { defaultValue: 'Vérification' })}</strong>
+                <span>{fiche.verificationStatut === 'VERIFIE'
+                  ? t('visitor.carte.info.verified', { defaultValue: 'Informations vérifiées' })
+                  : t('visitor.carte.info.pendingVerification', { defaultValue: 'En cours de vérification' })}</span>
+              </div>
+            )}
+            {fiche.urgences24h && <div><strong>{t('visitor.carte.info.emergency24h', { defaultValue: 'Urgences 24h/24' })}</strong><span>{t('visitor.carte.info.available', { defaultValue: 'Disponible' })}</span></div>}
+          </div>
+        </div>
+      )}
+
       {fiche.description && (
         <div>
           <p className="mb-1 text-sm font-semibold text-slate-800 dark:text-slate-100">{t('visitor.carte.info.description')}</p>
@@ -511,36 +538,11 @@ export function FicheInfos({
         </div>
       )}
 
-      {/* Médecins affiliés */}
+      <FacilitySchedulePanel centreId={fiche.id} compact />
+
+      {/* Médecins et personnel affiliés */}
       <div>
-        <p className="mb-2 text-sm font-semibold text-slate-800 dark:text-slate-100">{t('visitor.carte.info.medecinsTitle')}</p>
-        {fiche.medecins && fiche.medecins.length > 0 ? (
-          <div className="space-y-2">
-            {fiche.medecins.map((medecin) => (
-              <div key={medecin.id} className="flex items-start gap-3 rounded-xl border border-slate-200 p-3 dark:border-white/10">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-mint-100 text-mint-700 dark:bg-mint-500/15 dark:text-mint-300">
-                  <Stethoscope className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                    {medecin.prenom} {medecin.nom}
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {medecin.fonction || medecin.specialite || t('visitor.carte.info.consultations')}
-                    {medecin.salle ? ` · ${medecin.salle}` : ''}
-                  </p>
-                  {medecin.teleconsultation && (
-                    <p className="mt-1 inline-flex rounded-full bg-primary-100 px-2 py-0.5 text-[11px] font-semibold text-primary-700 dark:bg-primary-500/15 dark:text-primary-200">
-                      {t('visitor.carte.info.consultations')}
-                    </p>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-slate-500 dark:text-slate-400">{t('visitor.carte.info.noMedecins')}</p>
-        )}
+        <FacilityTeamPanel medecins={fiche.medecins ?? []} personnels={personnels} />
 
         {isMedecin && !medecinJoined && (
           <button

@@ -2426,6 +2426,20 @@
       "locationNotProvided": "Localisation non renseignée",
       "medicalRecord": "Dossier médical",
       "completion": "Profil complété",
+      "completionStep": {
+        "identity": "Identité",
+        "phone": "Téléphone",
+        "neighborhood": "Quartier",
+        "presence": "Présence en ligne",
+        "photo": "Photo de profil",
+        "cover": "Bannière",
+        "emergency": "Contacts d'urgence",
+        "position": "Poste et fonction",
+        "order": "Numéro d'ordre",
+        "documents": "Pièces justificatives",
+        "facility": "Établissement",
+        "security": "Sécurité"
+      },
       "group": "Groupe",
       "allergies": "Allergies",
       "completionHint": "Un profil complet aide les soignants à bien préparer votre consultation.",
@@ -2598,7 +2612,14 @@
       "editFacility": "Modifier la fiche de l’établissement",
       "editSecurity": "Gérer la sécurité du compte",
       "available": "En ligne",
-      "tagDuplicate": "Cette valeur est déjà ajoutée."
+      "tagDuplicate": "Cette valeur est déjà ajoutée.",
+      "contactSearch": "Rechercher une personne inscrite sur MediSecours+",
+      "contactPick": "Choisir ce profil",
+      "contactManual": "Saisir un contact manuellement",
+      "contactFromPlatform": "Profil inscrit",
+      "contactRelation": "Lien avec vous",
+      "contactRelationOther": "Autre lien",
+      "contactEmpty": "Aucune personne trouvée. Vous pouvez saisir le contact manuellement."
     },
     "chatPreview": {
       "messages": "MESSAGES",

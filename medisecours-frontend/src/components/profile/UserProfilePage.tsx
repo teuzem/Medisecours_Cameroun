@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
+import SecurityShield from '../security/SecurityShield'
+import EmergencyContactsEditor from '../forms/EmergencyContactsEditor'
 import {
   Camera, Edit3, Save, X, Phone, MapPin, Droplet,
   HeartPulse, Siren, Plus, Stethoscope, BadgeCheck, CalendarClock, Lock, AlertTriangle,
   CheckCircle2, AlertCircle, Info, Flag, Clock3, MessageSquareText, XCircle, Eye,
-  ChevronRight, Moon, Sun, ShieldCheck, UserRound, Globe, Star,
+  ChevronRight, Moon, Sun, UserRound, Globe, Star,
 } from 'lucide-react'
 import useSWR from 'swr'
 import api from '@/api/axios'
@@ -20,6 +22,8 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import Modal from '@/components/ui/Modal'
 import { useTranslation } from 'react-i18next'
 import CameroonGeographyFields, { type GeographyValue } from '@/components/auth/CameroonGeographyFields'
+import CatalogueSelect from '@/components/ui/CatalogueSelect'
+import { useMedicalCatalogue } from '@/hooks/useMedicalCatalogue'
 import PhoneField from '@/components/forms/PhoneField'
 import UrlField from '@/components/forms/UrlField'
 import { checkPhone, phoneExample, type CountryCode } from '@/lib/phone'
@@ -162,7 +166,7 @@ function CardHeading({ icon, title }: {
   )
 }
 
-function FieldRow({ icon, label, value, placeholder, emptyLabel, editing, onChange, onValueChange, onRequestEdit, inputMode, hint, validation, phoneCountry, onPhoneCountryChange }: {
+function FieldRow({ icon, label, value, placeholder, emptyLabel, editing, onChange, onValueChange, onRequestEdit, inputMode, hint, validation, phoneCountry, onPhoneCountryChange, options }: {
   icon: ReactNode
   label: string
   value: string
@@ -177,6 +181,7 @@ function FieldRow({ icon, label, value, placeholder, emptyLabel, editing, onChan
   validation?: (v: string) => { ok: boolean; message: string } | null
   phoneCountry?: CountryCode
   onPhoneCountryChange?: (country: CountryCode) => void
+  options?: { value: string; label: string }[]
 }) {
   const { t } = useTranslation()
   const filled = isFilled(value)
@@ -203,6 +208,15 @@ function FieldRow({ icon, label, value, placeholder, emptyLabel, editing, onChan
                 onCountryChange={onPhoneCountryChange ?? (() => {})}
                 hint={hint}
                 inputClass="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-white/10 dark:bg-primary-900/40 dark:text-sable"
+              />
+            </div>
+          ) : options ? (
+            <div className="mt-1">
+              <CatalogueSelect
+                value={value || ''}
+                onChange={(next) => onValueChange?.(next)}
+                options={options}
+                placeholder={placeholder}
               />
             </div>
           ) : (
@@ -275,74 +289,6 @@ function TagEditor({ tags, onChange, placeholder }: {
           ))}
         </div>
       )}
-    </div>
-  )
-}
-
-function ContactsEditor({ contacts, onChange }: {
-  contacts: Array<{ nom: string; telephone: string; lien: string }>
-  onChange: (next: Array<{ nom: string; telephone: string; lien: string }>) => void
-}) {
-  const { t } = useTranslation()
-  const update = (i: number, key: 'nom' | 'telephone' | 'lien', v: string) =>
-    onChange(contacts.map((c, j) => (j === i ? { ...c, [key]: v } : c)))
-  const remove = (i: number) => onChange(contacts.filter((_, j) => j !== i))
-  return (
-    <div className="mt-1 space-y-3">
-      {contacts.map((c, i) => (
-        <div key={i} className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-primary-900/40 p-3 space-y-2">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-slate-500 dark:text-slate-300 ">{t('visitor.profil.contactNumber', { number: i + 1 })}</p>
-            <button type="button" onClick={() => remove(i)} className="p-1 text-red-400 hover:text-red-600" title={t('visitor.profil.delete')}>
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <input
-            value={c.nom}
-            onChange={(e) => update(i, 'nom', e.target.value)}
-            placeholder={t('visitor.profil.contactName')}
-            className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-primary-900/40 text-sm text-slate-800 dark:text-sable focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-shadow"
-          />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <input
-                value={c.telephone}
-                onChange={(e) => update(i, 'telephone', e.target.value)}
-                placeholder={t('visitor.profil.contactPhone', { example: PHONE_EXAMPLE })}
-                inputMode="tel"
-                className={`w-full px-3 py-2 rounded-lg border bg-white dark:bg-primary-900/40 text-sm text-slate-800 dark:text-sable focus:outline-none focus:ring-2 transition-shadow ${(() => {
-                  const fb = validatePhone(c.telephone, t)
-                  return fb ? (fb.ok ? 'border-emerald-300 focus:ring-emerald-500 focus:border-emerald-500' : 'border-red-300 focus:ring-red-500 focus:border-red-500') : 'border-slate-200 focus:ring-primary-500 focus:border-primary-500'
-                })()}`}
-              />
-              {(() => {
-                const fb = validatePhone(c.telephone, t)
-                return (
-                  <p className={`mt-1 flex items-center gap-1.5 text-xs font-medium ${fb ? (fb.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400') : 'text-slate-400'}`}>
-                    {fb ? (
-                      fb.ok ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> : <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                    ) : <Info className="w-3.5 h-3.5 shrink-0" />}
-                    {fb ? fb.message : t('visitor.profil.phoneExpected', { example: PHONE_EXAMPLE })}
-                  </p>
-                )
-              })()}
-            </div>
-            <input
-              value={c.lien}
-              onChange={(e) => update(i, 'lien', e.target.value)}
-              placeholder={t('visitor.profil.contactLink')}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-primary-900/40 text-sm text-slate-800 dark:text-sable focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-shadow"
-            />
-          </div>
-        </div>
-      ))}
-      <button
-        type="button"
-        onClick={() => onChange([...contacts, { nom: '', telephone: '', lien: '' }])}
-        className="w-full flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border-2 border-dashed border-red-200 dark:border-red-500/20 text-red-400 hover:text-red-500 hover:border-red-300 transition-colors text-sm font-medium"
-      >
-        <Plus className="w-4 h-4" /> {t('visitor.profil.addContact')}
-      </button>
     </div>
   )
 }
@@ -514,7 +460,7 @@ function MfaStatusBlock() {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-white/10">
       <div className="flex min-w-0 items-start gap-3">
-        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary-500 dark:text-mint-400" aria-hidden="true" />
+        <SecurityShield className="mt-0.5 h-5 w-5 shrink-0 text-primary-500 dark:text-mint-400" />
         <div className="min-w-0">
           <p className="text-sm font-semibold text-slate-800 dark:text-sable">{t('security.twoFactor.title')}</p>
           <p className="mt-0.5 text-xs leading-5 text-slate-500 dark:text-slate-300">
@@ -737,6 +683,7 @@ function AccountSecurityCard() {
 
 export default function UserProfilePage({ role }: { role?: ProfileRole } = {}) {
   const { t, i18n } = useTranslation()
+  const { specialities } = useMedicalCatalogue()
   const { user, updateUser } = useAuth()
   const { dark, toggleTheme } = useTheme()
   const toast = useToast()
@@ -1015,7 +962,7 @@ export default function UserProfilePage({ role }: { role?: ProfileRole } = {}) {
             <div className="px-5 pb-5 sm:px-6 sm:pb-6">
               <div className="-mt-12 flex items-end justify-between gap-4 sm:-mt-14">
                 <div className="relative shrink-0">
-                  <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-[2rem] bg-primary-500 text-3xl font-semibold text-white ring-4 ring-white dark:ring-primary-800 sm:h-32 sm:w-32">
+                  <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full bg-primary-500 text-3xl font-semibold text-white ring-4 ring-white dark:ring-primary-800 sm:h-32 sm:w-32">
                     {user.photoProfil ? (
                       <img src={resolveImgPath(user.photoProfil)} alt="" className="h-full w-full object-cover" onError={(e) => { const img = e.target as HTMLImageElement; img.style.display = 'none'; const fb = img.nextSibling as HTMLElement | null; if (fb) fb.style.display = 'flex' }} />
                     ) : null}
@@ -1024,7 +971,7 @@ export default function UserProfilePage({ role }: { role?: ProfileRole } = {}) {
                   <button
                     onClick={() => fileRef.current?.click()}
                     disabled={uploading}
-                    className="absolute -bottom-2 -right-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-950 text-white ring-4 ring-white transition-colors hover:bg-primary-600 disabled:opacity-60 dark:ring-primary-800"
+                    className="absolute -bottom-2 -right-2 flex h-10 w-10 items-center justify-center rounded-full bg-slate-950 text-white ring-4 ring-white transition-colors hover:bg-primary-600 disabled:opacity-60 dark:ring-primary-800"
                     title={t('visitor.profil.changePhoto')}
                     aria-label={t('visitor.profil.changePhoto')}
                   >
@@ -1251,12 +1198,17 @@ export default function UserProfilePage({ role }: { role?: ProfileRole } = {}) {
                 <Card className="rounded-lg p-5 sm:p-6">
                   <CardHeading icon={<Siren className="w-4 h-4" />} title={t('visitor.profil.emergencyContacts')} />
                   {editing ? (
-                    <ContactsEditor contacts={form.contactsUrgence} onChange={(next) => setForm((f: any) => ({ ...f, contactsUrgence: next }))} />
+                    <EmergencyContactsEditor
+                      contacts={form.contactsUrgence}
+                      onChange={(next) => setForm((f: any) => ({ ...f, contactsUrgence: next }))}
+                      phoneCountry={phoneCountry}
+                      onPhoneCountryChange={setPhoneCountry}
+                    />
                   ) : visibleContacts.length > 0 ? (
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       {visibleContacts.map((c: any, i: number) => (
-                        <div key={i} className="flex items-center gap-3 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 dark:border-red-500/20 dark:bg-red-500/10">
-                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-red-600 text-white">
+                        <div key={i} className="flex items-center gap-3 rounded-[4px] border border-slate-200 bg-sable/50 px-4 py-3 dark:border-white/10 dark:bg-white/5">
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[4px] bg-primary-50 text-primary-600 dark:bg-white/10 dark:text-mint-300">
                             <Phone className="h-4 w-4" />
                           </span>
                           <div className="min-w-0 flex-1">
@@ -1267,7 +1219,7 @@ export default function UserProfilePage({ role }: { role?: ProfileRole } = {}) {
                       ))}
                     </div>
                   ) : (
-                    <button onClick={() => setEditing(true)} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-red-200 px-4 py-4 text-sm font-semibold text-red-500 transition-colors hover:border-red-300 hover:bg-red-50 dark:border-red-500/20 dark:hover:bg-red-500/10">
+                    <button onClick={() => setEditing(true)} className="flex w-full items-center justify-center gap-2 rounded-[4px] border border-primary-200 px-4 py-4 text-sm font-semibold text-[#0F2C52] transition hover:bg-primary-50 dark:border-white/15 dark:text-white dark:hover:bg-white/5">
                       <Plus className="h-4 w-4" /> {t('visitor.profil.addEmergencyContact')}
                     </button>
                   )}
@@ -1332,7 +1284,7 @@ export default function UserProfilePage({ role }: { role?: ProfileRole } = {}) {
                 <Card className="p-5 sm:p-6">
                   <CardHeading icon={<Stethoscope className="h-4 w-4" />} title={t('visitor.profil.practice')} />
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <FieldRow icon={<Stethoscope className="h-4 w-4" />} label={t('visitor.profil.speciality')} value={form.specialite} placeholder={t('visitor.profil.specialityExample')} emptyLabel={t('visitor.profil.addSpeciality')} editing={editing} onChange={set('specialite')} onRequestEdit={() => setEditing(true)} />
+                    <FieldRow icon={<Stethoscope className="h-4 w-4" />} label={t('visitor.profil.speciality')} value={form.specialite} placeholder={t('visitor.profil.specialityExample')} emptyLabel={t('visitor.profil.addSpeciality')} editing={editing} onChange={set('specialite')} onValueChange={(value) => setForm((current) => ({ ...current, specialite: value }))} options={specialities} onRequestEdit={() => setEditing(true)} />
                     <FieldRow icon={<BadgeCheck className="h-4 w-4" />} label={t('visitor.profil.orderNumber')} value={user.numeroOrdre || ''} emptyLabel={t('visitor.profil.notProvided')} editing={false} onRequestEdit={() => setEditing(true)} />
                   </div>
                 </Card>
