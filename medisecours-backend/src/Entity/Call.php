@@ -50,6 +50,10 @@ class Call
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $issue = null;
 
+    /** Nom de la salle Jitsi utilisée pour les médias audio/vidéo. */
+    #[ORM\Column(length: 120, nullable: true, unique: true)]
+    private ?string $roomName = null;
+
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $startedAt = null;
 
@@ -80,6 +84,8 @@ class Call
     public function setStatut(string $statut): static { $this->statut = $statut; return $this; }
     public function getIssue(): ?string { return $this->issue; }
     public function setIssue(?string $issue): static { $this->issue = $issue; return $this; }
+    public function getRoomName(): ?string { return $this->roomName; }
+    public function setRoomName(?string $roomName): static { $this->roomName = $roomName; return $this; }
     public function getStartedAt(): ?\DateTimeImmutable { return $this->startedAt; }
     public function setStartedAt(?\DateTimeImmutable $startedAt): static { $this->startedAt = $startedAt; return $this; }
     public function getEndedAt(): ?\DateTimeImmutable { return $this->endedAt; }

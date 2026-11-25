@@ -11,6 +11,7 @@ import { useAuth } from '../../hooks/useAuth'
 import LoadingSpinner from '../../components/ui/LoadingSpinner'
 import MedecinSidebar from '../../components/medecin/MedecinSidebar'
 import MedecinHeader from '../../components/medecin/MedecinHeader'
+import CallProvider from '../../components/messages/CallProvider'
 import { NotificationProvider, useNotification } from '../../contexts/NotificationContext'
 import { swrConfig } from '../../lib/fetcher'
 import { destinationForUser } from '../../lib/auth-routing'
@@ -55,7 +56,7 @@ function MedecinShell({ children }: { children: React.ReactNode }) {
         specialite: (user as any)?.specialite || t('visitor.profil.specialityNotProvided'),
       })
     : t(PAGE_TITLE_KEYS[pathname] || 'layout.medecinSpace')
-  const fullWidth = pathname === '/medecin/verification' || pathname === '/medecin/accreditations' || pathname === '/medecin/profil' || pathname === '/medecin/securite'
+  const fullWidth = pathname === '/medecin/verification' || pathname === '/medecin/accreditations' || pathname === '/medecin/profil' || pathname === '/medecin/securite' || pathname === '/medecin/alertes'
 
   return (
     <div className="dashboard-theme dashboard-shell medecin-shell flex min-h-dvh">
@@ -145,7 +146,9 @@ export default function MedecinLayout({ children }: { children: React.ReactNode 
   return (
     <NotificationProvider>
       <SWRConfig value={swrConfig}>
-        {isMessagingRoute ? children : <MedecinShell>{children}</MedecinShell>}
+        <CallProvider>
+          {isMessagingRoute ? children : <MedecinShell>{children}</MedecinShell>}
+        </CallProvider>
       </SWRConfig>
     </NotificationProvider>
   )

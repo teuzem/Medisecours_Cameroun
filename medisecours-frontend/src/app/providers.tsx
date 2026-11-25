@@ -10,6 +10,7 @@ import { NotificationProvider } from '../contexts/NotificationContext'
 import { ToastProvider } from '../components/ui/Toast'
 import InstallBanner from '../components/pwa/InstallBanner'
 import ServiceWorkerRegistrar from '../components/pwa/ServiceWorkerRegistrar'
+import CallProvider from '../components/messages/CallProvider'
 import Navbar from '../components/layout/Navbar'
 import Footer from '../components/layout/Footer'
 import i18n, { getStoredLocale, changeLanguage } from '../i18n'
@@ -88,7 +89,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         <AuthProvider key={currentLang}>
           <ToastProvider>
             {/* The medecin layout mounts its own provider; nesting would open a second socket. */}
-            {isMedecinRoute ? content : <NotificationProvider>{content}</NotificationProvider>}
+            {isMedecinRoute ? content : <NotificationProvider><CallProvider>{content}</CallProvider></NotificationProvider>}
           </ToastProvider>
         </AuthProvider>
       </StableGoogleProvider>

@@ -240,6 +240,25 @@
     "pinDurationTitle": "Choose the pin duration",
     "pinDurationHint": "You can unpin the message at any time.",
     "pinAction": "Pin",
-    "pinnedMessage": "Pinned message"
+    "pinnedMessage": "Pinned message",
+    "answer": "Answer",
+    "callConnected": "Call connected",
+    "callConnecting": "Connecting…",
+    "callError": "Call error",
+    "callHistory": "Call history",
+    "callUnavailable": "Call unavailable",
+    "cameraOff": "Camera off",
+    "cameraOn": "Camera on",
+    "decline": "Decline",
+    "hangup": "Hang up",
+    "incomingAudio": "Incoming audio call",
+    "incomingVideo": "Incoming video call",
+    "mute": "Mute",
+    "noCalls": "No calls",
+    "rejoinCall": "Rejoin call",
+    "unmute": "Unmute",
+    "selectedDeleted": "Messages deleted.",
+    "selectAll": "Select all",
+    "reportReason": "Describe the reason for the report"
   }
 }

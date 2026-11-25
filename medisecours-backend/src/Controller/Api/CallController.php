@@ -63,21 +63,27 @@ class CallController extends AbstractController
         }
 
         $kind = strtoupper((string) ($data['kind'] ?? Call::KIND_AUDIO));
+        $roomName = 'MediSecours-' . $conversation->getId() . '-' . bin2hex(random_bytes(8));
         $call = (new Call())
             ->setConversation($conversation)
             ->setCaller($caller)
             ->setCallee($callee)
             ->setKind($kind === Call::KIND_VIDEO ? Call::KIND_VIDEO : Call::KIND_AUDIO)
-            ->setStatut(Call::STATUT_SONNERIE);
+            ->setStatut(Call::STATUT_SONNERIE)
+            ->setRoomName($roomName);
         $this->em->persist($call);
 
-        $this->appendCallMessage($conversation, $caller, 'Appel sortant');
+        $this->appendCallMessage($conversation, $caller, 'Appel sortant', [
+            'callId' => $call->getId(), 'roomName' => $roomName,
+            'kind' => $call->getKind(), 'statut' => Call::STATUT_SONNERIE,
+        ]);
         $this->em->flush();
         $this->alerts->callInitiated($call, $callee);
 
         $this->signal($call, $caller, $callee, 'offer', [
             'callId' => $call->getId(),
             'kind' => $call->getKind(),
+            'roomName' => $roomName,
             'sdp' => $data['sdp'] ?? null,
         ]);
 
@@ -122,7 +128,10 @@ class CallController extends AbstractController
         }
         $call->setStatut(Call::STATUT_EN_COURS)->setStartedAt(new \DateTimeImmutable());
         $this->em->flush();
-        $this->signal($call, $user, $call->getCaller(), 'answer', ['callId' => $call->getId()]);
+        $this->signal($call, $user, $call->getCaller(), 'answer', [
+            'callId' => $call->getId(),
+            'roomName' => $call->getRoomName(),
+        ]);
 
         return new JsonResponse(['call' => $this->serialize($call)]);
     }
@@ -198,7 +207,13 @@ class CallController extends AbstractController
 
         $label = $issue === 'REFUSE' ? 'Appel refusé'
             : ($call->getStartedAt() === null ? 'Appel manqué' : 'Appel de ' . $this->formatDuration($call->getDureeSecondes()));
-        $this->appendCallMessage($call->getConversation(), $call->getCaller(), $label);
+        $this->appendCallMessage($call->getConversation(), $call->getCaller(), $label, [
+            'callId' => $call->getId(),
+            'roomName' => $call->getRoomName(),
+            'kind' => $call->getKind(),
+            'statut' => $call->getStatut(),
+            'duree' => $call->getDureeSecondes(),
+        ]);
         $this->em->flush();
 
         if ($call->getCaller() !== null && $call->getCallee() !== null) {
@@ -234,7 +249,7 @@ class CallController extends AbstractController
         ));
     }
 
-    private function appendCallMessage(?Conversation $conversation, ?User $author, string $label): void
+    private function appendCallMessage(?Conversation $conversation, ?User $author, string $label, array $payload = []): void
     {
         if ($conversation === null || $author === null) {
             return;
@@ -244,7 +259,8 @@ class CallController extends AbstractController
             ->setExpediteur($author)
             ->setContenu($label)
             ->setStatut(Message::STATUT_ENVOYE)
-            ->setTypeMessage(Message::TYPE_APPEL);
+            ->setTypeMessage(Message::TYPE_APPEL)
+            ->setPayload($payload);
         $this->em->persist($message);
         $conversation->setDernierMessage($message)->setUpdatedAt(new \DateTimeImmutable());
     }
@@ -312,6 +328,7 @@ class CallController extends AbstractController
             'statut' => $call->getStatut(),
             'issue' => $call->getIssue(),
             'duree' => $call->getDureeSecondes(),
+            'roomName' => $call->getRoomName(),
         ];
     }
 

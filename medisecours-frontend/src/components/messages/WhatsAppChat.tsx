@@ -8,9 +8,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  ArrowDown, ArrowLeft, BadgeCheck, BarChart3, Bell, CheckCheck, ChevronDown, ChevronLeft, ChevronRight,
+  ArrowDown, ArrowLeft, BadgeCheck, BarChart3, Bell, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight,
   CalendarDays, Clock, Contact, Copy, Download, Eye, FileText, Flag, Forward, Image as ImageIcon, Info, Link2, Loader2,
-  MapPin, MessageCircle, Mic, MoreVertical, Phone, Pin, Plus, RotateCcw, Search,
+  MapPin, MessageCircle, Mic, MoreVertical, Phone, PhoneOff, Pin, Plus, RotateCcw, Search,
   Send, Smile, Star, Trash2, UserRound, Users, UsersRound, Video, X,
 } from 'lucide-react'
 import Link from 'next/link'
@@ -42,6 +42,7 @@ import ExpandableText from './ExpandableText'
 import MentionPicker from './MentionPicker'
 import MentionText from './MentionText'
 import PinDurationModal from './PinDurationModal'
+import { useCalls } from './CallProvider'
 import { downloadMessage, messageItems } from './downloadMessage'
 import styles from './WhatsAppChat.module.css'
 
@@ -67,6 +68,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const { t } = useTranslation()
   const { user } = useAuth()
   const { subscribeToMessages, setActiveConversationId } = useNotification()
+  const { startCall } = useCalls()
   const meId = String(user?.id ?? '')
 
   const [activeId, setActiveId] = useState<number | null>(null)
@@ -107,6 +109,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [expandedBubbles, setExpandedBubbles] = useState<number[]>([])
   const [textLimits, setTextLimits] = useState<Record<number, number>>({})
   const [notifUnread, setNotifUnread] = useState(0)
+  const [callHistoryOpen, setCallHistoryOpen] = useState(false)
+  const [selectMode, setSelectMode] = useState(false)
+  const [selectedMsgs, setSelectedMsgs] = useState<number[]>([])
+  const [reportFor, setReportFor] = useState<number | null>(null)
+  const [reportReason, setReportReason] = useState('')
   const [previewDoc, setPreviewDoc] = useState<{ url: string; name?: string; mimeType?: string; size?: number } | null>(null)
   const mentionIdsRef = useRef<string[]>([])
   const mentionAllRef = useRef(false)
@@ -199,6 +206,16 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     notify?.(t('messaging.importantToggled', 'Importance du message mise à jour.'))
   }, [notify, t])
 
+  const toggleSelected = (id: number) => setSelectedMsgs((s) => s.includes(id) ? s.filter((x) => x !== id) : [...s, id])
+
+  const deleteSelected = async () => {
+    try {
+      await Promise.all(selectedMsgs.map((id) => remove(id, 'pour_moi')))
+      notify?.(t('messaging.selectedDeleted', 'Messages supprimés.'))
+    } catch { notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error') }
+    setSelectedMsgs([]); setSelectMode(false)
+  }
+
   const fireReaction = useCallback((id: number, emoji: string) => {
     void react(id, emoji).catch(() => notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error'))
     setFloating({ id, emoji })
@@ -245,8 +262,9 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   /** Envoie un lien d'appel réel dans la conversation. */
   const sendCallLink = useCallback(() => {
     if (!activeId) return
-    const link = `${window.location.origin}/visio?conv=${activeId}`
-    void sendMessage(activeId, `${t('messaging.callLinkMessage', 'Rejoignez l’appel')} : ${link}`, { typeMessage: 'INTERACTIF', payload: { kind: 'call', url: link } })
+    const room = `MediSecours-${activeId}-${Math.random().toString(36).slice(2, 10)}`
+    const link = `${window.location.origin}/visio?room=${room}&conv=${activeId}&kind=VIDEO`
+    void sendMessage(activeId, `${t('messaging.callLinkMessage', 'Rejoignez l’appel')} : ${link}`, { typeMessage: 'INTERACTIF', payload: { kind: 'call', url: link, roomName: room } })
     notify?.(t('messaging.callLinkSent', 'Lien d’appel envoyé.'))
   }, [activeId, notify, sendMessage, t])
 
@@ -488,7 +506,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 notify?.(t('messaging.allMarkedImportant', 'Tous les messages sont marqués comme importants.'))
                 setMenuId(null)
               }} />
-              <MenuItem icon={<Flag size={17} />} label={t('messaging.report', 'Signaler')} onClick={() => { notify?.(t('messaging.reportDone', 'Signalement transmis à l’équipe de modération.')); setMenuId(null) }} />
+              <MenuItem icon={<Flag size={17} />} label={t('messaging.report', 'Signaler')} onClick={() => { setReportFor(m.id); setMenuId(null) }} />
               <div className={styles.menuSep} />
               <MenuItem icon={<Trash2 size={17} />} label={t('messaging.deleteForMe', 'Supprimer pour moi')} onClick={() => { void remove(m.id, 'pour_moi'); setMenuId(null) }} />
               {mine && !deleted && <MenuItem icon={<Trash2 size={17} color="#b42318" />} label={t('messaging.deleteForEveryone', 'Supprimer pour tout le monde')} onClick={async () => {
@@ -633,6 +651,21 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               </div>
             )
           })()}
+          {m.typeMessage === 'APPEL' && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 180 }}>
+              {String(m.payload?.statut ?? '') === 'MANQUE'
+                ? <PhoneOff size={16} color="#e11d48" />
+                : m.payload?.kind === 'VIDEO' ? <Video size={16} color="#00a884" /> : <Phone size={16} color="#00a884" />}
+              <span>
+                <strong style={{ fontSize: 13 }}>{m.contenu}</strong>
+                {Number(m.payload?.duree ?? 0) > 0 && <small style={{ display: 'block', color: '#667781' }}>{Math.floor(Number(m.payload.duree) / 60)}:{String(Number(m.payload.duree) % 60).padStart(2, '0')}</small>}
+              </span>
+              {m.payload?.roomName && (
+                <a href={`/visio?room=${encodeURIComponent(String(m.payload.roomName))}&conv=${activeId ?? ''}`} target="_blank" rel="noreferrer"
+                  style={{ color: '#00a884', fontSize: 12, fontWeight: 600, textDecoration: 'none' }}>{t('messaging.rejoinCall', 'Rejoindre')}</a>
+              )}
+            </div>
+          )}
           {m.typeMessage === 'INTERACTIF' && m.payload?.kind === 'call' && (
             <div style={{ minWidth: 210 }}>
               <strong style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#111b21' }}><Video size={15} color="#00a884" /> {t('messaging.callLinkMessage', 'Rejoignez l’appel')}</strong>
@@ -644,7 +677,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           )}
           {m.typeMessage === 'STICKER' && m.media && <img src={mediaUrl(m)} alt="sticker" style={{ width: 112, height: 112, objectFit: 'contain' }} />}
 
-          {!deleted && !['IMAGE','VIDEO','VOIX','STICKER','FICHIER','LOCALISATION','CONTACT','SONDAGE','INTERACTIF'].includes(m.typeMessage) && (m.contenu ?? '') !== '' && (
+          {!deleted && !['IMAGE','VIDEO','VOIX','STICKER','FICHIER','LOCALISATION','CONTACT','SONDAGE','INTERACTIF','APPEL'].includes(m.typeMessage) && (m.contenu ?? '') !== '' && (
             <div style={{ position: 'relative' }}>
               {(m.contenu ?? '').length > 420 && (
                 <button className={styles.expandChevron}
@@ -669,6 +702,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             {mine && !deleted && (m._sending ? <Clock size={13} className={styles.tick} /> : <CheckCheck size={14} className={m.statut === 'LU' ? styles.tickSeen : styles.tick} />)}
           </div>
 
+          {selectMode && (
+            <button onClick={() => toggleSelected(m.id)} style={{ position: 'absolute', top: 6, right: mine ? -26 : -26, zIndex: 8, width: 20, height: 20, borderRadius: 4, border: `2px solid ${selectedMsgs.includes(m.id) ? '#00a884' : '#8696a0'}`, background: selectedMsgs.includes(m.id) ? '#00a884' : '#fff', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+              {selectedMsgs.includes(m.id) && <Check size={13} />}
+            </button>
+          )}
           {floating?.id === m.id && <span className={styles.floatingReaction}>{floating.emoji}</span>}
           {reactions && reactions.length > 0 && (
             <div className={styles.reactionsSummary}>{reactions.map((r, i) => <span key={i} className={styles.reactionBadge}>{r.emoji} {r.count}</span>)}</div>
@@ -693,7 +731,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             <MessageCircle size={22} />
             {(unreadTotal > 0 || filterCounts.nonlues > 0) && <span className={styles.railBadge}>{unreadTotal || filterCounts.nonlues}</span>}
           </button>
-          <button className={styles.railBtn} title={t('messaging.calls', 'Appels')}>
+          <button className={styles.railBtn} title={t('messaging.calls', 'Appels')} onClick={() => setCallHistoryOpen(true)}>
             <Phone size={21} />
             {filterCounts.appelsManques > 0 && <span className={styles.railBadge}>{filterCounts.appelsManques}</span>}
           </button>
@@ -786,8 +824,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 <div className={styles.chatName}>{(() => { const p = peerOf(active, meId); return p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : '' })()}<BadgeCheck size={16} className={styles.tickSeen} /></div>
                 <div className={styles.chatContext}>{active.contexteLabel || active.titre || t('messaging.online', 'En ligne')}</div>
               </div>
-              <button className={styles.iconBtn} title={t('messaging.videoCall', 'Appel vidéo')}><Video size={21} /></button>
-              <button className={styles.iconBtn} title={t('messaging.call', 'Appel audio')}><Phone size={20} /></button>
+              <button className={styles.iconBtn} title={t('messaging.videoCall', 'Appel vidéo')} onClick={() => active && void startCall(active.id, 'VIDEO')}><Video size={21} /></button>
+              <button className={styles.iconBtn} title={t('messaging.call', 'Appel audio')} onClick={() => active && void startCall(active.id, 'AUDIO')}><Phone size={20} /></button>
               <button className={styles.iconBtn} title={t('messaging.searchInChat', 'Rechercher')} onClick={() => setChatSearchOpen((v) => !v)}><Search size={20} /></button>
               <ChatHeaderMenu
                 isGroup={active.type === 'GROUPE' || active.type === 'COMMUNAUTE'}
@@ -795,7 +833,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 favorite={active.estEpingle ?? false}
                 onToggleMute={toggleMute}
                 onToggleFavorite={() => { void api.patch(`/api/messaging/conversations/${active.id}/favorite`); loadFilters() }}
-                onSelectMessages={() => notify?.(t('messaging.selectHint', 'Appuyez longuement sur un message pour le sélectionner.'))}
+                onSelectMessages={() => { setSelectMode((v) => !v); setSelectedMsgs([]) }}
                 onSearch={() => setChatSearchOpen(true)}
                 onInfo={() => setInfoOpen(true)}
                 onTheme={cycleTheme}
@@ -803,7 +841,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 onCloseChat={() => setActiveId(null)}
                 onCallLink={sendCallLink}
                 onNewGroupCall={sendCallLink}
-                onReport={() => notify?.(t('messaging.reportDone', 'Signalement transmis à l’équipe de modération.'))}
+                onReport={() => setReportFor(active.id)}
                 onBlock={() => notify?.(t('messaging.blockDone', 'Contact bloqué.'))}
                 onAddToList={() => notify?.(t('messaging.addToListDone', 'Ajouté à la liste.'))}
                 onEvent={() => setShowEvent(true)}
@@ -818,6 +856,15 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 <span style={{ fontSize: 11, color: '#667781' }}>{results.length ? `${resultIdx + 1}/${results.length}` : '0/0'}</span>
                 <button className={styles.iconBtn} onClick={() => { const n = results[resultIdx + 1]; if (n) { setResultIdx(resultIdx + 1); scrollTo(n.id) } }} disabled={resultIdx >= results.length - 1}><ChevronRight size={17} /></button>
                 <button className={styles.iconBtn} onClick={() => { setChatSearchOpen(false); setChatSearch(''); setResults([]) }}><X size={17} /></button>
+              </div>
+            )}
+
+            {selectMode && (
+              <div className={styles.pinnedBar} style={{ justifyContent: 'space-between' }}>
+                <button onClick={() => setSelectMode(false)} style={{ border: 'none', background: 'transparent', color: '#00a884', fontWeight: 600, cursor: 'pointer' }}>{t('messaging.cancel', 'Annuler')}</button>
+                <button onClick={() => setSelectedMsgs(messages.map((m) => m.id))} style={{ border: 'none', background: 'transparent', color: '#54656f', cursor: 'pointer' }}>{t('messaging.selectAll', 'Tout sélectionner')}</button>
+                <span style={{ color: '#111b21', fontWeight: 600 }}>{selectedMsgs.length}</span>
+                <button disabled={!selectedMsgs.length} onClick={() => void deleteSelected()} style={{ border: 'none', background: 'transparent', color: '#e11d48', cursor: 'pointer' }}>{t('messaging.delete', 'Supprimer')}</button>
               </div>
             )}
 
@@ -955,6 +1002,42 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           </div>
         )
       })()}
+      {reportFor !== null && (
+        <div className={styles.modalBackdrop} onClick={() => setReportFor(null)}>
+          <div className={styles.modalCard} onClick={(e) => e.stopPropagation()} style={{ maxWidth: 400 }}>
+            <h3 className={styles.modalTitle}>{t('messaging.report', 'Signaler')}</h3>
+            <textarea className={styles.modalTextarea} value={reportReason} onChange={(e) => setReportReason(e.target.value)} placeholder={t('messaging.reportReason', 'Précisez le motif du signalement')} />
+            <div className={styles.modalRow}>
+              <button className={styles.btnGhost} onClick={() => setReportFor(null)}>{t('messaging.cancel', 'Annuler')}</button>
+              <button className={styles.btnPrimary} disabled={!reportReason.trim()} onClick={async () => {
+                try {
+                  await api.post(`/api/messages/${reportFor}/report`, { reason: reportReason.trim() })
+                  notify?.(t('messaging.reportDone', 'Signalement transmis à l’équipe de modération.'))
+                } catch { notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error') }
+                setReportFor(null); setReportReason('')
+              }}>{t('messaging.send', 'Envoyer')}</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {callHistoryOpen && (
+        <div className={styles.modalBackdrop} onClick={() => setCallHistoryOpen(false)}>
+          <div className={styles.modalCard} onClick={(e) => e.stopPropagation()} style={{ maxWidth: 440 }}>
+            <h3 className={styles.modalTitle}>{t('messaging.callHistory', 'Historique des appels')}</h3>
+            <div style={{ maxHeight: 340, overflowY: 'auto' }}>
+              {messages.filter((m) => m.typeMessage === 'APPEL').slice().reverse().map((m) => (
+                <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderBottom: '1px solid #f0f2f5' }}>
+                  {m.payload?.kind === 'VIDEO' ? <Video size={17} color="#00a884" /> : <Phone size={17} color="#00a884" />}
+                  <span style={{ flex: 1, fontSize: 13, color: '#111b21' }}>{m.contenu} · {fmtTime(m.createdAt)}</span>
+                  {m.payload?.roomName && <a href={`/visio?room=${encodeURIComponent(String(m.payload.roomName))}&conv=${activeId ?? ''}`} target="_blank" rel="noreferrer" style={{ color: '#00a884', fontSize: 12 }}>{t('messaging.rejoinCall', 'Rejoindre')}</a>}
+                </div>
+              ))}
+              {messages.filter((m) => m.typeMessage === 'APPEL').length === 0 && <p style={{ color: '#667781', textAlign: 'center', padding: 20 }}>{t('messaging.noCalls', 'Aucun appel dans cette conversation.')}</p>}
+            </div>
+            <div className={styles.modalRow}><button className={styles.btnGhost} onClick={() => setCallHistoryOpen(false)}>{t('messaging.close', 'Fermer')}</button></div>
+          </div>
+        </div>
+      )}
       {pinFor !== null && (
         <PinDurationModal onClose={() => setPinFor(null)} onPin={(duree) => {
           void pinMessage(pinFor, duree).catch(() => notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error'))

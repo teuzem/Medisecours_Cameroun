@@ -186,6 +186,31 @@ class MessagingInteractionController extends AbstractController
         return new JsonResponse(['ok' => true, 'action' => $action, 'emoji' => $emoji]);
     }
 
+    /** Signale un message à la modération. */
+    #[Route('/api/messages/{id}/report', name: 'api_messaging_message_report', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function report(int $id, Request $request): JsonResponse
+    {
+        $user = $this->requireUser();
+        $message = $this->findMessage($id, $user);
+        $reason = trim((string) ($request->toArray()['reason'] ?? ''));
+        if ($reason === '') {
+            throw new BadRequestHttpException('Motif requis.');
+        }
+        $payload = $message->getPayload() ?? [];
+        $reports = $payload['reports'] ?? [];
+        if (!\is_array($reports)) { $reports = []; }
+        $reports[] = [
+            'userId' => (string) $user->getId(),
+            'reason' => mb_substr($reason, 0, 200),
+            'at' => (new \DateTimeImmutable())->format(\DATE_ATOM),
+        ];
+        $payload['reports'] = $reports;
+        $message->setPayload($payload);
+        $this->em->flush();
+
+        return new JsonResponse(['ok' => true]);
+    }
+
     /** Épingle un message dans la conversation pour une durée choisie. */
     #[Route('/api/messages/{id}/pin', name: 'api_messaging_message_pin', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function pin(int $id, Request $request): JsonResponse

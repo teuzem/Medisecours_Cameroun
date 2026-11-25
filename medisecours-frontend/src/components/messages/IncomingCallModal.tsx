@@ -1,0 +1,45 @@
+'use client'
+
+/** Appel entrant : accepter, refuser, sonnerie avec délai d'expiration. */
+
+import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Mic, PhoneOff, Video } from 'lucide-react'
+import UserAvatar from './UserAvatar'
+import styles from './CallModal.module.css'
+
+export default function IncomingCallModal({ caller, kind, onAnswer, onDecline }: {
+  caller: { prenom?: string; nom?: string; photoProfil?: string | null } | null
+  kind: 'AUDIO' | 'VIDEO'
+  onAnswer: () => void
+  onDecline: () => void
+}) {
+  const { t } = useTranslation()
+
+  useEffect(() => {
+    const timer = setTimeout(onDecline, 45000)
+    return () => clearTimeout(timer)
+  }, [onDecline])
+
+  const name = `${caller?.prenom ?? ''} ${caller?.nom ?? ''}`.trim() || t('messaging.unknown', 'Correspondant')
+
+  return (
+    <div className={styles.backdrop}>
+      <div className={styles.panel} style={{ maxWidth: 420, height: 'auto', padding: '36px 24px', alignItems: 'center', textAlign: 'center', gap: 18 }}>
+        <UserAvatar user={caller as any} size={88} />
+        <div>
+          <strong style={{ color: '#fff', fontSize: 20 }}>{name}</strong>
+          <p style={{ color: '#94a3b8', fontSize: 14, marginTop: 6 }}>
+            {kind === 'VIDEO' ? t('messaging.incomingVideo', 'Appel vidéo entrant…') : t('messaging.incomingAudio', 'Appel audio entrant…')}
+          </p>
+        </div>
+        <div style={{ display: 'flex', gap: 18 }}>
+          <button className={`${styles.ctrl} ${styles.hangup}`} title={t('messaging.decline', 'Refuser')} onClick={onDecline}><PhoneOff size={24} /></button>
+          <button className={styles.ctrl} style={{ background: '#25d366', width: 56, height: 56 }} title={t('messaging.answer', 'Répondre')} onClick={onAnswer}>
+            {kind === 'VIDEO' ? <Video size={24} /> : <Mic size={24} />}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

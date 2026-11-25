@@ -240,6 +240,25 @@
     "pinDurationTitle": "Choisissez la durée d’épinglage",
     "pinDurationHint": "Vous pouvez à tout moment détacher ce qui a été épinglé.",
     "pinAction": "Épingler",
-    "pinnedMessage": "Message épinglé"
+    "pinnedMessage": "Message épinglé",
+    "answer": "Répondre",
+    "callConnected": "Appel connecté",
+    "callConnecting": "Connexion…",
+    "callError": "Erreur d’appel",
+    "callHistory": "Historique des appels",
+    "callUnavailable": "Appel indisponible",
+    "cameraOff": "Caméra coupée",
+    "cameraOn": "Caméra activée",
+    "decline": "Refuser",
+    "hangup": "Raccrocher",
+    "incomingAudio": "Appel audio entrant",
+    "incomingVideo": "Appel vidéo entrant",
+    "mute": "Couper le micro",
+    "noCalls": "Aucun appel",
+    "rejoinCall": "Rejoindre l’appel",
+    "unmute": "Réactiver le micro",
+    "selectedDeleted": "Messages supprimés.",
+    "selectAll": "Tout sélectionner",
+    "reportReason": "Précisez le motif du signalement"
   }
 }
