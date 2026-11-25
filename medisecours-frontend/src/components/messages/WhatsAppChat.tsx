@@ -11,9 +11,11 @@ import {
   ArrowDown, ArrowLeft, BadgeCheck, BarChart3, Camera, CheckCheck, ChevronLeft, ChevronRight,
   CalendarDays, Clock, Contact, Copy, FileText, Flag, Forward, Image as ImageIcon, Info, Link2, Loader2,
   MapPin, MessageCircle, Mic, MoreVertical, Phone, Pin, Plus, RotateCcw, Search,
-  Send, Smile, Star, Trash2, Users, Video, X,
+  Send, Smile, Star, Trash2, UserRound, Users, UsersRound, Video, X,
 } from 'lucide-react'
+import Link from 'next/link'
 import { useAuth } from '@/hooks/useAuth'
+import { destinationForUser } from '@/lib/auth-routing'
 import { useMessaging, type ChatConversation, type ChatMessage } from '@/hooks/useMessaging'
 import { useNotification } from '@/contexts/NotificationContext'
 import api from '@/api/axios'
@@ -29,6 +31,7 @@ import CreateGroupModal from './CreateGroupModal'
 import LocationMap, { googleMapsUrl } from './LocationMap'
 import ChatHeaderMenu from './ChatHeaderMenu'
 import EventCreateModal from './EventCreateModal'
+import MediaLibraryModal from './MediaLibraryModal'
 import styles from './WhatsAppChat.module.css'
 
 type Role = 'patient' | 'medecin' | 'personnel' | 'admin' | 'etablissement'
@@ -86,6 +89,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     try { return JSON.parse(localStorage.getItem('ms-muted-chats') ?? '[]') } catch { return [] }
   })
   const [showEvent, setShowEvent] = useState(false)
+  const [mediaOpen, setMediaOpen] = useState(false)
+  const [mediaCounts, setMediaCounts] = useState({ medias: 0, documents: 0, links: 0 })
   const [infoOpen, setInfoOpen] = useState(false)
   const [infoMessage, setInfoMessage] = useState<ChatMessage | null>(null)
   const [pinnedIds, setPinnedIds] = useState<number[]>(() => {
@@ -115,10 +120,16 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
   const {
     conversations, messages, sendMessage, markAsRead, react, edit, remove,
-    sendTyping, uploadMedia, search: apiSearch, votePoll, resultsPoll, votersPoll, joinGroup, forward, refresh,
+    sendTyping, uploadMedia, search: apiSearch, votePoll, resultsPoll, mediaLibrary, votersPoll, joinGroup, forward, refresh,
   } = useMessaging(activeId)
 
   const active = conversations.find((c) => c.id === activeId) ?? null
+  const dashboardHref = user ? destinationForUser(user) : '/patient'
+  const profileHref = role === 'medecin' ? '/medecin/profil'
+    : role === 'personnel' ? '/personnel/profil'
+      : role === 'admin' && user?.roles?.some((r: string) => r.includes('ETABLISSEMENT')) ? '/espace-etablissement/profil'
+        : role === 'admin' ? '/admin/profil' : '/profil'
+  const unreadTotal = conversations.reduce((sum, c) => sum + Number(c.nonLues ?? 0), 0)
 
   const loadFilters = useCallback(() => {
     void api.get('/api/messaging/filters').then((r) => setFilterCounts(r.data)).catch(() => {})
@@ -182,6 +193,10 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   }, [activeId, notify, sendMessage, t])
 
   useEffect(() => { loadFilters() }, [loadFilters, conversations.length])
+
+  useEffect(() => {
+    void mediaLibrary().then((r) => setMediaCounts(r.counts)).catch(() => {})
+  }, [mediaLibrary])
   useEffect(() => {
     void api.get('/api/messaging/contacts').then((r) => setCanCreateGroup(!!r.data.canCreateGroup)).catch(() => {})
   }, [])
@@ -507,10 +522,43 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
   return (
     <div className={styles.shell}>
+      <aside className={`${styles.railPane} ${mobileChat ? styles.mobileHidden : ''}`}>
+        <div className={styles.railTop}>
+          <button className={`${styles.railBtn} ${styles.railBtnActive}`} title={t('messaging.chats', 'Discussions')} onClick={() => setActiveId(null)}>
+            <MessageCircle size={22} />
+            {(unreadTotal > 0 || filterCounts.nonlues > 0) && <span className={styles.railBadge}>{unreadTotal || filterCounts.nonlues}</span>}
+          </button>
+          <button className={styles.railBtn} title={t('messaging.calls', 'Appels')}>
+            <Phone size={21} />
+            {filterCounts.appelsManques > 0 && <span className={styles.railBadge}>{filterCounts.appelsManques}</span>}
+          </button>
+          <button className={styles.railBtn} title={t('messaging.status', 'Statuts')}>
+            <Camera size={21} />
+            <span className={styles.railDot} />
+          </button>
+          <button className={styles.railBtn} title={t('messaging.groups', 'Groupes')} onClick={() => setFilter('groupes')}>
+            <UsersRound size={21} />
+            {filterCounts.groupes > 0 && <span className={styles.railBadge}>{filterCounts.groupes}</span>}
+          </button>
+        </div>
+        <div className={styles.railBottom}>
+          <button className={styles.railBtn} title={t('messaging.mediaLibrary', 'Médias')} onClick={() => setMediaOpen(true)}>
+            <ImageIcon size={21} />
+            {(mediaCounts.medias + mediaCounts.documents + mediaCounts.links) > 0 && (
+              <span className={styles.railBadge}>{mediaCounts.medias + mediaCounts.documents + mediaCounts.links}</span>
+            )}
+          </button>
+          <Link href={profileHref} className={styles.railBtn} title={t('messaging.profile', 'Mon profil')}>
+            <UserAvatar user={user} size={40} className={styles.railAvatar} />
+            <span className={styles.railDot} />
+          </Link>
+        </div>
+      </aside>
+
       <aside className={`${styles.listPane} ${mobileChat ? styles.mobileHidden : ''}`}>
         <div className={styles.listHeader}>
           <div className={styles.listTitleRow}>
-            <h2 className={styles.listTitle}>MediSecours+</h2>
+            <Link href="/" className={styles.listTitle}>MediSecours+</Link>
             <button className={styles.addBtn} title={t('messaging.newChat', 'Nouvelle discussion')} onClick={() => setShowNewConversation(true)}><Plus size={20} /></button>
           </div>
           <div className={styles.searchRow}>
@@ -539,6 +587,9 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                   </div>
                   <div className={styles.convBottom}>
                     <span className={styles.convPreview} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>{c.dernierMessage?.typeMessage === 'VOIX' && <Mic size={12} />}{c.dernierMessage?.contenu || t('messaging.noMessage', 'Aucun message')}</span>
+                    {Number(c.nonLues ?? 0) > 0 && (
+                      <span className={styles.unreadBadge}>{c.nonLues ?? 0}</span>
+                    )}
                   </div>
                   {c.contexteLabel && <span className={styles.contextChip}>{c.contexteLabel}</span>}
                 </div>
@@ -546,6 +597,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             )
           })}
         </div>
+
+        <Link href={dashboardHref} className={styles.dashboardLink}>
+          <UserRound size={24} />
+          <span>{t('messaging.backToDashboard', 'Retourner à votre Dashboard')}</span>
+        </Link>
       </aside>
 
       <section className={`${styles.chatPane} ${!mobileChat ? styles.mobileHiddenChat : ''}`}
@@ -719,6 +775,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           </div>
         )
       })()}
+      {mediaOpen && <MediaLibraryModal onClose={() => setMediaOpen(false)} load={mediaLibrary} />}
       {showEvent && (
         <EventCreateModal onClose={() => setShowEvent(false)} onCreate={(event) => {
           if (activeId) {

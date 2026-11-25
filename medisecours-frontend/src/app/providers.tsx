@@ -49,11 +49,13 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     pathname === '/verify-email' ||
     pathname === '/brenyayel-admin'
   const isMapRoute = pathname === '/carte'
+  // La messagerie occupe tout le viewport : ni header public, ni footer,
+  // ni barre mobile. Le rail d'icônes est interne au composant de chat.
+  const isMessagingRoute = /\/messages(?:\/|$)|\/chat(?:\/|$)/.test(pathname ?? '')
   // L'espace personnel possède sa propre coque : portail d'authentification,
   // profil public et tableau de bord plein écran. Le header et le footer du
   // site public ne doivent jamais s'y superposer.
-  const hideShell = isAdminRoute || isMedecinRoute || isPersonnelRoute || isEtablissementProfileRoute || isFocusedAuthRoute || isMapRoute
-  const isMessagingRoute = pathname === '/messages' || pathname?.startsWith('/patient/messages')
+  const hideShell = isAdminRoute || isMedecinRoute || isPersonnelRoute || isEtablissementProfileRoute || isFocusedAuthRoute || isMapRoute || isMessagingRoute
   const isCentresRoute = pathname === '/centres'
 
   useEffect(() => {

@@ -2597,7 +2597,8 @@
       "pregnancyDate": "Start date (LMP)",
       "editFacility": "Edit the facility record",
       "editSecurity": "Manage account security",
-      "available": "Online"
+      "available": "Online",
+      "tagDuplicate": "This value is already added."
     },
     "chatPreview": {
       "messages": "MESSAGES",

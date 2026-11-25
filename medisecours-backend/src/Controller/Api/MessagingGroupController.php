@@ -12,6 +12,7 @@ use App\Entity\ConversationParticipant;
 use App\Entity\DossierEvenement;
 use App\Entity\DossierMedical;
 use App\Entity\EtablissementEquipe;
+use App\Entity\Message;
 use App\Entity\Medecin;
 use App\Entity\Patient;
 use App\Entity\PersonnelSante;
@@ -540,7 +541,29 @@ class MessagingGroupController extends AbstractController
                 ];
             }, $c->getParticipants()->toArray()),
             'createdAt' => $c->getCreatedAt()?->format('c'),
+            'nonLues' => $this->unreadCount($c),
         ];
+    }
+
+    /** Nombre de messages non lus de l'utilisateur courant dans la conversation. */
+    private function unreadCount(Conversation $c): int
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            return 0;
+        }
+        return (int) $this->em->createQueryBuilder()
+            ->select('COUNT(m.id)')
+            ->from(Message::class, 'm')
+            ->where('m.conversation = :conversation')
+            ->andWhere('m.expediteur != :user')
+            ->andWhere('m.statut != :statut')
+            ->andWhere('m.supprimePourTousAt IS NULL')
+            ->setParameter('conversation', $c)
+            ->setParameter('user', $user)
+            ->setParameter('statut', Message::STATUT_LU)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     private function requireUser(): User

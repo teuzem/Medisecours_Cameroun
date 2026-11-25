@@ -1,0 +1,255 @@
+/* Annuaire des médias : grand panneau modale façon WhatsApp Web. */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(11, 20, 26, .55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.modal {
+  width: min(1280px, 100%);
+  height: min(860px, 94vh);
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .3);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: 300px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 26px;
+  border-bottom: 1px solid #e9edef;
+  flex-shrink: 0;
+}
+.headTitle h2 { margin: 0; font-size: 21px; font-weight: 700; color: #111b21; }
+.headTitle p { margin: 2px 0 0; font-size: 13px; color: #667781; }
+
+.tabs { display: flex; justify-content: center; gap: 40px; }
+.tabs button {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 10px 4px 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #667781;
+  cursor: pointer;
+}
+.tabs button[aria-selected='true'] { color: #111b21; }
+.tabs button[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: #00a884;
+}
+.tabActive { color: #111b21 !important; }
+
+.tools { display: flex; align-items: center; gap: 6px; }
+.tools > button {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #54656f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.tools > button:hover { background: #f0f2f5; }
+.toolActive { background: #d9fdd3 !important; color: #00a884 !important; }
+.toolBadge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: #25d366;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  border-radius: 9px;
+  min-width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.checkbox {
+  width: 19px;
+  height: 19px;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.search {
+  width: 220px;
+  border: 1px solid #d9dee1;
+  border-radius: 18px;
+  padding: 8px 14px;
+  font-size: 13px;
+  outline: none;
+}
+.search:focus { border-color: #00a884; }
+
+.body { flex: 1; min-height: 0; overflow-y: auto; background: #fff; }
+.loading, .empty {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #8696a0;
+  font-size: 14px;
+}
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; }
+@media (max-width: 1100px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+.mediaCell { position: relative; aspect-ratio: 1; border: none; padding: 0; overflow: hidden; cursor: pointer; background: #f0f2f5; }
+.mediaCell img { width: 100%; height: 100%; object-fit: cover; }
+.mediaSender {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .8);
+}
+.cellCheck {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: rgba(0, 0, 0, .25);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.groupLabel {
+  padding: 12px 26px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #111b21;
+  background: #fff;
+  border-bottom: 1px solid #e9edef;
+}
+.tableHead, .linkHead {
+  display: grid;
+  grid-template-columns: 2fr 1.6fr 1.4fr 90px;
+  gap: 12px;
+  padding: 12px 26px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #111b21;
+  border-bottom: 1px solid #e9edef;
+}
+.tableRow, .linkRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2fr 1.6fr 1.4fr 90px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 26px;
+  border-bottom: 1px solid #f0f2f5;
+  min-height: 84px;
+}
+.tableRow:hover, .linkRow:hover { background: #f7f8fa; }
+.docName, .linkName { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.docName strong, .linkName strong { display: block; font-size: 14px; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.docName small, .linkName small { display: block; font-size: 12px; color: #8696a0; margin-top: 3px; }
+.fileIcon {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.linkIcon {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  background: #f0f2f5;
+  color: #54656f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.muted { font-size: 13px; color: #aeb8bd; }
+.sender { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.senderName { font-size: 13px; font-weight: 600; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.senderDate { font-size: 11.5px; color: #8696a0; margin-top: 2px; }
+.rowActions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.rowActions a, .rowActions button {
+  border: none;
+  background: transparent;
+  color: #54656f;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+.rowDetail {
+  grid-column: 1 / -1;
+  font-size: 12.5px;
+  color: #54656f;
+  background: #f7f8fa;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-top: 8px;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(0, 0, 0, .88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lightbox img { max-width: 92vw; max-height: 92vh; object-fit: contain; }
+.lightbox button {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  border: none;
+  background: rgba(255, 255, 255, .15);
+  color: #fff;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}

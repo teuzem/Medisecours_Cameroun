@@ -46,6 +46,8 @@ export interface ChatMessage {
 export interface ChatConversation {
   id: number
   type?: string
+  nonLues?: number
+  shareUrl?: string | null
   estEpingle?: boolean
   titre?: string | null
   contexteLabel?: string
@@ -212,6 +214,17 @@ export function useMessaging(activeConversationId?: number | null) {
     return response.data
   }, [])
 
+  /** Annuaire des médias, documents et liens de toutes les conversations. */
+  const mediaLibrary = useCallback(async () => {
+    const response = await api.get('/api/messaging/media-library')
+    return response.data as {
+      medias: any[]
+      documents: any[]
+      links: any[]
+      counts: { medias: number; documents: number; links: number }
+    }
+  }, [])
+
   const votersPoll = useCallback(async (messageId: number) => {
     const response = await api.get(`/api/messages/${messageId}/poll/voters`)
     return response.data
@@ -251,6 +264,7 @@ export function useMessaging(activeConversationId?: number | null) {
     search,
     votePoll,
     resultsPoll,
+    mediaLibrary,
     votersPoll,
     joinGroup,
     forward,

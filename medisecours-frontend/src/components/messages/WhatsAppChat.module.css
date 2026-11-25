@@ -1,22 +1,83 @@
 /* Messagerie de santé : refonte visuelle fidèle à WhatsApp. */
 
+/* Coque plein écran : aucun header, footer ou marge commune. */
 .shell {
   display: grid;
-  grid-template-columns: 400px 1fr;
+  grid-template-columns: 76px 430px 1fr;
   flex: 1;
   min-height: 0;
-  height: 100%;
+  width: 100%;
+  height: 100dvh;
   background: #fff;
-  border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 2px 12px rgba(11, 20, 26, .08);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
+  .shell { grid-template-columns: 64px 320px 1fr; }
+}
+
+/* La tablette conserve les trois colonnes ; seule la vue téléphone bascule. */
+@media (max-width: 700px) {
   .shell { grid-template-columns: 1fr; }
-  .listPane.mobileHidden { display: none; }
+  .railPane.mobileHidden, .listPane.mobileHidden { display: none; }
   .chatPane.mobileHiddenChat { display: none; }
 }
+
+/* Rail d'icônes interne à la messagerie. */
+.railPane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background: #f7f8fa;
+  border-right: 1px solid #e9edef;
+  padding: 12px 0 14px;
+  min-height: 0;
+}
+.railTop, .railBottom { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.railBtn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #54656f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.railBtn:hover { background: #e9edef; color: #111b21; }
+.railBtnActive { color: #00a884; }
+.railBadge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #25d366;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #f7f8fa;
+}
+.railDot {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #25d366;
+  border: 2px solid #f7f8fa;
+}
+.railAvatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; }
 
 /* ---------- Colonne liste ---------- */
 .listPane {
@@ -34,7 +95,23 @@
 }
 
 .listTitleRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.listTitle { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; color: #00a884; letter-spacing: -.4px; }
+.listTitle { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; color: #00a884; letter-spacing: -.4px; text-decoration: none; cursor: pointer; }
+.listTitle:hover { color: #019369; }
+
+.dashboardLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-top: 1px solid #e9edef;
+  background: #fff;
+  color: #00a884;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.dashboardLink:hover { background: #f0f2f5; }
 .brandLogo { width: 26px; height: 26px; object-fit: contain; }
 .iconBtn {
   display: inline-flex; align-items: center; justify-content: center;
