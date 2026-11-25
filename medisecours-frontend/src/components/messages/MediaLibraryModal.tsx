@@ -51,6 +51,7 @@ export default function MediaLibraryModal({ onClose, load, meId }: {
   const dayLabel = useCallback((iso?: string) => {
     if (!iso) return ''
     const d = new Date(iso)
+    if (Number.isNaN(d.getTime())) return ''
     const today = new Date()
     const yesterday = new Date(today)
     yesterday.setDate(today.getDate() - 1)
@@ -67,7 +68,9 @@ export default function MediaLibraryModal({ onClose, load, meId }: {
 
   const timeLabel = useCallback((iso?: string) => {
     if (!iso) return ''
-    return new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
+    const d = new Date(iso)
+    if (Number.isNaN(d.getTime())) return ''
+    return new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(d)
   }, [])
 
   const baseItems = tab === 'medias' ? data.medias : tab === 'docs' ? data.documents : data.links
