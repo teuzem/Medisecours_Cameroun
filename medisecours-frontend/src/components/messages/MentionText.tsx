@@ -6,8 +6,9 @@ import styles from './WhatsAppChat.module.css'
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-export default function MentionText({ text, mentions }: { text: string; mentions: string[] }) {
-  const names = Array.from(new Set(mentions.filter(Boolean))).sort((a, b) => b.length - a.length)
+export default function MentionText({ text, mentions, detect }: { text: string; mentions: string[]; detect?: boolean }) {
+  const tokens = detect ? (text.match(/@[^\s@]+/g) ?? []) : []
+  const names = Array.from(new Set([...mentions, ...tokens].filter(Boolean))).sort((a, b) => b.length - a.length)
   if (!names.length) return <>{text}</>
   const regex = new RegExp(`(${names.map(escape).join('|')})`, 'g')
   return (

@@ -228,6 +228,10 @@
     "downloadError": "Téléchargement impossible.",
     "markAllImportant": "Tout marquer comme important",
     "allMarkedImportant": "Tous les messages sont marqués comme importants.",
-    "forwardSearch": "Rechercher un contact"
+    "forwardSearch": "Rechercher un contact",
+    "seeMore": "Voir plus",
+    "showLess": "Réduire",
+    "mention": "Mentionner",
+    "mentionSearch": "Rechercher un membre"
   }
 }

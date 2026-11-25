@@ -8,8 +8,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  ArrowDown, ArrowLeft, BadgeCheck, BarChart3, Camera, CheckCheck, ChevronLeft, ChevronRight,
-  CalendarDays, Clock, Contact, Copy, Download, FileText, Flag, Forward, Image as ImageIcon, Info, Link2, Loader2,
+  ArrowDown, ArrowLeft, BadgeCheck, BarChart3, Camera, CheckCheck, ChevronDown, ChevronLeft, ChevronRight,
+  CalendarDays, Clock, Contact, Copy, Download, Eye, FileText, Flag, Forward, Image as ImageIcon, Info, Link2, Loader2,
   MapPin, MessageCircle, Mic, MoreVertical, Phone, Pin, Plus, RotateCcw, Search,
   Send, Smile, Star, Trash2, UserRound, Users, UsersRound, Video, X,
 } from 'lucide-react'
@@ -19,6 +19,7 @@ import { destinationForUser } from '@/lib/auth-routing'
 import { useMessaging, type ChatConversation, type ChatMessage } from '@/hooks/useMessaging'
 import { useNotification } from '@/contexts/NotificationContext'
 import api from '@/api/axios'
+import { resolveImgPath } from '@/lib/config'
 import UserAvatar from './UserAvatar'
 import AttachmentMenu from './AttachmentMenu'
 import ContactPickerModal, { type SharedContact } from './ContactPickerModal'
@@ -298,8 +299,14 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const doSend = async () => {
     if (!activeId || !draft.trim()) return
     const text = draft.trim(); const parent = replyTo?.id
+    const mentions = mentionIdsRef.current
+    const mentionAll = mentionAllRef.current
+    const options: { messageParent?: number; payload?: Record<string, unknown> } = {}
+    if (parent) options.messageParent = parent
+    if (mentions.length || mentionAll) options.payload = { mentions, mentionAll }
     setDraft(''); setReplyTo(null); void sendTyping(activeId, false)
-    try { await sendMessage(activeId, text, parent ? { messageParent: parent } : {}) }
+    mentionIdsRef.current = []; mentionAllRef.current = false
+    try { await sendMessage(activeId, text, options) }
     catch { notify?.(t('messaging.sendError', 'Message non envoyé.'), 'error') }
   }
   const onInput = (v: string) => { setDraft(v); if (activeId) void sendTyping(activeId, v.length > 0) }
@@ -379,6 +386,13 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     const poll = pollResults[m.id]
     const reactions = m.payload?.reactions as Array<{ emoji: string; count: number }> | undefined
     const highlighted = results.some((r) => r.id === m.id)
+
+    useEffect(() => {
+      if (m.typeMessage !== 'SONDAGE') return
+      if (!pollResults[m.id]) void resultsPoll(m.id).then((r) => setPollResults((v) => ({ ...v, [m.id]: r }))).catch(() => {})
+      if (!voterLists[m.id]) void votersPoll(m.id).then((r) => setVoterLists((v) => ({ ...v, [m.id]: r }))).catch(() => {})
+    }, [m.id, m.typeMessage])
+
     return (
       <div id={`msg-${m.id}`} className={`${styles.bubbleRow} ${mine ? styles.out : styles.in}`}>
         <div className={`${styles.bubble} ${mine ? styles.out : styles.in} ${m.typeMessage === 'SYSTEME' ? styles.system : ''} ${deleted ? styles.deleted : ''} ${highlighted ? styles.accent : ''} ${pinnedIds.includes(m.id) ? styles.pinned : ''} ${importantIds.includes(m.id) ? styles.important : ''} ${Array.isArray(m.payload?.gallery) ? styles.bubbleGallery : ''}`}
@@ -474,42 +488,56 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           {m.typeMessage === 'SONDAGE' && m.payload && (() => {
             const multiple = !!m.payload.multiple
             const mine: number[] = poll?.myOptions ?? (poll?.myOption !== null && poll?.myOption !== undefined ? [poll.myOption] : [])
+            const byIndex = new Map<number, any[]>()
+            for (const o of (voterLists[m.id]?.options ?? [])) byIndex.set(o.index, o.voters ?? [])
+            const author = `${m.expediteur?.prenom ?? ''} ${m.expediteur?.nom ?? ''}`.trim()
             return (
-              <div className={styles.pollWrap} style={{ minWidth: 270 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                  <strong style={{ fontSize: 14.5, color: '#111b21' }}>{String(m.payload.question ?? '')}</strong>
-                  <button className={styles.iconBtn} onClick={() => setPollVotersFor(pollVotersFor === m.id ? null : m.id)} style={{ width: 26, height: 26 }}><ChevronRight size={16} /></button>
+              <div style={{ minWidth: 280 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                  <UserAvatar user={m.expediteur as any} size={28} />
+                  <strong style={{ fontSize: 12.5, color: '#e11d48' }}>{author || t('messaging.unknown', 'Inconnu')}</strong>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#667781', fontSize: 11.5, margin: '4px 0 10px' }}>
-                  <Users size={13} /> {multiple ? t('messaging.selectSeveral', 'Sélectionnez une ou plusieurs options') : t('messaging.selectOne', 'Sélectionnez une option')}
+                <strong style={{ fontSize: 15, color: '#111b21', display: 'block', marginBottom: 4 }}>{String(m.payload.question ?? '')}</strong>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#667781', fontSize: 12, marginBottom: 12 }}>
+                  <Eye size={14} /> {multiple ? t('messaging.selectSeveral', 'Sélectionnez une ou plusieurs options') : t('messaging.selectOne', 'Sélectionnez une option')}
                 </div>
                 {(poll?.options ?? (m.payload.options as any[]) ?? []).map((o: any, i: number) => {
                   const pct = o.percentage ?? 0
+                  const voters = byIndex.get(i) ?? []
                   const voted = mine.includes(i)
-                  return <button key={i} className={styles.pollOption} onClick={async () => {
-                    try { const r = await votePoll(m.id, i); setPollResults((v) => ({ ...v, [m.id]: r })) }
-                    catch (e: any) { notify?.(e?.response?.data?.detail ?? t('messaging.error'), 'error') }
-                  }}>
-                    {pct > 0 && <span className={styles.pollFill} style={{ width: `${pct}%` }} />}
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ width: 16, height: 16, borderRadius: '50%', border: `2px solid ${voted ? '#00a884' : '#8696a0'}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                        {voted && <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#00a884' }} />}
-                      </span>
-                      <span className={styles.pollLabel}>{o.label}</span>
-                    </span>
-                    {o.votes > 0 && <span className={styles.pollPct}>{o.votes}</span>}
-                  </button>
+                  return (
+                    <div key={i} style={{ marginBottom: 12 }}>
+                      <button className={styles.pollOption} onClick={async () => {
+                        try { const r = await votePoll(m.id, i); setPollResults((v) => ({ ...v, [m.id]: r })) }
+                        catch (e: any) { notify?.(e?.response?.data?.detail ?? t('messaging.error'), 'error') }
+                      }} style={{ border: 'none', background: 'transparent', padding: 0, display: 'flex', alignItems: 'center', gap: 10, width: '100%' }}>
+                        <span style={{ width: 18, height: 18, borderRadius: '50%', border: `2px solid ${voted ? '#00a884' : '#8696a0'}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                          {voted && <span style={{ width: 9, height: 9, borderRadius: '50%', background: '#00a884' }} />}
+                        </span>
+                        <span style={{ flex: 1, textAlign: 'left', fontSize: 13.5, color: '#111b21' }}>{o.label}</span>
+                        <span style={{ display: 'flex', alignItems: 'center' }}>
+                          {voters.slice(0, 3).map((v: any, k: number) => v.photoProfil
+                            ? <img key={k} src={resolveImgPath(v.photoProfil)} alt={v.nom} title={v.nom} style={{ width: 22, height: 22, borderRadius: '50%', objectFit: 'cover', border: '2px solid #fff', marginLeft: -6 }} />
+                            : <span key={k} title={v.nom} style={{ width: 22, height: 22, borderRadius: '50%', background: '#d9fdd3', color: '#00a884', fontSize: 10, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginLeft: -6 }}>{v.nom?.[0] ?? '?'}</span>)}
+                          {voters.length > 0 && <strong style={{ marginLeft: 6, fontSize: 13, color: '#111b21' }}>{voters.length}</strong>}
+                        </span>
+                      </button>
+                      <div style={{ height: 6, borderRadius: 3, background: '#e9edef', overflow: 'hidden', margin: '5px 0 0 28px' }}>
+                        <div style={{ height: '100%', width: `${pct}%`, background: '#00a884', borderRadius: 3, transition: 'width .25s' }} />
+                      </div>
+                    </div>
+                  )
                 })}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, borderTop: '1px solid #e9edef', paddingTop: 6 }}>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 2 }}>
                   <small style={{ color: '#667781' }}>{fmtTime(m.createdAt)}</small>
-                  <button onClick={async () => {
-                    setPollVotersFor(m.id)
-                    try { const r = await votersPoll(m.id); setVoterLists((v) => ({ ...v, [m.id]: r })) }
-                    catch { /* silencieux */ }
-                  }} style={{ border: 'none', background: 'transparent', color: '#00a884', fontWeight: 600, fontSize: 12.5, cursor: 'pointer' }}>
-                    {t('messaging.viewVotes', 'Voir les votes')}
-                  </button>
                 </div>
+                <button onClick={async () => {
+                  setPollVotersFor(pollVotersFor === m.id ? null : m.id)
+                  try { const r = await votersPoll(m.id); setVoterLists((v) => ({ ...v, [m.id]: r })) }
+                  catch { /* silencieux */ }
+                }} style={{ display: 'block', width: '100%', border: 'none', borderTop: '1px solid #e9edef', background: 'transparent', color: '#00a884', fontWeight: 600, fontSize: 13, cursor: 'pointer', padding: '8px 0 2px', marginTop: 6 }}>
+                  {t('messaging.viewVotes', 'Voir les votes')}
+                </button>
                 {pollVotersFor === m.id && (voterLists[m.id]?.options ?? []).map((o: any) => (
                   <div key={o.index} style={{ marginTop: 6, padding: '6px 8px', background: '#f7f8fa', borderRadius: 6 }}>
                     <div style={{ fontSize: 12, fontWeight: 600, color: '#111b21' }}>{o.label} ({o.voters.length})</div>
@@ -548,7 +576,18 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           )}
           {m.typeMessage === 'STICKER' && m.media && <img src={mediaUrl(m)} alt="sticker" style={{ width: 112, height: 112, objectFit: 'contain' }} />}
 
-          {!deleted && !['IMAGE','VIDEO','VOIX','STICKER','FICHIER','LOCALISATION','CONTACT','SONDAGE','INTERACTIF'].includes(m.typeMessage) && <div className={styles.bubbleText}>{m.contenu}</div>}
+          {!deleted && !['IMAGE','VIDEO','VOIX','STICKER','FICHIER','LOCALISATION','CONTACT','SONDAGE','INTERACTIF'].includes(m.typeMessage) && (m.contenu ?? '') !== '' && (
+            <div style={{ position: 'relative' }}>
+              {(m.contenu ?? '').length > 420 && (
+                <button className={styles.expandChevron}
+                  title={expandedBubbles.includes(m.id) ? t('messaging.showLess', 'Réduire') : t('messaging.seeMore', 'Voir plus')}
+                  onClick={() => setExpandedBubbles((s) => s.includes(m.id) ? s.filter((x) => x !== m.id) : [...s, m.id])}>
+                  <ChevronDown size={16} style={{ transform: expandedBubbles.includes(m.id) ? 'rotate(180deg)' : undefined }} />
+                </button>
+              )}
+              <ExpandableText text={m.contenu ?? ''} mentions={mentionNames} detectMentions={!!m.payload?.mentions || !!m.payload?.mentionAll} expanded={expandedBubbles.includes(m.id)} className={styles.bubbleText} />
+            </div>
+          )}
           {deleted && <div style={{ display: 'flex', alignItems: 'center', gap: 6 }} className={styles.bubbleText}><Trash2 size={13} /> {t('messaging.deletedMessage', 'Message supprimé')}</div>}
 
           <div className={styles.bubbleMeta}>
@@ -750,7 +789,9 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                   onContact={() => setShowContact(true)} onLocation={() => setShowLocation(true)}
                   onPoll={() => setShowPoll(true)} onEvent={() => setShowEvent(true)}
                   onSticker={() => setPicker({ mode: 'sticker' })} />
+                <button className={styles.iconBtn} title={t('messaging.mention', 'Mentionner')} onClick={() => setMentionOpen((v) => !v)}>@</button>
                 <button className={styles.iconBtn} onClick={() => setPicker({ mode: 'emoji' })}><Smile size={23} /></button>
+                {mentionOpen && <MentionPicker conversation={active} onPick={insertMention} onClose={() => setMentionOpen(false)} />}
                 {picker && picker.mode !== 'reaction' && (
                   <EmojiPicker mode={picker.mode}
                     onPick={(value, kind) => {
@@ -763,7 +804,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                     }}
                     onClose={() => setPicker(null)} />
                 )}
-                <textarea className={styles.textInput} rows={1} value={draft}
+                <textarea ref={textRef} className={styles.textInput} rows={1} value={draft}
                   onChange={(e) => onInput(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void doSend() } }}
                   placeholder={t('messaging.typeHere', 'Écrivez un message')} />

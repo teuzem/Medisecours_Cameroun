@@ -228,6 +228,10 @@
     "downloadError": "Download failed.",
     "markAllImportant": "Mark all as important",
     "allMarkedImportant": "All messages are marked as important.",
-    "forwardSearch": "Search a contact"
+    "forwardSearch": "Search a contact",
+    "seeMore": "See more",
+    "showLess": "Show less",
+    "mention": "Mention",
+    "mentionSearch": "Search a member"
   }
 }
