@@ -41,6 +41,7 @@ import ForwardModal from './ForwardModal'
 import ExpandableText from './ExpandableText'
 import MentionPicker from './MentionPicker'
 import MentionText from './MentionText'
+import PinDurationModal from './PinDurationModal'
 import { downloadMessage, messageItems } from './downloadMessage'
 import styles from './WhatsAppChat.module.css'
 
@@ -113,10 +114,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [mediaCounts, setMediaCounts] = useState({ medias: 0, documents: 0, links: 0 })
   const [infoOpen, setInfoOpen] = useState(false)
   const [infoMessage, setInfoMessage] = useState<ChatMessage | null>(null)
-  const [pinnedIds, setPinnedIds] = useState<number[]>(() => {
-    if (typeof window === 'undefined') return []
-    try { return JSON.parse(localStorage.getItem('ms-pinned-messages') ?? '[]') } catch { return [] }
-  })
+  const [pinFor, setPinFor] = useState<number | null>(null)
+  const [floating, setFloating] = useState<{ id: number; emoji: string } | null>(null)
   const [importantIds, setImportantIds] = useState<number[]>(() => {
     if (typeof window === 'undefined') return []
     try { return JSON.parse(localStorage.getItem('ms-important-messages') ?? '[]') } catch { return [] }
@@ -140,7 +139,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
   const {
     conversations, messages, sendMessage, markAsRead, react, edit, remove,
-    sendTyping, uploadMedia, sendGallery, search: apiSearch, votePoll, resultsPoll, mediaLibrary, votersPoll, joinGroup, forward, refresh,
+    sendTyping, uploadMedia, sendGallery, search: apiSearch, votePoll, resultsPoll, mediaLibrary, votersPoll, joinGroup, forward, pinMessage, unpinMessage, refresh,
   } = useMessaging(activeId)
 
   const active = conversations.find((c) => c.id === activeId) ?? null
@@ -190,17 +189,21 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     void api.get('/api/messaging/filters').then((r) => setFilterCounts(r.data)).catch(() => {})
   }, [])
 
-  /** Épingle ou désépingle un message localement. */
-  const toggleLocalFlag = useCallback((id: number, kind: 'pinned' | 'important') => {
-    const setter = kind === 'pinned' ? setPinnedIds : setImportantIds
-    const key = kind === 'pinned' ? 'ms-pinned-messages' : 'ms-important-messages'
-    setter((prev) => {
+  /** Marque un message comme important (préférence locale). */
+  const toggleImportant = useCallback((id: number) => {
+    setImportantIds((prev) => {
       const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-      try { localStorage.setItem(key, JSON.stringify(next)) } catch { /* stockage indisponible */ }
+      try { localStorage.setItem('ms-important-messages', JSON.stringify(next)) } catch { /* stockage indisponible */ }
       return next
     })
-    notify?.(t(kind === 'pinned' ? 'messaging.pinToggled' : 'messaging.importantToggled', kind === 'pinned' ? 'Message épinglé.' : 'Message marqué comme important.'))
+    notify?.(t('messaging.importantToggled', 'Importance du message mise à jour.'))
   }, [notify, t])
+
+  const fireReaction = useCallback((id: number, emoji: string) => {
+    void react(id, emoji).catch(() => notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error'))
+    setFloating({ id, emoji })
+    setTimeout(() => setFloating((f) => (f?.id === id ? null : f)), 1400)
+  }, [notify, react, t])
 
   /** Bascule le mode silencieux pour la conversation courante (persisté). */
   const toggleMute = useCallback(() => {
@@ -270,7 +273,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       } else setTyping((s) => { const n = { ...s }; delete n[cid]; return n })
     }
     if (activeId && Number(p?.conversationId) === activeId) {
-      if (p?.messageId && (p?._type === 'poll.updated' || p?.event === 'message.reaction')) {
+      if (p?.messageId && (p?._type === 'poll.updated' || p?.event === 'message.reaction' || p?._type === 'message.reaction')) {
         void resultsPoll(p.messageId).then((r) => setPollResults((v) => ({ ...v, [p.messageId]: r }))).catch(() => {})
       }
       refresh()
@@ -429,11 +432,16 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
   const grouped = useMemo(() => messages.slice(Math.max(0, messages.length - page * PAGE_SIZE)), [messages, page])
 
+  const pinnedMessages = useMemo(() => messages
+    .filter((m) => Boolean(m.pineAt))
+    .sort((a, b) => new Date(b.pineAt ?? 0).getTime() - new Date(a.pineAt ?? 0).getTime()), [messages])
+
   const MessageBubble = ({ m }: { m: ChatMessage }) => {
     const mine = String(m.expediteur?.id) === meId
     const deleted = m.supprimePourTousAt != null
     const poll = pollResults[m.id]
-    const reactions = m.payload?.reactions as Array<{ emoji: string; count: number }> | undefined
+    const reactions = (m.reactionSummary ?? m.payload?.reactions) as Array<{ emoji: string; count: number }> | undefined
+    const isPinned = Boolean(m.pineAt)
     const highlighted = results.some((r) => r.id === m.id)
 
     useEffect(() => {
@@ -444,12 +452,12 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
     return (
       <div id={`msg-${m.id}`} className={`${styles.bubbleRow} ${mine ? styles.out : styles.in}`}>
-        <div className={`${styles.bubble} ${mine ? styles.out : styles.in} ${m.typeMessage === 'SYSTEME' ? styles.system : ''} ${deleted ? styles.deleted : ''} ${highlighted ? styles.accent : ''} ${pinnedIds.includes(m.id) ? styles.pinned : ''} ${importantIds.includes(m.id) ? styles.important : ''} ${Array.isArray(m.payload?.gallery) ? styles.bubbleGallery : ''} ${m.typeMessage === 'SONDAGE' ? styles.bubblePoll : ''}`}
+        <div className={`${styles.bubble} ${mine ? styles.out : styles.in} ${m.typeMessage === 'SYSTEME' ? styles.system : ''} ${deleted ? styles.deleted : ''} ${highlighted ? styles.accent : ''} ${isPinned ? styles.pinned : ''} ${importantIds.includes(m.id) ? styles.important : ''} ${Array.isArray(m.payload?.gallery) ? styles.bubbleGallery : ''} ${m.typeMessage === 'SONDAGE' ? styles.bubblePoll : ''}`}
           onDoubleClick={() => setReplyTo(m)}>
 
           {reactionFor === m.id && (
             <div className={styles.quickReactions} style={{ right: mine ? 0 : 'auto', left: mine ? 'auto' : 0 }}>
-              {QUICK_REACTIONS.map((e) => <button key={e} onClick={() => { void react(m.id, e); setReactionFor(null) }}>{e}</button>)}
+              {QUICK_REACTIONS.map((e) => <button key={e} onClick={() => { fireReaction(m.id, e); setReactionFor(null) }}>{e}</button>)}
               <button title={t('messaging.moreReactions', 'Plus')} onClick={() => { setPicker({ mode: 'reaction', messageId: m.id }); setReactionFor(null) }}><Plus size={16} /></button>
             </div>
           )}
@@ -467,9 +475,13 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                   setMenuId(null)
                 }} />
               )}
-              <MenuItem icon={<Pin size={17} />} label={pinnedIds.includes(m.id) ? t('messaging.unpin', 'Désépingler') : t('messaging.pin', 'Épingler')} onClick={() => { toggleLocalFlag(m.id, 'pinned'); setMenuId(null) }} />
+              <MenuItem icon={<Pin size={17} />} label={isPinned ? t('messaging.unpin', 'Désépingler') : t('messaging.pin', 'Épingler')} onClick={() => {
+                if (isPinned) void unpinMessage(m.id).catch(() => notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error'))
+                else setPinFor(m.id)
+                setMenuId(null)
+              }} />
               <div className={styles.menuSep} />
-              <MenuItem icon={<Star size={17} />} label={importantIds.includes(m.id) ? t('messaging.unimportant', 'Retirer l’importance') : t('messaging.important', 'Marquer comme important')} onClick={() => { toggleLocalFlag(m.id, 'important'); setMenuId(null) }} />
+              <MenuItem icon={<Star size={17} />} label={importantIds.includes(m.id) ? t('messaging.unimportant', 'Retirer l’importance') : t('messaging.important', 'Marquer comme important')} onClick={() => { toggleImportant(m.id); setMenuId(null) }} />
               <MenuItem icon={<Star size={17} />} label={t('messaging.markAllImportant', 'Tout marquer comme important')} onClick={() => {
                 setImportantIds(messages.map((x) => x.id))
                 try { localStorage.setItem('ms-important-messages', JSON.stringify(messages.map((x) => x.id))) } catch { /* stockage indisponible */ }
@@ -657,6 +669,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             {mine && !deleted && (m._sending ? <Clock size={13} className={styles.tick} /> : <CheckCheck size={14} className={m.statut === 'LU' ? styles.tickSeen : styles.tick} />)}
           </div>
 
+          {floating?.id === m.id && <span className={styles.floatingReaction}>{floating.emoji}</span>}
           {reactions && reactions.length > 0 && (
             <div className={styles.reactionsSummary}>{reactions.map((r, i) => <span key={i} className={styles.reactionBadge}>{r.emoji} {r.count}</span>)}</div>
           )}
@@ -808,6 +821,19 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               </div>
             )}
 
+            {pinnedMessages.length > 0 && (
+              <div className={styles.pinnedBar}>
+                <Pin size={18} color="#54656f" />
+                <button onClick={() => scrollTo(pinnedMessages[0].id)} style={{ flex: 1, minWidth: 0, border: 'none', background: 'transparent', textAlign: 'left', cursor: 'pointer', color: '#111b21', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {pinnedMessages[0].contenu || pinnedMessages[0].media?.originalName || t('messaging.pinnedMessage', 'Message épinglé')}
+                </button>
+                <button className={styles.iconBtn} title={t('messaging.unpin', 'Désépingler')}
+                  onClick={() => void unpinMessage(pinnedMessages[0].id).catch(() => notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error'))}>
+                  <ChevronDown size={18} />
+                </button>
+              </div>
+            )}
+
             <div className={styles.wallpaper} aria-hidden="true" />
             <div className={styles.messagesScroll} ref={scrollRef}>
               {messages.length > page * PAGE_SIZE && (
@@ -878,7 +904,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
             {picker?.mode === 'reaction' && (
               <div style={{ position: 'absolute', bottom: 76, left: 20, zIndex: 45, width: 460, maxWidth: 'calc(100vw - 32px)' }}>
-                <EmojiPicker placement="inline" mode="reaction" onPick={(value) => { if (picker.messageId) void react(picker.messageId, value) }} onClose={() => setPicker(null)} />
+                <EmojiPicker placement="inline" mode="reaction" onPick={(value) => { if (picker.messageId) fireReaction(picker.messageId, value) }} onClose={() => setPicker(null)} />
               </div>
             )}
 
@@ -929,6 +955,12 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           </div>
         )
       })()}
+      {pinFor !== null && (
+        <PinDurationModal onClose={() => setPinFor(null)} onPin={(duree) => {
+          void pinMessage(pinFor, duree).catch(() => notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error'))
+          setPinFor(null)
+        }} />
+      )}
       <DocumentPreviewModal
         open={previewDoc !== null}
         onClose={() => setPreviewDoc(null)}

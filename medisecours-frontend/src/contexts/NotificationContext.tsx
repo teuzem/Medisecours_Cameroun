@@ -517,6 +517,10 @@ useEffect(() => {
       // Revalide le compteur pour récupérer la vraie valeur serveur
       globalMutate(UNREAD_MESSAGES_KEY); globalMutate(MESSAGING_COUNTERS_KEY)
     },
+    onConversationEvent: (event: string, payload: any) => {
+      messageHandlers.current.forEach((h) => h({ _type: event, ...payload }))
+      globalMutate((key: unknown) => typeof key === 'string' && key.startsWith('/api/messages?'))
+    },
     onUserOnline: (payload: any) => {
       if (payload?.userId) {
         setOnlineUsers(prev => {

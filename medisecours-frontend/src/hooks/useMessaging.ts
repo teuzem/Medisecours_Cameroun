@@ -29,6 +29,9 @@ export interface ChatMessage {
   createdAt: string
   modifieAt?: string | null
   estModifie?: boolean
+  pineAt?: string | null
+  pinUntil?: string | null
+  reactionSummary?: Array<{ emoji: string; count: number }>
   supprimePourTousAt?: string | null
   messageParent?: { id: number; contenu: string | null; expediteur?: string } | null
   expediteur: { id: string; nom?: string | null; prenom?: string | null }
@@ -169,6 +172,18 @@ export function useMessaging(activeConversationId?: number | null) {
     return response.data
   }, [activeConversationId])
 
+  const pinMessage = useCallback(async (messageId: number, duree: '24h' | '7j' | 'always') => {
+    const response = await api.post(`/api/messages/${messageId}/pin`, { duree })
+    if (activeConversationId) await mutateGlobal(messagesKey(activeConversationId))
+    return response.data
+  }, [activeConversationId])
+
+  const unpinMessage = useCallback(async (messageId: number) => {
+    const response = await api.delete(`/api/messages/${messageId}/pin`)
+    if (activeConversationId) await mutateGlobal(messagesKey(activeConversationId))
+    return response.data
+  }, [activeConversationId])
+
   const edit = useCallback(async (messageId: number, contenu: string) => {
     const response = await api.patch(`/api/messages/${messageId}`, { contenu })
     if (activeConversationId) await mutateGlobal(messagesKey(activeConversationId))
@@ -286,6 +301,8 @@ export function useMessaging(activeConversationId?: number | null) {
     openForContext,
     markAsRead,
     react,
+    pinMessage,
+    unpinMessage,
     edit,
     remove,
     sendTyping,

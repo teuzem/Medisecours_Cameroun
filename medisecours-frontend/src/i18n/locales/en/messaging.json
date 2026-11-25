@@ -233,6 +233,13 @@
     "showLess": "Show less",
     "mention": "Mention",
     "mentionSearch": "Search a member",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "pin24h": "24 hours",
+    "pin7d": "7 days",
+    "pinAlways": "Always",
+    "pinDurationTitle": "Choose the pin duration",
+    "pinDurationHint": "You can unpin the message at any time.",
+    "pinAction": "Pin",
+    "pinnedMessage": "Pinned message"
   }
 }

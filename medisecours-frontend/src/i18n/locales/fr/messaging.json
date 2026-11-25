@@ -233,6 +233,13 @@
     "showLess": "Réduire",
     "mention": "Mentionner",
     "mentionSearch": "Rechercher un membre",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "pin24h": "24 heures",
+    "pin7d": "7 jours",
+    "pinAlways": "Toujours",
+    "pinDurationTitle": "Choisissez la durée d’épinglage",
+    "pinDurationHint": "Vous pouvez à tout moment détacher ce qui a été épinglé.",
+    "pinAction": "Épingler",
+    "pinnedMessage": "Message épinglé"
   }
 }

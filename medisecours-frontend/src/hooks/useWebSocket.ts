@@ -63,6 +63,7 @@ export function useWebSocket(userId: string, token: string | null, handlers: {
   onNewMessage?: (msg: any) => void
   onMessageDelivered?: (msg: any) => void
   onMessageRead?: (msg: any) => void
+  onConversationEvent?: (event: string, data: any) => void
   onUserOnline?: (data: any) => void
   onUserOffline?: (data: any) => void
   onConsultationCreated?: (data: any) => void
@@ -187,6 +188,9 @@ export function useWebSocket(userId: string, token: string | null, handlers: {
           if (evt === 'new_message' && h.onNewMessage) h.onNewMessage(payload)
           if (evt === 'message_delivered' && h.onMessageDelivered) h.onMessageDelivered(payload)
           if (evt === 'message_read' && h.onMessageRead) h.onMessageRead(payload)
+          if (evt === 'message.reaction' || evt === 'message.pinned' || evt === 'message.unpinned') {
+            h.onConversationEvent?.(evt, payload)
+          }
           if (evt === 'user_online' && h.onUserOnline) h.onUserOnline(payload)
           if (evt === 'user_offline' && h.onUserOffline) h.onUserOffline(payload)
           if (evt === 'consultation_created' && h.onConsultationCreated) h.onConsultationCreated(payload)

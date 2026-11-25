@@ -221,6 +221,33 @@
 .mention { color: #00a884; font-weight: 700; background: rgba(0, 168, 132, .08); border-radius: 3px; padding: 0 2px; }
 .searchHit { background: #ffe08a; color: #111b21; border-radius: 3px; padding: 0 1px; }
 .searchHitActive { background: #ffb74d; }
+.pinnedBar {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 18px;
+  background: #f0f2f5;
+  border-bottom: 1px solid #e4e6eb;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.floatingReaction {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  z-index: 8;
+  font-size: 42px;
+  pointer-events: none;
+  animation: floatReaction 1.4s ease-out forwards;
+}
+@keyframes floatReaction {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(.6); }
+  20% { opacity: 1; transform: translate(-50%, -10px) scale(1.2); }
+  100% { opacity: 0; transform: translate(-50%, -90px) scale(1); }
+}
+
 .expandChevron {
   position: absolute;
   top: -2px;
