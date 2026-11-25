@@ -134,6 +134,9 @@ final class SchemaRepairStatements
             // user : éligibilité SOS + disponibilité équipages (triage)
             'ALTER TABLE "user" ADD COLUMN IF NOT EXISTS sos_alertes_active BOOLEAN DEFAULT \'true\' NOT NULL',
             'ALTER TABLE "user" ADD COLUMN IF NOT EXISTS en_service BOOLEAN DEFAULT \'true\' NOT NULL',
+            // Cycle de vie du compte (zone de danger).
+            'ALTER TABLE "user" ADD COLUMN IF NOT EXISTS compte_ferme_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL',
+            'ALTER TABLE "user" ADD COLUMN IF NOT EXISTS suppression_demandee_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL',
             // Déclaration de grossesse faite par la patiente (inscription ou
             // espace patient) : conditionne l'accès aux modules maternité.
             'ALTER TABLE "user" ADD COLUMN IF NOT EXISTS grossesse_declaree BOOLEAN DEFAULT \'false\' NOT NULL',

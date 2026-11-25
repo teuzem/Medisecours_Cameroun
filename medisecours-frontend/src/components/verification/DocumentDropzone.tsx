@@ -34,6 +34,7 @@ export default function DocumentDropzone({
   onUploaded,
   disabled = false,
   types = DOCUMENT_TYPES,
+  requiredTypes = REQUIRED_DOCUMENT_TYPES,
   maxBytes = MAX_BYTES,
 }: {
   existingTypes?: string[]
@@ -41,6 +42,7 @@ export default function DocumentDropzone({
   onUploaded?: () => void
   disabled?: boolean
   types?: readonly string[]
+  requiredTypes?: readonly string[]
   maxBytes?: number
 }) {
   const { t } = useTranslation()
@@ -52,8 +54,8 @@ export default function DocumentDropzone({
 
   const defaultType = useCallback((used: string[]) => {
     const taken = new Set([...existingTypes, ...used])
-    return REQUIRED_DOCUMENT_TYPES.find((type) => !taken.has(type)) ?? 'AUTRE'
-  }, [existingTypes])
+    return requiredTypes.find((type) => !taken.has(type)) ?? 'AUTRE'
+  }, [existingTypes, requiredTypes])
 
   const addFiles = useCallback((incoming: FileList | File[]) => {
     const list = Array.from(incoming)

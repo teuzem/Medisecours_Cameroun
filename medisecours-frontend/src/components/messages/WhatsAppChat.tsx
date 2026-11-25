@@ -102,6 +102,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [forwardFor, setForwardFor] = useState<ChatMessage | null>(null)
   const [mentionOpen, setMentionOpen] = useState(false)
   const [expandedBubbles, setExpandedBubbles] = useState<number[]>([])
+  const [textLimits, setTextLimits] = useState<Record<number, number>>({})
+  const [notifUnread, setNotifUnread] = useState(0)
   const mentionIdsRef = useRef<string[]>([])
   const mentionAllRef = useRef(false)
   const textRef = useRef<HTMLTextAreaElement>(null)
@@ -140,6 +142,9 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
   const active = conversations.find((c) => c.id === activeId) ?? null
   const dashboardHref = user ? destinationForUser(user) : '/patient'
+  const notificationsHref = role === 'medecin' ? '/medecin/notifications'
+    : role === 'personnel' ? '/personnel/notifications'
+      : role === 'admin' ? '/admin/notifications' : '/patient/notifications'
   const profileHref = role === 'medecin' ? '/medecin/profil'
     : role === 'personnel' ? '/personnel/profil'
       : role === 'admin' && user?.roles?.some((r: string) => r.includes('ETABLISSEMENT')) ? '/espace-etablissement/profil'
@@ -233,6 +238,10 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   useEffect(() => {
     void mediaLibrary().then((r) => setMediaCounts(r.counts)).catch(() => {})
   }, [mediaLibrary])
+
+  useEffect(() => {
+    void api.get('/api/notifications/unread-count').then((r) => setNotifUnread(Number(r.data.unreadCount ?? 0))).catch(() => {})
+  }, [])
   useEffect(() => {
     void api.get('/api/messaging/contacts').then((r) => setCanCreateGroup(!!r.data.canCreateGroup)).catch(() => {})
   }, [])
@@ -395,7 +404,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
     return (
       <div id={`msg-${m.id}`} className={`${styles.bubbleRow} ${mine ? styles.out : styles.in}`}>
-        <div className={`${styles.bubble} ${mine ? styles.out : styles.in} ${m.typeMessage === 'SYSTEME' ? styles.system : ''} ${deleted ? styles.deleted : ''} ${highlighted ? styles.accent : ''} ${pinnedIds.includes(m.id) ? styles.pinned : ''} ${importantIds.includes(m.id) ? styles.important : ''} ${Array.isArray(m.payload?.gallery) ? styles.bubbleGallery : ''}`}
+        <div className={`${styles.bubble} ${mine ? styles.out : styles.in} ${m.typeMessage === 'SYSTEME' ? styles.system : ''} ${deleted ? styles.deleted : ''} ${highlighted ? styles.accent : ''} ${pinnedIds.includes(m.id) ? styles.pinned : ''} ${importantIds.includes(m.id) ? styles.important : ''} ${Array.isArray(m.payload?.gallery) ? styles.bubbleGallery : ''} ${m.typeMessage === 'SONDAGE' ? styles.bubblePoll : ''}`}
           onDoubleClick={() => setReplyTo(m)}>
 
           {reactionFor === m.id && (
@@ -492,7 +501,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             for (const o of (voterLists[m.id]?.options ?? [])) byIndex.set(o.index, o.voters ?? [])
             const author = `${m.expediteur?.prenom ?? ''} ${m.expediteur?.nom ?? ''}`.trim()
             return (
-              <div style={{ minWidth: 280 }}>
+              <div style={{ width: '100%' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                   <UserAvatar user={m.expediteur as any} size={28} />
                   <strong style={{ fontSize: 12.5, color: '#e11d48' }}>{author || t('messaging.unknown', 'Inconnu')}</strong>
@@ -585,7 +594,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                   <ChevronDown size={16} style={{ transform: expandedBubbles.includes(m.id) ? 'rotate(180deg)' : undefined }} />
                 </button>
               )}
-              <ExpandableText text={m.contenu ?? ''} mentions={mentionNames} detectMentions={!!m.payload?.mentions || !!m.payload?.mentionAll} expanded={expandedBubbles.includes(m.id)} className={styles.bubbleText} />
+              <ExpandableText text={m.contenu ?? ''} mentions={mentionNames}
+                detectMentions={!!m.payload?.mentions || !!m.payload?.mentionAll}
+                expanded={expandedBubbles.includes(m.id)} limit={textLimits[m.id]}
+                onMore={(next) => setTextLimits((s) => ({ ...s, [m.id]: next }))}
+                className={styles.bubbleText} />
             </div>
           )}
           {deleted && <div style={{ display: 'flex', alignItems: 'center', gap: 6 }} className={styles.bubbleText}><Trash2 size={13} /> {t('messaging.deletedMessage', 'Message supprimé')}</div>}
@@ -623,10 +636,10 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             <Phone size={21} />
             {filterCounts.appelsManques > 0 && <span className={styles.railBadge}>{filterCounts.appelsManques}</span>}
           </button>
-          <button className={styles.railBtn} title={t('messaging.status', 'Statuts')}>
-            <Camera size={21} />
-            <span className={styles.railDot} />
-          </button>
+          <Link href={notificationsHref} className={styles.railBtn} title={t('messaging.notifications', 'Notifications')}>
+            <Bell size={21} />
+            {notifUnread > 0 && <span className={styles.railBadge}>{notifUnread}</span>}
+          </Link>
           <button className={styles.railBtn} title={t('messaging.groups', 'Groupes')} onClick={() => setFilter('groupes')}>
             <UsersRound size={21} />
             {filterCounts.groupes > 0 && <span className={styles.railBadge}>{filterCounts.groupes}</span>}

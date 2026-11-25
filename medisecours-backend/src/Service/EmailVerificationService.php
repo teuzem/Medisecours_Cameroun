@@ -581,7 +581,7 @@ class EmailVerificationService
         $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($medecin) . '</p>'
             . '<p style="margin:0 0 12px 0">' . EmailBrand::strong('Votre dossier a bien été transmis.') . ' Nos équipes vont examiner les pièces déposées pour ' . EmailBrand::strong($list) . '.</p>'
             . EmailBrand::callout('Aucune spécialité n’est activée avant la décision de validation. Vous serez prévenu à chaque étape.', 'info')
-            . EmailBrand::ctaButton($appUrl . '/medecin/accreditations', 'Suivre mon dossier');
+            . EmailBrand::ctaButton($appUrl . '/medecin/verification', 'Suivre mon dossier');
 
         $html = EmailBrand::layout(
             'Votre dossier d’accréditation est transmis',
@@ -592,7 +592,7 @@ class EmailVerificationService
         );
 
         return $this->sendRaw((string) $medecin->getEmail(), 'Votre dossier d’accréditation est transmis', $html,
-            "Bonjour,\n\nVotre dossier d'accréditation a été transmis pour : {$list}.\n\nSuivi : {$appUrl}/medecin/accreditations\n\nMediSecours+ · Cameroun");
+            "Bonjour,\n\nVotre dossier d'accréditation a été transmis pour : {$list}.\n\nSuivi : {$appUrl}/medecin/verification\n\nMediSecours+ · Cameroun");
     }
 
     /** Alerte aux administrateurs : un dossier d'accréditation attend un examen. */
@@ -607,7 +607,7 @@ class EmailVerificationService
             $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($admin) . '</p>'
                 . '<p style="margin:0 0 12px 0">' . EmailBrand::strong('Un dossier d’accréditation attend un examen :') . '</p>'
                 . EmailBrand::callout('Médecin : ' . EmailBrand::strong(EmailBrand::escape($medecinName)) . '<br>Spécialité : ' . EmailBrand::escape($specialite))
-                . EmailBrand::ctaButton($appUrl . '/admin/accreditations', 'Examiner le dossier');
+                . EmailBrand::ctaButton($appUrl . '/admin/verification', 'Examiner le dossier');
 
             $html = EmailBrand::layout(
                 'Nouvelle accréditation à examiner',
@@ -618,7 +618,7 @@ class EmailVerificationService
             );
 
             $this->sendRaw((string) $admin->getEmail(), 'Nouvelle accréditation à examiner', $html,
-                "Bonjour,\n\nDossier d'accréditation à examiner : {$medecinName} - {$specialite}.\n\n{$appUrl}/admin/accreditations\n\nMediSecours+ · Cameroun");
+                "Bonjour,\n\nDossier d'accréditation à examiner : {$medecinName} - {$specialite}.\n\n{$appUrl}/admin/verification\n\nMediSecours+ · Cameroun");
         }
     }
 
@@ -638,24 +638,64 @@ class EmailVerificationService
             'VALIDE' => 'Votre accréditation est validée',
             'REJETE' => 'Votre accréditation n’a pas été retenue',
             'EN_REVUE' => 'Votre dossier d’accréditation nécessite un complément',
+            'SUSPENDU' => 'Votre accréditation est suspendue',
         ];
         $title = $titles[$decision] ?? 'Décision sur votre accréditation';
         $intro = match ($decision) {
             'VALIDE' => EmailBrand::strong('Bonne nouvelle :') . ' votre accréditation en ' . EmailBrand::strong(EmailBrand::escape($specialite)) . ' a été validée. Cette spécialité est désormais active sur votre profil.',
             'REJETE' => 'Votre accréditation en ' . EmailBrand::strong(EmailBrand::escape($specialite)) . ' n’a pas été retenue.',
+            'SUSPENDU' => 'Votre accréditation en ' . EmailBrand::strong(EmailBrand::escape($specialite)) . ' a été suspendue.',
             default => 'Votre dossier d’accréditation en ' . EmailBrand::strong(EmailBrand::escape($specialite)) . ' nécessite un complément d’information avant une décision.',
         };
 
         $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($medecin) . '</p>'
             . '<p style="margin:0 0 12px 0">' . $intro . '</p>'
             . ($motif !== null && trim($motif) !== '' ? EmailBrand::callout('Motif : ' . EmailBrand::escape($motif), $decision === 'VALIDE' ? 'success' : 'warning') : '')
-            . EmailBrand::ctaButton($appUrl . '/medecin/accreditations', 'Consulter mon dossier');
+            . EmailBrand::ctaButton($appUrl . '/medecin/verification', 'Consulter mon dossier');
 
         $html = EmailBrand::layout($title, $title, $body,
             'Vous recevez cet email parce qu’une décision a été rendue sur votre dossier d’accréditation.', $appUrl);
 
         return $this->sendRaw((string) $medecin->getEmail(), $title, $html,
-            "Bonjour,\n\n{$title}\nSpécialité : {$specialite}\n" . ($motif !== null && trim($motif) !== '' ? "Motif : {$motif}\n" : '') . "\n{$appUrl}/medecin/accreditations\n\nMediSecours+ · Cameroun");
+            "Bonjour,\n\n{$title}\nSpécialité : {$specialite}\n" . ($motif !== null && trim($motif) !== '' ? "Motif : {$motif}\n" : '') . "\n{$appUrl}/medecin/verification\n\nMediSecours+ · Cameroun");
+    }
+
+    /**
+     * Email générique du circuit de vérification, avec la charte de la plateforme.
+     * Utilisé par les workflows accréditations médecins et personnels de santé.
+     */
+    public function sendWorkflowEmail(
+        User $user,
+        string $subject,
+        string $introHtml,
+        ?string $callout,
+        string $linkPath,
+        string $ctaLabel,
+        string $plainText,
+        string $tone = 'info',
+    ): bool {
+        if (!$this->isEnabled() || !$user->getEmail()) {
+            return false;
+        }
+
+        $appUrl = rtrim($this->appUrl, '/');
+        $link = $appUrl . $linkPath;
+        $body = '<p style="margin:0 0 12px 0;font-size:16px;color:' . EmailBrand::NAVY . '">' . Greeting::html($user) . '</p>'
+            . '<p style="margin:0 0 12px 0">' . $introHtml . '</p>'
+            . ($callout !== null && trim($callout) !== '' ? EmailBrand::callout($callout, $tone) : '')
+            . EmailBrand::ctaButton($link, $ctaLabel)
+            . EmailBrand::rawLinkFallback($link);
+
+        $html = EmailBrand::layout(
+            $subject,
+            $subject,
+            $body,
+            'Vous recevez cet email parce que vous intervenez dans le circuit de vérification MediSecours+.',
+            $appUrl,
+        );
+
+        return $this->sendRaw((string) $user->getEmail(), $subject, $html,
+            $plainText . "\n\nOuvrir le dossier : {$link}\n\nMediSecours+ · Cameroun");
     }
 
     /** @return list<User> Administrateurs destinataires des notifications de modération. */

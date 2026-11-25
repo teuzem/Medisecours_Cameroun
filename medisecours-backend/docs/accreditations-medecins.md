@@ -130,11 +130,12 @@ rendent le même espace pour ne pas casser les favoris.
 
 ## Notifications
 
-À chaque étape, le médecin reçoit une notification in-app et un email
-brandonné : accusé de réception à la soumission, décision de validation,
-refus ou demande de complément. Les administrateurs reçoivent une notification
-in-app et un email dès qu'un dossier est transmis. L'échec du transport email
-ne bloque jamais la décision.
+À chaque étape, le médecin reçoit une notification in-app, un Web Push avec
+lien profond vers son dossier et un email brandé : création et modification de
+fiche, ajout ou retrait d'une pièce, soumission, consultation du registre,
+décision de validation, refus, complément ou suspension. Les administrateurs
+sont notifiés sur les trois canaux à la soumission et à chaque décision.
+L'échec du transport email ne bloque jamais le circuit.
 
 ## Données de test
 

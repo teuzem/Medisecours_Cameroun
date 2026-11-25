@@ -123,6 +123,12 @@ export default function PersonnelVerificationWorkspace({ role }: { role: Personn
     return () => window.clearTimeout(timer)
   }, [query])
 
+  useEffect(() => {
+    if (!isReview) return
+    const deepLink = new URLSearchParams(window.location.search).get('dossier')
+    if (deepLink) setSelectedId(deepLink)
+  }, [isReview])
+
   const load = useCallback(async () => {
     setLoading(true)
     try {
@@ -531,6 +537,7 @@ export default function PersonnelVerificationWorkspace({ role }: { role: Personn
                     <DocumentDropzone
                       existingTypes={(current.documents ?? []).map((doc) => doc.type)}
                       types={DOC_TYPES}
+                      requiredTypes={['DIPLOME', 'CARMED']}
                       maxBytes={3_145_728}
                       onUpload={uploadDocument}
                       onUploaded={refresh}

@@ -13,6 +13,7 @@ use App\Entity\User;
 use App\Repository\AffiliationMedecinRepository;
 use App\Repository\EtablissementEquipeRepository;
 use App\Service\MedecinVerificationService;
+use App\Service\VerificationNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -45,6 +46,7 @@ class MedecinAccreditationController extends AbstractController
         private readonly MedecinVerificationService $verification,
         private readonly AffiliationMedecinRepository $affiliations,
         private readonly EtablissementEquipeRepository $equipeRepository,
+        private readonly VerificationNotificationService $alerts,
     ) {
     }
 
@@ -91,6 +93,7 @@ class MedecinAccreditationController extends AbstractController
         $this->em->persist($accreditation);
         $this->verification->log($accreditation, 'CREATION', 'Fiche de spécialité créée.', $medecin);
         $this->em->flush();
+        $this->alerts->doctorCreated($accreditation, $medecin);
 
         return new JsonResponse(['accreditation' => $this->verification->serialize($accreditation)], Response::HTTP_CREATED);
     }
@@ -107,6 +110,7 @@ class MedecinAccreditationController extends AbstractController
         $accreditation->touch();
         $this->verification->log($accreditation, 'MODIFICATION', 'Informations de la fiche mises à jour.', $medecin);
         $this->em->flush();
+        $this->alerts->doctorUpdated($accreditation, $medecin);
 
         return new JsonResponse(['accreditation' => $this->verification->serialize($accreditation)]);
     }
@@ -121,6 +125,7 @@ class MedecinAccreditationController extends AbstractController
 
         $this->em->remove($accreditation);
         $this->em->flush();
+        $this->alerts->doctorDeleted($accreditation, $medecin);
         $this->verification->syncMedecin($medecin);
 
         return new JsonResponse(['deleted' => true]);
@@ -179,6 +184,7 @@ class MedecinAccreditationController extends AbstractController
         $this->verification->log($accreditation, 'DOCUMENT_AJOUTE',
             'Pièce ajoutée : ' . $type . ' (' . $document->getNomOriginal() . ').', $medecin);
         $this->em->flush();
+        $this->alerts->doctorDocumentAdded($accreditation, $document, $medecin);
 
         return new JsonResponse([
             'document' => [
@@ -214,6 +220,7 @@ class MedecinAccreditationController extends AbstractController
         $this->em->remove($document);
         $accreditation->touch();
         $this->em->flush();
+        $this->alerts->doctorDocumentRemoved($accreditation, $document, $medecin);
 
         return new JsonResponse(['deleted' => true]);
     }

@@ -10,6 +10,7 @@ use App\Entity\PersonnelSante;
 use App\Entity\User;
 use App\Repository\EtablissementEquipeRepository;
 use App\Service\PersonnelVerificationService;
+use App\Service\VerificationNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -35,6 +36,7 @@ class PersonnelVerificationController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly EtablissementEquipeRepository $equipeRepository,
         private readonly PersonnelVerificationService $verification,
+        private readonly VerificationNotificationService $alerts,
     ) {
     }
 
@@ -191,9 +193,11 @@ class PersonnelVerificationController extends AbstractController
         if ($document->getStatut() === DocumentValidation::STATUT_VALIDE) {
             throw new BadRequestHttpException('Une pièce validée ne peut pas être retirée.');
         }
+        $type = $document->getTypeDocument();
         $this->em->remove($document);
-        $this->verification->log($personnel, 'DOCUMENT_RETIRE', 'Pièce retirée : ' . $document->getTypeDocument() . '.', $personnel);
+        $this->verification->log($personnel, 'DOCUMENT_RETIRE', 'Pièce retirée : ' . $type . '.', $personnel);
         $this->em->flush();
+        $this->alerts->personnelDocumentRemoved($personnel, $type, $personnel);
 
         return new JsonResponse(['deleted' => true]);
     }
@@ -211,6 +215,7 @@ class PersonnelVerificationController extends AbstractController
             ->setValidationMotif(null);
         $this->verification->log($personnel, 'SOUMISSION', 'Dossier transmis pour vérification.', $personnel, $checks);
         $this->em->flush();
+        $this->alerts->personnelSubmitted($personnel, $personnel);
 
         return new JsonResponse(['personnel' => $this->verification->serialize($personnel)]);
     }
@@ -245,6 +250,7 @@ class PersonnelVerificationController extends AbstractController
             ->setValidatedAt(new \DateTimeImmutable());
         $this->verification->log($personnel, 'DOCUMENT_DECISION', 'Pièce ' . $document->getTypeDocument() . ' : ' . $decision . '.', $user, ['motif' => $motif]);
         $this->em->flush();
+        $this->alerts->personnelDocumentDecided($personnel, $document->getTypeDocument(), $decision, $motif, $user);
 
         return new JsonResponse(['personnel' => $this->verification->serialize($personnel)]);
     }
@@ -327,6 +333,7 @@ class PersonnelVerificationController extends AbstractController
         $this->em->persist($document);
         $this->verification->log($personnel, 'DOCUMENT_AJOUTE', 'Pièce ajoutée : ' . $type . '.', $user);
         $this->em->flush();
+        $this->alerts->personnelDocumentAdded($personnel, $type, $document->getTitre(), $user);
 
         return new JsonResponse(['personnel' => $this->verification->serialize($personnel)], Response::HTTP_CREATED);
     }

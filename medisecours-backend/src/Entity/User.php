@@ -237,6 +237,14 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Groups(['user:read'])]
     private ?\DateTimeImmutable $banniAt = null;
 
+    #[ORM\Column(nullable: true)]
+    #[Groups(['user:read'])]
+    private ?\DateTimeImmutable $compteFermeAt = null;
+
+    #[ORM\Column(nullable: true)]
+    #[Groups(['user:read'])]
+    private ?\DateTimeImmutable $suppressionDemandeeAt = null;
+
     /**
      * Note moyenne reçue (personnel de santé noté par les patients).
      */
@@ -775,6 +783,30 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setBanniAt(?\DateTimeImmutable $banniAt): static
     {
         $this->banniAt = $banniAt;
+
+        return $this;
+    }
+
+    public function getCompteFermeAt(): ?\DateTimeImmutable
+    {
+        return $this->compteFermeAt;
+    }
+
+    public function setCompteFermeAt(?\DateTimeImmutable $compteFermeAt): static
+    {
+        $this->compteFermeAt = $compteFermeAt;
+
+        return $this;
+    }
+
+    public function getSuppressionDemandeeAt(): ?\DateTimeImmutable
+    {
+        return $this->suppressionDemandeeAt;
+    }
+
+    public function setSuppressionDemandeeAt(?\DateTimeImmutable $suppressionDemandeeAt): static
+    {
+        $this->suppressionDemandeeAt = $suppressionDemandeeAt;
 
         return $this;
     }

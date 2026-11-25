@@ -30,6 +30,7 @@ import {
 import { registerPasskey } from '@/lib/webauthn'
 import { useWebAuthnSupported } from '@/hooks/useWebAuthnSupported'
 import PushNotificationsSettings from '@/components/settings/PushNotificationsSettings'
+import DangerZone from './DangerZone'
 
 type Locale = 'fr' | 'en'
 
@@ -1091,6 +1092,11 @@ const ACTION_TONES: Record<string, { icon: typeof Activity; tone: string }> = {
   login_locked: { icon: AlertTriangle, tone: 'text-urgence-600 bg-urgence-50 dark:bg-urgence-500/10 dark:text-urgence-400' },
   login_failed: { icon: AlertTriangle, tone: 'text-urgence-600 bg-urgence-50 dark:bg-urgence-500/10 dark:text-urgence-400' },
   refresh_token_reuse_detected: { icon: AlertTriangle, tone: 'text-urgence-600 bg-urgence-50 dark:bg-urgence-500/10 dark:text-urgence-400' },
+  account_data_exported: { icon: Download, tone: 'text-primary-600 bg-primary-50 dark:bg-primary-900/40 dark:text-mint-400' },
+  account_deactivated: { icon: LockKeyhole, tone: 'text-amber-700 bg-amber-50 dark:bg-amber-500/10 dark:text-amber-300' },
+  account_reactivated: { icon: ShieldCheck, tone: 'text-mint-700 bg-mint-50 dark:bg-mint-500/10 dark:text-mint-300' },
+  account_closed: { icon: AlertTriangle, tone: 'text-urgence-600 bg-urgence-50 dark:bg-urgence-500/10 dark:text-urgence-400' },
+  account_deletion_requested: { icon: AlertTriangle, tone: 'text-urgence-600 bg-urgence-50 dark:bg-urgence-500/10 dark:text-urgence-400' },
 }
 
 function auditTone(action: string) {
@@ -1623,26 +1629,41 @@ export default function SecurityCenter({ backHref }: { backHref: string }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-6 lg:p-8">
+    <div className="mx-auto w-full max-w-none space-y-5 px-1.5 py-5 sm:px-2.5 lg:px-3">
       <div>
         <Link href={backHref} className="inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 lg:hidden">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {t('security.backToDashboard')}
         </Link>
         <h2 className="mt-1 font-display text-xl font-semibold text-slate-900 dark:text-white sm:text-2xl">{t('security.pageTitle')}</h2>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t('security.pageSubtitle')}</p>
+        <p className="mt-1 text-[15px] leading-7 text-slate-500 dark:text-slate-400">{t('security.pageSubtitle')}</p>
       </div>
 
-      <SecurityScore overview={overview} />
+      <div className="sticky top-[64px] z-20 flex gap-2 overflow-x-auto rounded-[4px] border border-slate-200 bg-white/95 px-2 py-2 backdrop-blur dark:border-white/10 dark:bg-[#0B1A33]/95">
+        {[
+          ['score', t('security.nav.score')],
+          ['protection', t('security.nav.protection')],
+          ['signin', t('security.nav.signin')],
+          ['devices', t('security.nav.devices')],
+          ['activity', t('security.nav.activity')],
+          ['danger', t('security.danger.title')],
+        ].map(([id, label]) => (
+          <a key={id} href={`#security-${id}`} className="shrink-0 rounded-[3px] px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-primary-50 hover:text-[#0F2C52] dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white">
+            {label}
+          </a>
+        ))}
+      </div>
+
+      <div id="security-score"><SecurityScore overview={overview} /></div>
 
       {overview.settings.mailLocked ? <MailLockedBanner /> : null}
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div id="security-protection" className="grid gap-5 lg:grid-cols-2">
         <AdvancedProtectionCard overview={overview} onRefresh={load} />
         <RecoveryEmailCard overview={overview} onRefresh={load} />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div id="security-signin" className="grid gap-5 lg:grid-cols-2">
         <TwoFactorCard overview={overview} onRefresh={load} />
         <PasskeysCard overview={overview} onRefresh={load} />
       </div>
@@ -1652,12 +1673,14 @@ export default function SecurityCenter({ backHref }: { backHref: string }) {
         <SecuritySettingsCard settings={overview.settings} onUpdated={updateSettingsLocally} />
       </div>
 
-      <PushNotificationsSettings />
+      <div id="security-devices">
+        <PushNotificationsSettings />
+        <div className="mt-5"><SessionsCard /></div>
+      </div>
 
-      <SessionsCard />
-      <AuditLogCard />
+      <div id="security-activity"><AuditLogCard /></div>
 
-      <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-5 py-4 dark:border-white/10 dark:bg-primary-800/60">
+      <div className="flex items-center justify-between gap-4 rounded-[4px] border border-slate-200 bg-white px-5 py-4 dark:border-white/10 dark:bg-primary-800/60">
         <div className="flex min-w-0 items-center gap-3">
           <LockKeyhole className="h-5 w-5 shrink-0 text-primary-500 dark:text-mint-400" aria-hidden="true" />
           <div className="min-w-0">
@@ -1667,12 +1690,14 @@ export default function SecurityCenter({ backHref }: { backHref: string }) {
         </div>
         <Link
           href="/profil"
-          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-[3px] border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
         >
           {t('security.manageAccount')}
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>
+
+      <div id="security-danger"><DangerZone /></div>
     </div>
   )
 }

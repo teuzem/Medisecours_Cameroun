@@ -31,6 +31,7 @@ final class PersonnelVerificationService
         private readonly EntityManagerInterface $em,
         private readonly NotificationService $notifications,
         private readonly EmailVerificationService $emails,
+        private readonly VerificationNotificationService $alerts,
     ) {
     }
 
@@ -145,6 +146,7 @@ final class PersonnelVerificationService
             ->setVerificationOrdreAt(new \DateTimeImmutable());
         $this->log($personnel, 'CONTROLE_REGISTRE', 'Consultation du registre enregistrée : ' . $resultat . '.', $user, ['reference' => $reference]);
         $this->em->flush();
+        $this->alerts->personnelOrderChecked($personnel, $user);
     }
 
     /** Décision finale du manager ou de l'administrateur. */
@@ -205,25 +207,7 @@ final class PersonnelVerificationService
             $user, ['motif' => $motif, 'commentaire' => $commentaire]);
         $this->em->flush();
 
-        $titles = [
-            'VALIDE' => 'Compte personnel validé',
-            'REJETE' => 'Compte personnel refusé',
-            'EN_REVUE' => 'Complément demandé sur votre dossier',
-            'SUSPENDU' => 'Compte personnel suspendu',
-        ];
-        $this->notifications->create($personnel, 'PERSONNEL', $titles[$decision],
-            $motif ?? $commentaire ?? '', '/personnel');
-        try {
-            if ($decision === 'VALIDE') {
-                $this->emails->sendPersonnelValidatedEmail($personnel, $centre?->getNom() ?? 'votre établissement',
-                    $centre, $user, 'VAL-' . $personnel->getId() . '-' . (new \DateTimeImmutable())->format('Ymd'));
-            } elseif ($decision === 'REJETE') {
-                $this->emails->sendPersonnelRejectedEmail($personnel, $centre?->getNom() ?? 'votre établissement',
-                    $motif ?? '', $centre, $user, 'REJ-' . $personnel->getId() . '-' . (new \DateTimeImmutable())->format('Ymd'));
-            }
-        } catch (\Throwable) {
-            // L'email ne bloque jamais la décision.
-        }
+        $this->alerts->personnelDecided($personnel, $decision, $motif, $user);
     }
 
     public function log(PersonnelSante $personnel, string $action, string $detail, ?User $user = null, array $data = []): PersonnelVerificationEvent

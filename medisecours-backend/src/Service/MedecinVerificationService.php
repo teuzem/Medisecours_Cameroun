@@ -35,6 +35,7 @@ final class MedecinVerificationService
         private readonly EntityManagerInterface $em,
         private readonly NotificationService $notifications,
         private readonly EmailVerificationService $emails,
+        private readonly VerificationNotificationService $alerts,
     ) {
     }
 
@@ -186,18 +187,7 @@ final class MedecinVerificationService
         $this->log($accreditation, 'SOUMISSION', 'Dossier soumis pour vérification.', null, $checks);
         $this->em->flush();
 
-        $medecin = $accreditation->getMedecin();
-        if ($medecin instanceof Medecin) {
-            $nom = trim($medecin->getPrenom() . ' ' . $medecin->getNom());
-            $this->notifyAdmins('accreditation_a_examiner', 'Nouvelle accréditation à examiner',
-                'Dr ' . $nom . ' a soumis une accréditation en ' . $accreditation->getSpecialite() . '.',
-                '/admin/accreditations');
-            try {
-                $this->emails->sendAccreditationSubmittedEmail($medecin, [$accreditation->getSpecialite()]);
-            } catch (\Throwable) {
-                // L'email ne bloque jamais la soumission.
-            }
-        }
+        $this->alerts->doctorSubmitted($accreditation, $accreditation->getMedecin());
 
         return $checks;
     }
@@ -220,6 +210,7 @@ final class MedecinVerificationService
         $this->log($accreditation, 'CONTROLE_REGISTRE',
             'Consultation du registre public enregistrée : ' . $resultat . '.', $admin, ['reference' => $reference]);
         $this->em->flush();
+        $this->alerts->doctorOrderChecked($accreditation, $admin);
     }
 
     /**
@@ -266,23 +257,7 @@ final class MedecinVerificationService
             $this->syncMedecin($accreditation->getMedecin());
         }
 
-        $medecin = $accreditation->getMedecin();
-        if ($medecin instanceof Medecin) {
-            $titles = [
-                'VALIDE' => 'Accréditation validée',
-                'REJETE' => 'Accréditation refusée',
-                'EN_REVUE' => 'Complément demandé sur votre accréditation',
-                'SUSPENDU' => 'Accréditation suspendue',
-            ];
-            $this->notifications->create($medecin, 'accreditation_decision', $titles[$decision],
-                $accreditation->getSpecialite() . ($motif !== null && trim($motif) !== '' ? ' : ' . $motif : null),
-                '/medecin/accreditations');
-            try {
-                $this->emails->sendAccreditationDecisionEmail($medecin, $accreditation->getSpecialite(), $decision, $motif);
-            } catch (\Throwable) {
-                // L'email ne bloque jamais la décision.
-            }
-        }
+        $this->alerts->doctorDecided($accreditation, $decision, $motif, $admin);
     }
 
     /** Recalcule les spécialités actives et le drapeau de validation du médecin. */
