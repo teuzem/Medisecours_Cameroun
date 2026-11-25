@@ -223,6 +223,11 @@
     "crop": "Recadrer",
     "blur": "Flouter",
     "duplicate": "Dupliquer",
-    "photoText": "Texte à placer sur la photo"
+    "photoText": "Texte à placer sur la photo",
+    "downloadAll": "Tout télécharger",
+    "downloadError": "Téléchargement impossible.",
+    "markAllImportant": "Tout marquer comme important",
+    "allMarkedImportant": "Tous les messages sont marqués comme importants.",
+    "forwardSearch": "Rechercher un contact"
   }
 }

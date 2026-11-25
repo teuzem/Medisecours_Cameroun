@@ -777,7 +777,7 @@ function StatCard({ label, value, icon: Icon, tone = 'neutral' }) {
     <div className={`rounded-lg border border-slate-200 p-5 ${tones[tone] || tones.neutral}`}>
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold text-slate-500">{label}</p>
+          <p className="text-xs font-semibold text-slate-700">{label}</p>
           <p className="mt-3 font-display text-3xl font-semibold tracking-tight">{value}</p>
         </div>
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white">

@@ -223,6 +223,11 @@
     "crop": "Crop",
     "blur": "Blur",
     "duplicate": "Duplicate",
-    "photoText": "Text on the photo"
+    "photoText": "Text on the photo",
+    "downloadAll": "Download all",
+    "downloadError": "Download failed.",
+    "markAllImportant": "Mark all as important",
+    "allMarkedImportant": "All messages are marked as important.",
+    "forwardSearch": "Search a contact"
   }
 }

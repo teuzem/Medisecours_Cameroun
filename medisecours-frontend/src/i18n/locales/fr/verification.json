@@ -6,19 +6,19 @@
       "etablissement": "Vérification médecins"
     },
     "title": {
-      "medecin": "Mon accretion professionnelle",
+      "medecin": "Mon dossier de vérification",
       "admin": "Centre de vérification des médecins",
       "etablissement": "Vérification des médecins affiliés"
     },
     "subtitle": {
-      "medecin": "Constituez vos dossiers, déposez vos pièces et suivez chaque décision en temps réel.",
-      "admin": "Instruisez chaque spécialité, pièce par pièce, dans un circuit clair et tracé.",
-      "etablissement": "Examinez les dossiers des médecins de votre établissement et consignez vos décisions."
+      "medecin": "Préparez vos dossiers, ajoutez vos pièces et suivez les décisions.",
+      "admin": "Examinez les dossiers, pièce par pièce, et laissez une trace à chaque étape.",
+      "etablissement": "Examinez les dossiers des médecins de votre établissement et notez vos décisions."
     },
     "intro": {
-      "medecin": "Un seul profil, une fiche par spécialité et par structure : votre parcours reste lisible et complet.",
-      "admin": "Le contrôle automatique prépare la décision. La consultation du registre de l’Ordre reste une action humaine tracée.",
-      "etablissement": "Vous voyez toutes les spécialités et affiliations du médecin avant de statuer sur une pièce."
+      "medecin": "Vous gardez un seul profil. Chaque spécialité et chaque établissement ont leur dossier, avec leurs pièces et leur décision.",
+      "admin": "Les contrôles automatiques signalent ce qui manque. La vérification auprès de l’Ordre reste faite à la main et consignée.",
+      "etablissement": "Avant de décider, vous voyez les spécialités du médecin et ses établissements."
     },
     "action": {
       "backDashboard": "Tableau de bord",
@@ -32,7 +32,7 @@
       "download": "Télécharger",
       "remove": "Retirer",
       "save": "Enregistrer",
-      "selectPrompt": "Sélectionnez un dossier",
+      "selectPrompt": "Choisissez un dossier dans la liste",
       "switchActive": "Définir comme contexte actif"
     },
     "common": {
@@ -53,7 +53,8 @@
       "files": "Dossiers",
       "total": "Total",
       "email": "E-mail",
-      "phone": "Téléphone"
+      "phone": "Téléphone",
+      "alerts": "À revoir"
     },
     "status": {
       "BROUILLON": "Brouillon",
@@ -81,7 +82,7 @@
     },
     "checks": {
       "title": "Contrôle automatique",
-      "hint": "Prépare la décision sans certifier l’authenticité des pièces.",
+      "hint": "Ces contrôles signalent ce qui manque. Ils ne remplacent pas votre vérification.",
       "ready": "Dossier complet",
       "incomplete": "Dossier incomplet",
       "missing": "Pièces attendues",
@@ -107,7 +108,7 @@
     },
     "context": {
       "title": "Contexte professionnel",
-      "hint": "Spécialités validées et structures d’exercice du médecin.",
+      "hint": "Les spécialités validées et les établissements où le médecin exerce.",
       "validatedSpecialties": "Spécialités validées",
       "noSpecialties": "Aucune spécialité validée pour le moment.",
       "structures": "Structures d’affiliation",
@@ -121,11 +122,11 @@
       "identityComplete": "Identité complète",
       "accountValidated": "Compte validé",
       "accountPending": "Compte en attente",
-      "switchHint": "Changer de structure ne modifie ni les accréditations ni les données médicales."
+      "switchHint": "Changer d’établissement ne change ni les accréditations ni les données médicales."
     },
     "medecin": {
       "createTitle": "Ouvrir une nouvelle spécialité",
-      "createHint": "Chaque spécialité possède son propre dossier et ses propres pièces.",
+      "createHint": "Chaque spécialité a son dossier et ses pièces.",
       "specialtyLabel": "Spécialité exercée",
       "numberLabel": "Numéro d’ordre",
       "numberHint": "Format attendu : 1234/2024 ou P1234/2024 pour un numéro provisoire.",
@@ -134,9 +135,9 @@
       "provisional": "Provisoire",
       "issuedLabel": "Date de délivrance",
       "expiresLabel": "Date d’expiration",
-      "lockedHint": "Ce dossier est en cours d’instruction : il n’est plus modifiable.",
+      "lockedHint": "Le dossier est en cours d’examen : vous ne pouvez plus le modifier.",
       "submitTitle": "Prêt pour la vérification ?",
-      "submitHint": "Une fois soumis, votre dossier sera examiné par l’administration et votre établissement.",
+      "submitHint": "Après envoi, l’administration et votre établissement examineront le dossier.",
       "editableHint": "Vous pouvez encore corriger ce dossier avant soumission.",
       "contextSwitchHint": "Choisissez le établissement depuis lequel vous exercez actuellement."
     },
@@ -145,16 +146,16 @@
       "identityHint": "Vérifiez les informations avant toute décision.",
       "automaticTitle": "Contrôles préalables",
       "registerTitle": "Consultation du registre public",
-      "registerHint": "Consignez manuellement le résultat de votre recherche sur le registre de l’Ordre.",
+      "registerHint": "Notez le résultat de votre recherche dans le registre de l’Ordre.",
       "registerResult": "Résultat observé",
       "reference": "Référence de la recherche",
       "referencePlaceholder": "Ex. ONMC-2026-00482",
       "registerSave": "Consigner la vérification",
       "registerSaving": "Enregistrement…",
-      "registerDone": "Vérification tracée le {{date}} par {{who}}.",
+      "registerDone": "Vérification notée le {{date}} par {{who}}.",
       "registerLink": "Ouvrir le registre public",
       "decisionTitle": "Décision sur le dossier",
-      "decisionHint": "Votre décision et son motif sont conservés dans l’historique du dossier.",
+      "decisionHint": "Votre décision et le motif restent dans l’historique du dossier.",
       "decisionLabel": "Décision",
       "motif": "Motif",
       "motifPlaceholder": "Expliquez le motif de votre décision",
@@ -166,7 +167,7 @@
       "reject": "Refuser",
       "requestInfo": "Demander un complément",
       "suspend": "Suspendre",
-      "validateBlocked": "La consultation du registre doit être consignée comme « vérifié » avant la validation.",
+      "validateBlocked": "Notez d’abord le résultat « Registre vérifié » avant de valider.",
       "noSelection": "Choisissez un dossier dans la liste pour l’examiner.",
       "dossierHistory": "Historique de vérification",
       "noEvents": "Aucun événement enregistré.",
@@ -188,8 +189,8 @@
     },
     "drop": {
       "title": "Déposer vos pièces",
-      "hint": "Glissez vos fichiers ici ou cliquez pour parcourir. PDF, JPG, PNG ou WebP · 5 Mo maximum par pièce.",
-      "active": "Relâchez pour ajouter les pièces",
+      "hint": "Déposez vos fichiers ici ou cliquez pour choisir. PDF, JPG, PNG ou WebP, 5 Mo maximum par pièce.",
+      "active": "Relâchez pour ajouter les fichiers",
       "browse": "Parcourir les fichiers",
       "tooLarge": "Fichier trop volumineux (5 Mo maximum).",
       "badType": "Format non accepté : utilisez un PDF, JPG, PNG ou WebP.",

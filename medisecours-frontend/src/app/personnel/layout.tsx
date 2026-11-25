@@ -334,6 +334,7 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
   const toast = useToast()
+  const fullWidth = pathname === '/personnel/profil'
   const [mobileOpen, setMobileOpen] = useState(false)
   const [profil, setProfil] = useState<any>(null)
   const [profilLoaded, setProfilLoaded] = useState(false)
@@ -649,7 +650,7 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 px-4 pb-6 sm:px-6 lg:px-8">{children}</main>
+        <main className={`flex-1 pb-6 ${fullWidth ? 'px-1.5 sm:px-2.5 lg:px-3' : 'px-4 sm:px-6 lg:px-8'}`}>{children}</main>
         <DashboardFooter />
       </div>
     </div>

@@ -197,6 +197,9 @@
 }
 .bubble.in { background: #fff; border-top-left-radius: 0; }
 .bubble.out { background: #d9fdd3; border-top-right-radius: 0; }
+/* Galerie : la bulle enveloppe toutes les vignettes, quel que soit le lot. */
+.bubble.bubbleGallery { max-width: min(92vw, 360px); width: min(300px, 100%); padding: 4px 4px 6px; }
+.bubble.bubbleGallery img { display: block; }
 .bubble.in::before, .bubble.out::before {
   content: ''; position: absolute; top: 0; border-style: solid; border-width: 0 8px 8px 0;
 }

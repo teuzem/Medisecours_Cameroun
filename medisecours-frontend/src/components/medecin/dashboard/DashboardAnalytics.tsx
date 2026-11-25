@@ -85,7 +85,7 @@ function AnalyticsCard({
 function InsightTile({ title, value }: { title: string; value: string }) {
   return (
     <div className="rounded-md border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-slate-900/60">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{title}</p>
+      <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">{title}</p>
       <p className="mt-2 truncate text-[17px] font-semibold text-[#0F2C52] dark:text-white" title={value}>{value}</p>
     </div>
   )

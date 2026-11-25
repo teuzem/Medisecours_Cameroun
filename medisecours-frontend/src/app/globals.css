@@ -1489,7 +1489,7 @@ table th {
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
-  color: color-mix(in srgb, currentColor 70%, transparent);
+  color: inherit;
 }
 
 .wdg__value {

@@ -134,7 +134,7 @@ export default function MedecinHero({
               >
                 <Building2 className="h-[18px] w-[18px] shrink-0 text-mint-200" aria-hidden="true" />
                 <span className="min-w-0">
-                  <span className="block text-[10px] font-medium uppercase tracking-wide text-mint-200/70">
+                  <span className="block text-[11px] font-semibold text-white/85">
                     {t('medecin.overview.heroFacility')}
                   </span>
                   <span className="block truncate text-[14px] font-semibold text-white">

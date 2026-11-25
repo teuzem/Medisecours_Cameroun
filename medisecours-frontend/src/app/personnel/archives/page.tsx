@@ -902,27 +902,27 @@ const [scanPreview, setScanPreview] = useState(false)
             </div>
             <dl className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
               <div className="rounded-xl bg-[#F7F5EF] p-3 dark:bg-white/[0.04]">
-                <dt className="text-[10px] font-medium uppercase tracking-wide text-[#8A9BAE] dark:text-white/40">{t('personnel.archives.details.dossier')}</dt>
+                <dt className="text-[11px] font-semibold text-[#33475B] dark:text-white/70">{t('personnel.archives.details.dossier')}</dt>
                 <dd className="mt-1 font-semibold text-[#0F2C52] dark:text-white">{detailTarget.dossier?.numero ?? '-'}</dd>
               </div>
               <div className="rounded-xl bg-[#F7F5EF] p-3 dark:bg-white/[0.04]">
-                <dt className="text-[10px] font-medium uppercase tracking-wide text-[#8A9BAE] dark:text-white/40">{t('personnel.archives.details.pieces')}</dt>
+                <dt className="text-[11px] font-semibold text-[#33475B] dark:text-white/70">{t('personnel.archives.details.pieces')}</dt>
                 <dd className="mt-1 font-semibold text-[#0F2C52] dark:text-white">{detailTarget.nombrePieces ?? '-'}</dd>
               </div>
               <div className="rounded-xl bg-[#F7F5EF] p-3 dark:bg-white/[0.04]">
-                <dt className="text-[10px] font-medium uppercase tracking-wide text-[#8A9BAE] dark:text-white/40">{t('personnel.archives.details.completude')}</dt>
+                <dt className="text-[11px] font-semibold text-[#33475B] dark:text-white/70">{t('personnel.archives.details.completude')}</dt>
                 <dd className="mt-1 font-semibold text-[#0F2C52] dark:text-white">{detailTarget.completudeVerifiee ? t('personnel.archives.details.oui') : t('personnel.archives.details.non')}</dd>
               </div>
               <div className="rounded-xl bg-[#F7F5EF] p-3 dark:bg-white/[0.04]">
-                <dt className="text-[10px] font-medium uppercase tracking-wide text-[#8A9BAE] dark:text-white/40">{t('personnel.archives.details.emplacement')}</dt>
+                <dt className="text-[11px] font-semibold text-[#33475B] dark:text-white/70">{t('personnel.archives.details.emplacement')}</dt>
                 <dd className="mt-1 font-semibold text-[#0F2C52] dark:text-white">{renderLocation(detailTarget)}</dd>
               </div>
               <div className="rounded-xl bg-[#F7F5EF] p-3 dark:bg-white/[0.04]">
-                <dt className="text-[10px] font-medium uppercase tracking-wide text-[#8A9BAE] dark:text-white/40">{t('personnel.archives.details.conservation')}</dt>
+                <dt className="text-[11px] font-semibold text-[#33475B] dark:text-white/70">{t('personnel.archives.details.conservation')}</dt>
                 <dd className={`mt-1 font-semibold ${detailTarget.conservationEchue ? 'text-red-600 dark:text-red-300' : 'text-[#0F2C52] dark:text-white'}`}>{formatDate(detailTarget.conservationJusquA, locale)}</dd>
               </div>
               <div className="rounded-xl bg-[#F7F5EF] p-3 dark:bg-white/[0.04]">
-                <dt className="text-[10px] font-medium uppercase tracking-wide text-[#8A9BAE] dark:text-white/40">{t('personnel.archives.details.receptionnePar')}</dt>
+                <dt className="text-[11px] font-semibold text-[#33475B] dark:text-white/70">{t('personnel.archives.details.receptionnePar')}</dt>
                 <dd className="mt-1 font-semibold text-[#0F2C52] dark:text-white">{detailTarget.receptionnePar ?? '-'}</dd>
               </div>
             </dl>

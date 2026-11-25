@@ -168,6 +168,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       subtitle: t('admin.layout.pageMeta.securiteSubtitle'),
     },
   }
+  const fullWidth = pathname === '/admin/verification' || pathname === '/admin/accreditations'
   const [mobileOpen, setMobileOpen] = useState(false)
   const [now, setNow] = useState(new Date())
   const [pendingCount, setPendingCount] = useState(0)
@@ -469,7 +470,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </AnimatePresence>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <SidebarBlock className="flex flex-col">
+          <SidebarBlock className={`flex flex-col ${fullWidth ? '!rounded-none !border-0 !bg-transparent' : ''}`}>
             <header className="border-b border-[#e7ebe3] px-4 py-4 sm:px-6">
               <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                 <div className="flex items-start gap-3">
@@ -526,7 +527,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </div>
             </header>
 
-            <main className="min-h-0 flex-1 overflow-y-auto py-5 sm:py-6">
+            <main className={`min-h-0 flex-1 overflow-y-auto ${fullWidth ? '' : 'py-5 sm:py-6'}`}>
               {children}
             </main>
           </SidebarBlock>

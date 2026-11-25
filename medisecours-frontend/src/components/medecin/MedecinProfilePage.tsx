@@ -223,8 +223,8 @@ export default function MedecinProfilePage() {
   const dateLocale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
 
   return (
-    <div className="min-h-[calc(100dvh-65px)] w-full bg-[#F7FAFC] px-5 py-8 sm:px-8 lg:px-12 2xl:px-16 dark:bg-[#0a1622]">
-      <div className="mx-auto w-full max-w-[1800px]">
+    <div className="min-h-[calc(100dvh-65px)] w-full bg-[#F7FAFC] px-1.5 py-5 sm:px-2.5 lg:px-3 dark:bg-[#0a1622]">
+      <div className="mx-auto w-full max-w-none">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <h1 className="font-display text-2xl font-semibold tracking-tight text-[#0F2C52] dark:text-white sm:text-3xl">
@@ -277,7 +277,7 @@ export default function MedecinProfilePage() {
               onChange={(event) => { requestImage('cover', event.target.files?.[0]); event.target.value = '' }} />
           </div>
 
-          <div className="px-5 pb-6 sm:px-7">
+          <div className="relative z-10 px-3 pb-6 sm:px-5">
             <div className="-mt-14 flex flex-wrap items-end justify-between gap-4">
               <div className="relative shrink-0">
                 <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-[#0F2C52] text-3xl font-semibold text-white shadow-sm sm:h-32 sm:w-32 dark:border-slate-900">
@@ -326,15 +326,15 @@ export default function MedecinProfilePage() {
             <div className="mt-6 grid gap-3 sm:grid-cols-3">
               <div className="rounded-md border border-slate-100 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-white/5">
                 <p className="text-[11px] font-semibold text-slate-400">{t('visitor.profil.speciality')}</p>
-                <p className="mt-1 truncate text-sm font-semibold text-slate-800 dark:text-white">{form.specialite || t('visitor.profil.specialityNotProvided')}</p>
+                <p className="mt-1 break-words text-sm font-semibold text-slate-800 dark:text-white">{form.specialite || t('visitor.profil.specialityNotProvided')}</p>
               </div>
               <div className="rounded-md border border-slate-100 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-white/5">
                 <p className="text-[11px] font-semibold text-slate-400">{t('visitor.profil.orderNumber')}</p>
-                <p className="mt-1 truncate text-sm font-semibold text-slate-800 dark:text-white">{form.numeroOrdre || t('visitor.profil.notProvided')}</p>
+                <p className="mt-1 break-words text-sm font-semibold text-slate-800 dark:text-white">{form.numeroOrdre || t('visitor.profil.notProvided')}</p>
               </div>
               <div className="rounded-md border border-slate-100 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-white/5">
                 <p className="text-[11px] font-semibold text-slate-400">{t('visitor.profil.mainContact')}</p>
-                <p className="mt-1 truncate text-sm font-semibold text-slate-800 dark:text-white">{form.telephone || t('visitor.profil.phoneNotProvided')}</p>
+                <p className="mt-1 break-words text-sm font-semibold text-slate-800 dark:text-white">{form.telephone || t('visitor.profil.phoneNotProvided')}</p>
               </div>
             </div>
           </div>

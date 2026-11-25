@@ -692,7 +692,7 @@ function StatCard({ label, value, color, icon: Icon, badge }) {
       <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-3" style={{ backgroundColor: `${color}1A` }}>
         <Icon className="w-5 h-5" style={{ color }} />
       </div>
-      <p className="text-xs text-primary-300 mb-1">{label}</p>
+      <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{label}</p>
       <p className="font-display font-semibold text-3xl text-primary-900 dark:text-sable">{value}</p>
     </div>
   )

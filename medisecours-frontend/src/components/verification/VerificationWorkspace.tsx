@@ -361,7 +361,7 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
             <StatTile label={t('verification.status.SOUMIS')} value={stats.Soumis} tone="amber" />
             <StatTile label={t('verification.status.EN_REVUE')} value={stats.EnRevue} tone="sky" />
             <StatTile label={t('verification.status.VALIDE')} value={stats.Valides} tone="mint" />
-            <StatTile label={t('verification.common.files')} value={stats.Alertes} tone="red" />
+            <StatTile label={t('verification.common.alerts')} value={stats.Alertes} tone="red" />
           </div>
         </div>
       </section>

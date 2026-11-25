@@ -929,7 +929,7 @@ export default function UserProfilePage({ role }: { role?: ProfileRole } = {}) {
         </div>
       </Modal>
 
-      <div className="mx-auto w-full max-w-[1200px] py-6 sm:py-8 lg:py-10 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-none py-5 sm:py-6 px-1.5 sm:px-2.5 lg:px-3">
         <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-3xl">{pageTitle}</h1>
@@ -962,8 +962,8 @@ export default function UserProfilePage({ role }: { role?: ProfileRole } = {}) {
             <div className="relative h-24 sm:h-28 bg-gradient-to-br from-[#0F2C52] via-[#163C57] to-[#0E5B4C]">
               <div aria-hidden="true" className="absolute inset-0 opacity-30" style={{ backgroundImage: 'radial-gradient(circle at 15% 50%, #34d399 0, transparent 45%), radial-gradient(circle at 85% 15%, #38bdf8 0, transparent 45%)' }} />
             </div>
-            <div className="px-5 pb-5 sm:px-6 sm:pb-6">
-              <div className="-mt-12 flex items-end justify-between gap-4 sm:-mt-14">
+            <div className="relative z-10 px-4 pb-5 sm:px-5 sm:pb-6">
+              <div className="-mt-12 flex flex-wrap items-end justify-between gap-4 sm:-mt-14">
                 <div className="relative shrink-0">
                   <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full bg-primary-500 text-3xl font-semibold text-white ring-4 ring-white dark:ring-primary-800 sm:h-32 sm:w-32">
                     {user.photoProfil ? (

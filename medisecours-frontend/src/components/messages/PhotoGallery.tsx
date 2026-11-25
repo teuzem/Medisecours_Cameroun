@@ -22,7 +22,7 @@ export default function PhotoGallery({ images }: { images: GalleryImage[] }) {
 
   return (
     <>
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 3, width: images.length === 1 ? 260 : 320 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 3, width: '100%' }}>
         {shown.map((img, i) => (
           <button key={i} onClick={() => setViewer(i)} style={{ position: 'relative', padding: 0, border: 'none', background: '#000', overflow: 'hidden', aspectRatio: '1 / 1', cursor: 'pointer' }}>
             <img src={img.url} alt={img.name || ''} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `rotate(${img.edit?.rotation ?? 0}deg)`, filter: filterOf(img.edit) }} />

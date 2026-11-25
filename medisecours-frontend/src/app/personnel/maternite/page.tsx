@@ -809,19 +809,19 @@ export default function MaternitePage() {
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-xl bg-[#F7F5EF] p-3 text-center dark:bg-white/[0.04]">
-                <p className="text-[10px] font-medium uppercase tracking-wide text-[#8A9BAE] dark:text-white/40">{t('personnel.maternite.details.terme')}</p>
+                <p className="text-[11px] font-semibold text-[#33475B] dark:text-white/70">{t('personnel.maternite.details.terme')}</p>
                 <p className="mt-1 font-display text-lg font-semibold text-[#0F2C52] dark:text-white">{t('personnel.maternite.liste.sa', { sa: selected.sa })}</p>
               </div>
               <div className="rounded-xl bg-[#F7F5EF] p-3 text-center dark:bg-white/[0.04]">
-                <p className="text-[10px] font-medium uppercase tracking-wide text-[#8A9BAE] dark:text-white/40">{t('personnel.maternite.details.parite')}</p>
+                <p className="text-[11px] font-semibold text-[#33475B] dark:text-white/70">{t('personnel.maternite.details.parite')}</p>
                 <p className="mt-1 font-display text-lg font-semibold text-[#0F2C52] dark:text-white">{selected.parite}</p>
               </div>
               <div className="rounded-xl bg-[#F7F5EF] p-3 text-center dark:bg-white/[0.04]">
-                <p className="text-[10px] font-medium uppercase tracking-wide text-[#8A9BAE] dark:text-white/40">DPA</p>
+                <p className="text-[11px] font-semibold text-[#33475B] dark:text-white/70">DPA</p>
                 <p className="mt-1 text-[13px] font-semibold text-[#0F2C52] dark:text-white">{formatDate(selected.dpa, locale)}</p>
               </div>
               <div className="rounded-xl bg-[#F7F5EF] p-3 text-center dark:bg-white/[0.04]">
-                <p className="text-[10px] font-medium uppercase tracking-wide text-[#8A9BAE] dark:text-white/40">{t('personnel.maternite.details.derniereVisite')}</p>
+                <p className="text-[11px] font-semibold text-[#33475B] dark:text-white/70">{t('personnel.maternite.details.derniereVisite')}</p>
                 <p className="mt-1 text-[13px] font-semibold text-[#0F2C52] dark:text-white">{selected.derniereVisiteAt ? formatDateTime(selected.derniereVisiteAt, locale) : '-'}</p>
               </div>
             </div>

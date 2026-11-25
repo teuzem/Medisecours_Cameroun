@@ -73,7 +73,7 @@ export default function StatCard({
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="wdg__eyebrow text-slate-400 dark:text-slate-500">{label}</p>
+          <p className="wdg__eyebrow text-slate-600 dark:text-slate-300">{label}</p>
           <p className="wdg__value mt-2 text-[26px] text-slate-900 dark:text-white">{display}</p>
         </div>
         <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white ${TILE_TONES[tile]} ${iconColor}`}>
@@ -88,7 +88,7 @@ export default function StatCard({
               {trend.value}
             </span>
           )}
-          {caption && <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">{caption}</span>}
+          {caption && <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">{caption}</span>}
         </div>
       )}
     </div>

@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowDown, ArrowLeft, BadgeCheck, BarChart3, Camera, CheckCheck, ChevronLeft, ChevronRight,
-  CalendarDays, Clock, Contact, Copy, FileText, Flag, Forward, Image as ImageIcon, Info, Link2, Loader2,
+  CalendarDays, Clock, Contact, Copy, Download, FileText, Flag, Forward, Image as ImageIcon, Info, Link2, Loader2,
   MapPin, MessageCircle, Mic, MoreVertical, Phone, Pin, Plus, RotateCcw, Search,
   Send, Smile, Star, Trash2, UserRound, Users, UsersRound, Video, X,
 } from 'lucide-react'
@@ -35,6 +35,8 @@ import EventCreateModal from './EventCreateModal'
 import MediaLibraryModal from './MediaLibraryModal'
 import PhotoEditorModal, { type EditedPhoto } from './PhotoEditorModal'
 import PhotoGallery, { type GalleryImage } from './PhotoGallery'
+import ForwardModal from './ForwardModal'
+import { downloadMessage, messageItems } from './downloadMessage'
 import styles from './WhatsAppChat.module.css'
 
 type Role = 'patient' | 'medecin' | 'personnel' | 'admin' | 'etablissement'
@@ -94,6 +96,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [showEvent, setShowEvent] = useState(false)
   const [mediaOpen, setMediaOpen] = useState(false)
   const [photoFiles, setPhotoFiles] = useState<File[] | null>(null)
+  const [forwardFor, setForwardFor] = useState<ChatMessage | null>(null)
   const [mediaCounts, setMediaCounts] = useState({ medias: 0, documents: 0, links: 0 })
   const [infoOpen, setInfoOpen] = useState(false)
   const [infoMessage, setInfoMessage] = useState<ChatMessage | null>(null)
@@ -350,7 +353,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     const highlighted = results.some((r) => r.id === m.id)
     return (
       <div id={`msg-${m.id}`} className={`${styles.bubbleRow} ${mine ? styles.out : styles.in}`}>
-        <div className={`${styles.bubble} ${mine ? styles.out : styles.in} ${m.typeMessage === 'SYSTEME' ? styles.system : ''} ${deleted ? styles.deleted : ''} ${highlighted ? styles.accent : ''} ${pinnedIds.includes(m.id) ? styles.pinned : ''} ${importantIds.includes(m.id) ? styles.important : ''}`}
+        <div className={`${styles.bubble} ${mine ? styles.out : styles.in} ${m.typeMessage === 'SYSTEME' ? styles.system : ''} ${deleted ? styles.deleted : ''} ${highlighted ? styles.accent : ''} ${pinnedIds.includes(m.id) ? styles.pinned : ''} ${importantIds.includes(m.id) ? styles.important : ''} ${Array.isArray(m.payload?.gallery) ? styles.bubbleGallery : ''}`}
           onDoubleClick={() => setReplyTo(m)}>
 
           {reactionFor === m.id && (
@@ -366,14 +369,22 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               <MenuItem icon={<ArrowLeft size={17} />} label={t('messaging.reply', 'Répondre')} onClick={() => { setReplyTo(m); setMenuId(null) }} />
               <MenuItem icon={<Copy size={17} />} label={t('messaging.copy', 'Copier')} onClick={() => { void navigator.clipboard?.writeText(m.contenu ?? ''); setMenuId(null) }} />
               <MenuItem icon={<Smile size={17} />} label={t('messaging.react', 'Réagir')} onClick={() => { setReactionFor(m.id); setMenuId(null) }} />
-              <MenuItem icon={<Forward size={17} />} label={t('messaging.forward', 'Transférer')} onClick={() => {
-                const target = conversations.find((c) => c.id !== activeId)
-                if (target) void forward(m.id, target.id).then(() => notify?.(t('messaging.forwarded', 'Message transféré.')))
-                setMenuId(null)
-              }} />
+              <MenuItem icon={<Forward size={17} />} label={t('messaging.forward', 'Transférer')} onClick={() => { setForwardFor(m); setMenuId(null) }} />
+              {messageItems(m).length > 0 && (
+                <MenuItem icon={<Download size={17} />} label={messageItems(m).length > 1 ? t('messaging.downloadAll', 'Tout télécharger') : t('messaging.download', 'Télécharger')} onClick={() => {
+                  void downloadMessage(m).catch(() => notify?.(t('messaging.downloadError', 'Téléchargement impossible.'), 'error'))
+                  setMenuId(null)
+                }} />
+              )}
               <MenuItem icon={<Pin size={17} />} label={pinnedIds.includes(m.id) ? t('messaging.unpin', 'Désépingler') : t('messaging.pin', 'Épingler')} onClick={() => { toggleLocalFlag(m.id, 'pinned'); setMenuId(null) }} />
               <div className={styles.menuSep} />
               <MenuItem icon={<Star size={17} />} label={importantIds.includes(m.id) ? t('messaging.unimportant', 'Retirer l’importance') : t('messaging.important', 'Marquer comme important')} onClick={() => { toggleLocalFlag(m.id, 'important'); setMenuId(null) }} />
+              <MenuItem icon={<Star size={17} />} label={t('messaging.markAllImportant', 'Tout marquer comme important')} onClick={() => {
+                setImportantIds(messages.map((x) => x.id))
+                try { localStorage.setItem('ms-important-messages', JSON.stringify(messages.map((x) => x.id))) } catch { /* stockage indisponible */ }
+                notify?.(t('messaging.allMarkedImportant', 'Tous les messages sont marqués comme importants.'))
+                setMenuId(null)
+              }} />
               <MenuItem icon={<Flag size={17} />} label={t('messaging.report', 'Signaler')} onClick={() => { notify?.(t('messaging.reportDone', 'Signalement transmis à l’équipe de modération.')); setMenuId(null) }} />
               <div className={styles.menuSep} />
               <MenuItem icon={<Trash2 size={17} />} label={t('messaging.deleteForMe', 'Supprimer pour moi')} onClick={() => { void remove(m.id, 'pour_moi'); setMenuId(null) }} />
@@ -788,6 +799,13 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           </div>
         )
       })()}
+      {forwardFor && (
+        <ForwardModal conversations={conversations} excludeId={activeId} onClose={() => setForwardFor(null)}
+          onForward={async (ids) => {
+            await Promise.all(ids.map((id) => forward(forwardFor.id, id)))
+            notify?.(t('messaging.forwarded', 'Message transféré.'))
+          }} />
+      )}
       {photoFiles && (
         <PhotoEditorModal files={photoFiles} onClose={() => setPhotoFiles(null)}
           onSend={(photos: EditedPhoto[], caption: string) => {

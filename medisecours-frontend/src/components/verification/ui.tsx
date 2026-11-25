@@ -12,9 +12,10 @@ export function formatDate(value: string | null | undefined, withTime = false): 
   if (!value) return '—'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleDateString(undefined, withTime
-    ? { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }
-    : { day: '2-digit', month: 'short', year: 'numeric' })
+  return new Intl.DateTimeFormat('fr-FR', {
+    day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC',
+    ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}),
+  }).format(date)
 }
 
 export function formatSize(bytes: number | null | undefined): string {
@@ -109,14 +110,14 @@ export function SectionCard({
 
 export function StatTile({ label, value, tone = 'navy' }: { label: string; value: string | number; tone?: 'navy' | 'mint' | 'amber' | 'red' | 'sky' }) {
   const tones: Record<string, string> = {
-    navy: 'text-[#0F2C52] dark:text-white', mint: 'text-emerald-600 dark:text-emerald-300',
-    amber: 'text-amber-600 dark:text-amber-300', red: 'text-red-600 dark:text-red-300',
-    sky: 'text-sky-600 dark:text-sky-300',
+    navy: 'text-[#0F2C52]', mint: 'text-emerald-700',
+    amber: 'text-amber-700', red: 'text-red-700',
+    sky: 'text-sky-700',
   }
   return (
-    <div className="rounded-sm border border-slate-100 bg-slate-50/70 px-3 py-2.5 dark:border-white/10 dark:bg-white/5">
-      <p className="truncate text-[10px] font-medium uppercase tracking-wide text-slate-500">{label}</p>
-      <p className={`mt-1 text-lg font-semibold tabular-nums ${tones[tone]}`}>{value}</p>
+    <div className="rounded-sm border border-white/70 bg-white px-3 py-2.5 shadow-sm">
+      <p className="truncate text-[11px] font-semibold text-slate-600">{label}</p>
+      <p className={`mt-1 text-2xl font-bold tabular-nums ${tones[tone]}`}>{value}</p>
     </div>
   )
 }
