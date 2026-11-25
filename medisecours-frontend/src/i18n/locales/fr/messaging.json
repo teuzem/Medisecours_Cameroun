@@ -259,6 +259,18 @@
     "unmute": "Réactiver le micro",
     "selectedDeleted": "Messages supprimés.",
     "selectAll": "Tout sélectionner",
-    "reportReason": "Précisez le motif du signalement"
+    "reportReason": "Précisez le motif du signalement",
+    "selectConversations": "Sélectionner des discussions",
+    "markAllRead": "Tout lire",
+    "archive": "Archiver",
+    "frequentContacts": "Contacts fréquents",
+    "contactsOnApp": "Contacts sur MediSecours+",
+    "newBroadcast": "Nouvelle diffusion",
+    "dashboard": "Dashboard",
+    "unread": "Non lues",
+    "selectedCount": "sélectionné",
+    "markRead": "Marquer comme lu",
+    "allReadDone": "Tous les messages sont marqués comme lus.",
+    "discussions": "Discussions"
   }
 }

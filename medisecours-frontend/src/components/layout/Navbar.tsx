@@ -74,7 +74,7 @@ export default function Navbar({ breadcrumb = true, showMobileBar = true }: { br
   }, [menuOpen])
 
   const links = [
-    { href: '/', label: t('visitor.nav.home'), icon: Home, count: 0 },
+    { href: '/', label: t('messaging.dashboard', 'Dashboard'), icon: UserRound, count: 0 },
     { href: '/personnels', label: t('visitor.nav.professionnels'), icon: Users, count: 0 },
     { href: '/carte', label: t('visitor.nav.centres'), icon: MapPin, count: 0 },
     ...(signedIn && !isAdmin ? [

@@ -7,10 +7,11 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, Search, Users, UsersRound, UserPlus, X } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Radio, Search, Users, UsersRound, UserPlus, X } from 'lucide-react'
 import api from '@/api/axios'
 import UserAvatar from './UserAvatar'
 import styles from './WhatsAppChat.module.css'
+import mobileStyles from './MobileMessaging.module.css'
 
 type Contact = {
   id: string; nom?: string | null; prenom?: string | null; displayName?: string
@@ -22,10 +23,12 @@ type Props = {
   onClose: () => void
   onDirect: (contact: Contact) => void
   onNewGroup: (contacts: Contact[], community: boolean) => void
+  onNewEvent?: () => void
   canCreateGroup: boolean
+  frequent?: Contact[]
 }
 
-export default function NewConversationModal({ onClose, onDirect, onNewGroup, canCreateGroup }: Props) {
+export default function NewConversationModal({ onClose, onDirect, onNewGroup, onNewEvent, canCreateGroup, frequent = [] }: Props) {
   const { t } = useTranslation()
   const [q, setQ] = useState('')
   const [contacts, setContacts] = useState<Contact[]>([])
@@ -61,8 +64,8 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, ca
   const toggle = (id: string) => setSelected((s) => s.includes(id) ? s.filter((x) => x !== id) : [...s, id])
 
   return (
-    <div className={styles.modalBackdrop} onClick={onClose}>
-      <div style={{
+    <div className={`${styles.modalBackdrop} ${mobileStyles.sheet}`} onClick={onClose}>
+      <div className={mobileStyles.sheetPanel} style={{
         background: '#fff', borderRadius: 12, width: 'min(500px,100%)', height: 'min(720px,92vh)',
         display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 20px 60px rgba(0,0,0,.25)',
       }} onClick={(e) => e.stopPropagation()}>
@@ -86,7 +89,23 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, ca
               {canCreateGroup && <Action icon={<Users size={20} color="#fff" />} label={t('messaging.newGroup', 'Nouveau groupe')} onClick={() => onNewGroup([], false)} />}
               {canCreateGroup && <Action icon={<UserPlus size={20} color="#fff" />} label={t('messaging.newContact', 'Nouveau contact')} onClick={() => document.querySelector<HTMLInputElement>('[data-contact-search]')?.focus()} />}
               {canCreateGroup && <Action icon={<UsersRound size={20} color="#fff" />} label={t('messaging.newCommunity', 'Nouvelle communauté')} onClick={() => onNewGroup([], true)} />}
+              {canCreateGroup && <Action icon={<Radio size={20} color="#fff" />} label={t('messaging.newBroadcast', 'Nouvelle diffusion')} onClick={() => onNewGroup([], false)} />}
+              {onNewEvent && <Action icon={<CalendarDays size={20} color="#fff" />} label={t('messaging.attachEvent', 'Événement')} onClick={() => { onClose(); onNewEvent() }} />}
             </div>
+
+            {frequent.length > 0 && !q && (
+              <>
+                <div className={mobileStyles.sectionTitle}>{t('messaging.frequentContacts', 'Contacts fréquents')}</div>
+                {frequent.slice(0, 6).map((c) => (
+                  <button key={`freq-${c.id}`} onClick={() => (selected.length || canCreateGroup) ? toggle(c.id) : onDirect(c)}
+                    style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '8px 12px', border: 'none', background: selected.includes(c.id) ? '#eef7f3' : 'transparent', borderRadius: 8, cursor: 'pointer', textAlign: 'left' }}>
+                    <UserAvatar user={c as any} size={40} />
+                    <span style={{ fontSize: 14, color: '#111b21' }}>{c.displayName || `${c.prenom ?? ''} ${c.nom ?? ''}`}</span>
+                  </button>
+                ))}
+                <div className={mobileStyles.sectionTitle}>{t('messaging.contactsOnApp', 'Contacts sur MediSecours+')}</div>
+              </>
+            )}
           </div>
         )}
 

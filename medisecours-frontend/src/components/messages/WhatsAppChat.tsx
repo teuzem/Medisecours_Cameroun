@@ -14,6 +14,7 @@ import {
   Send, Smile, Star, Trash2, UserRound, Users, UsersRound, Video, X,
 } from 'lucide-react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
 import { destinationForUser } from '@/lib/auth-routing'
 import { useMessaging, type ChatConversation, type ChatMessage } from '@/hooks/useMessaging'
@@ -45,6 +46,7 @@ import PinDurationModal from './PinDurationModal'
 import { useCalls } from './CallProvider'
 import { downloadMessage, messageItems } from './downloadMessage'
 import styles from './WhatsAppChat.module.css'
+import mobileStyles from './MobileMessaging.module.css'
 
 type Role = 'patient' | 'medecin' | 'personnel' | 'admin' | 'etablissement'
 type Filter = 'toutes' | 'nonlues' | 'favoris' | 'groupes'
@@ -66,6 +68,7 @@ function mediaUrl(m: ChatMessage) { return m.media?.contentUrl ?? m.media?.['@id
 
 export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (message: string, kind?: 'success' | 'error') => void }) {
   const { t } = useTranslation()
+  const router = useRouter()
   const { user } = useAuth()
   const { subscribeToMessages, setActiveConversationId } = useNotification()
   const { startCall } = useCalls()
@@ -114,6 +117,14 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [selectedMsgs, setSelectedMsgs] = useState<number[]>([])
   const [reportFor, setReportFor] = useState<number | null>(null)
   const [reportReason, setReportReason] = useState('')
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [convSelectMode, setConvSelectMode] = useState(false)
+  const [selectedConvs, setSelectedConvs] = useState<number[]>([])
+  const [archivedConvs, setArchivedConvs] = useState<number[]>(() => {
+    if (typeof window === 'undefined') return []
+    try { return JSON.parse(localStorage.getItem('ms-archived-conversations') ?? '[]') } catch { return [] }
+  })
+  const [showArchived, setShowArchived] = useState(false)
   const [previewDoc, setPreviewDoc] = useState<{ url: string; name?: string; mimeType?: string; size?: number } | null>(null)
   const mentionIdsRef = useRef<string[]>([])
   const mentionAllRef = useRef(false)
@@ -207,6 +218,31 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   }, [notify, t])
 
   const toggleSelected = (id: number) => setSelectedMsgs((s) => s.includes(id) ? s.filter((x) => x !== id) : [...s, id])
+
+  const markAllRead = async () => {
+    try {
+      await api.patch('/api/messages/mark-all-read')
+      await refresh()
+      notify?.(t('messaging.allReadDone', 'Tous les messages sont marqués comme lus.'))
+    } catch { notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error') }
+    setMobileMenuOpen(false)
+  }
+
+  const toggleConvSelected = (id: number) => setSelectedConvs((s) => s.includes(id) ? s.filter((x) => x !== id) : [...s, id])
+
+  const persistArchived = (next: number[]) => {
+    setArchivedConvs(next)
+    try { localStorage.setItem('ms-archived-conversations', JSON.stringify(next)) } catch { /* stockage indisponible */ }
+  }
+
+  const markSelectedRead = async () => {
+    try {
+      await Promise.all(selectedConvs.map((id) => api.patch(`/api/conversations/${id}/read`)))
+      await refresh()
+      notify?.(t('messaging.allReadDone', 'Tous les messages sont marqués comme lus.'))
+    } catch { notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error') }
+    setSelectedConvs([]); setConvSelectMode(false)
+  }
 
   const deleteSelected = async () => {
     try {
@@ -329,6 +365,15 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   }, [])
 
   useEffect(() => {
+    if (typeof window === 'undefined') return
+    const cid = Number(new URLSearchParams(window.location.search).get('conversation'))
+    if (!cid) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setActiveId(cid)
+    setMobileChat(true)
+  }, [])
+
+  useEffect(() => {
     if (!joinToken) return
     void joinGroup(joinToken).then((conv) => {
       setActiveId(conv.id)
@@ -438,6 +483,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   }, [chatSearch, chatSearchOpen, runSearch])
 
   const visible = conversations.filter((c) => {
+    if (archivedConvs.includes(c.id) !== showArchived) return false
     const q = search.trim().toLowerCase()
     if (q) {
       const p = peerOf(c, meId)
@@ -760,6 +806,19 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
       <aside className={`${styles.listPane} ${mobileChat ? styles.mobileHidden : ''}`}>
         <div className={styles.listHeader}>
+          <div className={mobileStyles.mobileListHeader}>
+            {convSelectMode ? (
+              <button className={mobileStyles.menuButton} style={{ background: '#00a884', color: '#fff', borderColor: '#00a884' }} onClick={() => { setConvSelectMode(false); setSelectedConvs([]) }}><Check size={22} /></button>
+            ) : (
+              <button className={mobileStyles.menuButton} title={t('messaging.more', 'Plus')} onClick={() => setMobileMenuOpen(true)}><MoreVertical size={22} /></button>
+            )}
+            <h1 className={mobileStyles.mobileTitle}>{t('messaging.discussions', 'Discussions')}</h1>
+            <button className={mobileStyles.menuButton} title={t('messaging.notifications', 'Notifications')} onClick={() => router.push(notificationsHref)}>
+              <Bell size={20} />
+              {notifUnread > 0 && <span className={styles.railBadge}>{notifUnread}</span>}
+            </button>
+            <button className={styles.addBtn} title={t('messaging.newChat', 'Nouvelle discussion')} onClick={() => setShowNewConversation(true)}><Plus size={22} /></button>
+          </div>
           <div className={styles.listTitleRow}>
             <Link href="/" className={styles.listTitle}>MediSecours+</Link>
             <button className={styles.addBtn} title={t('messaging.newChat', 'Nouvelle discussion')} onClick={() => setShowNewConversation(true)}><Plus size={20} /></button>
@@ -777,11 +836,27 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           </div>
         </div>
         <div className={styles.listScroll}>
+          {!convSelectMode && (
+            <button onClick={() => setShowArchived((v) => !v)} style={{ display: 'flex', alignItems: 'center', gap: 14, width: '100%', padding: '12px 14px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left', color: '#111b21' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg>
+              <span style={{ flex: 1, fontSize: 14 }}>{t('messaging.archive', 'Archivées')}</span>
+              <span style={{ fontSize: 12, color: '#667781' }}>{archivedConvs.length}</span>
+            </button>
+          )}
           {visible.length === 0 && <p style={{ padding: 20, fontSize: 13, color: '#667781' }}>{t('messaging.noConversation', 'Aucune conversation pour le moment.')}</p>}
           {visible.map((c) => {
             const p = peerOf(c, meId)
             return (
-              <button key={c.id} className={`${styles.convItem} ${activeId === c.id ? styles.convItemActive : ''}`} onClick={() => { setActiveId(c.id); setReplyTo(null); setMobileChat(true) }}>
+              <div key={c.id} style={{ position: 'relative' }}>
+                {convSelectMode && (
+                  <button onClick={() => toggleConvSelected(c.id)} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', zIndex: 2, padding: 0, border: 'none', background: 'transparent' }}>
+                    <span className={`${mobileStyles.radio} ${selectedConvs.includes(c.id) ? mobileStyles.radioOn : ''}`}>{selectedConvs.includes(c.id) && <Check size={13} />}</span>
+                  </button>
+                )}
+                <button className={`${styles.convItem} ${activeId === c.id ? styles.convItemActive : ''}`} style={convSelectMode ? { paddingLeft: 46 } : undefined} onClick={() => {
+                  if (convSelectMode) toggleConvSelected(c.id)
+                  else { setActiveId(c.id); setReplyTo(null); setMobileChat(true) }
+                }}>
                 <UserAvatar user={p as any} size={49} className={styles.avatar} />
                 <div className={styles.convBody}>
                   <div className={styles.convTop}>
@@ -796,10 +871,45 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                   </div>
                   {c.contexteLabel && <span className={styles.contextChip}>{c.contexteLabel}</span>}
                 </div>
-              </button>
+                </button>
+              </div>
             )
           })}
         </div>
+
+        {convSelectMode && (
+          <div className={mobileStyles.selectionBar}>
+            <button className={mobileStyles.selectionAction} onClick={() => { persistArchived(Array.from(new Set([...archivedConvs, ...selectedConvs]))); setSelectedConvs([]); setConvSelectMode(false); setShowArchived(false) }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/></svg>
+              {t('messaging.archive', 'Archiver')}
+            </button>
+            <button className={mobileStyles.selectionAction} disabled={!selectedConvs.length} onClick={() => void markSelectedRead()}>
+              <CheckCheck size={22} /> {t('messaging.markRead', 'Marquer comme lu')}
+            </button>
+            <button className={`${mobileStyles.selectionAction} ${mobileStyles.selectionActionDanger}`} disabled={!selectedConvs.length} onClick={() => { persistArchived(Array.from(new Set([...archivedConvs, ...selectedConvs]))); setSelectedConvs([]); setConvSelectMode(false); setShowArchived(false) }}>
+              <Trash2 size={22} /> {t('messaging.delete', 'Supprimer')}
+            </button>
+          </div>
+        )}
+
+        <nav className={mobileStyles.bottomNav}>
+          <Link href={dashboardHref} className={mobileStyles.navItem}>
+            <UserRound size={23} /> <span>{t('messaging.dashboard', 'Dashboard')}</span>
+          </Link>
+          <button className={mobileStyles.navItem} onClick={() => setCallHistoryOpen(true)}>
+            <Phone size={23} /> <span>{t('messaging.calls', 'Appels')}</span>
+          </button>
+          <button className={mobileStyles.navItem} onClick={() => { setFilter('groupes'); setShowArchived(false) }}>
+            <UsersRound size={23} /> <span>{t('messaging.groups', 'Groupes')}</span>
+          </button>
+          <button className={`${mobileStyles.navItem} ${mobileStyles.navActive}`} onClick={() => { setFilter('toutes'); setMobileChat(false) }}>
+            <span style={{ position: 'relative' }}><MessageCircle size={23} />{unreadTotal > 0 && <span className={styles.railBadge}>{unreadTotal}</span>}</span>
+            <span>{t('messaging.discussions', 'Discussions')}</span>
+          </button>
+          <Link href={profileHref} className={mobileStyles.navItem}>
+            <UserAvatar user={user as any} size={24} /> <span>{t('messaging.profile', 'Vous')}</span>
+          </Link>
+        </nav>
 
         <Link href={dashboardHref} className={styles.dashboardLink}>
           <UserRound size={24} />
@@ -1002,6 +1112,19 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           </div>
         )
       })()}
+      {mobileMenuOpen && (
+        <>
+          <div style={{ position: 'fixed', inset: 0, zIndex: 48 }} onClick={() => setMobileMenuOpen(false)} />
+          <div className={mobileStyles.menu}>
+            <button className={mobileStyles.menuItem} onClick={() => { setMobileMenuOpen(false); setConvSelectMode(true); setSelectedConvs([]); setShowArchived(false) }}>
+              <Check size={20} /> {t('messaging.selectConversations', 'Sélectionner des discussions')}
+            </button>
+            <button className={mobileStyles.menuItem} onClick={() => void markAllRead()}>
+              <CheckCheck size={20} /> {t('messaging.markAllRead', 'Tout lire')}
+            </button>
+          </div>
+        </>
+      )}
       {reportFor !== null && (
         <div className={styles.modalBackdrop} onClick={() => setReportFor(null)}>
           <div className={styles.modalCard} onClick={(e) => e.stopPropagation()} style={{ maxWidth: 400 }}>
@@ -1138,10 +1261,18 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             void api.get('/api/messaging/conversations').then((r) => {
               const found = (r.data.items ?? r.data['hydra:member'] ?? r.data ?? []).find((c: any) =>
                 (c.participants ?? []).some((p: any) => String(p.id) === String(contact.id)))
-              if (found) setActiveId(found.id)
+              if (found) { setActiveId(found.id); setMobileChat(true) }
               else notify?.(t('messaging.directHint', 'Ouvrez la conversation depuis un acte de soin.'), 'error')
             }).catch(() => {})
           }}
+          onNewEvent={() => setShowEvent(true)}
+          frequent={conversations.slice(0, 6).map((c) => ({
+            id: String(peerOf(c, meId)?.id ?? c.id),
+            prenom: peerOf(c, meId)?.prenom ?? null,
+            nom: peerOf(c, meId)?.nom ?? null,
+            displayName: `${peerOf(c, meId)?.prenom ?? ''} ${peerOf(c, meId)?.nom ?? ''}`.trim(),
+            photoProfil: (peerOf(c, meId) as any)?.photoProfil ?? null,
+          })).filter((c) => c.displayName)}
           onNewGroup={(contacts, community) => {
             setShowNewConversation(false)
             setGroupDraft({ contacts, community })

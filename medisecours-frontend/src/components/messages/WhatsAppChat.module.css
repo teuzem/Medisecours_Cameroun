@@ -19,8 +19,13 @@
 /* La tablette conserve les trois colonnes ; seule la vue téléphone bascule. */
 @media (max-width: 700px) {
   .shell { grid-template-columns: 1fr; }
-  .railPane.mobileHidden, .listPane.mobileHidden { display: none; }
+  .railPane, .railPane.mobileHidden { display: none; }
+  .listTitleRow, .dashboardLink { display: none; }
+  .listPane.mobileHidden { display: none; }
   .chatPane.mobileHiddenChat { display: none; }
+  .listHeader { padding: 4px 10px 8px; }
+  .convItem { padding: 10px 12px; }
+  .composer { padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
 }
 
 /* Rail d'icônes interne à la messagerie. */

@@ -259,6 +259,18 @@
     "unmute": "Unmute",
     "selectedDeleted": "Messages deleted.",
     "selectAll": "Select all",
-    "reportReason": "Describe the reason for the report"
+    "reportReason": "Describe the reason for the report",
+    "selectConversations": "Select chats",
+    "markAllRead": "Mark all as read",
+    "archive": "Archive",
+    "frequentContacts": "Frequent contacts",
+    "contactsOnApp": "Contacts on MediSecours+",
+    "newBroadcast": "New broadcast",
+    "dashboard": "Dashboard",
+    "unread": "Unread",
+    "selectedCount": "selected",
+    "markRead": "Mark as read",
+    "allReadDone": "All messages are marked as read.",
+    "discussions": "Chats"
   }
 }

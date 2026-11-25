@@ -81,8 +81,12 @@ interface NotificationContextValue {
 const NotificationCtx = createContext<NotificationContextValue>(null!)
 
 function msgHref(convId: string | number, user: any): string {
-  const base = user?.roles?.includes('ROLE_MEDECIN') ? '/medecin' : '/patient'
-  return `${base}/messages?conversation=${convId}`
+  const roles: string[] = user?.roles ?? []
+  const base = roles.includes('ROLE_MEDECIN') ? '/medecin'
+    : roles.includes('ROLE_PERSONNEL') ? '/chat'
+      : roles.includes('ROLE_ADMIN') ? '/messages'
+        : '/patient'
+  return `${base}?conversation=${convId}`
 }
 
 function notificationHref(link: string | null | undefined, user: any): string {
@@ -160,6 +164,7 @@ function extractMsgs(data: any): any[] {
 export function NotificationProvider({ children }: { children: ReactNode }) {
   const { user, token } = useAuth()
   const { unreadCount } = useUnreadCount()
+  const unreadMessagesCount = unreadCount || 0
   const { consultationCount: openConsultationCount } = useConsultationCount()
   const router = useRouter()
 
@@ -582,6 +587,11 @@ useEffect(() => {
     onSosSuivi: (payload: any) => {
       dispatchSos('sos_suivi', payload)
     },
+    // Avancement de l'intervention : les tableaux de bord doivent se
+    // rafraîchir dès que le répondant declare départ / arrivée / transport.
+    onSosAvancement: (payload: any) => {
+      dispatchSos('sos_avancement', payload)
+    },
     // Centre de contrôle admin : réception seule, ni sirène ni bandeau.
     // Un poste d'administration surveille le réseau, il n'est pas l'équipe
     // de secours d'un établissement donné.
@@ -754,15 +764,16 @@ useEffect(() => {
     }
     const nav = navigator as BadgeNavigator
     try {
-      if (notificationCount > 0 && typeof nav.setAppBadge === 'function') {
-        void nav.setAppBadge(notificationCount).catch(() => undefined)
-      } else if (notificationCount === 0 && typeof nav.clearAppBadge === 'function') {
+      const totalBadge = notificationCount + unreadMessagesCount
+      if (totalBadge > 0 && typeof nav.setAppBadge === 'function') {
+        void nav.setAppBadge(totalBadge).catch(() => undefined)
+      } else if (totalBadge === 0 && typeof nav.clearAppBadge === 'function') {
         void nav.clearAppBadge().catch(() => undefined)
       }
     } catch {
       // API absente ou refusée : le badge reste facultatif.
     }
-  }, [notificationCount])
+  }, [notificationCount, unreadMessagesCount])
 
   // Quand une notification Push arrive pendant que l'onglet est masqué, le
   // service worker prévient la page : on rafraîchit tous les compteurs au retour.
