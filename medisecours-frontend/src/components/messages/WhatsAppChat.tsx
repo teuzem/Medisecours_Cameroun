@@ -500,7 +500,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 url: String(im.url ?? ''), name: im.name ? String(im.name) : undefined,
                 size: Number(im.size ?? 0), edit: (im.edit as GalleryImage['edit']) ?? null,
               }))} />
-              {m.contenu && <div className={styles.bubbleText} style={{ marginTop: 6 }}>{m.contenu}</div>}
+              {m.contenu && <div className={styles.bubbleText} style={{ marginTop: 6 }}><MentionText text={m.contenu} mentions={[]} query={chatSearchOpen ? chatSearch : ''} /></div>}
             </div>
           )}
           {m.typeMessage === 'IMAGE' && m.media && <img src={mediaUrl(m)} alt="" className={styles.mediaImg} />}

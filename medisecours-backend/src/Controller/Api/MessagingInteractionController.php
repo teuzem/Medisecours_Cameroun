@@ -330,7 +330,7 @@ class MessagingInteractionController extends AbstractController
     }
 
     /** Recherche dans les conversations de l'utilisateur. */
-    #[Route('/api/messages/search', name: 'api_messaging_search', methods: ['GET'])]
+    #[Route('/api/messages/search', name: 'api_messaging_search', methods: ['GET'], priority: 10)]
     public function search(Request $request): JsonResponse
     {
         $user = $this->requireUser();
