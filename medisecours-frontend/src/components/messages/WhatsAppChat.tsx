@@ -33,6 +33,8 @@ import LocationMap, { googleMapsUrl } from './LocationMap'
 import ChatHeaderMenu from './ChatHeaderMenu'
 import EventCreateModal from './EventCreateModal'
 import MediaLibraryModal from './MediaLibraryModal'
+import PhotoEditorModal, { type EditedPhoto } from './PhotoEditorModal'
+import PhotoGallery, { type GalleryImage } from './PhotoGallery'
 import styles from './WhatsAppChat.module.css'
 
 type Role = 'patient' | 'medecin' | 'personnel' | 'admin' | 'etablissement'
@@ -91,6 +93,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   })
   const [showEvent, setShowEvent] = useState(false)
   const [mediaOpen, setMediaOpen] = useState(false)
+  const [photoFiles, setPhotoFiles] = useState<File[] | null>(null)
   const [mediaCounts, setMediaCounts] = useState({ medias: 0, documents: 0, links: 0 })
   const [infoOpen, setInfoOpen] = useState(false)
   const [infoMessage, setInfoMessage] = useState<ChatMessage | null>(null)
@@ -121,7 +124,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
   const {
     conversations, messages, sendMessage, markAsRead, react, edit, remove,
-    sendTyping, uploadMedia, search: apiSearch, votePoll, resultsPoll, mediaLibrary, votersPoll, joinGroup, forward, refresh,
+    sendTyping, uploadMedia, sendGallery, search: apiSearch, votePoll, resultsPoll, mediaLibrary, votersPoll, joinGroup, forward, refresh,
   } = useMessaging(activeId)
 
   const active = conversations.find((c) => c.id === activeId) ?? null
@@ -389,6 +392,15 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             </div>
           )}
 
+          {m.typeMessage === 'IMAGE' && Array.isArray(m.payload?.gallery) && (
+            <div>
+              <PhotoGallery images={(m.payload.gallery as GalleryImage[]).map((im) => ({
+                url: String(im.url ?? ''), name: im.name ? String(im.name) : undefined,
+                size: Number(im.size ?? 0), edit: (im.edit as GalleryImage['edit']) ?? null,
+              }))} />
+              {m.contenu && <div className={styles.bubbleText} style={{ marginTop: 6 }}>{m.contenu}</div>}
+            </div>
+          )}
           {m.typeMessage === 'IMAGE' && m.media && <img src={mediaUrl(m)} alt="" className={styles.mediaImg} />}
           {m.typeMessage === 'VIDEO' && m.media && <video src={mediaUrl(m)} controls playsInline style={{ maxWidth: '100%', borderRadius: 6 }} />}
           {m.typeMessage === 'VOIX' && m.media && <VoicePlayer src={mediaUrl(m)} duration={m.dureeVoix} bars={(m.payload?.wave as number[]) ?? undefined} />}
@@ -695,7 +707,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
             <div className={styles.composer} onClick={() => setMenuId(null)}>
               <div className={styles.composerBox} style={{ position: 'relative' }}>
-                <AttachmentMenu role={role} onFile={(f) => void onFile(f)}
+                <AttachmentMenu role={role} onFile={(f) => void onFile(f)} onPhotos={setPhotoFiles}
                   onContact={() => setShowContact(true)} onLocation={() => setShowLocation(true)}
                   onPoll={() => setShowPoll(true)} onEvent={() => setShowEvent(true)}
                   onSticker={() => setPicker({ mode: 'sticker' })} />
@@ -776,6 +788,15 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           </div>
         )
       })()}
+      {photoFiles && (
+        <PhotoEditorModal files={photoFiles} onClose={() => setPhotoFiles(null)}
+          onSend={(photos: EditedPhoto[], caption: string) => {
+            if (activeId) {
+              void sendGallery(activeId, photos, caption).catch(() => notify?.(t('messaging.sendError', 'Message non envoyé.'), 'error'))
+            }
+            setPhotoFiles(null)
+          }} />
+      )}
       {mediaOpen && <MediaLibraryModal onClose={() => setMediaOpen(false)} load={mediaLibrary} meId={meId} />}
       {showEvent && (
         <EventCreateModal onClose={() => setShowEvent(false)} onCreate={(event) => {

@@ -21,15 +21,14 @@ import {
   MessageCircle,
   PenLine,
   Settings,
-  ShieldCheck,
   Siren,
   Star,
   Syringe,
   Video,
   X,
-  type LucideIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import SecurityShield from '@/components/security/SecurityShield'
 import useSWR from 'swr'
 
 import BrandLogo from '@/components/layout/BrandLogo'
@@ -45,7 +44,7 @@ import { UNREAD_MESSAGES_KEY, UNREAD_NOTIFICATIONS_KEY } from '@/lib/keys'
 type NavItem = {
   href: string
   key: string
-  icon: LucideIcon
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number | string; 'aria-hidden'?: boolean | string }>
   exact?: boolean
   badge?: 'messages'
 }
@@ -83,7 +82,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/patient/messages', key: 'messages', icon: MessageCircle, badge: 'messages' },
       { href: '/patient/notifications', key: 'notifications', icon: Bell },
-      { href: '/patient/securite', key: 'securite', icon: ShieldCheck },
+      { href: '/patient/securite', key: 'securite', icon: SecurityShield },
       { href: '/patient/parametres', key: 'parametres', icon: Settings },
     ],
   },
@@ -187,7 +186,6 @@ function PatientNavigation({
                   ) : null}
                   <Icon
                     className={`h-[16px] w-[16px] shrink-0 ${active ? 'text-mint-300' : 'text-white/50 group-hover:text-white/80'}`}
-                    strokeWidth={active ? 2.2 : 1.9}
                     aria-hidden="true"
                   />
                   <span className="min-w-0 flex-1 truncate">{t(`patient.layout.${item.key}`)}</span>

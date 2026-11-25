@@ -28,6 +28,7 @@ import {
   X,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import SecurityShield from '@/components/security/SecurityShield'
 import { useAuth } from '../../hooks/useAuth'
 import api from '../../api/axios'
 import useSWR from 'swr'
@@ -88,7 +89,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         { href: '/admin/demandes-contact', label: t('admin.layout.navDemandes'), icon: LifeBuoy },
         { href: '/admin/avis-etablissements', label: t('admin.layout.navAvisEtablissements'), icon: Star },
         { href: '/admin/parametres', label: t('admin.layout.navParametres'), icon: Settings },
-        { href: '/admin/securite', label: t('admin.layout.navSecurite'), icon: ShieldCheck },
+        { href: '/admin/securite', label: t('admin.layout.navSecurite'), icon: SecurityShield },
       ],
     },
   ]

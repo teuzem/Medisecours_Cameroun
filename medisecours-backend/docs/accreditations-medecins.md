@@ -98,6 +98,36 @@ restreint au médecin propriétaire, aux administrateurs et aux managers d'un
 - `POST /api/admin/accreditations/{id}/onmc`
 - `POST /api/admin/accreditations/{id}/decision`
 
+Les réponses de détail contiennent `contexte` : toutes les fiches du médecin,
+ses spécialités validées et toutes ses structures d'affiliation. La décision
+accepte `VALIDE`, `REJETE`, `EN_REVUE` ou `SUSPENDU`, avec un `motif` et un
+`commentaire` facultatif ; l'auteur et la décision sont tracés dans
+`verification_event`.
+
+### Établissement
+
+Un directeur ou gestionnaire actif peut instruire les dossiers des médecins
+affiliés à son établissement. Un administrateur peut préciser `?centre=`.
+
+- `GET /api/etablissement/accreditations?centre=&statut=&q=`
+- `GET /api/etablissement/accreditations/{id}?centre=`
+- `POST /api/etablissement/accreditations/{id}/onmc?centre=`
+- `POST /api/etablissement/accreditations/{id}/decision?centre=`
+
+L'accès est refusé si le médecin n'a pas d'affiliation `ACCEPTEE` avec
+l'établissement.
+
+## Interfaces
+
+- `/medecin/verification` : constitution des dossiers, dépôt par glisser-déposer,
+  aperçu avant envoi, contrôles et soumission.
+- `/admin/verification` : file d'instruction, aperçu/téléchargement des pièces,
+  trace du registre public et décision.
+- `/espace-etablissement/verification` : même circuit pour les médecins affiliés.
+
+Les anciennes routes `/medecin/accreditations` et `/admin/accreditations`
+rendent le même espace pour ne pas casser les favoris.
+
 ## Notifications
 
 À chaque étape, le médecin reçoit une notification in-app et un email

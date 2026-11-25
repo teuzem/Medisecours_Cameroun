@@ -15,6 +15,7 @@ import {
 
 type Props = {
   onFile: (file: File, kind: 'document' | 'media' | 'camera' | 'audio') => void
+  onPhotos: (files: File[]) => void
   onContact: () => void
   onLocation: () => void
   onPoll: () => void
@@ -36,7 +37,7 @@ const ICON_COLORS = {
   sticker: '#00A884',
 }
 
-export default function AttachmentMenu({ onFile, onContact, onLocation, onPoll, onEvent, onSticker, role }: Props) {
+export default function AttachmentMenu({ onFile, onPhotos, onContact, onLocation, onPoll, onEvent, onSticker, role }: Props) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const docRef = useRef<HTMLInputElement>(null)
@@ -63,7 +64,13 @@ export default function AttachmentMenu({ onFile, onContact, onLocation, onPoll, 
       <input ref={docRef} type="file" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"
         onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f, 'document'); e.target.value = '' }} />
       <input ref={mediaRef} type="file" hidden multiple accept="image/*,video/*"
-        onChange={(e) => { Array.from(e.target.files ?? []).forEach((f) => onFile(f, 'media')); e.target.value = '' }} />
+        onChange={(e) => {
+          const files = Array.from(e.target.files ?? [])
+          const images = files.filter((f) => f.type.startsWith('image/'))
+          if (images.length > 0 && images.length === files.length) onPhotos(images.slice(0, 20))
+          else files.forEach((f) => onFile(f, 'media'))
+          e.target.value = ''
+        }} />
       <input ref={audioRef} type="file" hidden accept="audio/*"
         onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f, 'audio'); e.target.value = '' }} />
       <input ref={cameraRef} type="file" hidden accept="image/*;capture=camera" capture="environment"

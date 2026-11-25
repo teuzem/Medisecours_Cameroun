@@ -6,7 +6,7 @@ import useSWR from 'swr'
 import {
   AtSign, BadgeCheck, BriefcaseBusiness, Camera, Check, Droplet, Edit3,
   FileText, Globe, HeartPulse, ImagePlus, Loader2, Lock, MapPin, Save,
-  ShieldCheck, Trash2, UserRound, UsersRound, X,
+  Trash2, UserRound, UsersRound, X,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import api from '../../api/axios'
@@ -19,6 +19,7 @@ import UrlField from '../forms/UrlField'
 import TagEditor from '../forms/TagEditor'
 import EmergencyContactsEditor from '../forms/EmergencyContactsEditor'
 import SecurityShield from '../security/SecurityShield'
+import MediaCropModal from '../forms/MediaCropModal'
 import { useMedicalCatalogue } from '../../hooks/useMedicalCatalogue'
 import { checkPhone, countryFromPhone, e164Phone, type CountryCode } from '../../lib/phone'
 import { resolveImgPath } from '../../lib/config'
@@ -31,7 +32,7 @@ const CONFIG: Record<Role, { title: string; intro: string; badge: string; icon: 
   patient: { title: 'visitor.profil.titlePatient', intro: 'visitor.profil.intro', badge: 'visitor.profil.patient', icon: HeartPulse },
   personnel: { title: 'visitor.profil.titlePersonnel', intro: 'visitor.profil.introStaff', badge: 'visitor.profil.personnelLabel', icon: UsersRound },
   manager: { title: 'visitor.profil.titleManager', intro: 'visitor.profil.introManager', badge: 'visitor.profil.facilityLabel', icon: BriefcaseBusiness },
-  admin: { title: 'visitor.profil.titleAdmin', intro: 'visitor.profil.introAdmin', badge: 'Profil administrateur', icon: ShieldCheck },
+  admin: { title: 'visitor.profil.titleAdmin', intro: 'visitor.profil.introAdmin', badge: 'visitor.profil.titleAdmin', icon: SecurityShield },
 }
 
 const SOCIAL_FIELDS = [
@@ -106,6 +107,7 @@ export default function RoleProfilePage({ role }: { role: Role }) {
   const [saving, setSaving] = useState(false)
   const [phoneCountry, setPhoneCountry] = useState<CountryCode>(() => countryFromPhone(user?.telephone))
   const [uploading, setUploading] = useState<'avatar' | 'cover' | 'document' | null>(null)
+  const [cropTarget, setCropTarget] = useState<{ kind: 'avatar' | 'cover'; file: File } | null>(null)
   const [documentType, setDocumentType] = useState(DOCUMENT_TYPES[0])
 
   const { data: fresh } = useSWR<any>(user?.id ? `/api/users/${user.id}` : null)
@@ -216,13 +218,25 @@ export default function RoleProfilePage({ role }: { role: Role }) {
     }
   }
 
-  const uploadImage = async (kind: 'avatar' | 'cover', file: File) => {
+  const requestImage = (kind: 'avatar' | 'cover', file: File | undefined) => {
+    if (!file) return
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
       toast.error(t('visitor.profil.coverFormatError'))
       return
     }
     if (file.size > 5 * 1024 * 1024) {
       toast.error(t('visitor.profil.coverTooBig'))
+      return
+    }
+    setCropTarget({ kind, file })
+  }
+
+  const uploadCroppedImage = async (cropped: File) => {
+    const kind = cropTarget?.kind ?? 'avatar'
+    setCropTarget(null)
+    const file = cropped
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      toast.error(t('visitor.profil.coverFormatError'))
       return
     }
     setUploading(kind)
@@ -282,7 +296,7 @@ export default function RoleProfilePage({ role }: { role: Role }) {
   const initials = `${profile.prenom?.[0] ?? ''}${profile.nom?.[0] ?? ''}`.toUpperCase() || '—'
   const dateLocale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
   const publicHref = role === 'personnel' && profile.id ? `/personnel/${profile.id}` : null
-  const securityHref = role === 'admin' ? '/admin/securite' : role === 'manager' ? '/espace-etablissement/securite' : role === 'personnel' ? '/personnel/securite' : '/patient/parametres'
+  const securityHref = role === 'admin' ? '/admin/securite' : role === 'manager' ? '/espace-etablissement/securite' : role === 'personnel' ? '/personnel/securite' : '/patient/securite'
   const documents: any[] = Array.isArray(personnelInfo?.documents) ? personnelInfo.documents : []
 
   return (
@@ -334,7 +348,7 @@ export default function RoleProfilePage({ role }: { role: Role }) {
               </div>
             )}
             <input ref={coverRef} type="file" accept="image/jpeg,image/png,image/webp" hidden
-              onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadImage('cover', f); e.target.value = '' }} />
+              onChange={(e) => { requestImage('cover', e.target.files?.[0]); e.target.value = '' }} />
           </div>
           <div className="px-5 pb-6 sm:px-7">
             <div className="-mt-14 flex flex-wrap items-end justify-between gap-4">
@@ -352,7 +366,13 @@ export default function RoleProfilePage({ role }: { role: Role }) {
                   </button>
                 )}
                 <input ref={avatarRef} type="file" accept="image/jpeg,image/png,image/webp" hidden
-                  onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadImage('avatar', f); e.target.value = '' }} />
+                  onChange={(e) => { requestImage('avatar', e.target.files?.[0]); e.target.value = '' }} />
+                <MediaCropModal
+                  file={cropTarget?.file ?? null}
+                  variant={cropTarget?.kind ?? 'avatar'}
+                  onCancel={() => setCropTarget(null)}
+                  onApply={(file) => void uploadCroppedImage(file)}
+                />
               </div>
               <div className="min-w-0 flex-1 pb-1">
                 <div className="flex flex-wrap items-center gap-2">

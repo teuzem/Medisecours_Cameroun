@@ -176,6 +176,7 @@ export default function EmergencyContactsEditor({
                   id={nameId}
                   value={contact.nom}
                   onChange={(event) => update(index, { nom: event.target.value, userId: null })}
+                  placeholder={t('visitor.profil.contactName')}
                   className={fieldClass}
                 />
               </div>
@@ -191,8 +192,8 @@ export default function EmergencyContactsEditor({
               </div>
               <div className="min-w-0">
                 <label htmlFor={linkId} className={labelClass}>{t('visitor.profil.contactLink')}</label>
-                <select id={linkId} value={contact.lien} onChange={(event) => update(index, { lien: event.target.value })} className={fieldClass}>
-                  <option value="">—</option>
+                <select id={linkId} value={contact.lien} onChange={(event) => update(index, { lien: event.target.value })} className={fieldClass} aria-label={t('visitor.profil.contactLink')}>
+                  <option value="">{t('visitor.profil.contactLink')}</option>
                   {RELATIONS.map((relation) => <option key={relation} value={relation}>{relation}</option>)}
                   <option value="Autre">{t('visitor.profil.contactRelationOther')}</option>
                 </select>

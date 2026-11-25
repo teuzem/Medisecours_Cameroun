@@ -26,14 +26,13 @@ import {
   PenLine,
   ScanLine,
   Settings,
-  ShieldCheck,
   Syringe,
   Users,
   UserRound,
   X,
-  type LucideIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import SecurityShield from '@/components/security/SecurityShield'
 import useSWR from 'swr'
 
 import api from '@/api/axios'
@@ -54,7 +53,7 @@ import { UNREAD_NOTIFICATIONS_KEY } from '@/lib/keys'
 type NavItem = {
   href: string
   key: string
-  icon: LucideIcon
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number | string; 'aria-hidden'?: boolean | string }>
   types?: string[]
 }
 
@@ -175,7 +174,7 @@ const NAV_GROUPS: NavGroup[] = [
     labelKey: 'personnel.layout.groupeCompte',
     items: [
       { href: '/personnel/notifications', key: 'notifications', icon: Bell },
-      { href: '/personnel/securite', key: 'securite', icon: ShieldCheck },
+      { href: '/personnel/securite', key: 'securite', icon: SecurityShield },
       { href: '/personnel/parametres', key: 'parametres', icon: Settings },
       { href: '/personnel/profil', key: 'profil', icon: UserRound },
     ],
@@ -254,7 +253,6 @@ function Navigation({
                     ) : null}
                     <Icon
                       className={`h-[16px] w-[16px] shrink-0 ${active ? 'text-emerald-300' : 'text-white/50 group-hover:text-white/80'}`}
-                      strokeWidth={active ? 2.2 : 1.9}
                       aria-hidden="true"
                     />
                     <span className="min-w-0 flex-1 truncate">{t(`personnel.layout.${item.key}`)}</span>

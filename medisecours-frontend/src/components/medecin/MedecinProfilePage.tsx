@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import useSWR from 'swr'
 import SecurityShield from '../security/SecurityShield'
+import MediaCropModal from '../forms/MediaCropModal'
 import {
   AtSign, BadgeCheck, BriefcaseBusiness, Camera, Check, Clock3, Edit3,
   Globe, ImagePlus, Loader2, Lock, MapPin, Save, ShieldCheck, Trash2, X,
@@ -96,6 +97,7 @@ export default function MedecinProfilePage() {
   const [saving, setSaving] = useState(false)
   const [phoneCountry, setPhoneCountry] = useState<CountryCode>(() => countryFromPhone(user?.telephone))
   const [uploading, setUploading] = useState<'avatar' | 'cover' | null>(null)
+  const [cropTarget, setCropTarget] = useState<{ kind: 'avatar' | 'cover'; file: File } | null>(null)
 
   const { data: fresh } = useSWR<any>(user?.id ? `/api/users/${user.id}` : null)
 
@@ -162,13 +164,25 @@ export default function MedecinProfilePage() {
     }
   }
 
-  const uploadImage = async (kind: 'avatar' | 'cover', file: File) => {
+  const requestImage = (kind: 'avatar' | 'cover', file: File | undefined) => {
+    if (!file) return
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
       toast.error(t('visitor.profil.coverFormatError'))
       return
     }
     if (file.size > 5 * 1024 * 1024) {
       toast.error(t('visitor.profil.coverTooBig'))
+      return
+    }
+    setCropTarget({ kind, file })
+  }
+
+  const uploadCroppedImage = async (cropped: File) => {
+    const kind = cropTarget?.kind ?? 'avatar'
+    setCropTarget(null)
+    const file = cropped
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      toast.error(t('visitor.profil.coverFormatError'))
       return
     }
     setUploading(kind)
@@ -260,7 +274,7 @@ export default function MedecinProfilePage() {
               </div>
             )}
             <input ref={coverRef} type="file" accept="image/jpeg,image/png,image/webp" hidden
-              onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadImage('cover', file); event.target.value = '' }} />
+              onChange={(event) => { requestImage('cover', event.target.files?.[0]); event.target.value = '' }} />
           </div>
 
           <div className="px-5 pb-6 sm:px-7">
@@ -279,7 +293,13 @@ export default function MedecinProfilePage() {
                   </button>
                 )}
                 <input ref={avatarRef} type="file" accept="image/jpeg,image/png,image/webp" hidden
-                  onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadImage('avatar', file); event.target.value = '' }} />
+                  onChange={(event) => { requestImage('avatar', event.target.files?.[0]); event.target.value = '' }} />
+                <MediaCropModal
+                  file={cropTarget?.file ?? null}
+                  variant={cropTarget?.kind ?? 'avatar'}
+                  onCancel={() => setCropTarget(null)}
+                  onApply={(file) => void uploadCroppedImage(file)}
+                />
               </div>
               <div className="min-w-0 flex-1 pb-1">
                 <div className="flex flex-wrap items-center gap-2">

@@ -211,6 +211,18 @@
     "details": "Details",
     "fileName": "Name",
     "fileType": "Type",
-    "fileSize": "Size"
+    "fileSize": "Size",
+    "abandonSelection": "Discard selection?",
+    "abandon": "Discard",
+    "undo": "Undo",
+    "redo": "Redo",
+    "rotate": "Rotate",
+    "rotateLeft": "Rotate left",
+    "enhance": "Enhance",
+    "draw": "Draw",
+    "crop": "Crop",
+    "blur": "Blur",
+    "duplicate": "Duplicate",
+    "photoText": "Text on the photo"
   }
 }

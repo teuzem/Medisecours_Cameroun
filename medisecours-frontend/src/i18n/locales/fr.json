@@ -630,6 +630,16 @@
       "modificationDisabled": "Modification désactivée : les documents sollicitant le dossier médical ne peuvent être modifiés qu'avant leur signature définitive."
     }
   },
+  "mediaCrop": {
+    "avatarTitle": "Ajuster la photo de profil",
+    "coverTitle": "Ajuster la couverture",
+    "help": "Déplacez l'image dans le cadre, puis ajustez le zoom. Seule la zone du cadre sera enregistrée.",
+    "zoom": "Zoom",
+    "reset": "Réinitialiser",
+    "apply": "Appliquer",
+    "cancel": "Annuler",
+    "loading": "Chargement de l'image…"
+  },
   "pushNotifications": {
     "gateTitle": "Recevez vos notifications MediSecours+",
     "gateBody": "Activez les notifications pour être prévenu immédiatement sur cet appareil de vos rendez-vous, résultats, rappels et messages importants. Chaque notification reste affichée jusqu'à son ouverture.",

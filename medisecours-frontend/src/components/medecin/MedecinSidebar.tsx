@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
+import SecurityShield from '../security/SecurityShield'
 import {
   BadgeCheck,
   BarChart3,
@@ -15,12 +16,10 @@ import {
   MessageCircle,
   Pill,
   Settings,
-  ShieldCheck,
   Siren,
   Stethoscope,
   Users,
   Video,
-  type LucideIcon,
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import UserAvatar from '../ui/UserAvatar'
@@ -29,7 +28,7 @@ import { useNotification } from '../../contexts/NotificationContext'
 
 type NavGroup = {
   labelKey: string
-  items: Array<{ href: string; labelKey: string; icon: LucideIcon; exact?: boolean; badge?: string }>
+  items: Array<{ href: string; labelKey: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number | string; 'aria-hidden'?: boolean | string }>; exact?: boolean; badge?: string }>
 }
 
 const NAV_GROUPS: NavGroup[] = [
@@ -70,7 +69,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/medecin/verification', labelKey: 'verification.nav.medecin', icon: BadgeCheck },
       { href: '/medecin/profil', labelKey: 'medecin.sidebar.profileTitle', icon: Users },
-      { href: '/medecin/securite', labelKey: 'medecin.sidebar.security', icon: ShieldCheck },
+      { href: '/medecin/securite', labelKey: 'medecin.sidebar.security', icon: SecurityShield },
       { href: '/medecin/parametres', labelKey: 'medecin.sidebar.settings', icon: Settings },
     ],
   },
@@ -130,7 +129,7 @@ export default function MedecinSidebar({ setMobileOpen }: { setMobileOpen?: (ope
                     }`}
                   >
                     {active && <span className="absolute bottom-2 left-0 top-2 w-[4px] rounded-r-full bg-mint-300" aria-hidden="true" />}
-                    <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-mint-300' : 'text-white/50 group-hover:text-white/80'}`} strokeWidth={active ? 2.2 : 1.9} aria-hidden="true" />
+                    <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-mint-300' : 'text-white/50 group-hover:text-white/80'}`} aria-hidden="true" />
                     <span className="min-w-0 flex-1 truncate">{t(item.labelKey)}</span>
                     {badgeFor(item.badge)}
                     {active && <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}

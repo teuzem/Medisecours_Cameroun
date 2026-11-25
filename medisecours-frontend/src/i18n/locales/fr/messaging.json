@@ -211,6 +211,18 @@
     "details": "Détails",
     "fileName": "Nom",
     "fileType": "Type",
-    "fileSize": "Taille"
+    "fileSize": "Taille",
+    "abandonSelection": "Abandonner la sélection ?",
+    "abandon": "Abandonner",
+    "undo": "Annuler la dernière action",
+    "redo": "Rétablir",
+    "rotate": "Pivoter",
+    "rotateLeft": "Pivoter à gauche",
+    "enhance": "Améliorer",
+    "draw": "Dessiner",
+    "crop": "Recadrer",
+    "blur": "Flouter",
+    "duplicate": "Dupliquer",
+    "photoText": "Texte à placer sur la photo"
   }
 }

@@ -18,6 +18,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { resolveImgPath } from '../../lib/config'
 import { useToast } from '../ui/Toast'
 import { apiErrorMessage } from '../../lib/apiError'
+import MediaCropModal from '../forms/MediaCropModal'
 
 export type ProfileCoverCardProps = {
   /** Nom affiché dans le bandeau (Dr. X Y / Nom Prénom). */
@@ -55,11 +56,26 @@ export default function ProfileCoverCard({
   const { user, updateUser } = useAuth()
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [busy, setBusy] = useState(false)
+  const [cropFile, setCropFile] = useState<File | null>(null)
 
   const couverture = (user as any)?.photoCouverture as string | undefined
   const url = couverture ? resolveImgPath(couverture) : null
 
-  const upload = async (file: File) => {
+  const selectFile = (file: File | undefined) => {
+    if (!file) return
+    if (!ACCEPTED_TYPES.includes(file.type)) {
+      toast.error(t('common.cover.formatError'))
+      return
+    }
+    if (file.size > MAX_BYTES) {
+      toast.error(t('common.cover.sizeError'))
+      return
+    }
+    setCropFile(file)
+  }
+
+  const uploadCropped = async (file: File) => {
+    setCropFile(null)
     if (!ACCEPTED_TYPES.includes(file.type)) {
       toast.error(t('common.cover.formatError'))
       return
@@ -225,10 +241,15 @@ export default function ProfileCoverCard({
             accept="image/jpeg,image/png,image/webp"
             className="sr-only"
             onChange={(event) => {
-              const file = event.target.files?.[0]
-              if (file) void upload(file)
+              selectFile(event.target.files?.[0])
               event.target.value = ''
             }}
+          />
+          <MediaCropModal
+            file={cropFile}
+            variant="cover"
+            onCancel={() => setCropFile(null)}
+            onApply={(file) => void uploadCropped(file)}
           />
           <button
             type="button"

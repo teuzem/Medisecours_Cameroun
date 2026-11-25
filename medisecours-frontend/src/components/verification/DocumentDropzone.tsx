@@ -113,7 +113,7 @@ export default function DocumentDropzone({
           setDragging(false)
           if (!disabled) addFiles(event.dataTransfer.files)
         }}
-        className={`group relative overflow-hidden rounded-2xl border-2 border-dashed text-center transition-all duration-300 ${dragging
+        className={`group relative overflow-hidden rounded-md border-2 border-dashed text-center transition-all duration-300 ${dragging
           ? 'border-mint-500 bg-mint-50/80 shadow-[0_0_0_6px_rgba(15,138,109,0.08)] dark:bg-mint-500/10'
           : 'border-slate-300 bg-gradient-to-b from-slate-50/90 to-white hover:border-mint-400 hover:from-mint-50/40 dark:border-white/15 dark:from-white/5 dark:to-transparent dark:hover:border-mint-500/50'
           } ${disabled ? 'pointer-events-none opacity-60' : ''}`}
@@ -124,7 +124,7 @@ export default function DocumentDropzone({
           onClick={() => inputRef.current?.click()}
           className="flex w-full flex-col items-center gap-2 px-5 py-7 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mint-500/50"
         >
-          <span className={`flex h-12 w-12 items-center justify-center rounded-2xl border shadow-sm transition-transform duration-300 group-hover:-translate-y-0.5 ${dragging
+          <span className={`flex h-12 w-12 items-center justify-center rounded-md border shadow-sm transition-transform duration-300 group-hover:-translate-y-0.5 ${dragging
             ? 'border-mint-300 bg-mint-500 text-white'
             : 'border-slate-200 bg-white text-[#0F2C52] dark:border-white/10 dark:bg-white/10 dark:text-mint-300'}`}>
             <UploadCloud className="h-5 w-5" aria-hidden="true" />
@@ -135,7 +135,7 @@ export default function DocumentDropzone({
           <span className="max-w-md text-[11px] leading-4 text-slate-500 dark:text-slate-400">
             {t('verification.drop.hint')}
           </span>
-          <span className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-semibold text-[#0F2C52] shadow-sm transition group-hover:border-mint-300 group-hover:text-emerald-700 dark:border-white/10 dark:bg-white/5 dark:text-white">
+          <span className="mt-1 inline-flex items-center gap-1.5 rounded-sm border border-slate-200 bg-white px-3 py-1 text-[11px] font-semibold text-[#0F2C52] shadow-sm transition group-hover:border-mint-300 group-hover:text-emerald-700 dark:border-white/10 dark:bg-white/5 dark:text-white">
             {t('verification.drop.browse')}
           </span>
         </button>
@@ -169,13 +169,13 @@ export default function DocumentDropzone({
             {files.map((item) => {
               const Icon = fileKind(item.file) === 'image' ? FileImage : FileText
               return (
-                <div key={item.id} className={`rounded-xl border px-3 py-2.5 transition ${item.error || item.status === 'error'
+                <div key={item.id} className={`rounded-sm border px-3 py-2.5 transition ${item.error || item.status === 'error'
                   ? 'border-red-200 bg-red-50/60 dark:border-red-500/25 dark:bg-red-500/5'
                   : item.status === 'done'
                     ? 'border-emerald-200 bg-emerald-50/50 dark:border-emerald-500/25 dark:bg-emerald-500/5'
                     : 'border-slate-200 bg-white dark:border-white/10 dark:bg-white/5'}`}>
                   <div className="flex items-center gap-3">
-                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${item.status === 'done' ? 'bg-emerald-500 text-white' : 'bg-[#0F2C52]/[0.07] text-[#0F2C52] dark:bg-white/10 dark:text-mint-300'}`}>
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-sm ${item.status === 'done' ? 'bg-emerald-500 text-white' : 'bg-[#0F2C52]/[0.07] text-[#0F2C52] dark:bg-white/10 dark:text-mint-300'}`}>
                       {item.status === 'done' ? <Check className="h-4 w-4" /> : <Icon className="h-4 w-4" aria-hidden="true" />}
                     </span>
                     <div className="min-w-0 flex-1">
@@ -183,12 +183,12 @@ export default function DocumentDropzone({
                       <p className="text-[10px] text-slate-500">{formatSize(item.file.size)}</p>
                     </div>
                     <button type="button" disabled={busy} onClick={() => setPreviewId(item.id)}
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-[#0F2C52] disabled:opacity-50 dark:hover:bg-white/10 dark:hover:text-white"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-slate-500 transition hover:bg-slate-100 hover:text-[#0F2C52] disabled:opacity-50 dark:hover:bg-white/10 dark:hover:text-white"
                       aria-label={t('verification.drop.preview')} title={t('verification.drop.preview')}>
                       <Eye className="h-4 w-4" aria-hidden="true" />
                     </button>
                     <button type="button" disabled={busy} onClick={() => setFiles((current) => current.filter((f) => f.id !== item.id))}
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:hover:bg-red-500/10"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-slate-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:hover:bg-red-500/10"
                       aria-label={t('verification.drop.remove')} title={t('verification.drop.remove')}>
                       <X className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -198,7 +198,7 @@ export default function DocumentDropzone({
                       value={item.type}
                       disabled={busy}
                       onChange={(event) => update(item.id, { type: event.target.value })}
-                      className="h-8 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-medium text-slate-700 outline-none transition focus:border-mint-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                      className="h-8 min-w-0 flex-1 rounded-sm border border-slate-200 bg-white px-2 text-[11px] font-medium text-slate-700 outline-none transition focus:border-mint-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
                     >
                       {DOCUMENT_TYPES.map((type) => (
                         <option key={type} value={type}>{t(`verification.docTypes.${type}`)}</option>
@@ -229,7 +229,7 @@ export default function DocumentDropzone({
             type="button"
             disabled={busy || readyCount === 0}
             onClick={() => void uploadAll()}
-            className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#0F2C52] px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0a2444] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-[#0F2C52] dark:hover:bg-slate-100"
+            className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-sm bg-[#0F2C52] px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0a2444] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-[#0F2C52] dark:hover:bg-slate-100"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <UploadCloud className="h-4 w-4" aria-hidden="true" />}
             {busy ? t('verification.drop.uploading') : t('verification.drop.uploadAll')}

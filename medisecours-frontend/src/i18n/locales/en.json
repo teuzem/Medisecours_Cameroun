@@ -630,6 +630,16 @@
       "modificationDisabled": "Editing is disabled: documents committed to the medical record can only be edited before final signing."
     }
   },
+  "mediaCrop": {
+    "avatarTitle": "Adjust profile photo",
+    "coverTitle": "Adjust cover image",
+    "help": "Move the image inside the frame, then adjust zoom. Only the framed area will be saved.",
+    "zoom": "Zoom",
+    "reset": "Reset",
+    "apply": "Apply",
+    "cancel": "Cancel",
+    "loading": "Loading image…"
+  },
   "pushNotifications": {
     "gateTitle": "Receive your MediSecours+ notifications",
     "gateBody": "Turn on notifications to be alerted immediately on this device about your appointments, results, reminders and important messages. Each notification stays visible until you open it.",

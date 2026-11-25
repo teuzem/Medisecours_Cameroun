@@ -1,5 +1,8 @@
 type Props = {
   className?: string
+  strokeWidth?: number | string
+  size?: number | string
+  'aria-hidden'?: boolean | string
 }
 
 /**

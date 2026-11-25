@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import {
@@ -149,7 +150,10 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
   }, [selectedId, detailUrl, loadDetail, reloadKey])
 
   const selected = useMemo(() => detail?.accreditation ?? items.find((item) => item.id === selectedId) ?? null, [detail, items, selectedId])
-  const medecin = detail?.medecin ?? selected?.medecin ?? null
+  const medecin = detail?.medecin ?? selected?.medecin ?? (role === 'medecin' && selected ? {
+    id: '', nom: selected.specialite, email: '', telephone: '', numeroOrdre: selected.numeroOrdre ?? null,
+    specialites: validatedSpecialties,
+  } : null)
   const editable = role === 'medecin' && ['BROUILLON', 'REJETE', 'EN_REVUE'].includes(selected?.statut ?? '')
 
   const context: VerificationContext | null = detail?.contexte ?? (doctorContext ? {
@@ -327,8 +331,8 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
   const dashboardHref = role === 'medecin' ? '/medecin' : role === 'admin' ? '/admin' : '/espace-etablissement'
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F2C52] via-[#123B63] to-[#0F2C52] p-6 text-white shadow-[0_24px_60px_-30px_rgba(15,44,82,0.8)] sm:p-8">
+    <div className="w-full space-y-3 p-0">
+      <section className="relative overflow-hidden rounded-none bg-gradient-to-br from-[#0F2C52] via-[#123B63] to-[#0F2C52] px-4 py-5 text-white shadow-none sm:px-6">
         <div className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-mint-400/15 blur-3xl" aria-hidden="true" />
         <div className="pointer-events-none absolute -bottom-32 left-1/3 h-64 w-64 rounded-full bg-sky-400/10 blur-3xl" aria-hidden="true" />
         <div className="relative flex flex-wrap items-start justify-between gap-6">
@@ -337,7 +341,7 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />{t('verification.action.backDashboard')}
             </Link>
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-mint-300 backdrop-blur-sm">
+              <span className="flex h-11 w-11 items-center justify-center rounded-md border border-white/15 bg-white/10 text-mint-300 backdrop-blur-sm">
                 <BadgeCheck className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
@@ -347,7 +351,7 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
             </div>
             <p className="text-[12px] leading-5 text-white/55">{t(`verification.intro.${role}`)}</p>
             {centreNom ? (
-              <p className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1 text-[11px] font-medium text-white/80">
+              <p className="inline-flex items-center gap-1.5 rounded-sm border border-white/15 bg-white/[0.07] px-3 py-1 text-[11px] font-medium text-white/80">
                 <Building2 className="h-3.5 w-3.5 text-mint-300" aria-hidden="true" />{centreNom}
               </p>
             ) : null}
@@ -363,7 +367,7 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
       </section>
 
       {message ? (
-        <div className={`flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-xs font-medium ${message.ok
+        <div className={`flex items-start justify-between gap-3 rounded-sm border px-4 py-3 text-xs font-medium ${message.ok
           ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300'
           : 'border-red-200 bg-red-50 text-red-700 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-300'}`}>
           <span className="flex items-start gap-2">
@@ -376,14 +380,14 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
         </div>
       ) : null}
 
-      <div className="grid items-start gap-5 xl:grid-cols-[350px_minmax(0,1fr)]">
-        <aside className="space-y-5 xl:sticky xl:top-4">
+      <div className="grid items-start gap-3 xl:grid-cols-[380px_minmax(0,1fr)]">
+        <aside className="space-y-3 xl:sticky xl:top-4">
           <SectionCard
             title={t('verification.list.title')}
             subtitle={t('verification.list.count_other', { count: items.length })}
             icon={<ClipboardCheck className="h-4 w-4" aria-hidden="true" />}
             action={<button type="button" onClick={refresh} aria-label={t('verification.action.refresh')}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-mint-300 hover:text-[#0F2C52] dark:border-white/10 dark:hover:text-white">
+              className="flex h-8 w-8 items-center justify-center rounded-sm border border-slate-200 text-slate-500 transition hover:border-mint-300 hover:text-[#0F2C52] dark:border-white/10 dark:hover:text-white">
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
             </button>}
           >
@@ -405,14 +409,14 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
               {loading ? (
                 <div className="flex items-center justify-center py-10 text-slate-400"><Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /></div>
               ) : items.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-xs text-slate-500 dark:border-white/10">
+                <p className="rounded-sm border border-dashed border-slate-200 px-4 py-8 text-center text-xs text-slate-500 dark:border-white/10">
                   {t('verification.list.empty')}
                 </p>
               ) : items.map((item) => {
                 const active = item.id === selectedId
                 return (
                   <button key={item.id} type="button" onClick={() => setSelectedId(item.id)}
-                    className={`w-full rounded-xl border p-3 text-left transition ${active
+                    className={`w-full rounded-sm border p-3 text-left transition ${active
                       ? 'border-mint-300 bg-mint-50/70 shadow-[0_8px_24px_-16px_rgba(15,138,109,0.8)] dark:border-mint-500/40 dark:bg-mint-500/10'
                       : 'border-slate-200 bg-white hover:border-mint-200 hover:bg-slate-50/70 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10'}`}>
                     <div className="flex items-start justify-between gap-2">
@@ -438,11 +442,11 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
               <div className="mt-4 border-t border-slate-100 pt-4 dark:border-white/10">
                 {!creating ? (
                   <button type="button" onClick={() => setCreating(true)}
-                    className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-mint-400 bg-mint-50/50 px-3 text-xs font-semibold text-emerald-800 transition hover:bg-mint-100 dark:border-mint-500/40 dark:bg-mint-500/10 dark:text-mint-200">
+                    className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-sm border border-dashed border-mint-400 bg-mint-50/50 px-3 text-xs font-semibold text-emerald-800 transition hover:bg-mint-100 dark:border-mint-500/40 dark:bg-mint-500/10 dark:text-mint-200">
                     <Plus className="h-4 w-4" aria-hidden="true" />{t('verification.medecin.createTitle')}
                   </button>
                 ) : (
-                  <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-white/10 dark:bg-white/5">
+                  <div className="space-y-3 rounded-sm border border-slate-200 bg-slate-50/60 p-3 dark:border-white/10 dark:bg-white/5">
                     <div>
                       <FieldLabel>{t('verification.medecin.specialtyLabel')}</FieldLabel>
                       <CatalogueSelect value={newSpecialty} onChange={setNewSpecialty} options={specialities} placeholder={t('verification.docs.selectType')} />
@@ -471,11 +475,11 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
                     </div>
                     <div className="flex gap-2">
                       <button type="button" disabled={busy || !newSpecialty.trim()} onClick={() => void createFile()}
-                        className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#0F2C52] px-3 text-[11px] font-semibold text-white transition hover:bg-[#0a2444] disabled:opacity-50">
+                        className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-sm bg-[#0F2C52] px-3 text-[11px] font-semibold text-white transition hover:bg-[#0a2444] disabled:opacity-50">
                         {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}{t('verification.action.create')}
                       </button>
                       <button type="button" onClick={() => setCreating(false)}
-                        className="inline-flex min-h-9 items-center justify-center rounded-lg border border-slate-200 px-3 text-[11px] font-semibold text-slate-600 transition hover:bg-white dark:border-white/10 dark:text-slate-300">
+                        className="inline-flex min-h-9 items-center justify-center rounded-sm border border-slate-200 px-3 text-[11px] font-semibold text-slate-600 transition hover:bg-white dark:border-white/10 dark:text-slate-300">
                         {t('verification.action.cancel')}
                       </button>
                     </div>
@@ -486,10 +490,10 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
           </SectionCard>
         </aside>
 
-        <div className="min-w-0 space-y-5">
+        <div className="min-w-0 space-y-3">
           {!selected ? (
-            <div className="flex min-h-[420px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white/60 p-10 text-center dark:border-white/10 dark:bg-white/5">
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F2C52]/[0.06] text-[#0F2C52] dark:bg-white/10 dark:text-mint-300">
+            <div className="flex min-h-[420px] flex-col items-center justify-center rounded-md border border-dashed border-slate-300 bg-white/60 p-10 text-center dark:border-white/10 dark:bg-white/5">
+              <span className="flex h-14 w-14 items-center justify-center rounded-md bg-[#0F2C52]/[0.06] text-[#0F2C52] dark:bg-white/10 dark:text-mint-300">
                 <FileCheck2 className="h-6 w-6" aria-hidden="true" />
               </span>
               <p className="mt-4 text-sm font-semibold text-[#0F2C52] dark:text-white">{t('verification.review.noSelection')}</p>
@@ -511,7 +515,7 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
                       {initials(medecin?.nom ?? selected.specialite)}
                     </span>
                     <div className="min-w-0">
-                      <p className="text-[10px] uppercase tracking-wide text-slate-400">{t('verification.common.doctor')}</p>
+                      <p className="text-[10px] uppercase tracking-wide text-slate-400">{t(role === 'medecin' ? 'verification.common.specialty' : 'verification.common.doctor')}</p>
                       <p className="truncate text-xs font-semibold text-[#0F2C52] dark:text-white">{medecin?.nom ?? t('verification.common.noData')}</p>
                     </div>
                   </div>
@@ -520,7 +524,7 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
                     {editing ? (
                       <input value={medecin?.numeroOrdre ?? ''} onChange={(event) => setDetail((current) => current ? {
                         ...current, medecin: { ...current.medecin, numeroOrdre: event.target.value },
-                      } : current)} className="mt-1 h-9 w-full rounded-lg border border-slate-200 px-2 text-xs dark:border-white/10 dark:bg-white/5 dark:text-white" />
+                      } : current)} className="mt-1 h-9 w-full rounded-sm border border-slate-200 px-2 text-xs dark:border-white/10 dark:bg-white/5 dark:text-white" />
                     ) : (
                       <p className="mt-1 truncate text-xs font-semibold text-[#0F2C52] dark:text-white">{selected.numeroOrdre || '—'}</p>
                     )}
@@ -532,7 +536,7 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
                         onChange={(event) => setDetail((current) => current ? {
                           ...current, accreditation: { ...current.accreditation, typeAttestation: event.target.value },
                         } : current)}
-                        className="mt-1 h-9 w-full rounded-lg border border-slate-200 px-2 text-xs dark:border-white/10 dark:bg-white/5 dark:text-white">
+                        className="mt-1 h-9 w-full rounded-sm border border-slate-200 px-2 text-xs dark:border-white/10 dark:bg-white/5 dark:text-white">
                         <option value="DEFINITIVE">{t('verification.medecin.definitive')}</option>
                         <option value="PROVISOIRE">{t('verification.medecin.provisional')}</option>
                       </select>
@@ -555,39 +559,39 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
                   {detailLoading ? <span className="inline-flex items-center gap-1.5 text-sky-600"><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />…</span> : null}
                 </div>
                 {selected.motifRejet ? (
-                  <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-[11px] text-amber-800 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300">
+                  <div className="mt-3 rounded-sm border border-amber-200 bg-amber-50 px-3 py-2.5 text-[11px] text-amber-800 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300">
                     <span className="font-semibold">{t('verification.review.motif')} : </span>{selected.motifRejet}
                   </div>
                 ) : null}
                 {selected.commentaireAdmin ? (
-                  <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[11px] text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+                  <div className="mt-2 rounded-sm border border-slate-200 bg-slate-50 px-3 py-2.5 text-[11px] text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
                     <span className="font-semibold">{t('verification.review.comment')} : </span>{selected.commentaireAdmin}
                   </div>
                 ) : null}
                 {editing ? (
                   <button type="button" disabled={busy} onClick={() => void saveFile()}
-                    className="mt-4 inline-flex min-h-9 items-center gap-2 rounded-lg bg-[#0F2C52] px-4 text-[11px] font-semibold text-white transition hover:bg-[#0a2444] disabled:opacity-50">
+                    className="mt-4 inline-flex min-h-9 items-center gap-2 rounded-sm bg-[#0F2C52] px-4 text-[11px] font-semibold text-white transition hover:bg-[#0a2444] disabled:opacity-50">
                     {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}{t('verification.action.save')}
                   </button>
                 ) : null}
               </SectionCard>
 
-              <div className="grid gap-5 lg:grid-cols-2">
+              <div className="grid gap-3 lg:grid-cols-2">
                 <SectionCard title={t('verification.checks.title')} subtitle={t('verification.checks.hint')}
                   icon={<Fingerprint className="h-4 w-4" aria-hidden="true" />} accent="mint">
                   <CheckList checks={selected.controles} />
                   {role === 'medecin' ? (
                     <div className="mt-4 space-y-2 border-t border-slate-100 pt-4 dark:border-white/10">
                       {!editable ? (
-                        <p className="rounded-xl bg-slate-50 px-3 py-2.5 text-[11px] text-slate-500 dark:bg-white/5 dark:text-slate-400">
+                        <p className="rounded-sm bg-slate-50 px-3 py-2.5 text-[11px] text-slate-500 dark:bg-white/5 dark:text-slate-400">
                           {t('verification.medecin.lockedHint')}
                         </p>
                       ) : (
-                        <div className="rounded-xl border border-mint-200 bg-mint-50/50 p-3 dark:border-mint-500/25 dark:bg-mint-500/10">
+                        <div className="rounded-sm border border-mint-200 bg-mint-50/50 p-3 dark:border-mint-500/25 dark:bg-mint-500/10">
                           <p className="text-xs font-semibold text-emerald-800 dark:text-mint-200">{t('verification.medecin.submitTitle')}</p>
                           <p className="mt-1 text-[11px] leading-4 text-emerald-800/75 dark:text-mint-200/70">{t('verification.medecin.submitHint')}</p>
                           <button type="button" disabled={busy || !selected.controles?.ok} onClick={() => void submitFile()}
-                            className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-lg bg-[#0F8A6D] px-4 text-[11px] font-semibold text-white transition hover:bg-[#0c775e] disabled:opacity-50">
+                            className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-sm bg-[#0F8A6D] px-4 text-[11px] font-semibold text-white transition hover:bg-[#0c775e] disabled:opacity-50">
                             {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}{t('verification.action.submit')}
                           </button>
                         </div>
@@ -602,7 +606,7 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
                   {context?.specialites?.length ? (
                     <div className="flex flex-wrap gap-1.5">
                       {context.specialites.map((specialty) => (
-                        <span key={specialty} className="inline-flex items-center gap-1 rounded-full border border-mint-200 bg-mint-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-800 dark:border-mint-500/25 dark:bg-mint-500/10 dark:text-mint-200">
+                        <span key={specialty} className="inline-flex items-center gap-1 rounded-sm border border-mint-200 bg-mint-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-800 dark:border-mint-500/25 dark:bg-mint-500/10 dark:text-mint-200">
                           <Check className="h-3 w-3" aria-hidden="true" />{specialty}
                         </span>
                       ))}
@@ -614,7 +618,7 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
                     {context?.structures?.length ? (
                       <div className="space-y-1.5">
                         {context.structures.slice(0, 6).map((structure) => (
-                          <div key={structure.id} className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-2 dark:bg-white/5">
+                          <div key={structure.id} className="flex items-center justify-between gap-2 rounded-sm bg-slate-50 px-2.5 py-2 dark:bg-white/5">
                             <div className="min-w-0">
                               <p className="truncate text-[11px] font-semibold text-slate-800 dark:text-white">{structure.etablissementNom ?? '—'}</p>
                               <p className="truncate text-[10px] text-slate-500">
@@ -622,12 +626,12 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
                               </p>
                             </div>
                             {structure.actif ? (
-                              <span className="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[9px] font-semibold text-emerald-700 dark:text-emerald-300">
+                              <span className="shrink-0 rounded-sm bg-emerald-500/15 px-2 py-0.5 text-[9px] font-semibold text-emerald-700 dark:text-emerald-300">
                                 {t('verification.common.active')}
                               </span>
                             ) : role === 'medecin' && structure.statut === 'ACCEPTEE' ? (
                               <button type="button" disabled={busy} onClick={() => void switchFacility(structure.id)}
-                                className="shrink-0 rounded-full border border-slate-200 px-2 py-0.5 text-[9px] font-semibold text-slate-600 transition hover:border-mint-300 hover:text-emerald-700 disabled:opacity-50 dark:border-white/10 dark:text-slate-300">
+                                className="shrink-0 rounded-sm border border-slate-200 px-2 py-0.5 text-[9px] font-semibold text-slate-600 transition hover:border-mint-300 hover:text-emerald-700 disabled:opacity-50 dark:border-white/10 dark:text-slate-300">
                                 {t('verification.action.switchActive')}
                               </button>
                             ) : null}
@@ -645,7 +649,7 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
                         {context.dossiers.map((dossier) => (
                           <button key={dossier.id} type="button" disabled={dossier.id === selected.id}
                             onClick={() => setSelectedId(dossier.id)}
-                            className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[11px] transition ${dossier.id === selected.id
+                            className={`flex w-full items-center justify-between gap-2 rounded-sm px-2.5 py-2 text-left text-[11px] transition ${dossier.id === selected.id
                               ? 'bg-[#0F2C52] text-white' : 'bg-slate-50 text-slate-700 hover:bg-slate-100 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10'}`}>
                             <span className="min-w-0 truncate font-medium">{dossier.specialite}</span>
                             <span className="shrink-0 text-[9px] opacity-80">{t(`verification.status.${dossier.statut}`)} · {dossier.documents}</span>
@@ -663,13 +667,13 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
                 icon={<FileCheck2 className="h-4 w-4" aria-hidden="true" />}
               >
                 {selected.documents?.length ? (
-                  <div className="grid gap-2.5 sm:grid-cols-2 2xl:grid-cols-3">
+                  <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                     {selected.documents.map((doc) => (
-                      <div key={doc.id} className={`group relative rounded-xl border p-3 transition ${doc.statut === 'VALIDE'
+                      <div key={doc.id} className={`group relative rounded-sm border p-3 transition ${doc.statut === 'VALIDE'
                         ? 'border-slate-200 bg-white hover:border-mint-300 hover:shadow-sm dark:border-white/10 dark:bg-white/5'
                         : 'border-red-200 bg-red-50/50 dark:border-red-500/25 dark:bg-red-500/5'}`}>
                         <div className="flex items-start gap-2.5">
-                          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${doc.statut === 'VALIDE' ? 'bg-[#0F2C52]/[0.07] text-[#0F2C52] dark:bg-white/10 dark:text-mint-300' : 'bg-red-100 text-red-600 dark:bg-red-500/15 dark:text-red-300'}`}>
+                          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-sm ${doc.statut === 'VALIDE' ? 'bg-[#0F2C52]/[0.07] text-[#0F2C52] dark:bg-white/10 dark:text-mint-300' : 'bg-red-100 text-red-600 dark:bg-red-500/15 dark:text-red-300'}`}>
                             {doc.statut === 'VALIDE' ? <FileText className="h-4 w-4" aria-hidden="true" /> : <XCircle className="h-4 w-4" aria-hidden="true" />}
                           </span>
                           <div className="min-w-0 flex-1">
@@ -681,20 +685,20 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
                           </div>
                         </div>
                         {doc.statut !== 'VALIDE' && doc.note ? (
-                          <p className="mt-2 rounded-lg bg-red-100/70 px-2 py-1 text-[10px] text-red-700 dark:bg-red-500/10 dark:text-red-300">{doc.note}</p>
+                          <p className="mt-2 rounded-sm bg-red-100/70 px-2 py-1 text-[10px] text-red-700 dark:bg-red-500/10 dark:text-red-300">{doc.note}</p>
                         ) : null}
                         <div className="mt-2.5 flex items-center gap-1.5 border-t border-slate-100 pt-2 dark:border-white/10">
                           <button type="button" onClick={() => setPreviewDoc(doc)}
-                            className="inline-flex min-h-7 items-center gap-1.5 rounded-lg border border-slate-200 px-2 text-[10px] font-semibold text-slate-600 transition hover:border-mint-300 hover:text-emerald-700 dark:border-white/10 dark:text-slate-300">
+                            className="inline-flex min-h-7 items-center gap-1.5 rounded-sm border border-slate-200 px-2 text-[10px] font-semibold text-slate-600 transition hover:border-mint-300 hover:text-emerald-700 dark:border-white/10 dark:text-slate-300">
                             <Eye className="h-3 w-3" aria-hidden="true" />{t('verification.docs.preview')}
                           </button>
                           <button type="button" onClick={() => void downloadDocument(doc)}
-                            className="inline-flex min-h-7 items-center gap-1.5 rounded-lg border border-slate-200 px-2 text-[10px] font-semibold text-slate-600 transition hover:border-mint-300 hover:text-emerald-700 dark:border-white/10 dark:text-slate-300">
+                            className="inline-flex min-h-7 items-center gap-1.5 rounded-sm border border-slate-200 px-2 text-[10px] font-semibold text-slate-600 transition hover:border-mint-300 hover:text-emerald-700 dark:border-white/10 dark:text-slate-300">
                             <Download className="h-3 w-3" aria-hidden="true" />{t('verification.docs.download')}
                           </button>
                           {editable ? (
                             <button type="button" disabled={busy} onClick={() => void removeDocument(doc.id)}
-                              className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:hover:bg-red-500/10">
+                              className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded-sm text-slate-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:hover:bg-red-500/10">
                               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
                           ) : null}
@@ -703,7 +707,7 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
                     ))}
                   </div>
                 ) : (
-                  <p className="rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-white/10">
+                  <p className="rounded-sm border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-white/10">
                     {t('verification.docs.empty')}
                   </p>
                 )}
@@ -720,11 +724,11 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
               </SectionCard>
 
               {review ? (
-                <div className="grid gap-5 lg:grid-cols-2">
+                <div className="grid gap-3 lg:grid-cols-2">
                   <SectionCard title={t('verification.review.registerTitle')} subtitle={t('verification.review.registerHint')}
                     icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />} accent="mint">
                     {selected.verificationOrdreAt ? (
-                      <p className="mb-3 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-[11px] text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300">
+                      <p className="mb-3 flex items-start gap-2 rounded-sm border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-[11px] text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300">
                         <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         {t('verification.review.registerDone', { date: formatDate(selected.verificationOrdreAt, true), who: selected.verificationOrdreReference || '—' })}
                       </p>
@@ -737,7 +741,7 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
                     <div className="grid grid-cols-3 gap-1.5">
                       {ORDER_RESULTS.map((result) => (
                         <button key={result} type="button" onClick={() => setRegisterResult(result)}
-                          className={`min-h-9 rounded-lg border px-1.5 text-[10px] font-semibold transition ${registerResult === result
+                          className={`min-h-9 rounded-sm border px-1.5 text-[10px] font-semibold transition ${registerResult === result
                             ? 'border-[#0F2C52] bg-[#0F2C52] text-white dark:border-mint-400 dark:bg-mint-500/20 dark:text-mint-200'
                             : 'border-slate-200 bg-white text-slate-600 hover:border-mint-300 dark:border-white/10 dark:bg-white/5 dark:text-slate-300'}`}>
                           {t(`verification.orderStatus.${result}`)}
@@ -750,7 +754,7 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
                         placeholder={t('verification.review.referencePlaceholder')} className={fieldClass} />
                     </div>
                     <button type="button" disabled={busy} onClick={() => void recordRegister()}
-                      className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#0F2C52] px-4 text-xs font-semibold text-[#0F2C52] transition hover:bg-[#0F2C52] hover:text-white disabled:opacity-50 dark:border-mint-400 dark:text-mint-200 dark:hover:bg-mint-500/15">
+                      className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-sm border border-[#0F2C52] px-4 text-xs font-semibold text-[#0F2C52] transition hover:bg-[#0F2C52] hover:text-white disabled:opacity-50 dark:border-mint-400 dark:text-mint-200 dark:hover:bg-mint-500/15">
                       {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ShieldCheck className="h-4 w-4" aria-hidden="true" />}
                       {t('verification.review.registerSave')}
                     </button>
@@ -765,7 +769,7 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
                         const active = decision === item
                         return (
                           <button key={item} type="button" onClick={() => setDecision(item)}
-                            className={`flex min-h-9 items-center justify-center gap-1.5 rounded-lg border px-2 text-[10px] font-semibold transition ${active
+                            className={`flex min-h-9 items-center justify-center gap-1.5 rounded-sm border px-2 text-[10px] font-semibold transition ${active
                               ? 'border-[#0F2C52] bg-[#0F2C52] text-white dark:border-mint-400 dark:bg-mint-500/20 dark:text-mint-200'
                               : 'border-slate-200 bg-white text-slate-600 hover:border-mint-300 dark:border-white/10 dark:bg-white/5 dark:text-slate-300'}`}>
                             <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -779,23 +783,23 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
                         <FieldLabel>{t('verification.review.motif')}</FieldLabel>
                         <textarea value={motif} onChange={(event) => setMotif(event.target.value)} rows={2}
                           placeholder={t('verification.review.motifPlaceholder')}
-                          className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none transition focus:border-mint-500 focus:ring-2 focus:ring-mint-500/15 dark:border-white/10 dark:bg-white/5 dark:text-white" />
+                          className="w-full resize-none rounded-sm border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none transition focus:border-mint-500 focus:ring-2 focus:ring-mint-500/15 dark:border-white/10 dark:bg-white/5 dark:text-white" />
                       </div>
                       <div>
                         <FieldLabel>{t('verification.review.comment')}</FieldLabel>
                         <textarea value={commentaire} onChange={(event) => setCommentaire(event.target.value)} rows={2}
                           placeholder={t('verification.review.commentPlaceholder')}
-                          className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none transition focus:border-mint-500 focus:ring-2 focus:ring-mint-500/15 dark:border-white/10 dark:bg-white/5 dark:text-white" />
+                          className="w-full resize-none rounded-sm border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none transition focus:border-mint-500 focus:ring-2 focus:ring-mint-500/15 dark:border-white/10 dark:bg-white/5 dark:text-white" />
                       </div>
                     </div>
                     {decision === 'VALIDE' && selected.verificationOrdreStatut !== 'VERIFIE' ? (
-                      <p className="mt-3 flex items-start gap-1.5 rounded-lg bg-amber-50 px-2.5 py-2 text-[10px] leading-4 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">
+                      <p className="mt-3 flex items-start gap-1.5 rounded-sm bg-amber-50 px-2.5 py-2 text-[10px] leading-4 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">
                         <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />{t('verification.review.validateBlocked')}
                       </p>
                     ) : null}
                     <button type="button" disabled={busy || (decision === 'VALIDE' && selected.verificationOrdreStatut !== 'VERIFIE') || (['REJETE', 'EN_REVUE'].includes(decision) && !motif.trim())}
                       onClick={() => setConfirmDecision(true)}
-                      className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#0F8A6D] px-4 text-xs font-semibold text-white transition hover:bg-[#0c775e] disabled:cursor-not-allowed disabled:opacity-50">
+                      className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-sm bg-[#0F8A6D] px-4 text-xs font-semibold text-white transition hover:bg-[#0c775e] disabled:cursor-not-allowed disabled:opacity-50">
                       {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
                       {t('verification.review.decide')}
                     </button>
@@ -820,12 +824,12 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
         title={previewDoc ? t(`verification.docTypes.${previewDoc.type}`, { defaultValue: previewDoc.nom }) : undefined}
       />
 
-      {confirmDecision ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#06182c]/60 p-4 backdrop-blur-sm" onClick={() => setConfirmDecision(false)}>
-          <div role="dialog" aria-modal="true" className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-white/10 dark:bg-slate-900" onClick={(event) => event.stopPropagation()}>
+      {confirmDecision ? createPortal(
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#06182c]/60 p-4 backdrop-blur-sm" onClick={() => setConfirmDecision(false)}>
+          <div role="dialog" aria-modal="true" className="w-full max-w-sm rounded-sm border border-slate-200 bg-white p-4 shadow-2xl dark:border-white/10 dark:bg-slate-900" onClick={(event) => event.stopPropagation()}>
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F2C52]/[0.07] text-[#0F2C52] dark:bg-white/10 dark:text-mint-300">
+                <span className="flex h-10 w-10 items-center justify-center rounded-sm bg-[#0F2C52]/[0.07] text-[#0F2C52] dark:bg-white/10 dark:text-mint-300">
                   <BadgeCheck className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
@@ -837,19 +841,20 @@ export default function VerificationWorkspace({ role }: { role: VerificationRole
                 <X className="h-4 w-4 text-slate-400" aria-hidden="true" />
               </button>
             </div>
-            {motif ? <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-[11px] text-slate-600 dark:bg-white/5 dark:text-slate-300">{motif}</p> : null}
+            {motif ? <p className="mt-3 rounded-sm bg-slate-50 px-3 py-2 text-[11px] text-slate-600 dark:bg-white/5 dark:text-slate-300">{motif}</p> : null}
             <div className="mt-5 flex gap-2">
               <button type="button" onClick={() => void applyDecision()}
-                className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-[#0F8A6D] px-4 text-xs font-semibold text-white transition hover:bg-[#0c775e] disabled:opacity-50">
+                className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-sm bg-[#0F8A6D] px-4 text-xs font-semibold text-white transition hover:bg-[#0c775e] disabled:opacity-50">
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}{t('verification.review.decide')}
               </button>
               <button type="button" onClick={() => setConfirmDecision(false)}
-                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 px-4 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5">
+                className="inline-flex min-h-10 items-center justify-center rounded-sm border border-slate-200 px-4 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5">
                 {t('verification.action.cancel')}
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </div>
   )

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import SecurityShield from '../security/SecurityShield'
 import EmergencyContactsEditor from '../forms/EmergencyContactsEditor'
+import MediaCropModal from '../forms/MediaCropModal'
 import {
   Camera, Edit3, Save, X, Phone, MapPin, Droplet,
   HeartPulse, Siren, Plus, Stethoscope, BadgeCheck, CalendarClock, Lock, AlertTriangle,
@@ -692,6 +693,7 @@ export default function UserProfilePage({ role }: { role?: ProfileRole } = {}) {
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [cropFile, setCropFile] = useState<File | null>(null)
   const [selectedReport, setSelectedReport] = useState<PatientReport | null>(null)
   const [reportsHistoryOpen, setReportsHistoryOpen] = useState(false)
   const isMedecin = profileRoleOf(user, role) === 'medecin'
@@ -831,33 +833,34 @@ export default function UserProfilePage({ role }: { role?: ProfileRole } = {}) {
     }
   }
 
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
+    e.target.value = ''
     if (!file) return
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
       toast.error(t('visitor.profil.photoFormatError'))
-      e.target.value = ''
       return
     }
     if (file.size > 5 * 1024 * 1024) {
       toast.error(t('visitor.profil.photoTooBig'))
-      e.target.value = ''
       return
     }
+    setCropFile(file)
+  }
+
+  const uploadCroppedAvatar = async (cropped: File) => {
+    setCropFile(null)
     setUploading(true)
     const formData = new FormData()
-    formData.append('file', file)
+    formData.append('file', cropped)
     try {
       const { data } = await api.post('/api/profile/photo', formData)
       updateUser({ ...user, photoProfil: data.photoProfil })
       toast.success(t('visitor.profil.photoSuccess'))
     } catch (error: any) {
-      toast.error(
-        apiErrorMessage(error, t('visitor.profil.photoFailed')),
-      )
+      toast.error(apiErrorMessage(error, t('visitor.profil.photoFailed')))
     } finally {
       setUploading(false)
-      if (e.target) e.target.value = ''
     }
   }
 
@@ -977,7 +980,8 @@ export default function UserProfilePage({ role }: { role?: ProfileRole } = {}) {
                   >
                     <Camera className="h-4 w-4" />
                   </button>
-                  <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={handleUpload} />
+                  <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={handleFileSelected} />
+                  <MediaCropModal file={cropFile} variant="avatar" onCancel={() => setCropFile(null)} onApply={(file) => void uploadCroppedAvatar(file)} />
                 </div>
               </div>
               <div className="mt-4">

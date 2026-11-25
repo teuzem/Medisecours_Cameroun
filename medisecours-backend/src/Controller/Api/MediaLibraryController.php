@@ -93,6 +93,25 @@ class MediaLibraryController extends AbstractController
             $type = $message->getTypeMessage();
             $media = $message->getMedia();
 
+            // Blocs de plusieurs images envoyés en un seul message.
+            $gallery = $message->getPayload()['gallery'] ?? null;
+            if (\is_array($gallery)) {
+                foreach ($gallery as $image) {
+                    if (!\is_array($image) || empty($image['url'])) {
+                        continue;
+                    }
+                    $medias[] = $base + [
+                        'type' => Message::TYPE_IMAGE,
+                        'url' => (string) $image['url'],
+                        'name' => $image['name'] ?? null,
+                        'mimeType' => $image['mimeType'] ?? null,
+                        'size' => $image['size'] ?? null,
+                        'caption' => $message->getContenu(),
+                        'edits' => $image['edit'] ?? null,
+                    ];
+                }
+            }
+
             if (\in_array($type, [Message::TYPE_IMAGE, Message::TYPE_VIDEO], true) && $media !== null) {
                 $medias[] = $base + [
                     'type' => $type,

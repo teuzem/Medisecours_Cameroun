@@ -50,6 +50,7 @@ function MedecinShell({ children }: { children: React.ReactNode }) {
   }, [pathname])
 
   const pageTitle = t(PAGE_TITLE_KEYS[pathname] || 'layout.medecinSpace')
+  const fullWidth = pathname === '/medecin/verification' || pathname === '/medecin/accreditations'
 
   return (
     <div className="dashboard-theme dashboard-shell medecin-shell flex min-h-dvh">
@@ -109,7 +110,7 @@ function MedecinShell({ children }: { children: React.ReactNode }) {
           <MedecinHeader />
         </header>
 
-        <main className="min-w-0 flex-1 px-4 sm:px-6 lg:px-8">{children}</main>
+        <main className={`min-w-0 flex-1 ${fullWidth ? '' : 'px-4 sm:px-6 lg:px-8'}`}>{children}</main>
       </div>
     </div>
   )

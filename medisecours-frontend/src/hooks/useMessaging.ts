@@ -195,6 +195,35 @@ export function useMessaging(activeConversationId?: number | null) {
     return response.data as { '@id': string; contentUrl: string; originalName: string; mimeType: string; size: number; pages?: number | null }
   }, [])
 
+  /** Envoie un bloc de jusqu'à 20 images dans un seul message galerie. */
+  const sendGallery = useCallback(async (
+    conversationId: number,
+    photos: Array<{ file: File; name: string; size: number; edit?: Record<string, unknown> }>,
+    caption: string,
+  ) => {
+    const images: Array<Record<string, unknown>> = []
+    for (const photo of photos) {
+      const up = await uploadMedia(photo.file)
+      images.push({
+        url: up.contentUrl,
+        name: photo.name,
+        size: photo.size,
+        mimeType: up.mimeType,
+        edit: photo.edit ?? null,
+      })
+    }
+    const uuidValue = newUuid()
+    const response = await api.post('/api/messages', {
+      uuid: uuidValue,
+      contenu: caption || '',
+      conversation: `/api/conversations/${conversationId}`,
+      typeMessage: 'IMAGE',
+      payload: { gallery: images },
+    })
+    if (activeConversationId) await mutateGlobal(messagesKey(conversationId))
+    return response.data as ChatMessage
+  }, [activeConversationId, uploadMedia])
+
   const search = useCallback(async (q: string, conversationId?: number) => {
     const params = new URLSearchParams({ q })
     if (conversationId) params.set('conversation', String(conversationId))
@@ -261,6 +290,7 @@ export function useMessaging(activeConversationId?: number | null) {
     remove,
     sendTyping,
     uploadMedia,
+    sendGallery,
     search,
     votePoll,
     resultsPoll,

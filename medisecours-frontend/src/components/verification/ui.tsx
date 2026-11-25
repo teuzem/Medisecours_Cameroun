@@ -46,7 +46,7 @@ const statusDots: Record<string, string> = {
 export function StatusBadge({ status, small = false }: { status: string; small?: boolean }) {
   const { t } = useTranslation()
   return (
-    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border font-semibold ${statusStyles[status] ?? statusStyles.BROUILLON} ${small ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-[11px]'}`}>
+    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-sm border font-semibold ${statusStyles[status] ?? statusStyles.BROUILLON} ${small ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-[11px]'}`}>
       <span className={`h-1.5 w-1.5 rounded-full ${statusDots[status] ?? statusDots.BROUILLON}`} aria-hidden="true" />
       {t(`verification.status.${status}`, { defaultValue: status })}
     </span>
@@ -62,7 +62,7 @@ export function OrderBadge({ status }: { status: string }) {
       : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300'
   const Icon = status === 'VERIFIE' ? ShieldCheck : status === 'INTROUVABLE' ? XCircle : Clock3
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold ${style}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-[10px] font-semibold ${style}`}>
       <Icon className="h-3 w-3" aria-hidden="true" />
       {t(`verification.orderStatus.${status}`, { defaultValue: status })}
     </span>
@@ -86,12 +86,12 @@ export function SectionCard({
       ? 'from-amber-400/20 via-transparent to-transparent'
       : 'from-sky-400/20 via-transparent to-transparent'
   return (
-    <section className={`relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 shadow-[0_10px_40px_-24px_rgba(15,44,82,0.35)] backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/60 ${className}`}>
+    <section className={`relative overflow-hidden rounded-md border border-slate-200/80 bg-white/90 shadow-[0_10px_40px_-24px_rgba(15,44,82,0.35)] backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/60 ${className}`}>
       <div className={`pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r ${ring}`} aria-hidden="true" />
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-white/10">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-white/10">
         <div className="flex min-w-0 items-start gap-3">
           {icon ? (
-            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0F2C52]/[0.06] text-[#0F2C52] dark:bg-white/10 dark:text-mint-300">
+            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-[#0F2C52]/[0.06] text-[#0F2C52] dark:bg-white/10 dark:text-mint-300">
               {icon}
             </span>
           ) : null}
@@ -102,7 +102,7 @@ export function SectionCard({
         </div>
         {action}
       </div>
-      <div className="p-5">{children}</div>
+      <div className="p-4">{children}</div>
     </section>
   )
 }
@@ -114,7 +114,7 @@ export function StatTile({ label, value, tone = 'navy' }: { label: string; value
     sky: 'text-sky-600 dark:text-sky-300',
   }
   return (
-    <div className="rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2.5 dark:border-white/10 dark:bg-white/5">
+    <div className="rounded-sm border border-slate-100 bg-slate-50/70 px-3 py-2.5 dark:border-white/10 dark:bg-white/5">
       <p className="truncate text-[10px] font-medium uppercase tracking-wide text-slate-500">{label}</p>
       <p className={`mt-1 text-lg font-semibold tabular-nums ${tones[tone]}`}>{value}</p>
     </div>
@@ -131,7 +131,7 @@ export function CheckList({ checks }: { checks?: Checks }) {
   ]
   return (
     <div className="space-y-3">
-      <div className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold ${checks.ok
+      <div className={`flex items-center gap-2 rounded-sm border px-3 py-2.5 text-xs font-semibold ${checks.ok
         ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300'
         : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300'}`}>
         {checks.ok ? <CheckCircle2 className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}
@@ -144,7 +144,7 @@ export function CheckList({ checks }: { checks?: Checks }) {
           </p>
           <ul className="space-y-1">
             {values.map((value, index) => (
-              <li key={`${value}-${index}`} className="flex items-start gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-600 dark:bg-white/5 dark:text-slate-300">
+              <li key={`${value}-${index}`} className="flex items-start gap-2 rounded-sm bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-600 dark:bg-white/5 dark:text-slate-300">
                 <CircleDot className="mt-0.5 h-3 w-3 shrink-0 opacity-60" aria-hidden="true" />
                 <span className="min-w-0 break-words">{key === 'missing' ? t(`verification.docTypes.${value}`, { defaultValue: value }) : value}</span>
               </li>
@@ -189,4 +189,4 @@ export function FieldLabel({ children, hint }: { children: ReactNode; hint?: str
   )
 }
 
-export const fieldClass = 'h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition focus:border-mint-500 focus:ring-2 focus:ring-mint-500/15 dark:border-white/10 dark:bg-white/5 dark:text-white'
+export const fieldClass = 'h-11 w-full rounded-sm border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition focus:border-mint-500 focus:ring-2 focus:ring-mint-500/15 dark:border-white/10 dark:bg-white/5 dark:text-white'
