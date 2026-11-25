@@ -1,0 +1,55 @@
+/* Visionneuse plein écran, portée hors du panneau de chat. */
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(11, 20, 26, .96);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.image {
+  max-width: calc(100vw - 180px);
+  max-height: calc(100vh - 140px);
+  object-fit: contain;
+  box-shadow: 0 10px 60px rgba(0, 0, 0, .5);
+}
+
+.nav, .close {
+  position: absolute;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .16);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.nav { top: 50%; transform: translateY(-50%); width: 52px; height: 52px; }
+.nav:hover, .close:hover { background: rgba(255, 255, 255, .3); }
+.prev { left: 28px; }
+.next { right: 28px; }
+.close { top: 24px; right: 28px; width: 48px; height: 48px; }
+
+.counter {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255, 255, 255, .85);
+  font-size: 14px;
+  background: rgba(0, 0, 0, .45);
+  border-radius: 16px;
+  padding: 6px 14px;
+}
+
+@media (max-width: 900px) {
+  .image { max-width: calc(100vw - 24px); max-height: calc(100vh - 120px); }
+  .nav { width: 42px; height: 42px; }
+  .prev { left: 10px; }
+  .next { right: 10px; }
+  .close { top: 12px; right: 12px; }
+}

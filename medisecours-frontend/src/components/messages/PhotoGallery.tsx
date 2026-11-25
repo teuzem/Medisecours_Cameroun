@@ -3,8 +3,10 @@
 /** Galerie compacte dans la bulle : 2 colonnes, 4 vignettes max, +N pour la suite. */
 
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import type { PhotoEdit } from './PhotoEditorModal'
+import styles from './PhotoGallery.module.css'
 
 export type GalleryImage = { url: string; name?: string; size?: number; edit?: PhotoEdit | null }
 
@@ -33,14 +35,24 @@ export default function PhotoGallery({ images }: { images: GalleryImage[] }) {
         ))}
       </div>
 
-      {viewer !== null && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 95, background: 'rgba(0,0,0,.92)', display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={() => setViewer(null)}>
-          <img src={images[viewer].url} alt="" style={{ maxWidth: '90vw', maxHeight: '88vh', objectFit: 'contain', transform: `rotate(${images[viewer].edit?.rotation ?? 0}deg)`, filter: filterOf(images[viewer].edit) }} />
-          {viewer > 0 && <button onClick={(e) => { e.stopPropagation(); setViewer(viewer - 1) }} style={{ position: 'absolute', left: 20, color: '#fff', border: 'none', background: 'rgba(255,255,255,.15)', borderRadius: '50%', width: 44, height: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><ChevronLeft size={24} /></button>}
-          {viewer < images.length - 1 && <button onClick={(e) => { e.stopPropagation(); setViewer(viewer + 1) }} style={{ position: 'absolute', right: 20, color: '#fff', border: 'none', background: 'rgba(255,255,255,.15)', borderRadius: '50%', width: 44, height: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><ChevronRight size={24} /></button>}
-          <button onClick={() => setViewer(null)} style={{ position: 'absolute', top: 18, right: 22, color: '#fff', border: 'none', background: 'rgba(255,255,255,.15)', borderRadius: '50%', width: 44, height: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><X size={24} /></button>
-          <span style={{ position: 'absolute', bottom: 24, color: 'rgba(255,255,255,.8)', fontSize: 13 }}>{viewer + 1} / {images.length}</span>
-        </div>
+      {viewer !== null && typeof document !== 'undefined' && createPortal(
+        <div className={styles.viewer} onClick={() => setViewer(null)}>
+          <img className={styles.image} src={images[viewer].url} alt={images[viewer].name || ''}
+            onClick={(e) => e.stopPropagation()}
+            style={{ transform: `rotate(${images[viewer].edit?.rotation ?? 0}deg)`, filter: filterOf(images[viewer].edit) }} />
+
+          {viewer > 0 && (
+            <button className={`${styles.nav} ${styles.prev}`} title="Précédent"
+              onClick={(e) => { e.stopPropagation(); setViewer(viewer - 1) }}><ChevronLeft size={26} /></button>
+          )}
+          {viewer < images.length - 1 && (
+            <button className={`${styles.nav} ${styles.next}`} title="Suivant"
+              onClick={(e) => { e.stopPropagation(); setViewer(viewer + 1) }}><ChevronRight size={26} /></button>
+          )}
+          <button className={styles.close} title="Fermer" onClick={() => setViewer(null)}><X size={26} /></button>
+          <span className={styles.counter}>{viewer + 1} / {images.length}</span>
+        </div>,
+        document.body,
       )}
     </>
   )
