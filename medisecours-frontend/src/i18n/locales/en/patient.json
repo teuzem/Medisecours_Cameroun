@@ -93,7 +93,9 @@
       "heroSub": "Your health first: appointments, reminders and documents in one place.",
       "rappelsChip_one": "1 reminder this week",
       "rappelsChip_other": "{{count}} reminders this week",
-      "rappelsNone": "Nothing due"
+      "rappelsNone": "Nothing due",
+      "consultationStatusTitle": "Your consultation tracking",
+      "consultationStatusHint": "Real-time breakdown of your requests."
     },
     "etablissements": {
       "title": "Health facilities",

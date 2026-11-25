@@ -166,7 +166,16 @@
       "docteursPendingTitle": "Pending validations",
       "docteursEmpty": "No practitioners on file.",
       "docteursSpecialiteNone": "Specialty not set",
-      "loading": "Loading dashboard..."
+      "loading": "Loading dashboard...",
+      "timeseriesTitle": "Activity over time",
+      "geographieTitle": "Regional coverage",
+      "funnelTitle": "Consultation funnel",
+      "avisTitle": "Patient reviews",
+      "dataQualityTitle": "Data quality",
+      "heatmapTitle": "Activity by hour",
+      "systemTitle": "System status",
+      "catalogueTitle": "Medical catalogue",
+      "auditTitle": "Audit log"
     },
     "utilisateurs": {
       "eyebrow": "Account management",

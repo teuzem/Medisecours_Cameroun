@@ -344,7 +344,9 @@
       "nursingPatientsJour": "Patients seen today",
       "nursingTransmissionsJour": "Targeted transmissions today",
       "nursingActesSemaine": "Nursing acts (7 days)",
-      "typeInconnu": "Your profile has no matching metrics yet: contact support to verify your record."
+      "typeInconnu": "Your profile has no matching metrics yet: contact support to verify your record.",
+      "statDetailsTitle": "Shift details",
+      "statDetailsHint": "All indicators provided by your establishment."
     },
     "parametres": {
       "titre": "Settings",

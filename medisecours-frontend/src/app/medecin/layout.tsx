@@ -104,7 +104,7 @@ function MedecinShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <header className="medecin-desktop-header sticky top-0 z-30 hidden h-[65px] items-center justify-between border-b border-[#E7E4DD] bg-white px-4 shadow-none dark:border-white/10 dark:bg-[#0a1622] sm:px-6 lg:flex lg:px-8">
-          <h1 className="font-display text-lg font-semibold text-[#0F2C52] dark:text-white">{pageTitle}</h1>
+          <h1 className="max-w-[240px] shrink-0 truncate whitespace-nowrap font-display text-lg font-semibold text-[#0F2C52] dark:text-white">{pageTitle}</h1>
           <MedecinHeader />
         </header>
 
@@ -118,6 +118,8 @@ export default function MedecinLayout({ children }: { children: React.ReactNode 
   const { user, isAuthenticated, isMedecin, mounted } = useAuth()
   const { t } = useTranslation()
   const router = useRouter()
+  const pathname = usePathname()
+  const isMessagingRoute = /\/messages(?:\/|$)|\/chat(?:\/|$)/.test(pathname ?? '')
 
   useEffect(() => {
     if (!mounted || isMedecin) return
@@ -132,10 +134,11 @@ export default function MedecinLayout({ children }: { children: React.ReactNode 
     )
   }
 
+  // La messagerie est plein écran : on garde les providers mais pas la coque.
   return (
     <NotificationProvider>
       <SWRConfig value={swrConfig}>
-        <MedecinShell>{children}</MedecinShell>
+        {isMessagingRoute ? children : <MedecinShell>{children}</MedecinShell>}
       </SWRConfig>
     </NotificationProvider>
   )

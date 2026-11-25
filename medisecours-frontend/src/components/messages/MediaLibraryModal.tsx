@@ -5,13 +5,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  Check, ChevronDown, Download, ExternalLink, Link2, ListFilter,
-  Loader2, Search, X,
+  Check, ChevronDown, Download, ExternalLink, Forward, Link2, ListFilter,
+  Loader2, Search, Star, Trash2, X,
 } from 'lucide-react'
 import UserAvatar from './UserAvatar'
 import styles from './MediaLibraryModal.module.css'
 
 type Tab = 'medias' | 'docs' | 'liens'
+type SenderFilter = 'all' | 'me' | 'others'
+type Sort = 'recent' | 'old' | 'volume'
 type Library = {
   medias: any[]
   documents: any[]
@@ -21,17 +23,24 @@ type Library = {
 
 const EMPTY: Library = { medias: [], documents: [], links: [], counts: { medias: 0, documents: 0, links: 0 } }
 
-export default function MediaLibraryModal({ onClose, load }: { onClose: () => void; load: () => Promise<Library> }) {
+export default function MediaLibraryModal({ onClose, load, meId }: {
+  onClose: () => void
+  load: () => Promise<Library>
+  meId: string
+}) {
   const { t } = useTranslation()
   const [tab, setTab] = useState<Tab>('medias')
   const [data, setData] = useState<Library>(EMPTY)
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
   const [showSearch, setShowSearch] = useState(false)
+  const [showFilter, setShowFilter] = useState(false)
+  const [senderFilter, setSenderFilter] = useState<SenderFilter>('all')
+  const [sort, setSort] = useState<Sort>('recent')
   const [selectionMode, setSelectionMode] = useState(false)
   const [selected, setSelected] = useState<number[]>([])
   const [expanded, setExpanded] = useState<number[]>([])
-  const [lightbox, setLightbox] = useState<string | null>(null)
+  const [lightbox, setLightbox] = useState<{ url: string; name?: string; meta?: string } | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -50,29 +59,44 @@ export default function MediaLibraryModal({ onClose, load }: { onClose: () => vo
     return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
   }, [t])
 
+  const longDay = useCallback((iso?: string) => {
+    const label = dayLabel(iso)
+    if (!label || label === t('messaging.today', "Aujourd'hui") || label === t('messaging.yesterday', 'Hier')) return label
+    return label
+  }, [dayLabel, t])
+
   const timeLabel = useCallback((iso?: string) => {
     if (!iso) return ''
     return new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
   }, [])
 
-  const items = tab === 'medias' ? data.medias : tab === 'docs' ? data.documents : data.links
+  const baseItems = tab === 'medias' ? data.medias : tab === 'docs' ? data.documents : data.links
 
-  const filtered = useMemo(() => {
+  const items = useMemo(() => {
+    let result = baseItems
     const q = query.trim().toLowerCase()
-    if (!q) return items
-    return items.filter((it) => [it.name, it.caption, it.message, it.url, it.expediteur?.nom, it.expediteur?.prenom]
-      .some((v) => typeof v === 'string' && v.toLowerCase().includes(q)))
-  }, [items, query])
+    if (q) {
+      result = result.filter((it) => [it.name, it.caption, it.message, it.url, it.expediteur?.nom, it.expediteur?.prenom]
+        .some((v) => typeof v === 'string' && v.toLowerCase().includes(q)))
+    }
+    if (senderFilter === 'me') result = result.filter((it) => String(it.expediteur?.id) === String(meId))
+    if (senderFilter === 'others') result = result.filter((it) => String(it.expediteur?.id) !== String(meId))
+    const copy = [...result]
+    if (sort === 'old') copy.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+    else if (sort === 'volume') copy.sort((a, b) => Number(b.size ?? 0) - Number(a.size ?? 0))
+    else copy.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    return copy
+  }, [baseItems, query, senderFilter, sort, meId])
 
   const groups = useMemo(() => {
     const map = new Map<string, any[]>()
-    for (const it of filtered) {
+    for (const it of items) {
       const key = dayLabel(it.createdAt)
       if (!map.has(key)) map.set(key, [])
       map.get(key)!.push(it)
     }
     return Array.from(map.entries())
-  }, [filtered, dayLabel])
+  }, [items, dayLabel])
 
   const title = tab === 'medias'
     ? t('messaging.mediaTabTitle', 'Médias de toutes les discussions')
@@ -81,7 +105,6 @@ export default function MediaLibraryModal({ onClose, load }: { onClose: () => vo
       : t('messaging.linksTabTitle', 'Liens de toutes les discussions')
 
   const toggle = (id: number) => setSelected((s) => s.includes(id) ? s.filter((x) => x !== id) : [...s, id])
-  const allSelected = filtered.length > 0 && filtered.every((it) => selected.includes(it.id))
 
   const sender = (it: any) => (
     <div className={styles.sender}>
@@ -101,6 +124,7 @@ export default function MediaLibraryModal({ onClose, load }: { onClose: () => vo
     if (['ZIP', 'RAR', 'EXE'].includes(e)) return '#7a7a7a'
     return '#54656f'
   }
+  const sizeLabel = (size?: number) => size ? (size >= 1024 * 1024 ? `${(size / 1048576).toFixed(1)} Mo` : `${Math.round(size / 1024)} Ko`) : ''
 
   return (
     <div className={styles.backdrop} onClick={onClose}>
@@ -124,37 +148,70 @@ export default function MediaLibraryModal({ onClose, load }: { onClose: () => vo
           <div className={styles.tools}>
             {showSearch && <input autoFocus className={styles.search} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('messaging.searchMediaLibrary', 'Rechercher')} />}
             <button title={t('messaging.search', 'Rechercher')} onClick={() => setShowSearch((v) => !v)}><Search size={20} /></button>
-            <button title={t('messaging.filter', 'Filtrer')} onClick={() => setSelectionMode((v) => !v)}><ListFilter size={20} /></button>
-            <button title={t('messaging.select', 'Sélectionner')} className={selectionMode ? styles.toolActive : ''} onClick={() => setSelectionMode((v) => !v)}>
-              <span className={styles.checkbox}>{selected.length > 0 && <Check size={13} />}</span>
-              {selected.length > 0 && <span className={styles.toolBadge}>{selected.length}</span>}
-            </button>
+            <div className={styles.filterWrap}>
+              <button title={t('messaging.filter', 'Filtrer')} className={showFilter ? styles.toolActive : ''} onClick={() => setShowFilter((v) => !v)}><ListFilter size={20} /></button>
+              {showFilter && (
+                <div className={styles.filterMenu} onClick={(e) => e.stopPropagation()}>
+                  <div className={styles.filterGroupTitle}>{t('messaging.sentBy', 'Envoyé par')}</div>
+                  {([['all', t('messaging.all', 'Tous')], ['me', t('messaging.you', 'Vous')], ['others', t('messaging.others', 'Autres')]] as const).map(([key, label]) => (
+                    <button key={key} className={styles.filterOption} onClick={() => setSenderFilter(key)}>
+                      <span className={`${styles.radio} ${senderFilter === key ? styles.radioOn : ''}`} />{label}
+                    </button>
+                  ))}
+                  <div className={styles.filterGroupTitle}>{t('messaging.sortBy', 'Trier par')}</div>
+                  {([['recent', t('messaging.mostRecent', 'Les plus récents')], ['old', t('messaging.mostOld', 'Les plus anciens')], ['volume', t('messaging.largest', 'Les plus volumineux')]] as const).map(([key, label]) => (
+                    <button key={key} className={styles.filterOption} onClick={() => setSort(key)}>
+                      <span className={`${styles.radio} ${sort === key ? styles.radioOn : ''}`} />{label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            {selectionMode ? (
+              <button className={styles.cancelBtn} onClick={() => { setSelectionMode(false); setSelected([]) }}>{t('messaging.cancel', 'Annuler')}</button>
+            ) : (
+              <button title={t('messaging.select', 'Sélectionner')} onClick={() => setSelectionMode(true)}>
+                <span className={styles.checkbox} />
+              </button>
+            )}
             <button title={t('messaging.close', 'Fermer')} onClick={onClose}><X size={22} /></button>
           </div>
         </div>
 
-        <div className={styles.body}>
+        <div className={`${styles.body} ${selectionMode ? styles.bodyWithActions : ''}`}>
           {loading && <div className={styles.loading}><Loader2 size={22} className={styles.spin} /> {t('messaging.loading', 'Chargement…')}</div>}
 
-          {!loading && filtered.length === 0 && (
+          {!loading && items.length === 0 && (
             <div className={styles.empty}>{t('messaging.noMedia', 'Aucun élément partagé pour le moment.')}</div>
           )}
 
-          {!loading && tab === 'medias' && filtered.length > 0 && (
-            <div className={styles.grid}>
-              {filtered.map((it) => (
-                <button key={it.id} className={styles.mediaCell} onClick={() => setLightbox(it.url)} title={it.name || ''}>
-                  <img src={it.url} alt={it.name || ''} loading="lazy" />
-                  <span className={styles.mediaSender}>@{it.expediteur?.prenom || t('messaging.unknown', 'Inconnu')}</span>
-                  {selectionMode && <span className={styles.cellCheck} onClick={(e) => { e.stopPropagation(); toggle(it.id) }}>{selected.includes(it.id) && <Check size={14} />}</span>}
-                </button>
-              ))}
-            </div>
-          )}
+          {!loading && tab === 'medias' && groups.map(([label, rows]) => (
+            <section key={label}>
+              <div className={styles.groupLabel}>
+                <strong>{label}</strong>
+                {longDay(label) !== label && <span>{longDay(label)}</span>}
+              </div>
+              <div className={styles.grid}>
+                {rows.map((it) => (
+                  <button key={it.id} className={styles.mediaCell}
+                    title={`${it.name || ''} · ${dayLabel(it.createdAt)} ${timeLabel(it.createdAt)}`}
+                    onClick={() => { if (!selectionMode) setLightbox({ url: it.url, name: it.name, meta: `${dayLabel(it.createdAt)} · ${timeLabel(it.createdAt)} · ${sizeLabel(it.size)}` }) }}>
+                    <img src={it.url} alt={it.name || ''} loading="lazy" />
+                    <span className={styles.mediaSender}>@{it.expediteur?.prenom || t('messaging.unknown', 'Inconnu')}</span>
+                    {selectionMode && (
+                      <span className={styles.cellCheck} onClick={(e) => { e.stopPropagation(); toggle(it.id) }}>
+                        {selected.includes(it.id) && <Check size={14} />}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </section>
+          ))}
 
           {!loading && tab === 'docs' && groups.map(([label, rows]) => (
             <section key={label}>
-              <div className={styles.groupLabel}>{label === t('messaging.today', "Aujourd'hui") || label === t('messaging.yesterday', 'Hier') ? label : `${t('messaging.yesterday', 'Hier')} · ${label}`}</div>
+              <div className={styles.groupLabel}><strong>{label}</strong><span>{longDay(label)}</span></div>
               <div className={styles.tableHead}>
                 <span>{t('messaging.document', 'Document')}</span>
                 <span>{t('messaging.caption', 'Légende')}</span>
@@ -167,7 +224,7 @@ export default function MediaLibraryModal({ onClose, load }: { onClose: () => vo
                   <div className={styles.tableRow} key={it.id}>
                     <div className={styles.docName}>
                       <span className={styles.fileIcon} style={{ color: extColor(e), background: `${extColor(e)}18` }}>{e}</span>
-                      <div><strong>{it.name}</strong><small>{it.size ? `${Math.round(it.size / 1024)} Ko` : ''} · {e}</small></div>
+                      <div><strong>{it.name}</strong><small>{sizeLabel(it.size)} · {e}</small></div>
                     </div>
                     <div className={styles.muted}>{t('messaging.noCaption', 'Aucune légende')}</div>
                     {sender(it)}
@@ -184,7 +241,7 @@ export default function MediaLibraryModal({ onClose, load }: { onClose: () => vo
 
           {!loading && tab === 'liens' && groups.map(([label, rows]) => (
             <section key={label}>
-              <div className={styles.groupLabel}>{label}</div>
+              <div className={styles.groupLabel}><strong>{label}</strong><span>{longDay(label)}</span></div>
               <div className={styles.linkHead}>
                 <span>{t('messaging.link', 'Lien')}</span>
                 <span>{t('messaging.message', 'Message')}</span>
@@ -213,11 +270,26 @@ export default function MediaLibraryModal({ onClose, load }: { onClose: () => vo
             </section>
           ))}
         </div>
+
+        {selectionMode && (
+          <div className={styles.actionBar}>
+            <button title={t('messaging.delete', 'Supprimer')} disabled={!selected.length}><Trash2 size={20} /></button>
+            <span className={styles.selectionCount}>{selected.length} {t('messaging.selected', 'sélectionné')}{selected.length > 1 ? 's' : ''}</span>
+            <div className={styles.actionSpacer} />
+            <button title={t('messaging.favorite', 'Favori')} disabled={!selected.length}><Star size={20} /></button>
+            <a title={t('messaging.download', 'Télécharger')} className={selected.length ? '' : styles.disabled} href={selected.length ? (items.find((i) => i.id === selected[0])?.url ?? '#') : undefined} download><Download size={20} /></a>
+            <button title={t('messaging.forward', 'Transférer')} disabled={!selected.length}><Forward size={20} /></button>
+          </div>
+        )}
       </div>
 
       {lightbox && (
         <div className={styles.lightbox} onClick={() => setLightbox(null)}>
-          <img src={lightbox} alt="" />
+          <img src={lightbox.url} alt={lightbox.name || ''} />
+          <div className={styles.lightboxMeta}>
+            <strong>{lightbox.name}</strong>
+            <span>{lightbox.meta}</span>
+          </div>
           <button onClick={() => setLightbox(null)}><X size={26} /></button>
         </div>
       )}

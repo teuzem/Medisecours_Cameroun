@@ -405,6 +405,7 @@ export default function PatientLayout({ children }: { children: React.ReactNode 
   const router = useRouter()
 
   const isPatient = Boolean(user?.roles?.includes('ROLE_PATIENT'))
+  const isMessagingRoute = /\/messages(?:\/|$)|\/chat(?:\/|$)/.test(pathname ?? '')
 
   useEffect(() => {
     if (!mounted) return
@@ -424,6 +425,9 @@ export default function PatientLayout({ children }: { children: React.ReactNode 
       </div>
     )
   }
+
+  // La messagerie occupe tout le viewport : ni sidebar patient, ni footer.
+  if (isMessagingRoute) return <>{children}</>
 
   return <PatientShell>{children}</PatientShell>
 }

@@ -344,7 +344,9 @@
       "nursingPatientsJour": "Patients suivis aujourd’hui",
       "nursingTransmissionsJour": "Transmissions ciblées du jour",
       "nursingActesSemaine": "Actes de nursing (7 jours)",
-      "typeInconnu": "Votre profil ne correspond à aucun indicateur connu : contactez le support pour vérifier votre fiche."
+      "typeInconnu": "Votre profil ne correspond à aucun indicateur connu : contactez le support pour vérifier votre fiche.",
+      "statDetailsTitle": "Détails du poste",
+      "statDetailsHint": "Tous les indicateurs transmis par votre établissement."
     },
     "parametres": {
       "titre": "Paramètres",

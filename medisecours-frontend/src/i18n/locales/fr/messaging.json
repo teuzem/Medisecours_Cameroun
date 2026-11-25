@@ -196,6 +196,16 @@
     "link": "Lien",
     "openLink": "Ouvrir",
     "search": "Rechercher",
-    "appelsManques": "Appels manqués"
+    "appelsManques": "Appels manqués",
+    "all": "Tous",
+    "others": "Autres",
+    "sortBy": "Trier par",
+    "mostRecent": "Les plus récents",
+    "mostOld": "Les plus anciens",
+    "largest": "Les plus volumineux",
+    "cancel": "Annuler",
+    "selected": "sélectionné",
+    "favorite": "Favori",
+    "delete": "Supprimer"
   }
 }

@@ -196,6 +196,16 @@
     "link": "Link",
     "openLink": "Open",
     "search": "Search",
-    "appelsManques": "Missed calls"
+    "appelsManques": "Missed calls",
+    "all": "All",
+    "others": "Others",
+    "sortBy": "Sort by",
+    "mostRecent": "Most recent",
+    "mostOld": "Oldest",
+    "largest": "Largest",
+    "cancel": "Cancel",
+    "selected": "selected",
+    "favorite": "Favorite",
+    "delete": "Delete"
   }
 }

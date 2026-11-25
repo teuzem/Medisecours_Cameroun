@@ -670,6 +670,7 @@ export default function PersonnelLayout({ children }: { children: React.ReactNod
   const isAuthPage =
     pathname === '/personnel/connexion' || pathname === '/personnel/inscription'
   const isPublicRoot = pathname === '/personnel' || isPublicProfile || isAuthPage
+  const isMessagingRoute = /\/messages(?:\/|$)|\/chat(?:\/|$)/.test(pathname ?? '')
 
   useEffect(() => {
     if (isPublicRoot || !mounted) return
@@ -683,6 +684,11 @@ export default function PersonnelLayout({ children }: { children: React.ReactNod
   }, [isPublicRoot, mounted, isAuthenticated, isPersonnel, pathname, router, user])
 
   if (isPublicRoot) {
+    return children
+  }
+
+  // La messagerie est plein écran : ni sidebar personnel, ni footer.
+  if (isMessagingRoute && mounted && isAuthenticated && isPersonnel) {
     return children
   }
 

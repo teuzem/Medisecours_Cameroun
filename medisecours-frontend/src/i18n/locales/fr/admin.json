@@ -166,7 +166,16 @@
       "docteursPendingTitle": "Validations en attente",
       "docteursEmpty": "Aucun praticien enregistré.",
       "docteursSpecialiteNone": "Spécialité non renseignée",
-      "loading": "Chargement du tableau de bord..."
+      "loading": "Chargement du tableau de bord...",
+      "timeseriesTitle": "Activité dans le temps",
+      "geographieTitle": "Couverture régionale",
+      "funnelTitle": "Parcours des consultations",
+      "avisTitle": "Avis des patients",
+      "dataQualityTitle": "Qualité des données",
+      "heatmapTitle": "Activité par heure",
+      "systemTitle": "État du système",
+      "catalogueTitle": "Catalogue médical",
+      "auditTitle": "Journal d’audit"
     },
     "utilisateurs": {
       "eyebrow": "Gestion des comptes",

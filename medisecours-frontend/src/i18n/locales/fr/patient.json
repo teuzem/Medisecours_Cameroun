@@ -93,7 +93,9 @@
       "heroSub": "Votre santé d’abord : rendez-vous, rappels et documents, tous au même endroit.",
       "rappelsChip_one": "1 rappel cette semaine",
       "rappelsChip_other": "{{count}} rappels cette semaine",
-      "rappelsNone": "Aucun rappel à venir"
+      "rappelsNone": "Aucun rappel à venir",
+      "consultationStatusTitle": "Suivi de vos consultations",
+      "consultationStatusHint": "Répartition en temps réel de vos demandes."
     },
     "etablissements": {
       "title": "Établissements de santé",

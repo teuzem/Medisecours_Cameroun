@@ -775,7 +775,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           </div>
         )
       })()}
-      {mediaOpen && <MediaLibraryModal onClose={() => setMediaOpen(false)} load={mediaLibrary} />}
+      {mediaOpen && <MediaLibraryModal onClose={() => setMediaOpen(false)} load={mediaLibrary} meId={meId} />}
       {showEvent && (
         <EventCreateModal onClose={() => setShowEvent(false)} onCreate={(event) => {
           if (activeId) {
