@@ -15,7 +15,7 @@ const contentSecurityPolicy = [
   "worker-src 'self' blob:",
   `media-src 'self' blob: https:${isProduction ? '' : ' http://127.0.0.1:8000 http://localhost:8000'}`,
   `connect-src 'self' https: wss:${isProduction ? '' : ' http://127.0.0.1:8000 http://localhost:8000 ws://127.0.0.1:8081 ws://localhost:8081'}`,
-  "frame-src 'self' https://accounts.google.com https://www.google.com https://maps.google.com https://meet.jit.si",
+  "frame-src 'self' https://accounts.google.com https://www.google.com https://maps.google.com https://meet.jit.si https://www.youtube-nocookie.com https://www.youtube.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

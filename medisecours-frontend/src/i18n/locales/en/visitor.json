@@ -4016,7 +4016,18 @@
       "legalTitle": "Publisher",
       "legalText": "MediSecours is a digital health platform published by the MediSecours team, based in Saint Jean, Etok-Koss, Yaoundé, Cameroon. The legal notice, privacy policy and terms of use are available on this site.",
       "ctaRegister": "Create a patient account",
-      "ctaContact": "Contact us"
+      "ctaContact": "Contact us",
+      "videoTitle": "Cameroon preparing for health emergencies",
+      "videoCaption": "This film is our motivation: every minute gained in an emergency changes a life.",
+      "storyText": "The idea came from a simple observation: when a life changes in an instant, useful information is rarely in the right place. We built one path, from the first gesture to care, with verified content and real facilities.",
+      "storyImageAlt": "A healthcare team in Cameroon",
+      "facilitiesTitle": "Facilities at the heart of the journey",
+      "facilitiesLede": "Hospitals, health centres, clinics and laboratories: the platform connects people to the facilities that care for them, with verified public information.",
+      "facilitiesEmpty": "Partner facilities will appear here once published.",
+      "prev": "Previous facility",
+      "next": "Next facility",
+      "teamTitle": "The people behind the platform",
+      "teamLede": "A Cameroonian team in Yaoundé designing the product, reviewing content and supporting facilities every day."
     },
     "faq": {
       "pageTitle": "Frequently asked questions",

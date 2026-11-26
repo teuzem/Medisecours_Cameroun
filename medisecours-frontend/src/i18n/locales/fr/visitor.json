@@ -4016,7 +4016,18 @@
       "legalTitle": "Éditeur",
       "legalText": "MediSecours est une plateforme numérique de santé éditée par l’équipe MediSecours, basée à Saint Jean, Etok-Koss, Yaoundé, Cameroun. Les mentions légales, la politique de confidentialité et les conditions d’utilisation sont consultables sur ce site.",
       "ctaRegister": "Créer un compte patient",
-      "ctaContact": "Nous contacter"
+      "ctaContact": "Nous contacter",
+      "videoTitle": "Le Cameroun se prépare aux urgences de santé",
+      "videoCaption": "Cette vidéo est notre motivation : chaque minute gagnée devant une urgence change une vie.",
+      "storyText": "L'idée est née d'un constat simple : au moment où une vie bascule, l'information utile est rarement au bon endroit. Nous avons construit un parcours unique, du premier geste jusqu'à la prise en charge, avec des contenus vérifiés et des structures réelles.",
+      "storyImageAlt": "Une équipe de santé au Cameroun",
+      "facilitiesTitle": "Les structures au cœur du parcours",
+      "facilitiesLede": "Hôpitaux, centres de santé, cliniques et laboratoires : la plateforme relie les personnes aux établissements qui les soignent, avec des informations publiques vérifiées.",
+      "facilitiesEmpty": "Les établissements partenaires apparaîtront ici dès leur publication.",
+      "prev": "Établissement précédent",
+      "next": "Établissement suivant",
+      "teamTitle": "Les personnes derrière la plateforme",
+      "teamLede": "Une équipe camerounaise, à Yaoundé, qui conçoit le produit, vérifie les contenus et accompagne les établissements au quotidien."
     },
     "faq": {
       "pageTitle": "Questions fréquentes",

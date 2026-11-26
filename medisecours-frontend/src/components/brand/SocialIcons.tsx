@@ -18,7 +18,14 @@ import type { ReactElement } from 'react'
  * --ms-social-glyph). Au survol (conteneur `group`), la couche couleur
  * officielles apparaît avec une transition en fondu.
  */
-export type SocialNetwork = 'linkedin' | 'youtube' | 'tiktok' | 'instagram' | 'facebook' | 'x'
+export type CoreSocialNetwork = 'linkedin' | 'youtube' | 'tiktok' | 'instagram' | 'facebook' | 'x'
+
+/** Réseaux ajoutés depuis l'administration (logos officiels Simple Icons). */
+export type SocialNetwork = CoreSocialNetwork
+  | 'threads' | 'github' | 'gitlab' | 'stackoverflow' | 'medium' | 'substack'
+  | 'telegram' | 'whatsapp' | 'pinterest' | 'dribbble' | 'behance' | 'website'
+
+const CORE_NETWORKS: CoreSocialNetwork[] = ['linkedin', 'youtube', 'tiktok', 'instagram', 'facebook', 'x']
 
 const HANDLE = 'Medisecours_cmr_237'
 
@@ -57,7 +64,7 @@ const TILE_RADIUS = 5.2
 const MONO_TILE = 'var(--ms-social-tile, #18181B)'
 const MONO_GLYPH = 'var(--ms-social-glyph, #F4F2EE)'
 
-const MONO: Record<SocialNetwork, ReactElement> = {
+const MONO: Record<CoreSocialNetwork, ReactElement> = {
   linkedin: (
     <>
       <rect x="0" y="0" width="24" height="24" rx={TILE_RADIUS} fill={MONO_TILE} />
@@ -96,7 +103,7 @@ const MONO: Record<SocialNetwork, ReactElement> = {
   ),
 }
 
-const COLOR: Record<SocialNetwork, ReactElement> = {
+const COLOR: Record<CoreSocialNetwork, ReactElement> = {
   linkedin: (
     <>
       <rect x="0" y="0" width="24" height="24" rx={TILE_RADIUS} fill="#0A66C2" />
@@ -147,10 +154,42 @@ const COLOR: Record<SocialNetwork, ReactElement> = {
 }
 
 export default function SocialIcon({ network, className = 'h-7 w-7' }: { network: SocialNetwork; className?: string }) {
+  if (network === 'website') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" className={className} aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9S14.5 18.4 12 21c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3Z" />
+      </svg>
+    )
+  }
+  if (!CORE_NETWORKS.includes(network as CoreSocialNetwork)) {
+    const slug = network
+    return (
+      <img
+        src={`https://cdn.simpleicons.org/${slug}`}
+        alt=""
+        aria-hidden="true"
+        className={`${className} object-contain`}
+        onError={(event) => {
+          const target = event.currentTarget
+          target.style.display = 'none'
+          const parent = target.parentElement
+          if (parent && !parent.querySelector('[data-social-fallback]')) {
+            const fallback = document.createElement('span')
+            fallback.dataset.socialFallback = 'true'
+            fallback.textContent = network.slice(0, 1).toUpperCase()
+            fallback.className = 'text-sm font-bold text-primary-700 dark:text-white'
+            parent.appendChild(fallback)
+          }
+        }}
+      />
+    )
+  }
+  const key = network as CoreSocialNetwork
   return (
     <svg viewBox="0 0 24 24" role="img" aria-hidden="true" className={className}>
-      <g className="transition-opacity duration-200 ease-out group-hover:opacity-0">{MONO[network]}</g>
-      <g className="opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100">{COLOR[network]}</g>
+      <g className="transition-opacity duration-200 ease-out group-hover:opacity-0">{MONO[key]}</g>
+      <g className="opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100">{COLOR[key]}</g>
     </svg>
   )
 }

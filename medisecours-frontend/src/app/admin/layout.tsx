@@ -91,6 +91,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         { href: '/admin/protocoles', label: t('admin.layout.navProtocoles'), icon: ClipboardCheck },
         { href: '/admin/signalements', label: t('admin.layout.navSignalements'), icon: Flag, badge: 'reports' },
         { href: '/admin/demandes-contact', label: t('admin.layout.navDemandes'), icon: LifeBuoy },
+        { href: '/admin/equipe', label: t('admin.layout.navEquipe'), icon: Users },
         { href: '/admin/avis-etablissements', label: t('admin.layout.navAvisEtablissements'), icon: Star },
         { href: '/admin/parametres', label: t('admin.layout.navParametres'), icon: Settings },
         { href: '/admin/securite', label: t('admin.layout.navSecurite'), icon: SecurityShield },
@@ -150,6 +151,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     '/admin/demandes-contact': {
       title: t('admin.layout.pageMeta.demandesTitle'),
       subtitle: t('admin.layout.pageMeta.demandesSubtitle'),
+    },
+    '/admin/equipe': {
+      title: t('admin.layout.navEquipe'),
+      subtitle: t('admin.layout.pageMeta.equipeSubtitle'),
     },
     '/admin/avis-etablissements': {
       title: t('admin.layout.pageMeta.avisEtablissementsTitle'),
