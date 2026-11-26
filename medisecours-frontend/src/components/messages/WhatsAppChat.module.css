@@ -417,3 +417,17 @@
 .locationSection { margin-top: 14px; font-size: 12px; color: #8696a0; text-transform: uppercase; letter-spacing: .5px; padding: 0 8px; }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* Correction mobile placée en fin de feuille : elle doit battre les règles
+   de base (.railPane, .listTitleRow, .dashboardLink) définies plus haut. */
+@media (max-width: 700px) {
+  .shell { grid-template-columns: 1fr !important; }
+  .railPane, .railPane.mobileHidden { display: none !important; }
+  .listTitleRow { display: none !important; }
+  .dashboardLink { display: none !important; }
+  .listPane.mobileHidden { display: none !important; }
+  .chatPane.mobileHiddenChat { display: none !important; }
+  .listHeader { padding: 4px 10px 8px !important; }
+  .convItem { padding: 10px 12px !important; }
+  .composer { padding: 8px 10px calc(8px + env(safe-area-inset-bottom)) !important; }
+}
