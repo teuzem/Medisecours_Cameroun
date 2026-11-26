@@ -106,9 +106,9 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, on
                     <span style={{ fontSize: 14, color: '#111b21' }}>{c.displayName || `${c.prenom ?? ''} ${c.nom ?? ''}`}</span>
                   </button>
                 ))}
-                <div className={mobileStyles.sectionTitle}>{t('messaging.contactsOnApp', 'Contacts sur MediSecours+')}</div>
               </>
             )}
+            <div className={mobileStyles.sectionTitle}>{t('messaging.contactsOnApp', 'Contacts sur MediSecours+')}</div>
           </div>
         )}
 
@@ -117,7 +117,7 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, on
           {!loading && filtered.length === 0 && <p style={{ color: '#667781', fontSize: 13 }}>{t('messaging.noContact', 'Aucun contact disponible.')}</p>}
           {grouped.map(([letter, list]) => (
             <div key={letter}>
-              <div style={{ color: '#667781', fontSize: 12, fontWeight: 600, padding: '12px 8px 6px' }}>{letter}</div>
+              <div data-letter={letter} style={{ color: '#667781', fontSize: 12, fontWeight: 600, padding: '12px 8px 6px' }}>{letter}</div>
               {list.map((c) => (
                 <button key={c.id} onClick={() => selected.length || canCreateGroup ? toggle(c.id) : onDirect(c)}
                   style={{
@@ -139,6 +139,16 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, on
             </div>
           ))}
         </div>
+        </div>
+
+        <div className={mobileStyles.alphabetIndex}>
+          {['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')].map((letter) => (
+            <button key={letter}
+              onClick={() => document.querySelector(`[data-letter="${letter}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              style={{ border: 'none', background: 'transparent', color: 'inherit', cursor: 'pointer', padding: '1px 2px', fontSize: 10, fontWeight: 700 }}>
+              {letter}
+            </button>
+          ))}
         </div>
 
         {selected.length > 0 && (

@@ -287,6 +287,7 @@
     "communityHint": "Tous les patients, médecins et personnels de votre établissement.",
     "includeWholeBase": "Inclure toute la plateforme",
     "broadcastHint": "Votre audience est sélectionnée automatiquement selon votre rôle.",
-    "create": "Créer"
+    "create": "Créer",
+    "communities": "Communautés"
   }
 }

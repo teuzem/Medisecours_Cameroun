@@ -287,6 +287,7 @@
     "communityHint": "All patients, doctors and staff of your establishment.",
     "includeWholeBase": "Include the whole platform",
     "broadcastHint": "Your audience is selected automatically based on your role.",
-    "create": "Create"
+    "create": "Create",
+    "communities": "Communities"
   }
 }

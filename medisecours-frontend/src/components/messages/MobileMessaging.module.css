@@ -107,7 +107,7 @@
 
 .selectionBar {
   position: fixed;
-  bottom: 0;
+  bottom: 74px;
   left: 0;
   right: 0;
   z-index: 70;
@@ -167,7 +167,27 @@
   padding: 20px;
   overflow-y: auto;
 }
+.alphabetIndex {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 3px;
+  max-height: 70%;
+  overflow: hidden;
+  color: #00a884;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
 .sheetPanel {
+  position: relative;
   width: min(500px, 100%);
   max-height: min(720px, 92dvh);
   display: flex;

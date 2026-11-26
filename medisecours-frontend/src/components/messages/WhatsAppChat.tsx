@@ -915,7 +915,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             <Phone size={23} /> <span>{t('messaging.calls', 'Appels')}</span>
           </button>
           <button className={mobileStyles.navItem} onClick={() => { setFilter('groupes'); setShowArchived(false) }}>
-            <UsersRound size={23} /> <span>{t('messaging.groups', 'Groupes')}</span>
+            <UsersRound size={23} /> <span>{t('messaging.communities', 'Communautés')}</span>
           </button>
           <button className={`${mobileStyles.navItem} ${mobileStyles.navActive}`} onClick={() => { setFilter('toutes'); setMobileChat(false) }}>
             <span style={{ position: 'relative' }}><MessageCircle size={23} />{unreadTotal > 0 && <span className={styles.railBadge}>{unreadTotal}</span>}</span>
