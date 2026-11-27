@@ -428,6 +428,14 @@
   .listPane.mobileHidden { display: none !important; }
   .chatPane.mobileHiddenChat { display: none !important; }
   .listHeader { padding: 4px 10px 8px !important; }
+  .addBtn { width: 52px !important; height: 52px !important; }
+  .searchRow { border-radius: 12px !important; padding: 10px 14px !important; }
+  .filterChip { background: #fff !important; border: 1px solid #d9dee1 !important; font-size: 14px !important; padding: 7px 14px !important; }
+  .filterChipActive { background: #d9fdd3 !important; border-color: #d9fdd3 !important; color: #075e54 !important; }
   .convItem { padding: 10px 12px !important; }
+  .convName { font-size: 15.5px !important; }
+  .convPreview { font-size: 14px !important; }
+  .convTime { font-size: 12px !important; }
+  .unreadBadge { min-width: 20px !important; height: 20px !important; }
   .composer { padding: 8px 10px calc(8px + env(safe-area-inset-bottom)) !important; }
 }

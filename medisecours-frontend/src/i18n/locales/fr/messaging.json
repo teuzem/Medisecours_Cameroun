@@ -172,7 +172,7 @@
     "calls": "Appels",
     "status": "Statuts",
     "groups": "Groupes",
-    "profile": "Mon profil",
+    "profile": "Vous",
     "mediaLibrary": "Médias",
     "backToDashboard": "Retourner à votre Dashboard",
     "today": "Aujourd'hui",
@@ -288,6 +288,7 @@
     "includeWholeBase": "Inclure toute la plateforme",
     "broadcastHint": "Votre audience est sélectionnée automatiquement selon votre rôle.",
     "create": "Créer",
-    "communities": "Communautés"
+    "communities": "Communautés",
+    "archived": "Archivées"
   }
 }

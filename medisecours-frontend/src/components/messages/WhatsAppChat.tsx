@@ -854,7 +854,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           {!convSelectMode && (
             <button onClick={() => setShowArchived((v) => !v)} style={{ display: 'flex', alignItems: 'center', gap: 14, width: '100%', padding: '12px 14px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left', color: '#111b21' }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg>
-              <span style={{ flex: 1, fontSize: 14 }}>{t('messaging.archive', 'Archivées')}</span>
+              <span style={{ flex: 1, fontSize: 14 }}>{t('messaging.archived', 'Archivées')}</span>
               <span style={{ fontSize: 12, color: '#667781' }}>{archivedConvs.length}</span>
             </button>
           )}

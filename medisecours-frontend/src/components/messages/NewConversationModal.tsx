@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, CalendarDays, Radio, Search, Users, UsersRound, UserPlus, X } from 'lucide-react'
 import api from '@/api/axios'
+import { useAuth } from '@/hooks/useAuth'
 import UserAvatar from './UserAvatar'
 import styles from './WhatsAppChat.module.css'
 import mobileStyles from './MobileMessaging.module.css'
@@ -35,6 +36,8 @@ type Props = {
 
 export default function NewConversationModal({ onClose, onDirect, onNewGroup, onNewEvent, onNewContact, onNewCommunity, onNewBroadcast, canCreateGroup, canCreateCommunity, canBroadcast, frequent = [] }: Props) {
   const { t } = useTranslation()
+  const { user } = useAuth()
+  const username = (user?.prenom ?? user?.email?.split('@')[0] ?? 'vous').toString().toLowerCase().replace(/\s+/g, '')
   const [q, setQ] = useState('')
   const [contacts, setContacts] = useState<Contact[]>([])
   const [loading, setLoading] = useState(true)
@@ -95,6 +98,13 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, on
               {canBroadcast && <Action icon={<Radio size={20} color="#fff" />} label={t('messaging.newBroadcast', 'Nouvelle diffusion')} onClick={() => { onClose(); onNewBroadcast?.() }} />}
               {onNewEvent && <Action icon={<CalendarDays size={20} color="#fff" />} label={t('messaging.attachEvent', 'Événement')} onClick={() => { onClose(); onNewEvent() }} />}
             </div>
+
+            {!q && (
+              <button onClick={onClose} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '8px 12px', border: 'none', background: 'transparent', borderRadius: 8, cursor: 'pointer', textAlign: 'left' }}>
+                <UserAvatar user={user as any} size={42} />
+                <span style={{ fontSize: 14, color: '#111b21' }}>@{username} ({t('messaging.you', 'Vous')})</span>
+              </button>
+            )}
 
             {frequent.length > 0 && !q && (
               <>
