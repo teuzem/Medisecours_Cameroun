@@ -19,7 +19,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity]
 #[ORM\Table(name: 'horaire_service_regle')]
 #[ORM\Index(name: 'IDX_HORAIRE_REGLE_CENTRE', columns: ['centre_id'])]
-final class HoraireServiceRegle
+class HoraireServiceRegle
 {
     public const PORTEE_TOUS = 'TOUS';
     public const PORTEE_GROUPE = 'GROUPE';

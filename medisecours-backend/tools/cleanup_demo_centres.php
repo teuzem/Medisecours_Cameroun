@@ -23,7 +23,9 @@ require $root . '/vendor/autoload.php';
 $apply = in_array('--apply', $argv ?? [], true);
 $extra = array_filter(array_map('intval', explode(',', (string) (getenv('KEEP_CENTRE_IDS') ?: ''))));
 
-$kernel = new App\Kernel('dev', true);
+$environment = getenv('APP_ENV') ?: ($_ENV['APP_ENV'] ?? ($_SERVER['APP_ENV'] ?? 'prod'));
+$debug = filter_var(getenv('APP_DEBUG') ?: ($_ENV['APP_DEBUG'] ?? ($_SERVER['APP_DEBUG'] ?? false)), FILTER_VALIDATE_BOOLEAN);
+$kernel = new App\Kernel($environment, $debug);
 $kernel->boot();
 $conn = $kernel->getContainer()->get('doctrine')->getConnection();
 

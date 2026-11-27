@@ -19,7 +19,9 @@ $root = dirname(__DIR__);
 require $root . '/vendor/autoload.php';
 (new Symfony\Component\Dotenv\Dotenv())->bootEnv($root . '/.env');
 
-$kernel = new App\Kernel('dev', true);
+$environment = getenv('APP_ENV') ?: ($_ENV['APP_ENV'] ?? ($_SERVER['APP_ENV'] ?? 'prod'));
+$debug = filter_var(getenv('APP_DEBUG') ?: ($_ENV['APP_DEBUG'] ?? ($_SERVER['APP_DEBUG'] ?? false)), FILTER_VALIDATE_BOOLEAN);
+$kernel = new App\Kernel($environment, $debug);
 $kernel->boot();
 $em = $kernel->getContainer()->get('doctrine')->getManager();
 $hasher = new Symfony\Component\PasswordHasher\Hasher\NativePasswordHasher();

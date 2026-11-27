@@ -13,7 +13,9 @@ $root = dirname(__DIR__);
 require $root . '/vendor/autoload.php';
 (new Symfony\Component\Dotenv\Dotenv())->bootEnv($root . '/.env');
 
-$kernel = new App\Kernel('dev', true);
+$environment = getenv('APP_ENV') ?: ($_ENV['APP_ENV'] ?? ($_SERVER['APP_ENV'] ?? 'prod'));
+$debug = filter_var(getenv('APP_DEBUG') ?: ($_ENV['APP_DEBUG'] ?? ($_SERVER['APP_DEBUG'] ?? false)), FILTER_VALIDATE_BOOLEAN);
+$kernel = new App\Kernel($environment, $debug);
 $kernel->boot();
 $conn = $kernel->getContainer()->get('doctrine')->getConnection();
 
@@ -68,6 +70,13 @@ try {
     }
 
     if ($userIds !== []) {
+        // Certaines relations n'ont pas de ON DELETE (messages, consultations,
+        // prescriptions, médias) : on les détache ou on les supprime d'abord.
+        $conn->executeStatement("UPDATE consultation SET medecin_id = NULL WHERE medecin_id IN ($inUsers)", $paramsUsers);
+        $conn->executeStatement("DELETE FROM prescription WHERE patient_id IN ($inUsers) OR medecin_id IN ($inUsers)", array_merge($paramsUsers, $paramsUsers));
+        $conn->executeStatement("DELETE FROM consultation WHERE patient_id IN ($inUsers)", $paramsUsers);
+        $conn->executeStatement("DELETE FROM message WHERE expediteur_id IN ($inUsers)", $paramsUsers);
+        $conn->executeStatement("UPDATE media_object SET uploaded_by_id = NULL WHERE uploaded_by_id IN ($inUsers)", $paramsUsers);
         $conn->executeStatement("DELETE FROM push_subscription WHERE user_id IN ($inUsers)", $paramsUsers);
         $conn->executeStatement("DELETE FROM notification WHERE recipient_id IN ($inUsers)", $paramsUsers);
         $conn->executeStatement("DELETE FROM affiliation_medecin WHERE medecin_id IN ($inUsers)", $paramsUsers);

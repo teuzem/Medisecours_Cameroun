@@ -22,7 +22,7 @@ use Doctrine\ORM\Mapping as ORM;
     uniqueConstraints: [new ORM\UniqueConstraint(name: 'UNIQ_VISITE_HORAIRE_CENTRE_SERVICE', columns: ['centre_id', 'service'])]
 )]
 #[ORM\Index(name: 'IDX_VISITE_HORAIRE_CENTRE', columns: ['centre_id'])]
-final class VisiteHoraire
+class VisiteHoraire
 {
     private const TIME_PATTERN = '/^([01]\d|2[0-3]):[0-5]\d$/';
 
