@@ -301,6 +301,15 @@ class SeedMessagingFullCommand extends Command
                     $msg = $this->message($conv, $author, $text, Message::TYPE_TEXTE, ['kind' => 'seed'], $status, '-' . (60 - $k * 5) . ' minutes');
                     if ($k === 0) { $conv->setDernierMessage($msg); }
                 }
+                // Conversation archivée réaliste : 14 messages non lus de la veille.
+                if ($di === 0 && $i === 9) {
+                    $last = null;
+                    for ($k = 1; $k <= 14; $k++) {
+                        $last = $this->message($conv, $patient, 'Message non lu ' . $k, Message::TYPE_TEXTE, ['kind' => 'seed'], Message::STATUT_ENVOYE, '-1 day');
+                    }
+                    if ($last instanceof Message) { $conv->setDernierMessage($last); }
+                    $conv->setUpdatedAt(new \DateTimeImmutable('-1 day'));
+                }
             }
         }
 

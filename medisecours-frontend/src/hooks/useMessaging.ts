@@ -54,6 +54,7 @@ export interface ChatConversation {
   estEpingle?: boolean
   titre?: string | null
   contexteLabel?: string
+  archiveAt?: string | null
   updatedAt?: string
   etablissement?: { id: number; nom: string } | null
   participants: Array<{

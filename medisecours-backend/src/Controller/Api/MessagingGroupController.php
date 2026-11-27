@@ -56,25 +56,9 @@ class MessagingGroupController extends AbstractController
         $user = $this->requireUser();
         $q = trim((string) $request->query->get('q', ''));
         $centre = $this->resolveCentre($user, $request);
-        $users = [];
-
-        if ($user instanceof Patient) {
-            // Un patient ne peut contacter que les professionnels ayant une
-            // relation de soin active avec lui.
-            $users = $this->professionalsForPatient($user);
-        } elseif ($user instanceof Medecin) {
-            $users = $this->patientsForMedecin($user);
-            $users = array_merge($users, $this->colleaguesForMedecin($user));
-        } elseif ($user instanceof PersonnelSante) {
-            $users = $this->patientsForPersonnel($user);
-            $users = array_merge($users, $this->colleaguesForPersonnel($user));
-        } elseif ($user->isPlatformAdmin() || in_array('ROLE_ETABLISSEMENT', $user->getRoles(), true)) {
-            if ($centre !== null) {
-                $users = $this->allEstablishmentMembers($centre);
-            }
-        }
 
         // Déduplication et tri alphabétique.
+        $users = $this->allowedContacts($user, $centre);
         $seen = [];
         $items = [];
         foreach ($users as $candidate) {
@@ -102,6 +86,91 @@ class MessagingGroupController extends AbstractController
             'total' => count($items),
             'canCreateGroup' => $this->canCreateGroup($user),
             'centre' => $centre ? ['id' => $centre->getId(), 'nom' => $centre->getNom()] : null,
+        ]);
+    }
+
+    /**
+     * Ouvre la conversation avec un contact, ou la crée au premier échange.
+     * Le destinataire doit figurer dans la liste des contacts autorisés par rôle.
+     */
+    #[Route('/api/messaging/direct', name: 'api_messaging_direct_start', methods: ['POST'])]
+    public function startDirect(Request $request): JsonResponse
+    {
+        $user = $this->requireUser();
+        $targetId = trim((string) ($request->toArray()['userId'] ?? ''));
+        if ($targetId === '') {
+            throw new BadRequestHttpException('Contact obligatoire.');
+        }
+        $target = $this->em->getRepository(User::class)->find($targetId);
+        if (!$target instanceof User || $target->getId()->toString() === $user->getId()->toString()) {
+            throw new BadRequestHttpException('Contact introuvable.');
+        }
+        if (!$target->isActif()) {
+            throw new AccessDeniedHttpException('Ce contact n’est plus disponible.');
+        }
+
+        $centre = $this->resolveCentre($user, $request);
+        $allowed = $this->allowedContacts($user, $centre);
+        $allowedIds = array_map(static fn (User $candidate): string => (string) $candidate->getId(), $allowed);
+        if (!in_array($targetId, $allowedIds, true)) {
+            throw new AccessDeniedHttpException('Votre rôle ne vous autorise pas à discuter avec ce contact.');
+        }
+
+        $pairKey = ConversationRepository::pairKey($user, $target);
+        $this->conversations->acquirePairLock($pairKey);
+        try {
+            $existing = $this->conversations->findOneBy(['pairKey' => $pairKey])
+                ?? $this->conversations->findExactParticipants($user, $target);
+            if ($existing instanceof Conversation) {
+                if ($existing->getPairKey() === null) {
+                    $existing->setPairKey($pairKey);
+                    $this->em->flush();
+                }
+                return new JsonResponse(['conversation' => $this->serializeConversation($existing), 'created' => false]);
+            }
+
+            $conversation = (new Conversation())
+                ->setType(Conversation::TYPE_DIRECT_SOINS)
+                ->setTitre(trim(($target->getPrenom() ?? '') . ' ' . ($target->getNom() ?? '')))
+                ->setPairKey($pairKey)
+                ->setContexteKey('direct|' . $pairKey)
+                ->setContexteKeyLabel('Discussion')
+                ->setEtablissement($centre)
+                ->setShareToken(bin2hex(random_bytes(16)));
+            foreach ([$user, $target] as $member) {
+                $conversation->addParticipant($member);
+                $conversation->addParticipantRow((new ConversationParticipant())
+                    ->setConversation($conversation)
+                    ->setUser($member)
+                    ->setRole(ConversationParticipant::ROLE_MEMBRE));
+            }
+            $this->em->persist($conversation);
+            $this->em->flush();
+            $this->alerts->groupCreated($conversation, $user, $target);
+
+            return new JsonResponse(['conversation' => $this->serializeConversation($conversation), 'created' => true], 201);
+        } finally {
+            $this->conversations->releasePairLock($pairKey);
+        }
+    }
+
+    /** Bascule l'archivage d'une conversation pour l'utilisateur courant. */
+    #[Route('/api/messaging/conversations/{id}/archive', name: 'api_messaging_archive', methods: ['PATCH'], requirements: ['id' => '\d+'])]
+    public function setArchived(int $id, Request $request): JsonResponse
+    {
+        $user = $this->requireUser();
+        $conversation = $this->em->getRepository(Conversation::class)->find($id);
+        if (!$conversation instanceof Conversation || !$conversation->getParticipants()->contains($user)) {
+            throw new AccessDeniedHttpException('Conversation introuvable.');
+        }
+
+        $archive = (bool) ($request->toArray()['archive'] ?? true);
+        $conversation->setArchiveAt($archive ? new \DateTimeImmutable() : null);
+        $this->em->flush();
+
+        return new JsonResponse([
+            'id' => $conversation->getId(),
+            'archiveAt' => $conversation->getArchiveAt()?->format('c'),
         ]);
     }
 
@@ -308,6 +377,8 @@ class MessagingGroupController extends AbstractController
                 'id' => $c->getDernierMessage()->getId(),
                 'contenu' => $c->getDernierMessage()->getContenu(),
                 'typeMessage' => $c->getDernierMessage()->getTypeMessage(),
+                'statut' => $c->getDernierMessage()->getStatut(),
+                'expediteurId' => (string) $c->getDernierMessage()->getExpediteur()?->getId(),
                 'createdAt' => $c->getDernierMessage()->getCreatedAt()?->format('c'),
             ] : null;
             $items[] = $data;
@@ -386,16 +457,16 @@ class MessagingGroupController extends AbstractController
     /** @return list<User> */
     private function professionalsForPatient(Patient $patient): array
     {
-        $rows = $this->em->createQueryBuilder()
-            ->select('DISTINCT c.medecin')
-            ->from(Consultation::class, 'c')
-            ->where('c.patient = :patient')
-            ->andWhere('c.medecin IS NOT NULL')
-            ->setParameter('patient', $patient)
-            ->getQuery()
-            ->getResult();
-
-        $users = array_values(array_filter($rows, static fn ($u): bool => $u instanceof User));
+        $users = [];
+        $seen = [];
+        foreach ($this->em->getRepository(Consultation::class)->findBy(['patient' => $patient]) as $consultation) {
+            $doctor = $consultation->getMedecin();
+            if (!$doctor instanceof User || !$doctor->isActif() || isset($seen[$doctor->getId()->toString()])) {
+                continue;
+            }
+            $seen[$doctor->getId()->toString()] = true;
+            $users[] = $doctor;
+        }
         foreach ($this->em->getRepository(PersonnelSante::class)->findBy(['statutValidation' => 'VALIDE'], null, 100) as $staff) {
             if ($staff->getEtablissement() !== null) {
                 $users[] = $staff;
@@ -553,6 +624,7 @@ class MessagingGroupController extends AbstractController
                 ];
             }, $c->getParticipants()->toArray()),
             'createdAt' => $c->getCreatedAt()?->format('c'),
+            'archiveAt' => $c->getArchiveAt()?->format('c'),
             'nonLues' => $this->unreadCount($c),
         ];
     }
@@ -576,6 +648,25 @@ class MessagingGroupController extends AbstractController
             ->setParameter('statut', Message::STATUT_LU)
             ->getQuery()
             ->getSingleScalarResult();
+    }
+
+    /** @return User[] Contacts autorisés par le rôle et le périmètre de soin. */
+    private function allowedContacts(User $user, ?CentreDeSante $centre): array
+    {
+        if ($user instanceof Patient) {
+            return $this->professionalsForPatient($user);
+        }
+        if ($user instanceof Medecin) {
+            return array_merge($this->patientsForMedecin($user), $this->colleaguesForMedecin($user));
+        }
+        if ($user instanceof PersonnelSante) {
+            return array_merge($this->patientsForPersonnel($user), $this->colleaguesForPersonnel($user));
+        }
+        if (($user->isPlatformAdmin() || in_array('ROLE_ETABLISSEMENT', $user->getRoles(), true)) && $centre !== null) {
+            return $this->allEstablishmentMembers($centre);
+        }
+
+        return [];
     }
 
     private function requireUser(): User

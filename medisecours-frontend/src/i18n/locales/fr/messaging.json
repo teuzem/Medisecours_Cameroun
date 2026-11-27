@@ -289,6 +289,14 @@
     "broadcastHint": "Votre audience est sélectionnée automatiquement selon votre rôle.",
     "create": "Créer",
     "communities": "Communautés",
-    "archived": "Archivées"
+    "archived": "Archivées",
+    "archivedIntro": "Ces discussions restent archivées lorsque vous recevez de nouveaux messages. Pour modifier cette option, accédez à",
+    "archivedIntroSettings": "Paramètres > Discussions",
+    "archivedIntroEnd": "sur votre téléphone.",
+    "archiveDone": "Discussion archivée.",
+    "unarchiveDone": "Discussion restaurée.",
+    "unarchive": "Désarchiver",
+    "noArchived": "Aucune discussion archivée.",
+    "yesterday": "Hier"
   }
 }

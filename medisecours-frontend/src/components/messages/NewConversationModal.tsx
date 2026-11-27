@@ -42,6 +42,7 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, on
   const [contacts, setContacts] = useState<Contact[]>([])
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState<string[]>([])
+  const [groupMode, setGroupMode] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -77,13 +78,13 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, on
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '16px 18px', borderBottom: '1px solid #e9edef', flexShrink: 0 }}>
           <button className={styles.iconBtn} onClick={onClose}><ArrowLeft size={22} /></button>
           <h3 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: '#111b21' }}>
-            {selected.length ? t('messaging.selectMembers', 'Ajouter des membres au groupe') : t('messaging.newConversation', 'Nouvelle discussion')}
+            {groupMode ? t('messaging.selectMembers', 'Ajouter des membres au groupe') : t('messaging.newConversation', 'Nouvelle discussion')}
           </h3>
-          {selected.length > 0 && <button className={styles.iconBtn} onClick={() => setSelected([])}><X size={20} /></button>}
+          {groupMode && <button className={styles.iconBtn} onClick={() => { setGroupMode(false); setSelected([]) }}><X size={20} /></button>}
         </div>
 
         <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain' }}>
-        {selected.length === 0 && (
+        {!groupMode && (
           <div style={{ padding: '12px 16px 8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, border: '2px solid #00a884', borderRadius: 24, padding: '10px 14px' }}>
               <Search size={19} color="#8696a0" />
@@ -92,7 +93,7 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, on
             </div>
 
             <div style={{ marginTop: 14 }}>
-              {canCreateGroup && <Action icon={<Users size={20} color="#fff" />} label={t('messaging.newGroup', 'Nouveau groupe')} onClick={() => onNewGroup([], false)} />}
+              {canCreateGroup && <Action icon={<Users size={20} color="#fff" />} label={t('messaging.newGroup', 'Nouveau groupe')} onClick={() => { setSelected([]); setGroupMode(true) }} />}
               {canCreateGroup && <Action icon={<UserPlus size={20} color="#fff" />} label={t('messaging.newContact', 'Nouveau contact')} onClick={() => { if (onNewContact) { onClose(); onNewContact() } else document.querySelector<HTMLInputElement>('[data-contact-search]')?.focus() }} />}
               {canCreateCommunity && <Action icon={<UsersRound size={20} color="#fff" />} label={t('messaging.newCommunity', 'Nouvelle communauté')} onClick={() => { onClose(); onNewCommunity?.() }} />}
               {canBroadcast && <Action icon={<Radio size={20} color="#fff" />} label={t('messaging.newBroadcast', 'Nouvelle diffusion')} onClick={() => { onClose(); onNewBroadcast?.() }} />}
@@ -110,8 +111,8 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, on
               <>
                 <div className={mobileStyles.sectionTitle}>{t('messaging.frequentContacts', 'Contacts fréquents')}</div>
                 {frequent.slice(0, 6).map((c) => (
-                  <button key={`freq-${c.id}`} onClick={() => (selected.length || canCreateGroup) ? toggle(c.id) : onDirect(c)}
-                    style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '8px 12px', border: 'none', background: selected.includes(c.id) ? '#eef7f3' : 'transparent', borderRadius: 8, cursor: 'pointer', textAlign: 'left' }}>
+                  <button key={`freq-${c.id}`} onClick={() => onDirect(c)}
+                    style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '8px 12px', border: 'none', background: 'transparent', borderRadius: 8, cursor: 'pointer', textAlign: 'left' }}>
                     <UserAvatar user={c as any} size={40} />
                     <span style={{ fontSize: 14, color: '#111b21' }}>{c.displayName || `${c.prenom ?? ''} ${c.nom ?? ''}`}</span>
                   </button>
@@ -123,13 +124,14 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, on
         )}
 
         <div style={{ padding: '6px 16px 16px' }}>
+          {groupMode && <div className={mobileStyles.sectionTitle}>{t('messaging.contactsOnApp', 'Contacts sur MediSecours+')}</div>}
           {loading && <p style={{ color: '#667781', fontSize: 13 }}>{t('common.loading', 'Chargement…')}</p>}
           {!loading && filtered.length === 0 && <p style={{ color: '#667781', fontSize: 13 }}>{t('messaging.noContact', 'Aucun contact disponible.')}</p>}
           {grouped.map(([letter, list]) => (
             <div key={letter}>
               <div data-letter={letter} style={{ color: '#667781', fontSize: 12, fontWeight: 600, padding: '12px 8px 6px' }}>{letter}</div>
               {list.map((c) => (
-                <button key={c.id} onClick={() => selected.length || canCreateGroup ? toggle(c.id) : onDirect(c)}
+                <button key={c.id} onClick={() => groupMode ? toggle(c.id) : onDirect(c)}
                   style={{
                     display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '10px 12px',
                     border: 'none', borderRadius: 8, background: selected.includes(c.id) ? '#eef7f3' : 'transparent',
@@ -161,7 +163,7 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, on
           ))}
         </div>
 
-        {selected.length > 0 && (
+        {groupMode && selected.length > 0 && (
           <div style={{ padding: 12, borderTop: '1px solid #e9edef', display: 'flex', justifyContent: 'flex-end', flexShrink: 0 }}>
             <button onClick={() => onNewGroup(contacts.filter((c) => selected.includes(c.id)), false)}
               style={{ border: 'none', background: '#00a884', color: '#fff', borderRadius: 24, padding: '10px 22px', fontWeight: 600, cursor: 'pointer' }}>

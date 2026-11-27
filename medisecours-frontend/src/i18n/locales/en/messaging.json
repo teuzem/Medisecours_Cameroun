@@ -289,6 +289,14 @@
     "broadcastHint": "Your audience is selected automatically based on your role.",
     "create": "Create",
     "communities": "Communities",
-    "archived": "Archived"
+    "archived": "Archived",
+    "archivedIntro": "These chats stay archived when you receive new messages. To change this option, go to",
+    "archivedIntroSettings": "Settings > Chats",
+    "archivedIntroEnd": "on your phone.",
+    "archiveDone": "Chat archived.",
+    "unarchiveDone": "Chat restored.",
+    "unarchive": "Unarchive",
+    "noArchived": "No archived chats.",
+    "yesterday": "Yesterday"
   }
 }

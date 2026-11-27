@@ -5,7 +5,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  BellOff, CalendarPlus, ChevronRight, Download, Info, Link2, Paintbrush,
+  ArchiveRestore, BellOff, CalendarPlus, ChevronRight, Download, Info, Link2, Paintbrush,
   Search, Star, Trash2, UserCheck, Users, X,
 } from 'lucide-react'
 
@@ -13,6 +13,8 @@ type Props = {
   isGroup?: boolean
   muted: boolean
   favorite: boolean
+  archived?: boolean
+  onToggleArchive?: () => void
   onToggleMute: () => void
   onToggleFavorite: () => void
   onSelectMessages: () => void
@@ -54,6 +56,7 @@ export default function ChatHeaderMenu(p: Props) {
             <Item icon={<ClockIcon />} label={t('messaging.ephemeralMessages', 'Messages éphémères')} onClick={() => run(p.onToggleMute)} />
             <Item icon={<Paintbrush size={18} />} label={t('messaging.chatTheme', 'Thème de la discussion')} onClick={() => run(p.onTheme)} />
             <Item icon={<Star size={18} />} label={p.favorite ? t('messaging.removeFavorite', 'Retirer des favoris') : t('messaging.addFavorite', 'Ajouter aux favoris')} onClick={() => { p.onToggleFavorite(); setSubmenu(null) }} />
+            {p.archived && p.onToggleArchive && <Item icon={<ArchiveRestore size={18} />} label={t('messaging.unarchive', 'Désarchiver')} onClick={() => run(p.onToggleArchive!)} />}
             <Item icon={<Link2 size={18} />} label={t('messaging.addToList', 'Ajouter à la liste')} onClick={() => run(p.onAddToList)} />
             <Item icon={<Download size={18} />} label={t('messaging.exportChat', 'Exporter la discussion')} onClick={() => run(p.onExport)} />
             <Item icon={<X size={18} />} label={t('messaging.closeChat', 'Fermer la discussion')} onClick={() => run(p.onCloseChat)} />
