@@ -22,6 +22,7 @@ import {
   PenLine,
   Settings,
   Siren,
+  Stethoscope,
   Star,
   Syringe,
   Video,
@@ -61,6 +62,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/patient', key: 'tableauDeBord', icon: LayoutDashboard, exact: true },
       { href: '/patient/consultations', key: 'consultations', icon: CalendarClock },
+      { href: '/patient/consultations-presentielles', key: 'consultationsPresentielles', icon: Stethoscope },
   { href: '/patient/teleconsultation', key: 'teleconsultation.nav.patient', icon: Video },
       { href: '/patient/dossier', key: 'dossier', icon: FolderHeart },
       { href: '/patient/prescriptions', key: 'prescriptions', icon: ClipboardList },
@@ -92,6 +94,7 @@ const NAV_GROUPS: NavGroup[] = [
 const PAGE_TITLES: Record<string, string> = {
   '/patient': 'tableauDeBord',
   '/patient/consultations': 'consultations',
+  '/patient/consultations-presentielles': 'consultationsPresentielles',
   '/patient/dossier': 'dossier',
   '/patient/prescriptions': 'prescriptions',
   '/patient/maternite': 'maternite',

@@ -17,6 +17,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Ambulance,
+  Cross,
   Database,
   Footprints,
   Home,
@@ -151,6 +153,9 @@ const TYPE_ICONS: Record<string, typeof Car> = {
   pharmacie: Pill,
   laboratoire: FlaskConical,
   centre_specialise: Building2,
+  poste_de_sante: Cross,
+  clinique_mobile: Ambulance,
+  autre: Building2,
 }
 
 const PLACE_META: Record<PlaceKey, { icon: typeof Home; labelKey: string }> = {
@@ -366,34 +371,33 @@ export default function CartePage() {
   const [isTracking, setIsTracking] = useState(false)
   const [sosOpen, setSosOpen] = useState(false)
   const [sosEtablissement, setSosEtablissement] = useState<{ id: number; nom: string } | null>(null)
-  const [favorites, setFavorites] = useState<number[]>(() => readFavorites())
-  const [recentIds, setRecentIds] = useState<number[]>(() => readRecentCentres())
-  const [basemap, setBasemap] = useState<BasemapMode>(() => {
-    if (typeof window === 'undefined') return 'plan'
-    let stored: string | null = null
-    try {
-      stored = window.localStorage.getItem(BASEMAP_STORAGE_KEY)
-    } catch {
-      // Stockage refusé sur cet appareil : fond par défaut.
-    }
-    return stored === 'plan' || stored === 'satellite' || stored === 'relief' ? stored : 'plan'
-  })
+  const [favorites, setFavorites] = useState<number[]>([])
+  const [recentIds, setRecentIds] = useState<number[]>([])
+  const [basemap, setBasemap] = useState<BasemapMode>('plan')
   const [trafficOn, setTrafficOn] = useState(false)
   const [transitOn, setTransitOn] = useState(false)
   const [cyclingOn, setCyclingOn] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
-  const [searchQueries, setSearchQueries] = useState<string[]>(() =>
-    typeof window === 'undefined' ? [] : readJson<string[]>(QUERIES_STORAGE_KEY, []),
-  )
-  const [savedPlaces, setSavedPlaces] = useState<Partial<Record<PlaceKey, SavedPlace>>>(() =>
-    typeof window === 'undefined' ? {} : readJson<Partial<Record<PlaceKey, SavedPlace>>>(PLACES_STORAGE_KEY, {}),
-  )
+  const [searchQueries, setSearchQueries] = useState<string[]>([])
+  const [savedPlaces, setSavedPlaces] = useState<Partial<Record<PlaceKey, SavedPlace>>>({})
   const [editingPlace, setEditingPlace] = useState<PlaceKey | null>(null)
   const [placeDraft, setPlaceDraft] = useState('')
   const [flyTarget, setFlyTarget] = useState<{ lat: number; lng: number } | null>(null)
   const remoteFilterActive = useRef(false)
   const sharedCentreHandled = useRef(false)
   const searchShellRef = useRef<HTMLDivElement | null>(null)
+
+  // Le stockage local n'existe que côté navigateur : le lire après montage
+  // évite un rendu serveur/client différent (erreur d'hydratation).
+  useEffect(() => {
+    setSearchQueries(readJson<string[]>(QUERIES_STORAGE_KEY, []))
+    setSavedPlaces(readJson<Partial<Record<PlaceKey, SavedPlace>>>(PLACES_STORAGE_KEY, {}))
+    setFavorites(readFavorites())
+    setRecentIds(readRecentCentres())
+    let stored: string | null = null
+    try { stored = window.localStorage.getItem(BASEMAP_STORAGE_KEY) } catch { /* stockage refusé */ }
+    if (stored === 'plan' || stored === 'satellite' || stored === 'relief') setBasemap(stored)
+  }, [])
 
   // Préférences locales : fond de carte persisté
   useEffect(() => {
@@ -892,7 +896,7 @@ export default function CartePage() {
       </div>
 
       <div className="maps-search-shell" ref={searchShellRef}>
-        <div className="pointer-events-auto flex w-full max-w-2xl items-center gap-2 bg-transparent px-1 py-1">
+        <div className="maps-search-bar pointer-events-auto flex w-full max-w-2xl items-center gap-2 bg-transparent px-1 py-1">
           <button type="button" onClick={() => setMenuOpen(true)} aria-expanded={menuOpen} aria-controls="maps-navigation-menu" aria-label={t('visitor.carte.menuOpen')} className="maps-search-menu-button grid h-10 w-10 shrink-0 place-items-center rounded text-slate-600 hover:bg-slate-100"><Menu className="h-5 w-5" /></button>
           <input
             value={searchQuery}
@@ -1031,13 +1035,15 @@ export default function CartePage() {
                   const Icon = TYPE_ICONS[centre.type] ?? MapPin
                   return (
                     <button key={centre.id} type="button" className="maps-search-row" onClick={() => selectSuggestion(centre)}>
-                      <Icon className="h-4 w-4 shrink-0" style={{ color: FACILITY_COLORS[centre.type] ?? '#64748B' }} />
-                      <span className="min-w-0 flex-1 text-left">
-                        <span className="block truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{centre.nom}</span>
-                        <span className="block truncate text-xs text-slate-500">{[centre.quartier, centre.ville].filter(Boolean).join(', ') || centre.adresse}</span>
+                      <span className="maps-search-type-icon" style={{ background: `${FACILITY_COLORS[centre.type] ?? '#009EDB'}1A`, color: FACILITY_COLORS[centre.type] ?? '#009EDB' }}>
+                        <Icon aria-hidden="true" />
+                      </span>
+                      <span className="maps-search-text flex-1 text-left">
+                        <span className="maps-search-title">{centre.nom}</span>
+                        <span className="maps-search-subtitle">{[centre.quartier, centre.ville].filter(Boolean).join(', ') || centre.adresse}</span>
                       </span>
                       {centre.noteMoyenne != null && centre.noteMoyenne > 0 && (
-                        <span className="shrink-0 text-xs font-semibold text-amber-600">★ {centre.noteMoyenne.toFixed(1)}</span>
+                        <span className="maps-search-rating">★ {centre.noteMoyenne.toFixed(1)}</span>
                       )}
                     </button>
                   )

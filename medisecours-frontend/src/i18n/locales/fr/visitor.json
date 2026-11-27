@@ -4041,7 +4041,7 @@
       "countMedecins": "médecins",
       "countPersonnel": "personnel soignant",
       "countPersonnels": "personnels soignants",
-      "openVideo": "Regarder le film, avec le son",
+      "openVideo": "Écouter l'interview du Ministre de la Santé",
       "explore": "Découvrir la page",
       "missionPhotoCaption": "Yaoundé, Cameroun",
       "missionLocation": "Saint Jean, Etok-Koss",
@@ -4145,7 +4145,33 @@
       ],
       "moreTitle": "En savoir plus",
       "teamMemberLabel": "L'équipe",
-      "websiteLabel": "Site web"
+      "websiteLabel": "Site web",
+      "heroTitleParts": [
+        { "text": "Nous voulons un Cameroun où chacun sait ", "tone": "plain" },
+        { "text": "quoi faire face à une urgence,", "tone": "teal" },
+        { "text": " et où le bon soin est à portée de main.", "tone": "plain" }
+      ],
+      "believeTitleParts": [
+        { "text": "Nous ", "tone": "plain" },
+        { "text": "croyons", "tone": "mint" }
+      ],
+      "ctaTitleParts": [
+        { "text": "Rejoignez la ", "tone": "plain" },
+        { "text": "communauté", "tone": "red" },
+        { "text": " et agissez dès aujourd'hui", "tone": "plain" }
+      ],
+      "storyTitleParts": [
+        { "text": "Notre ", "tone": "plain" },
+        { "text": "histoire", "tone": "teal" }
+      ],
+      "teamTitleParts": [
+        { "text": "Les personnes derrière la ", "tone": "plain" },
+        { "text": "plateforme", "tone": "teal" }
+      ],
+      "moreTitleParts": [
+        { "text": "En savoir ", "tone": "plain" },
+        { "text": "plus", "tone": "red" }
+      ]
     },
     "faq": {
       "pageTitle": "Questions fréquentes",

@@ -51,10 +51,30 @@ Toutes les interfaces utilisent le même système de composants que les workspac
 de vérification et de SOS : pleine largeur, cartes à rayons fins, statistiques,
 journal et notifications.
 
+## Suivi hospitalier et contextes réels
+
+- `POST /api/consultations-presentielles/{id}/arrivee` enregistre l’arrivée du
+  patient, horodate `dateConsultation` et écrit l’événement dans le dossier.
+- `POST /api/consultations-presentielles/{id}/hospitaliser` crée une
+  `Hospitalisation` en mode `CONSULTATION`, avec service, diagnostic et motif,
+  rattache sa référence à la consultation et notifie le patient et l’établissement.
+- L’orientation enregistre le service médical et l’origine (`ACCUEIL` ou `SOINS`).
+- Les consultations affichent ces informations et la référence d’hospitalisation.
+- Les migrations `Version20261125140000` et `Version20261127100000` ajoutent les
+  colonnes de contexte et de suivi hospitalier.
+
 ## Vérifications
 
 - Accueil `201`, orientation `201`, liste `200`, prise en charge `200`,
   compte rendu `200`, détail avec 11 événements de dossier.
 - Bascule de contexte `200` avec `serviceActif = Urgences`.
-- Cinq pages OUVERTES en navigateur, sans erreur ni débordement.
-- `php -l`, `tsc --noEmit`, parité i18n FR/EN : OK.
+- Chaîne étendue vérifiée : accueil `201`, orientation `201` avec service
+  `Consultations externes` et origine `SOINS`, arrivée `200`, prise en charge
+  `200`, compte rendu `200`, hospitalisation `201` (`HOSP-…`), détail avec
+  17 événements de dossier et référence d’hospitalisation conservée.
+- Cinq pages OUVERTES en navigateur pour les cinq rôles, sans erreur ni
+  débordement ; liens de navigation ajoutés dans les layouts médecin, patient,
+  personnel, établissement et admin.
+- `php -l`, parité i18n FR/EN : OK. Une erreur TypeScript signalée dans
+  `src/app/a-propos/AboutContent.tsx` provient d’une session parallèle et est
+  extérieure au circuit de consultation.

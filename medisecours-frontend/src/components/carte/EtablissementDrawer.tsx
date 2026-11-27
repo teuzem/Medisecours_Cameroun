@@ -144,6 +144,9 @@ const TYPE_LABEL_KEYS: Record<'all' | EtablissementType, string> = {
   pharmacie: 'visitor.carte.type.pharmacie',
   laboratoire: 'visitor.carte.type.laboratoire',
   centre_specialise: 'visitor.carte.type.centre_specialise',
+  poste_de_sante: 'visitor.carte.type.poste_de_sante',
+  clinique_mobile: 'visitor.carte.type.clinique_mobile',
+  autre: 'visitor.carte.type.autre',
 }
 
 const MODE_ICONS: Record<WayfindingMode, typeof Car> = {

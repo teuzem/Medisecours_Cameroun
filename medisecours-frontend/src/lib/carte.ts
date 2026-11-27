@@ -19,6 +19,9 @@ export type EtablissementType =
   | 'pharmacie'
   | 'laboratoire'
   | 'centre_specialise'
+  | 'poste_de_sante'
+  | 'clinique_mobile'
+  | 'autre'
 
 export interface JourHoraire {
   open?: string | null
@@ -174,24 +177,29 @@ export interface SosResult {
 
 // Couleurs & libellés par type d'établissement �
 
-/** Palette inspirée des pastilles Google Maps (hôpital rouge, pharmacie verte…). */
+/** Bleu officiel OMS (UN blue) utilisé pour toutes les structures de santé. */
+export const WHO_BLUE = '#009EDB'
+
 export const FACILITY_COLORS: Record<EtablissementType, string> = {
-  hopital_general: '#EA4335',
-  hopital_central: '#C5221F',
-  hopital_regional: '#EA4335',
-  hopital_de_district: '#F28B82',
-  hopital: '#EA4335',
-  chu: '#B31412',
-  cma: '#12B5CB',
-  dispensaire: '#12B5CB',
-  csi: '#00897B',
-  clinique_privee: '#1A73E8',
-  polyclinique: '#1A73E8',
-  cabinet_medical: '#1A73E8',
-  centre_de_sante: '#00897B',
-  pharmacie: '#34A853',
-  laboratoire: '#9334E6',
-  centre_specialise: '#F9AB00',
+  hopital_general: WHO_BLUE,
+  hopital_central: WHO_BLUE,
+  hopital_regional: WHO_BLUE,
+  hopital_de_district: WHO_BLUE,
+  hopital: WHO_BLUE,
+  chu: WHO_BLUE,
+  cma: WHO_BLUE,
+  dispensaire: WHO_BLUE,
+  csi: WHO_BLUE,
+  clinique_privee: WHO_BLUE,
+  polyclinique: WHO_BLUE,
+  cabinet_medical: WHO_BLUE,
+  centre_de_sante: WHO_BLUE,
+  pharmacie: WHO_BLUE,
+  laboratoire: WHO_BLUE,
+  centre_specialise: WHO_BLUE,
+  poste_de_sante: WHO_BLUE,
+  clinique_mobile: WHO_BLUE,
+  autre: WHO_BLUE,
 }
 
 /** Catégories officielles des établissements de santé reconnus (ordre d'affichage). */
@@ -212,6 +220,9 @@ export const FACILITY_TYPES: EtablissementType[] = [
   'laboratoire',
   'pharmacie',
   'centre_specialise',
+  'poste_de_sante',
+  'clinique_mobile',
+  'autre',
 ]
 
 // Helpers géographiques

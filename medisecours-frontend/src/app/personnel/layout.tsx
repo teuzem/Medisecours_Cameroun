@@ -27,6 +27,7 @@ import {
   PenLine,
   ScanLine,
   Settings,
+  Stethoscope,
   Syringe,
   Users,
   UserRound,
@@ -91,6 +92,12 @@ const NAV_GROUPS: NavGroup[] = [
         key: 'dossiers',
         icon: ClipboardList,
         types: ['RECEPTIONNISTE', 'INFIRMIER', 'AIDE_SOIGNANT', 'SAGE_FEMME', 'TECHNICIEN_LABO', 'MANIPULATEUR_RADIO', 'ARCHIVISTE'],
+      },
+      {
+        href: '/personnel/orientations',
+        key: 'orientations',
+        icon: Stethoscope,
+        types: ['RECEPTIONNISTE', 'INFIRMIER', 'AIDE_SOIGNANT', 'SAGE_FEMME'],
       },
       {
         href: '/personnel/soins',

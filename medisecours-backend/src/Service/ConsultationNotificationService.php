@@ -74,6 +74,35 @@ final class ConsultationNotificationService
         }
     }
 
+    public function arrived(Consultation $consultation, User $actor): void
+    {
+        $patient = $consultation->getPatient();
+        if ($patient instanceof User && $patient->getId() !== $actor->getId()) {
+            $this->send($patient, 'consultation_accepted', 'Votre arrivée est enregistrée',
+                'Le médecin va vous recevoir.', '/patient/consultations-presentielles', true);
+        }
+        foreach ($this->managers($consultation) as $manager) {
+            if ($manager->getId() === $actor->getId()) continue;
+            $this->send($manager, 'consultation_accepted', 'Patient arrivé en consultation',
+                $consultation->getSpecialite() ?: 'Consultation', '/espace-etablissement/consultations', false);
+        }
+    }
+
+    public function hospitalized(Consultation $consultation, \App\Entity\Hospitalisation $hospitalisation, User $actor): void
+    {
+        $patient = $consultation->getPatient();
+        if ($patient instanceof User) {
+            $this->send($patient, 'consultation_closed', 'Admission en établissement',
+                'Votre dossier d’hospitalisation porte le numéro ' . $hospitalisation->getNumero() . '.',
+                '/patient/dossier', true);
+        }
+        foreach ($this->managers($consultation) as $manager) {
+            if ($manager->getId() === $actor->getId()) continue;
+            $this->send($manager, 'consultation_closed', 'Admission depuis une consultation',
+                $hospitalisation->getNumero(), '/espace-etablissement/hospitalisations', false);
+        }
+    }
+
     public function closed(Consultation $consultation, User $doctor): void
     {
         foreach ($this->managers($consultation) as $manager) {

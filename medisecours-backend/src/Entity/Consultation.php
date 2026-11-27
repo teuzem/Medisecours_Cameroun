@@ -169,6 +169,21 @@ class Consultation
     #[Groups(['consultation:read'])]
     private ?string $specialite = null;
 
+    /** Service médical d'exercice au moment de la consultation. */
+    #[ORM\Column(length: 120, nullable: true)]
+    #[Groups(['consultation:read', 'consultation:write'])]
+    private ?string $serviceMedical = null;
+
+    /** Origine de la demande : patient, accueil, soins, SOS, suivi. */
+    #[ORM\Column(length: 30, options: ['default' => 'PATIENT'])]
+    #[Groups(['consultation:read'])]
+    private string $sourceOrientation = 'PATIENT';
+
+    /** Référence d'hospitalisation si la consultation a donné lieu à une admission. */
+    #[ORM\Column(length: 60, nullable: true)]
+    #[Groups(['consultation:read'])]
+    private ?string $hospitalisationNumero = null;
+
     #[ORM\Column(length: 30, nullable: true)]
     #[Groups(['consultation:read'])]
     private ?string $paymentProvider = null;
@@ -462,6 +477,15 @@ class Consultation
     public function setDevise(string $value): static { $this->devise = $value; return $this; }
     public function getSpecialite(): ?string { return $this->specialite; }
     public function setSpecialite(?string $value): static { $this->specialite = $value; return $this; }
+
+    public function getServiceMedical(): ?string { return $this->serviceMedical; }
+    public function setServiceMedical(?string $value): static { $this->serviceMedical = $value; return $this; }
+
+    public function getSourceOrientation(): string { return $this->sourceOrientation; }
+    public function setSourceOrientation(string $value): static { $this->sourceOrientation = $value; return $this; }
+
+    public function getHospitalisationNumero(): ?string { return $this->hospitalisationNumero; }
+    public function setHospitalisationNumero(?string $value): static { $this->hospitalisationNumero = $value; return $this; }
     public function getPaymentProvider(): ?string { return $this->paymentProvider; }
     public function setPaymentProvider(?string $value): static { $this->paymentProvider = $value; return $this; }
     public function getPaymentReference(): ?string { return $this->paymentReference; }

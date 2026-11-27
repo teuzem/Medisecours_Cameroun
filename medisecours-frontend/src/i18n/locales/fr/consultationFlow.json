@@ -50,7 +50,10 @@
       "dossier": "Dossier",
       "patient": "Patient",
       "doctor": "Médecin",
-      "created": "Demandée le"
+      "created": "Demandée le",
+      "service": "Service médical",
+      "source": "Origine",
+      "hospitalisation": "Hospitalisation"
     },
     "priority": {
       "NORMALE": "Normale",
@@ -76,7 +79,9 @@
       "absent": "Patient absent",
       "openDossier": "Ouvrir le dossier",
       "refresh": "Actualiser",
-      "close": "Fermer"
+      "close": "Fermer",
+      "arrival": "Enregistrer l’arrivée",
+      "hospitalize": "Admettre en établissement"
     },
     "detail": {
       "report": "Historique du dossier",
@@ -89,7 +94,9 @@
       "finished": "Consultation terminée, dossier mis à jour.",
       "absent": "Absence enregistrée.",
       "context": "Contexte d’exercice mis à jour.",
-      "error": "L’action n’a pas pu aboutir."
+      "error": "L’action n’a pas pu aboutir.",
+      "arrived": "Arrivée du patient enregistrée.",
+      "hospitalized": "Patient admis, dossier mis à jour."
     }
   }
 }

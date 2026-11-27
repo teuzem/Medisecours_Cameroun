@@ -8,6 +8,8 @@ use App\Entity\Consultation;
 use App\Entity\DossierEvenement;
 use App\Entity\DossierMedical;
 use App\Entity\EtablissementEquipe;
+use App\Entity\Hospitalisation;
+use App\Entity\HospitalService;
 use App\Entity\Medecin;
 use App\Entity\Patient;
 use App\Entity\PersonnelSante;
@@ -69,9 +71,11 @@ class ConsultationFlowController extends AbstractController
             ->setMotif(mb_substr($motif, 0, 2000))
             ->setPriorite($priorite)
             ->setStatut('OUVERTE')
-            ->setMode('PRESENTIEL');
+            ->setMode('PRESENTIEL')
+            ->setServiceMedical(mb_substr(trim((string) ($data['service'] ?? $actor->getFonction() ?? '')), 0, 120) ?: null)
+            ->setSourceOrientation($actor instanceof \App\Entity\PersonnelSante && $actor->getTypePersonnel() === \App\Entity\PersonnelSante::TYPE_RECEPTIONNISTE ? 'ACCUEIL' : 'SOINS');
         $this->em->persist($consultation);
-        $this->em->persist((new DossierEvenement())
+        $event = (new DossierEvenement())
             ->setDossier($dossier)
             ->setPatient($patient)
             ->setType(DossierEvenement::TYPE_CONSULTATION)
@@ -80,8 +84,13 @@ class ConsultationFlowController extends AbstractController
                 'motif' => $motif,
                 'priorite' => $priorite,
                 'specialite' => $specialite,
+                'service' => $consultation->getServiceMedical(),
+                'source' => $consultation->getSourceOrientation(),
             ])
-            ->setAuteur($actor));
+            ->setAuteur($actor);
+        $this->em->persist($event);
+        $this->em->flush();
+        $event->setDetails(array_merge($event->getDetails() ?? [], ['consultationId' => $consultation->getId()]));
         $this->em->flush();
 
         $this->alerts->referral($consultation, $actor);
@@ -192,6 +201,93 @@ class ConsultationFlowController extends AbstractController
         return new JsonResponse(['consultation' => $this->serialize($c)]);
     }
 
+    #[Route('/api/consultations-presentielles/{id}/arrivee', name: 'api_consultations_presentielles_arrivee', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function arrival(int $id): JsonResponse
+    {
+        $actor = $this->requireUser();
+        $c = $this->find($id);
+        if (!in_array($c->getStatut(), ['OUVERTE', 'EN_COURS'], true)) {
+            throw new BadRequestHttpException('Cette consultation n’est plus recevable.');
+        }
+        $c->setDateConsultation($c->getDateConsultation() ?? new \DateTimeImmutable());
+        $dossier = $c->getDossier();
+        if ($dossier instanceof DossierMedical) {
+            $this->em->persist((new DossierEvenement())
+                ->setDossier($dossier)
+                ->setPatient($c->getPatient())
+                ->setType(DossierEvenement::TYPE_CONSULTATION)
+                ->setTitre('Arrivée du patient en consultation ' . ($c->getSpecialite() ?? ''))
+                ->setDetails(['consultationId' => $c->getId(), 'service' => $c->getServiceMedical()])
+                ->setAuteur($actor));
+        }
+        $this->em->flush();
+        $this->alerts->arrived($c, $actor);
+        $this->publish('consultation_accepted', $c, $this->targets($c));
+
+        return new JsonResponse(['consultation' => $this->serialize($c)]);
+    }
+
+    #[Route('/api/consultations-presentielles/{id}/hospitaliser', name: 'api_consultations_presentielles_hospitaliser', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function hospitalize(int $id, Request $request): JsonResponse
+    {
+        $actor = $this->requireUser();
+        $c = $this->find($id);
+        if (!in_array($c->getStatut(), ['EN_COURS', 'TERMINEE'], true)) {
+            throw new BadRequestHttpException('Une consultation doit être en cours ou terminée pour donner lieu à une admission.');
+        }
+        if ($c->getHospitalisationNumero() !== null) {
+            throw new BadRequestHttpException('Cette consultation a déjà donné lieu à une admission.');
+        }
+        $centre = $c->getEtablissement();
+        $patient = $c->getPatient();
+        if (!$centre instanceof \App\Entity\CentreDeSante || !$patient instanceof Patient) {
+            throw new BadRequestHttpException('Consultation incomplète pour une admission.');
+        }
+        $data = $request->toArray();
+        $service = null;
+        if (!empty($data['serviceId'])) {
+            $service = $this->em->getRepository(HospitalService::class)->find((int) $data['serviceId']);
+            if (!$service instanceof HospitalService) {
+                throw new BadRequestHttpException('Service introuvable.');
+            }
+        }
+        $motif = trim((string) ($data['motif'] ?? 'Admission après consultation'));
+        $hospitalisation = (new Hospitalisation())
+            ->setCentre($centre)
+            ->setNumero('HOSP-' . (new \DateTimeImmutable())->format('Ymd') . '-' . random_int(1000, 9999))
+            ->setPatient($patient)
+            ->setDossier($c->getDossier())
+            ->setService($service)
+            ->setStatut(Hospitalisation::STATUT_ADMIS)
+            ->setModeEntree(Hospitalisation::MODE_CONSULTATION)
+            ->setMotif(mb_substr($motif, 0, 2000))
+            ->setDiagnosticEntree(mb_substr((string) ($data['diagnostic'] ?? $c->getCompteRendu() ?? ''), 0, 2000))
+            ->setDateAdmission(new \DateTimeImmutable());
+        $this->em->persist($hospitalisation);
+        $c->setHospitalisationNumero($hospitalisation->getNumero());
+        $dossier = $c->getDossier();
+        if ($dossier instanceof DossierMedical) {
+            $this->em->persist((new DossierEvenement())
+                ->setDossier($dossier)
+                ->setPatient($patient)
+                ->setType(DossierEvenement::TYPE_CONSULTATION)
+                ->setTitre('Admission en établissement : ' . $hospitalisation->getNumero())
+                ->setDetails(['consultationId' => $c->getId(), 'hospitalisationId' => $hospitalisation->getId()])
+                ->setAuteur($actor));
+        }
+        $this->em->flush();
+        $this->alerts->hospitalized($c, $hospitalisation, $actor);
+
+        return new JsonResponse([
+            'consultation' => $this->serialize($c),
+            'hospitalisation' => [
+                'id' => $hospitalisation->getId(),
+                'numero' => $hospitalisation->getNumero(),
+                'statut' => $hospitalisation->getStatut(),
+            ],
+        ], 201);
+    }
+
     #[Route('/api/consultations-presentielles/{id}/absent', name: 'api_consultations_presentielles_absent', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function absent(int $id, Request $request): JsonResponse
     {
@@ -290,6 +386,9 @@ class ConsultationFlowController extends AbstractController
             'statut' => $c->getStatut(),
             'motif' => $c->getMotif(),
             'specialite' => $c->getSpecialite(),
+            'serviceMedical' => $c->getServiceMedical(),
+            'sourceOrientation' => $c->getSourceOrientation(),
+            'hospitalisationNumero' => $c->getHospitalisationNumero(),
             'priorite' => $c->getPriorite(),
             'mode' => $c->getMode(),
             'compteRendu' => $c->getCompteRendu(),

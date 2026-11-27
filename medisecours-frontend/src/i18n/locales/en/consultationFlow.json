@@ -50,7 +50,10 @@
       "dossier": "Dossier",
       "patient": "Patient",
       "doctor": "Doctor",
-      "created": "Requested on"
+      "created": "Requested on",
+      "service": "Medical service",
+      "source": "Origin",
+      "hospitalisation": "Admission"
     },
     "priority": {
       "NORMALE": "Normal",
@@ -76,7 +79,9 @@
       "absent": "Patient absent",
       "openDossier": "Open dossier",
       "refresh": "Refresh",
-      "close": "Close"
+      "close": "Close",
+      "arrival": "Record arrival",
+      "hospitalize": "Admit to facility"
     },
     "detail": {
       "report": "Dossier history",
@@ -89,7 +94,9 @@
       "finished": "Consultation completed, dossier updated.",
       "absent": "Absence recorded.",
       "context": "Practice context updated.",
-      "error": "The action could not be completed."
+      "error": "The action could not be completed.",
+      "arrived": "Patient arrival recorded.",
+      "hospitalized": "Patient admitted, dossier updated."
     }
   }
 }

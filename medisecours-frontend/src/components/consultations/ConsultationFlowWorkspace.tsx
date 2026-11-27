@@ -21,6 +21,9 @@ type Item = {
   statut: string
   motif: string | null
   specialite: string | null
+  serviceMedical?: string | null
+  sourceOrientation?: string
+  hospitalisationNumero?: string | null
   priorite: string
   mode: string
   compteRendu: string | null
@@ -73,6 +76,7 @@ export default function ConsultationFlowWorkspace({ role }: { role: Role }) {
   const [dossiers, setDossiers] = useState<DossierRow[]>([])
   const [dossierId, setDossierId] = useState<number | null>(null)
   const [specialite, setSpecialite] = useState('Médecine générale')
+  const [service, setService] = useState('')
   const [motif, setMotif] = useState('')
   const [priorite, setPriorite] = useState('NORMALE')
   const [compteRendu, setCompteRendu] = useState('')
@@ -153,7 +157,7 @@ export default function ConsultationFlowWorkspace({ role }: { role: Role }) {
     if (!dossierId) return
     void run(async () => {
       await api.post(`/api/personnel/dossiers/${dossierId}/orienter-consultation`, {
-        specialite, motif: motif || 'Orientation depuis le dossier de soins', priorite,
+        specialite, service, motif: motif || 'Orientation depuis le dossier de soins', priorite,
       })
       setMotif('')
     }, t('consultationFlow.toast.referred'))
@@ -170,6 +174,16 @@ export default function ConsultationFlowWorkspace({ role }: { role: Role }) {
   const absent = (id: number) => void run(async () => {
     await api.post(`/api/consultations-presentielles/${id}/absent`, { motif: 'Patient absent au rendez-vous' })
   }, t('consultationFlow.toast.absent'))
+
+  const arrival = (id: number) => void run(async () => {
+    await api.post(`/api/consultations-presentielles/${id}/arrivee`)
+  }, t('consultationFlow.toast.arrived'))
+
+  const hospitalize = (id: number) => void run(async () => {
+    await api.post(`/api/consultations-presentielles/${id}/hospitaliser`, {
+      motif: 'Admission après consultation en présentiel',
+    })
+  }, t('consultationFlow.toast.hospitalized'))
 
   const switchContext = async (affiliationId: number, service?: string) => {
     try {
@@ -286,6 +300,9 @@ export default function ConsultationFlowWorkspace({ role }: { role: Role }) {
               <div className="mt-3"><FieldLabel>{t('consultationFlow.fields.specialite')}</FieldLabel>
                 <input value={specialite} onChange={(event) => setSpecialite(event.target.value)} className={fieldClass} />
               </div>
+              <div className="mt-3"><FieldLabel>{t('consultationFlow.fields.service')}</FieldLabel>
+                <input value={service} onChange={(event) => setService(event.target.value)} className={fieldClass} placeholder="Urgences, Pédiatrie…" />
+              </div>
               <div className="mt-3"><FieldLabel>{t('consultationFlow.fields.priorite')}</FieldLabel>
                 <select value={priorite} onChange={(event) => setPriorite(event.target.value)} className={fieldClass}>
                   {['NORMALE', 'URGENTE', 'CRITIQUE'].map((value) => <option key={value} value={value}>{t(`consultationFlow.priority.${value}`)}</option>)}
@@ -361,11 +378,13 @@ export default function ConsultationFlowWorkspace({ role }: { role: Role }) {
                   {t(`consultationFlow.status.${current.statut}`)}
                 </span>}
               >
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
                   {[
                     [t('consultationFlow.fields.patient'), current.patient?.nom || '—'],
                     [t('consultationFlow.fields.doctor'), current.medecin?.nom || '—'],
                     [t('consultationFlow.fields.priorite'), t(`consultationFlow.priority.${current.priorite}`)],
+                    [t('consultationFlow.fields.service'), current.serviceMedical || '—'],
+                    [t('consultationFlow.fields.source'), current.sourceOrientation || '—'],
                     [t('consultationFlow.fields.created'), dateLabel(current.createdAt)],
                   ].map(([label, value]) => (
                     <div key={label} className="rounded-sm bg-slate-50 px-3 py-2 dark:bg-white/5">
@@ -380,6 +399,24 @@ export default function ConsultationFlowWorkspace({ role }: { role: Role }) {
                       className="inline-flex min-h-9 items-center gap-2 rounded-sm border border-slate-200 px-3 text-xs font-semibold text-slate-700 transition hover:border-mint-300 dark:border-white/10 dark:text-slate-300">
                       <FileText className="h-4 w-4" />{t('consultationFlow.action.openDossier')}
                     </Link>
+                  ) : null}
+                  {(role === 'personnel' || role === 'manager') && current.statut === 'OUVERTE' ? (
+                    <button type="button" disabled={busy} onClick={() => arrival(current.id)}
+                      className="inline-flex min-h-9 items-center gap-2 rounded-sm border border-sky-300 bg-sky-50 px-3 text-xs font-semibold text-sky-800 transition hover:bg-sky-100 disabled:opacity-50 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300">
+                      <CheckCircle2 className="h-4 w-4" />{t('consultationFlow.action.arrival')}
+                    </button>
+                  ) : null}
+                  {(role === 'medecin' || role === 'manager' || role === 'admin')
+                    && ['EN_COURS', 'TERMINEE'].includes(current.statut) && !current.hospitalisationNumero ? (
+                    <button type="button" disabled={busy} onClick={() => hospitalize(current.id)}
+                      className="inline-flex min-h-9 items-center gap-2 rounded-sm border border-emerald-300 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+                      <Building2 className="h-4 w-4" />{t('consultationFlow.action.hospitalize')}
+                    </button>
+                  ) : null}
+                  {current.hospitalisationNumero ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300">
+                      <Building2 className="h-4 w-4" />{current.hospitalisationNumero}
+                    </span>
                   ) : null}
                   {role === 'medecin' && current.statut === 'OUVERTE' && !current.medecin ? (
                     <button type="button" disabled={busy} onClick={() => take(current.id)}

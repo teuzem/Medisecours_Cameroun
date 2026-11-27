@@ -4041,7 +4041,7 @@
       "countMedecins": "doctors",
       "countPersonnel": "health worker",
       "countPersonnels": "health workers",
-      "openVideo": "Watch the film, with sound",
+      "openVideo": "Listen to the Minister of Health's interview",
       "explore": "Explore this page",
       "missionPhotoCaption": "Yaoundé, Cameroon",
       "missionLocation": "Saint Jean, Etok-Koss",
@@ -4145,7 +4145,33 @@
       ],
       "moreTitle": "Learn more",
       "teamMemberLabel": "The team",
-      "websiteLabel": "Website"
+      "websiteLabel": "Website",
+      "heroTitleParts": [
+        { "text": "We envision a Cameroon where everyone knows ", "tone": "plain" },
+        { "text": "what to do in an emergency,", "tone": "teal" },
+        { "text": " and the right care is within reach.", "tone": "plain" }
+      ],
+      "believeTitleParts": [
+        { "text": "We ", "tone": "plain" },
+        { "text": "believe", "tone": "mint" }
+      ],
+      "ctaTitleParts": [
+        { "text": "Join the ", "tone": "plain" },
+        { "text": "community", "tone": "red" },
+        { "text": " and take action today", "tone": "plain" }
+      ],
+      "storyTitleParts": [
+        { "text": "Our ", "tone": "plain" },
+        { "text": "story", "tone": "teal" }
+      ],
+      "teamTitleParts": [
+        { "text": "The people behind the ", "tone": "plain" },
+        { "text": "platform", "tone": "teal" }
+      ],
+      "moreTitleParts": [
+        { "text": "Learn ", "tone": "plain" },
+        { "text": "more", "tone": "red" }
+      ]
     },
     "faq": {
       "pageTitle": "Frequently asked questions",

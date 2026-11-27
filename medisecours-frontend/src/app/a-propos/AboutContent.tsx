@@ -14,6 +14,14 @@ import { SOCIAL_NETWORKS, resolveTeamPhoto, type TeamMember } from '@/lib/team'
 
 type Translation = (key: string, options?: Record<string, unknown>) => unknown
 type TextBlock = { title: string; text: string }
+type TonePart = { text: string; tone?: 'plain' | 'red' | 'teal' | 'mint' }
+
+const TONE_CLASSES: Record<NonNullable<TonePart['tone']>, string> = {
+  plain: '',
+  red: 'font-semibold text-[#C62E3B] dark:text-rose-300',
+  teal: 'font-semibold text-[#1E7A93] dark:text-mint-300',
+  mint: 'font-semibold text-mint-300',
+}
 
 const VIDEO_ID = 'BRuR7UQKBTg'
 const BELIEVE_ICONS = [Globe2, Users, TrendingUp, Landmark]
@@ -28,6 +36,16 @@ function objects(raw: unknown): TextBlock[] {
   return (Array.isArray(raw) ? raw : []).filter(
     (item): item is TextBlock => typeof item === 'object' && item !== null && typeof (item as TextBlock).title === 'string',
   )
+}
+
+function toneParts(raw: unknown): TonePart[] {
+  return (Array.isArray(raw) ? raw : []).filter(
+    (item): item is TonePart => typeof item === 'object' && item !== null && typeof (item as TonePart).text === 'string',
+  )
+}
+
+function Toned({ parts }: { parts: TonePart[] }) {
+  return <>{parts.map((part, index) => <span key={index} className={TONE_CLASSES[part.tone ?? 'plain']}>{part.text}</span>)}</>
 }
 
 function initials(name: string): string {
@@ -54,6 +72,12 @@ export default function AboutContent() {
     : FALLBACK_FOUNDERS.map((founder, index) => ({ ...founder, id: -(index + 1), bio: null, displayOrder: index, isFounder: true, active: true }))
 
   const beliefs = objects(t('visitor.apropos.believe', { returnObjects: true }))
+  const heroTitle = toneParts(t('visitor.apropos.heroTitleParts', { returnObjects: true }))
+  const believeTitle = toneParts(t('visitor.apropos.believeTitleParts', { returnObjects: true }))
+  const ctaTitle = toneParts(t('visitor.apropos.ctaTitleParts', { returnObjects: true }))
+  const storyTitle = toneParts(t('visitor.apropos.storyTitleParts', { returnObjects: true }))
+  const teamTitle = toneParts(t('visitor.apropos.teamTitleParts', { returnObjects: true }))
+  const moreTitle = toneParts(t('visitor.apropos.moreTitleParts', { returnObjects: true }))
   const moreLinks = [
     { href: '/guide-utilisation', label: t('visitor.footer.guide') },
     { href: '/faq', label: t('visitor.footer.faqItem') },
@@ -70,7 +94,7 @@ export default function AboutContent() {
             {t('visitor.apropos.intro')}
           </p>
           <h1 className="ms-display mt-6 max-w-[24ch] text-balance text-[1.75rem] font-extrabold leading-[1.02] tracking-[-0.038em] text-[#102237] dark:text-white sm:text-4xl md:text-[2.6rem] md:leading-[1.04] lg:text-[3.1rem] xl:text-[clamp(2.8rem,3.2vw,3.6rem)]">
-            {t('visitor.apropos.heroBelief')}
+            <Toned parts={heroTitle} />
           </h1>
           <button
             type="button"
@@ -109,13 +133,13 @@ export default function AboutContent() {
       <section className="bg-primary-900 text-white">
         <div className="ms-container py-16 sm:py-20 lg:py-24">
           <h2 className="font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-white sm:text-[2rem] lg:text-[2.5rem]">
-            {t('visitor.apropos.believeTitle')}
+            <Toned parts={believeTitle} />
           </h2>
-          <div className="mt-10 grid gap-y-9 border-t border-white/15 pt-9 sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-4 lg:gap-x-0">
+          <div className="mt-11 grid gap-y-10 sm:grid-cols-2 sm:gap-x-12 lg:grid-cols-4 lg:gap-x-12">
             {beliefs.map((belief, index) => {
               const Icon = BELIEVE_ICONS[index] ?? Globe2
               return (
-                <div key={belief.title} className="border-b border-white/15 pb-8 sm:border-b-0 sm:pb-0 lg:border-l lg:border-white/15 lg:pl-7 lg:first:border-l-0 lg:first:pl-0">
+                <div key={belief.title}>
                   <Icon className="h-8 w-8 text-mint-300" strokeWidth={1.6} aria-hidden="true" />
                   <h3 className="mt-6 text-[clamp(15px,2.2vw,17px)] font-extrabold leading-[1.2] tracking-[-0.02em] text-white sm:text-[18px]">
                     {belief.title}
@@ -134,7 +158,7 @@ export default function AboutContent() {
       <section className="border-y border-primary-100 bg-ms-50 py-16 sm:py-20">
         <div className="ms-container text-center">
           <h2 className="ms-display mx-auto max-w-[30ch] text-[clamp(17px,4.4vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] sm:text-[1.6rem] md:text-[2rem] lg:text-[2.35rem]">
-            {t('visitor.apropos.ctaTitle')}
+            <Toned parts={ctaTitle} />
           </h2>
           <p className="mx-auto mt-5 max-w-[72ch] text-[1rem] leading-[1.65] text-[#35506B] sm:text-[1.15rem] lg:text-[1.22rem]">
             {t('visitor.apropos.ctaText')}
@@ -158,7 +182,7 @@ export default function AboutContent() {
         </div>
         <div className="ms-container flex flex-col justify-center py-14 sm:py-20 lg:py-24">
           <h2 className="font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
-            {t('visitor.apropos.storyTitle')}
+            <Toned parts={storyTitle} />
           </h2>
           <p className="mt-6 max-w-[68ch] hyphens-auto text-justify text-[1rem] leading-[1.65] text-[#35506B] dark:text-white/80 sm:text-[1.15rem] lg:text-[1.22rem] xl:text-[1.28rem]">
             {t('visitor.apropos.storyText')}
@@ -175,7 +199,7 @@ export default function AboutContent() {
         <div className="ms-container">
           <div className="border-b border-primary-100 pb-8 dark:border-white/10">
             <h2 className="font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
-              {t('visitor.apropos.teamTitle')}
+              <Toned parts={teamTitle} />
             </h2>
             <p className="mt-4 max-w-[80ch] hyphens-auto text-justify text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[15px] xl:text-[1.05rem]">
               {t('visitor.apropos.teamLede')}
@@ -240,7 +264,7 @@ export default function AboutContent() {
       <section className="border-t border-primary-100 bg-ms-50 py-16 dark:border-white/10 dark:bg-primary-900">
         <div className="ms-container">
           <h2 className="font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
-            {t('visitor.apropos.moreTitle')}
+            <Toned parts={moreTitle} />
           </h2>
           <ul className="mt-7 grid gap-x-16 sm:grid-cols-2">
             {moreLinks.map((link) => (

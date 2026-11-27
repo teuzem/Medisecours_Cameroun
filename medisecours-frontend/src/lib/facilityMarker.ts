@@ -62,7 +62,7 @@ function iconSvg(kind: MarkerGlyph): string {
 
 /**
  * Glyphe blanc par type d'établissement (cohérence visuelle façon
- * Google Maps : pin rouge unique, pictogramme adapté au type).
+ * Google Maps : pin unique en bleu OMS, pictogramme adapté au type).
  */
 export const FACILITY_GLYPH: Record<EtablissementType, MarkerGlyph> = {
   hopital_general: 'cross',
@@ -81,6 +81,9 @@ export const FACILITY_GLYPH: Record<EtablissementType, MarkerGlyph> = {
   pharmacie: 'pill',
   laboratoire: 'flask',
   centre_specialise: 'heart',
+  poste_de_sante: 'cross',
+  clinique_mobile: 'ambulance',
+  autre: 'building',
 }
 
 export function facilityMarkerHtml(selected: boolean, name: string, glyph: MarkerGlyph = 'pin') {

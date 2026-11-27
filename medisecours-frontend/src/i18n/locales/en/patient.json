@@ -27,7 +27,8 @@
       "maternite": "My pregnancy",
       "vaccinationEnfant": "Child vaccination",
       "securite": "Security",
-      "visites": "Visiting hours"
+      "visites": "Visiting hours",
+      "consultationsPresentielles": "In-person consultations"
     },
     "doctor": "Doctor",
     "doctorTitle": "Dr {{name}}",
