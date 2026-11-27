@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Check, LoaderCircle, Plus, Trash2, Upload } from 'lucide-react'
 
 import SocialIcon, { type SocialNetwork } from '@/components/brand/SocialIcons'
+import Badge from '@/components/ui/Badge'
 import { useToast } from '@/components/ui/Toast'
 import api from '@/api/axios'
 import { apiErrorMessage } from '@/lib/apiError'
@@ -107,7 +108,11 @@ export default function TeamWorkspace() {
     data.append('file', file)
     setBusy(true)
     try {
-      await api.post(`/api/admin/team-members/${editingId}/photo`, data, { headers: { 'Content-Type': 'multipart/form-data' } })
+      const { data: response } = await api.post(`/api/admin/team-members/${editingId}/photo`, data, { headers: { 'Content-Type': 'multipart/form-data' } })
+      const updated = response?.item as TeamMember | undefined
+      if (updated) {
+        setForm((current) => ({ ...current, photo: updated.photo, photoPosition: updated.photoPosition }))
+      }
       toast.success(t('admin.team.uploaded'))
       await refresh()
     } catch (error) {
@@ -251,6 +256,41 @@ export default function TeamWorkspace() {
                   <input type="checkbox" checked={form.active} onChange={(event) => setForm({ ...form, active: event.target.checked })} className="h-4 w-4 accent-[#0F2C52]" />
                   {t('admin.team.active')}
                 </label>
+              </div>
+            </div>
+
+            <div className="border-t border-primary-500/10 pt-4">
+              <span className={label}>{t('admin.team.preview')}</span>
+              <div className="mt-3 overflow-hidden border border-primary-500/15 bg-white dark:border-white/10 dark:bg-white/5">
+                <div className="aspect-[4/5] w-full overflow-hidden bg-ms-100">
+                  {resolveTeamPhoto(form.photo) ? (
+                    <img
+                      src={resolveTeamPhoto(form.photo) ?? ''}
+                      alt=""
+                      className="h-full w-full object-cover"
+                      style={{ objectPosition: form.photoPosition }}
+                    />
+                  ) : (
+                    <div className="grid h-full w-full place-items-center font-display text-4xl font-bold text-primary-500/40">
+                      {form.fullName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join('') || '—'}
+                    </div>
+                  )}
+                </div>
+                <div className="p-4">
+                  <p className="break-words font-display text-[16px] font-extrabold leading-snug text-primary-900 dark:text-white">{form.fullName || '—'}</p>
+                  <p className="mt-1 text-[13px] text-primary-500">{form.role || '—'}</p>
+                  {form.isFounder ? <div className="mt-2"><Badge tone="blue">{t('admin.team.founder')}</Badge></div> : null}
+                  {form.bio ? <p className="mt-2 text-[12px] leading-5 text-primary-500">{form.bio}</p> : null}
+                  {Object.entries(form.socialLinks).length > 0 ? (
+                    <ul className="mt-3 flex flex-wrap gap-2">
+                      {Object.entries(form.socialLinks).map(([itemNetwork, itemUrl]) => (
+                        <li key={itemNetwork} title={itemUrl} className="grid h-8 w-8 place-items-center border border-primary-100 p-1.5 text-primary-500 dark:border-white/15">
+                          <SocialIcon network={SOCIAL_NETWORKS.includes(itemNetwork as (typeof SOCIAL_NETWORKS)[number]) ? itemNetwork as (typeof SOCIAL_NETWORKS)[number] : 'website'} className="h-full w-full" />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
               </div>
             </div>
 

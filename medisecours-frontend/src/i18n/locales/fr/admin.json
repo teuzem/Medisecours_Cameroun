@@ -990,6 +990,7 @@
       "photo": "Portrait",
       "photoUpload": "Choisir une image",
       "photoHint": "JPEG, PNG ou WebP, 5 Mo maximum. La photo est recadrée automatiquement dans la fiche.",
+      "preview": "Aperçu de la carte publique",
       "photoPosition": "Cadrage du portrait",
       "photoCenter": "Centré",
       "photoTop": "Haut",

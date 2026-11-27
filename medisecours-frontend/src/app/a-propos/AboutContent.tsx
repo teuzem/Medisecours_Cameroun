@@ -132,15 +132,15 @@ export default function AboutContent() {
       {/* 3 — We believe : bandeau navy, quatre affirmations, sans cartes */}
       <section className="bg-primary-900 text-white">
         <div className="ms-container py-16 sm:py-20 lg:py-24">
-          <h2 className="font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-white sm:text-[2rem] lg:text-[2.5rem]">
+          <h2 className="mx-auto text-center font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-white sm:text-[2rem] lg:text-[2.5rem]">
             <Toned parts={believeTitle} />
           </h2>
           <div className="mt-11 grid gap-y-10 sm:grid-cols-2 sm:gap-x-12 lg:grid-cols-4 lg:gap-x-12">
             {beliefs.map((belief, index) => {
               const Icon = BELIEVE_ICONS[index] ?? Globe2
               return (
-                <div key={belief.title}>
-                  <Icon className="h-8 w-8 text-mint-300" strokeWidth={1.6} aria-hidden="true" />
+                <div key={belief.title} className="text-center sm:text-center">
+                  <Icon className="mx-auto h-8 w-8 text-mint-300" strokeWidth={1.6} aria-hidden="true" />
                   <h3 className="mt-6 text-[clamp(15px,2.2vw,17px)] font-extrabold leading-[1.2] tracking-[-0.02em] text-white sm:text-[18px]">
                     {belief.title}
                   </h3>
@@ -198,10 +198,10 @@ export default function AboutContent() {
       <section id="equipe" className="scroll-mt-16 border-t border-primary-100 bg-ms-50 py-16 dark:border-white/10 dark:bg-primary-900 sm:py-20 lg:py-24">
         <div className="ms-container">
           <div className="border-b border-primary-100 pb-8 dark:border-white/10">
-            <h2 className="font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
+            <h2 className="mx-auto text-center font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
               <Toned parts={teamTitle} />
             </h2>
-            <p className="mt-4 max-w-[80ch] hyphens-auto text-justify text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[15px] xl:text-[1.05rem]">
+            <p className="mx-auto mt-4 max-w-[80ch] text-center text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[15px] xl:text-[1.05rem]">
               {t('visitor.apropos.teamLede')}
             </p>
           </div>
@@ -263,7 +263,7 @@ export default function AboutContent() {
       {/* 7 — En savoir plus */}
       <section className="border-t border-primary-100 bg-ms-50 py-16 dark:border-white/10 dark:bg-primary-900">
         <div className="ms-container">
-          <h2 className="font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
+          <h2 className="mx-auto text-center font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
             <Toned parts={moreTitle} />
           </h2>
           <ul className="mt-7 grid gap-x-16 sm:grid-cols-2">

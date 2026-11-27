@@ -990,6 +990,7 @@
       "photo": "Portrait",
       "photoUpload": "Choose an image",
       "photoHint": "JPEG, PNG or WebP, 5 MB maximum. The photo is cropped inside the card.",
+      "preview": "Public card preview",
       "photoPosition": "Portrait framing",
       "photoCenter": "Centered",
       "photoTop": "Top",
