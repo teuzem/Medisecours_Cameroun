@@ -38,6 +38,17 @@ class SeedMessagingFullCommand extends Command
     private const PASSWORD = 'Seed@2026!';
     private const MARK = 'SEED-MSG-2026';
 
+    private int $messagesCreated = 0;
+
+    /** Domaine autorisé par le portail d'administration (voir app.admin_email_domain). */
+    private function adminEmail(): string
+    {
+        $domain = strtolower(trim((string) ($_ENV['ADMIN_EMAIL_DOMAIN'] ?? '')));
+        if ($domain === '') { $domain = 'medisecours.batirlepays.com'; }
+
+        return 'admin.seed@' . $domain;
+    }
+
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly UserPasswordHasherInterface $hasher,
@@ -104,7 +115,7 @@ class SeedMessagingFullCommand extends Command
 
     private function seedAdmin(OutputInterface $output): Admin
     {
-        $email = 'admin.platforme' . self::DOMAIN;
+        $email = $this->adminEmail();
         $admin = $this->em->getRepository(User::class)->findOneBy(['email' => $email]);
         if (!$admin instanceof Admin) {
             $admin = new Admin();
@@ -262,11 +273,22 @@ class SeedMessagingFullCommand extends Command
     /** @param Medecin[] $doctors @param PersonnelSante[] $staff @param Patient[] $patients */
     private function seedMessaging(CentreDeSante $centre, array $doctors, array $staff, array $patients, OutputInterface $output): void
     {
-        $convs = 0; $msgs = 0;
+        $firstConv = null;
         foreach ($doctors as $di => $doctor) {
             for ($i = 0; $i < 10; $i++) {
                 $patient = $patients[$di * 10 + $i];
                 $conv = $this->conversation(Conversation::TYPE_DIRECT_SOINS, 'direct|' . $this->pairKey($doctor, $patient), $this->pairKey($doctor, $patient), [$doctor, $patient], $centre);
+                if ($di === 0 && $i === 0) {
+                    $firstConv = $conv;
+                    // Favori du médecin : alimente le filtre « Favoris ».
+                    foreach ($conv->getParticipantRows() as $row) {
+                        if ($row->getUser()?->getId()?->toString() === $doctor->getId()->toString()) {
+                            $row->setEstEpingle(true);
+                        }
+                    }
+                }
+                // Une conversation archivée pour tester le dossier « Archivées ».
+                if ($di === 0 && $i === 9) { $conv->setArchiveAt(new \DateTimeImmutable('-2 days')); }
                 $texts = [
                     'Bonjour ' . $patient->getPrenom() . ', votre bilan est disponible. Je reste à votre disposition.',
                     'Merci docteur, je vous envoie mes résultats.',
@@ -277,7 +299,6 @@ class SeedMessagingFullCommand extends Command
                     $author = $k % 2 === 0 ? $doctor : $patient;
                     $status = ($k === 3 && $i % 2 === 0) ? Message::STATUT_ENVOYE : Message::STATUT_LU;
                     $msg = $this->message($conv, $author, $text, Message::TYPE_TEXTE, ['kind' => 'seed'], $status, '-' . (60 - $k * 5) . ' minutes');
-                    $convs++; $msgs++;
                     if ($k === 0) { $conv->setDernierMessage($msg); }
                 }
             }
@@ -289,21 +310,21 @@ class SeedMessagingFullCommand extends Command
         $this->message($group, $doctors[0], 'Bienvenue dans l’équipe soins du Centre Pasteur.', Message::TYPE_TEXTE, ['kind' => 'seed']);
         $pinned = $this->message($group, $staff[0], 'Rappel : le Service Express est ouvert 24h/24.', Message::TYPE_TEXTE, ['kind' => 'seed']);
         $pinned->setPineAt(new \DateTimeImmutable('-1 day'))->setPinUntil(new \DateTimeImmutable('+6 days'));
-        $this->em->persist((new Reaction())->setMessage($pinned)->setUser($doctors[1])->setEmoji('👍'));
+        $this->react($pinned, $doctors[1], '👍');
         $mention = $this->message($group, $doctors[0],
             '@' . $staff[0]->getPrenom() . ' ' . $staff[0]->getNom() . ' merci de confirmer les analyses du jour.',
             Message::TYPE_TEXTE, ['kind' => 'seed', 'mentions' => [(string) $staff[0]->getId()]]);
-        $this->em->persist((new Reaction())->setMessage($mention)->setUser($staff[0])->setEmoji('🙏'));
+        $this->react($mention, $staff[0], '🙏');
 
         $poll = $this->message($group, $doctors[0], 'Est-ce que je vais payer le chasuble de 1000 F ?', Message::TYPE_SONDAGE, [
             'kind' => 'seed', 'question' => 'Est-ce que je vais payer le chasuble de 1000 F ?',
             'options' => ['Oui', 'Non'], 'multiple' => true,
         ]);
         foreach ([$doctors[0], $staff[0], $staff[1], $patients[0]] as $voter) {
-            $this->em->persist((new PollVote())->setMessage($poll)->setUser($voter)->setOptionIndex(0));
+            $this->vote($poll, $voter, 0);
         }
         foreach ([$doctors[1], $staff[2]] as $voter) {
-            $this->em->persist((new PollVote())->setMessage($poll)->setUser($voter)->setOptionIndex(1));
+            $this->vote($poll, $voter, 1);
         }
 
         $communityMembers = array_merge([$doctors[0], $doctors[1]], $staff, array_slice($patients, 0, 12));
@@ -316,16 +337,35 @@ class SeedMessagingFullCommand extends Command
         $broadcast->setTitre('Informations santé');
         $this->message($broadcast, $doctors[0], 'Campagne de vaccination : le service express est ouvert 24h/24.', Message::TYPE_TEXTE, ['kind' => 'seed']);
 
-        $callConv = $this->em->getRepository(Conversation::class)->findOneBy(['contexteKey' => 'direct|' . $this->pairKey($doctors[0], $patients[0])]);
+        if ($firstConv instanceof Conversation) {
+            $this->message($firstConv, $doctors[0], 'Centre Pasteur du Cameroun, 451 rue 2005, Yaoundé', Message::TYPE_LOCALISATION, [
+                'kind' => 'seed', 'latitude' => 3.87213, 'longitude' => 11.51142,
+                'label' => 'Centre Pasteur du Cameroun, 451 rue 2005, Yaoundé',
+            ]);
+            $this->message($firstConv, $patients[0], 'Dr ' . $doctors[0]->getPrenom() . ' ' . $doctors[0]->getNom(), Message::TYPE_CONTACT, [
+                'kind' => 'seed', 'prenom' => $doctors[0]->getPrenom(), 'nom' => $doctors[0]->getNom(),
+                'telephone' => $doctors[0]->getTelephone(),
+            ]);
+        }
+
+        $callConv = $firstConv;
         if ($callConv instanceof Conversation) {
             $this->message($callConv, $doctors[0], 'Appel vidéo manqué', Message::TYPE_APPEL, ['kind' => 'seed', 'statut' => 'MANQUE', 'type' => 'VIDEO']);
             $this->message($callConv, $doctors[0], 'Appel audio', Message::TYPE_APPEL, ['kind' => 'seed', 'statut' => 'TERMINE', 'type' => 'AUDIO', 'duree' => 245]);
-            $missed = (new Call())->setConversation($callConv)->setCaller($patients[0])->setCallee($doctors[0])
-                ->setKind(Call::KIND_VIDEO)->setStatut(Call::STATUT_SONNERIE);
-            $this->em->persist($missed);
+            $already = $this->em->getRepository(Call::class)->findOneBy([
+                'conversation' => $callConv, 'callee' => $doctors[0], 'statut' => Call::STATUT_SONNERIE,
+            ]);
+            if (!$already instanceof Call) {
+                $missed = (new Call())->setConversation($callConv)->setCaller($patients[0])->setCallee($doctors[0])
+                    ->setKind(Call::KIND_VIDEO)->setStatut(Call::STATUT_SONNERIE);
+                $this->em->persist($missed);
+            }
         }
         $this->em->flush();
-        $output->writeln(sprintf('<info>Messagerie créée : %d conversations de soin + groupe, communauté, diffusion ; %d messages.</info>', $convs, $msgs));
+        $output->writeln(sprintf(
+            '<info>Messagerie créée : %d conversations directes + groupe, communauté, diffusion ; %d messages.</info>',
+            count($doctors) * 10, $this->messagesCreated,
+        ));
     }
 
     private function pairKey(User $a, User $b): string
@@ -360,6 +400,11 @@ class SeedMessagingFullCommand extends Command
 
     private function message(Conversation $conv, User $author, string $contenu, string $type, array $payload, string $statut = Message::STATUT_LU, string $at = '-1 hour'): Message
     {
+        $existing = $this->em->getRepository(Message::class)->findOneBy([
+            'conversation' => $conv, 'expediteur' => $author, 'contenu' => $contenu,
+        ]);
+        if ($existing instanceof Message) { return $existing; }
+
         $message = (new Message())->setConversation($conv)->setExpediteur($author)->setContenu($contenu)
             ->setTypeMessage($type)->setStatut($statut)->setPayload($payload)
             ->setUuid(sprintf('%04x%04x-%04x-4%03x-%04x-%04x%04x%04x',
@@ -367,7 +412,24 @@ class SeedMessagingFullCommand extends Command
                 random_int(0, 0x3fff) | 0x8000, random_int(0, 0xffff), random_int(0, 0xffff), random_int(0, 0xffff)))
             ->setCreatedAt(new \DateTimeImmutable($at));
         $this->em->persist($message);
+        $this->messagesCreated++;
         return $message;
+    }
+
+    private function react(Message $message, User $user, string $emoji): void
+    {
+        if ($this->em->getRepository(Reaction::class)->findOneBy(['message' => $message, 'user' => $user, 'emoji' => $emoji]) instanceof Reaction) {
+            return;
+        }
+        $this->em->persist((new Reaction())->setMessage($message)->setUser($user)->setEmoji($emoji));
+    }
+
+    private function vote(Message $message, User $user, int $optionIndex): void
+    {
+        if ($this->em->getRepository(PollVote::class)->findOneBy(['message' => $message, 'user' => $user, 'optionIndex' => $optionIndex]) instanceof PollVote) {
+            return;
+        }
+        $this->em->persist((new PollVote())->setMessage($message)->setUser($user)->setOptionIndex($optionIndex));
     }
 
     private function affiliation(Medecin $doctor, CentreDeSante $centre, string $fonction): void
@@ -389,17 +451,19 @@ class SeedMessagingFullCommand extends Command
     {
         $conn = $this->em->getConnection();
         $ids = $conn->fetchFirstColumn('SELECT id FROM "user" WHERE email LIKE ?', ['%' . self::DOMAIN]);
-        if ($ids === []) {
-            $output->writeln('<info>Rien à purger : aucun compte ' . self::DOMAIN . ' présent.</info>');
+        $adminId = $conn->fetchOne('SELECT id FROM "user" WHERE email = ?', [$this->adminEmail()]);
+        if ($adminId !== false && $adminId !== null) { $ids[] = (string) $adminId; }
+        $params = array_values(array_unique(array_map('strval', $ids)));
+        if ($params === []) {
+            $output->writeln('<info>Rien à purger : aucun compte de test présent.</info>');
             return Command::SUCCESS;
         }
-        $ph = implode(',', array_fill(0, count($ids), '?'));
-        $params = array_map('strval', $ids);
+        $ph = implode(',', array_fill(0, count($params), '?'));
         $convIds = $conn->fetchFirstColumn('SELECT conversation_id FROM conversation_participants WHERE user_id IN (' . $ph . ')', $params);
         $convIds = array_values(array_unique(array_map('intval', $convIds)));
         $conn->beginTransaction();
         try {
-            foreach (['message_receipt', 'reaction', 'message_edit_history', 'message_deletion', 'poll_vote'] as $table) {
+            foreach (['message_receipt', 'reaction', 'message_deletion', 'poll_vote'] as $table) {
                 $conn->executeStatement('DELETE FROM ' . $table . ' WHERE user_id IN (' . $ph . ')', $params);
             }
             if ($convIds !== []) {
@@ -433,7 +497,7 @@ class SeedMessagingFullCommand extends Command
             $output->writeln('<error>Purge annulée : ' . $error->getMessage() . '</error>');
             return Command::FAILURE;
         }
-        $output->writeln(sprintf('<info>Purge terminée : %d comptes de test supprimés. Les comptes réels sont conservés.</info>', count($ids)));
+        $output->writeln(sprintf('<info>Purge terminée : %d comptes de test supprimés. Les comptes réels sont conservés.</info>', count($params)));
         return Command::SUCCESS;
     }
 }

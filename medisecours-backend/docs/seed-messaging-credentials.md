@@ -21,7 +21,7 @@ Le centre « Centre Pasteur du Cameroun » est créé avec les données publique
 
 | Profil | E-mail |
 |---|---|
-| Admin plateforme (portail d'administration) | `admin.platforme@seed.medisecours.local` |
+| Admin plateforme (portail d'administration) | `admin.seed@medisecours.batirlepays.com` |
 | Directrice du Centre Pasteur | `manager.pasteur@seed.medisecours.local` |
 | Médecin généraliste | `dr.medecine@seed.medisecours.local` |
 | Pédiatre | `dr.pediatrie@seed.medisecours.local` |
@@ -39,9 +39,16 @@ Le centre « Centre Pasteur du Cameroun » est créé avec les données publique
 
 Chaque médecin a 10 patients, un dossier médical au Centre Pasteur, deux consultations terminées et un événement de dossier. Les personnels sont tous validés et rattachés au centre.
 
+Connexion :
+
+- Patients, médecins, personnels, manager : `POST /api/auth/login`, puis les espaces `/patient`, `/medecin`, `/personnel`, `/etablissement` et la messagerie.
+- Admin : `POST /api/auth/admin-login` (le domaine `medisecours.batirlepays.com` est verrouillé par le portail, configurable via `ADMIN_EMAIL_DOMAIN`). Le point d'entrée `/api/auth/login` refuse volontairement les comptes admin avec le code `admin_portal_required`.
+- La messagerie est accessible à tous les profils via la navigation du dashboard respective.
+
 ## Scénarios créés
 
-- 30 conversations directes médecin ↔ patient (messages lus et non lus pour les compteurs)
+- 30 conversations directes médecin ↔ patient (messages lus et non lus pour les compteurs), dont une conversation archivée et une marquée comme favori
+- Messages de localisation (vrais coordonnées Google Maps du Centre Pasteur), de contact et de texte
 - Groupe « Équipe soins Pasteur » avec message épinglé 7 jours, réactions et mention @membre
 - Sondage santé Oui/Non avec 4 votes Oui et 2 votes Non
 - Communauté du manager avec les patients, médecins et personnels du centre
@@ -52,4 +59,4 @@ Chaque médecin a 10 patients, un dossier médical au Centre Pasteur, deux consu
 
 ## Purge sécurisée
 
-La purge cible uniquement les e-mails se terminant par `@seed.medisecours.local`, les conversations associées et le centre marqué `SEED-MSG-2026`. Les comptes réels et les autres centres sont conservés. Suppression dans l'ordre des clés étrangères, dans une transaction unique.
+La purge cible uniquement les e-mails se terminant par `@seed.medisecours.local`, le compte admin exact `admin.seed@medisecours.batirlepays.com`, les conversations associées et le centre marqué `SEED-MSG-2026`. Les comptes réels et les autres centres sont conservés. Suppression dans l'ordre des clés étrangères, dans une transaction unique.
