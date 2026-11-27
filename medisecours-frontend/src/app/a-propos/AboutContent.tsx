@@ -6,8 +6,10 @@ import { Globe2, Landmark, MapPin, Play, TrendingUp, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import Badge from '@/components/ui/Badge'
+import MedicalDisclaimer from '@/components/ui/MedicalDisclaimer'
 import Modal from '@/components/ui/Modal'
 import PartnerSection from '@/components/landing/PartnerSection'
+import StoriesCarousel from '@/components/stories/StoriesCarousel'
 import SocialIcon from '@/components/brand/SocialIcons'
 import api from '@/api/axios'
 import { SOCIAL_NETWORKS, resolveTeamPhoto, type TeamMember } from '@/lib/team'
@@ -52,10 +54,13 @@ function initials(name: string): string {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join('')
 }
 
+type Counts = { centres: number | null; medecins: number | null; personnels: number | null }
+
 export default function AboutContent() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [videoOpen, setVideoOpen] = useState(false)
   const [team, setTeam] = useState<TeamMember[]>([])
+  const [counts, setCounts] = useState<Counts>({ centres: null, medecins: null, personnels: null })
 
   useEffect(() => {
     let cancelled = false
@@ -67,11 +72,33 @@ export default function AboutContent() {
     return () => { cancelled = true }
   }, [])
 
+  useEffect(() => {
+    let cancelled = false
+    const load = async () => {
+      const [partenaires, medecins, personnels] = await Promise.allSettled([
+        api.get('/api/public/partenaires', { timeout: 20_000 }),
+        api.get('/api/medecins-publics', { params: { limit: 1 }, timeout: 20_000 }),
+        api.get('/api/personnels-publics', { params: { limit: 1 }, timeout: 20_000 }),
+      ])
+      if (cancelled) return
+      setCounts({
+        centres: partenaires.status === 'fulfilled' && typeof partenaires.value.data?.total === 'number' ? partenaires.value.data.total : null,
+        medecins: medecins.status === 'fulfilled' && typeof medecins.value.data?.['hydra:totalItems'] === 'number' ? medecins.value.data['hydra:totalItems'] : null,
+        personnels: personnels.status === 'fulfilled' && typeof personnels.value.data?.total === 'number' ? personnels.value.data.total : null,
+      })
+    }
+    void load()
+    const interval = window.setInterval(() => { void load() }, 60_000)
+    return () => { cancelled = true; window.clearInterval(interval) }
+  }, [])
+
   const members = team.length > 0
     ? [...team].sort((a, b) => Number(b.isFounder) - Number(a.isFounder) || a.displayOrder - b.displayOrder)
     : FALLBACK_FOUNDERS.map((founder, index) => ({ ...founder, id: -(index + 1), bio: null, displayOrder: index, isFounder: true, active: true }))
 
   const beliefs = objects(t('visitor.apropos.believe', { returnObjects: true }))
+  const usages = objects(t('visitor.apropos.usages', { returnObjects: true }))
+  const method = objects(t('visitor.apropos.method', { returnObjects: true }))
   const heroTitle = toneParts(t('visitor.apropos.heroTitleParts', { returnObjects: true }))
   const believeTitle = toneParts(t('visitor.apropos.believeTitleParts', { returnObjects: true }))
   const ctaTitle = toneParts(t('visitor.apropos.ctaTitleParts', { returnObjects: true }))
@@ -82,8 +109,12 @@ export default function AboutContent() {
     { href: '/guide-utilisation', label: t('visitor.footer.guide') },
     { href: '/faq', label: t('visitor.footer.faqItem') },
     { href: '#equipe', label: t('visitor.footer.teamItem') },
+    { href: '/espace-etablissement', label: t('visitor.apropos.partnerCta') },
+    { href: '/confidentialite', label: t('visitor.legal.privacy.title') },
+    { href: '/donnees-de-sante', label: t('visitor.legal.healthData.title') },
     { href: '/contact', label: t('visitor.search.pageContact') },
   ]
+  const fmt = (value: number | null) => value === null ? '—' : new Intl.NumberFormat(i18n.language?.startsWith('en') ? 'en-US' : 'fr-FR').format(value)
 
   return (
     <div className="ms-page">
@@ -154,7 +185,31 @@ export default function AboutContent() {
         </div>
       </section>
 
-      {/* 4 — Rejoindre la communauté */}
+      {/* 4 — Chiffres clés : données live, jamais estimées */}
+      <section className="border-y border-primary-100 bg-white py-14 dark:border-white/10 dark:bg-primary-900 sm:py-16">
+        <div className="ms-container text-center">
+          <h2 className="mx-auto font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
+            {t('visitor.apropos.impactTitle')}
+          </h2>
+          <p className="mx-auto mt-4 max-w-[78ch] text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[15px] sm:leading-7">
+            {t('visitor.apropos.impactLede')}
+          </p>
+          <dl className="mx-auto mt-10 grid max-w-[900px] grid-cols-1 gap-y-8 sm:grid-cols-3 sm:gap-y-0">
+            {[
+              { value: counts.centres, label: t('visitor.apropos.statsCentres') },
+              { value: counts.medecins, label: t('visitor.apropos.statsMedecins') },
+              { value: counts.personnels, label: t('visitor.apropos.statsPersonnels') },
+            ].map((stat) => (
+              <div key={stat.label as string} className="sm:border-l sm:border-primary-100 sm:first:border-l-0 dark:sm:border-white/10">
+                <dd className="font-display text-[clamp(2rem,5vw,3rem)] font-extrabold leading-none tracking-[-0.04em] tabular-nums text-[#1E7A93] dark:text-mint-300">{fmt(stat.value)}</dd>
+                <dt className="mt-3 text-[13px] font-semibold text-[#35506B] dark:text-white/70 sm:text-[14px]">{stat.label}</dt>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* 5 — Rejoindre la communauté */}
       <section className="border-y border-primary-100 bg-ms-50 py-16 sm:py-20">
         <div className="ms-container text-center">
           <h2 className="ms-display mx-auto max-w-[30ch] text-[clamp(17px,4.4vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] sm:text-[1.6rem] md:text-[2rem] lg:text-[2.35rem]">
@@ -194,7 +249,47 @@ export default function AboutContent() {
         </div>
       </section>
 
-      {/* 6 — L'équipe : portraits cadrés, cartes feuille blanche */}
+      {/* 6 — Domaines d'action : liste éditoriale, comme « Our Work » des agences de santé */}
+      <section className="border-y border-primary-100 bg-[var(--color-ms-50)] py-16 dark:border-white/10 dark:bg-primary-900 sm:py-20">
+        <div className="ms-container">
+          <h2 className="mx-auto text-center font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
+            {t('visitor.apropos.usagesTitle')}
+          </h2>
+          <div className="mx-auto mt-10 grid max-w-[1100px] border-t border-primary-100 dark:border-white/10 sm:grid-cols-2 sm:gap-x-14">
+            {usages.map((usage, index) => (
+              <div key={usage.title} className="border-b border-primary-100 py-6 dark:border-white/10 sm:py-7">
+                <h3 className="text-[16px] font-extrabold leading-snug tracking-[-0.02em] text-[#1E7A93] dark:text-mint-300">
+                  <span className="mr-3 text-[12px] tabular-nums text-[#35506B] dark:text-white/60">{String(index + 1).padStart(2, '0')}</span>{usage.title}
+                </h3>
+                <p className="mt-2 max-w-[68ch] text-[15px] leading-7 text-[#35506B] dark:text-white/70">{usage.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7 — Sources et méthode : transparence éditoriale */}
+      <section className="bg-white py-16 dark:bg-primary-900 sm:py-20">
+        <div className="ms-container">
+          <h2 className="mx-auto text-center font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
+            {t('visitor.apropos.methodTitle')}
+          </h2>
+          <p className="mx-auto mt-4 max-w-[80ch] text-center text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[15px] sm:leading-7">
+            {t('visitor.apropos.methodLede')}
+          </p>
+          <div className="mx-auto mt-10 grid max-w-[1100px] gap-x-14 sm:grid-cols-2">
+            {method.map((item) => (
+              <div key={item.title} className="border-t border-primary-100 py-6 dark:border-white/10">
+                <h3 className="text-[16px] font-extrabold text-[#1E7A93] dark:text-mint-300">{item.title}</h3>
+                <p className="mt-2 max-w-[68ch] text-[15px] leading-7 text-[#35506B] dark:text-white/70">{item.text}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mx-auto mt-10 max-w-[900px]"><MedicalDisclaimer /></div>
+        </div>
+      </section>
+
+      {/* 8 — L'équipe : portraits cadrés, cartes feuille blanche */}
       <section id="equipe" className="scroll-mt-16 border-t border-primary-100 bg-ms-50 py-16 dark:border-white/10 dark:bg-primary-900 sm:py-20 lg:py-24">
         <div className="ms-container">
           <div className="border-b border-primary-100 pb-8 dark:border-white/10">
@@ -260,7 +355,23 @@ export default function AboutContent() {
         </div>
       </section>
 
-      {/* 7 — En savoir plus */}
+      {/* 9 — Devenir partenaire */}
+      <section className="border-t border-primary-100 bg-white py-12 dark:border-white/10 dark:bg-primary-900 sm:py-14">
+        <div className="ms-container text-center">
+          <h2 className="mx-auto font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
+            {t('visitor.apropos.partnerTitle')}
+          </h2>
+          <p className="mx-auto mt-4 max-w-[72ch] text-[15px] leading-7 text-[#35506B] dark:text-white/70">{t('visitor.apropos.partnerText')}</p>
+          <div className="mt-7 flex justify-center">
+            <Link href="/espace-etablissement" className="ms-btn ms-btn--primary min-h-[48px] px-7">{t('visitor.apropos.partnerCta')}</Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 10 — Histoires de terrain (composant du projet, données live) */}
+      <StoriesCarousel />
+
+      {/* 11 — En savoir plus */}
       <section className="border-t border-primary-100 bg-ms-50 py-16 dark:border-white/10 dark:bg-primary-900">
         <div className="ms-container">
           <h2 className="mx-auto text-center font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
