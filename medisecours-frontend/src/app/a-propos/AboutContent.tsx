@@ -129,17 +129,17 @@ export default function AboutContent() {
     <div className="ms-page">
       {/* 1 — Hero : déclaration + vidéo, comme la page À propos de Coursera */}
       <section className="grid grid-cols-1 bg-primary-50 dark:bg-primary-900 md:grid-cols-2" aria-label={t('visitor.apropos.title') as string}>
-        <div className="ms-container lg:max-w-none flex flex-col justify-center py-14 sm:py-20 lg:py-24">
-          <p className="max-w-[62ch] lg:max-w-none hyphens-auto text-justify text-[1rem] leading-[1.72] text-[#35506B] dark:text-white/80 xl:text-[1.12rem] xl:leading-8">
+        <div className="ms-container lg:max-w-none flex flex-col justify-center py-14 sm:py-20 lg:items-center lg:py-24 lg:text-center">
+          <p className="mx-auto max-w-[62ch] hyphens-auto text-justify text-[1rem] leading-[1.72] text-[#35506B] dark:text-white/80 lg:max-w-none lg:text-center xl:text-[1.12rem] xl:leading-8">
             {t('visitor.apropos.intro')}
           </p>
-          <h1 className="ms-display mt-6 max-w-[24ch] text-balance text-[1.75rem] font-extrabold leading-[1.02] tracking-[-0.038em] text-[#102237] dark:text-white sm:text-4xl md:text-[2.6rem] md:leading-[1.04] lg:text-[3.1rem] xl:text-[clamp(2.8rem,3.2vw,3.6rem)]">
+          <h1 className="ms-display mx-auto mt-6 max-w-[24ch] text-balance text-[1.75rem] font-extrabold leading-[1.02] tracking-[-0.038em] text-[#102237] dark:text-white sm:text-4xl md:max-w-[26ch] md:text-[2.6rem] md:leading-[1.04] lg:max-w-[30ch] lg:text-[3rem] lg:leading-[1.08] xl:max-w-[28ch] xl:text-[clamp(2.8rem,3.1vw,3.4rem)]">
             <Toned parts={heroTitle} />
           </h1>
           <button
             type="button"
             onClick={() => setVideoOpen(true)}
-            className="mt-9 inline-flex min-h-11 items-center gap-2 self-start text-[14px] font-bold text-[#0056D2] underline decoration-[#0056D2]/35 decoration-2 underline-offset-4 transition hover:text-[#102237] dark:text-mint-300"
+            className="mt-9 inline-flex min-h-11 items-center gap-2 self-start text-[14px] font-bold text-[#0056D2] lg:self-center underline decoration-[#0056D2]/35 decoration-2 underline-offset-4 transition hover:text-[#102237] dark:text-mint-300"
           >
             <Play className="h-4 w-4" aria-hidden="true" />{t('visitor.apropos.openVideo')}
           </button>
@@ -200,7 +200,7 @@ export default function AboutContent() {
           <h2 className="mx-auto font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
             {t('visitor.apropos.impactTitle')}
           </h2>
-          <p className="mx-auto mt-4 max-w-[78ch] lg:max-w-none hyphens-auto text-justify text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[15px] sm:leading-7 sm:hyphens-none">
+          <p className="mx-auto mt-4 max-w-[78ch] hyphens-auto text-justify text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[15px] sm:leading-7 sm:hyphens-none lg:max-w-none lg:text-center">
             {t('visitor.apropos.impactLede')}
           </p>
           <p className="mx-auto mt-9 max-w-[70ch] lg:max-w-none text-balance font-display text-[clamp(1.25rem,3.2vw,2rem)] font-semibold leading-[1.35] tracking-[-0.03em] text-[#102237] dark:text-white">
@@ -237,14 +237,14 @@ export default function AboutContent() {
             className="h-full w-full object-cover"
           />
         </div>
-        <div className="ms-container lg:max-w-none flex flex-col justify-center py-14 sm:py-20 lg:py-24">
+        <div className="ms-container lg:max-w-none flex flex-col justify-center py-14 sm:py-20 lg:items-center lg:py-24 lg:text-center">
           <h2 className="font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
             <Toned parts={storyTitle} />
           </h2>
-          <p className="mt-6 max-w-[68ch] lg:max-w-none hyphens-auto text-justify text-[1rem] leading-[1.65] text-[#35506B] dark:text-white/80 sm:text-[1.15rem] lg:text-[1.22rem] xl:text-[1.28rem]">
+          <p className="mx-auto mt-6 max-w-[68ch] hyphens-auto text-justify text-[1rem] leading-[1.65] text-[#35506B] dark:text-white/80 sm:text-[1.15rem] lg:max-w-none lg:text-[1.22rem] lg:text-center xl:text-[1.28rem]">
             {t('visitor.apropos.storyText')}
           </p>
-          <p className="mt-7 inline-flex items-center gap-2 text-[13px] font-semibold text-[#1E7A93] dark:text-mint-300">
+          <p className="mt-7 inline-flex items-center gap-2 text-[13px] font-semibold text-[#1E7A93] dark:text-mint-300 lg:justify-center">
             <MapPin className="h-4 w-4" aria-hidden="true" />
             {t('visitor.apropos.missionLocation')} · {t('visitor.apropos.missionPhotoCaption')}
           </p>
@@ -283,12 +283,15 @@ export default function AboutContent() {
             {t('visitor.apropos.methodLede')}
           </p>
           <ul className="mx-auto mt-10 grid max-w-[1240px] gap-x-12 border-t border-primary-100 dark:border-white/10 lg:max-w-none lg:grid-cols-2">
-            {method.map((item) => (
-              <li key={item.title} className="flex gap-4 border-b border-primary-100 py-7 dark:border-white/10 sm:gap-6">
-                <VerifiedMark className="mt-1 h-5 w-5 shrink-0" />
+            {method.map((item, index) => (
+              <li
+                key={item.title}
+                className={`flex gap-4 border-b border-primary-100 py-7 dark:border-white/10 sm:gap-6 lg:flex-col lg:items-center lg:gap-3 lg:px-8 lg:text-center ${index % 2 === 1 ? 'lg:border-l dark:lg:border-white/10' : ''}`}
+              >
+                <VerifiedMark className="mt-1 h-5 w-5 shrink-0 lg:mt-0" />
                 <div>
                   <h3 className="text-[16px] font-extrabold text-[#1E7A93] dark:text-mint-300">{item.title}</h3>
-                  <p className="mt-2 max-w-[68ch] lg:max-w-none hyphens-auto text-justify text-[15px] leading-7 text-[#35506B] dark:text-white/70 sm:hyphens-none">{item.text}</p>
+                  <p className="mx-auto mt-2 max-w-[68ch] hyphens-auto text-justify text-[15px] leading-7 text-[#35506B] dark:text-white/70 sm:hyphens-none lg:max-w-none lg:text-center">{item.text}</p>
                 </div>
               </li>
             ))}
@@ -302,7 +305,7 @@ export default function AboutContent() {
           <p className="mt-6 font-display text-[clamp(1.4rem,3.2vw,2.4rem)] font-extrabold leading-tight tracking-[-0.03em] text-mint-300">
             {t('visitor.components.medicalDisclaimer.warningTitle')}
           </p>
-          <p className="mt-5 max-w-[80ch] lg:max-w-none hyphens-auto text-justify text-[clamp(1rem,1.7vw,1.3rem)] leading-[1.7] text-white/85 lg:max-w-none lg:px-12">
+          <p className="mt-5 max-w-[80ch] lg:max-w-none hyphens-auto text-justify text-[clamp(1rem,1.7vw,1.3rem)] leading-[1.7] text-white/85 lg:px-12">
             {t('visitor.apropos.notMedicalText')}
           </p>
           <Link href="/sos" className="mt-8 inline-flex min-h-12 items-center gap-2 text-[clamp(0.95rem,1.3vw,1.1rem)] font-bold text-white underline decoration-mint-300 decoration-2 underline-offset-4 transition hover:text-mint-200">
@@ -416,8 +419,8 @@ export default function AboutContent() {
       {/* 8 — Éditeur : texte continu, comme le pied de la référence */}
       <section className="bg-white py-10 dark:bg-primary-900">
         <div className="ms-container lg:max-w-none">
-          <p className="text-justify text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[14px] sm:leading-7">{t('visitor.apropos.legalText')}</p>
-          <p className="mt-3 text-justify text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[14px] sm:leading-7">{t('visitor.apropos.notMedicalText')}</p>
+          <p className="text-justify text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[14px] sm:leading-7 lg:text-center">{t('visitor.apropos.legalText')}</p>
+          <p className="mt-3 text-justify text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[14px] sm:leading-7 lg:text-center">{t('visitor.apropos.notMedicalText')}</p>
           <nav className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[13px] font-semibold text-primary-500 underline underline-offset-4 dark:text-mint-300" aria-label={t('visitor.footer.legalAria')}>
             <Link href="/mentions-legales">{t('visitor.legal.mentions.title')}</Link>
             <Link href="/confidentialite">{t('visitor.legal.privacy.title')}</Link>
