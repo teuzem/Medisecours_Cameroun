@@ -4041,7 +4041,7 @@
       "countMedecins": "doctors",
       "countPersonnel": "health worker",
       "countPersonnels": "health workers",
-      "openVideo": "Watch the film with sound",
+      "openVideo": "Watch the film, with sound",
       "explore": "Explore this page",
       "missionPhotoCaption": "Yaoundé, Cameroon",
       "missionLocation": "Saint Jean, Etok-Koss",
@@ -4118,7 +4118,6 @@
           "text": "Health data is accessible only to the patient and the authorised care team. It is never sold."
         }
       ],
-      "believeClosing": "So that, wherever you are, you can act before it is too late.",
       "statsCentres": "facilities listed",
       "statsMedecins": "verified doctors",
       "statsPersonnels": "validated health workers",

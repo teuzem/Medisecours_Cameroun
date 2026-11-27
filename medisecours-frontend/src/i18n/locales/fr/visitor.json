@@ -4041,7 +4041,7 @@
       "countMedecins": "médecins",
       "countPersonnel": "personnel soignant",
       "countPersonnels": "personnels soignants",
-      "openVideo": "Voir le film avec le son",
+      "openVideo": "Regarder le film, avec le son",
       "explore": "Découvrir la page",
       "missionPhotoCaption": "Yaoundé, Cameroun",
       "missionLocation": "Saint Jean, Etok-Koss",
@@ -4118,7 +4118,6 @@
           "text": "Les données de santé ne sont accessibles qu'au patient et à l'équipe soignante autorisée. Elles ne sont jamais vendues."
         }
       ],
-      "believeClosing": "Ainsi, quel que soit l'endroit, chacun peut agir avant qu'il ne soit trop tard.",
       "statsCentres": "établissements référencés",
       "statsMedecins": "médecins vérifiés",
       "statsPersonnels": "personnels validés",
