@@ -180,6 +180,10 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     : role === 'personnel' ? '/personnel/profil'
       : role === 'admin' && user?.roles?.some((r: string) => r.includes('ETABLISSEMENT')) ? '/espace-etablissement/profil'
         : role === 'admin' ? '/admin/profil' : '/profil'
+  const discussionsHref = role === 'medecin' ? '/medecin/parametres/discussions'
+    : role === 'personnel' ? '/personnel/parametres/discussions'
+      : role === 'admin' && user?.roles?.some((r: string) => r.includes('ETABLISSEMENT')) ? '/espace-etablissement/parametres/discussions'
+        : role === 'admin' ? '/admin/parametres/discussions' : '/patient/parametres/discussions'
   const unreadTotal = conversations.reduce((sum, c) => sum + Number(c.nonLues ?? 0), 0)
 
   const fmtListTime = useCallback((iso?: string) => {
@@ -313,12 +317,13 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     notify?.(t('messaging.muteToggled', 'Mode silencieux mis à jour.'))
   }, [activeId, notify, t])
 
-  /** Alterne le thème de la discussion (persisté). */
+  /** Alterne le thème de la discussion (persisté côté serveur et en local). */
   const cycleTheme = useCallback(() => {
     const order: Array<'default' | 'dark' | 'light'> = ['default', 'dark', 'light']
     const next = order[(order.indexOf(chatTheme) + 1) % order.length]
     setChatTheme(next)
     try { localStorage.setItem('ms-chat-theme', next) } catch { /* stockage indisponible */ }
+    void api.patch('/api/me/messaging-settings', { chatTheme: next }).catch(() => {})
     notify?.(t('messaging.themeChanged', 'Thème de la discussion mis à jour.'))
   }, [chatTheme, notify, t])
 
@@ -365,6 +370,15 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     void api.get('/api/messaging/contacts').then((r) => setCanCreateGroup(!!r.data.canCreateGroup)).catch(() => {})
   }, [])
 
+  useEffect(() => {
+    let active = true
+    void api.get('/api/me/messaging-settings').then((r) => {
+      const theme = r.data?.chatTheme
+      if (active && ['default', 'dark', 'light'].includes(theme)) setChatTheme(theme)
+    }).catch(() => {})
+    return () => { active = false }
+  }, [])
+
   useEffect(() => subscribeToMessages((p: any) => {
     if (p?.event === 'typing' || p?._type === 'typing') {
       const cid = Number(p.conversationId)
@@ -373,6 +387,10 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         if (typingTimer.current) clearTimeout(typingTimer.current)
         typingTimer.current = setTimeout(() => setTyping({}), 25000)
       } else setTyping((s) => { const n = { ...s }; delete n[cid]; return n })
+    }
+    if (p?.event !== 'typing' && p?._type !== 'typing' && Number(p?.conversationId) > 0) {
+      // Le backend peut avoir sorti une conversation des archivées.
+      void refresh()
     }
     if (activeId && Number(p?.conversationId) === activeId) {
       if (p?.messageId && (p?._type === 'poll.updated' || p?.event === 'message.reaction' || p?._type === 'message.reaction')) {
@@ -861,7 +879,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             </div>
             <p className={styles.archivedIntro}>
               {t('messaging.archivedIntro', 'Ces discussions restent archivées lorsque vous recevez de nouveaux messages. Pour modifier cette option, accédez à')}{' '}
-              <strong>{t('messaging.archivedIntroSettings', 'Paramètres > Discussions')}</strong>{' '}
+              <Link href={discussionsHref} className="font-semibold text-[#075e54] underline underline-offset-2">{t('messaging.archivedIntroSettings', 'Paramètres > Discussions')}</Link>{' '}
               {t('messaging.archivedIntroEnd', 'sur votre téléphone.')}
             </p>
             <div className={styles.archivedDivider} />
@@ -1013,7 +1031,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         )}
       </aside>
 
-      <section className={`${styles.chatPane} ${!mobileChat ? styles.mobileHiddenChat : ''}`}
+      <section className={`${styles.chatPane} ${chatTheme === 'dark' ? styles.themeDark : ''} ${chatTheme === 'light' ? styles.themeLight : ''} ${!mobileChat ? styles.mobileHiddenChat : ''}`}
         style={{ background: chatTheme === 'dark' ? '#1f2c34' : chatTheme === 'light' ? '#f7f8fa' : undefined }}>
         {!active ? (
           <div className={styles.emptyChat}>

@@ -1,9 +1,10 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
-import { Activity, Info, Key, Save, UserRound } from 'lucide-react'
+import { Activity, ChevronRight, Info, Key, MessageCircle, Save, UserRound } from 'lucide-react'
 import api from '../../../api/axios'
 import { useAuth } from '../../../hooks/useAuth'
 import LoadingSpinner from '../../../components/ui/LoadingSpinner'
@@ -111,6 +112,15 @@ export default function AdminParametresPage() {
           <MetricCard label={t('admin.parametres.metricVersion')} value="1.0.0" tone="neutral" />
         </div>
       </section>
+
+      <Link href="/admin/parametres/discussions" className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-mint-500 dark:border-slate-700 dark:bg-slate-900/40">
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-mint-100 text-mint-700"><MessageCircle className="h-5 w-5" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold text-slate-700 dark:text-slate-200">{t('messaging.settings.title')}</span>
+          <span className="block text-xs text-slate-400">{t('messaging.settings.subtitle')}</span>
+        </span>
+        <ChevronRight className="h-4 w-4 text-slate-400" />
+      </Link>
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.2fr_1fr]">
         <div className="space-y-6">

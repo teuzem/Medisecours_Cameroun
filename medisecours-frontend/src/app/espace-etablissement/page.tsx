@@ -12,6 +12,7 @@ import {
   Building2,
   Check,
   CheckCircle2,
+  ChevronRight,
   Clock,
   Eye,
   EyeOff,
@@ -21,6 +22,7 @@ import {
   Gauge,
   Globe,
   Loader2,
+  MessageCircle,
   LogIn,
   LogOut,
   MapPin,
@@ -1474,6 +1476,14 @@ function DashboardWorkspace({
       return (
         <div className={panelClass}>
           <div id="dashboard-settings" {...panelProps}>
+            <Link href="/espace-etablissement/parametres/discussions" className="mb-4 flex items-center gap-3 rounded-xl border border-slate-200 bg-white/70 p-4 transition hover:border-mint-500 dark:border-slate-700 dark:bg-slate-900/40">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-mint-100 text-mint-700"><MessageCircle className="h-5 w-5" /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-slate-700 dark:text-slate-200">{t('messaging.settings.title')}</span>
+                <span className="block text-xs text-slate-400">{t('messaging.settings.subtitle')}</span>
+              </span>
+              <ChevronRight className="h-4 w-4 text-slate-400" />
+            </Link>
             <PersonalizationPanel
               key={`${mon.centre.id}:${mon.centre.logoUrl ?? ''}`}
               prefs={prefs}

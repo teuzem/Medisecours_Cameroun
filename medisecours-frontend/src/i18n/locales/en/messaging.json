@@ -297,6 +297,28 @@
     "unarchiveDone": "Chat restored.",
     "unarchive": "Unarchive",
     "noArchived": "No archived chats.",
-    "yesterday": "Yesterday"
+    "yesterday": "Yesterday",
+    "settings": {
+      "title": "Chat settings",
+      "subtitle": "These settings apply to all your devices.",
+      "back": "Back to settings",
+      "saved": "Settings saved.",
+      "saveError": "Unable to save settings.",
+      "loading": "Loading settings…",
+      "archiveTitle": "Archived chats",
+      "keepArchivedLabel": "Keep chats archived",
+      "keepArchivedDesc": "An archived chat stays archived even when a new message arrives.",
+      "notificationsTitle": "Notifications",
+      "messageNotificationsLabel": "Message notifications",
+      "messageNotificationsDesc": "Receive notifications and push alerts for new messages.",
+      "messagePreviewsLabel": "Message previews",
+      "messagePreviewsDesc": "Show message content in notifications.",
+      "appearanceTitle": "Appearance",
+      "themeLabel": "Chat theme",
+      "themeDesc": "The selected theme is applied when you open a conversation.",
+      "themeDefault": "Default",
+      "themeDark": "Dark",
+      "themeLight": "Light"
+    }
   }
 }

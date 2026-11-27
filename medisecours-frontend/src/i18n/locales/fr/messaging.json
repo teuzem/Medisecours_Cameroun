@@ -297,6 +297,28 @@
     "unarchiveDone": "Discussion restaurée.",
     "unarchive": "Désarchiver",
     "noArchived": "Aucune discussion archivée.",
-    "yesterday": "Hier"
+    "yesterday": "Hier",
+    "settings": {
+      "title": "Paramètres des discussions",
+      "subtitle": "Ces réglages s'appliquent à tous vos appareils.",
+      "back": "Retour aux paramètres",
+      "saved": "Réglages enregistrés.",
+      "saveError": "Impossible d'enregistrer les réglages.",
+      "loading": "Chargement des réglages…",
+      "archiveTitle": "Archives",
+      "keepArchivedLabel": "Garder les discussions archivées",
+      "keepArchivedDesc": "Une discussion archivée reste archivée même lorsqu'un nouveau message arrive.",
+      "notificationsTitle": "Notifications",
+      "messageNotificationsLabel": "Notifications de messages",
+      "messageNotificationsDesc": "Recevoir les notifications et les alertes push pour les nouveaux messages.",
+      "messagePreviewsLabel": "Aperçus des messages",
+      "messagePreviewsDesc": "Afficher le contenu des messages dans les notifications.",
+      "appearanceTitle": "Apparence",
+      "themeLabel": "Thème des discussions",
+      "themeDesc": "Le thème choisi s'applique à l'ouverture d'une conversation.",
+      "themeDefault": "Par défaut",
+      "themeDark": "Sombre",
+      "themeLight": "Clair"
+    }
   }
 }

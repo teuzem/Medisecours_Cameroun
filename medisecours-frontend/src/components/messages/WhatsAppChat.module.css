@@ -465,3 +465,16 @@
   .archivedView .convTime { font-size: 13px !important; }
   .archivedView .avatar { width: 56px !important; height: 56px !important; }
 }
+
+/* Thèmes appliqués depuis Paramètres > Discussions. */
+.themeDark .chatHeader { background: #1f2c34; }
+.themeDark .chatName { color: #e9edef; }
+.themeDark .chatContext { color: #8696a0; }
+.themeDark .bubble.in { background: #2a3942; color: #e9edef; }
+.themeDark .bubble.in::before { border-color: transparent #2a3942 transparent transparent; }
+.themeDark .bubble.out { background: #005c4b; color: #e9edef; }
+.themeDark .bubble.out::before { border-color: transparent #005c4b transparent transparent; }
+.themeDark .composer { background: #1f2c34; }
+.themeLight .chatHeader { background: #fff; }
+.themeLight .chatName { color: #111b21; }
+.themeLight .chatContext { color: #667781; }

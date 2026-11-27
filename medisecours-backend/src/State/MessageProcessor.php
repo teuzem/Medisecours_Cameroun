@@ -17,6 +17,7 @@ use App\Message\WebSocketNotification;
 use App\Repository\ConversationRepository;
 use App\Service\MessagingAuthorizationChecker;
 use App\Service\MessagingNotificationService;
+use App\Service\MessagingSettingsService;
 use App\Service\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -37,6 +38,7 @@ class MessageProcessor implements ProcessorInterface
         private readonly ConversationRepository $conversations,
         private readonly MessagingAuthorizationChecker $authorization,
         private readonly MessagingNotificationService $alerts,
+        private readonly MessagingSettingsService $messagingSettings,
     ) {
     }
 
@@ -126,6 +128,22 @@ class MessageProcessor implements ProcessorInterface
         if ($result instanceof Message) {
             $conv = $result->getConversation();
             $conv?->setDernierMessage($result);
+
+            // Un nouveau message peut sortir la discussion des archivées
+            // lorsque l'utilisateur a choisi cette option dans ses réglages.
+            if ($conv?->getArchiveAt() !== null) {
+                foreach ($conv->getParticipants() as $participant) {
+                    if ($participant === $result->getExpediteur()) {
+                        continue;
+                    }
+                    if ($this->messagingSettings->restoreArchivedOnNewMessage($participant)) {
+                        $conv->setArchiveAt(null);
+                        $this->em->flush();
+                        break;
+                    }
+                }
+            }
+
             foreach ($conv?->getParticipants() ?? [] as $participant) {
                 if ($participant !== $result->getExpediteur()) {
                     $this->alerts->messageReceived($result, $participant);

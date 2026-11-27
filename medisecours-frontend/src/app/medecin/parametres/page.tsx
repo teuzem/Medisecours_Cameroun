@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import { RotateCcw, Save } from 'lucide-react'
+import { ChevronRight, MessageCircle, RotateCcw, Save } from 'lucide-react'
 import api from '../../../api/axios'
 import { useToast } from '../../../components/ui/Toast'
 import GlassCard from '../../../components/ui/GlassCard'
@@ -113,6 +114,15 @@ export default function ParametresPage() {
         title={t('medecin.settings.title')}
         description={t('medecin.settings.description')}
       />
+
+      <Link href="/medecin/parametres/discussions" className="mt-5 flex items-center gap-3 rounded-xl border border-slate-200 bg-white/70 p-4 transition hover:border-mint-500 dark:border-slate-700 dark:bg-slate-900/40">
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-mint-100 text-mint-700 dark:bg-mint-900/30 dark:text-mint-300"><MessageCircle className="h-5 w-5" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold text-slate-700 dark:text-slate-200">{t('messaging.settings.title')}</span>
+          <span className="block text-xs text-slate-400">{t('messaging.settings.subtitle')}</span>
+        </span>
+        <ChevronRight className="h-4 w-4 text-slate-400" />
+      </Link>
 
       <ProfileCoverCard
         name={`Dr. ${user?.prenom ?? ''} ${user?.nom ?? ''}`.replace(/\s+/g, ' ').trim()}

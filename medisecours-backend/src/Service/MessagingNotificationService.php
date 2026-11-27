@@ -18,8 +18,23 @@ use App\Entity\User;
  */
 final class MessagingNotificationService
 {
-    public function __construct(private readonly NotificationService $notifications)
-    {
+    /** Types dont la diffusion dépend du réglage « notifications de messages ». */
+    private const MESSAGE_TYPES = [
+        'message_received', 'message_mention', 'message_reaction', 'message_pin',
+        'message_edited', 'message_deleted', 'message_read', 'group_created',
+        'group_member_added', 'poll_voted',
+    ];
+
+    /** Types dont l'aperçu dépend du réglage « aperçus des messages ». */
+    private const PREVIEW_TYPES = [
+        'message_received', 'message_mention', 'message_reaction', 'message_pin',
+        'message_edited', 'message_deleted', 'poll_voted',
+    ];
+
+    public function __construct(
+        private readonly NotificationService $notifications,
+        private readonly MessagingSettingsService $settings,
+    ) {
     }
 
     public function messageReceived(Message $message, User $recipient): void
@@ -140,6 +155,12 @@ final class MessagingNotificationService
 
     private function send(User $user, string $type, string $title, string $body, string $link, array $options): void
     {
+        if (in_array($type, self::MESSAGE_TYPES, true) && !$this->settings->notificationsEnabled($user)) {
+            return;
+        }
+        if (in_array($type, self::PREVIEW_TYPES, true) && !$this->settings->previewsEnabled($user)) {
+            $body = 'Nouveau message';
+        }
         $this->notifications->create($user, $type, $title, $body, $link, $options);
     }
 
