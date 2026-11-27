@@ -4014,7 +4014,7 @@
       "coversProTitle": "Professional pathway",
       "coversProDesc": "Validated accounts (doctors, staff, facilities), secure messaging, prescriptions and signed acts.",
       "notMedicalTitle": "What the platform is not",
-      "notMedicalText": "MediSecours is an information and care-coordination tool. It does not diagnose, prescribe, or replace medical consultation or the SOS alert. In case of immediate danger, use the SOS alert first.",
+      "notMedicalText": "MediSecours informs and coordinates care. It does not replace a professional diagnosis, a consultation or the SOS alert. If a life is in danger, use the SOS alert first.",
       "verifiedTitle": "Reviewed content, not generated",
       "verifiedText": "First-aid protocols and the conditions catalogue are reviewed by health professionals before publication. Licensed photos and references are credited on the relevant pages. Reviews published on the platform are moderated.",
       "legalTitle": "Publisher",
@@ -4075,8 +4075,8 @@
       "facilitiesCounter": "{{current}} / {{total}}",
       "facilitiesMapLink": "View on the map",
       "founderBadge": "Founder",
-      "methodTitle": "How we build",
-      "methodLede": "A health platform is not declared into existence. Every piece of information is checked, every facility validated, every review moderated.",
+      "methodTitle": "How we check information",
+      "methodLede": "Before anything is published, it follows a short and demanding path: review, verification and moderation.",
       "method": [
         {
           "title": "Reviewed content",
@@ -4121,15 +4121,15 @@
       "statsCentres": "facilities listed",
       "statsMedecins": "verified doctors",
       "statsPersonnels": "validated health workers",
-      "impactTitle": "The platform, in numbers",
-      "impactLede": "Verified public data, updated from the platform. No estimates, no invented results.",
-      "partnerTitle": "Do you run a health facility?",
+      "impactTitle": "The network is taking shape",
+      "impactLede": "These figures come from the field: facilities, doctors and health workers already registered. They grow with the platform.",
+      "partnerTitle": "Your facility can join the network",
       "partnerText": "Make your facility visible, verify its information and join the platform's care network.",
       "partnerCta": "Join the network",
-      "ctaTitle": "Join the community and take action today",
+      "ctaTitle": "Your next action starts here",
       "ctaText": "Create an account to keep your care pathways close, or write to our team in Yaoundé.",
       "storyTitle": "Our story",
-      "usagesTitle": "What the platform helps you do",
+      "usagesTitle": "From the first action to care",
       "usages": [
         {
           "title": "Recognise an emergency",
@@ -4148,7 +4148,7 @@
           "text": "A geolocated SOS alert, regulated by a professional and tracked until care begins."
         }
       ],
-      "moreTitle": "Learn more",
+      "moreTitle": "Go further",
       "teamMemberLabel": "The team",
       "websiteLabel": "Website",
       "heroTitleParts": [

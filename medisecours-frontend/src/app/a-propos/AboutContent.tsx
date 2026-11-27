@@ -201,7 +201,7 @@ export default function AboutContent() {
           <h2 className="mx-auto font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
             {t('visitor.apropos.impactTitle')}
           </h2>
-          <p className="mx-auto mt-4 max-w-[78ch] text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[15px] sm:leading-7">
+          <p className="mx-auto mt-4 max-w-[78ch] hyphens-auto text-justify text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[15px] sm:leading-7 sm:hyphens-none">
             {t('visitor.apropos.impactLede')}
           </p>
           <p className="mx-auto mt-9 max-w-[70ch] text-balance font-display text-[clamp(1.25rem,3.2vw,2rem)] font-semibold leading-[1.35] tracking-[-0.03em] text-[#102237] dark:text-white">
@@ -289,7 +289,7 @@ export default function AboutContent() {
                 <VerifiedMark className="mt-1 h-5 w-5 shrink-0" />
                 <div>
                   <h3 className="text-[16px] font-extrabold text-[#1E7A93] dark:text-mint-300">{item.title}</h3>
-                  <p className="mt-2 max-w-[68ch] text-[15px] leading-7 text-[#35506B] dark:text-white/70">{item.text}</p>
+                  <p className="mt-2 max-w-[68ch] hyphens-auto text-justify text-[15px] leading-7 text-[#35506B] dark:text-white/70 sm:hyphens-none">{item.text}</p>
                 </div>
               </li>
             ))}
@@ -299,14 +299,12 @@ export default function AboutContent() {
 
       <section className="bg-primary-900 text-white">
         <div className="ms-container flex flex-col gap-5 py-10 sm:flex-row sm:items-start sm:gap-8">
-          <span className="grid h-11 w-11 shrink-0 place-items-center border border-white/25 text-mint-300" aria-hidden="true">
-            <TriangleAlert className="h-5 w-5" />
-          </span>
+          <TriangleAlert className="mt-0.5 h-6 w-6 shrink-0 text-mint-300" aria-hidden="true" />
           <div>
-            <p className="text-[12px] font-extrabold uppercase tracking-[0.12em] text-mint-300">
+            <p className="text-[14px] font-extrabold text-mint-300">
               {t('visitor.components.medicalDisclaimer.warningTitle')}
             </p>
-            <p className="mt-2 max-w-[80ch] text-[15px] leading-7 text-white/80">{t('visitor.apropos.notMedicalText')}</p>
+            <p className="mt-2 max-w-[80ch] hyphens-auto text-justify text-[15px] leading-7 text-white/80">{t('visitor.apropos.notMedicalText')}</p>
             <Link href="/sos" className="mt-4 inline-flex min-h-11 items-center gap-2 text-[14px] font-bold text-white underline decoration-mint-300 decoration-2 underline-offset-4 transition hover:text-mint-200">
               {t('visitor.footer.sosItem')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>

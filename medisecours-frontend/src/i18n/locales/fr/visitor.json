@@ -4014,7 +4014,7 @@
       "coversProTitle": "Circuit professionnel",
       "coversProDesc": "Comptes validés (médecins, personnels, établissements), messagerie sécurisée, ordonnances et actes signés.",
       "notMedicalTitle": "Ce que la plateforme n’est pas",
-      "notMedicalText": "MediSecours est un outil d’information et de coordination des soins. Il ne pose aucun diagnostic, ne prescrit aucun traitement et ne remplace ni la consultation médicale ni l’alerte SOS. En cas de danger immédiat, utilisez l’alerte SOS d’abord.",
+      "notMedicalText": "MediSecours informe et coordonne les soins. Il ne remplace ni le diagnostic d’un professionnel, ni une consultation, ni l’alerte SOS. Si une vie est en danger, utilisez d’abord l’alerte SOS.",
       "verifiedTitle": "Des contenus relus, pas générés",
       "verifiedText": "Les protocoles et le catalogue de maladies sont relus par des professionnels de santé avant publication. Les photos et références utilisées sous licence sont attribuées dans les crédits des pages concernées. Les avis publiés sur la plateforme sont modérés.",
       "legalTitle": "Éditeur",
@@ -4075,8 +4075,8 @@
       "facilitiesCounter": "{{current}} / {{total}}",
       "facilitiesMapLink": "Voir sur la carte",
       "founderBadge": "Fondateur",
-      "methodTitle": "Notre manière de construire",
-      "methodLede": "Une plateforme de santé ne se décrète pas. Chaque information passe par une vérification, chaque structure par une validation, chaque avis par une modération.",
+      "methodTitle": "Comment nous vérifions l'information",
+      "methodLede": "Avant d'être publiée, chaque information suit un chemin court et exigeant : relecture, vérification et modération.",
       "method": [
         {
           "title": "Contenus relus",
@@ -4121,15 +4121,15 @@
       "statsCentres": "établissements référencés",
       "statsMedecins": "médecins vérifiés",
       "statsPersonnels": "personnels validés",
-      "impactTitle": "La plateforme, en chiffres",
-      "impactLede": "Des données publiques et vérifiées, actualisées depuis la plateforme. Aucun chiffre estimé, aucun résultat inventé.",
-      "partnerTitle": "Vous dirigez un établissement de santé ?",
+      "impactTitle": "Le réseau prend forme",
+      "impactLede": "Ces chiffres viennent du réel : établissements, médecins et personnels soignants déjà inscrits. Ils grandissent avec la plateforme.",
+      "partnerTitle": "Votre établissement peut rejoindre le réseau",
       "partnerText": "Faites connaître votre structure, vérifiez ses informations et rejoignez le réseau de soins de la plateforme.",
       "partnerCta": "Rejoindre le réseau",
-      "ctaTitle": "Rejoignez la communauté et agissez dès aujourd'hui",
+      "ctaTitle": "Votre prochain geste commence ici",
       "ctaText": "Créez un compte pour garder vos parcours de soins à portée de main, ou écrivez à notre équipe à Yaoundé.",
       "storyTitle": "Notre histoire",
-      "usagesTitle": "Ce que la plateforme vous permet de faire",
+      "usagesTitle": "Du premier geste jusqu'au soin",
       "usages": [
         {
           "title": "Reconnaître une urgence",
@@ -4148,7 +4148,7 @@
           "text": "Une alerte SOS géolocalisée, régulée par un professionnel, suivie jusqu'à la prise en charge."
         }
       ],
-      "moreTitle": "En savoir plus",
+      "moreTitle": "Pour aller plus loin",
       "teamMemberLabel": "L'équipe",
       "websiteLabel": "Site web",
       "heroTitleParts": [
