@@ -122,7 +122,6 @@ export default function AboutContent() {
     { href: '/espace-etablissement', label: t('visitor.apropos.partnerCta') },
     { href: '/confidentialite', label: t('visitor.legal.privacy.title') },
     { href: '/donnees-de-sante', label: t('visitor.legal.healthData.title') },
-    { href: '/contact', label: t('visitor.search.pageContact') },
   ]
   const fmt = (value: number | null) => value === null ? '—' : new Intl.NumberFormat(i18n.language?.startsWith('en') ? 'en-US' : 'fr-FR').format(value)
 
@@ -130,8 +129,8 @@ export default function AboutContent() {
     <div className="ms-page">
       {/* 1 — Hero : déclaration + vidéo, comme la page À propos de Coursera */}
       <section className="grid grid-cols-1 bg-primary-50 dark:bg-primary-900 md:grid-cols-2" aria-label={t('visitor.apropos.title') as string}>
-        <div className="ms-container flex flex-col justify-center py-14 sm:py-20 lg:py-24">
-          <p className="max-w-[62ch] hyphens-auto text-justify text-[1rem] leading-[1.72] text-[#35506B] dark:text-white/80 xl:text-[1.12rem] xl:leading-8">
+        <div className="ms-container lg:max-w-none flex flex-col justify-center py-14 sm:py-20 lg:py-24">
+          <p className="max-w-[62ch] lg:max-w-none hyphens-auto text-justify text-[1rem] leading-[1.72] text-[#35506B] dark:text-white/80 xl:text-[1.12rem] xl:leading-8">
             {t('visitor.apropos.intro')}
           </p>
           <h1 className="ms-display mt-6 max-w-[24ch] text-balance text-[1.75rem] font-extrabold leading-[1.02] tracking-[-0.038em] text-[#102237] dark:text-white sm:text-4xl md:text-[2.6rem] md:leading-[1.04] lg:text-[3.1rem] xl:text-[clamp(2.8rem,3.2vw,3.6rem)]">
@@ -172,7 +171,7 @@ export default function AboutContent() {
 
       {/* 3 — We believe : bandeau navy, quatre affirmations, sans cartes */}
       <section className="bg-primary-900 text-white">
-        <div className="ms-container py-16 sm:py-20 lg:py-24">
+        <div className="ms-container lg:max-w-none py-16 sm:py-20 lg:py-24">
           <h2 className="mx-auto text-center font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-white sm:text-[2rem] lg:text-[2.5rem]">
             <Toned parts={believeTitle} />
           </h2>
@@ -197,14 +196,14 @@ export default function AboutContent() {
 
       {/* 4 — Chiffres clés : données live, jamais estimées */}
       <section className="border-y border-primary-100 bg-white py-14 dark:border-white/10 dark:bg-primary-900 sm:py-16">
-        <div className="ms-container text-center">
+        <div className="ms-container lg:max-w-none text-center">
           <h2 className="mx-auto font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
             {t('visitor.apropos.impactTitle')}
           </h2>
-          <p className="mx-auto mt-4 max-w-[78ch] hyphens-auto text-justify text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[15px] sm:leading-7 sm:hyphens-none">
+          <p className="mx-auto mt-4 max-w-[78ch] lg:max-w-none hyphens-auto text-justify text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[15px] sm:leading-7 sm:hyphens-none">
             {t('visitor.apropos.impactLede')}
           </p>
-          <p className="mx-auto mt-9 max-w-[70ch] text-balance font-display text-[clamp(1.25rem,3.2vw,2rem)] font-semibold leading-[1.35] tracking-[-0.03em] text-[#102237] dark:text-white">
+          <p className="mx-auto mt-9 max-w-[70ch] lg:max-w-none text-balance font-display text-[clamp(1.25rem,3.2vw,2rem)] font-semibold leading-[1.35] tracking-[-0.03em] text-[#102237] dark:text-white">
             <span className="font-bold text-[#1E7A93] dark:text-mint-300">{fmt(counts.centres)}</span> {t('visitor.apropos.statsCentres')},{' '}
             <span className="font-bold text-[#C62E3B] dark:text-rose-300">{fmt(counts.medecins)}</span> {t('visitor.apropos.statsMedecins')} et{' '}
             <span className="font-bold text-[#1E7A93] dark:text-mint-300">{fmt(counts.personnels)}</span> {t('visitor.apropos.statsPersonnels')}.
@@ -214,11 +213,11 @@ export default function AboutContent() {
 
       {/* 5 — Rejoindre la communauté */}
       <section className="border-y border-primary-100 bg-ms-50 py-16 sm:py-20">
-        <div className="ms-container text-center">
+        <div className="ms-container lg:max-w-none text-center">
           <h2 className="ms-display mx-auto max-w-[30ch] text-[clamp(17px,4.4vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] sm:text-[1.6rem] md:text-[2rem] lg:text-[2.35rem]">
             <Toned parts={ctaTitle} />
           </h2>
-          <p className="mx-auto mt-5 max-w-[72ch] text-[1rem] leading-[1.65] text-[#35506B] sm:text-[1.15rem] lg:text-[1.22rem]">
+          <p className="mx-auto mt-5 max-w-[72ch] lg:max-w-none text-[1rem] leading-[1.65] text-[#35506B] sm:text-[1.15rem] lg:text-[1.22rem]">
             {t('visitor.apropos.ctaText')}
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -238,11 +237,11 @@ export default function AboutContent() {
             className="h-full w-full object-cover"
           />
         </div>
-        <div className="ms-container flex flex-col justify-center py-14 sm:py-20 lg:py-24">
+        <div className="ms-container lg:max-w-none flex flex-col justify-center py-14 sm:py-20 lg:py-24">
           <h2 className="font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
             <Toned parts={storyTitle} />
           </h2>
-          <p className="mt-6 max-w-[68ch] hyphens-auto text-justify text-[1rem] leading-[1.65] text-[#35506B] dark:text-white/80 sm:text-[1.15rem] lg:text-[1.22rem] xl:text-[1.28rem]">
+          <p className="mt-6 max-w-[68ch] lg:max-w-none hyphens-auto text-justify text-[1rem] leading-[1.65] text-[#35506B] dark:text-white/80 sm:text-[1.15rem] lg:text-[1.22rem] xl:text-[1.28rem]">
             {t('visitor.apropos.storyText')}
           </p>
           <p className="mt-7 inline-flex items-center gap-2 text-[13px] font-semibold text-[#1E7A93] dark:text-mint-300">
@@ -254,11 +253,11 @@ export default function AboutContent() {
 
       {/* 6 — Domaines d'action : liste éditoriale, comme « Our Work » des agences de santé */}
       <section className="border-y border-primary-100 bg-[var(--color-ms-50)] py-16 dark:border-white/10 dark:bg-primary-900 sm:py-20">
-        <div className="ms-container">
+        <div className="ms-container lg:max-w-none">
           <h2 className="mx-auto text-center font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
             {t('visitor.apropos.usagesTitle')}
           </h2>
-          <div className="mx-auto mt-10 grid max-w-[1280px] gap-4 lg:grid-cols-3">
+          <div className="mx-auto mt-10 grid max-w-[1280px] gap-4 lg:max-w-none lg:grid-cols-3">
             {DEMOS.map(({ key, Demo, titleKey, noteKey }) => (
               <FeatureCard
                 key={key}
@@ -276,20 +275,20 @@ export default function AboutContent() {
 
       {/* 7 — Sources et méthode : liste éditoriale, puis bandeau d'avertissement */}
       <section className="bg-white py-16 dark:bg-primary-900 sm:py-20">
-        <div className="ms-container">
+        <div className="ms-container lg:max-w-none">
           <h2 className="mx-auto text-center font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
             {t('visitor.apropos.methodTitle')}
           </h2>
-          <p className="mx-auto mt-4 max-w-[80ch] text-center text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[15px] sm:leading-7">
+          <p className="mx-auto mt-4 max-w-[80ch] lg:max-w-none text-center text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[15px] sm:leading-7">
             {t('visitor.apropos.methodLede')}
           </p>
-          <ul className="mx-auto mt-10 max-w-[920px] border-t border-primary-100 dark:border-white/10">
+          <ul className="mx-auto mt-10 grid max-w-[1240px] gap-x-12 border-t border-primary-100 dark:border-white/10 lg:max-w-none lg:grid-cols-2">
             {method.map((item) => (
-              <li key={item.title} className="flex gap-4 border-b border-primary-100 py-6 dark:border-white/10 sm:gap-6">
+              <li key={item.title} className="flex gap-4 border-b border-primary-100 py-7 dark:border-white/10 sm:gap-6">
                 <VerifiedMark className="mt-1 h-5 w-5 shrink-0" />
                 <div>
                   <h3 className="text-[16px] font-extrabold text-[#1E7A93] dark:text-mint-300">{item.title}</h3>
-                  <p className="mt-2 max-w-[68ch] hyphens-auto text-justify text-[15px] leading-7 text-[#35506B] dark:text-white/70 sm:hyphens-none">{item.text}</p>
+                  <p className="mt-2 max-w-[68ch] lg:max-w-none hyphens-auto text-justify text-[15px] leading-7 text-[#35506B] dark:text-white/70 sm:hyphens-none">{item.text}</p>
                 </div>
               </li>
             ))}
@@ -298,28 +297,28 @@ export default function AboutContent() {
       </section>
 
       <section className="bg-primary-900 text-white">
-        <div className="ms-container flex flex-col gap-5 py-10 sm:flex-row sm:items-start sm:gap-8">
-          <TriangleAlert className="mt-0.5 h-6 w-6 shrink-0 text-mint-300" aria-hidden="true" />
-          <div>
-            <p className="text-[14px] font-extrabold text-mint-300">
-              {t('visitor.components.medicalDisclaimer.warningTitle')}
-            </p>
-            <p className="mt-2 max-w-[80ch] hyphens-auto text-justify text-[15px] leading-7 text-white/80">{t('visitor.apropos.notMedicalText')}</p>
-            <Link href="/sos" className="mt-4 inline-flex min-h-11 items-center gap-2 text-[14px] font-bold text-white underline decoration-mint-300 decoration-2 underline-offset-4 transition hover:text-mint-200">
-              {t('visitor.footer.sosItem')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
+        <div className="ms-container lg:max-w-none flex flex-col items-center py-14 text-center sm:py-16 lg:py-24">
+          <TriangleAlert className="h-10 w-10 text-mint-300" strokeWidth={1.5} aria-hidden="true" />
+          <p className="mt-6 font-display text-[clamp(1.4rem,3.2vw,2.4rem)] font-extrabold leading-tight tracking-[-0.03em] text-mint-300">
+            {t('visitor.components.medicalDisclaimer.warningTitle')}
+          </p>
+          <p className="mt-5 max-w-[80ch] lg:max-w-none hyphens-auto text-justify text-[clamp(1rem,1.7vw,1.3rem)] leading-[1.7] text-white/85 lg:max-w-none lg:px-12">
+            {t('visitor.apropos.notMedicalText')}
+          </p>
+          <Link href="/sos" className="mt-8 inline-flex min-h-12 items-center gap-2 text-[clamp(0.95rem,1.3vw,1.1rem)] font-bold text-white underline decoration-mint-300 decoration-2 underline-offset-4 transition hover:text-mint-200">
+            {t('visitor.footer.sosItem')}<ArrowRight className="h-5 w-5" aria-hidden="true" />
+          </Link>
         </div>
       </section>
 
       {/* 8 — L'équipe : portraits cadrés, cartes feuille blanche */}
       <section id="equipe" className="scroll-mt-16 border-t border-primary-100 bg-ms-50 py-16 dark:border-white/10 dark:bg-primary-900 sm:py-20 lg:py-24">
-        <div className="ms-container">
+        <div className="ms-container lg:max-w-none">
           <div className="border-b border-primary-100 pb-8 dark:border-white/10">
             <h2 className="mx-auto text-center font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
               <Toned parts={teamTitle} />
             </h2>
-            <p className="mx-auto mt-4 max-w-[80ch] text-center text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[15px] xl:text-[1.05rem]">
+            <p className="mx-auto mt-4 max-w-[80ch] lg:max-w-none text-center text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[15px] xl:text-[1.05rem]">
               {t('visitor.apropos.teamLede')}
             </p>
           </div>
@@ -380,14 +379,14 @@ export default function AboutContent() {
 
       {/* 9 — Devenir partenaire */}
       <section className="border-t border-primary-100 bg-white py-12 dark:border-white/10 dark:bg-primary-900 sm:py-14">
-        <div className="ms-container text-center">
+        <div className="ms-container lg:max-w-none text-center">
           <h2 className="mx-auto font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
             {t('visitor.apropos.partnerTitle')}
           </h2>
-          <p className="mx-auto mt-4 max-w-[72ch] text-[15px] leading-7 text-[#35506B] dark:text-white/70">{t('visitor.apropos.partnerText')}</p>
+          <p className="mx-auto mt-4 max-w-[72ch] lg:max-w-none text-[15px] leading-7 text-[#35506B] dark:text-white/70">{t('visitor.apropos.partnerText')}</p>
           <div className="mt-7 flex justify-center">
             <Link href="/espace-etablissement" className="ms-btn ms-btn--primary min-h-[48px] px-7">
-              <Building2 className="h-4 w-4" aria-hidden="true" />{t('visitor.apropos.partnerCta')}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />{t('visitor.apropos.partnerCta')}
             </Link>
           </div>
         </div>
@@ -398,7 +397,7 @@ export default function AboutContent() {
 
       {/* 11 — En savoir plus */}
       <section className="border-t border-primary-100 bg-ms-50 py-16 dark:border-white/10 dark:bg-primary-900">
-        <div className="ms-container">
+        <div className="ms-container lg:max-w-none">
           <h2 className="mx-auto text-center font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
             <Toned parts={moreTitle} />
           </h2>
@@ -416,7 +415,7 @@ export default function AboutContent() {
 
       {/* 8 — Éditeur : texte continu, comme le pied de la référence */}
       <section className="bg-white py-10 dark:bg-primary-900">
-        <div className="ms-container">
+        <div className="ms-container lg:max-w-none">
           <p className="text-justify text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[14px] sm:leading-7">{t('visitor.apropos.legalText')}</p>
           <p className="mt-3 text-justify text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[14px] sm:leading-7">{t('visitor.apropos.notMedicalText')}</p>
           <nav className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[13px] font-semibold text-primary-500 underline underline-offset-4 dark:text-mint-300" aria-label={t('visitor.footer.legalAria')}>
