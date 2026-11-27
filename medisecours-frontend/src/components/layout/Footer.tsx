@@ -145,6 +145,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
               <Link href="/medecins" className="hover:text-mint-700 dark:hover:text-mint-300">{t('visitor.nav.doctors')}</Link>
               <Link href="/guide-utilisation" className="hover:text-mint-700 dark:hover:text-mint-300">{t('visitor.footer.guide')}</Link>
               <Link href="/faq" className="hover:text-mint-700 dark:hover:text-mint-300">{t('visitor.footer.faqItem')}</Link>
+              <Link href="/a-propos#equipe" className="hover:text-mint-700 dark:hover:text-mint-300">{t('visitor.footer.teamItem')}</Link>
               <Link href="/sos" className="hover:text-mint-700 dark:hover:text-mint-300">{t('visitor.footer.sosItem')}</Link>
             </nav>
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
@@ -190,6 +191,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
         { href: '/guide-utilisation', label: t('visitor.footer.guide') },
         { href: '/faq', label: t('visitor.footer.faqItem') },
         { href: '/a-propos', label: t('visitor.footer.aboutItem') },
+        { href: '/a-propos#equipe', label: t('visitor.footer.teamItem') },
         { href: '/contact', label: t('visitor.search.pageContact') },
       ],
     },

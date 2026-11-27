@@ -1,3 +1,5 @@
+import { resolveImgPath } from './config'
+
 export type TeamMember = {
   id: number
   fullName: string
@@ -20,3 +22,11 @@ export const SOCIAL_NETWORKS = [
 ] as const
 
 export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number]
+
+/** Les portraits livrés avec le projet sont des fichiers publics du frontend ;
+ *  les portraits téléversés par l'admin sont servis par l'API. */
+export function resolveTeamPhoto(photo: string | null | undefined): string | null {
+  if (!photo) return null
+  if (photo.startsWith('/images/')) return photo
+  return resolveImgPath(photo)
+}

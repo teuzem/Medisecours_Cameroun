@@ -166,7 +166,7 @@ final class TeamController extends AbstractController
             }
         }
         $photo = isset($data['photo']) ? trim((string) $data['photo']) : $member->getPhoto();
-        if ($photo !== null && $photo !== '' && filter_var($photo, FILTER_VALIDATE_URL) === false && !str_starts_with($photo, '/api/')) {
+        if ($photo !== null && $photo !== '' && filter_var($photo, FILTER_VALIDATE_URL) === false && !str_starts_with($photo, '/api/') && !str_starts_with($photo, '/images/')) {
             return 'URL de photo invalide.';
         }
 

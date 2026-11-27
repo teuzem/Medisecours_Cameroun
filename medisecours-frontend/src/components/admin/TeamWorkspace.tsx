@@ -8,7 +8,7 @@ import SocialIcon, { type SocialNetwork } from '@/components/brand/SocialIcons'
 import { useToast } from '@/components/ui/Toast'
 import api from '@/api/axios'
 import { apiErrorMessage } from '@/lib/apiError'
-import { SOCIAL_NETWORKS, type TeamMember, type TeamPayload } from '@/lib/team'
+import { SOCIAL_NETWORKS, resolveTeamPhoto, type TeamMember, type TeamPayload } from '@/lib/team'
 
 const EMPTY: TeamPayload = {
   fullName: '',
@@ -150,9 +150,8 @@ export default function TeamWorkspace() {
             members.map((member) => (
               <div key={member.id} className={`flex items-center gap-3 border p-4 ${editingId === member.id ? 'border-mint-500 bg-mint-50/50 dark:bg-mint-500/10' : 'border-primary-500/15 bg-white dark:border-white/10 dark:bg-white/5'}`}>
                 <div className="h-14 w-14 shrink-0 overflow-hidden bg-primary-500/10">
-                  {member.photo ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={member.photo} alt="" className="h-full w-full object-cover" />
+                  {resolveTeamPhoto(member.photo) ? (
+                    <img src={resolveTeamPhoto(member.photo) ?? ''} alt="" className="h-full w-full object-cover" />
                   ) : (
                     <span className="grid h-full w-full place-items-center font-bold text-primary-600 dark:text-white">{member.fullName.slice(0, 1)}</span>
                   )}
@@ -193,9 +192,8 @@ export default function TeamWorkspace() {
             </label>
             <div>
               <span className={label}>{t('admin.team.photo')}</span>
-              {form.photo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={form.photo} alt="" className="mb-2 h-20 w-20 object-cover" />
+              {resolveTeamPhoto(form.photo) ? (
+                <img src={resolveTeamPhoto(form.photo) ?? ''} alt="" className="mb-2 h-20 w-20 object-cover" />
               ) : null}
               <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 border border-primary-500/20 px-3 text-xs font-semibold text-primary-800 transition hover:border-mint-500 dark:border-white/15 dark:text-white">
                 <Upload className="h-4 w-4" />{t('admin.team.photoUpload')}
