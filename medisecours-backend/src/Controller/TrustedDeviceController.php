@@ -10,6 +10,7 @@ use App\Service\SecurityAuditService;
 use App\Service\SessionService;
 use App\Service\TrustedDeviceService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -57,9 +58,13 @@ class TrustedDeviceController extends AbstractController
             : $token?->getDeviceSignal();
         $parsed = $this->deviceParser->parse($userAgent, $signal);
 
+        // Secret à haute entropie généré côté serveur : le navigateur le
+        // conserve en cookie HttpOnly et le présente à la connexion suivante.
+        $secret = bin2hex(random_bytes(32));
         $device = $this->trustedDevices->trust($user, [
             'fingerprint' => $parsed['fingerprint'] ?? null,
             'signal' => $signal,
+            'secretHash' => hash('sha256', $secret),
             'label' => $this->label($parsed),
             'browser' => $parsed['browser'] ?? null,
             'os' => $parsed['os'] ?? null,
@@ -73,7 +78,20 @@ class TrustedDeviceController extends AbstractController
         }
         $this->audit->log($user, 'session_trusted', $request, ['device' => $device->getId()]);
 
-        return new JsonResponse(['ok' => true, 'id' => $device->getId()]);
+        $response = new JsonResponse(['ok' => true, 'id' => $device->getId()]);
+        $response->headers->setCookie(new Cookie(
+            'medisecours_trusted_device',
+            $secret,
+            $device->getExpiresAt()->getTimestamp(),
+            '/',
+            null,
+            $request->isSecure(),
+            true,
+            false,
+            Cookie::SAMESITE_LAX,
+        ));
+
+        return $response;
     }
 
     #[Route('/{id}', name: 'api_trusted_devices_revoke', methods: ['DELETE'], requirements: ['id' => '[0-9]+'])]
@@ -85,7 +103,12 @@ class TrustedDeviceController extends AbstractController
             $this->audit->log($user, 'session_untrusted', $request, ['device' => $id]);
         }
 
-        return new JsonResponse(['ok' => $ok], $ok ? Response::HTTP_OK : Response::HTTP_NOT_FOUND);
+        $response = new JsonResponse(['ok' => $ok], $ok ? Response::HTTP_OK : Response::HTTP_NOT_FOUND);
+        if ($ok && $request->cookies->has('medisecours_trusted_device')) {
+            $response->headers->clearCookie('medisecours_trusted_device', '/', null, $request->isSecure(), true, false, Cookie::SAMESITE_LAX);
+        }
+
+        return $response;
     }
 
     #[Route('', name: 'api_trusted_devices_revoke_all', methods: ['DELETE'])]
@@ -95,7 +118,10 @@ class TrustedDeviceController extends AbstractController
         $count = $this->trustedDevices->revokeAll($user);
         $this->audit->log($user, 'session_untrusted', $request, ['count' => $count]);
 
-        return new JsonResponse(['ok' => true, 'revoked' => $count]);
+        $response = new JsonResponse(['ok' => true, 'revoked' => $count]);
+        $response->headers->clearCookie('medisecours_trusted_device', '/', null, $request->isSecure(), true, false, Cookie::SAMESITE_LAX);
+
+        return $response;
     }
 
     /** @param array{browser?: ?string, os?: ?string, deviceType?: ?string, deviceModel?: ?string} $parsed */

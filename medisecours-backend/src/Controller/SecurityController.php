@@ -19,9 +19,11 @@ use App\Service\SecurityCryptoService;
 use App\Service\SecurityMailerService;
 use App\Service\SessionService;
 use App\Service\TotpService;
+use App\Service\TrustedDeviceService;
 use App\Service\WebAuthnService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -50,6 +52,7 @@ class SecurityController extends AbstractController
         private readonly WebAuthnService $webAuthn,
         private readonly DeviceParser $deviceParser,
         private readonly PlatformMailer $mailer,
+        private readonly TrustedDeviceService $trustedDevices,
     ) {
     }
 
@@ -982,7 +985,37 @@ class SecurityController extends AbstractController
         $this->entityManager->flush();
         $this->audit->log($user, $trusted ? 'session_trusted' : 'session_untrusted', $request, ['family' => substr($family, 0, 12)]);
 
-        return new JsonResponse(['ok' => $found > 0, 'trusted' => $trusted]);
+        $response = new JsonResponse(['ok' => $found > 0, 'trusted' => $trusted]);
+        if ($trusted && $found > 0) {
+            $parsed = $this->deviceParser->parse($request->headers->get('User-Agent'));
+            $rawSecret = $request->cookies->get('medisecours_trusted_device');
+            $secret = is_string($rawSecret) && preg_match('/^[a-f0-9]{64}$/i', $rawSecret) === 1
+                ? strtolower($rawSecret)
+                : bin2hex(random_bytes(32));
+            $device = $this->trustedDevices->trust($user, [
+                'fingerprint' => $parsed['fingerprint'] ?? null,
+                'secretHash' => hash('sha256', $secret),
+                'label' => $parsed['browser'] ?? 'Appareil',
+                'browser' => $parsed['browser'] ?? null,
+                'os' => $parsed['os'] ?? null,
+                'deviceType' => $parsed['deviceType'] ?? null,
+            ]);
+            $response->headers->setCookie(new Cookie(
+                'medisecours_trusted_device',
+                $secret,
+                $device->getExpiresAt()->getTimestamp(),
+                '/',
+                null,
+                $request->isSecure(),
+                true,
+                false,
+                Cookie::SAMESITE_LAX,
+            ));
+        } elseif (!$trusted && $request->cookies->has('medisecours_trusted_device')) {
+            $response->headers->clearCookie('medisecours_trusted_device', '/', null, $request->isSecure(), true, false, Cookie::SAMESITE_LAX);
+        }
+
+        return $response;
     }
 
     // ── Journal de sécurité ─────────────────────────────────────────────────

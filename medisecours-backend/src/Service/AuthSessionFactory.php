@@ -48,7 +48,11 @@ final class AuthSessionFactory
             ? strtolower($rawSignal)
             : null;
         $parsed = $this->deviceParser->parse(is_string($userAgent) ? $userAgent : null, $signal);
-        $deviceTrusted = $this->trustedDevices->isTrusted($user, $parsed['fingerprint'] ?? null, $signal);
+        $rawSecret = $request->cookies->get('medisecours_trusted_device');
+        $secretHash = is_string($rawSecret) && preg_match('/^[a-f0-9]{64}$/i', $rawSecret) === 1
+            ? hash('sha256', strtolower($rawSecret))
+            : null;
+        $deviceTrusted = $this->trustedDevices->isTrusted($user, $parsed['fingerprint'] ?? null, $signal, $secretHash);
 
         // Un appareil déjà approuvé ne repasse pas par la double authentification :
         // c'est le comportement attendu d'un appareil de confiance.

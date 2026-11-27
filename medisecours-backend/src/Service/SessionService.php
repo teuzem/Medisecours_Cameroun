@@ -124,12 +124,9 @@ final class SessionService
         $deviceSignal = is_string($rawSignal) && preg_match('~^[a-f0-9]{64}$~i', $rawSignal) === 1 ? strtolower($rawSignal) : null;
         $parsed = $parser->parse(is_string($userAgent) ? $userAgent : null, $deviceSignal);
 
-        $forwardedFor = $request->headers->get('X-Forwarded-For');
+        // Ne jamais faire confiance à un X-Forwarded-For lu directement :
+        // getClientIp() applique la liste `trusted_proxies` de Symfony.
         $clientIp = $request->getClientIp();
-        $firstForwarded = is_string($forwardedFor) ? trim(explode(',', $forwardedFor)[0]) : '';
-        if ($firstForwarded !== '' && filter_var($firstForwarded, FILTER_VALIDATE_IP) !== false) {
-            $clientIp = $firstForwarded; // derrière le proxy Next/Coolify, getClientIp() renvoie l'IP interne
-        }
 
         return [
             'userAgent' => is_string($userAgent) ? $userAgent : null,

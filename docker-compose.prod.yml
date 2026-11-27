@@ -45,7 +45,7 @@ services:
       APP_DEBUG: "0"
       APP_SECRET: ${APP_SECRET:?set in .env}
       APP_SHARE_DIR: /app/var
-      TRUSTED_PROXIES: 127.0.0.1,REMOTE_ADDR
+      TRUSTED_PROXIES: 127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
       DEFAULT_URI: ${DEFAULT_URI:-https://api.medisecours.batirlepays.com}
       DATABASE_URL: ${DATABASE_URL:?set in .env}
       SKIP_MIGRATIONS: ${SKIP_MIGRATIONS:-0}

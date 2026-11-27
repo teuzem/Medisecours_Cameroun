@@ -23,12 +23,13 @@ final class TrustedDeviceService
     }
 
     /**
-     * @param array{fingerprint?: ?string, signal?: ?string, label?: ?string, browser?: ?string, os?: ?string, deviceType?: ?string, city?: ?string, country?: ?string} $device
+     * @param array{fingerprint?: ?string, signal?: ?string, secretHash?: ?string, label?: ?string, browser?: ?string, os?: ?string, deviceType?: ?string, city?: ?string, country?: ?string} $device
      */
     public function trust(User $user, array $device, int $days = self::DEFAULT_DAYS): TrustedDevice
     {
         $fingerprint = $this->normalizeHash($device['fingerprint'] ?? null);
         $signal = $this->normalizeHash($device['signal'] ?? null);
+        $secretHash = $this->normalizeHash($device['secretHash'] ?? null);
         $repository = $this->em->getRepository(TrustedDevice::class);
 
         $existing = null;
@@ -52,6 +53,7 @@ final class TrustedDeviceService
         $record
             ->setFingerprint($fingerprint)
             ->setSignal($signal)
+            ->setTrustSecretHash($secretHash)
             ->setLabel($label !== '' ? mb_substr($label, 0, 180) : 'Appareil de confiance')
             ->setBrowser($this->truncate($device['browser'] ?? null, 60))
             ->setOs($this->truncate($device['os'] ?? null, 60))
@@ -67,11 +69,19 @@ final class TrustedDeviceService
         return $record;
     }
 
-    public function isTrusted(User $user, ?string $fingerprint, ?string $signal = null): bool
-    {
+    public function isTrusted(
+        User $user,
+        ?string $fingerprint,
+        ?string $signal = null,
+        ?string $secretHash = null,
+    ): bool {
         $fingerprint = $this->normalizeHash($fingerprint);
         $signal = $this->normalizeHash($signal);
-        if ($fingerprint === null && $signal === null) {
+        $secretHash = $this->normalizeHash($secretHash);
+
+        // Le secret remis en cookie HttpOnly est obligatoire : sans lui,
+        // rejouer le User-Agent suffirait à contourner la MFA.
+        if ($secretHash === null || ($fingerprint === null && $signal === null)) {
             return false;
         }
 
@@ -85,7 +95,10 @@ final class TrustedDeviceService
         }
 
         foreach ($records as $record) {
-            if ($record->isActive()) {
+            $stored = $record->getTrustSecretHash();
+            if ($record->isActive()
+                && $stored !== null
+                && hash_equals($stored, $secretHash)) {
                 $record->setLastSeenAt(new \DateTimeImmutable());
                 return true;
             }

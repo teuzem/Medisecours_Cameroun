@@ -29,13 +29,36 @@ const FORWARDED_REQUEST_HEADERS = [
   'accept-language',
   'authorization',
   'cookie',
-  // Sans these deux en-têtes, le backend voit l'UA de Node et l'IP du proxy :
-  // tous les appareils apparaissent alors comme « Inconnu · Inconnu ».
+  // L'User-Agent sert à l'affichage du nom d'appareil, jamais à la décision
+  // de confiance (le serveur exige désormais un secret HttpOnly).
   'user-agent',
-  'x-forwarded-for',
-  'x-real-ip',
   'x-device-signal', // signal local de l'appareil (détection avancée des sessions)
 ] as const
+
+/**
+ * Ne jamais relayer les en-têtes `X-Forwarded-*` fournis par le client :
+ * ils sont spoofables et contourneraient les limiteurs et la détection
+ * d'appareils du backend. On ne prend en compte que les en-têtes posés par
+ * la plateforme d'hébergement (Vercel/Netlify), quand ils existent.
+ */
+function trustedClientIp(request: Request): string | null {
+  const netlify = request.headers.get('x-nf-client-connection-ip')
+  const vercel = request.headers.get('x-vercel-forwarded-for')
+  const candidate = netlify || vercel
+  return candidate && /^[0-9a-fA-F:.]{3,45}$/.test(candidate.split(',')[0].trim())
+    ? candidate.split(',')[0].trim()
+    : null
+}
+
+function trustedHost(request: Request): string | null {
+  const explicit = process.env.PUBLIC_SITE_HOST || process.env.NEXT_PUBLIC_SITE_HOST
+  if (explicit) return explicit
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
+  if (siteUrl) {
+    try { return new URL(siteUrl).host } catch { /* valeur invalide : ignore */ }
+  }
+  return process.env.NODE_ENV === 'development' ? new URL(request.url).host : null
+}
 
 async function proxy(request: Request, params: Promise<{ path: string[] }>) {
   const { path } = await params
@@ -47,16 +70,15 @@ async function proxy(request: Request, params: Promise<{ path: string[] }>) {
     const value = request.headers.get(name)
     if (value !== null) headers.set(name, value)
   }
+  // Adresse client issue uniquement d'un en-tête posé par l'hébergeur.
+  const clientIp = trustedClientIp(request)
+  if (clientIp) headers.set('x-forwarded-for', clientIp)
+
   // Le backend génère des URLs absolues (emails, redirections) : il doit
-  // connaître l'hôte public d'origine.
-  const forwardedHost = request.headers.get('host')
-  if (forwardedHost && !headers.has('x-forwarded-host')) {
-    headers.set('x-forwarded-host', forwardedHost)
-  }
-  const forwardedProto = incoming.protocol.replace(':', '')
-  if (forwardedProto && !headers.has('x-forwarded-proto')) {
-    headers.set('x-forwarded-proto', forwardedProto)
-  }
+  // connaître l'hôte public, jamais le `Host` forgé par le client.
+  const host = trustedHost(request)
+  if (host) headers.set('x-forwarded-host', host)
+  headers.set('x-forwarded-proto', process.env.NODE_ENV === 'development' ? incoming.protocol.replace(':', '') : 'https')
 
   const init: RequestInit = { method: request.method, headers }
   if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -69,9 +91,11 @@ async function proxy(request: Request, params: Promise<{ path: string[] }>) {
   try {
     upstream = await fetch(target, init)
   } catch (cause) {
-    const detail = cause instanceof Error ? cause.message : String(cause)
+    // Le détail reste côté serveur (journaux de la plateforme) : ne jamais
+    // exposer un message système interne au navigateur.
+    console.error('[api-proxy] backend unreachable', cause)
     return NextResponse.json(
-      { error: 'backend_unreachable', detail },
+      { error: 'backend_unreachable' },
       { status: 502 },
     )
   }

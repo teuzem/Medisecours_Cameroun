@@ -37,6 +37,14 @@ class TrustedDevice
     #[ORM\Column(length: 64, nullable: true)]
     private ?string $signal = null;
 
+    /**
+     * Hash d'un secret à haute entropie remis par cookie HttpOnly lors de
+     * l'approbation. La confiance exige ce secret : l'empreinte UA seule est
+     * reproductible par un attaquant et ne doit jamais court-circuiter la MFA.
+     */
+    #[ORM\Column(length: 64, nullable: true)]
+    private ?string $trustSecretHash = null;
+
     #[ORM\Column(length: 180)]
     private string $label = 'Appareil';
 
@@ -82,6 +90,8 @@ class TrustedDevice
     public function setFingerprint(?string $fingerprint): static { $this->fingerprint = $fingerprint; return $this; }
     public function getSignal(): ?string { return $this->signal; }
     public function setSignal(?string $signal): static { $this->signal = $signal; return $this; }
+    public function getTrustSecretHash(): ?string { return $this->trustSecretHash; }
+    public function setTrustSecretHash(?string $trustSecretHash): static { $this->trustSecretHash = $trustSecretHash; return $this; }
     public function getLabel(): string { return $this->label; }
     public function setLabel(string $label): static { $this->label = $label; return $this; }
     public function getBrowser(): ?string { return $this->browser; }

@@ -170,6 +170,25 @@ class EtablissementEquipeRepository extends ServiceEntityRepository
     }
 
     /**
+     * Directeur ou gestionnaire actif d'un établissement.
+     *
+     * Sert à empêcher qu'un compte anonyme revendique un centre déjà géré.
+     */
+    public function findActiveDirector(CentreDeSante $centre): ?EtablissementEquipe
+    {
+        return $this->createQueryBuilder('e')
+            ->where('e.etablissement = :centre')
+            ->setParameter('centre', $centre->getId())
+            ->andWhere('e.statut = :statut')
+            ->setParameter('statut', 'ACTIF')
+            ->andWhere('e.role IN (:roles)')
+            ->setParameter('roles', ['DIRECTEUR', 'GESTIONNAIRE'])
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    /**
      * Membre actif (quel que soit le rôle) pour l'utilisateur sur un établissement.
      */
     public function findActiveMember(User $user, CentreDeSante $centre): ?EtablissementEquipe

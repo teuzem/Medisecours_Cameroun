@@ -130,6 +130,19 @@ class JWTController extends AbstractController
             ], Response::HTTP_FORBIDDEN);
         }
 
+        // Un manager ne doit pas obtenir de droits sur un établissement avant
+        // qu'un directeur existant ou l'administration ait approuvé son rattachement.
+        if ($user instanceof EtablissementManager) {
+            $activeMembership = $entityManager->getRepository(EtablissementEquipe::class)
+                ->findOneBy(['user' => $user->getId(), 'statut' => 'ACTIF']);
+            if ($activeMembership === null && !$user->isPlatformAdmin()) {
+                return new JsonResponse([
+                    'error' => 'Votre rattachement à un établissement est en attente de validation par l’administration.',
+                    'code' => 'establishment_pending',
+                ], Response::HTTP_FORBIDDEN);
+            }
+        }
+
         // Ce point d'entrée sert aux formulaires patient, médecin, personnel
         // et établissement. Un compte d'administration ne doit jamais y ouvrir
         // de session : il passe uniquement par /api/auth/admin-login, dont le
@@ -437,6 +450,7 @@ class JWTController extends AbstractController
 
         $centre = null;
         $logoMedia = null;
+        $claimExistingCentre = false;
         if ($user instanceof EtablissementManager) {
             $centreId = filter_var($data['etablissementId'] ?? null, FILTER_VALIDATE_INT, [
                 'options' => ['min_range' => 1],
@@ -451,6 +465,7 @@ class JWTController extends AbstractController
                     ], Response::HTTP_UNPROCESSABLE_ENTITY);
                 }
                 $user->setEtablissementNom($centre->getNom());
+                $claimExistingCentre = true;
             } elseif (is_array($manual)) {
                 $manualName = trim((string) ($manual['nom'] ?? ''));
                 $manualType = trim((string) ($manual['type'] ?? ''));
@@ -614,7 +629,9 @@ class JWTController extends AbstractController
                     ->setEtablissement($centre)
                     ->setUser($user)
                     ->setRole('DIRECTEUR')
-                    ->setStatut('ACTIF')
+                    // Une revendication d'un centre existant reste en attente :
+                    // seul l'administration (ou un directeur en place) peut l'activer.
+                    ->setStatut($claimExistingCentre ? 'INVITE' : 'ACTIF')
                     ->setInvitePar($user)
                     ->setUpdatedAt(new \DateTimeImmutable());
                 $entityManager->persist($membership);

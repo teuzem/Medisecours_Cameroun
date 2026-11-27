@@ -1459,10 +1459,20 @@ return new JsonResponse([
             ]);
         }
 
-        $other = $this->equipeRepository->findManagedCentre($user);
-        if ($other && $other->getId() !== $centre->getId() && !(bool) ($data['force'] ?? false)) {
+        // Un centre déjà dirigé par une équipe active ne peut pas être
+        // revendiqué par un tiers : c'est un transfert de propriété, qui doit
+        // passer par l'administration.
+        if ($this->equipeRepository->findActiveDirector($centre) !== null && !$this->isAdmin($user)) {
             return new JsonResponse(
-                ['error' => 'Vous gérez déjà un autre établissement. Passez "force": true pour le remplacer.'],
+                ['error' => 'Cet établissement est déjà géré. Contactez l’administration pour demander un transfert.'],
+                Response::HTTP_CONFLICT
+            );
+        }
+
+        $isAdmin = $this->isAdmin($user);
+        if (!$isAdmin && $this->equipeRepository->findOneBy(['user' => $user->getId(), 'statut' => 'ACTIF']) !== null) {
+            return new JsonResponse(
+                ['error' => 'Vous gérez déjà un établissement. Demandez un transfert à l’administration.'],
                 Response::HTTP_CONFLICT
             );
         }
@@ -1472,7 +1482,7 @@ return new JsonResponse([
             ->setEtablissement($centre)
             ->setUser($user)
             ->setRole('DIRECTEUR')
-            ->setStatut('ACTIF')
+            ->setStatut($isAdmin ? 'ACTIF' : 'INVITE')
             ->setInvitePar($user)
             ->setUpdatedAt(new \DateTimeImmutable());
 
@@ -1482,7 +1492,9 @@ return new JsonResponse([
         return new JsonResponse([
             'centre' => $this->serializeCentre($centre),
             'role' => 'DIRECTEUR',
+            'statut' => $member->getStatut(),
             'alreadyClaimed' => false,
+            'pending' => !$isAdmin,
         ], Response::HTTP_CREATED);
     }
 

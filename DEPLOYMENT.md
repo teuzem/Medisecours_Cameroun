@@ -306,7 +306,7 @@ APP_ENV=prod
 APP_DEBUG=0
 APP_SECRET=<openssl rand -hex 32>
 APP_SHARE_DIR=/app/var
-TRUSTED_PROXIES=127.0.0.1,REMOTE_ADDR
+TRUSTED_PROXIES=127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
 DEFAULT_URI=https://api.medisecours.batirlepays.com
 PORT=10000
 DATABASE_URL=postgresql://medisecours:STRONG_DB_PASSWORD@medisecours-db:5432/medisecours?sslmode=disable
@@ -542,7 +542,7 @@ shared PHP must be 8.3+ with the PostgreSQL extension enabled.
 4. Point `api.medisecours.batirlepays.com` at that folder (Hostinger redirect /
    subdomain to `public`).
 5. `.env` on Hostinger: same vars as Coolify, plus
-   `TRUSTED_PROXIES=127.0.0.1,REMOTE_ADDR`. HTTPS is enforced further up the
+   `TRUSTED_PROXIES=127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16`. HTTPS is enforced further up the
    Hostinger proxy chain.
 6. MySQL is **not** supported by this stack - use the Postgres resource above
    (or Hostinger's own managed Postgres if offered).

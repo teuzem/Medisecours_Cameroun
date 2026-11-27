@@ -27,12 +27,9 @@ final class SecurityAuditService
 
         $userAgent = $request?->headers->get('User-Agent');
         $parsed = $this->deviceParser->parse(is_string($userAgent) ? $userAgent : null);
+        // Seule l'IP résolue par Symfony avec `trusted_proxies` est fiable :
+        // lire X-Forwarded-For directement permettrait de falsifier les journaux.
         $ipAddress = $request?->getClientIp();
-        $forwardedFor = $request?->headers->get('X-Forwarded-For');
-        $firstForwarded = is_string($forwardedFor) ? trim(explode(',', $forwardedFor)[0]) : '';
-        if ($firstForwarded !== '' && filter_var($firstForwarded, FILTER_VALIDATE_IP) !== false) {
-            $ipAddress = $firstForwarded;
-        }
 
         $entry = (new SecurityAuditLog())
             ->setUser($user)

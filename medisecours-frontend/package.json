@@ -51,7 +51,7 @@
     "leaflet": "^1.9.4",
     "libphonenumber-js": "^1.13.16",
     "lucide-react": "^1.23.0",
-    "next": "16.3.0",
+    "next": "16.4.6",
     "pdfjs-dist": "^6.5.438",
     "qrcode": "^1.5.4",
     "react": "19.2.4",
@@ -73,7 +73,7 @@
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "eslint": "^9",
-    "eslint-config-next": "16.3.0",
+    "eslint-config-next": "16.4.6",
     "playwright": "^1.64.0",
     "react-doctor": "^0.8.1",
     "tailwindcss": "^4",
@@ -81,6 +81,6 @@
   },
   "overrides": {
     "postcss": "8.5.26",
-    "sharp": "0.35.3"
+    "sharp": "0.35.6"
   }
 }
