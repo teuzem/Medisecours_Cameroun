@@ -3,7 +3,6 @@
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  BadgeCheck,
   Bike,
   Accessibility,
   Ambulance,
@@ -60,6 +59,7 @@ import { isVideoMedia, ReviewAvatar, ReviewImages, ReviewVideo } from './ReviewM
 import { imgUrl } from '../../lib/config'
 import EstablishmentLogo from '../ui/EstablishmentLogo'
 import { useToast } from '../ui/Toast'
+import VerifiedMark from '../ui/VerifiedMark'
 import { FACILITY_OPTION_GROUPS, type FacilityOptionGroup } from '../../lib/facilityOptions'
 import { findCameroonLanguage } from '../../lib/cameroonLanguages'
 import FacilitySchedulePanel from '../facility/FacilitySchedulePanel'
@@ -837,12 +837,7 @@ export default function EtablissementDrawer({
                     >
                       {t(TYPE_LABEL_KEYS[selectedCentre.type] ?? 'visitor.carte.type.all')}
                     </span>
-                    {selectedCentre.verificationStatut === 'VERIFIE' && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-mint-700">
-                        <BadgeCheck className="h-3 w-3" />
-                        {t('visitor.carte.verified')}
-                      </span>
-                    )}
+
                     {selectedCentre.urgences24h && (
                       <span className="rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-semibold ">
                         {t('visitor.carte.info.urgences24h')}
@@ -851,6 +846,12 @@ export default function EtablissementDrawer({
                   </div>
                   <h2 className="mt-1 line-clamp-2 font-display text-xl font-semibold leading-tight">
                     {selectedCentre.nom}
+                    {selectedCentre.verificationStatut === 'VERIFIE' ? (
+                      <VerifiedMark
+                        className="ml-1.5 inline-block h-[0.85em] w-[0.85em] shrink-0 align-[-0.1em]"
+                        label={t('visitor.carte.verified')}
+                      />
+                    ) : null}
                   </h2>
                   </div>
                 </div>

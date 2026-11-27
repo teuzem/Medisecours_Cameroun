@@ -9,7 +9,6 @@ import {
   Ambulance,
   Archive,
   Baby,
-  BadgeCheck,
   BedDouble,
   Bell,
   MessageCircle,
@@ -46,6 +45,7 @@ import GlassCard from '@/components/ui/GlassCard'
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import { useToast } from '@/components/ui/Toast'
+import VerifiedMark from '@/components/ui/VerifiedMark'
 import { useAuth } from '@/hooks/useAuth'
 import { usePhotoSrc } from '@/hooks/usePhotoSrc'
 import { destinationForUser } from '@/lib/auth-routing'
@@ -560,14 +560,14 @@ function PersonnelShell({ children }: { children: React.ReactNode }) {
             {t('personnel.layout.espace')}
           </p>
           <div className="mt-1 flex items-center gap-2">
-            {etablissementVerifie ? (
-              <BadgeCheck
-                className="h-4 w-4 shrink-0 text-emerald-300"
-                aria-label={t('personnel.layout.etablissementVerifie')}
-              />
-            ) : null}
             <p className="min-w-0 truncate text-[13px] font-semibold text-white/90">
               {profil?.etablissement?.nom ?? t('personnel.layout.sansEtablissement')}
+              {etablissementVerifie ? (
+                <VerifiedMark
+                  className="ml-1 inline-block h-3.5 w-3.5 shrink-0 align-[-0.1em]"
+                  label={t('personnel.layout.etablissementVerifie')}
+                />
+              ) : null}
             </p>
           </div>
         </div>

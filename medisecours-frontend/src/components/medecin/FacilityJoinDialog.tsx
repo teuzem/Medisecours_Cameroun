@@ -10,6 +10,7 @@ import api from '../../api/axios'
 import { extractArray } from '../../lib/api'
 import { useCatalogue } from '../../hooks/useCatalogue'
 import { useToast } from '../ui/Toast'
+import VerifiedMark from '../ui/VerifiedMark'
 
 type Facility = {
   id: number
@@ -405,6 +406,12 @@ export default function FacilityJoinDialog({
                                 <span className="min-w-0">
                                   <span className="block truncate text-[14px] font-semibold text-[#0F2C52] dark:text-white">
                                     <Highlight text={item.nom} query={query} />
+                                    {verified ? (
+                                      <VerifiedMark
+                                        className="ml-1 inline-block h-3.5 w-3.5 shrink-0 align-[-0.1em]"
+                                        label={t('medecin.affiliations.verifiedFacility')}
+                                      />
+                                    ) : null}
                                   </span>
                                   <span className="mt-0.5 block truncate text-xs text-slate-500">
                                     {typeLabel(item.type)}
@@ -413,11 +420,11 @@ export default function FacilityJoinDialog({
                                   </span>
                                   {item.adresse && <span className="mt-0.5 block truncate text-[11px] text-slate-400">{item.adresse}</span>}
                                 </span>
-                                <span className={`flex shrink-0 items-center gap-1 text-[11px] font-semibold ${verified ? 'text-mint-700 dark:text-mint-300' : 'text-slate-400'}`}>
-                                  {verified
-                                    ? <><BadgeCheck className="h-3.5 w-3.5" />{t('medecin.affiliations.verifiedFacility')}</>
-                                    : t('medecin.affiliations.unverifiedFacility')}
-                                </span>
+                                {!verified ? (
+                                  <span className="shrink-0 text-[11px] font-semibold text-slate-400">
+                                    {t('medecin.affiliations.unverifiedFacility')}
+                                  </span>
+                                ) : null}
                               </button>
                             </li>
                           )

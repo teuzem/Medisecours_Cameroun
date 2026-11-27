@@ -1,22 +1,19 @@
 'use client'
 
-import { BadgeCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import VerifiedMark from '../ui/VerifiedMark'
 
-/** Pastille de vérification affichée à la fin du nom d'un établissement. */
+/** Pastille de vérification affichée juste après le nom d'un établissement. */
 export function FacilityVerifiedBadge({ statut, compact = false }: { statut?: string | null; compact?: boolean }) {
   const { t } = useTranslation()
   if (statut !== 'VERIFIE') return null
 
-  const label = t('visitor.carte.verified')
   return (
-    <span
-      className="maps-verified-badge"
-      title={label}
-      aria-label={label}
-    >
-      <BadgeCheck aria-hidden="true" />
-      {!compact && <span>{label}</span>}
-    </span>
+    <VerifiedMark
+      label={t('visitor.carte.verified')}
+      className={compact
+        ? 'ml-1 inline-block h-[0.95em] w-[0.95em] shrink-0 align-[-0.12em]'
+        : 'ml-2 inline-block h-[0.85em] w-[0.85em] shrink-0 align-[-0.1em]'}
+    />
   )
 }

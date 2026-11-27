@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next'
 import useSWR from 'swr'
 import { fetcher } from '@/lib/fetcher'
 import api from '@/api/axios'
-import { BadgeCheck, Clock, Search, SlidersHorizontal, Star, UserRound } from 'lucide-react'
+import { Clock, Search, SlidersHorizontal, Star, UserRound } from 'lucide-react'
+import VerifiedMark from '@/components/ui/VerifiedMark'
 import styles from './Teleconsultation.module.css'
 import type { Booking, Slot } from './types'
 
@@ -258,7 +259,12 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <h4 className={styles.doctorName}>
                       Dr {item.prenom} {item.nom}
-                      {item.verified && <span className={styles.verified}><BadgeCheck size={13} aria-hidden="true" />{t('teleconsultation.booking.verified')}</span>}
+                      {item.verified ? (
+                        <VerifiedMark
+                          className="ml-1 inline-block h-3.5 w-3.5 shrink-0 align-[-0.1em]"
+                          label={t('teleconsultation.booking.verified')}
+                        />
+                      ) : null}
                     </h4>
                     <p className={styles.doctorSpecialty}>{item.specialite ?? ''}</p>
                     <p className={styles.doctorMeta}>{item.centres.map((c) => c.nom).join(' · ')}{item.numeroOrdre ? ` · ${item.numeroOrdre}` : ''}</p>

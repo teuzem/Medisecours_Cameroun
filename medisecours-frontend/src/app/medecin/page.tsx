@@ -28,7 +28,7 @@ import GlassCard from '../../components/ui/GlassCard'
 import StatCard from '../../components/ui/StatCard'
 import Avatar from '../../components/ui/Avatar'
 import UserAvatar from '../../components/ui/UserAvatar'
-import CertifiedBadge from '../../components/ui/CertifiedBadge'
+import VerifiedMark from '../../components/ui/VerifiedMark'
 import Toggle from '../../components/ui/Toggle'
 import { useAuth } from '../../hooks/useAuth'
 import { useWebSocket } from '../../hooks/useWebSocket'
@@ -342,7 +342,7 @@ export default function MedecinDashboard() {
             </div>
             <div className="flex items-center justify-center gap-1.5">
               <h2 className="font-display text-[15px] font-semibold text-[#0F2C52] dark:text-white">Dr. {user?.prenom} {user?.nom}</h2>
-              {user?.estValide && <CertifiedBadge className="h-3.5 w-3.5" />}
+              {user?.estValide ? <VerifiedMark className="ml-1 inline-block h-4 w-4 shrink-0 align-[-0.1em]" /> : null}
             </div>
             <p className="mt-1 text-[11px] text-[#6B8199]">{user?.specialite || t('medecin.overview.doctorFallback')}</p>
             <Link href="/medecin/profil" className="mt-2 inline-block text-[11px] font-semibold text-primary-500 hover:underline">{t('medecin.overview.viewProfile')}</Link>

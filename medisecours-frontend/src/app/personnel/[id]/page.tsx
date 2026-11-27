@@ -51,6 +51,7 @@ import { usePhotoSrc } from '@/hooks/usePhotoSrc'
 import type { PersonnelPublic } from '@/lib/personnel'
 import { personnelFullName, personnelInitials } from '@/lib/personnel'
 import { useToast } from '@/components/ui/Toast'
+import VerifiedMark from '@/components/ui/VerifiedMark'
 
 type AvisPersonnelPublic = {
   id: number
@@ -125,7 +126,7 @@ function ColleagueRow({ personnel }: { personnel: PersonnelPublic }) {
         <span className="flex items-center gap-1">
           <span className="truncate text-[13px] font-semibold text-[var(--pro-ink)]">{name}</span>
           {personnel.estValide ? (
-            <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+            <VerifiedMark className="ml-0.5 inline-block h-3.5 w-3.5 shrink-0 align-[-0.1em]" />
           ) : null}
         </span>
         <span className="mt-0.5 block truncate text-[11px] text-[var(--pro-muted)]">
@@ -433,13 +434,10 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                       {fullName}
                     </h1>
                     {data.estValide ? (
-                      <span
-                        className="inline-flex items-center gap-1 rounded-full bg-[var(--pro-green-soft)] px-2 py-1 text-[11px] font-semibold text-[var(--pro-green)]"
-                        title={t('personnel.profil.compteCertifie')}
-                      >
-                        <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                        {t('personnel.profil.compteCertifie')}
-                      </span>
+                      <VerifiedMark
+                        className="ml-1 inline-block h-[0.9em] w-[0.9em] shrink-0 align-[-0.1em]"
+                        label={t('personnel.profil.compteCertifie')}
+                      />
                     ) : null}
                   </div>
                   <p className="mt-1.5 text-[13px] font-semibold text-[var(--pro-green)]">{role}</p>

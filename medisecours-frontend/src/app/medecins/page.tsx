@@ -26,7 +26,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useDebounce } from '@/hooks/useDebounce'
 import { resolveImgPath } from '@/lib/config'
 import { useTranslation } from 'react-i18next'
-import CertifiedBadge from '@/components/ui/CertifiedBadge'
+import VerifiedMark from '@/components/ui/VerifiedMark'
 import type { PublicMedecin, PublicMedecinListResponse } from '@/types/api'
 
 const ITEMS_PER_PAGE = 12
@@ -97,7 +97,7 @@ function DoctorCard({
                 <h2 className="break-words font-display text-lg font-semibold text-slate-950 dark:text-white">
                   {doctorName(medecin)}
                 </h2>
-                {medecin.estValide && <CertifiedBadge className="h-5 w-5" />}
+                {medecin.estValide ? <VerifiedMark className="ml-1 inline-block h-4 w-4 shrink-0 align-[-0.1em]" /> : null}
               </div>
               <p className="mt-1 break-words text-sm font-semibold text-emerald-700 dark:text-emerald-300">
                 {medecin.specialite || t('visitor.doctors.generalMedicine')}

@@ -65,6 +65,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useGreeting } from '../../hooks/useGreeting'
 import { destinationForUser } from '../../lib/auth-routing'
 import { useToast } from '../../components/ui/Toast'
+import VerifiedMark from '../../components/ui/VerifiedMark'
 import { imgUrl } from '../../lib/config'
 import { removeImageBackground } from '../../lib/imageBackground'
 import { useMySignature } from '../../lib/documentSeals'
@@ -2013,6 +2014,9 @@ function DashboardHeader({
               <p className="text-[12px] font-medium capitalize text-mint-600 dark:text-mint-300">{greeting}</p>
               <h1 className="break-words font-display text-[1.4rem] font-semibold text-slate-900 dark:text-white sm:text-[1.65rem]">
                 {centre?.nom || userNom || t('etablissement.subtitle')}
+                {verification === 'VERIFIE' ? (
+                  <VerifiedMark className="ml-2 inline-block h-[0.85em] w-[0.85em] shrink-0 align-[-0.1em]" />
+                ) : null}
               </h1>
               <div className="mt-1.5 flex flex-wrap items-center gap-2">
                 {centre?.ville || centre?.region ? (
@@ -2024,12 +2028,7 @@ function DashboardHeader({
                 {mon?.role ? (
                   <span className="wdg-chip wdg-chip--slate">{t(`etablissement.${ROLE_LABELS[mon.role] ?? 'roleLecture'}`)}</span>
                 ) : null}
-                {verification === 'VERIFIE' ? (
-                  <span className="wdg-chip wdg-chip--mint">
-                    <BadgeCheck className="h-3.5 w-3.5" />
-                    {t('etablissement.verificationOk')}
-                  </span>
-                ) : verification === 'EN_COURS' ? (
+                {verification === 'EN_COURS' ? (
                   <span className="wdg-chip wdg-chip--amber">
                     <Clock className="h-3.5 w-3.5" />
                     {t('etablissement.verificationPending')}

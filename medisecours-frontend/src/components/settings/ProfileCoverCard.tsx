@@ -19,6 +19,7 @@ import { resolveImgPath } from '../../lib/config'
 import { useToast } from '../ui/Toast'
 import { apiErrorMessage } from '../../lib/apiError'
 import MediaCropModal from '../forms/MediaCropModal'
+import VerifiedMark from '../ui/VerifiedMark'
 
 export type ProfileCoverCardProps = {
   /** Nom affiché dans le bandeau (Dr. X Y / Nom Prénom). */
@@ -208,7 +209,7 @@ export default function ProfileCoverCard({
                 <p className="flex items-center gap-1.5 font-display text-sm font-semibold leading-tight text-white drop-shadow-sm sm:text-base">
                   <span className="truncate">{name}</span>
                   {verified ? (
-                    <BadgeCheck className="h-4 w-4 shrink-0 text-mint-300 sm:h-5 sm:w-5" aria-label="verified" />
+                    <VerifiedMark className="ml-1 inline-block h-4 w-4 shrink-0 align-[-0.1em] sm:h-5 sm:w-5" />
                   ) : null}
                 </p>
                 {roleLine ? (

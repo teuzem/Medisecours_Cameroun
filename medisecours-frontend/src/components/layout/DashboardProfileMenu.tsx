@@ -3,10 +3,11 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
-import { BadgeCheck, BookOpen, ChevronDown, LogOut, Settings, ShieldCheck, UserRound } from 'lucide-react'
+import { BookOpen, ChevronDown, LogOut, Settings, ShieldCheck, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import UserAvatar from '../ui/UserAvatar'
+import VerifiedMark from '../ui/VerifiedMark'
 
 type Tone = 'default' | 'sand'
 
@@ -127,9 +128,9 @@ export default function DashboardProfileMenu({
           <span className="hidden min-w-0 max-w-[140px] items-center gap-1.5 md:flex">
             <span className={`truncate text-xs font-semibold ${styles.name}`}>{displayName}</span>
             {verified ? (
-              <BadgeCheck
-                className="h-3.5 w-3.5 shrink-0 text-emerald-600"
-                aria-label={verifiedLabel || t('dashboard.profil.verifie', 'Profil vérifié')}
+              <VerifiedMark
+                className="ml-0.5 inline-block h-3.5 w-3.5 shrink-0 align-[-0.1em]"
+                label={verifiedLabel || t('dashboard.profil.verifie', 'Profil vérifié')}
               />
             ) : null}
           </span>
@@ -159,9 +160,9 @@ export default function DashboardProfileMenu({
                   <div className="flex items-center gap-1.5">
                     <p className={`truncate text-sm font-semibold ${styles.name}`}>{displayName}</p>
                     {verified ? (
-                      <BadgeCheck
-                        className="h-4 w-4 shrink-0 text-emerald-600"
-                        aria-label={verifiedLabel || t('dashboard.profil.verifie', 'Profil vérifié')}
+                      <VerifiedMark
+                        className="ml-0.5 inline-block h-4 w-4 shrink-0 align-[-0.1em]"
+                        label={verifiedLabel || t('dashboard.profil.verifie', 'Profil vérifié')}
                       />
                     ) : null}
                   </div>

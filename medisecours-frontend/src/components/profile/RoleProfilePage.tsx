@@ -393,7 +393,7 @@ export default function RoleProfilePage({ role }: { role: Role }) {
                 <h2 className="mt-3 break-words font-display text-2xl font-semibold tracking-tight text-[#0F2C52] dark:text-white sm:text-3xl">
                   {profile.prenom} {profile.nom}
                   {role === 'personnel' && profile.estValide ? (
-                    <VerifiedMark className="ml-2 inline-block h-5 w-5 align-middle" aria-label={t('visitor.profil.personnelValidation.VALIDE', { defaultValue: t('visitor.profil.verifiedAccount') })} />
+                    <VerifiedMark className="ml-2 inline-block h-5 w-5 align-middle" label={t('visitor.profil.personnelValidation.VALIDE', { defaultValue: t('visitor.profil.verifiedAccount') })} />
                   ) : null}
                 </h2>
                 <p className="mt-1 break-all text-sm text-slate-500 dark:text-slate-400">{profile.email}</p>

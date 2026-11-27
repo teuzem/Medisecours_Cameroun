@@ -17,6 +17,7 @@ import LoadingSpinner from '../../../components/ui/LoadingSpinner'
 import EmptyState from '../../../components/ui/EmptyState'
 import Avatar from '../../../components/ui/Avatar'
 import { useToast } from '../../../components/ui/Toast'
+import VerifiedMark from '../../../components/ui/VerifiedMark'
 
 import { apiErrorMessage } from '../../../lib/apiError'
 export default function MedecinsPage() {
@@ -213,6 +214,7 @@ export default function MedecinsPage() {
                           <div>
                             <p className="font-semibold text-primary-900 dark:text-sable">
                               Dr {med.prenom} {med.nom}
+                              {med.estValide ? <VerifiedMark className="ml-1 inline-block h-3.5 w-3.5 shrink-0 align-[-0.1em]" /> : null}
                             </p>
                             <p className="text-xs text-primary-300">{med.email}</p>
                           </div>
@@ -329,6 +331,7 @@ export default function MedecinsPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="truncate font-display text-lg font-semibold text-primary-900 dark:text-sable">
                           Dr {viewModal.prenom} {viewModal.nom}
+                          {viewModal.estValide ? <VerifiedMark className="ml-1 inline-block h-4 w-4 shrink-0 align-[-0.1em]" /> : null}
                         </h3>
                         {viewModal.estValide ? (
                           <span className="inline-flex items-center gap-1 rounded-full bg-mint-100 px-2.5 py-1 text-[11px] font-semibold text-mint-700">

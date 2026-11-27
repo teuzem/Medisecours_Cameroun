@@ -13,7 +13,6 @@ import {
   LoaderCircle,
   MessageSquareText,
   PhoneCall,
-  BadgeCheck,
   Star,
   Stethoscope,
   UserRound,
@@ -22,7 +21,7 @@ import api from '@/api/axios'
 
 import { useAuth } from '@/hooks/useAuth'
 import { resolveImgPath } from '@/lib/config'
-import CertifiedBadge from '@/components/ui/CertifiedBadge'
+import VerifiedMark from '@/components/ui/VerifiedMark'
 import Modal from '@/components/ui/Modal'
 import BreadcrumbBar from '@/components/layout/BreadcrumbBar'
 import PersonnelActivityFeed from '@/components/personnel/PersonnelActivityFeed'
@@ -343,11 +342,12 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
                 <h1 className={profileLayout.title}>
                   {fullName(medecin)}
                 </h1>
-                {medecin.estValide && <CertifiedBadge className="h-6 w-6" />}
-                {medecin.estValide && <span className="inline-flex items-center gap-1.5 rounded-full bg-mint-100 px-2 py-1 text-xs font-semibold text-primary-700 dark:bg-mint-900 dark:text-mint-100">
-                  <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t('visitor.medecinDetail.certifiedAccount')}
-                </span>}
+                {medecin.estValide ? (
+                  <VerifiedMark
+                    className="ml-1 inline-block h-[0.9em] w-[0.9em] shrink-0 align-[-0.1em]"
+                    label={t('visitor.medecinDetail.certifiedAccount')}
+                  />
+                ) : null}
               </div>
               <p className="mt-2 font-semibold text-emerald-700 dark:text-emerald-300">
                 {medecin.specialite || t('visitor.medecinDetail.generalMedicine')}

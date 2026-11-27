@@ -49,6 +49,7 @@ import FacilityTeamPanel from '@/components/facility/FacilityTeamPanel'
 import { useAuth } from '@/hooks/useAuth'
 import { usePhotoSrc } from '@/hooks/usePhotoSrc'
 import { useToast } from '@/components/ui/Toast'
+import VerifiedMark from '@/components/ui/VerifiedMark'
 import { extractAvisList } from '@/lib/api'
 import { FAVORIS_KEY } from '@/lib/keys'
 import { fetcher, fetcherIds } from '@/lib/fetcher'
@@ -377,11 +378,11 @@ export default function EtablissementPublicPage({ params }: { params: Promise<{ 
                 <div className={styles.identityText}>
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <h1 className={styles.name}>{centre.nom}</h1>
-                    {centre.verificationStatut === 'verifie' || centre.verificationStatut === 'VERIFIE' ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--pro-green-soft)] px-2 py-1 text-[11px] font-semibold text-[var(--pro-green)]">
-                        <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                        {t('personnel.profil.compteCertifie')}
-                      </span>
+                    {(centre.verificationStatut === 'verifie' || centre.verificationStatut === 'VERIFIE') ? (
+                      <VerifiedMark
+                        className="ml-1 inline-block h-[0.9em] w-[0.9em] shrink-0 align-[-0.1em]"
+                        label={t('personnel.profil.compteCertifie')}
+                      />
                     ) : null}
                   </div>
                   <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[var(--pro-muted)]">

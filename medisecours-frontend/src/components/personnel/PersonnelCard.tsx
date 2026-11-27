@@ -5,7 +5,6 @@ import Link from 'next/link'
 import {
   Ambulance,
   ArrowUpRight,
-  BadgeCheck,
   Building2,
   FlaskConical,
   HeartPulse,
@@ -26,6 +25,7 @@ import {
   personnelRoleLabel,
   type PersonnelPublic,
 } from '../../lib/personnel'
+import VerifiedMark from '../ui/VerifiedMark'
 
 const ROLE_ICON: Record<string, LucideIcon> = {
   RECEPTIONNISTE: Building2,
@@ -144,9 +144,9 @@ export default function PersonnelCard({
               </Link>
             </h3>
             {personnel.estValide ? (
-              <BadgeCheck
-                className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
-                aria-label={t('personnel.profil.compteCertifie')}
+              <VerifiedMark
+                className="ml-1 inline-block h-4 w-4 shrink-0 align-[-0.1em]"
+                label={t('personnel.profil.compteCertifie')}
               />
             ) : null}
           </div>
