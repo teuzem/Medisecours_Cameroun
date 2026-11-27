@@ -49,6 +49,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import api from '../../api/axios'
 import MapsPanel from '../../components/carte/MapsPanel'
+import { FacilityVerifiedBadge } from '../../components/carte/FacilityVerifiedBadge'
 import SosModal from '../../components/carte/SosModal'
 import { useToast } from '../../components/ui/Toast'
 import { useAuth } from '../../hooks/useAuth'
@@ -1039,7 +1040,7 @@ export default function CartePage() {
                         <Icon aria-hidden="true" />
                       </span>
                       <span className="maps-search-text flex-1 text-left">
-                        <span className="maps-search-title">{centre.nom}</span>
+                        <span className="maps-search-title">{centre.nom}<FacilityVerifiedBadge statut={centre.verificationStatut} compact /></span>
                         <span className="maps-search-subtitle">{[centre.quartier, centre.ville].filter(Boolean).join(', ') || centre.adresse}</span>
                       </span>
                       {centre.noteMoyenne != null && centre.noteMoyenne > 0 && (

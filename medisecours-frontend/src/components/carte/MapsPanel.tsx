@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type 
 ReactNode } from 'react'
-import { BadgeCheck, Bookmark, CalendarDays, ChevronLeft, ChevronRight, Clapperboard, Clock, ExternalLink, Flag, FolderPlus, Globe, History, Image as ImageIcon, Images, Info, Link2, Loader2, MapPin, MoreVertical, Navigation, PenLine, Phone, Play, Plus, Printer, Search, Send, Share2, SlidersHorizontal, Star, ThumbsUp, Video, X } from 'lucide-react'
+import { FacilityVerifiedBadge } from './FacilityVerifiedBadge'
+import { Bookmark, CalendarDays, ChevronLeft, ChevronRight, Clapperboard, Clock, ExternalLink, Flag, FolderPlus, Globe, History, Image as ImageIcon, Images, Info, Link2, Loader2, MapPin, MoreVertical, Navigation, PenLine, Phone, Play, Plus, Printer, Search, Send, Share2, SlidersHorizontal, Star, ThumbsUp, Video, X } from 'lucide-react'
 import useSWR, { mutate } from 'swr'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
@@ -1185,7 +1186,7 @@ const peutDeposerMedia = facility != null && isAuthenticated && (
             </button>
           )}
         </div>
-        <header className="maps-place-heading"><h1>{facility.nom}</h1><div className="maps-rating-line"><button type="button" className="maps-rating-open" onClick={() => setTab('reviews')} aria-label={t('visitor.carte.reviews.count', { count: displayTotal })}><span>{displayMean.toFixed(1)}</span><Rating value={displayMean} /></button><button type="button" onClick={() => setTab('reviews')}>{t('visitor.carte.reviews.count', { count: displayTotal })}</button></div><p>{facility.type.replaceAll('_', ' ')}{facility.verificationStatut === 'VERIFIE' && <BadgeCheck size={15} aria-label={t('visitor.carte.verified')} />}</p></header>
+        <header className="maps-place-heading"><h1>{facility.nom}<FacilityVerifiedBadge statut={facility.verificationStatut} /></h1><div className="maps-rating-line"><button type="button" className="maps-rating-open" onClick={() => setTab('reviews')} aria-label={t('visitor.carte.reviews.count', { count: displayTotal })}><span>{displayMean.toFixed(1)}</span><Rating value={displayMean} /></button><button type="button" onClick={() => setTab('reviews')}>{t('visitor.carte.reviews.count', { count: displayTotal })}</button></div><p>{facility.type.replaceAll('_', ' ')}</p></header>
         <div className="maps-tabs" role="tablist" aria-label={t('visitor.carte.ariaFiche')}>{([['presentation', t('visitor.carte.tabPresentation')], ['reviews', t('visitor.carte.tabs.reviews')], ['about', t('visitor.carte.tabAbout')]] as const).map(([id, label]) => <button type="button" key={id} role="tab" aria-selected={tab === id} onClick={() => { setTab(id); if (id === 'reviews') void refreshReviews() }}>{label}</button>)}</div>
         {tab === 'presentation' && <div className="maps-actions">
           <Action icon={<Navigation size={20} />} onClick={() => { trackInteraction(facility.id, 'itineraire'); props.onRequestDirections(); setTab('directions') }}>{t('visitor.carte.actions.directions')}</Action>
