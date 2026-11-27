@@ -311,10 +311,10 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
               <li>
                 <a
                   href={`mailto:${SUPPORT_EMAIL}`}
-                  className="inline-flex items-start gap-2.5 break-words transition-colors hover:text-[#0F2C52] dark:hover:text-white"
+                  className="inline-flex min-w-0 max-w-full items-start gap-2.5 transition-colors hover:text-[#0F2C52] dark:hover:text-white"
                 >
                   <Mail size={17} strokeWidth={1.8} className="mt-0.5 shrink-0 text-[#0F2C52] dark:text-mint-300" aria-hidden="true" />
-                  {SUPPORT_EMAIL}
+                  <span className="min-w-0 break-all">{SUPPORT_EMAIL}</span>
                 </a>
               </li>
               <li>

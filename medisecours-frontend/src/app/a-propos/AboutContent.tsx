@@ -85,22 +85,28 @@ export default function AboutContent() {
 
   useEffect(() => {
     let cancelled = false
-    const load = async () => {
+    let retryTimer = 0
+    const load = async (attempt = 0) => {
       const [partenaires, medecins, personnels] = await Promise.allSettled([
         api.get('/api/public/partenaires', { timeout: 20_000 }),
         api.get('/api/medecins-publics', { params: { limit: 1 }, timeout: 20_000 }),
         api.get('/api/personnels-publics', { params: { limit: 1 }, timeout: 20_000 }),
       ])
       if (cancelled) return
-      setCounts({
+      const next: Counts = {
         centres: partenaires.status === 'fulfilled' && typeof partenaires.value.data?.total === 'number' ? partenaires.value.data.total : null,
         medecins: medecins.status === 'fulfilled' && typeof medecins.value.data?.['hydra:totalItems'] === 'number' ? medecins.value.data['hydra:totalItems'] : null,
         personnels: personnels.status === 'fulfilled' && typeof personnels.value.data?.total === 'number' ? personnels.value.data.total : null,
-      })
+      }
+      if (attempt < 2 && Object.values(next).some((value) => value === null)) {
+        retryTimer = window.setTimeout(() => { void load(attempt + 1) }, 1500 * (attempt + 1))
+        return
+      }
+      setCounts(next)
     }
     void load()
     const interval = window.setInterval(() => { void load() }, 60_000)
-    return () => { cancelled = true; window.clearInterval(interval) }
+    return () => { cancelled = true; window.clearInterval(interval); window.clearTimeout(retryTimer) }
   }, [])
 
   const members = team.length > 0
@@ -133,7 +139,7 @@ export default function AboutContent() {
           <p className="mx-auto max-w-[62ch] hyphens-auto text-justify text-[1rem] leading-[1.72] text-[#35506B] dark:text-white/80 lg:max-w-none lg:text-center xl:text-[1.12rem] xl:leading-8">
             {t('visitor.apropos.intro')}
           </p>
-          <h1 className="ms-display mx-auto mt-6 max-w-[24ch] text-balance text-[1.75rem] font-extrabold leading-[1.02] tracking-[-0.038em] text-[#102237] dark:text-white sm:text-4xl md:max-w-[26ch] md:text-[2.6rem] md:leading-[1.04] lg:max-w-[30ch] lg:text-[3rem] lg:leading-[1.08] xl:max-w-[28ch] xl:text-[clamp(2.8rem,3.1vw,3.4rem)]">
+          <h1 className="ms-display mx-auto mt-6 max-w-[24ch] text-balance text-[1.75rem] font-extrabold leading-[1.02] tracking-[-0.038em] text-[#102237] dark:text-white sm:text-4xl md:max-w-[26ch] md:text-[2.6rem] md:leading-[1.04] lg:max-w-[30ch] lg:text-[2.4rem] lg:leading-[1.1] xl:max-w-[28ch] xl:text-[clamp(2.8rem,3.1vw,3.4rem)]">
             <Toned parts={heroTitle} />
           </h1>
           <button
