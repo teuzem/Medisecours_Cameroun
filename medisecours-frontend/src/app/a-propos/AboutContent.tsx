@@ -2,15 +2,19 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Globe2, Landmark, MapPin, Play, TrendingUp, Users } from 'lucide-react'
+import { ArrowRight, Building2, Globe2, Landmark, MapPin, Play, TrendingUp, TriangleAlert, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import Badge from '@/components/ui/Badge'
-import MedicalDisclaimer from '@/components/ui/MedicalDisclaimer'
 import Modal from '@/components/ui/Modal'
+import FeatureCard from '@/components/landing/FeatureCard'
+import GeoDemo from '@/components/landing/GeoDemo'
+import SosDemo from '@/components/landing/SosDemo'
+import TeleconsultDemo from '@/components/landing/TeleconsultDemo'
 import PartnerSection from '@/components/landing/PartnerSection'
 import StoriesCarousel from '@/components/stories/StoriesCarousel'
 import SocialIcon from '@/components/brand/SocialIcons'
+import VerifiedMark from '@/components/ui/VerifiedMark'
 import api from '@/api/axios'
 import { SOCIAL_NETWORKS, resolveTeamPhoto, type TeamMember } from '@/lib/team'
 
@@ -27,6 +31,12 @@ const TONE_CLASSES: Record<NonNullable<TonePart['tone']>, string> = {
 
 const VIDEO_ID = 'BRuR7UQKBTg'
 const BELIEVE_ICONS = [Globe2, Users, TrendingUp, Landmark]
+
+const DEMOS = [
+  { key: 'sos', Demo: SosDemo, titleKey: 'visitor.landing.v3.features.sos.cardTitle', noteKey: 'visitor.landing.v3.features.sos.cardNote' },
+  { key: 'geo', Demo: GeoDemo, titleKey: 'visitor.landing.v3.features.geo.cardTitle', noteKey: 'visitor.landing.v3.features.geo.cardNote' },
+  { key: 'teleconsult', Demo: TeleconsultDemo, titleKey: 'visitor.landing.v3.features.teleconsult.cardTitle', noteKey: 'visitor.landing.v3.features.teleconsult.cardNote' },
+] as const
 
 const FALLBACK_FOUNDERS: Array<Pick<TeamMember, 'fullName' | 'role' | 'socialLinks' | 'photo' | 'photoPosition'>> = [
   { fullName: 'NGOUMTSOP TEUZEM YEIAYEL', role: 'Cofondateur', socialLinks: { website: 'https://yeiayel.batirlepays.com' }, photo: '/images/equipe/yeiayel.jpeg', photoPosition: 'top' },
@@ -59,6 +69,7 @@ type Counts = { centres: number | null; medecins: number | null; personnels: num
 export default function AboutContent() {
   const { t, i18n } = useTranslation()
   const [videoOpen, setVideoOpen] = useState(false)
+  const [detail, setDetail] = useState<string | null>(null)
   const [team, setTeam] = useState<TeamMember[]>([])
   const [counts, setCounts] = useState<Counts>({ centres: null, medecins: null, personnels: null })
 
@@ -97,7 +108,6 @@ export default function AboutContent() {
     : FALLBACK_FOUNDERS.map((founder, index) => ({ ...founder, id: -(index + 1), bio: null, displayOrder: index, isFounder: true, active: true }))
 
   const beliefs = objects(t('visitor.apropos.believe', { returnObjects: true }))
-  const usages = objects(t('visitor.apropos.usages', { returnObjects: true }))
   const method = objects(t('visitor.apropos.method', { returnObjects: true }))
   const heroTitle = toneParts(t('visitor.apropos.heroTitleParts', { returnObjects: true }))
   const believeTitle = toneParts(t('visitor.apropos.believeTitleParts', { returnObjects: true }))
@@ -194,18 +204,11 @@ export default function AboutContent() {
           <p className="mx-auto mt-4 max-w-[78ch] text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[15px] sm:leading-7">
             {t('visitor.apropos.impactLede')}
           </p>
-          <dl className="mx-auto mt-10 grid max-w-[900px] grid-cols-1 gap-y-8 sm:grid-cols-3 sm:gap-y-0">
-            {[
-              { value: counts.centres, label: t('visitor.apropos.statsCentres') },
-              { value: counts.medecins, label: t('visitor.apropos.statsMedecins') },
-              { value: counts.personnels, label: t('visitor.apropos.statsPersonnels') },
-            ].map((stat) => (
-              <div key={stat.label as string} className="sm:border-l sm:border-primary-100 sm:first:border-l-0 dark:sm:border-white/10">
-                <dd className="font-display text-[clamp(2rem,5vw,3rem)] font-extrabold leading-none tracking-[-0.04em] tabular-nums text-[#1E7A93] dark:text-mint-300">{fmt(stat.value)}</dd>
-                <dt className="mt-3 text-[13px] font-semibold text-[#35506B] dark:text-white/70 sm:text-[14px]">{stat.label}</dt>
-              </div>
-            ))}
-          </dl>
+          <p className="mx-auto mt-9 max-w-[70ch] text-balance font-display text-[clamp(1.25rem,3.2vw,2rem)] font-semibold leading-[1.35] tracking-[-0.03em] text-[#102237] dark:text-white">
+            <span className="font-bold text-[#1E7A93] dark:text-mint-300">{fmt(counts.centres)}</span> {t('visitor.apropos.statsCentres')},{' '}
+            <span className="font-bold text-[#C62E3B] dark:text-rose-300">{fmt(counts.medecins)}</span> {t('visitor.apropos.statsMedecins')} et{' '}
+            <span className="font-bold text-[#1E7A93] dark:text-mint-300">{fmt(counts.personnels)}</span> {t('visitor.apropos.statsPersonnels')}.
+          </p>
         </div>
       </section>
 
@@ -255,20 +258,23 @@ export default function AboutContent() {
           <h2 className="mx-auto text-center font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
             {t('visitor.apropos.usagesTitle')}
           </h2>
-          <div className="mx-auto mt-10 grid max-w-[1100px] border-t border-primary-100 dark:border-white/10 sm:grid-cols-2 sm:gap-x-14">
-            {usages.map((usage, index) => (
-              <div key={usage.title} className="border-b border-primary-100 py-6 dark:border-white/10 sm:py-7">
-                <h3 className="text-[16px] font-extrabold leading-snug tracking-[-0.02em] text-[#1E7A93] dark:text-mint-300">
-                  <span className="mr-3 text-[12px] tabular-nums text-[#35506B] dark:text-white/60">{String(index + 1).padStart(2, '0')}</span>{usage.title}
-                </h3>
-                <p className="mt-2 max-w-[68ch] text-[15px] leading-7 text-[#35506B] dark:text-white/70">{usage.text}</p>
-              </div>
+          <div className="mx-auto mt-10 grid max-w-[1280px] gap-4 lg:grid-cols-3">
+            {DEMOS.map(({ key, Demo, titleKey, noteKey }) => (
+              <FeatureCard
+                key={key}
+                title={t(titleKey) as string}
+                note={t(noteKey) as string}
+                detailsLabel={t('visitor.landing.v3.features.details') as string}
+                onDetails={() => setDetail(key)}
+              >
+                <Demo />
+              </FeatureCard>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 7 — Sources et méthode : transparence éditoriale */}
+      {/* 7 — Sources et méthode : liste éditoriale, puis bandeau d'avertissement */}
       <section className="bg-white py-16 dark:bg-primary-900 sm:py-20">
         <div className="ms-container">
           <h2 className="mx-auto text-center font-display text-[clamp(17px,5vw,24px)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#102237] dark:text-white sm:text-[2rem] xl:text-[2.5rem]">
@@ -277,15 +283,34 @@ export default function AboutContent() {
           <p className="mx-auto mt-4 max-w-[80ch] text-center text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[15px] sm:leading-7">
             {t('visitor.apropos.methodLede')}
           </p>
-          <div className="mx-auto mt-10 grid max-w-[1100px] gap-x-14 sm:grid-cols-2">
+          <ul className="mx-auto mt-10 max-w-[920px] border-t border-primary-100 dark:border-white/10">
             {method.map((item) => (
-              <div key={item.title} className="border-t border-primary-100 py-6 dark:border-white/10">
-                <h3 className="text-[16px] font-extrabold text-[#1E7A93] dark:text-mint-300">{item.title}</h3>
-                <p className="mt-2 max-w-[68ch] text-[15px] leading-7 text-[#35506B] dark:text-white/70">{item.text}</p>
-              </div>
+              <li key={item.title} className="flex gap-4 border-b border-primary-100 py-6 dark:border-white/10 sm:gap-6">
+                <VerifiedMark className="mt-1 h-5 w-5 shrink-0" />
+                <div>
+                  <h3 className="text-[16px] font-extrabold text-[#1E7A93] dark:text-mint-300">{item.title}</h3>
+                  <p className="mt-2 max-w-[68ch] text-[15px] leading-7 text-[#35506B] dark:text-white/70">{item.text}</p>
+                </div>
+              </li>
             ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="bg-primary-900 text-white">
+        <div className="ms-container flex flex-col gap-5 py-10 sm:flex-row sm:items-start sm:gap-8">
+          <span className="grid h-11 w-11 shrink-0 place-items-center border border-white/25 text-mint-300" aria-hidden="true">
+            <TriangleAlert className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-[12px] font-extrabold uppercase tracking-[0.12em] text-mint-300">
+              {t('visitor.components.medicalDisclaimer.warningTitle')}
+            </p>
+            <p className="mt-2 max-w-[80ch] text-[15px] leading-7 text-white/80">{t('visitor.apropos.notMedicalText')}</p>
+            <Link href="/sos" className="mt-4 inline-flex min-h-11 items-center gap-2 text-[14px] font-bold text-white underline decoration-mint-300 decoration-2 underline-offset-4 transition hover:text-mint-200">
+              {t('visitor.footer.sosItem')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
-          <div className="mx-auto mt-10 max-w-[900px]"><MedicalDisclaimer /></div>
         </div>
       </section>
 
@@ -363,7 +388,9 @@ export default function AboutContent() {
           </h2>
           <p className="mx-auto mt-4 max-w-[72ch] text-[15px] leading-7 text-[#35506B] dark:text-white/70">{t('visitor.apropos.partnerText')}</p>
           <div className="mt-7 flex justify-center">
-            <Link href="/espace-etablissement" className="ms-btn ms-btn--primary min-h-[48px] px-7">{t('visitor.apropos.partnerCta')}</Link>
+            <Link href="/espace-etablissement" className="ms-btn ms-btn--primary min-h-[48px] px-7">
+              <Building2 className="h-4 w-4" aria-hidden="true" />{t('visitor.apropos.partnerCta')}
+            </Link>
           </div>
         </div>
       </section>
@@ -414,6 +441,15 @@ export default function AboutContent() {
               allowFullScreen
             />
           ) : null}
+        </div>
+      </Modal>
+
+      <Modal isOpen={detail !== null} onClose={() => setDetail(null)} title={t(DEMOS.find((item) => item.key === detail)?.titleKey ?? '') as string}>
+        <p className="text-[15px] leading-7 text-[#35506B] dark:text-white/70">{t(DEMOS.find((item) => item.key === detail)?.noteKey ?? '')}</p>
+        <p className="mt-4 text-[14px] leading-7 text-[#35506B] dark:text-white/70">{t('visitor.apropos.verifiedText')}</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href="/carte" className="ms-btn ms-btn--primary" onClick={() => setDetail(null)}>{t('visitor.footer.carteItem')}</Link>
+          <Link href="/sos" className="ms-btn ms-btn--secondary" onClick={() => setDetail(null)}>{t('visitor.footer.sosItem')}</Link>
         </div>
       </Modal>
     </div>
