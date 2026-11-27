@@ -39,6 +39,57 @@ class CallController extends AbstractController
     ) {
     }
 
+    /** Historique complet des appels de l'utilisateur connecté. */
+    #[Route('/api/calls', name: 'api_calls_history', methods: ['GET'])]
+    public function history(Request $request): JsonResponse
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw new AccessDeniedHttpException('Authentification requise.');
+        }
+
+        $page = max(1, (int) $request->query->get('page', 1));
+        $limit = min(100, max(1, (int) $request->query->get('itemsPerPage', 50)));
+        $qb = $this->em->getRepository(Call::class)->createQueryBuilder('c')
+            ->where('c.caller = :me')->orWhere('c.callee = :me')
+            ->setParameter('me', $user)
+            ->orderBy('c.createdAt', 'DESC')
+            ->setFirstResult(($page - 1) * $limit)
+            ->setMaxResults($limit);
+        $calls = $qb->getQuery()->getResult();
+
+        $items = [];
+        foreach ($calls as $call) {
+            if (!$call instanceof Call) continue;
+            $incoming = $call->getCallee()?->getId() === $user->getId();
+            $peer = $incoming ? $call->getCaller() : $call->getCallee();
+            $label = $peer ? trim((string) $peer->getPrenom() . ' ' . (string) $peer->getNom()) : '';
+            if ($label === '') $label = (string) ($peer?->getTelephone() ?? 'Numéro masqué');
+            $items[] = [
+                'id' => $call->getId(),
+                'conversationId' => $call->getConversation()?->getId(),
+                'kind' => $call->getKind(),
+                'statut' => $call->getStatut(),
+                'direction' => $incoming ? 'IN' : 'OUT',
+                'missed' => $call->getStartedAt() === null && in_array($call->getStatut(), [Call::STATUT_SONNERIE, Call::STATUT_REFUSE, Call::STATUT_MANQUE], true),
+                'duree' => $call->getDureeSecondes(),
+                'createdAt' => $call->getCreatedAt()?->format('c'),
+                'startedAt' => $call->getStartedAt()?->format('c'),
+                'roomName' => $call->getRoomName(),
+                'peer' => $peer ? [
+                    'id' => (string) $peer->getId(),
+                    'nom' => $peer->getNom(),
+                    'prenom' => $peer->getPrenom(),
+                    'telephone' => $peer->getTelephone(),
+                    'photoProfil' => $peer->getPhotoProfil(),
+                    'displayName' => $label,
+                ] : null,
+            ];
+        }
+
+        return new JsonResponse(['items' => $items, 'page' => $page, 'itemsPerPage' => $limit, 'total' => count($items)]);
+    }
+
     /** initiate : POST /api/calls { conversationId, kind } */
     #[Route('/api/calls', name: 'api_call_create', methods: ['POST'])]
     public function create(Request $request): JsonResponse

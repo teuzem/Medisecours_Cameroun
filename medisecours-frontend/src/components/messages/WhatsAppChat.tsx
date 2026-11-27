@@ -44,6 +44,7 @@ import MentionPicker from './MentionPicker'
 import MentionText from './MentionText'
 import PinDurationModal from './PinDurationModal'
 import NewContactModal from './NewContactModal'
+import CallsWorkspace from './CallsWorkspace'
 import { useCalls } from './CallProvider'
 import { downloadMessage, messageItems } from './downloadMessage'
 import styles from './WhatsAppChat.module.css'
@@ -113,7 +114,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [expandedBubbles, setExpandedBubbles] = useState<number[]>([])
   const [textLimits, setTextLimits] = useState<Record<number, number>>({})
   const [notifUnread, setNotifUnread] = useState(0)
-  const [callHistoryOpen, setCallHistoryOpen] = useState(false)
+  const [showCalls, setShowCalls] = useState(false)
   const [selectMode, setSelectMode] = useState(false)
   const [selectedMsgs, setSelectedMsgs] = useState<number[]>([])
   const [reportFor, setReportFor] = useState<number | null>(null)
@@ -839,11 +840,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     <div className={styles.shell}>
       <aside className={`${styles.railPane} ${mobileChat ? styles.mobileHidden : ''}`}>
         <div className={styles.railTop}>
-          <button className={`${styles.railBtn} ${styles.railBtnActive}`} title={t('messaging.chats', 'Discussions')} onClick={() => setActiveId(null)}>
+          <button className={`${styles.railBtn} ${styles.railBtnActive}`} title={t('messaging.chats', 'Discussions')} onClick={() => { setShowCalls(false); setActiveId(null) }}>
             <MessageCircle size={22} />
             {(unreadTotal > 0 || filterCounts.nonlues > 0) && <span className={styles.railBadge}>{unreadTotal || filterCounts.nonlues}</span>}
           </button>
-          <button className={styles.railBtn} title={t('messaging.calls', 'Appels')} onClick={() => setCallHistoryOpen(true)}>
+          <button className={styles.railBtn} title={t('messaging.calls', 'Appels')} onClick={() => setShowCalls(true)}>
             <Phone size={21} />
             {filterCounts.appelsManques > 0 && <span className={styles.railBadge}>{filterCounts.appelsManques}</span>}
           </button>
@@ -870,6 +871,10 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         </div>
       </aside>
 
+      {showCalls ? (
+        <CallsWorkspace role={role} onClose={() => setShowCalls(false)} notify={notify} />
+      ) : (
+        <>
       <aside className={`${styles.listPane} ${mobileChat ? styles.mobileHidden : ''}`}>
         {showArchived ? (
           <div className={styles.archivedView}>
@@ -1008,13 +1013,13 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           <Link href={dashboardHref} className={mobileStyles.navItem}>
             <UserRound size={23} /> <span>{t('messaging.dashboard', 'Dashboard')}</span>
           </Link>
-          <button className={mobileStyles.navItem} onClick={() => setCallHistoryOpen(true)}>
+          <button className={mobileStyles.navItem} onClick={() => setShowCalls(true)}>
             <Phone size={23} /> <span>{t('messaging.calls', 'Appels')}</span>
           </button>
           <button className={mobileStyles.navItem} onClick={() => { setFilter('groupes'); setShowArchived(false) }}>
             <UsersRound size={23} /> <span>{t('messaging.communities', 'Communautés')}</span>
           </button>
-          <button className={`${mobileStyles.navItem} ${mobileStyles.navActive}`} onClick={() => { setFilter('toutes'); setMobileChat(false) }}>
+          <button className={`${mobileStyles.navItem} ${mobileStyles.navActive}`} onClick={() => { setShowCalls(false); setFilter('toutes'); setMobileChat(false) }}>
             <span style={{ position: 'relative' }}><MessageCircle size={23} />{unreadTotal > 0 && <span className={styles.railBadge}>{unreadTotal}</span>}</span>
             <span>{t('messaging.discussions', 'Discussions')}</span>
           </button>
@@ -1189,6 +1194,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           </>
         )}
       </section>
+        </>
+      )}
 
       {showContact && <ContactPickerModal onClose={() => setShowContact(false)} onPick={(c: SharedContact) => {
         if (activeId) void sendMessage(activeId, `${c.prenom ?? ''} ${c.nom ?? ''}`.trim(), { typeMessage: 'CONTACT', payload: { ...c } })
@@ -1324,24 +1331,6 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 setReportFor(null); setReportReason('')
               }}>{t('messaging.send', 'Envoyer')}</button>
             </div>
-          </div>
-        </div>
-      )}
-      {callHistoryOpen && (
-        <div className={styles.modalBackdrop} onClick={() => setCallHistoryOpen(false)}>
-          <div className={styles.modalCard} onClick={(e) => e.stopPropagation()} style={{ maxWidth: 440 }}>
-            <h3 className={styles.modalTitle}>{t('messaging.callHistory', 'Historique des appels')}</h3>
-            <div style={{ maxHeight: 340, overflowY: 'auto' }}>
-              {messages.filter((m) => m.typeMessage === 'APPEL').slice().reverse().map((m) => (
-                <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderBottom: '1px solid #f0f2f5' }}>
-                  {m.payload?.kind === 'VIDEO' ? <Video size={17} color="#00a884" /> : <Phone size={17} color="#00a884" />}
-                  <span style={{ flex: 1, fontSize: 13, color: '#111b21' }}>{m.contenu} · {fmtTime(m.createdAt)}</span>
-                  {m.payload?.roomName && <a href={`/visio?room=${encodeURIComponent(String(m.payload.roomName))}&conv=${activeId ?? ''}`} target="_blank" rel="noreferrer" style={{ color: '#00a884', fontSize: 12 }}>{t('messaging.rejoinCall', 'Rejoindre')}</a>}
-                </div>
-              ))}
-              {messages.filter((m) => m.typeMessage === 'APPEL').length === 0 && <p style={{ color: '#667781', textAlign: 'center', padding: 20 }}>{t('messaging.noCalls', 'Aucun appel dans cette conversation.')}</p>}
-            </div>
-            <div className={styles.modalRow}><button className={styles.btnGhost} onClick={() => setCallHistoryOpen(false)}>{t('messaging.close', 'Fermer')}</button></div>
           </div>
         </div>
       )}

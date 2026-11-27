@@ -1,0 +1,453 @@
+'use client'
+
+/**
+ * Espace Appels : favoris réordonnables, historique réel et pavé numérique.
+ * Les appels passent toujours par le backend puis Jitsi via CallProvider.
+ */
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
+import { useTranslation } from 'react-i18next'
+import { Reorder } from 'framer-motion'
+import {
+  ArrowLeft, Bell, Check, GripVertical, Link2, Lock, MessageCircle, MoreVertical, Pencil, Phone,
+  PhoneIncoming, PhoneMissed, PhoneOutgoing, Plus, Search, UserPlus, UserRound, UsersRound, Video, X,
+} from 'lucide-react'
+import { useAuth } from '@/hooks/useAuth'
+import { destinationForUser } from '@/lib/auth-routing'
+import api from '@/api/axios'
+import { useToast } from '../ui/Toast'
+import UserAvatar from './UserAvatar'
+import mobileStyles from './MobileMessaging.module.css'
+import NewConversationModal from './NewConversationModal'
+import { useCalls, type CallKind } from './CallProvider'
+import styles from './CallsWorkspace.module.css'
+
+type Contact = {
+  id: string
+  nom?: string | null
+  prenom?: string | null
+  displayName?: string
+  telephone?: string | null
+  photoProfil?: string | null
+  type?: string
+}
+
+type Favorite = {
+  id: string
+  displayName: string
+  telephone: string
+  photoProfil: string
+  type: string
+}
+
+type CallItem = {
+  id: number
+  conversationId?: number | null
+  kind: CallKind
+  statut: string
+  direction: 'IN' | 'OUT'
+  missed: boolean
+  duree: number
+  createdAt: string
+  peer: Contact | null
+  roomName?: string | null
+}
+
+type View = 'history' | 'favorites' | 'favoritesEdit' | 'dialpad'
+type PickerMode = 'call' | 'favorite' | null
+
+const KEYS = [
+  { digit: '1', letters: '' },
+  { digit: '2', letters: 'ABC' },
+  { digit: '3', letters: 'DEF' },
+  { digit: '4', letters: 'GHI' },
+  { digit: '5', letters: 'JKL' },
+  { digit: '6', letters: 'MNO' },
+  { digit: '7', letters: 'PQRS' },
+  { digit: '8', letters: 'TUV' },
+  { digit: '9', letters: 'WXYZ' },
+  { digit: '+', letters: '' },
+  { digit: '0', letters: '' },
+  { digit: 'back', letters: '' },
+]
+
+function labelOf(contact: Contact | Favorite | null): string {
+  if (!contact) return ''
+  const name = String((contact as Contact).displayName ?? `${(contact as Contact).prenom ?? ''} ${(contact as Contact).nom ?? ''}`).trim()
+  return name || String(contact.telephone ?? '')
+}
+
+function digits(value?: string | null): string {
+  return String(value ?? '').replace(/\D/g, '')
+}
+
+function CallIllustration() {
+  return (
+    <svg width="150" height="120" viewBox="0 0 150 120" fill="none" aria-hidden="true">
+      <rect x="18" y="24" width="104" height="70" rx="8" fill="#d9fdd3" stroke="#111b21" strokeWidth="2" />
+      <rect x="18" y="24" width="42" height="70" rx="8" fill="#00a884" stroke="#111b21" strokeWidth="2" />
+      <path d="M28 38h22M28 48h22M28 58h16" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M76 42c8-3 16 3 14 10l-3 9c-1 3-5 4-8 2-3-2-6-4-8-7-2-3-1-6 1-8 1-2 2-4 4-6Z" fill="#00a884" stroke="#111b21" strokeWidth="2" />
+      <rect x="12" y="94" width="116" height="8" rx="4" fill="#f0f2f5" stroke="#111b21" strokeWidth="2" />
+    </svg>
+  )
+}
+
+type Role = 'patient' | 'medecin' | 'personnel' | 'admin' | 'etablissement'
+
+export default function CallsWorkspace({ role, onClose, notify }: {
+  role: Role
+  onClose: () => void
+  notify?: (message: string, kind?: 'success' | 'error') => void
+}) {
+  const { t } = useTranslation()
+  const { user } = useAuth()
+  const toast = useToast()
+  const { startCall } = useCalls()
+  const [view, setView] = useState<View>('history')
+  const [query, setQuery] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [pickerMode, setPickerMode] = useState<PickerMode>(null)
+  const [favorites, setFavorites] = useState<Favorite[]>([])
+  const [draftFavorites, setDraftFavorites] = useState<Favorite[]>([])
+  const [calls, setCalls] = useState<CallItem[]>([])
+  const [contacts, setContacts] = useState<Contact[]>([])
+  const [dialValue, setDialValue] = useState('')
+  const [loading, setLoading] = useState(true)
+  const loadedRef = useRef(false)
+  const dashboardHref = user ? destinationForUser(user) : `/${role}`
+  const profileHref = role === 'medecin' ? '/medecin/profil'
+    : role === 'personnel' ? '/personnel/profil'
+      : role === 'admin' ? '/admin/profil' : '/profil'
+  const notificationsHref = role === 'medecin' ? '/medecin/notifications'
+    : role === 'personnel' ? '/personnel/notifications'
+      : role === 'admin' ? '/admin/notifications' : '/patient/notifications'
+
+  const load = useCallback(async () => {
+    try {
+      const [settings, history, directory] = await Promise.all([
+        api.get('/api/me/messaging-settings'),
+        api.get('/api/calls', { params: { itemsPerPage: 100 } }),
+        api.get('/api/messaging/contacts'),
+      ])
+      const favs = Array.isArray(settings.data?.callFavorites) ? settings.data.callFavorites : []
+      setFavorites(favs)
+      setDraftFavorites(favs)
+      setCalls(history.data?.items ?? [])
+      setContacts(directory.data?.items ?? [])
+    } catch {
+      notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error')
+    } finally {
+      setLoading(false)
+    }
+  }, [notify, t])
+
+  useEffect(() => {
+    if (loadedRef.current) return
+    loadedRef.current = true
+    void Promise.resolve().then(load)
+  }, [load])
+
+  const saveFavorites = useCallback(async (next: Favorite[]) => {
+    setFavorites(next)
+    setDraftFavorites(next)
+    try {
+      await api.patch('/api/me/messaging-settings', { callFavorites: next })
+      toast.success(t('messaging.callsPage.favoritesSaved'))
+    } catch {
+      toast.error(t('messaging.settings.saveError'))
+    }
+  }, [t, toast])
+
+  const addFavorite = useCallback(async (contact: Contact) => {
+    if (favorites.some((f) => f.id === contact.id)) {
+      setPickerMode(null)
+      return
+    }
+    await saveFavorites([...favorites, {
+      id: contact.id,
+      displayName: labelOf(contact),
+      telephone: String(contact.telephone ?? ''),
+      photoProfil: String(contact.photoProfil ?? ''),
+      type: String(contact.type ?? ''),
+    }])
+    toast.success(t('messaging.callsPage.favoriteAdded'))
+    setPickerMode(null)
+  }, [favorites, saveFavorites, t, toast])
+
+  const callContact = useCallback(async (contact: Contact | Favorite, kind: CallKind) => {
+    try {
+      const response = await api.post('/api/messaging/direct', { userId: contact.id })
+      await startCall(response.data.conversation.id, kind)
+    } catch (error: any) {
+      notify?.(error?.response?.data?.detail ?? t('messaging.callUnavailable', 'Appel indisponible.'), 'error')
+    }
+  }, [notify, startCall, t])
+
+  const callRecent = useCallback(async (item: CallItem, kind: CallKind) => {
+    if (!item.conversationId || !item.peer) {
+      await callContact(item.peer as Favorite, kind)
+      return
+    }
+    try { await startCall(item.conversationId, kind) }
+    catch { notify?.(t('messaging.callUnavailable', 'Appel indisponible.'), 'error') }
+  }, [callContact, notify, startCall, t])
+
+  const newLink = useCallback(async () => {
+    const room = `MediSecours-link-${Math.random().toString(36).slice(2, 10)}`
+    const url = `${window.location.origin}/visio?room=${encodeURIComponent(room)}&kind=VIDEO`
+    try {
+      await navigator.clipboard.writeText(url)
+      notify?.(t('messaging.callsPage.linkCopied'))
+    } catch {
+      notify?.(url)
+    }
+  }, [notify, t])
+
+  const filteredFavorites = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    return favorites.filter((f) => !needle || `${f.displayName} ${f.telephone}`.toLowerCase().includes(needle))
+  }, [favorites, query])
+
+  const filteredCalls = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    return calls.filter((c) => !needle || `${labelOf(c.peer)} ${c.peer?.telephone ?? ''}`.toLowerCase().includes(needle))
+  }, [calls, query])
+
+  const dialMatches = useMemo(() => {
+    const typed = dialValue.trim().toLowerCase()
+    const typedDigits = digits(dialValue)
+    if (!typed) return []
+    return contacts.filter((c) =>
+      (typedDigits.length >= 2 && digits(c.telephone).includes(typedDigits))
+      || labelOf(c).toLowerCase().includes(typed),
+    ).slice(0, 8)
+  }, [contacts, dialValue])
+
+  const listHeader = (title: string, actions?: React.ReactNode, onBack?: () => void) => (
+    <div className={styles.backRow}>
+      {onBack && <button className={styles.iconButton} onClick={onBack} title={t('messaging.callsPage.back')}><ArrowLeft size={22} /></button>}
+      <h2 className={styles.backTitle}>{title}</h2>
+      {actions}
+    </div>
+  )
+
+  return (
+    <div className={styles.workspace} style={{ gridColumn: '2 / -1' }}>
+      <aside className={styles.listPane}>
+        {view === 'history' && (
+          <>
+            <div className={styles.header}>
+              <h1 className={styles.headerTitle}>{t('messaging.callsPage.title')}</h1>
+              <div style={{ position: 'relative' }}>
+                <button className={styles.iconButton} onClick={() => setMenuOpen((v) => !v)} title={t('messaging.callsPage.more')}><MoreVertical size={20} /></button>
+                {menuOpen && (
+                  <div style={{ position: 'absolute', top: 40, right: 0, zIndex: 20, width: 220, background: '#fff', borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,.15)', padding: 6 }}>
+                    <button className={styles.match} onClick={() => { setMenuOpen(false); setDraftFavorites(favorites); setView('favoritesEdit') }}>
+                      <Pencil size={16} /> {t('messaging.callsPage.editFavorites')}
+                    </button>
+                    <button className={styles.match} onClick={() => { setMenuOpen(false); setDialValue(''); setView('dialpad') }}>
+                      <Phone size={16} /> {t('messaging.callsPage.callNumber')}
+                    </button>
+                    <button className={styles.match} onClick={() => { setMenuOpen(false); onClose() }}>
+                      <ArrowLeft size={16} /> {t('messaging.callsPage.backToChats')}
+                    </button>
+                  </div>
+                )}
+              </div>
+              <button className={styles.greenButton} title={t('messaging.callsPage.startCall')} onClick={() => setPickerMode('call')}><UserPlus size={21} /></button>
+            </div>
+            <div className={styles.searchRow}>
+              <Search size={18} color="#8696a0" />
+              <input className={styles.searchInput} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('messaging.callsPage.searchPlaceholder')} />
+            </div>
+            <div className={styles.scroll}>
+              <div className={styles.sectionRow}>
+                <h3 className={styles.sectionTitle}>{t('messaging.callsPage.favorites')}</h3>
+                <button className={styles.seeAll} onClick={() => { setDraftFavorites(favorites); setView('favorites') }}>{t('messaging.callsPage.seeAll')}</button>
+              </div>
+              {loading && <p className={styles.emptyList}>{t('messaging.settings.loading')}</p>}
+              {!loading && filteredFavorites.length === 0 && <p className={styles.emptyList}>{t('messaging.callsPage.noFavorites')}</p>}
+              {filteredFavorites.map((favorite) => (
+                <div className={styles.row} key={favorite.id}>
+                  <UserAvatar user={favorite as any} size={50} className={styles.avatar} />
+                  <span className={styles.rowName}>{favorite.displayName || favorite.telephone}</span>
+                  <span className={styles.callActions}>
+                    <button className={styles.callIcon} title={t('messaging.videoCall')} onClick={() => void callContact(favorite, 'VIDEO')}><Video size={20} /></button>
+                    <button className={styles.callIcon} title={t('messaging.call')} onClick={() => void callContact(favorite, 'AUDIO')}><Phone size={19} /></button>
+                  </span>
+                </div>
+              ))}
+              <div className={styles.sectionRow}>
+                <h3 className={styles.sectionTitle}>{t('messaging.callsPage.recents')}</h3>
+              </div>
+              {!loading && filteredCalls.length === 0 && <p className={styles.emptyList}>{t('messaging.callsPage.noRecents')}</p>}
+              {filteredCalls.map((item) => (
+                <div className={styles.row} key={item.id}>
+                  <UserAvatar user={item.peer as any} size={50} className={styles.avatar} />
+                  <div className={styles.rowBody}>
+                    <div className={styles.rowName}>{labelOf(item.peer)}</div>
+                    <div className={styles.rowMeta}>
+                      {item.missed ? <PhoneMissed size={14} className={styles.missed} /> : item.direction === 'IN' ? <PhoneIncoming size={14} /> : <PhoneOutgoing size={14} />}
+                      <span className={item.missed ? styles.missed : undefined}>
+                        {item.missed ? t('messaging.callsPage.missed') : item.direction === 'IN' ? t('messaging.callsPage.incoming') : t('messaging.callsPage.outgoing')}
+                      </span>
+                    </div>
+                  </div>
+                  <span className={styles.rowTime}>{new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(new Date(item.createdAt))}</span>
+                  <span className={styles.callActions}>
+                    <button className={styles.callIcon} title={t('messaging.videoCall')} onClick={() => void callRecent(item, 'VIDEO')}><Video size={19} /></button>
+                    <button className={styles.callIcon} title={t('messaging.call')} onClick={() => void callRecent(item, 'AUDIO')}><Phone size={18} /></button>
+                  </span>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
+        {view === 'favorites' && (
+          <>
+            {listHeader(t('messaging.callsPage.allFavorites'), (
+              <>
+                <button className={styles.iconButton} title={t('messaging.callsPage.addFavorite')} onClick={() => setPickerMode('favorite')}><Plus size={22} /></button>
+                <button className={styles.iconButton} title={t('messaging.callsPage.editFavorites')} onClick={() => { setDraftFavorites(favorites); setView('favoritesEdit') }}><Pencil size={20} /></button>
+              </>
+            ), () => setView('history'))}
+            <div className={styles.scroll}>
+              {favorites.length === 0 && <p className={styles.emptyList}>{t('messaging.callsPage.noFavorites')}</p>}
+              {favorites.map((favorite) => (
+                <div className={styles.row} key={favorite.id}>
+                  <UserAvatar user={favorite as any} size={50} className={styles.avatar} />
+                  <span className={styles.rowName}>{favorite.displayName || favorite.telephone}</span>
+                  <span className={styles.callActions}>
+                    <button className={styles.callIcon} title={t('messaging.videoCall')} onClick={() => void callContact(favorite, 'VIDEO')}><Video size={20} /></button>
+                    <button className={styles.callIcon} title={t('messaging.call')} onClick={() => void callContact(favorite, 'AUDIO')}><Phone size={19} /></button>
+                  </span>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
+        {view === 'favoritesEdit' && (
+          <>
+            {listHeader(t('messaging.callsPage.editFavorites'), (
+              <button className={styles.iconButton} title={t('messaging.callsPage.saveFavorites')} onClick={() => { void saveFavorites(draftFavorites); setView('favorites') }}><Check size={23} /></button>
+            ), () => setView('favorites'))}
+            <div className={styles.scroll}>
+              <Reorder.Group axis="y" values={draftFavorites} onReorder={setDraftFavorites} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+                {draftFavorites.map((favorite) => (
+                  <Reorder.Item value={favorite} key={favorite.id} style={{ listStyle: 'none' }}>
+                    <div className={styles.row}>
+                      <span className={styles.dragHandle}><GripVertical size={20} /></span>
+                      <UserAvatar user={favorite as any} size={50} className={styles.avatar} />
+                      <span className={styles.rowName}>{favorite.displayName || favorite.telephone}</span>
+                      <button className={styles.removeButton} title={t('messaging.callsPage.removeFavorite')} onClick={() => setDraftFavorites((current) => current.filter((f) => f.id !== favorite.id))}><X size={20} /></button>
+                    </div>
+                  </Reorder.Item>
+                ))}
+              </Reorder.Group>
+            </div>
+          </>
+        )}
+
+        {view === 'dialpad' && (
+          <>
+            {listHeader(t('messaging.callsPage.dialpadTitle'), undefined, () => setView('history'))}
+            <div className={styles.dialPane}>
+              <input
+                className={styles.dialInput}
+                value={dialValue}
+                onChange={(e) => setDialValue(e.target.value)}
+                placeholder={t('messaging.callsPage.dialpadPlaceholder')}
+                inputMode="tel"
+              />
+              <p className={styles.dialHint}>{t('messaging.callsPage.dialpadHint')}</p>
+              {dialMatches.map((contact) => (
+                <button className={styles.match} key={contact.id} onClick={() => void callContact(contact, 'AUDIO')}>
+                  <UserAvatar user={contact as any} size={36} className={styles.avatar} />
+                  <span style={{ flex: 1, fontSize: 14 }}>{labelOf(contact)}</span>
+                  <Phone size={17} color="#00a884" />
+                </button>
+              ))}
+              {dialValue.length >= 8 && dialMatches.length === 0 && <p className={styles.notice}>{t('messaging.callsPage.unknownNumber')}</p>}
+              <div className={styles.keypad}>
+                {KEYS.map((key) => (
+                  <button
+                    key={key.digit}
+                    className={styles.key}
+                    onClick={() => setDialValue((current) => key.digit === 'back' ? current.slice(0, -1) : current + key.digit)}
+                  >
+                    <span className={styles.keyNumber}>{key.digit === 'back' ? <X size={24} /> : key.digit}</span>
+                    <span className={styles.keyLetters}>{key.letters}</span>
+                  </button>
+                ))}
+              </div>
+              {dialMatches.length > 0 && (
+                <div className={styles.dialCall}>
+                  <button className={styles.greenButton} title={t('messaging.callsPage.callNumber')} onClick={() => void callContact(dialMatches[0], 'AUDIO')}><Phone size={22} /></button>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+
+        <nav className={mobileStyles.bottomNav}>
+          <Link href={dashboardHref} className={mobileStyles.navItem}>
+            <UserRound size={23} /> <span>{t('messaging.dashboard', 'Dashboard')}</span>
+          </Link>
+          <Link href={notificationsHref} className={mobileStyles.navItem}>
+            <Bell size={23} /> <span>{t('messaging.notifications', 'Notifications')}</span>
+          </Link>
+          <button className={mobileStyles.navItem} onClick={onClose}>
+            <UsersRound size={23} /> <span>{t('messaging.communities', 'Communautés')}</span>
+          </button>
+          <button className={`${mobileStyles.navItem} ${mobileStyles.navActive}`} onClick={onClose}>
+            <MessageCircle size={23} /> <span>{t('messaging.discussions', 'Discussions')}</span>
+          </button>
+          <Link href={profileHref} className={mobileStyles.navItem}>
+            <UserAvatar user={user as any} size={24} /> <span>{t('messaging.profile', 'Vous')}</span>
+          </Link>
+        </nav>
+      </aside>
+
+      <section className={styles.rightPane}>
+        <div className={styles.emptyCard}>
+          <CallIllustration />
+          <h2 className={styles.emptyTitle}>{t('messaging.callsPage.emptyTitle')}</h2>
+          <p className={styles.emptyDescription}>{t('messaging.callsPage.emptyDescription')}</p>
+          <div className={styles.emptyActions}>
+            <button className={styles.action} onClick={() => setPickerMode('call')}>
+              <span className={`${styles.actionCircle} ${styles.actionCircleAccent}`}><UserPlus size={26} /></span>
+              <span>{t('messaging.callsPage.startCall')}</span>
+            </button>
+            <button className={styles.action} onClick={() => void newLink()}>
+              <span className={styles.actionCircle}><Link2 size={24} /></span>
+              <span>{t('messaging.callsPage.newLink')}</span>
+            </button>
+            <button className={styles.action} onClick={() => { setDialValue(''); setView('dialpad') }}>
+              <span className={styles.actionCircle}><GripVertical size={24} /></span>
+              <span>{t('messaging.callsPage.callNumber')}</span>
+            </button>
+          </div>
+        </div>
+        <div className={styles.privacy}><Lock size={15} /> {t('messaging.callsPage.encrypted')}</div>
+      </section>
+
+      {pickerMode && (
+        <NewConversationModal
+          canCreateGroup={false}
+          onClose={() => setPickerMode(null)}
+          onDirect={(contact) => {
+            setPickerMode(null)
+            if (pickerMode === 'favorite') void addFavorite(contact)
+            else void callContact(contact, 'AUDIO')
+          }}
+          onNewGroup={() => {}}
+          onNewContact={() => {}}
+        />
+      )}
+    </div>
+  )
+}

@@ -46,6 +46,10 @@ class UserMessagingSettings
     #[ORM\Column(length: 20, options: ['default' => self::THEME_DEFAULT])]
     private string $chatTheme = self::THEME_DEFAULT;
 
+    /** Contacts favoris des appels, dans l'ordre choisi par l'utilisateur. */
+    #[ORM\Column(type: 'json', options: ['default' => '[]'])]
+    private array $callFavorites = [];
+
     #[ORM\Column]
     private \DateTimeImmutable $updatedAt;
 
@@ -70,6 +74,9 @@ class UserMessagingSettings
         $this->touch();
         return $this;
     }
+    /** @return array<int, array<string, mixed>> */
+    public function getCallFavorites(): array { return $this->callFavorites; }
+    public function setCallFavorites(array $favorites): static { $this->callFavorites = $favorites; $this->touch(); return $this; }
     public function getUpdatedAt(): \DateTimeImmutable { return $this->updatedAt; }
 
     private function touch(): void { $this->updatedAt = new \DateTimeImmutable(); }
@@ -81,6 +88,7 @@ class UserMessagingSettings
             'messageNotifications' => $this->messageNotifications,
             'messagePreviews' => $this->messagePreviews,
             'chatTheme' => $this->chatTheme,
+            'callFavorites' => $this->callFavorites,
             'updatedAt' => $this->updatedAt->format('c'),
         ];
     }

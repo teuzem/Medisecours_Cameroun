@@ -1,0 +1,68 @@
+.workspace { display: grid; grid-template-columns: minmax(420px, 42%) 1fr; height: 100%; min-height: 0; background: #efeae2; }
+
+.listPane { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #fff; border-right: 1px solid #e9edef; }
+.header { display: flex; align-items: center; gap: 12px; padding: 20px 20px 12px; flex-shrink: 0; }
+.headerTitle { margin: 0; font-size: 22px; font-weight: 600; color: #111b21; flex: 1; }
+.iconButton { width: 38px; height: 38px; border: none; border-radius: 50%; background: transparent; color: #54656f; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.iconButton:hover { background: #f0f2f5; }
+.greenButton { width: 46px; height: 46px; border: none; border-radius: 50%; background: #00a884; color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,168,132,.28); }
+.greenButton:hover { background: #019369; }
+.smallGreen { width: 40px; height: 40px; font-size: 13px; }
+
+.searchRow { display: flex; align-items: center; gap: 10px; margin: 0 18px 14px; background: #f0f2f5; border-radius: 10px; padding: 11px 14px; flex-shrink: 0; }
+.searchInput { border: none; outline: none; background: transparent; flex: 1; min-width: 0; font-size: 14px; color: #111b21; }
+.searchInput::placeholder { color: #8696a0; }
+
+.scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.sectionRow { display: flex; align-items: center; justify-content: space-between; padding: 12px 22px 8px; }
+.sectionTitle { margin: 0; font-size: 14px; font-weight: 700; color: #111b21; }
+.seeAll { border: 1px solid #d9dee1; border-radius: 18px; background: #fff; color: #00a884; font-size: 12.5px; font-weight: 600; padding: 6px 14px; cursor: pointer; }
+.seeAll:hover { background: #f0faf7; }
+
+.row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 22px; border: none; background: transparent; text-align: left; cursor: pointer; }
+.row:hover { background: #f5f6f6; }
+.avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #f9d6df; display: flex; align-items: center; justify-content: center; color: #b4236f; font-weight: 700; }
+.rowBody { flex: 1; min-width: 0; }
+.rowName { font-size: 16px; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rowMeta { margin-top: 2px; font-size: 12.5px; color: #667781; display: flex; align-items: center; gap: 5px; }
+.missed { color: #e11d48; font-weight: 600; }
+.rowTime { font-size: 12px; color: #8696a0; flex-shrink: 0; }
+.callActions { display: flex; gap: 10px; flex-shrink: 0; }
+.callIcon { width: 34px; height: 34px; border: none; border-radius: 50%; background: transparent; color: #111b21; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.callIcon:hover { background: #e9edef; color: #00a884; }
+.emptyList { padding: 18px 22px; color: #667781; font-size: 13px; }
+
+.rightPane { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; padding: 24px; }
+.emptyCard { width: min(440px, 90%); background: #fff; border-radius: 18px; padding: 34px 28px 30px; text-align: center; box-shadow: 0 2px 14px rgba(0,0,0,.04); }
+.emptyTitle { margin: 18px 0 8px; font-size: 22px; font-weight: 600; color: #111b21; }
+.emptyDescription { margin: 0 auto; max-width: 340px; color: #667781; font-size: 14px; line-height: 1.5; }
+.emptyActions { display: flex; align-items: flex-start; justify-content: center; gap: 30px; margin-top: 34px; }
+.action { display: flex; flex-direction: column; align-items: center; gap: 9px; border: none; background: transparent; cursor: pointer; color: #111b21; font-size: 13px; }
+.actionCircle { width: 64px; height: 64px; border-radius: 50%; background: #f0f2f5; display: flex; align-items: center; justify-content: center; color: #54656f; }
+.actionCircleAccent { background: #00a884; color: #fff; }
+.privacy { position: absolute; bottom: 26px; left: 0; right: 0; text-align: center; color: #667781; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 7px; }
+
+.backRow { display: flex; align-items: center; gap: 18px; padding: 18px 20px 14px; flex-shrink: 0; }
+.backTitle { margin: 0; font-size: 19px; font-weight: 600; color: #111b21; flex: 1; }
+.dragHandle { width: 28px; display: flex; align-items: center; justify-content: center; color: #8696a0; cursor: grab; }
+.removeButton { width: 34px; height: 34px; border: none; border-radius: 50%; background: transparent; color: #54656f; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.removeButton:hover { background: #f0f2f5; color: #e11d48; }
+
+.dialPane { padding: 0 20px 16px; flex: 1; min-height: 0; overflow-y: auto; }
+.dialInput { width: 100%; border: 2px solid #00a884; border-radius: 10px; padding: 12px 14px; font-size: 16px; color: #111b21; outline: none; }
+.dialHint { text-align: center; color: #667781; font-size: 13px; margin: 18px 0 12px; }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; max-width: 330px; margin: 6px auto 0; }
+.key { border: none; background: transparent; border-radius: 16px; padding: 10px 0 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #111b21; }
+.key:hover { background: #f0f2f5; }
+.keyNumber { font-size: 28px; line-height: 1.1; }
+.keyLetters { font-size: 10px; color: #667781; letter-spacing: .12em; min-height: 14px; }
+.dialCall { display: flex; justify-content: center; margin-top: 12px; }
+.match { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 4px; border: none; background: transparent; text-align: left; cursor: pointer; }
+.match:hover { background: #f5f6f6; }
+.notice { color: #b42318; font-size: 12.5px; text-align: center; margin-top: 8px; }
+
+@media (max-width: 900px) {
+  .workspace { grid-column: 1 !important; grid-template-columns: 1fr; }
+  .rightPane { display: none; }
+  .listPane { border-right: none; }
+}

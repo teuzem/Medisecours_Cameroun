@@ -1469,8 +1469,10 @@ final class SchemaRepairStatements
                 message_notifications BOOLEAN DEFAULT true NOT NULL,
                 message_previews BOOLEAN DEFAULT true NOT NULL,
                 chat_theme VARCHAR(20) DEFAULT \'default\' NOT NULL,
+                call_favorites JSON DEFAULT \'[]\' NOT NULL,
                 updated_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL
             )',
+            'ALTER TABLE user_messaging_settings ADD COLUMN IF NOT EXISTS call_favorites JSON DEFAULT \'[]\' NOT NULL',
             'CREATE UNIQUE INDEX IF NOT EXISTS UNIQ_MESSAGING_SETTINGS_USER ON user_messaging_settings (user_id)',
             'ALTER TABLE user_messaging_settings DROP CONSTRAINT IF EXISTS fk_messaging_settings_user',
             'ALTER TABLE user_messaging_settings ADD CONSTRAINT fk_messaging_settings_user FOREIGN KEY (user_id) REFERENCES "user" (id) ON DELETE CASCADE NOT DEFERRABLE INITIALLY IMMEDIATE',
