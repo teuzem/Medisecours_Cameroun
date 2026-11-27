@@ -5,7 +5,7 @@
  * avec accès à la création de groupe et de communauté.
  */
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, CalendarDays, Radio, Search, Users, UsersRound, UserPlus, X } from 'lucide-react'
 import api from '@/api/axios'
@@ -43,6 +43,7 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, on
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState<string[]>([])
   const [groupMode, setGroupMode] = useState(false)
+  const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -72,6 +73,22 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, on
 
   const toggle = (id: string) => setSelected((s) => s.includes(id) ? s.filter((x) => x !== id) : [...s, id])
 
+  /** Saute instantanément à la lettre demandée, ou à la première lettre suivante. */
+  const jumpToLetter = (letter: string) => {
+    const container = scrollRef.current
+    if (!container) return
+    const available = grouped.map(([value]) => value)
+    const exact = available.includes(letter) ? letter : available.find((value) => value >= letter)
+    if (!exact) {
+      container.scrollTop = container.scrollHeight
+      return
+    }
+    const target = container.querySelector<HTMLElement>(`[data-letter="${exact}"]`)
+    if (!target) return
+    const top = target.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop - 6
+    container.scrollTop = Math.max(0, top)
+  }
+
   return (
     <div className={mobileStyles.sheetBackdrop} onClick={onClose}>
       <div className={mobileStyles.sheetPanel} onClick={(e) => e.stopPropagation()}>
@@ -83,7 +100,7 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, on
           {groupMode && <button className={styles.iconBtn} onClick={() => { setGroupMode(false); setSelected([]) }}><X size={20} /></button>}
         </div>
 
-        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain' }}>
+        <div ref={scrollRef} style={{ flex: 1, minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain' }}>
         {!groupMode && (
           <div style={{ padding: '12px 16px 8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, border: '2px solid #00a884', borderRadius: 24, padding: '10px 14px' }}>
@@ -156,7 +173,7 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, on
         <div className={mobileStyles.alphabetIndex}>
           {['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')].map((letter) => (
             <button key={letter}
-              onClick={() => document.querySelector(`[data-letter="${letter}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              onClick={() => jumpToLetter(letter)}
               style={{ border: 'none', background: 'transparent', color: 'inherit', cursor: 'pointer', padding: '1px 2px', fontSize: 10, fontWeight: 700 }}>
               {letter}
             </button>

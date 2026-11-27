@@ -1028,10 +1028,6 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           </Link>
         </nav>
 
-        <Link href={dashboardHref} className={styles.dashboardLink}>
-          <UserRound size={24} />
-          <span>{t('messaging.backToDashboard', 'Retourner à votre Dashboard')}</span>
-        </Link>
           </>
         )}
       </aside>

@@ -84,12 +84,29 @@ function digits(value?: string | null): string {
 
 function CallIllustration() {
   return (
-    <svg width="150" height="120" viewBox="0 0 150 120" fill="none" aria-hidden="true">
-      <rect x="18" y="24" width="104" height="70" rx="8" fill="#d9fdd3" stroke="#111b21" strokeWidth="2" />
-      <rect x="18" y="24" width="42" height="70" rx="8" fill="#00a884" stroke="#111b21" strokeWidth="2" />
-      <path d="M28 38h22M28 48h22M28 58h16" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M76 42c8-3 16 3 14 10l-3 9c-1 3-5 4-8 2-3-2-6-4-8-7-2-3-1-6 1-8 1-2 2-4 4-6Z" fill="#00a884" stroke="#111b21" strokeWidth="2" />
-      <rect x="12" y="94" width="116" height="8" rx="4" fill="#f0f2f5" stroke="#111b21" strokeWidth="2" />
+    <div className={styles.illustration} aria-hidden="true">
+      <div className={styles.screen}>
+        <div className={styles.greenPanel}><span /><span /><span /></div>
+        <div className={styles.creamPanel}><Phone size={42} fill="#00a884" stroke="#111b21" strokeWidth={1.6} /></div>
+      </div>
+      <div className={styles.laptopBase} />
+    </div>
+  )
+}
+
+function PhonePlusIcon() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z" />
+      <path d="M18 2v6M15 5h6" />
+    </svg>
+  )
+}
+
+function DotsIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      {[4, 12, 20].map((y) => [4, 12, 20].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.6" />))}
     </svg>
   )
 }
@@ -419,7 +436,7 @@ export default function CallsWorkspace({ role, onClose, notify }: {
           <p className={styles.emptyDescription}>{t('messaging.callsPage.emptyDescription')}</p>
           <div className={styles.emptyActions}>
             <button className={styles.action} onClick={() => setPickerMode('call')}>
-              <span className={`${styles.actionCircle} ${styles.actionCircleAccent}`}><UserPlus size={26} /></span>
+              <span className={`${styles.actionCircle} ${styles.actionCircleAccent}`}><PhonePlusIcon /></span>
               <span>{t('messaging.callsPage.startCall')}</span>
             </button>
             <button className={styles.action} onClick={() => void newLink()}>
@@ -427,7 +444,7 @@ export default function CallsWorkspace({ role, onClose, notify }: {
               <span>{t('messaging.callsPage.newLink')}</span>
             </button>
             <button className={styles.action} onClick={() => { setDialValue(''); setView('dialpad') }}>
-              <span className={styles.actionCircle}><GripVertical size={24} /></span>
+              <span className={styles.actionCircle}><DotsIcon /></span>
               <span>{t('messaging.callsPage.callNumber')}</span>
             </button>
           </div>
