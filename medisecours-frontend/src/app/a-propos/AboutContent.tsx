@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Globe2, Landmark, Play, TrendingUp, Users } from 'lucide-react'
+import { Globe2, Landmark, MapPin, Play, TrendingUp, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import Badge from '@/components/ui/Badge'
@@ -18,10 +18,10 @@ type TextBlock = { title: string; text: string }
 const VIDEO_ID = 'BRuR7UQKBTg'
 const BELIEVE_ICONS = [Globe2, Users, TrendingUp, Landmark]
 
-const FALLBACK_FOUNDERS: Array<Pick<TeamMember, 'fullName' | 'role' | 'socialLinks'>> = [
-  { fullName: 'NGOUMTSOP TEUZEM YEIAYEL', role: 'Cofondateur', socialLinks: { website: 'https://yeiayel.batirlepays.com' } },
-  { fullName: 'KAMSU TCHACHIM Brenda', role: 'Cofondatrice', socialLinks: { website: 'https://brenda.batirlepays.com' } },
-  { fullName: 'NGABA Rostand', role: 'Cofondateur', socialLinks: {} },
+const FALLBACK_FOUNDERS: Array<Pick<TeamMember, 'fullName' | 'role' | 'socialLinks' | 'photo' | 'photoPosition'>> = [
+  { fullName: 'NGOUMTSOP TEUZEM YEIAYEL', role: 'Cofondateur', socialLinks: { website: 'https://yeiayel.batirlepays.com' }, photo: '/images/equipe/yeiayel.jpeg', photoPosition: 'top' },
+  { fullName: 'KAMSU TCHACHIM Brenda', role: 'Cofondatrice', socialLinks: { website: 'https://brenda.batirlepays.com' }, photo: '/images/equipe/brenda.jpeg', photoPosition: 'center' },
+  { fullName: 'NGABA Rostand', role: 'Cofondateur', socialLinks: {}, photo: '/images/equipe/rostand.jpeg', photoPosition: 'center' },
 ]
 
 function objects(raw: unknown): TextBlock[] {
@@ -51,7 +51,7 @@ export default function AboutContent() {
 
   const members = team.length > 0
     ? [...team].sort((a, b) => Number(b.isFounder) - Number(a.isFounder) || a.displayOrder - b.displayOrder)
-    : FALLBACK_FOUNDERS.map((founder, index) => ({ ...founder, id: -(index + 1), photo: null, photoPosition: 'center' as const, bio: null, displayOrder: index, isFounder: true, active: true }))
+    : FALLBACK_FOUNDERS.map((founder, index) => ({ ...founder, id: -(index + 1), bio: null, displayOrder: index, isFounder: true, active: true }))
 
   const beliefs = objects(t('visitor.apropos.believe', { returnObjects: true }))
   const moreLinks = [
@@ -64,18 +64,25 @@ export default function AboutContent() {
   return (
     <div className="ms-page">
       {/* 1 — Hero : déclaration + vidéo, comme la page À propos de Coursera */}
-      <section className="grid grid-cols-1 bg-primary-50 dark:bg-primary-900 lg:grid-cols-2" aria-label={t('visitor.apropos.title') as string}>
+      <section className="grid grid-cols-1 bg-primary-50 dark:bg-primary-900 md:grid-cols-2" aria-label={t('visitor.apropos.title') as string}>
         <div className="ms-container flex flex-col justify-center py-14 sm:py-20 lg:py-24">
-          <p className="ms-lede max-w-[62ch]">{t('visitor.apropos.intro')}</p>
-          <h1 className="ms-display mt-6 max-w-[24ch] text-[clamp(2rem,4.4vw,3.5rem)] font-bold text-primary-800 dark:text-white">
+          <p className="ms-lede max-w-[62ch] text-[15px] leading-8">{t('visitor.apropos.intro')}</p>
+          <h1 className="ms-display mt-7 max-w-[24ch] text-[clamp(2.1rem,4.6vw,3.6rem)] font-semibold leading-[1.09] text-primary-800 dark:text-white">
             {t('visitor.apropos.heroBelief')}
           </h1>
+          <button
+            type="button"
+            onClick={() => setVideoOpen(true)}
+            className="mt-9 inline-flex min-h-11 items-center gap-2 self-start text-[14px] font-semibold text-primary-500 underline decoration-primary-300 decoration-2 underline-offset-4 transition hover:text-primary-800 dark:text-mint-300"
+          >
+            <Play className="h-4 w-4" aria-hidden="true" />{t('visitor.apropos.openVideo')}
+          </button>
         </div>
         <button
           type="button"
           onClick={() => setVideoOpen(true)}
           aria-label={t('visitor.apropos.openVideo') as string}
-          className="group relative block h-[280px] w-full overflow-hidden bg-primary-900 sm:h-[420px] lg:h-full lg:min-h-[520px]"
+          className="group relative block h-[280px] w-full overflow-hidden bg-primary-900 sm:h-[420px] md:h-full md:min-h-[480px] lg:min-h-[560px]"
         >
           <img
             src={`https://img.youtube.com/vi/${VIDEO_ID}/maxresdefault.jpg`}
@@ -98,42 +105,45 @@ export default function AboutContent() {
 
       {/* 3 — We believe : bandeau navy, quatre affirmations, sans cartes */}
       <section className="bg-primary-900 text-white">
-        <div className="ms-container py-14 sm:py-20">
-          <h2 className="ms-display text-[clamp(1.6rem,4vw,2.5rem)] font-semibold text-white">
+        <div className="ms-container py-16 sm:py-20 lg:py-24">
+          <h2 className="ms-display text-[clamp(1.8rem,4.4vw,2.7rem)] font-semibold text-white">
             {t('visitor.apropos.believeTitle')}
           </h2>
-          <div className="mt-10 grid gap-9 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-y-9 border-t border-white/15 pt-9 sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-4 lg:gap-x-0">
             {beliefs.map((belief, index) => {
               const Icon = BELIEVE_ICONS[index] ?? Globe2
               return (
-                <div key={belief.title}>
+                <div key={belief.title} className="border-b border-white/15 pb-8 sm:border-b-0 sm:pb-0 lg:border-l lg:border-white/15 lg:pl-7 lg:first:border-l-0 lg:first:pl-0">
                   <Icon className="h-8 w-8 text-mint-300" strokeWidth={1.6} aria-hidden="true" />
-                  <h3 className="mt-5 text-[17px] font-semibold leading-snug">{belief.title}</h3>
-                  <p className="mt-3 text-[14px] leading-7 text-white/70">{belief.text}</p>
+                  <h3 className="mt-6 text-[18px] font-semibold leading-snug">{belief.title}</h3>
+                  <p className="mt-3 text-[15px] leading-8 text-white/70">{belief.text}</p>
                 </div>
               )
             })}
           </div>
+          <p className="ms-display mt-12 max-w-[46ch] text-[clamp(1.2rem,2.8vw,1.7rem)] font-semibold leading-snug text-white">
+            {t('visitor.apropos.believeClosing')}
+          </p>
         </div>
       </section>
 
       {/* 4 — Rejoindre la communauté */}
-      <section className="bg-ms-50 py-14 sm:py-16">
+      <section className="border-y border-primary-100 bg-ms-50 py-16 sm:py-20">
         <div className="ms-container text-center">
-          <h2 className="ms-display text-[clamp(1.5rem,3.6vw,2.2rem)] font-semibold text-primary-800">
+          <h2 className="ms-display mx-auto max-w-[30ch] text-[clamp(1.7rem,4vw,2.5rem)] font-semibold leading-tight text-primary-800">
             {t('visitor.apropos.ctaTitle')}
           </h2>
-          <p className="mx-auto mt-4 max-w-[72ch] text-[15px] leading-7 text-primary-500">{t('visitor.apropos.ctaText')}</p>
-          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link href="/register" className="ms-btn ms-btn--primary">{t('visitor.apropos.ctaRegister')}</Link>
-            <Link href="/contact" className="ms-btn ms-btn--secondary">{t('visitor.apropos.ctaContact')}</Link>
+          <p className="mx-auto mt-5 max-w-[72ch] text-[15px] leading-8 text-primary-500">{t('visitor.apropos.ctaText')}</p>
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link href="/register" className="ms-btn ms-btn--primary min-h-[48px] px-7">{t('visitor.apropos.ctaRegister')}</Link>
+            <Link href="/contact" className="ms-btn ms-btn--secondary min-h-[48px] px-7">{t('visitor.apropos.ctaContact')}</Link>
           </div>
         </div>
       </section>
 
       {/* 5 — Notre histoire */}
-      <section className="grid grid-cols-1 bg-white dark:bg-primary-900 lg:grid-cols-2">
-        <div className="min-h-[300px] bg-ms-100 sm:min-h-[400px] lg:min-h-[520px]">
+      <section className="grid grid-cols-1 bg-white dark:bg-primary-900 md:grid-cols-2">
+        <div className="aspect-[4/3] bg-ms-100 sm:aspect-[16/10] md:aspect-auto md:min-h-[480px] lg:min-h-[560px]">
           <img
             src="/images/landing/terrain-yaounde.jpg"
             alt={t('visitor.apropos.storyImageAlt') as string}
@@ -141,36 +151,42 @@ export default function AboutContent() {
             className="h-full w-full object-cover"
           />
         </div>
-        <div className="ms-container flex flex-col justify-center py-14 sm:py-20">
-          <h2 className="ms-display text-[clamp(1.7rem,4vw,2.6rem)] font-semibold text-primary-800 dark:text-white">
+        <div className="ms-container flex flex-col justify-center py-14 sm:py-20 lg:py-24">
+          <h2 className="ms-display text-[clamp(1.8rem,4.4vw,2.8rem)] font-semibold text-primary-800 dark:text-white">
             {t('visitor.apropos.storyTitle')}
           </h2>
-          <p className="mt-6 text-[15px] leading-8 text-primary-500 dark:text-white/75">{t('visitor.apropos.storyText')}</p>
+          <p className="mt-6 max-w-[68ch] text-[15px] leading-8 text-primary-500 dark:text-white/75">{t('visitor.apropos.storyText')}</p>
+          <p className="mt-7 inline-flex items-center gap-2 text-[13px] font-semibold text-primary-500 dark:text-mint-300">
+            <MapPin className="h-4 w-4" aria-hidden="true" />
+            {t('visitor.apropos.missionLocation')} · {t('visitor.apropos.missionPhotoCaption')}
+          </p>
         </div>
       </section>
 
-      {/* 6 — L'équipe : portraits simples, comme l'annuaire direction Coursera */}
-      <section id="equipe" className="scroll-mt-16 bg-white py-14 dark:bg-primary-900 sm:py-20">
+      {/* 6 — L'équipe : portraits cadrés, cartes feuille blanche */}
+      <section id="equipe" className="scroll-mt-16 border-t border-primary-100 bg-ms-50 py-16 dark:border-white/10 dark:bg-primary-900 sm:py-20 lg:py-24">
         <div className="ms-container">
-          <h2 className="ms-display text-[clamp(1.7rem,4vw,2.6rem)] font-semibold text-primary-800 dark:text-white">
-            {t('visitor.apropos.teamTitle')}
-          </h2>
-          <p className="mt-4 max-w-[80ch] text-[15px] leading-7 text-primary-500 dark:text-white/70">{t('visitor.apropos.teamLede')}</p>
-          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="border-b border-primary-100 pb-8 dark:border-white/10">
+            <h2 className="ms-display text-[clamp(1.8rem,4.4vw,2.8rem)] font-semibold text-primary-800 dark:text-white">
+              {t('visitor.apropos.teamTitle')}
+            </h2>
+            <p className="mt-4 max-w-[80ch] text-[15px] leading-8 text-primary-500 dark:text-white/70">{t('visitor.apropos.teamLede')}</p>
+          </div>
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:gap-7">
             {members.map((member) => {
               const photo = resolveTeamPhoto(member.photo)
               const links = Object.entries(member.socialLinks ?? {}).filter(
                 (entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1] !== '',
               )
               return (
-                <article key={member.id}>
-                  <div className="aspect-[4/5] w-full overflow-hidden bg-ms-100">
+                <article key={member.id} className="group ms-card ms-card--hover flex h-full flex-col overflow-hidden dark:bg-white/5">
+                  <div className="aspect-[5/6] w-full overflow-hidden border-b border-primary-100 bg-ms-100 sm:aspect-[4/5] dark:border-white/10">
                     {photo ? (
                       <img
                         src={photo}
                         alt={member.fullName}
                         loading="lazy"
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                         style={{ objectPosition: member.photoPosition || 'center' }}
                       />
                     ) : (
@@ -179,28 +195,31 @@ export default function AboutContent() {
                       </div>
                     )}
                   </div>
-                  <h3 className="mt-4 break-words text-[17px] font-bold text-primary-800 dark:text-white">{member.fullName}</h3>
-                  <p className="mt-1 text-[14px] text-primary-500 dark:text-white/70">{member.role}</p>
-                  {member.isFounder ? <div className="mt-3"><Badge tone="blue">{t('visitor.apropos.founderBadge') as string}</Badge></div> : null}
-                  {links.length > 0 ? (
-                    <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
-                      {links.map(([network, url]) => (
-                        <li key={network}>
-                          <a
-                            href={url}
-                            target="_blank"
-                            rel="noreferrer"
-                            title={network}
-                            aria-label={`${member.fullName} — ${network}`}
-                            className="inline-flex min-h-10 items-center gap-2 text-[13px] font-semibold text-primary-500 underline underline-offset-4 transition hover:text-primary-800 dark:text-mint-300"
-                          >
-                            <SocialIcon network={SOCIAL_NETWORKS.includes(network as (typeof SOCIAL_NETWORKS)[number]) ? network as (typeof SOCIAL_NETWORKS)[number] : 'website'} className="h-4 w-4" />
-                            {network === 'website' ? t('visitor.apropos.websiteLabel') as string : network}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
+                  <div className="flex flex-1 flex-col p-6">
+                    <h3 className="break-words font-display text-[19px] font-semibold leading-snug text-primary-800 dark:text-white">{member.fullName}</h3>
+                    <p className="mt-1 text-[14px] font-medium text-primary-500 dark:text-white/70">{member.role}</p>
+                    {member.isFounder ? <div className="mt-4"><Badge tone="blue">{t('visitor.apropos.founderBadge') as string}</Badge></div> : null}
+                    {member.bio ? <p className="mt-4 text-[13px] leading-6 text-primary-500 dark:text-white/70">{member.bio}</p> : null}
+                    {links.length > 0 ? (
+                      <ul className="mt-auto flex flex-wrap gap-2 pt-6">
+                        {links.map(([network, url]) => (
+                          <li key={network}>
+                            <a
+                              href={url}
+                              target="_blank"
+                              rel="noreferrer"
+                              title={network}
+                              aria-label={`${member.fullName} — ${network}`}
+                              className="inline-flex min-h-9 items-center gap-2 border border-primary-100 bg-white px-3 text-[12px] font-semibold text-primary-500 transition hover:border-primary-300 hover:text-primary-800 dark:border-white/15 dark:bg-white/5 dark:text-white/75"
+                            >
+                              <SocialIcon network={SOCIAL_NETWORKS.includes(network as (typeof SOCIAL_NETWORKS)[number]) ? network as (typeof SOCIAL_NETWORKS)[number] : 'website'} className="h-3.5 w-3.5" />
+                              {network === 'website' ? t('visitor.apropos.websiteLabel') as string : network}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </div>
                 </article>
               )
             })}
@@ -209,12 +228,12 @@ export default function AboutContent() {
       </section>
 
       {/* 7 — En savoir plus */}
-      <section className="border-t border-primary-100 bg-ms-50 py-14 dark:border-white/10 dark:bg-primary-900">
+      <section className="border-t border-primary-100 bg-ms-50 py-16 dark:border-white/10 dark:bg-primary-900">
         <div className="ms-container">
-          <h2 className="ms-display text-[1.7rem] font-semibold text-primary-800 dark:text-white">
+          <h2 className="ms-display text-[clamp(1.6rem,3.6vw,2.1rem)] font-semibold text-primary-800 dark:text-white">
             {t('visitor.apropos.moreTitle')}
           </h2>
-          <ul className="mt-6 grid gap-x-12 sm:grid-cols-2">
+          <ul className="mt-7 grid gap-x-16 sm:grid-cols-2">
             {moreLinks.map((link) => (
               <li key={link.href} className="border-b border-primary-100 dark:border-white/10">
                 <Link href={link.href} className="block min-h-[56px] py-4 text-[15px] font-semibold text-primary-800 transition hover:text-primary-500 dark:text-white">

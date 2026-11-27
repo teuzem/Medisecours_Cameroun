@@ -293,7 +293,10 @@
         "centre_de_sante": "Centre de santé",
         "pharmacie": "Pharmacie",
         "laboratoire": "Laboratoire",
-        "centre_specialise": "Centre spécialisé"
+        "centre_specialise": "Centre spécialisé",
+        "poste_de_sante": "Poste de santé",
+        "clinique_mobile": "Clinique mobile",
+        "autre": "Autre structure"
       },
       "actions": {
         "directions": "Itinéraire",
@@ -4045,11 +4048,26 @@
       "stepsTitle": "Du premier geste à la prise en charge",
       "stepsLede": "Une seule chaîne, du réflexe qui sauve à la structure qui soigne. À chaque étape, la plateforme indique quoi faire, où aller et qui prévenir.",
       "steps": [
-        { "title": "Reconnaître", "text": "Comprendre les signes d'urgence et distinguer ce qui peut attendre de ce qui ne peut pas attendre." },
-        { "title": "Agir", "text": "Appliquer le bon premier geste, décrit étape par étape et relu par un professionnel de santé." },
-        { "title": "Orienter", "text": "Trouver le centre, l'hôpital ou la clinique adapté, avec les horaires et les services réels." },
-        { "title": "Alerter", "text": "Déclencher une alerte SOS géolocalisée, avec photo ou vidéo, suivie par un régulateur." },
-        { "title": "Être pris en charge", "text": "Arriver avec les bonnes informations et un parcours de soins tracé jusqu'au dossier du patient." }
+        {
+          "title": "Reconnaître",
+          "text": "Comprendre les signes d'urgence et distinguer ce qui peut attendre de ce qui ne peut pas attendre."
+        },
+        {
+          "title": "Agir",
+          "text": "Appliquer le bon premier geste, décrit étape par étape et relu par un professionnel de santé."
+        },
+        {
+          "title": "Orienter",
+          "text": "Trouver le centre, l'hôpital ou la clinique adapté, avec les horaires et les services réels."
+        },
+        {
+          "title": "Alerter",
+          "text": "Déclencher une alerte SOS géolocalisée, avec photo ou vidéo, suivie par un régulateur."
+        },
+        {
+          "title": "Être pris en charge",
+          "text": "Arriver avec les bonnes informations et un parcours de soins tracé jusqu'au dossier du patient."
+        }
       ],
       "coversLede": "Des ressources pratiques, consultables depuis un simple téléphone, pour agir avant, pendant et après l'urgence.",
       "coversRecordTitle": "Dossier et suivi des soins",
@@ -4060,10 +4078,22 @@
       "methodTitle": "Notre manière de construire",
       "methodLede": "Une plateforme de santé ne se décrète pas. Chaque information passe par une vérification, chaque structure par une validation, chaque avis par une modération.",
       "method": [
-        { "title": "Contenus relus", "text": "Les protocoles et les fiches de maladies sont relus par des professionnels de santé avant d'être publiés." },
-        { "title": "Structures vérifiées", "text": "Les établissements sont référencés à partir d'informations publiques et vérifiées, jamais inventées." },
-        { "title": "Avis modérés", "text": "Les avis publiés sont modérés pour rester utiles, respectueux et fiables." },
-        { "title": "Données protégées", "text": "Les données de santé restent entre le patient et l'équipe soignante autorisée. Elles ne sont ni vendues ni utilisées à des fins publicitaires." }
+        {
+          "title": "Contenus relus",
+          "text": "Les protocoles et les fiches de maladies sont relus par des professionnels de santé avant d'être publiés."
+        },
+        {
+          "title": "Structures vérifiées",
+          "text": "Les établissements sont référencés à partir d'informations publiques et vérifiées, jamais inventées."
+        },
+        {
+          "title": "Avis modérés",
+          "text": "Les avis publiés sont modérés pour rester utiles, respectueux et fiables."
+        },
+        {
+          "title": "Données protégées",
+          "text": "Les données de santé restent entre le patient et l'équipe soignante autorisée. Elles ne sont ni vendues ni utilisées à des fins publicitaires."
+        }
       ],
       "closingTitle": "Une question, une idée, un établissement à signaler ?",
       "closingText": "Écrivez-nous ou créez un compte : chaque message est lu par l'équipe, et chaque signalement d'erreur est vérifié avant publication.",
@@ -4071,11 +4101,24 @@
       "heroBelief": "Nous voulons un Cameroun où chacun sait quoi faire face à une urgence, et où le bon soin est à portée de main.",
       "believeTitle": "Nous croyons",
       "believe": [
-        { "title": "Une urgence ne prévient pas.", "text": "Alors le bon geste doit être connu avant d'en avoir besoin. Nos protocoles sont écrits pour être appliqués, pas seulement lus." },
-        { "title": "Le bon réflexe commence par une information juste.", "text": "Chaque fiche est relue par un professionnel de santé avant publication. Aucun contenu n'est généré automatiquement." },
-        { "title": "Personne ne doit ignorer où aller.", "text": "La carte relie les conseils à des établissements réels, avec leurs villes, leurs horaires et leurs services publics." },
-        { "title": "La santé de chacun reste à chacun.", "text": "Les données de santé ne sont accessibles qu'au patient et à l'équipe soignante autorisée. Elles ne sont jamais vendues." }
+        {
+          "title": "Une urgence ne prévient pas.",
+          "text": "Alors le bon geste doit être connu avant d'en avoir besoin. Nos protocoles sont écrits pour être appliqués, pas seulement lus."
+        },
+        {
+          "title": "Le bon réflexe commence par une information juste.",
+          "text": "Chaque fiche est relue par un professionnel de santé avant publication. Aucun contenu n'est généré automatiquement."
+        },
+        {
+          "title": "Personne ne doit ignorer où aller.",
+          "text": "La carte relie les conseils à des établissements réels, avec leurs villes, leurs horaires et leurs services publics."
+        },
+        {
+          "title": "La santé de chacun reste à chacun.",
+          "text": "Les données de santé ne sont accessibles qu'au patient et à l'équipe soignante autorisée. Elles ne sont jamais vendues."
+        }
       ],
+      "believeClosing": "Ainsi, quel que soit l'endroit, chacun peut agir avant qu'il ne soit trop tard.",
       "statsCentres": "établissements référencés",
       "statsMedecins": "médecins vérifiés",
       "statsPersonnels": "personnels validés",
@@ -4084,10 +4127,22 @@
       "storyTitle": "Notre histoire",
       "usagesTitle": "Ce que la plateforme vous permet de faire",
       "usages": [
-        { "title": "Reconnaître une urgence", "text": "Des signes expliqués simplement, pour distinguer ce qui peut attendre de ce qui ne peut pas attendre." },
-        { "title": "Faire le premier geste", "text": "Des protocoles étape par étape, hiérarchisés par danger et consultables même sans connexion." },
-        { "title": "Trouver la structure", "text": "Hôpitaux, centres de santé et cliniques référencés avec des informations publiques vérifiées." },
-        { "title": "Alerter et être suivi", "text": "Une alerte SOS géolocalisée, régulée par un professionnel, suivie jusqu'à la prise en charge." }
+        {
+          "title": "Reconnaître une urgence",
+          "text": "Des signes expliqués simplement, pour distinguer ce qui peut attendre de ce qui ne peut pas attendre."
+        },
+        {
+          "title": "Faire le premier geste",
+          "text": "Des protocoles étape par étape, hiérarchisés par danger et consultables même sans connexion."
+        },
+        {
+          "title": "Trouver la structure",
+          "text": "Hôpitaux, centres de santé et cliniques référencés avec des informations publiques vérifiées."
+        },
+        {
+          "title": "Alerter et être suivi",
+          "text": "Une alerte SOS géolocalisée, régulée par un professionnel, suivie jusqu'à la prise en charge."
+        }
       ],
       "moreTitle": "En savoir plus",
       "teamMemberLabel": "L'équipe",

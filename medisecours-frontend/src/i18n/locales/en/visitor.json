@@ -292,7 +292,10 @@
         "centre_de_sante": "Health centre",
         "pharmacie": "Pharmacy",
         "laboratoire": "Laboratory",
-        "centre_specialise": "Specialised centre"
+        "centre_specialise": "Specialised centre",
+        "poste_de_sante": "Health post",
+        "clinique_mobile": "Mobile clinic",
+        "autre": "Other facility"
       },
       "actions": {
         "directions": "Directions",
@@ -4045,11 +4048,26 @@
       "stepsTitle": "From the first gesture to care",
       "stepsLede": "One single chain, from the gesture that saves to the facility that treats. At every step, the platform says what to do, where to go and who to alert.",
       "steps": [
-        { "title": "Recognise", "text": "Understand the warning signs and tell what can wait from what cannot." },
-        { "title": "Act", "text": "Apply the right first action, described step by step and reviewed by a health professional." },
-        { "title": "Find your way", "text": "Locate the right health centre, hospital or clinic, with real hours and services." },
-        { "title": "Alert", "text": "Trigger a geolocated SOS alert, with photo or video, followed by a regulator." },
-        { "title": "Receive care", "text": "Arrive with the right information and a care pathway traced through to the patient record." }
+        {
+          "title": "Recognise",
+          "text": "Understand the warning signs and tell what can wait from what cannot."
+        },
+        {
+          "title": "Act",
+          "text": "Apply the right first action, described step by step and reviewed by a health professional."
+        },
+        {
+          "title": "Find your way",
+          "text": "Locate the right health centre, hospital or clinic, with real hours and services."
+        },
+        {
+          "title": "Alert",
+          "text": "Trigger a geolocated SOS alert, with photo or video, followed by a regulator."
+        },
+        {
+          "title": "Receive care",
+          "text": "Arrive with the right information and a care pathway traced through to the patient record."
+        }
       ],
       "coversLede": "Practical resources, readable from a simple phone, to act before, during and after an emergency.",
       "coversRecordTitle": "Records and care follow-up",
@@ -4060,10 +4078,22 @@
       "methodTitle": "How we build",
       "methodLede": "A health platform is not declared into existence. Every piece of information is checked, every facility validated, every review moderated.",
       "method": [
-        { "title": "Reviewed content", "text": "Protocols and condition pages are reviewed by health professionals before publication." },
-        { "title": "Verified facilities", "text": "Facilities are listed from verified public information, never invented." },
-        { "title": "Moderated reviews", "text": "Published reviews are moderated so they stay useful, respectful and reliable." },
-        { "title": "Protected data", "text": "Health data stays between the patient and the authorised care team. It is never sold or used for advertising." }
+        {
+          "title": "Reviewed content",
+          "text": "Protocols and condition pages are reviewed by health professionals before publication."
+        },
+        {
+          "title": "Verified facilities",
+          "text": "Facilities are listed from verified public information, never invented."
+        },
+        {
+          "title": "Moderated reviews",
+          "text": "Published reviews are moderated so they stay useful, respectful and reliable."
+        },
+        {
+          "title": "Protected data",
+          "text": "Health data stays between the patient and the authorised care team. It is never sold or used for advertising."
+        }
       ],
       "closingTitle": "A question, an idea, a facility to report?",
       "closingText": "Write to us or create an account: every message is read by the team, and every error report is checked before publication.",
@@ -4071,11 +4101,24 @@
       "heroBelief": "We envision a Cameroon where everyone knows what to do in an emergency, and the right care is within reach.",
       "believeTitle": "We believe",
       "believe": [
-        { "title": "An emergency gives no warning.", "text": "So the right action has to be known before it is needed. Our protocols are written to be used, not merely read." },
-        { "title": "The right reflex starts with reliable information.", "text": "Every page is reviewed by a health professional before publication. No content is generated automatically." },
-        { "title": "No one should be left wondering where to go.", "text": "The map connects advice to real facilities, with their towns, opening hours and public services." },
-        { "title": "Everyone's health stays with them.", "text": "Health data is accessible only to the patient and the authorised care team. It is never sold." }
+        {
+          "title": "An emergency gives no warning.",
+          "text": "So the right action has to be known before it is needed. Our protocols are written to be used, not merely read."
+        },
+        {
+          "title": "The right reflex starts with reliable information.",
+          "text": "Every page is reviewed by a health professional before publication. No content is generated automatically."
+        },
+        {
+          "title": "No one should be left wondering where to go.",
+          "text": "The map connects advice to real facilities, with their towns, opening hours and public services."
+        },
+        {
+          "title": "Everyone's health stays with them.",
+          "text": "Health data is accessible only to the patient and the authorised care team. It is never sold."
+        }
       ],
+      "believeClosing": "So that, wherever you are, you can act before it is too late.",
       "statsCentres": "facilities listed",
       "statsMedecins": "verified doctors",
       "statsPersonnels": "validated health workers",
@@ -4084,10 +4127,22 @@
       "storyTitle": "Our story",
       "usagesTitle": "What the platform helps you do",
       "usages": [
-        { "title": "Recognise an emergency", "text": "Signs explained plainly, so you can tell what can wait from what cannot." },
-        { "title": "Take the first action", "text": "Step-by-step protocols, ranked by danger and readable even without a connection." },
-        { "title": "Find the right facility", "text": "Hospitals, health centres and clinics listed with verified public information." },
-        { "title": "Alert and be followed through", "text": "A geolocated SOS alert, regulated by a professional and tracked until care begins." }
+        {
+          "title": "Recognise an emergency",
+          "text": "Signs explained plainly, so you can tell what can wait from what cannot."
+        },
+        {
+          "title": "Take the first action",
+          "text": "Step-by-step protocols, ranked by danger and readable even without a connection."
+        },
+        {
+          "title": "Find the right facility",
+          "text": "Hospitals, health centres and clinics listed with verified public information."
+        },
+        {
+          "title": "Alert and be followed through",
+          "text": "A geolocated SOS alert, regulated by a professional and tracked until care begins."
+        }
       ],
       "moreTitle": "Learn more",
       "teamMemberLabel": "The team",
