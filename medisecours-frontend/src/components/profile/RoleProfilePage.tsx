@@ -383,17 +383,18 @@ export default function RoleProfilePage({ role }: { role: Role }) {
                 />
               </div>
               <div className="min-w-0 flex-1 pb-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  {role === 'personnel' ? (
-                    profile.estValide ? <VerifiedMark className="h-5 w-5" /> : null
-                  ) : (
+                {role !== 'personnel' ? (
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-md border border-mint-200 bg-mint-50 px-2.5 py-1 text-[11px] font-semibold text-mint-700 dark:border-mint-400/30 dark:bg-mint-400/10 dark:text-mint-300">
                       <BadgeCheck className="h-3.5 w-3.5" />{t(config.badge)}
                     </span>
-                  )}
-                </div>
+                  </div>
+                ) : null}
                 <h2 className="mt-3 break-words font-display text-2xl font-semibold tracking-tight text-[#0F2C52] dark:text-white sm:text-3xl">
                   {profile.prenom} {profile.nom}
+                  {role === 'personnel' && profile.estValide ? (
+                    <VerifiedMark className="ml-2 inline-block h-5 w-5 align-middle" aria-label={t('visitor.profil.personnelValidation.VALIDE', { defaultValue: t('visitor.profil.verifiedAccount') })} />
+                  ) : null}
                 </h2>
                 <p className="mt-1 break-all text-sm text-slate-500 dark:text-slate-400">{profile.email}</p>
               </div>
