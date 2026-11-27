@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { ArrowRight, Building2, Globe2, Landmark, MapPin, Play, TrendingUp, TriangleAlert, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import Badge from '@/components/ui/Badge'
+import TeamCard from '@/components/team/TeamCard'
 import Modal from '@/components/ui/Modal'
 import FeatureCard from '@/components/landing/FeatureCard'
 import GeoDemo from '@/components/landing/GeoDemo'
@@ -13,12 +13,10 @@ import SosDemo from '@/components/landing/SosDemo'
 import TeleconsultDemo from '@/components/landing/TeleconsultDemo'
 import PartnerSection from '@/components/landing/PartnerSection'
 import StoriesCarousel from '@/components/stories/StoriesCarousel'
-import SocialIcon from '@/components/brand/SocialIcons'
 import VerifiedMark from '@/components/ui/VerifiedMark'
 import api from '@/api/axios'
-import { SOCIAL_NETWORKS, resolveTeamPhoto, type TeamMember } from '@/lib/team'
+import { type TeamMember } from '@/lib/team'
 
-type Translation = (key: string, options?: Record<string, unknown>) => unknown
 type TextBlock = { title: string; text: string }
 type TonePart = { text: string; tone?: 'plain' | 'red' | 'teal' | 'mint' }
 
@@ -58,10 +56,6 @@ function toneParts(raw: unknown): TonePart[] {
 
 function Toned({ parts }: { parts: TonePart[] }) {
   return <>{parts.map((part, index) => <span key={index} className={TONE_CLASSES[part.tone ?? 'plain']}>{part.text}</span>)}</>
-}
-
-function initials(name: string): string {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join('')
 }
 
 type Counts = { centres: number | null; medecins: number | null; personnels: number | null }
@@ -124,7 +118,7 @@ export default function AboutContent() {
   const moreLinks = [
     { href: '/guide-utilisation', label: t('visitor.footer.guide') },
     { href: '/faq', label: t('visitor.footer.faqItem') },
-    { href: '#equipe', label: t('visitor.footer.teamItem') },
+    { href: '/equipe', label: t('visitor.footer.teamItem') },
     { href: '/espace-etablissement', label: t('visitor.apropos.partnerCta') },
     { href: '/confidentialite', label: t('visitor.legal.privacy.title') },
     { href: '/donnees-de-sante', label: t('visitor.legal.healthData.title') },
@@ -330,58 +324,14 @@ export default function AboutContent() {
             <p className="mx-auto mt-4 max-w-[80ch] lg:max-w-none text-center text-[13px] leading-6 text-[#35506B] dark:text-white/70 sm:text-[15px] xl:text-[1.05rem]">
               {t('visitor.apropos.teamLede')}
             </p>
+            <div className="mt-5 flex justify-center">
+              <Link href="/equipe" className="inline-flex min-h-11 items-center gap-2 text-[14px] font-bold text-[#1E7A93] underline decoration-2 underline-offset-4 transition hover:text-[#102237] dark:text-mint-300">
+                {t('visitor.teamDirectory.seeAll')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
           <div className="mt-10 grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:gap-7">
-            {members.map((member) => {
-              const photo = resolveTeamPhoto(member.photo)
-              const links = Object.entries(member.socialLinks ?? {}).filter(
-                (entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1] !== '',
-              )
-              return (
-                <article key={member.id} className="group ms-card ms-card--hover flex h-full flex-col overflow-hidden dark:bg-white/5">
-                  <div className="aspect-[5/6] w-full overflow-hidden border-b border-primary-100 bg-ms-100 sm:aspect-[4/5] dark:border-white/10">
-                    {photo ? (
-                      <img
-                        src={photo}
-                        alt={member.fullName}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                        style={{ objectPosition: member.photoPosition || 'center' }}
-                      />
-                    ) : (
-                      <div className="grid h-full w-full place-items-center font-display text-5xl font-bold text-primary-500/40">
-                        {initials(member.fullName)}
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex flex-1 flex-col p-6">
-                    <h3 className="break-words font-display text-[17px] font-extrabold leading-[1.2] tracking-[-0.02em] text-[#102237] dark:text-white sm:text-[18px]">{member.fullName}</h3>
-                    <p className="mt-1 text-[14px] leading-6 text-[#35506B] dark:text-white/70">{member.role}</p>
-                    {member.isFounder ? <div className="mt-4"><Badge tone="blue">{t('visitor.apropos.founderBadge') as string}</Badge></div> : null}
-                    {member.bio ? <p className="mt-4 text-[13px] leading-6 text-primary-500 dark:text-white/70">{member.bio}</p> : null}
-                    {links.length > 0 ? (
-                      <ul className="mt-auto flex flex-wrap gap-2 pt-6">
-                        {links.map(([network, url]) => (
-                          <li key={network}>
-                            <a
-                              href={url}
-                              target="_blank"
-                              rel="noreferrer"
-                              title={network}
-                              aria-label={`${member.fullName} — ${network}`}
-                              className="inline-flex min-h-9 items-center gap-2 border border-primary-100 bg-white px-3 text-[12px] font-semibold text-primary-500 transition hover:border-primary-300 hover:text-primary-800 dark:border-white/15 dark:bg-white/5 dark:text-white/75"
-                            >
-                              <SocialIcon network={SOCIAL_NETWORKS.includes(network as (typeof SOCIAL_NETWORKS)[number]) ? network as (typeof SOCIAL_NETWORKS)[number] : 'website'} className="h-3.5 w-3.5" />
-                              {network === 'website' ? t('visitor.apropos.websiteLabel') as string : network}
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-                  </div>
-                </article>
-              )
-            })}
+            {members.map((member) => <TeamCard key={member.id} member={member} />)}
           </div>
         </div>
       </section>
