@@ -35,7 +35,24 @@ final class Version20261202000000 extends AbstractMigration
         )');
         $this->addSql('CREATE INDEX IF NOT EXISTS IDX_TRUSTED_DEVICE_USER ON trusted_device (user_id)');
         $this->addSql('CREATE INDEX IF NOT EXISTS IDX_TRUSTED_DEVICE_FINGERPRINT ON trusted_device (fingerprint)');
-        $this->addSql('ALTER TABLE trusted_device ADD CONSTRAINT fk_trusted_device_user FOREIGN KEY (user_id) REFERENCES "user" (id) ON DELETE CASCADE NOT DEFERRABLE INITIALLY IMMEDIATE');
+        // La table peut déjà exister avec sa contrainte (déploiement antérieur
+        // partiel) : on n'ajoute la FK que si elle n'est pas déjà en place.
+        $this->addSql(<<<'SQL'
+            DO $trusted_device_fk$
+            BEGIN
+                IF NOT EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conname = 'fk_trusted_device_user'
+                      AND conrelid = 'trusted_device'::regclass
+                ) THEN
+                    ALTER TABLE trusted_device
+                        ADD CONSTRAINT fk_trusted_device_user
+                        FOREIGN KEY (user_id) REFERENCES "user" (id) ON DELETE CASCADE
+                        NOT DEFERRABLE INITIALLY IMMEDIATE;
+                END IF;
+            END
+            $trusted_device_fk$;
+            SQL);
     }
 
     public function down(Schema $schema): void
