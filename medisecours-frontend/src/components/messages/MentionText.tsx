@@ -3,19 +3,21 @@
 /** Met en évidence les mentions @membre/@tous et les occurrences recherchées. */
 
 import styles from './WhatsAppChat.module.css'
+import FormattedText from './FormattedText'
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-export default function MentionText({ text, mentions, detect, query }: {
+export default function MentionText({ text, mentions, detect, query, format }: {
   text: string
   mentions: string[]
   detect?: boolean
   query?: string
+  format?: boolean
 }) {
   const tokens = detect ? (text.match(/@[^\s@]+/g) ?? []) : []
   const names = Array.from(new Set([...mentions, ...tokens].filter(Boolean))).sort((a, b) => b.length - a.length)
   const needle = (query ?? '').trim()
-  if (!names.length && !needle) return <>{text}</>
+  if (!names.length && !needle) return format ? <FormattedText text={text} /> : <>{text}</>
 
   const parts = names.length || needle
     ? text.split(new RegExp(`(${[...names.map(escape), ...(needle ? [escape(needle)] : [])].join('|')})`, 'gi'))
@@ -30,7 +32,7 @@ export default function MentionText({ text, mentions, detect, query }: {
         if (names.some((n) => n.toLowerCase() === part.toLowerCase())) {
           return <span key={i} className={styles.mention}>{part}</span>
         }
-        return <span key={i}>{part}</span>
+        return <span key={i}>{format ? <FormattedText text={part} /> : part}</span>
       })}
     </>
   )

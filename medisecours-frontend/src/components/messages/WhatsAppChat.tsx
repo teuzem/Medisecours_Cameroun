@@ -36,6 +36,7 @@ import LocationMap, { googleMapsUrl } from './LocationMap'
 import ChatHeaderMenu from './ChatHeaderMenu'
 import EventCreateModal from './EventCreateModal'
 import EventMessageCard from './EventMessageCard'
+import FormatToolbar from './FormatToolbar'
 import MediaLibraryModal from './MediaLibraryModal'
 import PhotoEditorModal, { type EditedPhoto } from './PhotoEditorModal'
 import PhotoGallery, { type GalleryImage } from './PhotoGallery'
@@ -80,6 +81,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
   const [activeId, setActiveId] = useState<number | null>(null)
   const [draft, setDraft] = useState('')
+  const [selection, setSelection] = useState<{ start: number; end: number } | null>(null)
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<Filter>('toutes')
   const [chatSearchOpen, setChatSearchOpen] = useState(false)
@@ -200,6 +202,12 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     if (elapsed === 1) return t('messaging.yesterday', 'Hier')
     return new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date)
   }, [t])
+
+  const updateSelection = (element: HTMLTextAreaElement) => {
+    const start = element.selectionStart
+    const end = element.selectionEnd
+    setSelection(start != null && end != null && start !== end ? { start, end } : null)
+  }
 
   const insertMention = (text: string, id?: string) => {
     if (text === '@tous') mentionAllRef.current = true
@@ -456,12 +464,23 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     const options: { messageParent?: number; payload?: Record<string, unknown> } = {}
     if (parent) options.messageParent = parent
     if (mentions.length || mentionAll) options.payload = { mentions, mentionAll }
-    setDraft(''); setReplyTo(null); void sendTyping(activeId, false)
+    setDraft(''); setSelection(null); setReplyTo(null); void sendTyping(activeId, false)
     mentionIdsRef.current = []; mentionAllRef.current = false
     try { await sendMessage(activeId, text, options) }
     catch { notify?.(t('messaging.sendError', 'Message non envoyé.'), 'error') }
   }
   const onInput = (v: string) => { setDraft(v); if (activeId) void sendTyping(activeId, v.length > 0) }
+
+  const applyFormat = (next: string, selectionStart: number, selectionEnd: number) => {
+    onInput(next)
+    setSelection(null)
+    requestAnimationFrame(() => {
+      const element = textRef.current
+      element?.focus()
+      element?.setSelectionRange(selectionStart, selectionEnd)
+      if (selectionEnd > selectionStart) setSelection({ start: selectionStart, end: selectionEnd })
+    })
+  }
 
   const startRecording = async () => {
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
@@ -637,7 +656,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 url: String(im.url ?? ''), name: im.name ? String(im.name) : undefined,
                 size: Number(im.size ?? 0), edit: (im.edit as GalleryImage['edit']) ?? null,
               }))} />
-              {m.contenu && <div className={styles.bubbleText} style={{ marginTop: 6 }}><MentionText text={m.contenu} mentions={[]} query={chatSearchOpen ? chatSearch : ''} /></div>}
+              {m.contenu && <div className={styles.bubbleText} style={{ marginTop: 6 }}><MentionText text={m.contenu} mentions={[]} query={chatSearchOpen ? chatSearch : ''} format /></div>}
             </div>
           )}
           {m.typeMessage === 'IMAGE' && m.media && <img src={mediaUrl(m)} alt="" className={styles.mediaImg} />}
@@ -788,6 +807,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 query={chatSearchOpen ? chatSearch : ''}
                 expanded={expandedBubbles.includes(m.id)} limit={textLimits[m.id]}
                 onMore={(next) => setTextLimits((s) => ({ ...s, [m.id]: next }))}
+                format
                 className={styles.bubbleText} />
             </div>
           )}
@@ -1150,9 +1170,21 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                     onClose={() => setPicker(null)} />
                 )}
                 <textarea ref={textRef} className={styles.textInput} rows={1} value={draft}
-                  onChange={(e) => onInput(e.target.value)}
+                  onChange={(e) => { onInput(e.target.value); updateSelection(e.currentTarget) }}
+                  onSelect={(e) => updateSelection(e.currentTarget)}
+                  onMouseUp={(e) => updateSelection(e.currentTarget)}
+                  onKeyUp={(e) => updateSelection(e.currentTarget)}
+                  onBlur={() => setSelection(null)}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void doSend() } }}
                   placeholder={t('messaging.typeHere', 'Écrivez un message')} />
+                {selection && !picker && !mentionOpen && (
+                  <FormatToolbar
+                    draft={draft}
+                    start={selection.start}
+                    end={selection.end}
+                    onApply={applyFormat}
+                  />
+                )}
                 {!draft.trim() && <button className={`${styles.iconBtn} ${styles.micBtn}`} onClick={() => void startRecording()}><Mic size={19} /></button>}
               </div>
               {(draft.trim() || recording) && <button className={styles.sendBtn} onClick={() => { if (recording) stopRecording(); else void doSend() }}>

@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import MentionText from './MentionText'
 import styles from './WhatsAppChat.module.css'
 
-export default function ExpandableText({ text, mentions = [], chunk = 420, className, expanded, limit, onMore, detectMentions, query }: {
+export default function ExpandableText({ text, mentions = [], chunk = 420, className, expanded, limit, onMore, detectMentions, query, format }: {
   text: string
   mentions?: string[]
   chunk?: number
@@ -17,11 +17,13 @@ export default function ExpandableText({ text, mentions = [], chunk = 420, class
   onMore?: (next: number) => void
   detectMentions?: boolean
   query?: string
+  format?: boolean
 }) {
   const { t } = useTranslation()
   const current = expanded ? text.length : (limit ?? chunk)
   const hasMore = text.length > current
-  const shown = hasMore ? text.slice(0, current) : text
+  const truncated = hasMore ? text.slice(0, current) : text
+  const shown = hasMore ? truncated.replace(/(\*{1,2}|_{1,2}|~{1,2}|`)$/, '') : truncated
 
   const showMore = () => {
     const target = current + chunk
@@ -34,7 +36,7 @@ export default function ExpandableText({ text, mentions = [], chunk = 420, class
 
   return (
     <div className={className} style={{ whiteSpace: 'pre-wrap' }}>
-      <MentionText text={shown} mentions={mentions} detect={detectMentions} query={query} />
+      <MentionText text={shown} mentions={mentions} detect={detectMentions} query={query} format={format} />
       {hasMore && (
         <>
           {' … '}
