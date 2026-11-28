@@ -47,7 +47,7 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
   const [date, setDate] = useState(isoDate(new Date()))
   const [motif, setMotif] = useState('')
   const [phone, setPhone] = useState('')
-  const [meetingProvider, setMeetingProvider] = useState('GOOGLE_MEET')
+  const [meetingProvider, setMeetingProvider] = useState('JITSI')
   const [paymentProvider, setPaymentProvider] = useState('FLUTTERWAVE')
   const [slot, setSlot] = useState<Slot | null>(null)
   const [booking, setBooking] = useState<Booking | null>(null)
@@ -235,7 +235,7 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
               <button type="button" className={`${styles.chip}${meetingFilter === '' ? ` ${styles.chipActive}` : ''}`} onClick={() => setMeetingFilter('')}>
                 {t('teleconsultation.filters.all')}
               </button>
-              {['GOOGLE_MEET', 'ZOOM'].map((provider) => (
+              {['JITSI', 'GOOGLE_MEET', 'ZOOM'].map((provider) => (
                 <button key={provider} type="button" className={`${styles.chip}${meetingFilter === provider ? ` ${styles.chipActive}` : ''}`} onClick={() => setMeetingFilter(provider)}>
                   <img className={provider === 'ZOOM' ? styles.zoomLogo : styles.meetLogo} src={provider === 'ZOOM' ? '/brand/zoom.png' : '/brand/google-meet.svg'} alt="" />
                   {t(`teleconsultation.meeting.${provider === 'ZOOM' ? 'zoom' : 'google'}`)}
@@ -271,7 +271,7 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
                   </div>
                   {item.tarifs[0] && (
                     <span className={styles.doctorPrice}>
-                      {new Intl.NumberFormat('fr-CM').format(item.tarifs[0].montant)} FCFA
+                      {new Intl.NumberFormat('fr-CM').format(Math.round(item.tarifs[0].montant * 1.2))} FCFA
                       <span>{t('teleconsultation.booking.consultation')}</span>
                     </span>
                   )}
@@ -299,7 +299,7 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
         </>
       ) : (
         <>
-          <p className={styles.success}>Dr {doctor?.prenom} {doctor?.nom} · {tarif?.specialite} · {new Intl.NumberFormat('fr-CM').format(tarif?.montant ?? 0)} FCFA</p>
+          <p className={styles.success}>Dr {doctor?.prenom} {doctor?.nom} · {tarif?.specialite} · {new Intl.NumberFormat('fr-CM').format(Math.round((tarif?.montant ?? 0) * 1.2))} FCFA (dont 20% de frais plateforme)</p>
           <button type="button" className={`${styles.btn} ${styles.btnSmall} ${styles.btnGhost}`} onClick={reset}>{t('teleconsultation.booking.changeDoctor')}</button>
 
           {!booking ? (
@@ -329,8 +329,8 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
                   {meetingOptions.map((provider) => (
                     <label key={provider} className={`${styles.provider}${meetingProvider === provider ? ` ${styles.providerActive}` : ''}`}>
                       <input type="radio" checked={meetingProvider === provider} onChange={() => setMeetingProvider(provider)} />
-                      <img className={provider === 'ZOOM' ? styles.zoomLogo : styles.meetLogo} src={provider === 'ZOOM' ? '/brand/zoom.png' : '/brand/google-meet.svg'} alt="" />
-                      <span>{t(`teleconsultation.meeting.${provider === 'ZOOM' ? 'zoom' : 'google'}`)}</span>
+                      <img className={provider === 'ZOOM' ? styles.zoomLogo : styles.meetLogo} src={provider === 'ZOOM' ? '/brand/zoom.png' : provider === 'JITSI' ? '/brand/jitsi.svg' : '/brand/google-meet.svg'} alt="" />
+                      <span>{t(`teleconsultation.meeting.${provider === 'ZOOM' ? 'zoom' : provider === 'JITSI' ? 'jitsi' : 'google'}`)}</span>
                     </label>
                   ))}
                 </div>

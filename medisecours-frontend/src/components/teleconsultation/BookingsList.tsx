@@ -7,6 +7,7 @@ import { fetcher } from '@/lib/fetcher'
 import api from '@/api/axios'
 import { CheckCircle2, Video } from 'lucide-react'
 import styles from './Teleconsultation.module.css'
+import TeleconsultationJitsiRoom from './TeleconsultationJitsiRoom'
 import type { Booking } from './types'
 
 function tone(status: string): string {
@@ -25,6 +26,7 @@ export default function BookingsList({ role, notify }: { role: 'patient' | 'mede
   const [notesId, setNotesId] = useState<number | null>(null)
   const [notesText, setNotesText] = useState('')
   const [viewReportId, setViewReportId] = useState<number | null>(null)
+  const [jitsiRoom, setJitsiRoom] = useState<{ bookingId: number; room: string } | null>(null)
 
   const act = async (url: string, message: string) => {
     setBusy(true)
@@ -43,7 +45,11 @@ export default function BookingsList({ role, notify }: { role: 'patient' | 'mede
     setBusy(true)
     try {
       const response = await api.post(`/api/teleconsultation/reservations/${booking.id}/ouvrir`)
-      window.open(response.data.url, '_blank', 'noopener,noreferrer')
+      if (booking.meetingProvider === 'JITSI' && response.data.url) {
+        setJitsiRoom({ bookingId: booking.id, room: response.data.room || booking.meetingId || `medisecours-${booking.id}` })
+      } else {
+        window.open(response.data.url, '_blank', 'noopener,noreferrer')
+      }
       await mutate()
     } catch {
       notify(t('teleconsultation.meeting.notYet'), 'error')
@@ -175,6 +181,18 @@ export default function BookingsList({ role, notify }: { role: 'patient' | 'mede
               </button>
               <button type="button" className={`${styles.btn} ${styles.btnGhost}`} onClick={() => setNotesId(null)}>{t('teleconsultation.list.cancel')}</button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {jitsiRoom !== null && (
+        <div className={styles.modalBackdrop}>
+          <div className={styles.card} role="dialog" aria-modal="true" style={{ maxWidth: 960, width: '100%' }}>
+            <TeleconsultationJitsiRoom
+              room={jitsiRoom.room}
+              bookingId={jitsiRoom.bookingId}
+              onEnded={() => { setJitsiRoom(null); void mutate() }}
+            />
           </div>
         </div>
       )}

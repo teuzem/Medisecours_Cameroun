@@ -30,6 +30,7 @@ final class TeleconsultationService
         private readonly TeleconsultationMailerService $mailer,
         private readonly ConsultationReminderService $reminders,
         private readonly InvoiceService $invoices,
+        private readonly TeleconsultationRevenueService $revenue,
         private readonly LoggerInterface $logger,
     ) {
     }
@@ -58,19 +59,26 @@ final class TeleconsultationService
             throw new BadRequestHttpException('Le tarif de cette consultation n\'est pas encore renseigné par l\'établissement.');
         }
 
+        $base = (int) $tarif->getMontant();
+        $marge = TeleconsultationRevenueService::margeFrom($base);
+        $total = $base + $marge;
+
         $start = $this->date((string) ($data['debut'] ?? ''));
         $end = $start->modify('+' . $tarif->getDureeMinutes() . ' minutes');
-        $provider = (string) ($data['meetingProvider'] ?? MeetingConnection::PROVIDER_GOOGLE);
+        $provider = (string) ($data['meetingProvider'] ?? MeetingConnection::PROVIDER_JITSI);
         if (!in_array($provider, MeetingConnection::PROVIDERS, true)) {
-            throw new BadRequestHttpException('Choisissez Google Meet ou Zoom.');
+            throw new BadRequestHttpException('Choisissez Jitsi, Google Meet ou Zoom.');
         }
-        $connection = $this->em->getRepository(MeetingConnection::class)->findOneBy([
-            'user' => $medecin,
-            'provider' => $provider,
-            'actif' => true,
-        ]);
-        if (!$connection instanceof MeetingConnection) {
-            throw new BadRequestHttpException('Le médecin n\'a pas encore activé ' . ($provider === MeetingConnection::PROVIDER_ZOOM ? 'Zoom' : 'Google Meet') . '.');
+        // Jitsi fonctionne sans compte ni OAuth : aucun rattachement à activer.
+        if ($provider !== MeetingConnection::PROVIDER_JITSI) {
+            $connection = $this->em->getRepository(MeetingConnection::class)->findOneBy([
+                'user' => $medecin,
+                'provider' => $provider,
+                'actif' => true,
+            ]);
+            if (!$connection instanceof MeetingConnection) {
+                throw new BadRequestHttpException('Le médecin n\'a pas encore activé ' . ($provider === MeetingConnection::PROVIDER_ZOOM ? 'Zoom' : 'Google Meet') . '.');
+            }
         }
 
         $created = null;
@@ -93,7 +101,7 @@ final class TeleconsultationService
             }
         }
 
-        $this->em->wrapInTransaction(function () use (&$created, $patient, $medecin, $centre, $tarif, $specialite, $start, $end, $provider, $data): void {
+        $this->em->wrapInTransaction(function () use (&$created, $patient, $medecin, $centre, $tarif, $specialite, $start, $end, $provider, $data, $base, $marge, $total): void {
             $this->availability->assertFree($medecin, $start, $end);
 
             $consultation = (new Consultation())
@@ -105,7 +113,11 @@ final class TeleconsultationService
                 ->setStatut(Consultation::STATUT_OUVERTE)
                 ->setStatutRendezVous('EN_ATTENTE_PAIEMENT')
                 ->setSpecialite($specialite)
-                ->setMontant($tarif->getMontant())
+                ->setMontant($base)
+                ->setMontantMarge($marge)
+                ->setMontantTotal($total)
+                ->setGroupeRef(isset($data['groupeRef']) && is_string($data['groupeRef'])
+                    ? substr($data['groupeRef'], 0, 80) : null)
                 ->setDevise('XAF')
                 ->setDateConsultation($start)
                 ->setDateDebut($start)
@@ -148,7 +160,9 @@ final class TeleconsultationService
             ->setPayeur($patient)
             ->setProvider($provider)
             ->setReference($reference)
-            ->setMontant($consultation->getMontant())
+            ->setMontant($consultation->getMontantTotal() > 0
+                ? $consultation->getMontantTotal()
+                : $consultation->getMontant())
             ->setDevise('XAF')
             ->setNumeroPayeur($phone !== '' ? $phone : null);
         $this->em->persist($transaction);
@@ -247,6 +261,7 @@ final class TeleconsultationService
                 ->setGoogleEventId($meeting['googleEventId']);
         }
 
+        $this->revenue->creditConsultation($consultation);
         $this->em->flush();
         $this->reminders->plan($consultation);
         $this->notify($consultation, 'Consultation confirmée', 'Le lien de réunion est disponible dans votre consultation.', true);

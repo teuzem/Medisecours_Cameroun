@@ -12,6 +12,12 @@ Ces valeurs doivent être renseignées dans l’onglet **Environment** de chaque
 | `TRUSTED_PROXIES` | `127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16` | Remplace l’ancien `127.0.0.1,REMOTE_ADDR` qui faisait trust de n’importe quel client. À resserrer sur le CIDR exact du proxy si Coolify le fournit |
 | `CORS_ALLOW_ORIGIN` | `^https://medisecours\.batirlepays\.com$` | Origine autorisée (déjà présente, conservée) |
 | `MONITOR_TOKEN` | **valeur générée, voir fichier gitignoré / message transmis** | Token du header `X-Monitor-Token` : sans lui, `/api/health` ne renvoie plus le détail des tables/colonnes manquantes |
+| `PAYOUT_WEBHOOK_SECRET` | secret partagé (hex 64) | Signature des webhooks de décaissement (`X-Payout-Secret` ou HMAC `X-Payout-Signature`) |
+| `PAYOUT_MTN_MOMO_API_USER`, `PAYOUT_MTN_MOMO_API_KEY`, `PAYOUT_MTN_MOMO_SUBSCRIPTION_KEY` | identifiants du **produit Disbursements** (différent de Collections) | Retraits MTN MoMo |
+| `PAYOUT_MTN_MOMO_CALLBACK_HOST` | `https://api.medisecours.batirlepays.com` | URL de callback MTN |
+| `PAYOUT_MTN_MOMO_MODE` | `production` (ou `sandbox`) | Environnement MTN |
+| `PAYOUT_PAWA_PAY_API_KEY`, `PAYOUT_PAWA_PAY_WEBHOOK_SECRET`, `PAYOUT_PAWA_PAY_MODE` | identifiants PawaPay | Retraits PawaPay (MTN/Orange) |
+| `PAYOUT_FLUTTERWAVE_SECRET_KEY`, `PAYOUT_FLUTTERWAVE_MODE` | clé Flutterwave | Transferts de retrait |
 | `DATABASE_URL` | valeur existante | Inchangée |
 | `JWT_SECRET_KEY` / `JWT_PUBLIC_KEY` | valeurs existantes | Inchangées |
 

@@ -16,7 +16,9 @@ class MeetingConnection
 {
     public const PROVIDER_GOOGLE = 'GOOGLE_MEET';
     public const PROVIDER_ZOOM = 'ZOOM';
-    public const PROVIDERS = [self::PROVIDER_GOOGLE, self::PROVIDER_ZOOM];
+    /** Jitsi ne nécessite ni compte ni OAuth : c'est le fournisseur par défaut. */
+    public const PROVIDER_JITSI = 'JITSI';
+    public const PROVIDERS = [self::PROVIDER_JITSI, self::PROVIDER_GOOGLE, self::PROVIDER_ZOOM];
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

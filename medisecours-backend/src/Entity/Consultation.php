@@ -165,6 +165,29 @@ class Consultation
     #[Groups(['consultation:read'])]
     private string $devise = 'XAF';
 
+    /** Marge plateforme de 20% ajoutée au tarif de l'établissement. */
+    #[ORM\Column(type: 'integer', options: ['default' => 0])]
+    #[Groups(['consultation:read'])]
+    private int $montantMarge = 0;
+
+    /** Total payé par le patient = montant + marge. */
+    #[ORM\Column(type: 'integer', options: ['default' => 0])]
+    #[Groups(['consultation:read'])]
+    private int $montantTotal = 0;
+
+    /** Référence commune pour une demande multi-spécialistes. */
+    #[ORM\Column(length: 80, nullable: true)]
+    #[Groups(['consultation:read'])]
+    private ?string $groupeRef = null;
+
+    /** Segments de transcription (Web Speech API, gratuit). */
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $transcription = null;
+
+    /** Notes de synthèse générées à partir de la transcription. */
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $notesAuto = null;
+
     #[ORM\Column(length: 30, nullable: true)]
     #[Groups(['consultation:read'])]
     private ?string $specialite = null;
@@ -475,6 +498,18 @@ class Consultation
     public function setMontant(float $value): static { $this->montant = max(0.0, $value); return $this; }
     public function getDevise(): string { return $this->devise; }
     public function setDevise(string $value): static { $this->devise = $value; return $this; }
+
+    public function getMontantMarge(): int { return $this->montantMarge; }
+    public function setMontantMarge(int $value): static { $this->montantMarge = max(0, $value); return $this; }
+    public function getMontantTotal(): int { return $this->montantTotal; }
+    public function setMontantTotal(int $value): static { $this->montantTotal = max(0, $value); return $this; }
+    public function getGroupeRef(): ?string { return $this->groupeRef; }
+    public function setGroupeRef(?string $value): static { $this->groupeRef = $value; return $this; }
+    public function getTranscription(): ?array { return $this->transcription; }
+    public function setTranscription(?array $value): static { $this->transcription = $value; return $this; }
+    public function getNotesAuto(): ?string { return $this->notesAuto; }
+    public function setNotesAuto(?string $value): static { $this->notesAuto = $value; return $this; }
+
     public function getSpecialite(): ?string { return $this->specialite; }
     public function setSpecialite(?string $value): static { $this->specialite = $value; return $this; }
 

@@ -243,9 +243,34 @@ final class MeetingService
             throw new BadRequestHttpException('La consultation n\'a pas d\'horaire.');
         }
 
+        if ($provider === MeetingConnection::PROVIDER_JITSI) {
+            return $this->createJitsi($consultation);
+        }
+
         return $provider === MeetingConnection::PROVIDER_ZOOM
             ? $this->createZoom($consultation, $organisateur)
             : $this->createGoogle($consultation, $organisateur);
+    }
+
+    /**
+     * Salle Jitsi dédiée, gratuite et sans compte. Le nom est imprévisible
+     * (identifiant de consultation + entropie) pour éviter les intrusions.
+     *
+     * @return array{provider: string, url: string, id: string, googleEventId: ?string}
+     */
+    private function createJitsi(Consultation $consultation): array
+    {
+        $existing = $consultation->getMeetingId();
+        $room = is_string($existing) && $existing !== ''
+            ? $existing
+            : sprintf('medisecours-%s-%s', $consultation->getId() ?? bin2hex(random_bytes(6)), bin2hex(random_bytes(6)));
+
+        return [
+            'provider' => MeetingConnection::PROVIDER_JITSI,
+            'url' => 'https://meet.jit.si/' . rawurlencode($room),
+            'id' => $room,
+            'googleEventId' => null,
+        ];
     }
 
     private function createGoogle(Consultation $consultation, User $organisateur): array

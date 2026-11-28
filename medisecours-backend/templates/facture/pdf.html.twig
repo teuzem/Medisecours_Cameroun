@@ -107,6 +107,17 @@
     <strong>Règlement :</strong> {{ moyenPaiement }} · Référence {{ referencePaiement }} · Payée le {{ datePaiement }}.
   </div>
 
+  {% if qrDataUri %}
+  <div style="margin-top:10px;display:flex;align-items:center;gap:12px;">
+    <img src="{{ qrDataUri }}" alt="QR code de vérification" style="width:64px;height:64px;">
+    <div style="font-size:8pt;color:#4B5563;">
+      <strong>Vérification instantanée</strong><br>
+      Scannez ce code ou ouvrez {{ verificationUrl }}<br>
+      pour contrôler l'authenticité de cette facture.
+    </div>
+  </div>
+  {% endif %}
+
   <p class="mention">Facture établie conformément à l'Acte uniforme de l'OHADA relatif au droit comptable et à l'information financière. Prestation de soins exonérée de TVA en application de la réglementation en vigueur. La présente facture fait foi jusqu'à preuve du contraire.</p>
 
   <div class="signatures">

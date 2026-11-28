@@ -114,6 +114,8 @@ security:
         # Webhooks de paiement et de visioconférence : authentifiés par signature HMAC.
         - { path: ^/api/teleconsultation/webhooks/, methods: [POST], roles: PUBLIC_ACCESS }
         - { path: ^/api/teleconsultation/meeting/callback$, methods: [GET], roles: PUBLIC_ACCESS }
+        # Vérification publique des factures via QR code (token HMAC signé).
+        - { path: ^/api/factures/verifier$, methods: [GET], roles: PUBLIC_ACCESS }
 
         # ── Module Carte Santé (publique par conception) ─────────────────────
         # Moteur de recherche de la carte : les visiteurs (non connectés) peuvent

@@ -127,7 +127,8 @@
       "reportLabel": "Doctor report",
       "noReport": "No report yet.",
       "resync": "Re-sync",
-      "disconnected": "Account disconnected."
+      "disconnected": "Account disconnected.",
+      "jitsi": "Jitsi Meet (free)"
     },
     "list": {
       "patient": "Patient",
@@ -183,6 +184,46 @@
     },
     "table": {
       "loading": "Loading appointments…"
+    },
+    "wallet": {
+      "title": "Teleconsultation wallet",
+      "solde": "Available balance",
+      "ledger": "Transactions",
+      "withdraw": "Withdraw",
+      "montant": "Amount (FCFA)",
+      "provider": "Payment method",
+      "beneficiaire": "Beneficiary account",
+      "confirm": "Request withdrawal",
+      "payouts": "Recent withdrawals",
+      "noPayouts": "No withdrawal",
+      "success": "Withdrawal recorded",
+      "pending": "Withdrawal pending: provider not configured",
+      "config": "Withdrawal settings",
+      "configure": "Save",
+      "active": "Active"
+    },
+    "invoice": {
+      "title": "Invoice",
+      "verify": "Verify an invoice",
+      "valid": "Authentic paid invoice",
+      "invalid": "Invoice not found or unpaid",
+      "number": "Number",
+      "amount": "Amount",
+      "patient": "Patient",
+      "facility": "Facility",
+      "date": "Date",
+      "scan": "Scan the QR code on your invoice"
+    },
+    "transcript": {
+      "title": "Transcript and notes",
+      "empty": "No transcript segment yet.",
+      "notes": "Automatic summary",
+      "live": "Live transcription (free, browser)"
+    },
+    "group": {
+      "title": "Multi-specialist opinions",
+      "help": "Select 2 to 5 specialists. Each consultation is paid and invoiced separately.",
+      "create": "Request opinions"
     }
   }
 }

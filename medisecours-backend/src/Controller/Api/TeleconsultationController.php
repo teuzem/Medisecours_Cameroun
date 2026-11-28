@@ -193,7 +193,8 @@ class TeleconsultationController extends AbstractController
             if ($service !== '' && $tariffs === []) {
                 continue;
             }
-            $meeting = [];
+            // Jitsi est toujours disponible : gratuit, open-source, sans OAuth.
+            $meeting = [MeetingConnection::PROVIDER_JITSI];
             foreach ($this->em->getRepository(MeetingConnection::class)->findBy(['user' => $medecin, 'actif' => true]) as $connection) {
                 if ($connection instanceof MeetingConnection) {
                     $meeting[] = $connection->getProvider();
@@ -223,6 +224,7 @@ class TeleconsultationController extends AbstractController
                 'nom' => $medecin->getNom(),
                 'prenom' => $medecin->getPrenom(),
                 'specialite' => $medecin->getSpecialite(),
+                'specialites' => $medecin->getSpecialites(),
                 'photoProfil' => $medecin->getPhotoProfil(),
                 'noteMoyenne' => $medecin->getNoteMoyenne(),
                 'totalAvis' => $medecin->getTotalAvis(),
@@ -770,7 +772,11 @@ class TeleconsultationController extends AbstractController
         $consultation->setReunionOuverteAt($now);
         $this->em->flush();
 
-        return new JsonResponse(['url' => $consultation->getMeetingUrl()]);
+        return new JsonResponse([
+            'url' => $consultation->getMeetingUrl(),
+            'room' => $consultation->getMeetingId(),
+            'provider' => $consultation->getMeetingProvider(),
+        ]);
     }
 
     /**

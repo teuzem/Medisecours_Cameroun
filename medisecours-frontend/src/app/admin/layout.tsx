@@ -26,6 +26,7 @@ import {
   UserCheck,
   Users,
   Video,
+  Wallet,
   X,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -81,6 +82,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         { href: '/admin/sos', label: t('admin.layout.navSos'), icon: Siren, badge: 'sos' },
         { href: '/admin/hospitalisations', label: t('hospitalisations.nav.admin'), icon: BedDouble },
         { href: '/admin/teleconsultation', label: t('teleconsultation.nav.admin'), icon: Video },
+        { href: '/admin/teleconsultation/finance', label: t('teleconsultation.wallet.title'), icon: Wallet },
         { href: '/admin/horaires-visite', label: t('admin.layout.navVisitingHours'), icon: Clock3 },
       ],
     },

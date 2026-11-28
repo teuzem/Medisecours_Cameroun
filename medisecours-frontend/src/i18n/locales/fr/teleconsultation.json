@@ -127,7 +127,8 @@
       "reportLabel": "Compte rendu du médecin",
       "noReport": "Aucun compte rendu pour le moment.",
       "resync": "Resynchroniser",
-      "disconnected": "Compte déconnecté."
+      "disconnected": "Compte déconnecté.",
+      "jitsi": "Jitsi Meet (gratuit)"
     },
     "list": {
       "patient": "Patient",
@@ -183,6 +184,46 @@
     },
     "table": {
       "loading": "Chargement des rendez-vous…"
+    },
+    "wallet": {
+      "title": "Portefeuille téléconsultation",
+      "solde": "Solde disponible",
+      "ledger": "Mouvements",
+      "withdraw": "Effectuer un retrait",
+      "montant": "Montant (FCFA)",
+      "provider": "Mode de paiement",
+      "beneficiaire": "Numéro / compte bénéficiaire",
+      "confirm": "Demander le retrait",
+      "payouts": "Retraits récents",
+      "noPayouts": "Aucun retrait",
+      "success": "Retrait enregistré",
+      "pending": "Retrait en attente de configuration du fournisseur",
+      "config": "Configuration des retraits",
+      "configure": "Enregistrer",
+      "active": "Actif"
+    },
+    "invoice": {
+      "title": "Facture",
+      "verify": "Vérifier une facture",
+      "valid": "Facture authentique et payée",
+      "invalid": "Facture introuvable ou non payée",
+      "number": "Numéro",
+      "amount": "Montant",
+      "patient": "Patient",
+      "facility": "Établissement",
+      "date": "Date",
+      "scan": "Scannez le QR code de votre facture"
+    },
+    "transcript": {
+      "title": "Transcription et notes",
+      "empty": "Aucun segment transcrit pour le moment.",
+      "notes": "Synthèse automatique",
+      "live": "Transcription en direct (gratuite, navigateur)"
+    },
+    "group": {
+      "title": "Avis multi-spécialistes",
+      "help": "Sélectionnez 2 à 5 spécialistes. Chaque consultation est payée et facturée séparément.",
+      "create": "Demander les avis"
     }
   }
 }

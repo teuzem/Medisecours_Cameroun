@@ -84,6 +84,8 @@ final class InvoiceService
             },
             'referencePaiement' => $transaction->getReference(),
             'datePaiement' => ($transaction->getValideeAt() ?? $date)->format('d/m/Y H:i'),
+            'verificationUrl' => $this->verificationUrl($numero),
+            'qrDataUri' => $this->qrDataUri($this->verificationUrl($numero)),
             'signataireNom' => trim((string) ($centre->getDirigeantNom() ?? 'Responsable de l’établissement')),
             'signataireFonction' => trim((string) ($centre->getDirigeantGrade() ?? 'Responsable de l’établissement')),
         ];
@@ -100,6 +102,33 @@ final class InvoiceService
         $this->em->flush();
 
         return ['numero' => $numero, 'pdf' => $bytes];
+    }
+
+    private function verificationUrl(string $numero): string
+    {
+        $secret = (string) (getenv('APP_SECRET') ?: ($_ENV['APP_SECRET'] ?? ''));
+        $token = hash_hmac('sha256', $numero, $secret !== '' ? $secret : 'medisecours-invoice');
+
+        return 'https://medisecours.batirlepays.com/facture/verifier?numero='
+            . rawurlencode($numero) . '&token=' . $token;
+    }
+
+    private function qrDataUri(string $url): string
+    {
+        try {
+            $svg = (new \Endroid\QrCode\Builder\Builder(
+                writer: new \Endroid\QrCode\Writer\SvgWriter(),
+                data: $url,
+                size: 180,
+                margin: 8,
+            ))->build()->getString();
+
+            return 'data:image/svg+xml;base64,' . base64_encode($svg);
+        } catch (\Throwable $e) {
+            $this->logger->error('qr_invoice_failed', ['error' => $e->getMessage()]);
+
+            return '';
+        }
     }
 
     private function nextNumber(CentreDeSante $centre): string
