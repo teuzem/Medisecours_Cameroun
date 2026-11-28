@@ -37,6 +37,8 @@ import ChatHeaderMenu from './ChatHeaderMenu'
 import EventCreateModal from './EventCreateModal'
 import EventMessageCard from './EventMessageCard'
 import FormatToolbar from './FormatToolbar'
+import GroupInfoModal from './GroupInfoModal'
+import QrInviteModal from './QrInviteModal'
 import MediaLibraryModal from './MediaLibraryModal'
 import PhotoEditorModal, { type EditedPhoto } from './PhotoEditorModal'
 import PhotoGallery, { type GalleryImage } from './PhotoGallery'
@@ -70,6 +72,12 @@ function fmtDay(iso?: string) {
   try { return new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(iso)) } catch { return '' }
 }
 function mediaUrl(m: ChatMessage) { return m.media?.contentUrl ?? m.media?.['@id'] ?? '' }
+
+const SENDER_COLORS = ['#e11d48', '#1976d2', '#00897b', '#8e24aa', '#ef6c00', '#5d4037']
+function senderColor(value: string) {
+  const sum = value.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)
+  return SENDER_COLORS[sum % SENDER_COLORS.length]
+}
 
 export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (message: string, kind?: 'success' | 'error') => void }) {
   const { t } = useTranslation()
@@ -105,6 +113,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [pollVotersFor, setPollVotersFor] = useState<number | null>(null)
   const [showJump, setShowJump] = useState(false)
   const [shareLinkFor, setShareLinkFor] = useState<number | null>(null)
+  const [groupInfoOpen, setGroupInfoOpen] = useState(false)
+  const [inviteGroupFor, setInviteGroupFor] = useState<any>(null)
   const [joinToken, setJoinToken] = useState<string | null>(null)
   const [mutedIds, setMutedIds] = useState<number[]>(() => {
     if (typeof window === 'undefined') return []
@@ -175,6 +185,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   } = useMessaging(activeId)
 
   const active = conversations.find((c) => c.id === activeId) ?? null
+  const activeIsGroup = Boolean(active && ['GROUPE', 'COMMUNAUTE', 'EQUIPE_SOINS'].includes(active.type ?? '') || (active?.participants?.length ?? 0) > 2)
   const dashboardHref = user ? destinationForUser(user) : '/patient'
   const roles: string[] = user?.roles ?? []
   const canCreateCommunity = roles.includes('ROLE_ETABLISSEMENT') || roles.includes('ROLE_ADMIN') || roles.includes('ROLE_SUPER_ADMIN')
@@ -444,9 +455,12 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
   useEffect(() => {
     if (!joinToken) return
-    void joinGroup(joinToken).then((conv) => {
-      setActiveId(conv.id)
-      notify?.(t('messaging.groupJoined', 'Vous avez rejoint le groupe.'))
+    void joinGroup(joinToken).then((result: any) => {
+      const conv = result?.conversation
+      if (conv?.id) setActiveId(conv.id)
+      notify?.(result?.status === 'PENDING'
+        ? t('messaging.groupJoinPending', 'Demande envoyée aux administrateurs.')
+        : t('messaging.groupJoined', 'Vous avez rejoint le groupe.'))
       window.history.replaceState({}, '', window.location.pathname)
     }).catch(() => notify?.(t('messaging.invalidJoinLink', 'Ce lien de groupe est invalide.'), 'error'))
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -596,6 +610,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
     return (
       <div id={`msg-${m.id}`} className={`${styles.bubbleRow} ${mine ? styles.out : styles.in}`}>
+        {activeIsGroup && !mine && m.typeMessage !== 'SYSTEME' && (
+          <span className={styles.senderName} style={{ color: senderColor(String(m.expediteur?.id ?? m.expediteur?.prenom ?? '')) }}>
+            {`${m.expediteur?.prenom ?? ''} ${m.expediteur?.nom ?? ''}`.trim() || t('messaging.unknown', 'Inconnu')}
+          </span>
+        )}
         <div className={`${styles.bubble} ${mine ? styles.out : styles.in} ${m.typeMessage === 'SYSTEME' ? styles.system : ''} ${deleted ? styles.deleted : ''} ${highlighted ? styles.accent : ''} ${isPinned ? styles.pinned : ''} ${importantIds.includes(m.id) ? styles.important : ''} ${Array.isArray(m.payload?.gallery) ? styles.bubbleGallery : ''} ${m.typeMessage === 'SONDAGE' ? styles.bubblePoll : ''}`}
           onDoubleClick={() => setReplyTo(m)}>
 
@@ -905,7 +924,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                     setReplyTo(null)
                     setMobileChat(true)
                   }}>
-                    <UserAvatar user={p as any} size={56} className={styles.avatar} />
+                    <UserAvatar user={c as any} size={56} className={styles.avatar} variant={['GROUPE', 'COMMUNAUTE', 'EQUIPE_SOINS'].includes(c.type ?? '') || (c.participants?.length ?? 0) > 2 ? (c.type === 'COMMUNAUTE' ? 'community' : 'group') : 'user'} />
                     <div className={styles.convBody}>
                       <div className={styles.convTop}>
                         <span className={styles.convName}>{p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : t('messaging.unknown', 'Correspondant')}</span>
@@ -978,7 +997,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                   if (convSelectMode) toggleConvSelected(c.id)
                   else { setActiveId(c.id); setReplyTo(null); setMobileChat(true) }
                 }}>
-                <UserAvatar user={p as any} size={49} className={styles.avatar} />
+                <UserAvatar user={c as any} size={49} className={styles.avatar} variant={['GROUPE', 'COMMUNAUTE', 'EQUIPE_SOINS'].includes(c.type ?? '') || (c.participants?.length ?? 0) > 2 ? (c.type === 'COMMUNAUTE' ? 'community' : 'group') : 'user'} />
                 <div className={styles.convBody}>
                   <div className={styles.convTop}>
                     <span className={styles.convName}>{p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : t('messaging.unknown', 'Correspondant')}</span>
@@ -1048,10 +1067,14 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           <>
             <div className={styles.chatHeader}>
               <button className={styles.iconBtn} onClick={() => setMobileChat(false)}><ArrowLeft size={21} /></button>
-              <UserAvatar user={peerOf(active, meId) as any} size={42} className={styles.avatar} />
-              <div className={styles.chatHeaderInfo}>
-                <div className={styles.chatName}>{(() => { const p = peerOf(active, meId); return p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : '' })()}<BadgeCheck size={16} className={styles.tickSeen} /></div>
-                <div className={styles.chatContext}>{active.contexteLabel || active.titre || t('messaging.online', 'En ligne')}</div>
+              <button onClick={() => activeIsGroup ? setGroupInfoOpen(true) : setInfoOpen(true)} style={{ border: 'none', background: 'transparent', padding: 0, cursor: 'pointer' }}>
+                <UserAvatar user={activeIsGroup ? (active as any) : (peerOf(active, meId) as any)} size={42} className={styles.avatar} variant={activeIsGroup ? (active?.type === 'COMMUNAUTE' ? 'community' : 'group') : 'user'} />
+              </button>
+              <div className={styles.chatHeaderInfo} onClick={() => activeIsGroup ? setGroupInfoOpen(true) : setInfoOpen(true)} style={{ cursor: 'pointer' }}>
+                <div className={styles.chatName}>{activeIsGroup ? (active.titre || t('messaging.group', 'Groupe')) : (() => { const p = peerOf(active, meId); return p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : '' })()}<BadgeCheck size={16} className={styles.tickSeen} /></div>
+                <div className={styles.chatContext}>{activeIsGroup
+                  ? (active.groupDescription || `${active.participants?.length ?? 0} ${t('messaging.members', 'Participants').toLowerCase()}`)
+                  : (active.etiquette || active.contexteLabel || active.titre || t('messaging.online', 'En ligne'))}</div>
               </div>
               <button className={styles.iconBtn} title={t('messaging.videoCall', 'Appel vidéo')} onClick={() => active && void startCall(active.id, 'VIDEO')}><Video size={21} /></button>
               <button className={styles.iconBtn} title={t('messaging.call', 'Appel audio')} onClick={() => active && void startCall(active.id, 'AUDIO')}><Phone size={20} /></button>
@@ -1142,7 +1165,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             )}
 
             {(active.type === 'GROUPE' || active.type === 'COMMUNAUTE') && (active as any).shareUrl && (
-              <button onClick={() => { setShareLinkFor(active.id); void navigator.clipboard?.writeText(`${window.location.origin}${(active as any).shareUrl}`) }}
+              <button onClick={() => setInviteGroupFor(active)}
                 style={{ position: 'absolute', right: 22, bottom: showJump ? 138 : 86, zIndex: 5, padding: '7px 12px', borderRadius: 18, border: 'none', background: '#fff', color: '#00a884', boxShadow: '0 3px 12px rgba(0,0,0,.12)', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
                 <Link2 size={14} /> {t('messaging.shareGroupLink', 'Partager le lien du groupe')}
               </button>
@@ -1473,6 +1496,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           }}
         />
       )}
+      {groupInfoOpen && active && <GroupInfoModal group={active as any} onClose={() => setGroupInfoOpen(false)} onInvite={() => { setGroupInfoOpen(false); setInviteGroupFor(active) }} />}
+      {inviteGroupFor && <QrInviteModal group={inviteGroupFor} onClose={() => setInviteGroupFor(null)} />}
       {groupDraft && (
         <CreateGroupModal
           initial={groupDraft.contacts}
@@ -1482,6 +1507,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             setGroupDraft(null)
             setActiveId(conv.id)
             loadFilters()
+            setInviteGroupFor(conv)
             notify?.(t('messaging.groupCreated', 'Groupe créé.'))
           }}
         />

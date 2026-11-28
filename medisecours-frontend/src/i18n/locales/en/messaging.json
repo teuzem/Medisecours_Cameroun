@@ -352,7 +352,8 @@
       "unknownNumber": "No authorized contact matches this number.",
       "linkCopied": "Call link copied.",
       "video": "Video",
-      "audio": "Audio"
+      "audio": "Audio",
+      "newCall": "New call"
     },
     "callLinkModal": {
       "hint": "Anyone can use this link to join the call, even if they are not on MediSecours+. Share it only with people you trust.",
@@ -389,6 +390,29 @@
     "organizerNote": "Organizer note",
     "recentChats": "Recent chats",
     "sendLinkTo": "Send link to",
-    "sendLinkViaApp": "Send via app"
+    "sendLinkViaApp": "Send via app",
+    "groupInfo": {
+      "title": "Group info",
+      "members": "Participants",
+      "requests": "Join requests",
+      "permissions": "Permissions",
+      "description": "Group description",
+      "saved": "Group settings saved.",
+      "admin": "Admin",
+      "member": "Member",
+      "promote": "Promote to admin",
+      "removeMember": "Remove from group",
+      "noRequests": "No pending requests.",
+      "approveNewMembers": "Approve new members",
+      "approveNewMembersDesc": "People with the link must be approved before joining the group.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "inviteTitle": "Invite to group",
+      "qrHint": "Scan this code or share the link to join the group.",
+      "inviteSent": "Invitation sent.",
+      "invite": "Invite to group"
+    },
+    "save": "Save",
+    "groupJoinPending": "Request sent to the admins."
   }
 }

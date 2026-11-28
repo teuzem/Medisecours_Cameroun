@@ -23,6 +23,8 @@ export default function CreateGroupModal({ initial, community, onClose, onCreate
   const [subject, setSubject] = useState('')
   const [ephemeral, setEphemeral] = useState(false)
   const [permissions, setPermissions] = useState<'all' | 'admins'>('all')
+  const [approvalRequired, setApprovalRequired] = useState(false)
+  const [description, setDescription] = useState('')
   const [icon, setIcon] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -38,6 +40,8 @@ export default function CreateGroupModal({ initial, community, onClose, onCreate
         ephemeral,
         permissions,
         icon,
+        description: description.trim(),
+        approvalRequired,
       })
       onCreated(r.data.conversation)
     } catch (e: any) {
@@ -73,9 +77,13 @@ export default function CreateGroupModal({ initial, community, onClose, onCreate
               <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={t('messaging.groupSubject', 'Sujet du groupe (facultatif)')}
                 style={{ width: '100%', border: 'none', borderBottom: '1px solid #8696a0', padding: '9px 2px', fontSize: 15, color: '#111b21', outline: 'none', background: 'transparent' }} />
 
+              <textarea value={description} onChange={(event) => setDescription(event.target.value)} placeholder={t('messaging.groupInfo.description', 'Description du groupe')}
+                style={{ width: '100%', minHeight: 64, marginTop: 14, border: '1px solid #e9edef', borderRadius: 8, padding: 10, fontSize: 13, resize: 'vertical' }} />
+
               <div style={{ marginTop: 24 }}>
                 <Row icon={<Clock size={20} />} label={t('messaging.ephemeralMessages', 'Messages éphémères')} value={ephemeral ? t('messaging.yes', 'Oui') : t('messaging.no', 'Non')} onClick={() => setEphemeral((v) => !v)} />
                 <Row icon={<Shield size={20} />} label={t('messaging.groupPermissions', 'Autorisations du groupe')} value={permissions === 'all' ? t('messaging.everyone', 'Tous') : t('messaging.adminsOnly', 'Admins seulement')} onClick={() => setPermissions((p) => p === 'all' ? 'admins' : 'all')} />
+                <Row icon={<Shield size={20} />} label={t('messaging.groupInfo.approveNewMembers', 'Approuver les nouveaux membres')} value={approvalRequired ? t('messaging.yes', 'Oui') : t('messaging.no', 'Non')} onClick={() => setApprovalRequired((v) => !v)} />
               </div>
 
               <div style={{ marginTop: 18 }}>

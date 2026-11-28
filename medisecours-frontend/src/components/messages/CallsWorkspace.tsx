@@ -55,7 +55,7 @@ type CallItem = {
   roomName?: string | null
 }
 
-type View = 'history' | 'favorites' | 'favoritesEdit' | 'dialpad'
+type View = 'history' | 'favorites' | 'favoritesEdit' | 'dialpad' | 'newCall'
 type PickerMode = 'call' | 'favorite' | null
 
 const KEYS = [
@@ -134,6 +134,7 @@ export default function CallsWorkspace({ role, onClose, notify }: {
   const [contacts, setContacts] = useState<Contact[]>([])
   const [dialValue, setDialValue] = useState('')
   const [loading, setLoading] = useState(true)
+  const newCallScrollRef = useRef<HTMLDivElement>(null)
   const loadedRef = useRef(false)
   const dashboardHref = user ? destinationForUser(user) : `/${role}`
   const profileHref = role === 'medecin' ? '/medecin/profil'
@@ -223,6 +224,29 @@ export default function CallsWorkspace({ role, onClose, notify }: {
     return calls.filter((c) => !needle || `${labelOf(c.peer)} ${c.peer?.telephone ?? ''}`.toLowerCase().includes(needle))
   }, [calls, query])
 
+  const groupedContacts = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    const list = contacts.filter((c) => !needle || `${labelOf(c)} ${c.telephone ?? ''}`.toLowerCase().includes(needle))
+    const map = new Map<string, Contact[]>()
+    for (const contact of list) {
+      const letter = (contact.nom ?? labelOf(contact) ?? '#').charAt(0).toUpperCase()
+      if (!map.has(letter)) map.set(letter, [])
+      map.get(letter)!.push(contact)
+    }
+    return Array.from(map.entries()).sort(([a], [b]) => a.localeCompare(b, 'fr'))
+  }, [contacts, query])
+
+  const jumpToLetter = (letter: string) => {
+    const container = newCallScrollRef.current
+    if (!container) return
+    const available = groupedContacts.map(([value]) => value)
+    const exact = available.includes(letter) ? letter : available.find((value) => value >= letter)
+    if (!exact) { container.scrollTop = container.scrollHeight; return }
+    const target = container.querySelector<HTMLElement>(`[data-call-letter="${exact}"]`)
+    if (!target) return
+    container.scrollTop = Math.max(0, target.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop - 6)
+  }
+
   const dialMatches = useMemo(() => {
     const typed = dialValue.trim().toLowerCase()
     const typedDigits = digits(dialValue)
@@ -264,7 +288,7 @@ export default function CallsWorkspace({ role, onClose, notify }: {
                   </div>
                 )}
               </div>
-              <button className={styles.greenButton} title={t('messaging.callsPage.startCall')} onClick={() => setPickerMode('call')}><UserPlus size={21} /></button>
+              <button className={styles.greenButton} title={t('messaging.callsPage.newCall')} onClick={() => { setQuery(''); setView('newCall') }}><PhonePlusIcon /></button>
             </div>
             <div className={styles.searchRow}>
               <Search size={18} color="#8696a0" />
@@ -360,6 +384,46 @@ export default function CallsWorkspace({ role, onClose, notify }: {
           </>
         )}
 
+        {view === 'newCall' && (
+          <>
+            {listHeader(t('messaging.callsPage.newCall'), undefined, () => setView('history'))}
+            <div className={styles.newCallSearch}>
+              <Search size={18} color="#8696a0" />
+              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('messaging.callsPage.searchPlaceholder')} autoFocus />
+            </div>
+            <div className={styles.newCallActions}>
+              <button onClick={() => setCallLinkOpen(true)}>
+                <span className={styles.newCallCircleAccent}><Link2 size={22} /></span>
+                <span>{t('messaging.callsPage.newLink')}</span>
+              </button>
+              <button onClick={() => { setDialValue(''); setView('dialpad') }}>
+                <span className={styles.newCallCircleAccent}><DotsIcon /></span>
+                <span>{t('messaging.callsPage.callNumber')}</span>
+              </button>
+            </div>
+            <div ref={newCallScrollRef} className={styles.newCallScroll}>
+              {groupedContacts.map(([letter, list]) => (
+                <div key={letter}>
+                  <div data-call-letter={letter} className={styles.newCallLetter}>{letter}</div>
+                  {list.map((contact) => (
+                    <div className={styles.newCallRow} key={contact.id}>
+                      <UserAvatar user={contact as any} size={48} />
+                      <span className={styles.newCallName}>{labelOf(contact)}</span>
+                      <button className={styles.callIcon} title={t('messaging.videoCall')} onClick={() => void callContact(contact, 'VIDEO')}><Video size={20} /></button>
+                      <button className={styles.callIcon} title={t('messaging.call')} onClick={() => void callContact(contact, 'AUDIO')}><Phone size={19} /></button>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div className={styles.newCallIndex}>
+              {['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')].map((letter) => (
+                <button key={letter} onClick={() => jumpToLetter(letter)}>{letter}</button>
+              ))}
+            </div>
+          </>
+        )}
+
         {view === 'dialpad' && (
           <>
             {listHeader(t('messaging.callsPage.dialpadTitle'), undefined, () => setView('history'))}
@@ -426,7 +490,7 @@ export default function CallsWorkspace({ role, onClose, notify }: {
           <h2 className={styles.emptyTitle}>{t('messaging.callsPage.emptyTitle')}</h2>
           <p className={styles.emptyDescription}>{t('messaging.callsPage.emptyDescription')}</p>
           <div className={styles.emptyActions}>
-            <button className={styles.action} onClick={() => setPickerMode('call')}>
+            <button className={styles.action} onClick={() => { setQuery(''); setView('newCall') }}>
               <span className={`${styles.actionCircle} ${styles.actionCircleAccent}`}><PhonePlusIcon /></span>
               <span>{t('messaging.callsPage.startCall')}</span>
             </button>

@@ -12,6 +12,7 @@ use App\Entity\ConversationParticipant;
 use App\Entity\DossierEvenement;
 use App\Entity\DossierMedical;
 use App\Entity\EtablissementEquipe;
+use App\Entity\GroupJoinRequest;
 use App\Entity\Message;
 use App\Entity\Medecin;
 use App\Entity\Patient;
@@ -228,12 +229,16 @@ class MessagingGroupController extends AbstractController
                 return new JsonResponse(['conversation' => $this->serializeConversation($existing), 'created' => false]);
             }
 
+            $icon = (string) ($data['icon'] ?? '');
             $conversation = (new Conversation())
                 ->setType($type)
                 ->setTitre($titre)
                 ->setContexteKey($contextKey)
                 ->setEtablissement($centre)
                 ->setShareToken(bin2hex(random_bytes(16)))
+                ->setGroupIcon(str_starts_with($icon, 'data:image/') ? $this->text($icon, 2_000_000) : null)
+                ->setGroupDescription($this->text($data['description'] ?? null, 600))
+                ->setApprovalRequired((bool) ($data['approvalRequired'] ?? false))
                 ->setContexteKeyLabel($type === Conversation::TYPE_COMMUNAUTE ? 'Communauté' : 'Groupe');
             foreach ($users as $member) {
                 $conversation->addParticipant($member);
@@ -328,13 +333,18 @@ class MessagingGroupController extends AbstractController
             if (!$allowed) {
                 throw new AccessDeniedHttpException('Ce groupe est réservé aux membres de cet établissement.');
             }
-            $conversation->addParticipant($user);
-            $newRow = (new ConversationParticipant())
-                ->setConversation($conversation)
-                ->setUser($user)
-                ->setRole(ConversationParticipant::ROLE_MEMBRE);
-            $conversation->addParticipantRow($newRow);
-            $this->em->persist($newRow);
+            if ($conversation->isApprovalRequired()) {
+                $request = $this->em->getRepository(GroupJoinRequest::class)->findOneBy([
+                    'conversation' => $conversation, 'user' => $user, 'statut' => GroupJoinRequest::STATUT_PENDING,
+                ]);
+                if (!$request instanceof GroupJoinRequest) {
+                    $request = (new GroupJoinRequest())->setConversation($conversation)->setUser($user);
+                    $this->em->persist($request);
+                    $this->em->flush();
+                }
+                return new JsonResponse(['status' => 'PENDING', 'conversation' => $this->serializeConversation($conversation), 'joined' => false]);
+            }
+            $this->addMemberRow($conversation, $user);
             $this->em->flush();
         }
 
@@ -351,6 +361,129 @@ class MessagingGroupController extends AbstractController
             if ($d instanceof DossierMedical) return true;
         }
         return $user->isPlatformAdmin();
+    }
+
+    /** Réglages avancés d'un groupe : réservé aux administrateurs. */
+    #[Route('/api/messaging/groups/{id}/settings', name: 'api_messaging_group_settings', methods: ['PATCH'], requirements: ['id' => '\d+'])]
+    public function updateSettings(int $id, Request $request): JsonResponse
+    {
+        $group = $this->groupForModerator($id);
+        $data = $request->toArray();
+        $titre = trim((string) ($data['titre'] ?? $group->getTitre() ?? ''));
+        if ($titre === '' || mb_strlen($titre) > 120) {
+            throw new BadRequestHttpException('Le nom du groupe est invalide.');
+        }
+        $icon = (string) (array_key_exists('groupIcon', $data) ? ($data['groupIcon'] ?? '') : ($group->getGroupIcon() ?? ''));
+        if ($icon !== '' && !str_starts_with($icon, 'data:image/')) {
+            throw new BadRequestHttpException('Icône de groupe invalide.');
+        }
+        $group->setTitre($titre)
+            ->setGroupDescription($this->text($data['groupDescription'] ?? $group->getGroupDescription(), 600))
+            ->setGroupIcon($icon !== '' ? $this->text($icon, 2_000_000) : null)
+            ->setApprovalRequired((bool) ($data['approvalRequired'] ?? $group->isApprovalRequired()));
+        $this->em->flush();
+
+        return new JsonResponse(['conversation' => $this->serializeConversation($group)]);
+    }
+
+    /** Membres d'un groupe avec leur rôle. */
+    #[Route('/api/messaging/groups/{id}/members', name: 'api_messaging_group_members_list', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function listMembers(int $id): JsonResponse
+    {
+        $group = $this->groupForModerator($id);
+        $members = [];
+        foreach ($group->getParticipantRows() as $row) {
+            if ($row->getUser() instanceof User) $members[] = $this->serializeMember($row);
+        }
+
+        return new JsonResponse(['members' => $members]);
+    }
+
+    /** Promouvoir ou rétrograder un membre. */
+    #[Route('/api/messaging/groups/{id}/members/{userId}/role', name: 'api_messaging_group_member_role', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function setMemberRole(int $id, string $userId, Request $request): JsonResponse
+    {
+        $group = $this->groupForModerator($id);
+        $row = $this->participantRow($group, $userId);
+        if (!$row instanceof ConversationParticipant) {
+            throw new NotFoundHttpException('Membre introuvable.');
+        }
+        $role = strtoupper(trim((string) ($request->toArray()['role'] ?? '')));
+        if (!in_array($role, [ConversationParticipant::ROLE_MEMBRE, ConversationParticipant::ROLE_MODERATEUR], true)) {
+            throw new BadRequestHttpException('Rôle invalide.');
+        }
+        $row->setRole($role);
+        $this->em->flush();
+
+        return new JsonResponse(['member' => $this->serializeMember($row)]);
+    }
+
+    /** Retirer un membre du groupe. */
+    #[Route('/api/messaging/groups/{id}/members/{userId}', name: 'api_messaging_group_member_remove', methods: ['DELETE'], requirements: ['id' => '\d+'])]
+    public function removeMember(int $id, string $userId): JsonResponse
+    {
+        $group = $this->groupForModerator($id);
+        $row = $this->participantRow($group, $userId);
+        if (!$row instanceof ConversationParticipant) {
+            throw new NotFoundHttpException('Membre introuvable.');
+        }
+        $user = $row->getUser();
+        $group->removeParticipant($user);
+        $group->removeParticipantRow($row);
+        $this->em->remove($row);
+        $this->em->flush();
+
+        return new JsonResponse(['removed' => true, 'userId' => $userId]);
+    }
+
+    /** Demandes d'adhésion en attente. */
+    #[Route('/api/messaging/groups/{id}/join-requests', name: 'api_messaging_group_join_requests', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function joinRequests(int $id): JsonResponse
+    {
+        $group = $this->groupForModerator($id);
+        $rows = $this->em->getRepository(GroupJoinRequest::class)->findBy([
+            'conversation' => $group, 'statut' => GroupJoinRequest::STATUT_PENDING,
+        ], ['createdAt' => 'DESC']);
+        $items = [];
+        foreach ($rows as $row) {
+            if (!$row instanceof GroupJoinRequest || !$row->getUser() instanceof User) continue;
+            $user = $row->getUser();
+            $items[] = [
+                'userId' => (string) $user->getId(),
+                'displayName' => trim((string) $user->getPrenom() . ' ' . (string) $user->getNom()),
+                'photoProfil' => $user->getPhotoProfil(),
+                'telephone' => $user->getTelephone(),
+                'createdAt' => $row->getCreatedAt()->format('c'),
+            ];
+        }
+
+        return new JsonResponse(['requests' => $items]);
+    }
+
+    /** Accepter ou refuser une demande d'adhésion. */
+    #[Route('/api/messaging/groups/{id}/join-requests/{userId}/decision', name: 'api_messaging_group_join_decision', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function decideJoinRequest(int $id, string $userId, Request $request): JsonResponse
+    {
+        $group = $this->groupForModerator($id);
+        $target = $this->em->getRepository(User::class)->find($userId);
+        $requestRow = $target instanceof User
+            ? $this->em->getRepository(GroupJoinRequest::class)->findOneBy([
+                'conversation' => $group, 'user' => $target, 'statut' => GroupJoinRequest::STATUT_PENDING,
+            ])
+            : null;
+        if (!$requestRow instanceof GroupJoinRequest) {
+            throw new NotFoundHttpException('Demande introuvable.');
+        }
+        $user = $requestRow->getUser();
+        $approve = (bool) ($request->toArray()['approve'] ?? false);
+        $requestRow->setStatut($approve ? GroupJoinRequest::STATUT_APPROVED : GroupJoinRequest::STATUT_REJECTED);
+        if ($approve && $user instanceof User) {
+            $this->addMemberRow($group, $user);
+            $this->alerts->memberAdded($group, $this->requireUser(), $user);
+        }
+        $this->em->flush();
+
+        return new JsonResponse(['approved' => $approve, 'userId' => $userId]);
     }
 
     /** Liste des conversations de l'utilisateur avec les champs de l'UI (épinglé, type). */
@@ -605,22 +738,36 @@ class MessagingGroupController extends AbstractController
 
     private function serializeConversation(Conversation $c): array
     {
+        $viewer = $this->getUser();
+        $myRow = $viewer instanceof User ? $this->authorization->findParticipantRow($c, $viewer) : null;
+        $pendingCount = ($myRow?->getRole() === ConversationParticipant::ROLE_MODERATEUR)
+            ? (int) $this->em->getRepository(GroupJoinRequest::class)->count([
+                'conversation' => $c, 'statut' => GroupJoinRequest::STATUT_PENDING,
+            ])
+            : 0;
+
         return [
             'id' => $c->getId(),
             'type' => $c->getType(),
             'titre' => $c->getTitre(),
             'etiquette' => $c->getContexteKeyLabel(),
+            'groupIcon' => $c->getGroupIcon(),
+            'groupDescription' => $c->getGroupDescription(),
+            'approvalRequired' => $c->isApprovalRequired(),
+            'myRole' => $myRow?->getRole() ?? null,
+            'pendingCount' => $pendingCount,
             'shareToken' => $c->getShareToken(),
             'shareUrl' => in_array($c->getType(), [Conversation::TYPE_GROUPE, Conversation::TYPE_COMMUNAUTE], true) && $c->getShareToken()
                 ? '/chat?join=' . $c->getShareToken()
                 : null,
-            'participants' => array_map(function (User $u): array {
+            'participants' => array_map(function (User $u) use ($c): array {
                 return [
                     'id' => (string) $u->getId(),
                     'nom' => $u->getNom(),
                     'prenom' => $u->getPrenom(),
                     'photoProfil' => $u->getPhotoProfil(),
                     'type' => $u instanceof Patient ? 'patient' : ($u instanceof Medecin ? 'medecin' : ($u instanceof PersonnelSante ? 'personnel' : 'utilisateur')),
+                    'role' => $this->participantRow($c, (string) $u->getId())?->getRole() ?? ConversationParticipant::ROLE_MEMBRE,
                 ];
             }, $c->getParticipants()->toArray()),
             'createdAt' => $c->getCreatedAt()?->format('c'),
@@ -667,6 +814,61 @@ class MessagingGroupController extends AbstractController
         }
 
         return [];
+    }
+
+    private function groupForModerator(int $id): Conversation
+    {
+        $group = $this->em->getRepository(Conversation::class)->find($id);
+        if (!$group instanceof Conversation || !in_array($group->getType(), [Conversation::TYPE_GROUPE, Conversation::TYPE_COMMUNAUTE], true)) {
+            throw new NotFoundHttpException('Groupe introuvable.');
+        }
+        $user = $this->requireUser();
+        $row = $this->authorization->findParticipantRow($group, $user);
+        if (!$row instanceof ConversationParticipant || $row->getRole() !== ConversationParticipant::ROLE_MODERATEUR) {
+            throw new AccessDeniedHttpException('Vous n’êtes pas administrateur de ce groupe.');
+        }
+        return $group;
+    }
+
+    private function participantRow(Conversation $group, string $userId): ?ConversationParticipant
+    {
+        foreach ($group->getParticipantRows() as $row) {
+            if ($row->getUser()?->getId()->toString() === $userId) return $row;
+        }
+        return null;
+    }
+
+    private function addMemberRow(Conversation $group, User $user): ConversationParticipant
+    {
+        $row = $this->participantRow($group, (string) $user->getId()) ?? (new ConversationParticipant())
+            ->setConversation($group)->setUser($user)->setRole(ConversationParticipant::ROLE_MEMBRE);
+        if ($row->getId() === null) {
+            $group->addParticipant($user);
+            $group->addParticipantRow($row);
+            $this->em->persist($row);
+        }
+        return $row;
+    }
+
+    private function serializeMember(ConversationParticipant $row): array
+    {
+        $user = $row->getUser();
+        return [
+            'id' => (string) $user?->getId(),
+            'displayName' => trim((string) $user?->getPrenom() . ' ' . (string) $user?->getNom()),
+            'photoProfil' => $user?->getPhotoProfil(),
+            'telephone' => $user?->getTelephone(),
+            'role' => $row->getRole(),
+            'joinedAt' => $row->getJoinedAt()->format('c'),
+        ];
+    }
+
+    private function text(mixed $value, int $max): ?string
+    {
+        if (!is_string($value)) return null;
+        $value = trim($value);
+        if ($value === '') return null;
+        return mb_strlen($value) > $max ? mb_substr($value, 0, $max - 1) . '…' : $value;
     }
 
     private function requireUser(): User

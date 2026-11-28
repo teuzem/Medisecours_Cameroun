@@ -53,7 +53,13 @@ export interface ChatConversation {
   shareUrl?: string | null
   estEpingle?: boolean
   titre?: string | null
+  etiquette?: string | null
   contexteLabel?: string
+  groupIcon?: string | null
+  groupDescription?: string | null
+  approvalRequired?: boolean
+  myRole?: 'MEMBRE' | 'MODERATEUR' | 'OBSERVATEUR' | null
+  pendingCount?: number
   archiveAt?: string | null
   updatedAt?: string
   etablissement?: { id: number; nom: string } | null
@@ -62,6 +68,7 @@ export interface ChatConversation {
     nom?: string | null
     prenom?: string | null
     type?: string
+    role?: string
   }>
   dernierMessage?: ChatMessage | null
 }
@@ -302,7 +309,7 @@ export function useMessaging(activeConversationId?: number | null) {
   const joinGroup = useCallback(async (token: string) => {
     const response = await api.post('/api/messaging/groups/join', { token })
     await mutateGlobal(CONVERSATIONS_KEY)
-    return response.data.conversation
+    return response.data
   }, [])
 
   /** Transfert d'un message vers une autre conversation autorisée. */

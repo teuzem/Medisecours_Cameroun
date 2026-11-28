@@ -352,7 +352,8 @@
       "unknownNumber": "Aucun contact autorisé ne correspond à ce numéro.",
       "linkCopied": "Lien d'appel copié.",
       "video": "Vidéo",
-      "audio": "Vocal"
+      "audio": "Vocal",
+      "newCall": "Nouvel appel"
     },
     "callLinkModal": {
       "hint": "Toute personne peut utiliser ce lien pour rejoindre l'appel, même si elle n'est pas sur MediSecours+. Partagez-le seulement avec les personnes en qui vous avez confiance.",
@@ -389,6 +390,29 @@
     "organizerNote": "Note de l’organisateur",
     "recentChats": "Discussions récentes",
     "sendLinkTo": "Envoyer le lien à",
-    "sendLinkViaApp": "Envoyer via l’application"
+    "sendLinkViaApp": "Envoyer via l’application",
+    "groupInfo": {
+      "title": "Infos du groupe",
+      "members": "Participants",
+      "requests": "Demandes d’adhésion",
+      "permissions": "Permissions",
+      "description": "Description du groupe",
+      "saved": "Réglages du groupe enregistrés.",
+      "admin": "Administrateur",
+      "member": "Membre",
+      "promote": "Promouvoir administrateur",
+      "removeMember": "Retirer du groupe",
+      "noRequests": "Aucune demande en attente.",
+      "approveNewMembers": "Approuver les nouveaux membres",
+      "approveNewMembersDesc": "Les personnes ayant le lien devront être approuvées avant de rejoindre le groupe.",
+      "approve": "Approuver",
+      "reject": "Refuser",
+      "inviteTitle": "Inviter au groupe",
+      "qrHint": "Scannez ce code ou partagez le lien pour rejoindre le groupe.",
+      "inviteSent": "Invitation envoyée.",
+      "invite": "Inviter au groupe"
+    },
+    "save": "Enregistrer",
+    "groupJoinPending": "Demande envoyée aux administrateurs."
   }
 }

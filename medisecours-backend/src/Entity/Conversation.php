@@ -138,6 +138,20 @@ class Conversation
     #[Groups(['conversation:read'])]
     private ?string $shareToken = null;
 
+    /** Icône du groupe, enregistrée en data URL. */
+    #[ORM\Column(name: 'group_icon', type: 'text', nullable: true)]
+    #[Groups(['conversation:read'])]
+    private ?string $groupIcon = null;
+
+    #[ORM\Column(name: 'group_description', type: 'text', nullable: true)]
+    #[Groups(['conversation:read'])]
+    private ?string $groupDescription = null;
+
+    /** Les nouveaux membres doivent être approuvés par un administrateur. */
+    #[ORM\Column(name: 'approval_required', options: ['default' => false])]
+    #[Groups(['conversation:read'])]
+    private bool $approvalRequired = false;
+
     #[ORM\Column(nullable: true)]
     #[Groups(['conversation:read'])]
     private ?\DateTimeImmutable $archiveAt = null;
@@ -275,6 +289,12 @@ class Conversation
     public function setContexteKeyLabel(?string $label): static { $this->contexteKeyLabel = $label; return $this; }
     public function getShareToken(): ?string { return $this->shareToken; }
     public function setShareToken(?string $token): static { $this->shareToken = $token; return $this; }
+    public function getGroupIcon(): ?string { return $this->groupIcon; }
+    public function setGroupIcon(?string $icon): static { $this->groupIcon = $icon; return $this; }
+    public function getGroupDescription(): ?string { return $this->groupDescription; }
+    public function setGroupDescription(?string $description): static { $this->groupDescription = $description; return $this; }
+    public function isApprovalRequired(): bool { return $this->approvalRequired; }
+    public function setApprovalRequired(bool $required): static { $this->approvalRequired = $required; return $this; }
 
     public function getArchiveAt(): ?\DateTimeImmutable { return $this->archiveAt; }
     public function setArchiveAt(?\DateTimeImmutable $date): static { $this->archiveAt = $date; return $this; }
@@ -292,6 +312,12 @@ class Conversation
             $row->setConversation($this);
         }
 
+        return $this;
+    }
+
+    public function removeParticipantRow(ConversationParticipant $row): static
+    {
+        $this->participantRows->removeElement($row);
         return $this;
     }
 
