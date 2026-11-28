@@ -35,6 +35,7 @@ import CreateGroupModal from './CreateGroupModal'
 import LocationMap, { googleMapsUrl } from './LocationMap'
 import ChatHeaderMenu from './ChatHeaderMenu'
 import EventCreateModal from './EventCreateModal'
+import EventMessageCard from './EventMessageCard'
 import MediaLibraryModal from './MediaLibraryModal'
 import PhotoEditorModal, { type EditedPhoto } from './PhotoEditorModal'
 import PhotoGallery, { type GalleryImage } from './PhotoGallery'
@@ -45,6 +46,7 @@ import MentionText from './MentionText'
 import PinDurationModal from './PinDurationModal'
 import NewContactModal from './NewContactModal'
 import CallsWorkspace from './CallsWorkspace'
+import CallLinkModal from './CallLinkModal'
 import { useCalls } from './CallProvider'
 import { downloadMessage, messageItems } from './downloadMessage'
 import styles from './WhatsAppChat.module.css'
@@ -107,6 +109,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     try { return JSON.parse(localStorage.getItem('ms-muted-chats') ?? '[]') } catch { return [] }
   })
   const [showEvent, setShowEvent] = useState(false)
+  const [callLinkOpen, setCallLinkOpen] = useState(false)
   const [mediaOpen, setMediaOpen] = useState(false)
   const [photoFiles, setPhotoFiles] = useState<File[] | null>(null)
   const [forwardFor, setForwardFor] = useState<ChatMessage | null>(null)
@@ -344,15 +347,6 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     URL.revokeObjectURL(url)
     notify?.(t('messaging.exportDone', 'Discussion exportée.'))
   }, [active, messages, meId, notify, t])
-
-  /** Envoie un lien d'appel réel dans la conversation. */
-  const sendCallLink = useCallback(() => {
-    if (!activeId) return
-    const room = `MediSecours-${activeId}-${Math.random().toString(36).slice(2, 10)}`
-    const link = `${window.location.origin}/visio?room=${room}&conv=${activeId}&kind=VIDEO`
-    void sendMessage(activeId, `${t('messaging.callLinkMessage', 'Rejoignez l’appel')} : ${link}`, { typeMessage: 'INTERACTIF', payload: { kind: 'call', url: link, roomName: room } })
-    notify?.(t('messaging.callLinkSent', 'Lien d’appel envoyé.'))
-  }, [activeId, notify, sendMessage, t])
 
   useEffect(() => { loadFilters() }, [loadFilters, conversations.length])
 
@@ -748,22 +742,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               </div>
             )
           })()}
-          {m.typeMessage === 'INTERACTIF' && m.payload?.kind === 'event' && (() => {
-            const lieu = m.payload?.lieu as { name?: string; latitude?: number; longitude?: number } | undefined
-            return (
-              <div style={{ minWidth: 230 }}>
-                <strong style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#111b21' }}><CalendarDays size={15} color="#00a884" /> {String(m.payload?.titre ?? '')}</strong>
-                {m.payload?.description ? <div style={{ fontSize: 12.5, color: '#54656f', margin: '4px 0' }}>{String(m.payload.description)}</div> : null}
-                {m.payload?.dateDebut ? <div style={{ fontSize: 12, color: '#667781' }}>{new Date(String(m.payload.dateDebut)).toLocaleString('fr-FR')}</div> : null}
-                {lieu?.name ? (
-                  <div style={{ marginTop: 6 }}>
-                    <LocationMap latitude={Number(lieu.latitude)} longitude={Number(lieu.longitude)} label={String(lieu.name)} height={130} />
-                    <a href={googleMapsUrl(Number(lieu.latitude), Number(lieu.longitude))} target="_blank" rel="noreferrer" style={{ color: '#00a884', fontSize: 11.5 }}>{t('messaging.openInMaps', 'Ouvrir dans Google Maps')}</a>
-                  </div>
-                ) : null}
-              </div>
-            )
-          })()}
+          {m.typeMessage === 'INTERACTIF' && m.payload?.kind === 'event' && <EventMessageCard payload={m.payload as Record<string, any>} notify={notify} />}
           {m.typeMessage === 'APPEL' && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 180 }}>
               {String(m.payload?.statut ?? '') === 'MANQUE'
@@ -780,9 +759,14 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             </div>
           )}
           {m.typeMessage === 'INTERACTIF' && m.payload?.kind === 'call' && (
-            <div style={{ minWidth: 210 }}>
-              <strong style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#111b21' }}><Video size={15} color="#00a884" /> {t('messaging.callLinkMessage', 'Rejoignez l’appel')}</strong>
+            <div style={{ minWidth: 220 }}>
+              <strong style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#111b21' }}>
+                {m.payload?.callKind === 'AUDIO' ? <Phone size={15} color="#00a884" /> : <Video size={15} color="#00a884" />}
+                {t('messaging.callLinkMessage', 'Rejoignez l’appel')}
+              </strong>
+              {m.payload?.organizer && <span style={{ display: 'block', fontSize: 11.5, color: '#667781', marginTop: 2 }}>{t('messaging.eventOrganizer', 'Organisé par')} {String((m.payload.organizer as any).displayName ?? '')}</span>}
               <a href={String(m.payload?.url ?? '#')} target="_blank" rel="noreferrer" style={{ display: 'block', color: '#00a884', fontSize: 11.5, wordBreak: 'break-all', marginTop: 4 }}>{String(m.payload?.url ?? '')}</a>
+              {m.payload?.approvalRequired && <span style={{ display: 'block', fontSize: 11, color: '#b45309', marginTop: 4 }}>{t('messaging.approvalTitle', 'Approbation requise pour participer')}</span>}
             </div>
           )}
           {(m.payload?.gifUrl || m.payload?.stickerUrl) && (
@@ -1066,8 +1050,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 onTheme={cycleTheme}
                 onExport={exportChat}
                 onCloseChat={() => setActiveId(null)}
-                onCallLink={sendCallLink}
-                onNewGroupCall={sendCallLink}
+                onCallLink={() => setCallLinkOpen(true)}
+                onNewGroupCall={() => setCallLinkOpen(true)}
                 onReport={() => setReportFor(active.id)}
                 onBlock={() => notify?.(t('messaging.blockDone', 'Contact bloqué.'))}
                 onAddToList={() => notify?.(t('messaging.addToListDone', 'Ajouté à la liste.'))}
@@ -1364,16 +1348,31 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           }} />
       )}
       {mediaOpen && <MediaLibraryModal onClose={() => setMediaOpen(false)} load={mediaLibrary} meId={meId} />}
+      {callLinkOpen && <CallLinkModal onClose={() => setCallLinkOpen(false)} notify={notify} />}
       {showEvent && (
-        <EventCreateModal onClose={() => setShowEvent(false)} onCreate={(event) => {
+        <EventCreateModal conversationId={activeId} onClose={() => setShowEvent(false)} onCreate={(event) => {
           if (activeId) {
             const lines = [event.titre]
             if (event.description) lines.push(event.description)
             if (event.dateDebut) lines.push(`${t('messaging.eventStart', 'Début')} : ${new Date(event.dateDebut).toLocaleString('fr-FR')}`)
-            if (event.lieu?.name) lines.push(`${t('messaging.eventPlace', 'Lieu')} : ${event.lieu.name} — ${googleMapsUrl(event.lieu.latitude, event.lieu.longitude)}`)
+            if (event.lieu?.name) lines.push(`${t('messaging.eventPlace', 'Lieu')} : ${event.lieu.name} — ${googleMapsUrl(event.lieu.latitude, event.lieu.longitude, event.lieu.placeId)}`)
             void sendMessage(activeId, lines.join('\n'), {
               typeMessage: 'INTERACTIF',
-              payload: { kind: 'event', ...event },
+              payload: {
+                kind: 'event',
+                eventId: event.id,
+                token: event.shareToken,
+                shareUrl: event.shareUrl,
+                rsvp: event.rsvp,
+                titre: event.titre,
+                description: event.description,
+                dateDebut: event.dateDebut,
+                dateFin: event.dateFin,
+                lieu: event.lieu,
+                lienAppel: event.lienAppel,
+                lienAppelUrl: event.lienAppelUrl,
+                organisateur: event.organisateur,
+              },
             })
           }
           setShowEvent(false)

@@ -1,38 +1,61 @@
 'use client'
 
-/** Création d'un événement partagé dans la conversation, avec lieu Google Maps. */
+/** Création d'un événement partagé avec lieu Google Maps et lien public réel. */
 
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MapPin, Plus, Send, Smile, Video, X } from 'lucide-react'
+import api from '@/api/axios'
+import { useToast } from '../ui/Toast'
 import EmojiPicker from './EmojiPicker'
 import LocationMap, { googleMapsUrl } from './LocationMap'
+import PlaceAutocomplete, { type SelectedPlace } from './PlaceAutocomplete'
 import styles from './WhatsAppChat.module.css'
 
-type Props = { onClose: () => void; onCreate: (event: any) => void }
-type Place = { name: string; latitude: number; longitude: number }
+type Props = { conversationId?: number | null; onClose: () => void; onCreate: (event: any) => void }
+type Place = SelectedPlace
 
-export default function EventCreateModal({ onClose, onCreate }: Props) {
+export default function EventCreateModal({ conversationId, onClose, onCreate }: Props) {
   const { t } = useTranslation()
+  const toast = useToast()
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [startDate, setStartDate] = useState('')
   const [startTime, setStartTime] = useState('')
+  const [endDate, setEndDate] = useState('')
   const [endTime, setEndTime] = useState('')
+  const [placeName, setPlaceName] = useState('')
   const [place, setPlace] = useState<Place | null>(null)
   const [callLink, setCallLink] = useState(false)
   const [emojiFor, setEmojiFor] = useState<'name' | 'desc' | null>(null)
+  const [saving, setSaving] = useState(false)
 
-  const submit = () => {
-    if (!name.trim()) return
-    onCreate({
-      titre: name.trim(),
-      description: description.trim(),
-      dateDebut: startDate && startTime ? `${startDate}T${startTime}:00` : null,
-      dateFin: startDate && endTime ? `${startDate}T${endTime}:00` : null,
-      lieu: place,
-      lienAppel: callLink,
-    })
+  const submit = async () => {
+    if (!name.trim() || saving) return
+    setSaving(true)
+    try {
+      let callUrl = ''
+      if (callLink) {
+        const { data: link } = await api.post('/api/calls/link', { kind: 'VIDEO' })
+        callUrl = String(link.url ?? '')
+      }
+      const payload = {
+        titre: name.trim(),
+        description: description.trim(),
+        dateDebut: startDate && startTime ? `${startDate}T${startTime}:00` : null,
+        dateFin: endDate && endTime ? `${endDate}T${endTime}:00` : null,
+        lieu: place ?? (placeName.trim() ? { name: placeName.trim() } : null),
+        lienAppel: callLink,
+        lienAppelUrl: callUrl,
+        conversationId: conversationId ?? null,
+      }
+      const { data } = await api.post('/api/evenements', payload)
+      onCreate(data.event)
+    } catch (error: any) {
+      toast.error(error?.response?.data?.detail ?? t('messaging.error', 'Une erreur est survenue.'))
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -66,10 +89,10 @@ export default function EventCreateModal({ onClose, onCreate }: Props) {
             <div style={{ fontSize: 13, color: '#54656f', marginBottom: 6 }}>{t('messaging.startDateTime', 'Date et heure du début')}</div>
             <div style={{ display: 'flex', gap: 14 }}>
               <label style={{ flex: 1, display: 'flex', alignItems: 'center', borderBottom: '1px solid #9aa5ab', paddingBottom: 6 }}>
-                <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} style={{ flex: 1, border: 'none', outline: 'none', fontSize: 14, color: '#111b21' }} />
+                <input type="date" value={startDate} onChange={(e) => { setStartDate(e.target.value); if (!endDate) setEndDate(e.target.value) }} style={{ flex: 1, border: 'none', outline: 'none', fontSize: 14, color: '#111b21' }} />
               </label>
               <label style={{ flex: 1, display: 'flex', alignItems: 'center', borderBottom: '1px solid #9aa5ab', paddingBottom: 6 }}>
-                <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} style={{ flex: 1, border: 'none', outline: 'none', fontSize: 14, color: '#111b21' }} />
+                <input type="time" value={startTime} onChange={(e) => { setStartTime(e.target.value); if (!endTime) setEndTime(e.target.value) }} style={{ flex: 1, border: 'none', outline: 'none', fontSize: 14, color: '#111b21' }} />
               </label>
             </div>
             <button onClick={() => setEndTime(endTime ? '' : (startTime || '23:00'))} style={{ display: 'flex', alignItems: 'center', gap: 8, border: 'none', background: 'transparent', color: '#00a884', fontWeight: 600, fontSize: 13, cursor: 'pointer', padding: '10px 0' }}>
@@ -78,6 +101,9 @@ export default function EventCreateModal({ onClose, onCreate }: Props) {
             {endTime && (
               <div style={{ display: 'flex', gap: 14, marginBottom: 8 }}>
                 <label style={{ flex: 1, borderBottom: '1px solid #9aa5ab', paddingBottom: 6 }}>
+                  <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} style={{ border: 'none', outline: 'none', fontSize: 14, width: '100%' }} />
+                </label>
+                <label style={{ flex: 1, borderBottom: '1px solid #9aa5ab', paddingBottom: 6 }}>
                   <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} style={{ border: 'none', outline: 'none', fontSize: 14, width: '100%' }} />
                 </label>
               </div>
@@ -85,20 +111,22 @@ export default function EventCreateModal({ onClose, onCreate }: Props) {
           </div>
 
           <div style={{ marginTop: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid #9aa5ab', paddingBottom: 6 }}>
-              <MapPin size={18} color="#54656f" />
-              <input value={place?.name ?? ''} onChange={(e) => setPlace((p) => p ? { ...p, name: e.target.value } : { name: e.target.value, latitude: 3.87, longitude: 11.52 })} placeholder={t('messaging.eventPlace', 'Lieu (facultatif)')}
-                style={{ flex: 1, border: 'none', outline: 'none', fontSize: 14 }} />
-            </div>
+            <PlaceAutocomplete
+              value={placeName}
+              onChange={(value) => { setPlaceName(value); if (place && place.name !== value) setPlace(null) }}
+              onSelect={(selected) => { setPlace(selected); setPlaceName(selected.name) }}
+            />
             <button onClick={() => navigator.geolocation?.getCurrentPosition((pos) => {
-              setPlace({ name: place?.name || t('messaging.myPosition', 'Ma position'), latitude: pos.coords.latitude, longitude: pos.coords.longitude })
+              const label = t('messaging.myPosition', 'Ma position')
+              setPlace({ name: label, latitude: pos.coords.latitude, longitude: pos.coords.longitude })
+              setPlaceName(label)
             })} style={{ display: 'flex', alignItems: 'center', gap: 8, border: 'none', background: 'transparent', color: '#00a884', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', padding: '8px 0' }}>
               <MapPin size={16} /> {t('messaging.useCurrentPosition', 'Utiliser ma position actuelle (Google Maps)')}
             </button>
             {place && (
               <div style={{ marginTop: 6 }}>
-                <LocationMap latitude={place.latitude} longitude={place.longitude} label={place.name} height={140} interactive />
-                <a href={googleMapsUrl(place.latitude, place.longitude)} target="_blank" rel="noreferrer" style={{ color: '#00a884', fontSize: 11.5, display: 'inline-block', marginTop: 4 }}>{t('messaging.openInMaps', 'Ouvrir dans Google Maps')}</a>
+                <LocationMap latitude={place.latitude} longitude={place.longitude} label={place.name} height={150} interactive zoom={17} />
+                <a href={googleMapsUrl(place.latitude, place.longitude, place.placeId)} target="_blank" rel="noreferrer" style={{ color: '#00a884', fontSize: 11.5, display: 'inline-block', marginTop: 4 }}>{t('messaging.openInMaps', 'Ouvrir dans Google Maps')}</a>
               </div>
             )}
           </div>
@@ -112,8 +140,8 @@ export default function EventCreateModal({ onClose, onCreate }: Props) {
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 18 }}>
-            <button onClick={() => void submit()} disabled={!name.trim()}
-              style={{ width: 54, height: 54, borderRadius: '50%', border: 'none', background: '#00a884', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', opacity: name.trim() ? 1 : .5 }}>
+            <button onClick={() => void submit()} disabled={!name.trim() || saving}
+              style={{ width: 54, height: 54, borderRadius: '50%', border: 'none', background: '#00a884', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', opacity: name.trim() && !saving ? 1 : .5 }}>
               <Send size={24} />
             </button>
           </div>

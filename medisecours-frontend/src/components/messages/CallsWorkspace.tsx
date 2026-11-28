@@ -20,6 +20,7 @@ import { useToast } from '../ui/Toast'
 import UserAvatar from './UserAvatar'
 import mobileStyles from './MobileMessaging.module.css'
 import NewConversationModal from './NewConversationModal'
+import CallLinkModal from './CallLinkModal'
 import { useCalls, type CallKind } from './CallProvider'
 import styles from './CallsWorkspace.module.css'
 
@@ -126,6 +127,7 @@ export default function CallsWorkspace({ role, onClose, notify }: {
   const [query, setQuery] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
   const [pickerMode, setPickerMode] = useState<PickerMode>(null)
+  const [callLinkOpen, setCallLinkOpen] = useState(false)
   const [favorites, setFavorites] = useState<Favorite[]>([])
   const [draftFavorites, setDraftFavorites] = useState<Favorite[]>([])
   const [calls, setCalls] = useState<CallItem[]>([])
@@ -210,17 +212,6 @@ export default function CallsWorkspace({ role, onClose, notify }: {
     try { await startCall(item.conversationId, kind) }
     catch { notify?.(t('messaging.callUnavailable', 'Appel indisponible.'), 'error') }
   }, [callContact, notify, startCall, t])
-
-  const newLink = useCallback(async () => {
-    const room = `MediSecours-link-${Math.random().toString(36).slice(2, 10)}`
-    const url = `${window.location.origin}/visio?room=${encodeURIComponent(room)}&kind=VIDEO`
-    try {
-      await navigator.clipboard.writeText(url)
-      notify?.(t('messaging.callsPage.linkCopied'))
-    } catch {
-      notify?.(url)
-    }
-  }, [notify, t])
 
   const filteredFavorites = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -439,7 +430,7 @@ export default function CallsWorkspace({ role, onClose, notify }: {
               <span className={`${styles.actionCircle} ${styles.actionCircleAccent}`}><PhonePlusIcon /></span>
               <span>{t('messaging.callsPage.startCall')}</span>
             </button>
-            <button className={styles.action} onClick={() => void newLink()}>
+            <button className={styles.action} onClick={() => setCallLinkOpen(true)}>
               <span className={styles.actionCircle}><Link2 size={24} /></span>
               <span>{t('messaging.callsPage.newLink')}</span>
             </button>
@@ -465,6 +456,7 @@ export default function CallsWorkspace({ role, onClose, notify }: {
           onNewContact={() => {}}
         />
       )}
+      {callLinkOpen && <CallLinkModal onClose={() => setCallLinkOpen(false)} notify={notify} />}
     </div>
   )
 }

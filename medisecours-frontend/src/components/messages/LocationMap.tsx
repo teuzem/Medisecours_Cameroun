@@ -10,13 +10,14 @@ import { useEffect, useRef, useState } from 'react'
 import { MapPin } from 'lucide-react'
 import { loadGoogleMaps, isGoogleMapsLoaded } from '@/lib/googleMaps'
 
-type Props = { latitude: number; longitude: number; label?: string; height?: number; interactive?: boolean }
+type Props = { latitude: number; longitude: number; label?: string; height?: number; interactive?: boolean; zoom?: number }
 
-export function googleMapsUrl(latitude: number, longitude: number): string {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${latitude},${longitude}`)}`
+export function googleMapsUrl(latitude: number, longitude: number, placeId?: string | null): string {
+  const base = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${latitude},${longitude}`)}`
+  return placeId ? `${base}&query_place_id=${encodeURIComponent(placeId)}` : base
 }
 
-export default function LocationMap({ latitude, longitude, label, height = 160, interactive = false }: Props) {
+export default function LocationMap({ latitude, longitude, label, height = 160, interactive = false, zoom = 15 }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const [provider, setProvider] = useState<'loading' | 'google' | 'leaflet' | 'none'>('loading')
 
@@ -29,7 +30,7 @@ export default function LocationMap({ latitude, longitude, label, height = 160, 
       const center = { lat: latitude, lng: longitude }
       const map = new window.google.maps.Map(host.current, {
         center,
-        zoom: 15,
+        zoom,
         disableDefaultUI: !interactive,
         zoomControl: interactive,
         gestureHandling: interactive ? 'auto' : 'none',
@@ -58,7 +59,7 @@ export default function LocationMap({ latitude, longitude, label, height = 160, 
         if (cancelled || !host.current) return
         const map = L.map(host.current, {
           center: [latitude, longitude],
-          zoom: 15,
+          zoom,
           zoomControl: interactive,
           scrollWheelZoom: false,
           dragging: interactive,
@@ -87,7 +88,7 @@ export default function LocationMap({ latitude, longitude, label, height = 160, 
     }
 
     return () => { cancelled = true }
-  }, [latitude, longitude, label, interactive])
+  }, [latitude, longitude, label, interactive, zoom])
 
   return (
     <div style={{ position: 'relative', height, width: '100%', borderRadius: 8, overflow: 'hidden', background: '#dfe7e3' }}>

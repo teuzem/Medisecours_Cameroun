@@ -90,6 +90,40 @@ class CallController extends AbstractController
         return new JsonResponse(['items' => $items, 'page' => $page, 'itemsPerPage' => $limit, 'total' => count($items)]);
     }
 
+    /** Génère un vrai lien Jitsi partageable, pour un appel vocal ou vidéo. */
+    #[Route('/api/calls/link', name: 'api_call_link_create', methods: ['POST'])]
+    public function createLink(Request $request): JsonResponse
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw new AccessDeniedHttpException('Authentification requise.');
+        }
+        $kind = strtoupper(trim((string) ($request->toArray()['kind'] ?? 'VIDEO')));
+        if (!in_array($kind, [Call::KIND_AUDIO, Call::KIND_VIDEO], true)) {
+            $kind = Call::KIND_VIDEO;
+        }
+        $roomName = 'MediSecours-link-' . bin2hex(random_bytes(12));
+        $origin = $request->headers->get('Origin') ?? '';
+        if ($origin !== '' && preg_match('#^https?://#i', $origin)) {
+            $base = rtrim($origin, '/');
+        } else {
+            $configured = trim((string) ($_ENV['APP_FRONTEND_URL'] ?? $_ENV['FRONTEND_URL'] ?? ''));
+            $base = $configured !== '' ? rtrim($configured, '/') : rtrim($request->getSchemeAndHttpHost(), '/');
+        }
+        $url = $base . '/visio?room=' . rawurlencode($roomName) . '&kind=' . $kind;
+
+        return new JsonResponse([
+            'roomName' => $roomName,
+            'url' => $url,
+            'kind' => $kind,
+            'organizer' => [
+                'id' => (string) $user->getId(),
+                'displayName' => trim((string) $user->getPrenom() . ' ' . (string) $user->getNom()),
+                'photoProfil' => $user->getPhotoProfil(),
+            ],
+        ], 201);
+    }
+
     /** initiate : POST /api/calls { conversationId, kind } */
     #[Route('/api/calls', name: 'api_call_create', methods: ['POST'])]
     public function create(Request $request): JsonResponse
