@@ -13,6 +13,7 @@ use App\Entity\User;
 use App\Repository\AffiliationMedecinRepository;
 use App\Repository\EtablissementEquipeRepository;
 use App\Service\MedecinVerificationService;
+use App\Service\SecureDocumentMime;
 use App\Service\VerificationNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -154,20 +155,20 @@ class MedecinAccreditationController extends AbstractController
 
         $contenu = (string) file_get_contents($file->getPathname());
         $taille = strlen($contenu);
-        $mime = (string) ($file->getClientMimeType() ?: 'application/octet-stream');
+        if ($taille === 0) {
+            throw new BadRequestHttpException('Le fichier est vide.');
+        }
+        if ($taille > MedecinVerificationService::MAX_FILE_BYTES) {
+            throw new BadRequestHttpException('Le fichier dépasse la limite de 5 Mo.');
+        }
+        // Le MIME est déterminé par les octets, jamais par le client, et un
+        // document refusé n'est pas persisté (il resterait téléchargeable).
+        $mime = (new SecureDocumentMime())->detect($contenu);
+        if ($mime === null) {
+            throw new BadRequestHttpException('Format de pièce refusé. Utilisez un PDF, un JPEG, un PNG ou un WebP.');
+        }
         $note = null;
         $statutControle = 'VALIDE';
-
-        if ($taille === 0) {
-            $statutControle = 'REJETE';
-            $note = 'Le fichier est vide.';
-        } elseif ($taille > MedecinVerificationService::MAX_FILE_BYTES) {
-            $statutControle = 'REJETE';
-            $note = 'Le fichier dépasse la limite de 5 Mo.';
-        } elseif (!$this->mimeMatchesContent($mime, $contenu)) {
-            $statutControle = 'REJETE';
-            $note = 'Le format réel du fichier ne correspond pas à son type déclaré.';
-        }
 
         $document = (new AccreditationDocument())
             ->setAccreditation($accreditation)
@@ -268,10 +269,14 @@ class MedecinAccreditationController extends AbstractController
         if ($contenu === false) {
             throw new NotFoundHttpException('Contenu illisible.');
         }
+        $mime = (new SecureDocumentMime())->detect($contenu);
+        if ($mime === null) {
+            throw new NotFoundHttpException('Format de pièce non autorisé.');
+        }
 
         return new Response($contenu, Response::HTTP_OK, [
-            'Content-Type' => $document->getMimeType(),
-            'Content-Disposition' => 'inline; filename="' . $this->safeFileName($document->getNomOriginal()) . '"',
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'attachment; filename="' . $this->safeFileName($document->getNomOriginal()) . '"',
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);
@@ -432,16 +437,5 @@ class MedecinAccreditationController extends AbstractController
         $clean = preg_replace('/[^A-Za-z0-9._-]/', '_', $name) ?: 'piece.pdf';
 
         return substr($clean, 0, 120);
-    }
-
-    private function mimeMatchesContent(string $mime, string $contenu): bool
-    {
-        return match ($mime) {
-            'application/pdf' => str_starts_with($contenu, '%PDF'),
-            'image/jpeg' => str_starts_with($contenu, "\xFF\xD8\xFF"),
-            'image/png' => str_starts_with($contenu, "\x89PNG\r\n\x1a\n"),
-            'image/webp' => str_starts_with($contenu, 'RIFF') && str_contains(substr($contenu, 0, 16), 'WEBP'),
-            default => false,
-        };
     }
 }

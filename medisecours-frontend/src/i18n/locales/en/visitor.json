@@ -135,7 +135,8 @@
       "socialTitle": "Follow MediSecours+",
       "socialHandle": "Medisecours_cmr_237",
       "phoneAria": "Call MediSecours+",
-      "physicalAddressLabel": "Physical address:"
+      "physicalAddressLabel": "Physical address:",
+      "resetAria": "Reset"
     },
     "floatingHelp": {
       "guide": "User guide"
@@ -4152,30 +4153,72 @@
       "teamMemberLabel": "The team",
       "websiteLabel": "Website",
       "heroTitleParts": [
-        { "text": "We envision a Cameroon where everyone knows ", "tone": "plain" },
-        { "text": "what to do in an emergency,", "tone": "teal" },
-        { "text": " and the right care is within reach.", "tone": "plain" }
+        {
+          "text": "We envision a Cameroon where everyone knows ",
+          "tone": "plain"
+        },
+        {
+          "text": "what to do in an emergency,",
+          "tone": "teal"
+        },
+        {
+          "text": " and the right care is within reach.",
+          "tone": "plain"
+        }
       ],
       "believeTitleParts": [
-        { "text": "We ", "tone": "plain" },
-        { "text": "believe", "tone": "mint" }
+        {
+          "text": "We ",
+          "tone": "plain"
+        },
+        {
+          "text": "believe",
+          "tone": "mint"
+        }
       ],
       "ctaTitleParts": [
-        { "text": "Join the ", "tone": "plain" },
-        { "text": "community", "tone": "red" },
-        { "text": " and take action today", "tone": "plain" }
+        {
+          "text": "Join the ",
+          "tone": "plain"
+        },
+        {
+          "text": "community",
+          "tone": "red"
+        },
+        {
+          "text": " and take action today",
+          "tone": "plain"
+        }
       ],
       "storyTitleParts": [
-        { "text": "Our ", "tone": "plain" },
-        { "text": "story", "tone": "teal" }
+        {
+          "text": "Our ",
+          "tone": "plain"
+        },
+        {
+          "text": "story",
+          "tone": "teal"
+        }
       ],
       "teamTitleParts": [
-        { "text": "The people behind the ", "tone": "plain" },
-        { "text": "platform", "tone": "teal" }
+        {
+          "text": "The people behind the ",
+          "tone": "plain"
+        },
+        {
+          "text": "platform",
+          "tone": "teal"
+        }
       ],
       "moreTitleParts": [
-        { "text": "Learn ", "tone": "plain" },
-        { "text": "more", "tone": "red" }
+        {
+          "text": "Learn ",
+          "tone": "plain"
+        },
+        {
+          "text": "more",
+          "tone": "red"
+        }
       ]
     },
     "faq": {

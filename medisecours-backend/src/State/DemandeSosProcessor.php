@@ -18,8 +18,11 @@ use App\Service\SosEmergencyService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 
 /**
  * Envoi d'une alerte SOS.
@@ -52,12 +55,20 @@ class DemandeSosProcessor implements ProcessorInterface
         private readonly EntityManagerInterface $em,
         private readonly \App\Service\ClinicalMailerService $clinicalMailer,
         private readonly SosEmergencyService $emergency,
+        private readonly RequestStack $requestStack,
+        #[Autowire(service: 'limiter.sos_create')]
+        private readonly RateLimiterFactory $sosCreateLimiter,
     ) {
     }
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): mixed
     {
         if ($data instanceof DemandeSos) {
+            $clientIp = $this->requestStack->getCurrentRequest()?->getClientIp() ?? 'unknown';
+            if (!$this->sosCreateLimiter->create($clientIp)->consume(1)->isAccepted()) {
+                throw new TooManyRequestsHttpException(60, 'Trop d’alertes SOS envoyées. Réessayez dans une minute.');
+            }
+
             $lat = $data->getLatitude();
             $lng = $data->getLongitude();
             if ($lat === null || $lng === null) {

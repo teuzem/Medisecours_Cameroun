@@ -134,9 +134,10 @@ class MedecinPublicController extends AbstractController
             'note'        => $a->getNote(),
             'commentaire' => $a->getCommentaire(),
             'createdAt'   => $a->getCreatedAt()->format('c'),
+            // Avis public : identité du patient remplacée par un pseudonyme.
             'patient'     => [
-                'prenom' => $a->getPatient()?->getPrenom(),
-                'nom'    => $a->getPatient()?->getNom(),
+                'prenom' => $this->pseudonym($a->getPatient()?->getPrenom()),
+                'nom'    => mb_substr(trim((string) $a->getPatient()?->getNom()), 0, 1) . '.',
             ],
         ], $avis);
 
@@ -173,6 +174,13 @@ class MedecinPublicController extends AbstractController
             'tiktokUrl'             => $medecin->getTiktokUrl(),
             'youtubeUrl'            => $medecin->getYoutubeUrl(),
         ];
+    }
+
+    private function pseudonym(?string $prenom): string
+    {
+        $prenom = trim((string) $prenom);
+
+        return $prenom === '' ? 'Patient' : mb_substr($prenom, 0, 1) . '.';
     }
 
     private function countDoctors(QueryBuilder $queryBuilder): int

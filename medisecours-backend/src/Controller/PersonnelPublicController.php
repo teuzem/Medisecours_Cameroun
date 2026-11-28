@@ -128,17 +128,15 @@ class PersonnelPublicController extends AbstractController
         $payload['abonnes'] = $this->suivis->countForPersonnel($personnel);
         $payload['suis'] = $viewer !== null
             && $this->suivis->findOneByPersonnelAndUser($personnel, $viewer) !== null;
+        // Les avis sont publics, pas l'identité civile des patients : on ne
+        // renvoie qu'un pseudonyme, sans UUID ni photo de profil.
         $payload['avis'] = array_map(
             fn ($avis): array => [
                 'id' => $avis->getId(),
                 'note' => $avis->getNote(),
                 'commentaire' => $avis->getCommentaire(),
                 'createdAt' => $avis->getCreatedAt()->format('c'),
-                'auteurId' => $avis->getPatient() ? (string) $avis->getPatient()->getId() : null,
-                'auteurNom' => $avis->getPatient()
-                    ? trim(($avis->getPatient()->getPrenom() ?? '').' '.($avis->getPatient()->getNom() ?? ''))
-                    : null,
-                'auteurPhoto' => $avis->getPatient()?->getPhotoProfil(),
+                'auteurNom' => $this->pseudonym($avis->getPatient()?->getPrenom(), $avis->getPatient()?->getNom()),
             ],
             $this->avis->findPublishedByPersonnel($personnel)
         );
@@ -188,5 +186,15 @@ class PersonnelPublicController extends AbstractController
         }
 
         return $payload;
+    }
+
+    private function pseudonym(?string $prenom, ?string $nom): ?string
+    {
+        $prenom = trim((string) $prenom);
+        if ($prenom === '') {
+            return null;
+        }
+
+        return mb_substr($prenom, 0, 1) . '. ' . mb_substr(trim((string) $nom), 0, 1) . '.';
     }
 }

@@ -7,6 +7,7 @@ namespace App\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
@@ -125,7 +126,7 @@ class HealthController extends AbstractController
     }
 
     #[Route('/api/health', name: 'api_health', methods: ['GET'])]
-    public function health(EntityManagerInterface $entityManager): JsonResponse
+    public function health(Request $request, EntityManagerInterface $entityManager): JsonResponse
     {
         $connection = $entityManager->getConnection();
 
@@ -140,7 +141,6 @@ class HealthController extends AbstractController
                     'websocket' => 'configured',
                 ],
                 'schema' => 'unknown',
-                'problems' => ['database unreachable'],
                 'timestamp' => (new \DateTimeImmutable())->format(\DateTimeInterface::ATOM),
             ], Response::HTTP_SERVICE_UNAVAILABLE);
         }
@@ -159,9 +159,21 @@ class HealthController extends AbstractController
                 'websocket' => 'configured',
             ],
             'schema' => $schemaOk ? 'ok' : 'missing',
-            'problems' => $problems,
+            // Le détail du schéma reste réservé au monitoring autorisé.
+            'problems' => $this->canSeeDetails($request) ? $problems : [],
             'timestamp' => (new \DateTimeImmutable())->format(\DateTimeInterface::ATOM),
         ], Response::HTTP_OK);
+    }
+
+    private function canSeeDetails(Request $request): bool
+    {
+        $expected = (string) ($_ENV['MONITOR_TOKEN'] ?? '');
+        if ($expected === '') {
+            return false;
+        }
+        $provided = (string) $request->headers->get('X-Monitor-Token', '');
+
+        return $provided !== '' && hash_equals($expected, $provided);
     }
 
     /**

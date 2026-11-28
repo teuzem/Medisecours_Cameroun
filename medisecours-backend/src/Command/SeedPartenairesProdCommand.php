@@ -102,7 +102,7 @@ final class SeedPartenairesProdCommand extends Command
 
     private const CONTROL_DESCRIPTION = 'SEED CONTRÔLE PROD — carrousel partenaires. À supprimer avant la mise en marché et l’inscription réelle des établissements.';
     private const CONTROL_EMAIL_DOMAIN = 'partenaires-controle.medisecours.cm';
-    private const CONTROL_PASSWORD = 'Controle@2026!';
+
 
     public function __construct(
         private readonly EntityManagerInterface $em,
@@ -119,11 +119,24 @@ final class SeedPartenairesProdCommand extends Command
             InputOption::VALUE_NONE,
             'Retire tous les établissements, comptes et équipes semés par cette commande.'
         );
+        $this->addOption(
+            'force',
+            null,
+            InputOption::VALUE_NONE,
+            'Confirme l’exécution en production (commande de contrôle temporaire).'
+        );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
+        $isProd = ($_ENV['APP_ENV'] ?? ($_SERVER['APP_ENV'] ?? 'prod')) === 'prod';
+        if ($isProd && !$input->getOption('purge') && !$input->getOption('force')) {
+            $io->error('Commande de contrôle : en production, ajoutez --force pour confirmer, ou --purge pour nettoyer.');
+
+            return Command::FAILURE;
+        }
+        $controlPassword = 'Ctl-' . bin2hex(random_bytes(9)) . '!Aa1';
         $centreRepo = $this->em->getRepository(CentreDeSante::class);
         $userRepo = $this->em->getRepository(User::class);
         $equipeRepo = $this->em->getRepository(EtablissementEquipe::class);
@@ -198,7 +211,7 @@ final class SeedPartenairesProdCommand extends Command
                     ->setNom('Partenaire Contrôle')
                     ->setPrenom('Directeur')
                     ->setEtablissementNom($nom);
-                $user->setPassword($this->passwordHasher->hashPassword($user, self::CONTROL_PASSWORD));
+                $user->setPassword($this->passwordHasher->hashPassword($user, $controlPassword));
                 $this->em->persist($user);
             }
 
@@ -221,9 +234,9 @@ final class SeedPartenairesProdCommand extends Command
         $io->success('Seed de contrôle appliqué : 10 établissements de référence.');
         $io->text(sprintf('%d créés, %d mis à jour.', $created, $updated));
         $io->text(sprintf(
-            'Comptes : controle-directeur-01..10@%s (mot de passe : %s).',
+            'Comptes : controle-directeur-01..10@%s (mot de passe généré : %s).',
             self::CONTROL_EMAIL_DOMAIN,
-            self::CONTROL_PASSWORD
+            $controlPassword
         ));
         $io->warning('Contrôle temporaire. Purge obligatoire avant la mise en marché :');
         $io->text('php bin/console app:seed-partenaires-prod --purge --env=prod --no-interaction');

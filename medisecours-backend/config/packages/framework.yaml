@@ -74,6 +74,16 @@ framework:
             rate:
                 interval: '1 minute'
                 amount: 10
+        # Création d'alertes SOS : 5 par minute et par IP (anti fausses alertes)
+        sos_create:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '1 minute'
+        # Interactions analytics des fiches : 60 par minute et par IP
+        carte_event:
+            policy: 'sliding_window'
+            limit: 60
+            interval: '1 minute'
 
 when@test:
     framework:
@@ -105,4 +115,8 @@ when@test:
             api_first_aid:
                 policy: 'no_limit'
             media_upload:
+                policy: 'no_limit'
+            sos_create:
+                policy: 'no_limit'
+            carte_event:
                 policy: 'no_limit'

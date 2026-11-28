@@ -10,6 +10,7 @@ use App\Entity\PersonnelSante;
 use App\Entity\User;
 use App\Repository\EtablissementEquipeRepository;
 use App\Service\PersonnelVerificationService;
+use App\Service\SecureDocumentMime;
 use App\Service\VerificationNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -37,6 +38,7 @@ class PersonnelVerificationController extends AbstractController
         private readonly EtablissementEquipeRepository $equipeRepository,
         private readonly PersonnelVerificationService $verification,
         private readonly VerificationNotificationService $alerts,
+        private readonly SecureDocumentMime $secureMime,
     ) {
     }
 
@@ -279,11 +281,16 @@ class PersonnelVerificationController extends AbstractController
         if ($bytes === false) {
             throw new NotFoundHttpException('Fichier illisible.');
         }
+        $mime = $this->secureMime->detect($bytes);
+        if ($mime === null) {
+            throw new NotFoundHttpException('Format de pièce non autorisé.');
+        }
         $safeName = preg_replace('/[^A-Za-z0-9._-]/', '_', $document->getTitre() ?: $document->getTypeDocument());
 
         return new Response($bytes, Response::HTTP_OK, [
-            'Content-Type' => $matches[1],
-            'Content-Disposition' => 'inline; filename="' . substr($safeName, 0, 120) . '"',
+            'Content-Type' => $mime,
+            // Pièce d'identité : jamais rendue dans l'origine de l'API.
+            'Content-Disposition' => 'attachment; filename="' . substr($safeName, 0, 120) . '"',
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);

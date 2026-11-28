@@ -297,7 +297,6 @@
     "unarchiveDone": "Discussion restaurée.",
     "unarchive": "Désarchiver",
     "noArchived": "Aucune discussion archivée.",
-    "yesterday": "Hier",
     "settings": {
       "title": "Paramètres des discussions",
       "subtitle": "Ces réglages s'appliquent à tous vos appareils.",
@@ -351,7 +350,45 @@
       "dialpadPlaceholder": "Numéro de téléphone",
       "dialpadHint": "Saisissez un numéro de téléphone pour démarrer un appel",
       "unknownNumber": "Aucun contact autorisé ne correspond à ce numéro.",
-      "linkCopied": "Lien d'appel copié."
-    }
+      "linkCopied": "Lien d'appel copié.",
+      "video": "Vidéo",
+      "audio": "Vocal"
+    },
+    "callLinkModal": {
+      "hint": "Toute personne peut utiliser ce lien pour rejoindre l'appel, même si elle n'est pas sur MediSecours+. Partagez-le seulement avec les personnes en qui vous avez confiance.",
+      "approvalTitle": "Approbation requise pour participer",
+      "approvalDesc": "Les participants devront être approuvés avant de rejoindre l'appel.",
+      "organizerNote": "Toute personne qui ouvre le lien peut voir ce nom et cette photo.",
+      "sendViaApp": "Envoyer le lien via MediSecours+",
+      "sendTo": "Envoyer le lien à",
+      "recentChats": "Discussions récentes",
+      "sentTo": "Lien envoyé à {{count}} contact(s).",
+      "error": "Impossible de générer le lien."
+    },
+    "eventRsvp": {
+      "yes": "Présent",
+      "no": "Absent",
+      "maybe": "Peut-être",
+      "saved": "Réponse enregistrée.",
+      "organizer": "Organisé par",
+      "copyLink": "Copier le lien",
+      "open": "Voir l'événement",
+      "notFound": "Événement introuvable.",
+      "coming": "Participez-vous ?",
+      "linkCopied": "Lien de l'événement copié.",
+      "searchError": "Recherche de lieu indisponible.",
+      "resolveError": "Impossible de résoudre ce lieu.",
+      "searching": "Recherche…"
+    },
+    "approvalTitle": "Approbation requise",
+    "back": "Retour",
+    "callLinkSentTo": "Lien envoyé à",
+    "eventLinkCopied": "Lien de l’événement copié",
+    "eventOrganizer": "Organisateur",
+    "newCallLink": "Nouveau lien d’appel",
+    "organizerNote": "Note de l’organisateur",
+    "recentChats": "Discussions récentes",
+    "sendLinkTo": "Envoyer le lien à",
+    "sendLinkViaApp": "Envoyer via l’application"
   }
 }

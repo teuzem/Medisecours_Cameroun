@@ -528,7 +528,13 @@ final class GoogleCalendarService
 
     private function hmac(string $data): string
     {
-        return hash_hmac('sha256', $data, $this->appSecret !== '' ? $this->appSecret : 'medisecours', true);
+        // Échouer fermé : une clé connue de tous rendrait l'état OAuth
+        // « signé » forgeable.
+        if ($this->appSecret === '') {
+            throw new \RuntimeException('APP_SECRET doit être configuré pour signer les états OAuth.');
+        }
+
+        return hash_hmac('sha256', $data, $this->appSecret, true);
     }
 
     private static function base64UrlEncode(string $data): string

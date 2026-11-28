@@ -21,6 +21,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Annotation\Route;
 
 /**
@@ -39,6 +42,8 @@ class EvenementController extends AbstractController
         private EvenementEtablissementRepository $evenementRepository,
         private AffiliationMedecinRepository $affiliationRepository,
         private EtablissementEquipeRepository $equipeRepository,
+        #[Autowire(service: 'limiter.carte_event')]
+        private readonly RateLimiterFactory $carteEventLimiter,
     ) {
     }
 
@@ -51,6 +56,10 @@ class EvenementController extends AbstractController
     #[Route('/api/carte/evenements', name: 'api_carte_evenements_enregistrer', methods: ['POST'])]
     public function enregistrer(Request $request): JsonResponse
     {
+        if (!$this->carteEventLimiter->create($request->getClientIp() ?? 'unknown')->consume(1)->isAccepted()) {
+            throw new TooManyRequestsHttpException(60, 'Trop d’interactions enregistrées. Réessayez dans une minute.');
+        }
+
         $raw = json_decode($request->getContent(), true);
         $data = is_array($raw) ? $raw : [];
 

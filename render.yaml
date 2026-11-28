@@ -125,6 +125,8 @@ services:
     autoDeployTrigger: commit
     envVars:
       - fromGroup: medisecours-realtime
+      - key: NODE_VERSION
+        value: "22"
       - key: NODE_ENV
         value: production
       - key: JWT_PUBLIC_KEY_BASE64

@@ -554,6 +554,24 @@ export default function PersonnelDashboardPage() {
   const { src: photo, onError: onPhotoError } = usePhotoSrc(identite.photoProfil)
   const { src: cover } = usePhotoSrc(identite.photoCouverture)
 
+  // Tous les hooks doivent être appelés avant les retours anticipés : sinon
+  // React voit un nombre de hooks différent entre le chargement et les données.
+  const stats = data?.stats ?? {}
+  const statDetails = useMemo(() => {
+    const rows: Array<{ label: string; value: number }> = []
+    const walk = (value: any, prefix = '') => {
+      if (!value || typeof value !== 'object') return
+      for (const [key, entry] of Object.entries(value)) {
+        const label = prefix ? `${prefix} · ${key}` : key
+        if (typeof entry === 'number') rows.push({ label, value: entry })
+        else if (entry && typeof entry === 'object') walk(entry, label)
+      }
+    }
+    walk(stats)
+    return rows
+  }, [stats])
+  const greeting = useGreeting()
+
   if (isLoading) {
     return <div className="flex justify-center py-24"><LoadingSpinner /></div>
   }
@@ -578,25 +596,10 @@ export default function PersonnelDashboardPage() {
 
   const type = data?.typePersonnel
   const knownType = type != null && KNOWN_TYPES.includes(type) ? type : null
-  const stats = data?.stats ?? {}
-  const statDetails = useMemo(() => {
-    const rows: Array<{ label: string; value: number }> = []
-    const walk = (value: any, prefix = '') => {
-      if (!value || typeof value !== 'object') return
-      for (const [key, entry] of Object.entries(value)) {
-        const label = prefix ? `${prefix} · ${key}` : key
-        if (typeof entry === 'number') rows.push({ label, value: entry })
-        else if (entry && typeof entry === 'object') walk(entry, label)
-      }
-    }
-    walk(stats)
-    return rows
-  }, [stats])
   const notation = data?.notation ?? {}
   const noteMoyenne = Number(notation.noteMoyenne ?? 0)
   const totalAvis = Number(notation.totalAvis ?? 0)
   const fullName = `${identite.prenom ?? ''} ${identite.nom ?? ''}`.replace(/\s+/g, ' ').trim()
-  const greeting = useGreeting()
   const initiales = personnelInitials({ prenom: identite.prenom ?? '', nom: identite.nom ?? '' })
   const actions = (knownType ? QUICK_ACTIONS[knownType] : undefined) ?? []
   const roleLabel = knownType ? t(`personnel.layout.poste.${knownType}`) : t('personnel.layout.espace')

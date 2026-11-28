@@ -23,6 +23,7 @@ use App\Repository\UserRepository;
 use App\Service\NotificationService;
 use App\Service\SchemaSelfHeal;
 use App\Service\PdfGeneratorService;
+use App\Service\SecureDocumentMime;
 use App\Service\UserSerializer;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -71,6 +72,7 @@ class PersonnelController extends AbstractController
         private readonly PdfGeneratorService $pdfGenerator,
         private readonly SchemaSelfHeal $schemaSelfHeal,
         private readonly \App\Service\EmailVerificationService $emailVerificationService,
+        private readonly SecureDocumentMime $secureMime,
         #[Autowire(service: 'limiter.auth_register')]
         private readonly RateLimiterFactory $registerLimiter,
     ) {
@@ -168,18 +170,22 @@ class PersonnelController extends AbstractController
                 return new JsonResponse(['error' => 'Type de document invalide : '.$typeDocument], Response::HTTP_UNPROCESSABLE_ENTITY);
             }
             $fichierData = trim((string) ($raw['fichierData'] ?? ''));
-            if ($fichierData === '' || !str_starts_with($fichierData, 'data:image/')) {
+            if ($fichierData === '') {
                 return new JsonResponse(['error' => 'Chaque pièce doit être une image encodée en base64.'], Response::HTTP_UNPROCESSABLE_ENTITY);
             }
             if (strlen($fichierData) > self::DOCUMENT_MAX_BYTES) {
                 return new JsonResponse(['error' => 'La pièce « '.$typeDocument.' » dépasse la taille maximale de 3 Mo.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+            $normalized = $this->secureMime->normalizeDataUrl($fichierData);
+            if ($normalized === null) {
+                return new JsonResponse(['error' => 'Format de pièce refusé. Utilisez un JPEG, un PNG, un WebP ou un PDF.'], Response::HTTP_UNPROCESSABLE_ENTITY);
             }
             $documentEntities[] = (new DocumentValidation())
                 ->setPersonnel($user)
                 ->setTypeDocument($typeDocument)
                 ->setTitre(isset($raw['titre']) ? trim((string) $raw['titre']) : null)
                 ->setOriginalName($typeDocument)
-                ->setFichierData($fichierData)
+                ->setFichierData($normalized)
                 ->setStatut(DocumentValidation::STATUT_EN_ATTENTE);
         }
         if ($documentEntities === []) {
@@ -287,11 +293,15 @@ class PersonnelController extends AbstractController
         if (!in_array($typeDocument, self::TYPES_DOCUMENTS, true)) {
             throw new BadRequestHttpException('Type de document invalide.');
         }
-        if ($fichierData === '' || !str_starts_with($fichierData, 'data:image/')) {
+        if ($fichierData === '') {
             throw new BadRequestHttpException('La pièce doit être une image encodée en base64.');
         }
         if (strlen($fichierData) > self::DOCUMENT_MAX_BYTES) {
             throw new BadRequestHttpException('La pièce dépasse la taille maximale de 3 Mo.');
+        }
+        $normalized = $this->secureMime->normalizeDataUrl($fichierData);
+        if ($normalized === null) {
+            throw new BadRequestHttpException('Format de pièce refusé. Utilisez un JPEG, un PNG, un WebP ou un PDF.');
         }
 
         if ($user->getStatutValidation() === PersonnelSante::VALIDATION_REJETE) {
@@ -303,7 +313,7 @@ class PersonnelController extends AbstractController
             ->setTypeDocument($typeDocument)
             ->setTitre(isset($data['titre']) ? trim((string) $data['titre']) : null)
             ->setOriginalName($typeDocument)
-            ->setFichierData($fichierData)
+            ->setFichierData($normalized)
             ->setStatut(DocumentValidation::STATUT_EN_ATTENTE);
         $this->em->persist($document);
         $this->em->flush();

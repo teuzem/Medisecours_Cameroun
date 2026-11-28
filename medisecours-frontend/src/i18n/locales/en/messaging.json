@@ -297,7 +297,6 @@
     "unarchiveDone": "Chat restored.",
     "unarchive": "Unarchive",
     "noArchived": "No archived chats.",
-    "yesterday": "Yesterday",
     "settings": {
       "title": "Chat settings",
       "subtitle": "These settings apply to all your devices.",
@@ -351,7 +350,45 @@
       "dialpadPlaceholder": "Phone number",
       "dialpadHint": "Enter a phone number to start a call",
       "unknownNumber": "No authorized contact matches this number.",
-      "linkCopied": "Call link copied."
-    }
+      "linkCopied": "Call link copied.",
+      "video": "Video",
+      "audio": "Audio"
+    },
+    "callLinkModal": {
+      "hint": "Anyone can use this link to join the call, even if they are not on MediSecours+. Share it only with people you trust.",
+      "approvalTitle": "Approval required to join",
+      "approvalDesc": "Participants must be approved before joining the call.",
+      "organizerNote": "Anyone who opens the link can see this name and photo.",
+      "sendViaApp": "Send link via MediSecours+",
+      "sendTo": "Send link to",
+      "recentChats": "Recent chats",
+      "sentTo": "Link sent to {{count}} contact(s).",
+      "error": "Unable to generate the link."
+    },
+    "eventRsvp": {
+      "yes": "Attending",
+      "no": "Not attending",
+      "maybe": "Maybe",
+      "saved": "Response saved.",
+      "organizer": "Organized by",
+      "copyLink": "Copy link",
+      "open": "View event",
+      "notFound": "Event not found.",
+      "coming": "Are you attending?",
+      "linkCopied": "Event link copied.",
+      "searchError": "Place search unavailable.",
+      "resolveError": "Unable to resolve this place.",
+      "searching": "Searching…"
+    },
+    "approvalTitle": "Approval required",
+    "back": "Back",
+    "callLinkSentTo": "Link sent to",
+    "eventLinkCopied": "Event link copied",
+    "eventOrganizer": "Organizer",
+    "newCallLink": "New call link",
+    "organizerNote": "Organizer note",
+    "recentChats": "Recent chats",
+    "sendLinkTo": "Send link to",
+    "sendLinkViaApp": "Send via app"
   }
 }
