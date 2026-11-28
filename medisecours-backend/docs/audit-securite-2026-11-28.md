@@ -38,7 +38,24 @@
 
 - Rotation et stockage dans un coffre des secrets présents dans `.env` local (jamais versionnés, mais lisibles sur le poste).
 - Secret MTN `PAYMENT_WEBHOOK_SECRET` encore en query string du callback (le fournisseur impose cette forme) : journaliser sans `secret=` et prévoir une rotation.
-- CSP frontend avec `'unsafe-inline'` : passer à un nonce par requête (middleware) puis retirer la directive.
-- 44 avis npm `moderate` liés à Tiptap 2.x ; la montée vers 3.35 est breaking et nécessite une migration de l'éditeur de récits.
+- CSP frontend : `connect-src` est désormais explicite et les lecteurs vidéo manquants ont été ajoutés ; il reste `'unsafe-inline'` dans `script-src` (passage à un nonce par requête à prévoir, car Google GIS/Maps injectent des scripts inline).
+- Tiptap migré en 3.35 : 0 avis high restant ; 3 avis `moderate` résiduels à réévaluer.
 - Réaligner l'historique des migrations (6 versions déjà appliquées mais non enregistrées) après vérification du schéma.
 - Instabilité API observée : `503 no available server` sur une première passe puis `200` — à corréler avec les logs Coolify.
+
+## Réalignement de l'historique des migrations (optionnel)
+
+Ces versions sont déjà appliquées dans le schéma mais absentes de la table `doctrine_migration_versions` :
+
+```bash
+for v in 20261123140000 20261124090000 20261124093000 20261124094500 20261124095000 20261203000000; do
+  APP_ENV=prod APP_DEBUG=0 php bin/console doctrine:migrations:version \
+    --add --no-interaction "DoctrineMigrations\\Version${v}"
+done
+```
+
+À exécuter uniquement après avoir confirmé la présence des objets correspondants. En cas de doute, laisser `migrate` les rejouer : ces migrations sont idempotentes (`IF NOT EXISTS`, `DROP CONSTRAINT IF EXISTS`).
+
+## Instabilité API observée
+
+Un `503 no available server` a été observé sur une première passe des endpoints métier, puis un `200` cohérent à la seconde, alors que `/api/health` répondait `ok`. Cela indique un redémarrage ou un bassin de workers PHP temporairement vide. À corréler avec les logs Coolify ; le healthcheck reste volontairement en `200 degraded` pour ne pas faire redémarrer le conteneur, mais les détails sont désormais protégés par `X-Monitor-Token`.
