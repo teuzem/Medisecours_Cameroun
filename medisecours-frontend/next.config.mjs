@@ -10,12 +10,24 @@ const contentSecurityPolicy = [
   `script-src 'self' 'unsafe-inline'${isProduction ? '' : " 'unsafe-eval'"} https://accounts.google.com https://maps.googleapis.com https://maps.gstatic.com https://forge.butterfly-effect.dev https://api.mapbox.com https://meet.jit.si`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com https://api.mapbox.com",
   "style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com https://api.mapbox.com",
-  `img-src 'self' data: blob: https:${isProduction ? '' : ' http://127.0.0.1:8000 http://localhost:8000'}`,
+  `img-src 'self' data: blob: https: https://flagcdn.com https://cdn.simpleicons.org https://media.giphy.com https://cdn.jsdelivr.net https://unpkg.com ${isProduction ? '' : 'http://127.0.0.1:8000 http://localhost:8000'}`,
   "font-src 'self' data: https://fonts.gstatic.com",
   "worker-src 'self' blob:",
   `media-src 'self' blob: https:${isProduction ? '' : ' http://127.0.0.1:8000 http://localhost:8000'}`,
-  `connect-src 'self' https: wss:${isProduction ? '' : ' http://127.0.0.1:8000 http://localhost:8000 ws://127.0.0.1:8081 ws://localhost:8081'}`,
-  "frame-src 'self' https://accounts.google.com https://www.google.com https://maps.google.com https://meet.jit.si https://www.youtube-nocookie.com https://www.youtube.com",
+  `connect-src 'self'
+    wss://ws.medisecours.batirlepays.com
+    https://api.medisecours.batirlepays.com
+    https://accounts.google.com
+    https://maps.googleapis.com https://maps.gstatic.com
+    https://forge.butterfly-effect.dev
+    https://api.mapbox.com https://*.tiles.mapbox.com https://events.mapbox.com
+    https://meet.jit.si wss://meet.jit.si
+    https://nominatim.openstreetmap.org
+    https://router.project-osrm.org https://routing.openstreetmap.de
+    https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.opentopomap.org
+    https://tessdata.projectnaptha.com
+    ${isProduction ? '' : 'http://127.0.0.1:8000 http://localhost:8000 ws://127.0.0.1:8081 ws://localhost:8081'}`.replace(/\s+/g, ' '),
+  "frame-src 'self' https://accounts.google.com https://www.google.com https://maps.google.com https://meet.jit.si https://www.youtube-nocookie.com https://www.youtube.com https://www.tiktok.com https://www.instagram.com https://www.facebook.com https://player.vimeo.com https://www.dailymotion.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
