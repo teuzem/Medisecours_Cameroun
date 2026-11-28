@@ -120,12 +120,25 @@ final class InvoiceService
     private function qrDataUri(string $url): string
     {
         try {
-            $svg = (new \Endroid\QrCode\Builder\Builder(
-                writer: new \Endroid\QrCode\Writer\SvgWriter(),
-                data: $url,
-                size: 180,
-                margin: 8,
-            ))->build()->getString();
+            // endroid/qr-code 5.x (PHP 8.3, image Docker) et 6.x (PHP 8.4 local)
+            // n'ont pas la même API de Builder.
+            $builderClass = \Endroid\QrCode\Builder\Builder::class;
+            $writer = new \Endroid\QrCode\Writer\SvgWriter();
+            if (method_exists($builderClass, 'create')) {
+                $builder = $builderClass::create()
+                    ->writer($writer)
+                    ->data($url)
+                    ->size(180)
+                    ->margin(8);
+            } else {
+                $builder = new $builderClass(
+                    writer: $writer,
+                    data: $url,
+                    size: 180,
+                    margin: 8,
+                );
+            }
+            $svg = $builder->build()->getString();
 
             return 'data:image/svg+xml;base64,' . base64_encode($svg);
         } catch (\Throwable $e) {
