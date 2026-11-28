@@ -52,9 +52,9 @@ export default function LocationMap({ latitude, longitude, label, height = 160, 
         const L = (await import('leaflet')).default
         await import('leaflet/dist/leaflet.css')
         L.Icon.Default.mergeOptions({
-          iconUrl: '/images/leaflet/marker-icon.png',
-          iconRetinaUrl: '/images/leaflet/marker-icon-2x.png',
-          shadowUrl: '/images/leaflet/marker-shadow.png',
+          iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+          iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+          shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
         })
         if (cancelled || !host.current) return
         const map = L.map(host.current, {
