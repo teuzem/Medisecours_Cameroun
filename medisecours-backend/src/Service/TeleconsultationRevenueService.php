@@ -22,7 +22,17 @@ use Doctrine\ORM\EntityManagerInterface;
  */
 final class TeleconsultationRevenueService
 {
-    public const MARGE_ADMIN = 0.20;
+    /**
+     * Marge par défaut : 10%, plafonnée à 1 000 FCFA.
+     *
+     * Au Cameroun, une consultation est généralement comprise entre 5 000 et
+     * 25 000 FCFA et une téléconsultation autour de 3 000-5 000 FCFA. Une
+     * marge de 20% représentait 1 000 FCFA sur une consultation à 5 000 FCFA,
+     * soit l'équivalent d'une consultation supplémentaire pour beaucoup de
+     * patients. 10% plafonné reste acceptable et compétitif.
+     */
+    public const MARGE_ADMIN = 0.10;
+    public const MARGE_CAP_XAF = 1000;
 
     public function __construct(private readonly EntityManagerInterface $em)
     {
@@ -30,7 +40,12 @@ final class TeleconsultationRevenueService
 
     public static function margeFrom(int $montantBase): int
     {
-        return (int) round($montantBase * self::MARGE_ADMIN);
+        $percent = (int) (getenv('TELECONSULTATION_MARGIN_PERCENT') ?: ($_ENV['TELECONSULTATION_MARGIN_PERCENT'] ?? 10));
+        $percent = max(0, min(50, $percent));
+        $cap = (int) (getenv('TELECONSULTATION_MARGIN_CAP_XAF') ?: ($_ENV['TELECONSULTATION_MARGIN_CAP_XAF'] ?? self::MARGE_CAP_XAF));
+        $cap = max(0, $cap);
+
+        return min((int) round($montantBase * $percent / 100), $cap);
     }
 
     public function walletForAdmin(User $admin): TeleconsultationWallet
@@ -82,22 +97,23 @@ final class TeleconsultationRevenueService
             : self::margeFrom($base);
         $consultation->setMontantMarge($marge)->setMontantTotal($base + $marge);
 
+        // Un seul wallet "trésorerie plateforme" reçoit la marge : la répartir
+        // entre tous les comptes admin ferait apparaître un solde inexact.
         $admins = array_values(array_filter(
             $this->em->getRepository(User::class)->findAll(),
             static fn (User $u): bool => $u->isPlatformAdmin(),
         ));
+        usort($admins, static fn (User $a, User $b): int =>
+            (int) (in_array('ROLE_SUPER_ADMIN', $b->getRoles(), true))
+            <=> (int) (in_array('ROLE_SUPER_ADMIN', $a->getRoles(), true)));
         if ($admins !== []) {
-            $part = intdiv($marge, count($admins));
-            $reste = $marge - $part * count($admins);
-            foreach ($admins as $index => $admin) {
-                $this->credit(
-                    $this->walletForAdmin($admin),
-                    $part + ($index === 0 ? $reste : 0),
-                    sprintf('TLC-%d-ADMIN', $consultation->getId()),
-                    sprintf('Marge télémédecine — consultation #%d', $consultation->getId()),
-                    $consultation,
-                );
-            }
+            $this->credit(
+                $this->walletForAdmin($admins[0]),
+                $marge,
+                sprintf('TLC-%d-ADMIN', $consultation->getId()),
+                sprintf('Marge télémédecine — consultation #%d', $consultation->getId()),
+                $consultation,
+            );
         }
 
         $centre = $consultation->getEtablissement();

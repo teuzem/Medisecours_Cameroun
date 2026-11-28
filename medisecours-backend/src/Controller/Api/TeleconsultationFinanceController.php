@@ -12,6 +12,7 @@ use App\Entity\TeleconsultationPayoutConfig;
 use App\Entity\TeleconsultationWallet;
 use App\Entity\User;
 use App\Repository\EtablissementEquipeRepository;
+use App\Service\NotificationService;
 use App\Service\PayoutService;
 use App\Service\TeleconsultationRevenueService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -35,6 +36,7 @@ class TeleconsultationFinanceController extends AbstractController
         private readonly TeleconsultationRevenueService $revenue,
         private readonly PayoutService $payouts,
         private readonly EtablissementEquipeRepository $equipeRepository,
+        private readonly NotificationService $notifications,
     ) {
     }
 
@@ -149,6 +151,15 @@ class TeleconsultationFinanceController extends AbstractController
             $payout->setTraiteAt(new \DateTimeImmutable());
         }
         $this->em->flush();
+        if ($payout->getDemandePar() !== null) {
+            $this->notifications->create(
+                $payout->getDemandePar(),
+                'payout_' . strtolower($payout->getStatut()),
+                'Retrait ' . $payout->getStatut(),
+                sprintf('%s FCFA · %s · %s', number_format($payout->getMontant(), 0, ',', ' '), $payout->getProvider(), $payout->getMessage() ?? ''),
+                '/admin/teleconsultation/finance',
+            );
+        }
 
         return $this->json([
             'id' => $payout->getId(),
@@ -268,6 +279,16 @@ class TeleconsultationFinanceController extends AbstractController
         }
         $payout->setTraiteAt(new \DateTimeImmutable())->setMessage('Statut confirmé par ' . $provider);
         $this->em->flush();
+
+        if ($payout->getDemandePar() !== null) {
+            $this->notifications->create(
+                $payout->getDemandePar(),
+                'payout_' . strtolower($payout->getStatut()),
+                'Retrait ' . $payout->getStatut(),
+                sprintf('Votre retrait de %s FCFA a été confirmé par %s.', number_format($payout->getMontant(), 0, ',', ' '), $provider),
+                '/admin/teleconsultation/finance',
+            );
+        }
 
         return $this->json(['ok' => true, 'statut' => $payout->getStatut()]);
     }

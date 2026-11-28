@@ -18,6 +18,8 @@ Ces valeurs doivent être renseignées dans l’onglet **Environment** de chaque
 | `PAYOUT_MTN_MOMO_MODE` | `production` (ou `sandbox`) | Environnement MTN |
 | `PAYOUT_PAWA_PAY_API_KEY`, `PAYOUT_PAWA_PAY_WEBHOOK_SECRET`, `PAYOUT_PAWA_PAY_MODE` | identifiants PawaPay | Retraits PawaPay (MTN/Orange) |
 | `PAYOUT_FLUTTERWAVE_SECRET_KEY`, `PAYOUT_FLUTTERWAVE_MODE` | clé Flutterwave | Transferts de retrait |
+| `TELECONSULTATION_MARGIN_PERCENT` | `10` | Marge plateforme ajoutée au tarif établissement (0–50) |
+| `TELECONSULTATION_MARGIN_CAP_XAF` | `1000` | Plafond de la marge par consultation, en FCFA |
 | `DATABASE_URL` | valeur existante | Inchangée |
 | `JWT_SECRET_KEY` / `JWT_PUBLIC_KEY` | valeurs existantes | Inchangées |
 

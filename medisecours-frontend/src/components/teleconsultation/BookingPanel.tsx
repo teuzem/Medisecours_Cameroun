@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import useSWR from 'swr'
 import { fetcher } from '@/lib/fetcher'
 import api from '@/api/axios'
-import { Clock, Search, SlidersHorizontal, Star, UserRound } from 'lucide-react'
+import { Clock, Search, SlidersHorizontal, Star, UserRound, Users } from 'lucide-react'
 import VerifiedMark from '@/components/ui/VerifiedMark'
 import styles from './Teleconsultation.module.css'
 import type { Booking, Slot } from './types'
@@ -19,7 +19,7 @@ type Doctor = {
   noteMoyenne?: number
   totalAvis?: number
   centres: Array<{ id: number; nom: string; ville?: string; teleconsultation: boolean }>
-  tarifs: Array<{ id: number; centreId: number; centreNom: string; specialite: string; montant: number; dureeMinutes: number }>
+  tarifs: Array<{ id: number; centreId: number; centreNom: string; specialite: string; montant: number; montantTotal?: number; dureeMinutes: number }>
   meetingProviders: string[]
   disponibilitesLabel?: string | null
   verified?: boolean
@@ -53,6 +53,7 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
   const [booking, setBooking] = useState<Booking | null>(null)
   const [paymentUrl, setPaymentUrl] = useState<string | null>(null)
   const [transactionId, setTransactionId] = useState<number | null>(null)
+  const [groupDoctors, setGroupDoctors] = useState<Doctor[]>([])
   const [busy, setBusy] = useState(false)
 
   const { data: centres } = useSWR<Centre[] | { items?: Centre[]; member?: Centre[] }>('/api/carte/etablissements?limit=500', fetcher)
@@ -114,6 +115,33 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
       })
       setBooking(response.data.consultation)
       notify(t('teleconsultation.messages.created'))
+    } catch (error: any) {
+      notify(error?.response?.data?.message ?? t('teleconsultation.messages.error'), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const submitGroup = async () => {
+    const usable = groupDoctors.filter((item) => item.prochainCreneau && item.tarifs[0])
+    if (usable.length < 2) {
+      notify(t('teleconsultation.group.help'), 'error')
+      return
+    }
+    setBusy(true)
+    try {
+      const response = await api.post('/api/teleconsultation/groupes', {
+        consultations: usable.map((item) => ({
+          medecinId: item.id,
+          centreId: item.tarifs[0].centreId,
+          specialite: item.tarifs[0].specialite,
+          debut: item.prochainCreneau,
+          motif: motif || t('teleconsultation.group.title'),
+          meetingProvider: 'JITSI',
+        })),
+      })
+      notify(`${t('teleconsultation.group.title')} · ${response.data.groupeRef}`)
+      setGroupDoctors([])
     } catch (error: any) {
       notify(error?.response?.data?.message ?? t('teleconsultation.messages.error'), 'error')
     } finally {
@@ -271,7 +299,7 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
                   </div>
                   {item.tarifs[0] && (
                     <span className={styles.doctorPrice}>
-                      {new Intl.NumberFormat('fr-CM').format(Math.round(item.tarifs[0].montant * 1.2))} FCFA
+                      {new Intl.NumberFormat('fr-CM').format(item.tarifs[0].montantTotal ?? item.tarifs[0].montant)} FCFA
                       <span>{t('teleconsultation.booking.consultation')}</span>
                     </span>
                   )}
@@ -285,9 +313,14 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
                 <div className={styles.doctorFoot}>
                   <div className={styles.doctorIcons}>
                     {item.meetingProviders.map((provider) => (
-                      <img key={provider} className={provider === 'ZOOM' ? styles.zoomLogo : styles.meetLogo} src={provider === 'ZOOM' ? '/brand/zoom.png' : '/brand/google-meet.svg'} alt="" />
+                      <img key={provider} className={provider === 'ZOOM' ? styles.zoomLogo : styles.meetLogo} src={provider === 'ZOOM' ? '/brand/zoom.png' : provider === 'JITSI' ? '/brand/jitsi.svg' : '/brand/google-meet.svg'} alt="" />
                     ))}
                   </div>
+                  <button type="button" title={t('teleconsultation.group.title')}
+                    className={`${styles.btn} ${styles.btnSmall} ${groupDoctors.some((d) => d.id === item.id) ? styles.btnMint : styles.btnGhost}`}
+                    onClick={() => setGroupDoctors((prev) => prev.some((d) => d.id === item.id) ? prev.filter((d) => d.id !== item.id) : [...prev, item].slice(-5))}>
+                    <Users size={14} aria-hidden="true" />
+                  </button>
                   <button type="button" className={`${styles.btn} ${styles.btnSmall} ${styles.btnMint}`} onClick={() => { setDoctor(item); setBooking(null); setSlot(null); setDate(dateFilter || isoDate(new Date())) }}>
                     {t('teleconsultation.booking.choose')}
                   </button>
@@ -296,10 +329,21 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
             ))}
           </div>
           {!isLoading && doctors.length === 0 && <p className={styles.empty}>{t('teleconsultation.booking.noDoctor')}</p>}
+          {groupDoctors.length > 0 && (
+            <div className={styles.notice} style={{ marginTop: 12 }}>
+              <p className={styles.help}>{t('teleconsultation.group.help')}</p>
+              <p className={styles.help}>{groupDoctors.map((d) => `Dr ${d.prenom} ${d.nom}`).join(' · ')}</p>
+              {groupDoctors.length >= 2 && (
+                <button type="button" className={`${styles.btn} ${styles.btnMint}`} disabled={busy} onClick={() => void submitGroup()}>
+                  {t('teleconsultation.group.create')} ({groupDoctors.length})
+                </button>
+              )}
+            </div>
+          )}
         </>
       ) : (
         <>
-          <p className={styles.success}>Dr {doctor?.prenom} {doctor?.nom} · {tarif?.specialite} · {new Intl.NumberFormat('fr-CM').format(Math.round((tarif?.montant ?? 0) * 1.2))} FCFA (dont 20% de frais plateforme)</p>
+          <p className={styles.success}>Dr {doctor?.prenom} {doctor?.nom} · {tarif?.specialite} · {new Intl.NumberFormat('fr-CM').format(tarif?.montantTotal ?? tarif?.montant ?? 0)} FCFA</p>
           <button type="button" className={`${styles.btn} ${styles.btnSmall} ${styles.btnGhost}`} onClick={reset}>{t('teleconsultation.booking.changeDoctor')}</button>
 
           {!booking ? (

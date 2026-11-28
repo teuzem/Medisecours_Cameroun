@@ -160,6 +160,15 @@ services:
     # makes classes in src/ available to be used as services
   App\:
     resource: '../src/'
+  # Services exposés au script de test end-to-end (tools/e2e_teleconsultation.php).
+  App\Service\TeleconsultationService:
+    public: true
+  App\Service\ConsultationClosureService:
+    public: true
+  App\Service\TeleconsultationRevenueService:
+    public: true
+  App\Service\InvoiceService:
+    public: true
   # Transporteur email reel : Brevo en primaire, Resend en secours automatique
   # quand le quota quotidien Brevo est epuise. Tous les services utilisent
   # MailerInterface inchangee ; Brevo et Resend sont sollicites en HTTP.

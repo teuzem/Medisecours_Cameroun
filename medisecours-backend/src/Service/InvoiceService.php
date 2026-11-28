@@ -53,6 +53,9 @@ final class InvoiceService
             'etablissementPays' => 'Cameroun',
             'etablissementTelephone' => $centre->getTelephone(),
             'etablissementEmail' => $centre->getEmail(),
+            // Alias attendus par l'en-tête du template PDF.
+            'telephone' => $centre->getTelephone(),
+            'email' => $centre->getEmail(),
             'etablissementSiteWeb' => $centre->getSiteWeb(),
             'etablissementStatut' => $centre->getStatut() === 'prive' ? 'Établissement privé' : 'Établissement public',
             'niu' => $centre->getNiu(),
@@ -64,6 +67,7 @@ final class InvoiceService
             'clientTelephone' => $patient->getTelephone(),
             'clientEmail' => $patient->getEmail(),
             'clientNiu' => null,
+            'clientAdresse' => $patient->getQuartier(),
             'lignes' => [[
                 'designation' => $designation,
                 'detail' => $detail,

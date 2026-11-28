@@ -17,7 +17,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  */
 final class PayoutService
 {
-    public const PROVIDERS = ['MTN_MOMO', 'PAWAPAY', 'FLUTTERWAVE', 'MANUAL'];
+    public const PROVIDERS = ['MTN_MOMO', 'ORANGE_MONEY', 'PAWAPAY', 'FLUTTERWAVE', 'MANUAL'];
 
     private const MTN_SANDBOX = 'https://sandbox.momodeveloper.mtn.com';
     private const MTN_PROD = 'https://api.mtn.com';
@@ -43,7 +43,7 @@ final class PayoutService
             'MTN_MOMO' => $this->env('PAYOUT_MTN_MOMO_API_USER') !== ''
                 && $this->env('PAYOUT_MTN_MOMO_API_KEY') !== ''
                 && $this->env('PAYOUT_MTN_MOMO_SUBSCRIPTION_KEY') !== '',
-            'PAWAPAY' => $this->env('PAYOUT_PAWA_PAY_API_KEY') !== '',
+            'PAWAPAY', 'ORANGE_MONEY' => $this->env('PAYOUT_PAWA_PAY_API_KEY') !== '',
             'FLUTTERWAVE' => $this->env('PAYOUT_FLUTTERWAVE_SECRET_KEY') !== '',
             'MANUAL' => true,
             default => false,
@@ -65,6 +65,8 @@ final class PayoutService
         return match ($provider) {
             'MTN_MOMO' => $this->initiateMtn($payout),
             'PAWAPAY' => $this->initiatePawaPay($payout),
+            // Orange Money Cameroun est routé via PawaPay (operatorId ORANGE_CMR).
+            'ORANGE_MONEY' => $this->initiatePawaPay($payout, 'ORANGE_CMR'),
             'FLUTTERWAVE' => $this->initiateFlutterwave($payout),
             default => [
                 'status' => TeleconsultationPayout::STATUT_ENVOYE,
@@ -132,7 +134,7 @@ final class PayoutService
     }
 
     /** @return array{status: string, reference: ?string, message: string} */
-    private function initiatePawaPay(TeleconsultationPayout $payout): array
+    private function initiatePawaPay(TeleconsultationPayout $payout, ?string $forcedOperator = null): array
     {
         $base = $this->env('PAYOUT_PAWA_PAY_MODE') === 'production' ? self::PAWA_PROD : self::PAWA_SANDBOX;
         try {
@@ -151,7 +153,7 @@ final class PayoutService
                     'currency' => 'XAF',
                     'beneficiary' => [
                         'accountNumber' => $this->normalizePhone($payout->getBeneficiaire()),
-                        'operatorId' => str_starts_with($this->normalizePhone($payout->getBeneficiaire()), '65') ? 'ORANGE_CMR' : 'MTN_MOMO_CMR',
+                        'operatorId' => $forcedOperator ?? (str_starts_with($this->normalizePhone($payout->getBeneficiaire()), '65') ? 'ORANGE_CMR' : 'MTN_MOMO_CMR'),
                     ],
                 ],
                 'timeout' => 20,

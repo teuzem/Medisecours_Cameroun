@@ -23,6 +23,7 @@ use App\Service\ConsultationClosureService;
 use App\Service\MeetingService;
 use App\Service\TeleconsultationAvailabilityService;
 use App\Service\TeleconsultationAnalyticsService;
+use App\Service\TeleconsultationRevenueService;
 use App\Service\TeleconsultationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -187,6 +188,7 @@ class TeleconsultationController extends AbstractController
                     'centreNom' => $tarifCentre?->getNom(),
                     'specialite' => $tarif->getSpecialite(),
                     'montant' => $tarif->getMontant(),
+                    'montantTotal' => (int) $tarif->getMontant() + TeleconsultationRevenueService::margeFrom((int) $tarif->getMontant()),
                     'dureeMinutes' => $tarif->getDureeMinutes(),
                 ];
             }
