@@ -5,18 +5,11 @@ import { resolveImgPath } from '../../lib/config'
 
 type Variant = 'user' | 'group' | 'community'
 
-const PALETTE: Array<{ background: string; color: string }> = [
-  { background: '#FCE4EC', color: '#C2185B' },
-  { background: '#E1F5E9', color: '#00A884' },
-  { background: '#E3F2FD', color: '#1976D2' },
-  { background: '#F3E5F5', color: '#8E24AA' },
-  { background: '#FFF3E0', color: '#EF6C00' },
-  { background: '#E8F5E9', color: '#2E7D32' },
-]
+const SINGLE = { background: '#F9D6DF', color: '#B4236F' }
+const COLLECTIVE = { background: '#D9FDD3', color: '#00A884' }
 
-function palette(name?: string) {
-  const sum = (name ?? '').split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)
-  return PALETTE[sum % PALETTE.length]
+function palette(variant: Variant) {
+  return variant === 'user' ? SINGLE : COLLECTIVE
 }
 
 function PersonIcon({ group }: { group?: 'group' | 'community' }) {
@@ -55,9 +48,9 @@ const UserAvatar = memo(function UserAvatar({ user: u, size = 40, className = ''
   variant?: Variant
 }) {
   const [imgErr, setImgErr] = useState(false)
-  const src = u?.photoProfil ? resolveImgPath(u.photoProfil) : null
+  const src = (variant === 'user' ? u?.photoProfil : (u?.groupIcon ?? u?.photoProfil)) ? resolveImgPath(variant === 'user' ? u?.photoProfil : (u?.groupIcon ?? u?.photoProfil)) : null
   const name = u ? `${u.prenom || ''} ${u.nom || ''}`.trim() || String(u.displayName ?? u.titre ?? '') : '?'
-  const tone = palette(name)
+  const tone = palette(variant)
 
   if (variant === 'user' && src && !imgErr) {
     return (

@@ -11,7 +11,7 @@ import {
   ArrowDown, ArrowLeft, BadgeCheck, BarChart3, Bell, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight,
   CalendarDays, Clock, Contact, Copy, Download, Eye, FileText, Flag, Forward, Image as ImageIcon, Info, Link2, Loader2,
   MapPin, MessageCircle, Mic, MoreVertical, Phone, PhoneOff, Pin, Plus, RotateCcw, Search,
-  Send, Smile, Star, Trash2, UserRound, Users, UsersRound, Video, X,
+  Send, Smile, Star, Trash2, UserPlus, UserRound, Users, UsersRound, Video, X,
 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -1073,7 +1073,14 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               <div className={styles.chatHeaderInfo} onClick={() => activeIsGroup ? setGroupInfoOpen(true) : setInfoOpen(true)} style={{ cursor: 'pointer' }}>
                 <div className={styles.chatName}>{activeIsGroup ? (active.titre || t('messaging.group', 'Groupe')) : (() => { const p = peerOf(active, meId); return p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : '' })()}<BadgeCheck size={16} className={styles.tickSeen} /></div>
                 <div className={styles.chatContext}>{activeIsGroup
-                  ? (active.groupDescription || `${active.participants?.length ?? 0} ${t('messaging.members', 'Participants').toLowerCase()}`)
+                  ? (() => {
+                    const names = (active.participants ?? [])
+                      .filter((p) => String(p.id) !== meId)
+                      .map((p) => `${p.prenom ?? ''} ${p.nom ?? ''}`.trim())
+                      .filter(Boolean)
+                    const shown = names.slice(0, 6).join(', ')
+                    return names.length > 6 ? `${shown}…` : (shown || `${active.participants?.length ?? 0} ${t('messaging.members', 'Participants').toLowerCase()}`)
+                  })()
                   : (active.etiquette || active.contexteLabel || active.titre || t('messaging.online', 'En ligne'))}</div>
               </div>
               <button className={styles.iconBtn} title={t('messaging.videoCall', 'Appel vidéo')} onClick={() => active && void startCall(active.id, 'VIDEO')}><Video size={21} /></button>
@@ -1167,7 +1174,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             {(active.type === 'GROUPE' || active.type === 'COMMUNAUTE') && (active as any).shareUrl && (
               <button onClick={() => setInviteGroupFor(active)}
                 style={{ position: 'absolute', right: 22, bottom: showJump ? 138 : 86, zIndex: 5, padding: '7px 12px', borderRadius: 18, border: 'none', background: '#fff', color: '#00a884', boxShadow: '0 3px 12px rgba(0,0,0,.12)', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-                <Link2 size={14} /> {t('messaging.shareGroupLink', 'Partager le lien du groupe')}
+                <UserPlus size={15} /> {t('messaging.groupInfo.invite', 'Inviter au groupe')}
               </button>
             )}
 

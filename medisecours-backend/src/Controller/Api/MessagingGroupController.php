@@ -740,11 +740,16 @@ class MessagingGroupController extends AbstractController
     {
         $viewer = $this->getUser();
         $myRow = $viewer instanceof User ? $this->authorization->findParticipantRow($c, $viewer) : null;
-        $pendingCount = ($myRow?->getRole() === ConversationParticipant::ROLE_MODERATEUR)
-            ? (int) $this->em->getRepository(GroupJoinRequest::class)->count([
-                'conversation' => $c, 'statut' => GroupJoinRequest::STATUT_PENDING,
-            ])
-            : 0;
+        $pendingCount = 0;
+        if ($myRow?->getRole() === ConversationParticipant::ROLE_MODERATEUR) {
+            try {
+                $pendingCount = (int) $this->em->getRepository(GroupJoinRequest::class)->count([
+                    'conversation' => $c, 'statut' => GroupJoinRequest::STATUT_PENDING,
+                ]);
+            } catch (\Throwable) {
+                $pendingCount = 0;
+            }
+        }
 
         return [
             'id' => $c->getId(),
