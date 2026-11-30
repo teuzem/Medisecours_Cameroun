@@ -19,8 +19,7 @@ WORKDIR /app
 # --include=dev ensures devDependencies install even when Coolify sets NODE_ENV=production.
 # Do NOT set NODE_ENV=development here - Next.js requires NODE_ENV=production at build time.
 COPY package.json package-lock.json ./
-RUN npm ci --ignore-scripts --include=dev \
-    && npm rebuild sharp --ignore-scripts=false
+RUN npm ci --include=dev
 
 # NOTE: `--webpack` avoids a Turbopack prerender bug ("useContext null" during
 # prerender of /medecin). Next.js 16 defaults to Turbopack for `next build`;
