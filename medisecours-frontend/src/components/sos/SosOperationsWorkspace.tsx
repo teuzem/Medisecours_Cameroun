@@ -100,6 +100,9 @@ export default function SosOperationsWorkspace({ role }: { role: Role }) {
 
   const list = tab === 'ouvertes' ? ouvertes : mesPrises
   const selected = list.find((item) => item.id === selectedId) ?? list[0] ?? null
+  const peutRelayer = Boolean(selected)
+    && ['EN_COURS', 'VERIFIEE'].includes(selected!.statut)
+    && !selected!.prisEnChargePar
   const position = coords(selected)
   const nextStep = selected ? etapeSuivante(selected) : null
 
@@ -235,7 +238,7 @@ export default function SosOperationsWorkspace({ role }: { role: Role }) {
 
   const timeline: VerificationEvent[] = traces.map((trace) => ({
     id: trace.id,
-    action: trace.action,
+    action: t(`sos.trace.${trace.action}`, { defaultValue: trace.action }),
     detail: typeof trace.details === 'object' && trace.details !== null
       ? Object.entries(trace.details).map(([key, value]) => `${key}: ${String(value)}`).join(' · ')
       : '',
@@ -334,7 +337,7 @@ export default function SosOperationsWorkspace({ role }: { role: Role }) {
                       </div>
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         <StatusBadge status={sos.statut} />
-                        {sos.sireneActive ? <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-red-700"><BellRing className="h-3 w-3" />Sirène</span> : null}
+                        {sos.sireneActive ? <span className="inline-flex animate-pulse items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-semibold text-red-700 dark:bg-red-500/15 dark:text-red-300"><BellRing className="h-3 w-3" />Sirène active</span> : null}
                       </div>
                       <p className="mt-2 line-clamp-2 text-[11px] text-slate-600 dark:text-slate-300">{sos.description || '—'}</p>
                       <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-500">
@@ -418,7 +421,7 @@ export default function SosOperationsWorkspace({ role }: { role: Role }) {
                 </SectionCard>
 
                 <SectionCard title={t('sosOperations.detail.map')} icon={<MapPin className="h-4 w-4" aria-hidden="true" />}>
-                  {position ? <SosMap latitude={position.lat} longitude={position.lng} libelle={selected.nom} />
+                  {position ? <SosMap latitude={position.lat} longitude={position.lng} libelle={selected.etablissement?.nom || selected.nom} sireneActive={selected.sireneActive} statut={selected.statut} />
                     : <p className="rounded-sm border border-dashed border-slate-200 px-4 py-8 text-center text-xs text-slate-500 dark:border-white/10">—</p>}
                 </SectionCard>
               </div>
@@ -532,7 +535,7 @@ export default function SosOperationsWorkspace({ role }: { role: Role }) {
                           <a href={centre.itineraire} target="_blank" rel="noreferrer" className="inline-flex min-h-7 items-center gap-1.5 rounded-sm border border-slate-200 px-2 text-[11px] font-semibold text-slate-600 dark:border-white/10 dark:text-slate-300">
                             <ExternalLink className="h-3 w-3" aria-hidden="true" />{t('sosOperations.detail.itinerary')}
                           </a>
-                          <button type="button" disabled={busy} onClick={() => void run(async () => {
+                          <button type="button" disabled={busy || !peutRelayer} onClick={() => void run(async () => {
                             await api.post(`/api/sos/${selected.id}/relayer-proches`, { etablissementId: centre.id })
                           }, t('sosOperations.toast.relayed'))}
                             className="inline-flex min-h-7 items-center gap-1.5 rounded-sm border border-red-200 px-2 text-[11px] font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-50">
@@ -543,7 +546,7 @@ export default function SosOperationsWorkspace({ role }: { role: Role }) {
                     ))}
                   </div>
                 )}
-                <button type="button" disabled={busy} onClick={() => void run(async () => {
+                <button type="button" disabled={busy || !peutRelayer} onClick={() => void run(async () => {
                   await api.post(`/api/sos/${selected.id}/relayer-proches`)
                 }, t('sosOperations.toast.relayed'))}
                   className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-sm bg-[#7F1726] px-4 text-xs font-semibold text-white transition hover:bg-[#68111e] disabled:opacity-50">

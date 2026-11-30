@@ -9,6 +9,7 @@ import {
   Clock,
   Loader2,
   LocateFixed,
+  Navigation,
   Phone,
   RotateCcw,
   Send,
@@ -46,6 +47,11 @@ interface SuiviSos {
   etablissement: { id: number; nom: string; telephone?: string | null } | null
   prisEnChargePar: string | null
   verifieAt: string | null
+  departAt?: string | null
+  arriveeAt?: string | null
+  patientEmbarqueAt?: string | null
+  remiseAmbulanceAt?: string | null
+  admissionAt?: string | null
   resoluAt: string | null
   createdAt: string
   triageNiveau?: string
@@ -618,9 +624,22 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
       encours: statut === 'EN_PRISE_EN_CHARGE',
       ignore: ['FRAUDULEUSE', 'CLOTUREE', 'VERIFIEE'].includes(statut),
     },
+    ...([
+      ['etapeDepart', suivi?.departAt],
+      ['etapeSurPlace', suivi?.arriveeAt],
+      ['etapeTransport', suivi?.patientEmbarqueAt ?? suivi?.remiseAmbulanceAt],
+    ] as const).filter(([, date]) => Boolean(date)).map(([cle], index) => ({
+      cle,
+      fait: true,
+      icone: Navigation,
+      variante: 'neutre' as const,
+      encours: false,
+      ignore: false,
+      index,
+    })),
     {
       cle: 'tlTerminee',
-      fait: statut === 'TRAITEE',
+      fait: statut === 'TRAITEE' || Boolean(suivi?.admissionAt),
       icone: CheckCircle2,
       encours: false,
       variante: statut === 'FRAUDULEUSE' ? 'erreur' : statut === 'CLOTUREE' ? 'neutre' : undefined,
@@ -786,8 +805,8 @@ export default function SosModal({ open, onClose, position, onLocate, etablissem
               {/* Frise de progression */}
               <ol className="space-y-0">
                 {etapes
-                  .filter((etape) => !etape.ignore)
-                  .map((etape, index, liste) => {
+                  .filter((etape: any) => !etape.ignore)
+                  .map((etape: any, index, liste) => {
                     const Icone = etape.icone
                     return (
                       <li key={etape.cle} className="flex gap-3">

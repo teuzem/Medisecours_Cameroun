@@ -108,11 +108,49 @@ final class SosEmergencyService
             $this->summary($sos), '/sos', $actor, true);
     }
 
-    public function notifyRelayed(DemandeSos $sos, User $actor, CentreDeSante $newCentre): void
+    public function notifyRelayed(DemandeSos $sos, User $actor, CentreDeSante $newCentre, ?CentreDeSante $oldCentre = null): void
     {
         $this->broadcast($sos, 'sos_notification', 'Alerte SOS relayée',
             'Nouveau centre : ' . $newCentre->getNom() . '. ' . $this->summary($sos),
             '/espace-etablissement', $actor, true);
+
+        // Ancien poste : on coupe la sirène immédiatement.
+        if ($oldCentre !== null) {
+            $this->bus->dispatch(new WebSocketNotification(
+                event: 'sos_sirene_stop',
+                payload: ['sosId' => $sos->getId(), 'etablissementId' => $oldCentre->getId()],
+                targetUserIds: $this->teamUserIds($oldCentre),
+            ));
+        }
+        // Nouveau poste : la sirène est réarmée car l'alerte reste vérifiée.
+        $this->bus->dispatch(new WebSocketNotification(
+            event: 'sos_verifiee',
+            payload: [
+                'id' => $sos->getId(), 'sosId' => $sos->getId(),
+                'sireneActive' => $sos->isSireneActive(),
+                'relayee' => true, 'etablissementId' => $newCentre->getId(),
+                'description' => $sos->getDescription(),
+            ],
+            targetUserIds: $this->teamUserIds($newCentre),
+        ));
+    }
+
+    /** @return list<string> */
+    private function teamUserIds(?CentreDeSante $centre): array
+    {
+        if ($centre === null) {
+            return [];
+        }
+        $ids = [];
+        foreach ($this->em->getRepository(EtablissementEquipe::class)->findBy([
+            'etablissement' => $centre, 'statut' => 'ACTIF',
+        ]) as $member) {
+            if ($member instanceof EtablissementEquipe && $member->getUser() !== null) {
+                $ids[] = (string) $member->getUser()->getId();
+            }
+        }
+
+        return array_values(array_unique($ids));
     }
 
     public function notifyProof(DemandeSos $sos, User $actor): void

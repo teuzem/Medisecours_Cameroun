@@ -46,6 +46,8 @@ const ALLOWED_EVENTS = new Set([
   'sos_prise_en_charge',
   'sos_cloturee',
   'sos_relayee',
+  'sos_avancement',
+  'sos_sirene_stop',
   'sos_suivi',
   'sos_admin',
   // Messagerie de santé de type WhatsApp

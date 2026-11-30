@@ -73,6 +73,8 @@ interface NotificationContextValue {
   onlineUsers: Set<string>
   sosAlerte: any | null
   sireneActivee: boolean
+  sirenAudioUnlocked: boolean
+  unlockSirenAudio: () => void
   couperSirene: () => void
   dismissSosAlerte: () => void
   subscribeToSos: (handler: (type: string, payload: any) => void) => () => void
@@ -213,6 +215,10 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const sosHandlers = React.useRef<((type: string, payload: any) => void)[]>([])
   const audioCtxRef = React.useRef<AudioContext | null>(null)
   const sirenNodesRef = React.useRef<{ osc: OscillatorNode; lfo: OscillatorNode; gain: GainNode } | null>(null)
+  const vibrationTimerRef = React.useRef<number | null>(null)
+  const sirenChannelRef = React.useRef<BroadcastChannel | null>(null)
+  const sirenHydratedRef = React.useRef(false)
+  const [sirenAudioUnlocked, setSirenAudioUnlocked] = useState(false)
 
   const subscribeToSos = useCallback((handler: (type: string, payload: any) => void) => {
     sosHandlers.current.push(handler)
@@ -255,16 +261,27 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     } catch { /* audio indisponible */ }
   }, [getAudioCtx])
 
-  const startSiren = useCallback(() => {
-    // La vibration part AVANT l'audio : sur un poste sans sortie sonore (mode
-    // silencieux, WebAudio bloqué), l'alerte doit tout de même être perçue.
+  const vibratePattern = useCallback(() => {
+    try { navigator.vibrate?.([500, 200, 500, 200, 900]) } catch { /* indisponible */ }
+  }, [])
+
+  const startSiren = useCallback((alerte?: any) => {
+    // L'état visuel est positionné AVANT tout audio : même si le navigateur
+    // refuse le son, le bandeau rouge et les ondes restent affichés.
+    setSireneActivee(true)
+    if (alerte) setSosAlerte((prev) => prev ?? { ...alerte, type: 'verifiee' })
+    vibratePattern()
+    if (vibrationTimerRef.current === null) {
+      vibrationTimerRef.current = window.setInterval(vibratePattern, 2600)
+    }
     try {
-      navigator.vibrate?.([400, 200, 400, 200, 800])
-    } catch { /* vibration indisponible */ }
+      sirenChannelRef.current?.postMessage({ type: 'siren-start', alerte: alerte ?? null })
+    } catch { /* broadcast indisponible */ }
 
     if (sirenNodesRef.current) return
     const ctx = getAudioCtx()
     if (!ctx) return
+    if (ctx.state === 'running') setSirenAudioUnlocked(true)
     try {
       const osc = ctx.createOscillator()
       osc.type = 'square'
@@ -275,7 +292,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       const lfoGain = ctx.createGain()
       lfoGain.gain.value = 260
       const gain = ctx.createGain()
-      gain.gain.value = 0.05
+      gain.gain.value = 0.06
       lfo.connect(lfoGain)
       lfoGain.connect(osc.frequency)
       osc.connect(gain)
@@ -283,9 +300,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       osc.start()
       lfo.start()
       sirenNodesRef.current = { osc, lfo, gain }
-      setSireneActivee(true)
-    } catch { /* audio indisponible */ }
-  }, [getAudioCtx])
+    } catch { /* audio indisponible, le visuel reste actif */ }
+  }, [getAudioCtx, vibratePattern])
 
   const stopSiren = useCallback(() => {
     const nodes = sirenNodesRef.current
@@ -305,10 +321,15 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       }
     } catch { /* déjà arrêté */ }
     sirenNodesRef.current = null
+    if (vibrationTimerRef.current !== null) {
+      window.clearInterval(vibrationTimerRef.current)
+      vibrationTimerRef.current = null
+    }
     setSireneActivee(false)
     try {
       navigator.vibrate?.(0)
-    } catch { /* vibration indisponible */ }
+      sirenChannelRef.current?.postMessage({ type: 'siren-stop' })
+    } catch { /* vibration/broadcast indisponible */ }
   }, [])
 
   const couperSirene = useCallback(() => {
@@ -320,20 +341,43 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   // Déverrouillage audio : les navigateurs suspendent un AudioContext tant que
 // l'utilisateur n'a pas interagi avec la page. Sans ce premier geste, la
 // sirène d'une alerte SOS ne se fait pas entendre sur un poste laissé ouvert.
-useEffect(() => {
-  const deverrouiller = () => {
-    const ctx = audioCtxRef.current
-    if (ctx && ctx.state === 'suspended') void ctx.resume().catch(() => undefined)
-    window.removeEventListener('pointerdown', deverrouiller)
-    window.removeEventListener('keydown', deverrouiller)
-  }
-  window.addEventListener('pointerdown', deverrouiller)
-  window.addEventListener('keydown', deverrouiller)
-  return () => {
-    window.removeEventListener('pointerdown', deverrouiller)
-    window.removeEventListener('keydown', deverrouiller)
-  }
-}, [])
+  useEffect(() => {
+    const deverrouiller = () => {
+      const ctx = getAudioCtx()
+      if (ctx?.state === 'running') setSirenAudioUnlocked(true)
+    }
+    const events = ['pointerdown', 'keydown', 'touchend'] as const
+    events.forEach((event) => window.addEventListener(event, deverrouiller, { passive: true }))
+    window.addEventListener('visibilitychange', deverrouiller)
+    return () => {
+      events.forEach((event) => window.removeEventListener(event, deverrouiller))
+      window.removeEventListener('visibilitychange', deverrouiller)
+    }
+  }, [getAudioCtx])
+
+  // Synchronisation entre onglets d'un même poste de secours.
+  useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return
+    const channel = new BroadcastChannel('medisecours-sos')
+    sirenChannelRef.current = channel
+    channel.onmessage = (event: MessageEvent<any>) => {
+      if (event.data?.type === 'siren-start') startSiren(event.data.alerte)
+      if (event.data?.type === 'siren-stop') stopSiren()
+    }
+    return () => { channel.close(); sirenChannelRef.current = null }
+  }, [startSiren, stopSiren])
+
+  // Réhydratation : une page rouverte pendant une sirène active doit la jouer.
+  useEffect(() => {
+    if (sirenHydratedRef.current || !user?.id) return
+    sirenHydratedRef.current = true
+    void api.get('/api/sos/actives').then((response) => {
+      const alertes = response.data?.alertes ?? []
+      if (Array.isArray(alertes) && alertes.length > 0 && alertes[0].sireneActive) {
+        startSiren(alertes[0])
+      }
+    }).catch(() => undefined)
+  }, [user?.id, startSiren])
 
   // Arrêt propre de la sirène au démontage du provider.
   useEffect(() => {
@@ -444,6 +488,16 @@ useEffect(() => {
   // de la page chat (allLoadedMsgs géré par subscribeToMessages).
   // Le compteur unread est mis à jour immédiatement par l'événement WebSocket.
   useWebSocket(user?.id || '', token || '', {
+    onConnected: () => {
+      void api.get('/api/sos/actives').then((response) => {
+        const alertes = response.data?.alertes ?? []
+        if (Array.isArray(alertes) && alertes.some((a: any) => a.sireneActive)) {
+          if (!sirenNodesRef.current) startSiren(alertes[0])
+        } else if (sireneActivee && !sirenNodesRef.current) {
+          stopSiren()
+        }
+      }).catch(() => undefined)
+    },
     onNewMessage: (payload: any) => {
       const messageId = String(payload?.id ?? payload?.['@id'] ?? '')
       if (messageId && receivedMessageIds.current.has(messageId)) return
@@ -563,7 +617,7 @@ useEffect(() => {
     },
     onSosVerifiee: (payload: any) => {
       setSosAlerte({ ...payload, type: 'verifiee' })
-      if (payload?.sireneActive !== false) startSiren()
+      if (payload?.sireneActive !== false) startSiren(payload)
       dispatchSos('sos_verifiee', payload)
     },
     onSosPriseEnCharge: (payload: any) => {
@@ -576,15 +630,24 @@ useEffect(() => {
       setSosAlerte(null)
       dispatchSos('sos_cloturee', payload)
     },
-    // Relais vers un autre établissement : la nouvelle équipe le reçoit
-    // comme une alerte (carillon, sans sirène - le statut ne change pas).
+    // Relais : l'ancien poste coupe la sirène, le nouveau la réarme.
     onSosRelayee: (payload: any) => {
+      stopSiren()
       setSosAlerte({ ...payload, type: 'relayee' })
       playChime()
+      if (payload?.sireneActive !== false && payload?.relayee) {
+        window.setTimeout(() => startSiren(payload), 250)
+      }
       dispatchSos('sos_relayee', payload)
     },
-    // Suivi demandeur/répondant (jamais de sirène ici)
+    onSosSireneStop: (payload: any) => {
+      stopSiren()
+      dispatchSos('sos_sirene_stop', payload)
+    },
+    // Suivi demandeur/répondant : un bip signale les transitions importantes.
     onSosSuivi: (payload: any) => {
+      const statut = String(payload?.statut ?? '')
+      if (['VERIFIEE', 'EN_PRISE_EN_CHARGE', 'ADMISE'].includes(statut)) playChime()
       dispatchSos('sos_suivi', payload)
     },
     // Avancement de l'intervention : les tableaux de bord doivent se
@@ -793,13 +856,19 @@ useEffect(() => {
 
   const msgDisplayCount = msgItems.length
 
+  const unlockSirenAudio = useCallback(() => {
+    const ctx = getAudioCtx()
+    if (ctx?.state === 'suspended') void ctx.resume().then(() => setSirenAudioUnlocked(true)).catch(() => undefined)
+    else if (ctx?.state === 'running') setSirenAudioUnlocked(true)
+  }, [getAudioCtx])
+
   const ctxValue = useMemo(() => ({
     notifications, notifLoading, unreadCount,
     consultationCount: openConsultationCount, pendingConsultationCount, notificationCount,
     openNotif, dismissNotif, clearAllNotifications, closeNotif, notifOpen,
     msgNotifications: msgItems, msgLoading, msgOpen, openMsg, dismissMsg, markConversationAsRead, closeMsg, msgDisplayCount,
     activeConversationId, setActiveConversationId: activateConversation, subscribeToMessages, subscribeToProfileChanges, onlineUsers,
-    sosAlerte, sireneActivee, couperSirene, dismissSosAlerte, subscribeToSos,
+    sosAlerte, sireneActivee, sirenAudioUnlocked, unlockSirenAudio, couperSirene, dismissSosAlerte, subscribeToSos,
   }), [
     notifications, notifLoading, unreadCount,
     openConsultationCount, pendingConsultationCount, notificationCount,
@@ -817,6 +886,8 @@ useEffect(() => {
         alerte={sosAlerte}
         sireneActivee={sireneActivee}
         couperSirene={couperSirene}
+        audioUnlocked={sirenAudioUnlocked}
+        onUnlockAudio={unlockSirenAudio}
         dismiss={dismissSosAlerte}
       />
     </NotificationCtx.Provider>

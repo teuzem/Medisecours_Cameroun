@@ -202,6 +202,7 @@ class TeleconsultationController extends AbstractController
                     $meeting[] = $connection->getProvider();
                 }
             }
+            $meeting = array_values(array_unique($meeting));
             if ($meetingFilter !== '' && !in_array($meetingFilter, $meeting, true)) {
                 continue;
             }

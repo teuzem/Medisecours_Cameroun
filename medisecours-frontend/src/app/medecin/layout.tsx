@@ -5,15 +5,12 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Bell, Menu } from 'lucide-react'
-import { SWRConfig } from 'swr'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../hooks/useAuth'
 import LoadingSpinner from '../../components/ui/LoadingSpinner'
 import MedecinSidebar from '../../components/medecin/MedecinSidebar'
 import MedecinHeader from '../../components/medecin/MedecinHeader'
-import CallProvider from '../../components/messages/CallProvider'
-import { NotificationProvider, useNotification } from '../../contexts/NotificationContext'
-import { swrConfig } from '../../lib/fetcher'
+import { useNotification } from '../../contexts/NotificationContext'
 import { destinationForUser } from '../../lib/auth-routing'
 
 const PAGE_TITLE_KEYS: Record<string, string> = {
@@ -143,13 +140,5 @@ export default function MedecinLayout({ children }: { children: React.ReactNode 
   }
 
   // La messagerie est plein écran : on garde les providers mais pas la coque.
-  return (
-    <NotificationProvider>
-      <SWRConfig value={swrConfig}>
-        <CallProvider>
-          {isMessagingRoute ? children : <MedecinShell>{children}</MedecinShell>}
-        </CallProvider>
-      </SWRConfig>
-    </NotificationProvider>
-  )
+  return isMessagingRoute ? children : <MedecinShell>{children}</MedecinShell>
 }

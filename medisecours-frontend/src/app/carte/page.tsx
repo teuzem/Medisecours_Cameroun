@@ -52,6 +52,7 @@ import MapsPanel from '../../components/carte/MapsPanel'
 import { FacilityVerifiedBadge } from '../../components/carte/FacilityVerifiedBadge'
 import SosModal from '../../components/carte/SosModal'
 import { useToast } from '../../components/ui/Toast'
+import { useNotification } from '../../contexts/NotificationContext'
 import { useAuth } from '../../hooks/useAuth'
 import { useWebSocket } from '../../hooks/useWebSocket'
 import { usePhotoSrc } from '../../hooks/usePhotoSrc'
@@ -287,6 +288,26 @@ export default function CartePage() {
   const accountHref = !isAuthenticated ? '/login' : isStaff ? staffHome : '/profil'
   const { position, accuracy, isManual, setManualPosition, clearManualPosition, error: geoError, loading: locating, locate, watch, stopWatch, isWatching } = useGeolocation()
   const { provider, state: providerState } = useMapProvider()
+  const { subscribeToSos, sireneActivee, sosAlerte } = useNotification()
+  const [sosActif, setSosActif] = useState<{ id: number; latitude?: number; longitude?: number; statut?: string } | null>(null)
+
+  useEffect(() => subscribeToSos((type, payload) => {
+    if (payload?.sireneActive === false && type.includes('cloture')) { setSosActif(null); return }
+    if (payload?.id || payload?.sosId) {
+      setSosActif({
+        id: Number(payload.id ?? payload.sosId),
+        latitude: payload.latitude ?? undefined,
+        longitude: payload.longitude ?? undefined,
+        statut: payload.statut,
+      })
+    }
+  }), [subscribeToSos])
+
+  useEffect(() => {
+    if (sosAlerte?.sireneActive && sosAlerte?.id) {
+      setSosActif({ id: Number(sosAlerte.id), statut: sosAlerte.statut })
+    }
+  }, [sosAlerte])
 
   // Avatar du profil connecté (téléversé ou avatar Google) : s’affiche en
   // haut à droite de la carte et se met à jour en temps réel.
@@ -1407,6 +1428,21 @@ export default function CartePage() {
           <Crosshair className="mt-0.5 h-4 w-4 shrink-0" />
           {t('visitor.carte.adjustHint')}
         </p>
+      )}
+
+      {(sireneActivee || sosActif) && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[1200] flex justify-center px-4">
+          <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-red-200 bg-white/95 px-4 py-3 shadow-xl backdrop-blur dark:border-red-900/40 dark:bg-slate-900/95">
+            <span className="relative flex h-9 w-9 items-center justify-center">
+              <span className="absolute inset-0 animate-ping rounded-full bg-red-500/50" />
+              <span className="relative h-3 w-3 rounded-full bg-red-600 ring-4 ring-red-100 dark:ring-red-900/50" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-red-700 dark:text-red-300">{t('sos.banniereSirene')}</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Alerte SOS #{sosActif?.id ?? sosAlerte?.id}</p>
+            </div>
+          </div>
+        </div>
       )}
 
       <SosModal

@@ -28,7 +28,8 @@
       "vaccinationEnfant": "Child vaccination",
       "securite": "Security",
       "visites": "Visiting hours",
-      "consultationsPresentielles": "In-person consultations"
+      "consultationsPresentielles": "In-person consultations",
+      "teleconsultation": "Teleconsultation"
     },
     "doctor": "Doctor",
     "doctorTitle": "Dr {{name}}",

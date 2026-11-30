@@ -262,6 +262,7 @@
     "banniereSirene": "SIREN ON: EMERGENCY CONFIRMED",
     "banniereSireneDesc": "A doctor is being mobilised: keep this station active.",
     "couperSon": "Mute",
+    "activerSon": "Enable siren sound",
     "fermerBanniere": "Dismiss alert",
     "statut": {
       "EN_COURS": "Verifying",
@@ -285,7 +286,15 @@
       "ARRIVEE_SUR_PLACE": "Arrived on site",
       "PATIENT_A_BORD": "Patient aboard",
       "NOTE_INTERVENTION": "Intervention note",
-      "RELAYE_ETABLISSEMENT": "Alert relayed to another facility"
+      "RELAYE_ETABLISSEMENT": "Alert relayed to another facility",
+      "ITINERAIRE_ENVOYE": "Route sent",
+      "PREUVE_AJOUTEE": "Evidence added",
+      "ADMISSION_ETABLISSEMENT": "Patient admitted",
+      "TRIAGE_CLINIQUE": "Clinical triage recorded",
+      "EQUIPE_SPECIALISEE_DEMANDEE": "Specialized team requested",
+      "EQUIPE_SPECIALISEE_SUR_PLACE": "Specialized team on site",
+      "DETERIORATION_TRANSPORT": "Deterioration during transport",
+      "REMISE_AMBULANCE": "Handover to ambulance"
     },
     "statsEnCours": "In progress",
     "statsTraitees": "Handled",

@@ -15,7 +15,7 @@ class WebSocketNotifier
     public function __construct(
         private readonly HttpClientInterface $httpClient,
         private readonly LoggerInterface $logger,
-        string $wsPublishUrl = 'http://127.0.0.1:8082',
+        string $wsPublishUrl = 'http://127.0.0.1:8081',
         string $wsPublishSecret = '',
     ) {
         $normalizedUrl = rtrim(trim((string) $wsPublishUrl), '/');

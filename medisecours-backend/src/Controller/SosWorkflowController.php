@@ -900,7 +900,7 @@ class SosWorkflowController extends AbstractController
             'ancienEtablissementId' => $ancienCentre?->getId(),
             'etablissement' => ['id' => $cible->getId(), 'nom' => $cible->getNom()],
         ]);
-        $this->emergency->notifyRelayed($sos, $user, $cible);
+        $this->emergency->notifyRelayed($sos, $user, $cible, $ancienCentre);
 
         return new JsonResponse(['sos' => $this->serializeSos($sos, true)]);
     }

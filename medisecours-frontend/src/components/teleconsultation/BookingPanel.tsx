@@ -92,7 +92,7 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
   }, [doctors, centre])
 
   const tarif = doctor?.tarifs.find((item) => (!centre || item.centreId === Number(centre)) && (!service || item.specialite === service))
-  const meetingOptions = doctor?.meetingProviders ?? []
+  const meetingOptions = [...new Set(doctor?.meetingProviders ?? [])]
   const { data: slotsData, isLoading: slotsLoading } = useSWR<{ creneaux: Slot[] }>(
     doctor && tarif ? `/api/teleconsultation/medecins/${doctor.id}/slots?date=${date}&duree=${tarif.dureeMinutes}&centre=${tarif.centreId}&service=${encodeURIComponent(tarif.specialite)}` : null,
     fetcher,
@@ -265,8 +265,8 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
               </button>
               {['JITSI', 'GOOGLE_MEET', 'ZOOM'].map((provider) => (
                 <button key={provider} type="button" className={`${styles.chip}${meetingFilter === provider ? ` ${styles.chipActive}` : ''}`} onClick={() => setMeetingFilter(provider)}>
-                  <img className={provider === 'ZOOM' ? styles.zoomLogo : styles.meetLogo} src={provider === 'ZOOM' ? '/brand/zoom.png' : '/brand/google-meet.svg'} alt="" />
-                  {t(`teleconsultation.meeting.${provider === 'ZOOM' ? 'zoom' : 'google'}`)}
+                  <img className={provider === 'ZOOM' ? styles.zoomLogo : styles.meetLogo} src={provider === 'ZOOM' ? '/brand/zoom.png' : provider === 'JITSI' ? '/brand/jitsi.svg' : '/brand/google-meet.svg'} alt="" />
+                  {t(`teleconsultation.meeting.${provider === 'ZOOM' ? 'zoom' : provider === 'JITSI' ? 'jitsi' : 'google'}`)}
                 </button>
               ))}
             </div>
@@ -312,14 +312,20 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
                 </div>
                 <div className={styles.doctorFoot}>
                   <div className={styles.doctorIcons}>
-                    {item.meetingProviders.map((provider) => (
-                      <img key={provider} className={provider === 'ZOOM' ? styles.zoomLogo : styles.meetLogo} src={provider === 'ZOOM' ? '/brand/zoom.png' : provider === 'JITSI' ? '/brand/jitsi.svg' : '/brand/google-meet.svg'} alt="" />
+                    {[...new Set(item.meetingProviders)].map((provider) => (
+                      <img
+                        key={provider}
+                        className={provider === 'ZOOM' ? styles.cardProviderLogoZoom : styles.cardProviderLogo}
+                        src={provider === 'ZOOM' ? '/brand/zoom.png' : provider === 'JITSI' ? '/brand/jitsi.svg' : '/brand/google-meet.svg'}
+                        alt={t(`teleconsultation.meeting.${provider === 'ZOOM' ? 'zoom' : provider === 'JITSI' ? 'jitsi' : 'google'}`) as string}
+                      />
                     ))}
                   </div>
-                  <button type="button" title={t('teleconsultation.group.title')}
-                    className={`${styles.btn} ${styles.btnSmall} ${groupDoctors.some((d) => d.id === item.id) ? styles.btnMint : styles.btnGhost}`}
+                  <button type="button" aria-label={t('teleconsultation.group.title') as string}
+                    className={`${styles.btn} ${styles.btnSmall} ${styles.groupBtn} ${groupDoctors.some((d) => d.id === item.id) ? styles.btnMint : styles.btnGhost}`}
                     onClick={() => setGroupDoctors((prev) => prev.some((d) => d.id === item.id) ? prev.filter((d) => d.id !== item.id) : [...prev, item].slice(-5))}>
                     <Users size={14} aria-hidden="true" />
+                    <span className={styles.groupBtnLabel}>{t('teleconsultation.group.short')}</span>
                   </button>
                   <button type="button" className={`${styles.btn} ${styles.btnSmall} ${styles.btnMint}`} onClick={() => { setDoctor(item); setBooking(null); setSlot(null); setDate(dateFilter || isoDate(new Date())) }}>
                     {t('teleconsultation.booking.choose')}
@@ -373,7 +379,7 @@ export default function BookingPanel({ notify }: { notify: (message: string, kin
                   {meetingOptions.map((provider) => (
                     <label key={provider} className={`${styles.provider}${meetingProvider === provider ? ` ${styles.providerActive}` : ''}`}>
                       <input type="radio" checked={meetingProvider === provider} onChange={() => setMeetingProvider(provider)} />
-                      <img className={provider === 'ZOOM' ? styles.zoomLogo : styles.meetLogo} src={provider === 'ZOOM' ? '/brand/zoom.png' : provider === 'JITSI' ? '/brand/jitsi.svg' : '/brand/google-meet.svg'} alt="" />
+                      <img className={provider === 'ZOOM' ? styles.zoomLogo : styles.meetLogo} src={provider === 'ZOOM' ? '/brand/zoom.png' : provider === 'JITSI' ? '/brand/jitsi.svg' : '/brand/google-meet.svg'} alt={t(`teleconsultation.meeting.${provider === 'ZOOM' ? 'zoom' : provider === 'JITSI' ? 'jitsi' : 'google'}`) as string} />
                       <span>{t(`teleconsultation.meeting.${provider === 'ZOOM' ? 'zoom' : provider === 'JITSI' ? 'jitsi' : 'google'}`)}</span>
                     </label>
                   ))}

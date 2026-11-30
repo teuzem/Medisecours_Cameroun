@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic'
 import { useTranslation } from 'react-i18next'
 import { MapPin, Navigation, Send, Share2, TriangleAlert } from 'lucide-react'
+import { normalizeSosCoord } from '../../lib/sosCoords'
 
 /**
  * Leaflet manipule `window` : chargé côté client uniquement, comme la carte
@@ -35,16 +36,22 @@ export function SosPosition({
   nom,
   telephone,
   etablissement,
+  sireneActive,
+  statut,
 }: {
-  latitude: number | null
-  longitude: number | null
+  latitude: unknown
+  longitude: unknown
   nom?: string | null
   telephone?: string | null
   etablissement?: string | null
+  sireneActive?: boolean
+  statut?: string | null
 }) {
   const { t } = useTranslation()
+  const lat = normalizeSosCoord(latitude)
+  const lng = normalizeSosCoord(longitude)
 
-  if (latitude == null || longitude == null) {
+  if (lat === null || lng === null) {
     return (
       <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
         <TriangleAlert className="h-3.5 w-3.5" />
@@ -53,20 +60,20 @@ export function SosPosition({
     )
   }
 
-  const itineraire = lienItineraire(latitude, longitude)
-  const message = `${t('sos.partageMessage', { nom: nom || t('sos.anonyme'), lat: latitude.toFixed(5), lng: longitude.toFixed(5) })} ${itineraire}`
+  const itineraire = lienItineraire(lat, lng)
+  const message = `${t('sos.partageMessage', { nom: nom || t('sos.anonyme'), lat: lat.toFixed(5), lng: lng.toFixed(5) })} ${itineraire}`
   const whatsapp = `https://wa.me/?text=${encodeURIComponent(message)}`
   const sms = `sms:${telephone ?? ''}?body=${encodeURIComponent(message)}`
 
   return (
     <div className="space-y-2">
-      <SosMap latitude={latitude} longitude={longitude} libelle={etablissement || nom || undefined} />
+      <SosMap latitude={lat} longitude={lng} libelle={etablissement || nom || undefined} sireneActive={sireneActive} statut={statut} />
 
       {/* Une seule ligne : coordonnées à gauche, actions de terrain à droite. */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className="inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums text-slate-500 dark:text-slate-400">
           <MapPin className="h-4 w-4 text-red-500" />
-          {latitude.toFixed(5)}, {longitude.toFixed(5)}
+          {lat.toFixed(5)}, {lng.toFixed(5)}
         </span>
 
         <div className="ml-auto flex flex-wrap items-center gap-2">

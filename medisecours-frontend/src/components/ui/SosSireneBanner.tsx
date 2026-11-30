@@ -1,6 +1,6 @@
 'use client'
 
-import { BellRing, Siren, VolumeX, X } from 'lucide-react'
+import { BellRing, Siren, Volume2, VolumeX, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 interface SosSireneBannerProps {
@@ -16,6 +16,8 @@ interface SosSireneBannerProps {
   } | null
   sireneActivee: boolean
   couperSirene: () => void
+  audioUnlocked?: boolean
+  onUnlockAudio?: () => void
   dismiss: () => void
 }
 
@@ -26,7 +28,7 @@ interface SosSireneBannerProps {
  * Réservée aux postes de l'établissement : le routage WebSocket n'envoie
  * ces événements qu'à l'équipe ciblée.
  */
-export default function SosSireneBanner({ alerte, sireneActivee, couperSirene, dismiss }: SosSireneBannerProps) {
+export default function SosSireneBanner({ alerte, sireneActivee, couperSirene, audioUnlocked, onUnlockAudio, dismiss }: SosSireneBannerProps) {
   const { t } = useTranslation()
 
   if (!sireneActivee && !alerte) return null
@@ -62,6 +64,13 @@ export default function SosSireneBanner({ alerte, sireneActivee, couperSirene, d
           <p className="truncate text-sm font-semibold ">{titre}</p>
           <p className="truncate text-xs font-medium text-white/85">{desc}</p>
         </div>
+        {enSirene && audioUnlocked === false && (
+          <button type="button" onClick={onUnlockAudio}
+            className="flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50">
+            <Volume2 className="h-3.5 w-3.5" />
+            {t('sos.activerSon')}
+          </button>
+        )}
         {enSirene && (
           <button
             type="button"

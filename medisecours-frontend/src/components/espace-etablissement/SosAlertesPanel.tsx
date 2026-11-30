@@ -25,6 +25,7 @@ import { useNotification } from '../../contexts/NotificationContext'
 import { useToast } from '../ui/Toast'
 import { SosPosition } from '../sos/SosPosition'
 import { SosPreuve } from '../sos/SosPreuve'
+import { normalizeSosCoord } from '../../lib/sosCoords'
 
 interface SosItem {
   id: number
@@ -88,10 +89,9 @@ const TEINTE_GRAVITE: Record<string, string> = {
   CRITIQUE: 'text-red-700 dark:text-red-400',
 }
 
-function coordonnee(value: number | number[] | null): number | null {
-  if (typeof value === 'number') return value
-  if (Array.isArray(value) && typeof value[0] === 'number') return value[0]
-  return null
+function coordonnee(value: number | number[] | null, index = 0): number | null {
+  if (Array.isArray(value)) return normalizeSosCoord(value[index] ?? value[0])
+  return normalizeSosCoord(value)
 }
 
 function heureRelative(iso: string | null, locale: string): string {
@@ -340,7 +340,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
     const estOuverte = STATUTS_OUVERTS.includes(sos.statut)
     const surlignee = sosAlerte?.id === sos.id && estOuverte
     const lat = coordonnee(sos.latitude)
-    const lng = coordonnee(sos.longitude)
+    const lng = coordonnee(sos.longitude, 1)
     const detail = expandId === sos.id
 
     return (
@@ -382,7 +382,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
             </span>
           ) : null}
           {sos.sireneActive && (
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
+            <span className="inline-flex animate-pulse items-center gap-1.5 rounded-md bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
               <BellRing className="h-3.5 w-3.5" />
               {t('sos.sireneActiveLabel')}
             </span>
@@ -441,7 +441,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
           <>
             {/* Position : carte réelle + actions de terrain sur une seule ligne */}
             <div className="px-5 pt-3.5">
-              <SosPosition latitude={lat} longitude={lng} nom={sos.nom} telephone={sos.telephone} />
+              <SosPosition latitude={lat} longitude={lng} nom={sos.nom} telephone={sos.telephone} etablissement={sos.etablissement?.nom} sireneActive={sos.sireneActive} statut={sos.statut} />
             </div>
 
             {/* Preuve */}

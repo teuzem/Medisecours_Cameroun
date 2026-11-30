@@ -262,6 +262,7 @@
     "banniereSirene": "SIRÈNE ACTIVE : URGENCE CONFIRMÉE",
     "banniereSireneDesc": "Un médecin sera mobilisé : ne désactivez pas ce poste.",
     "couperSon": "Couper le son",
+    "activerSon": "Activer la sirène sonore",
     "fermerBanniere": "Masquer l'alerte",
     "statut": {
       "EN_COURS": "En vérification",
@@ -285,7 +286,15 @@
       "ARRIVEE_SUR_PLACE": "Arrivée sur place",
       "PATIENT_A_BORD": "Patient embarqué",
       "NOTE_INTERVENTION": "Note d’intervention",
-      "RELAYE_ETABLISSEMENT": "Alerte relayée vers un autre établissement"
+      "RELAYE_ETABLISSEMENT": "Alerte relayée vers un autre établissement",
+      "ITINERAIRE_ENVOYE": "Itinéraire envoyé",
+      "PREUVE_AJOUTEE": "Preuve ajoutée",
+      "ADMISSION_ETABLISSEMENT": "Patient admis à l'établissement",
+      "TRIAGE_CLINIQUE": "Triage clinique enregistré",
+      "EQUIPE_SPECIALISEE_DEMANDEE": "Équipe spécialisée demandée",
+      "EQUIPE_SPECIALISEE_SUR_PLACE": "Équipe spécialisée sur place",
+      "DETERIORATION_TRANSPORT": "Détérioration pendant le transport",
+      "REMISE_AMBULANCE": "Remise à l'ambulance"
     },
     "statsEnCours": "En cours",
     "statsTraitees": "Traitées",

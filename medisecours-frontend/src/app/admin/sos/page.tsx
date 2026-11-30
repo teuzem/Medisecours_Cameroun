@@ -605,7 +605,7 @@ export default function AdminSosPage() {
                   {alerte.urgenceVitale && <span className="font-semibold text-red-600 dark:text-red-400">{t('admin.sos.urgenceVitale')}</span>}
                 </div>
 
-                <SosPosition latitude={alerte.latitude} longitude={alerte.longitude} nom={alerte.nom} telephone={alerte.telephone} />
+                <SosPosition latitude={alerte.latitude} longitude={alerte.longitude} nom={alerte.nom} telephone={alerte.telephone} etablissement={alerte.etablissement?.nom} sireneActive={alerte.sireneActive} statut={alerte.statut} />
               </li>
             ))}
           </ul>

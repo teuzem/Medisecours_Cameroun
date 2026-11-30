@@ -88,8 +88,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       <StableGoogleProvider>
         <AuthProvider key={currentLang}>
           <ToastProvider>
-            {/* The medecin layout mounts its own provider; nesting would open a second socket. */}
-            {isMedecinRoute ? content : <NotificationProvider><CallProvider>{content}</CallProvider></NotificationProvider>}
+            <NotificationProvider><CallProvider>{content}</CallProvider></NotificationProvider>
           </ToastProvider>
         </AuthProvider>
       </StableGoogleProvider>

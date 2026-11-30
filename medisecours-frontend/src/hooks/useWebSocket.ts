@@ -76,6 +76,7 @@ export function useWebSocket(userId: string, token: string | null, handlers: {
   onSosPriseEnCharge?: (data: any) => void
   onSosCloturee?: (data: any) => void
   onSosRelayee?: (data: any) => void
+  onSosSireneStop?: (data: any) => void
   onSosSuivi?: (data: any) => void
   onSosAvancement?: (data: any) => void
   /** Canal du centre de contrôle admin : jamais de sirène, juste un rafraîchissement. */
@@ -203,6 +204,7 @@ export function useWebSocket(userId: string, token: string | null, handlers: {
           if (evt === 'sos_prise_en_charge' && h.onSosPriseEnCharge) h.onSosPriseEnCharge(payload)
           if (evt === 'sos_cloturee' && h.onSosCloturee) h.onSosCloturee(payload)
           if (evt === 'sos_relayee' && h.onSosRelayee) h.onSosRelayee(payload)
+          if (evt === 'sos_sirene_stop' && h.onSosSireneStop) h.onSosSireneStop(payload)
           if (evt === 'sos_suivi' && h.onSosSuivi) h.onSosSuivi(payload)
           if (evt === 'sos_avancement' && h.onSosAvancement) h.onSosAvancement(payload)
           if (evt === 'sos_admin' && h.onSosAdmin) h.onSosAdmin(payload)

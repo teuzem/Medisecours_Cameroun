@@ -9,6 +9,7 @@ use App\Entity\DemandeSos;
 use App\Entity\SosTrace;
 use App\Entity\User;
 use App\Repository\DemandeSosRepository;
+use App\Repository\EtablissementEquipeRepository;
 use App\Service\SosClinicalTriageService;
 use App\Service\SosEmergencyService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -31,6 +32,7 @@ class SosDispatchController extends AbstractController
         private readonly DemandeSosRepository $sosRepository,
         private readonly SosEmergencyService $emergency,
         private readonly SosClinicalTriageService $triage,
+        private readonly EtablissementEquipeRepository $equipeRepository,
     ) {
     }
 
@@ -55,6 +57,7 @@ class SosDispatchController extends AbstractController
     {
         $user = $this->requireUser();
         $sos = $this->findSos($id);
+        $this->assertCanInteract($user, $sos);
         $result = $this->emergency->sendItinerary($sos, $user);
 
         return new JsonResponse(['ok' => true, ...$result]);
@@ -109,6 +112,7 @@ class SosDispatchController extends AbstractController
     {
         $user = $this->requireUser();
         $sos = $this->findSos($id);
+        $this->assertCanInteract($user, $sos);
         if (!in_array($sos->getStatut(), ['EN_COURS', 'VERIFIEE'], true) || $sos->getPrisEnChargePar()) {
             throw new BadRequestHttpException('Seule une alerte en attente peut être relayée.');
         }
@@ -143,7 +147,7 @@ class SosDispatchController extends AbstractController
                 'distanceKm' => $this->distanceOf($proches, $cibleId),
             ]));
         $this->em->flush();
-        $this->emergency->notifyRelayed($sos, $user, $centre);
+        $this->emergency->notifyRelayed($sos, $user, $centre, $ancien);
         $this->emergency->sendItinerary($sos, $user);
 
         return new JsonResponse(['sos' => $this->serialize($sos), 'etablissement' => [
@@ -274,6 +278,42 @@ class SosDispatchController extends AbstractController
         return new JsonResponse(['ok' => true, 'sos' => $this->serialize($sos)]);
     }
 
+    /**
+     * Alertes avec sirène active visibles par l'utilisateur courant.
+     * Utilisée au montage du frontend pour réhydrater le bandeau et le son
+     * après un rechargement de page ou une reconnexion WebSocket.
+     */
+    #[Route('/api/sos/actives', name: 'api_sos_actives', methods: ['GET'])]
+    public function activeAlerts(): JsonResponse
+    {
+        $user = $this->requireUser();
+        $rows = $this->sosRepository->findBy(['sireneActive' => true], ['createdAt' => 'DESC'], 50);
+        $mine = array_values(array_filter($rows, function (DemandeSos $sos) use ($user): bool {
+            if (in_array('ROLE_ADMIN', $user->getRoles(), true)) {
+                return true;
+            }
+            if ($sos->getPrisEnChargePar()?->getId() === $user->getId()) {
+                return true;
+            }
+            $centre = $sos->getEtablissement();
+
+            return $centre !== null && $this->equipeRepository->canManage($user, $centre);
+        }));
+
+        return new JsonResponse(['alertes' => array_map(static fn (DemandeSos $sos): array => [
+            'id' => $sos->getId(),
+            'statut' => $sos->getStatut(),
+            'description' => $sos->getDescription(),
+            'latitude' => $sos->getLatitude(),
+            'longitude' => $sos->getLongitude(),
+            'sireneActive' => $sos->isSireneActive(),
+            'etablissement' => $sos->getEtablissement() ? [
+                'id' => $sos->getEtablissement()->getId(),
+                'nom' => $sos->getEtablissement()->getNom(),
+            ] : null,
+        ], $mine)]);
+    }
+
     #[Route('/api/sos/mes-alertes', name: 'api_sos_mes_alertes', methods: ['GET'])]
     public function myAlerts(): JsonResponse
     {
@@ -294,6 +334,21 @@ class SosDispatchController extends AbstractController
             throw new AccessDeniedHttpException('Authentification requise.');
         }
         return $user;
+    }
+
+    /** Les actions de terrain sont réservées aux managers, répondants et admins. */
+    private function assertCanInteract(User $user, DemandeSos $sos): void
+    {
+        if (in_array('ROLE_ADMIN', $user->getRoles(), true)
+            || $user->getId() === $sos->getPrisEnChargePar()?->getId()) {
+            return;
+        }
+        $centre = $sos->getEtablissement();
+        if ($centre !== null && $this->equipeRepository->canManage($user, $centre)) {
+            return;
+        }
+
+        throw new AccessDeniedHttpException('Action réservée à l’équipe de cet établissement ou au répondant.');
     }
 
     private function findSos(int $id): DemandeSos
