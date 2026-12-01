@@ -17,6 +17,7 @@ import {
   type AlerteSos, type SosTraceRow,
 } from '@/lib/sosWorkflow'
 import { FieldLabel, SectionCard, StatTile, Timeline, fieldClass } from '../verification/ui'
+import TooltipInfo from '../ui/TooltipInfo'
 import SosMap from './SosMap'
 import { SosPreuve } from './SosPreuve'
 import type { VerificationEvent } from '../verification/types'
@@ -373,9 +374,11 @@ export default function SosOperationsWorkspace({ role }: { role: Role }) {
                     [t('sosOperations.detail.facility'), selected.etablissement?.nom || '—'],
                     [t('sosOperations.detail.role'), selected.priseEnChargeType || '—'],
                   ].map(([label, value]) => (
-                    <div key={label} className="rounded-sm bg-slate-50 px-3 py-2 dark:bg-white/5">
+                    <div key={label} className="rounded-sm bg-slate-50 px-3 py-2 dark:bg-white/5" title={`${label} : ${value}`}>
                       <p className="text-[11px] font-semibold text-slate-500">{label}</p>
-                      <p className="mt-0.5 truncate text-sm font-semibold text-slate-800 dark:text-white">{value}</p>
+                      <TooltipInfo text={value} className="mt-0.5 w-full">
+                        <p className="truncate text-sm font-semibold text-slate-800 dark:text-white">{value}</p>
+                      </TooltipInfo>
                     </div>
                   ))}
                 </div>

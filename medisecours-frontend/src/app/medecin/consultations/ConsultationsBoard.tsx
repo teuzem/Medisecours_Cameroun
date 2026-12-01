@@ -260,7 +260,7 @@ export default function MedecinConsultationsPage() {
                   <div className="medecin-consultation-details">
                     <div className="medecin-consultation-detail-item" style={{ gridColumn: 'span 2' }}>
                       <span className="medecin-consultation-detail-label">{t('consultations.reason')}</span>
-                      <span className="medecin-consultation-detail-value truncate">
+                      <span title={c.motif || t('common.none')} className="medecin-consultation-detail-value truncate">
                         {c.motif || t('common.none')}
                       </span>
                     </div>

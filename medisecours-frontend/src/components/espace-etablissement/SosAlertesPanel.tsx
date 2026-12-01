@@ -397,7 +397,7 @@ export default function SosAlertesPanel({ centreId }: { centreId: number }) {
 
         {/* Titre + identité */}
         <div className="px-5 pt-2">
-          <p className={`font-semibold leading-snug text-slate-900 dark:text-white ${estOuverte ? 'text-base' : 'truncate text-[15px]'}`}>
+          <p title={sos.description || t('sos.pasDescription')} className={`font-semibold leading-snug text-slate-900 dark:text-white ${estOuverte ? 'text-base' : 'truncate text-[15px]'}`}>
             {sos.description || <span className="font-normal text-slate-400">{t('sos.pasDescription')}</span>}
           </p>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500 dark:text-slate-400">

@@ -68,7 +68,7 @@ final class ConsultationClosureService
             $this->emailService->sendClosingEmail($consultation, $prescription ?: null);
         } catch (\Throwable $exception) {
             // L'email ne bloque jamais la clôture : le rapport reste visible dans l'application.
-            $this->logger->error('Échec envoi email de clôture après téléconsultation.', [
+            $this->logger->error('Échec envoi email de clôture de consultation.', [
                 'consultation' => $consultation->getId(),
                 'message' => $exception->getMessage(),
             ]);
@@ -84,10 +84,16 @@ final class ConsultationClosureService
             return;
         }
 
-        $dossier = $this->em->getRepository(DossierMedical::class)->findOneBy([
-            'centre' => $centre,
-            'patient' => $patient,
-        ]);
+        // On conserve le dossier d'origine (orientation depuis les soins) : le
+        // rechercher uniquement par (centre, patient) pouvait rattacher la
+        // consultation à un autre dossier du même patient.
+        $dossier = $consultation->getDossier();
+        if (!$dossier instanceof DossierMedical) {
+            $dossier = $this->em->getRepository(DossierMedical::class)->findOneBy([
+                'centre' => $centre,
+                'patient' => $patient,
+            ]);
+        }
         if ($dossier === null) {
             $dossier = (new DossierMedical())
                 ->setCentre($centre)
@@ -111,7 +117,8 @@ final class ConsultationClosureService
             ->setPatient($patient)
             ->setCentre($centre)
             ->setType(DossierEvenement::TYPE_CONSULTATION)
-            ->setTitre('Téléconsultation médicale')
+            ->setTitre($consultation->getMode() === Consultation::MODE_TELECONSULTATION
+                ? 'Téléconsultation médicale' : 'Consultation présentielle')
             ->setDetails([
                 'consultationId' => $consultation->getId(),
                 'motif' => $consultation->getMotif(),

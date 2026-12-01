@@ -13,6 +13,7 @@ import api from '@/api/axios'
 import { useNotification } from '@/contexts/NotificationContext'
 import { FieldLabel, SectionCard, StatTile, Timeline, fieldClass } from '../verification/ui'
 import type { VerificationEvent } from '../verification/types'
+import TooltipInfo from '../ui/TooltipInfo'
 
 type Role = 'medecin' | 'patient' | 'personnel' | 'manager' | 'admin'
 
@@ -145,13 +146,14 @@ export default function ConsultationFlowWorkspace({ role }: { role: Role }) {
       await action()
       setMessage({ ok: true, text: success })
       await load()
+      if (selectedId !== null) await loadDetail(selectedId)
     } catch (error) {
       const data = (error as { response?: { data?: { detail?: string; message?: string } } })?.response?.data
       setMessage({ ok: false, text: data?.detail || data?.message || t('consultationFlow.toast.error') })
     } finally {
       setBusy(false)
     }
-  }, [load, t])
+  }, [load, loadDetail, selectedId, t])
 
   const refer = () => {
     if (!dossierId) return
@@ -346,12 +348,16 @@ export default function ConsultationFlowWorkspace({ role }: { role: Role }) {
                         ? 'border-mint-300 bg-mint-50/70 dark:border-mint-500/40 dark:bg-mint-500/10'
                         : 'border-slate-200 bg-white hover:border-mint-200 dark:border-white/10 dark:bg-white/5'}`}>
                       <div className="flex items-start justify-between gap-2">
-                        <p className="min-w-0 truncate text-sm font-semibold text-[#0F2C52] dark:text-white">{c.patient?.nom || `Consultation #${c.id}`}</p>
+                        <TooltipInfo text={c.patient?.nom || `Consultation #${c.id}`} className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-[#0F2C52] dark:text-white">{c.patient?.nom || `Consultation #${c.id}`}</p>
+                        </TooltipInfo>
                         <span className={`shrink-0 rounded-sm border px-2 py-0.5 text-[10px] font-semibold ${STATUT_COLOR[c.statut] ?? STATUT_COLOR.OUVERTE}`}>
                           {t(`consultationFlow.status.${c.statut}`)}
                         </span>
                       </div>
-                      <p className="mt-1 truncate text-[11px] text-slate-600 dark:text-slate-300">{c.specialite || '—'} · {c.motif || '—'}</p>
+                      <TooltipInfo text={`${c.specialite || '—'} · ${c.motif || '—'}`} className="mt-1 w-full">
+                        <p className="truncate text-[11px] text-slate-600 dark:text-slate-300">{c.specialite || '—'} · {c.motif || '—'}</p>
+                      </TooltipInfo>
                       <p className="mt-2 flex flex-wrap items-center gap-x-3 text-[10px] text-slate-500">
                         <span className="inline-flex items-center gap-1"><CalendarDays className="h-3 w-3" />{dateLabel(c.createdAt)}</span>
                         {c.dossierId ? <span className="inline-flex items-center gap-1"><FileText className="h-3 w-3" />#{c.dossierId}</span> : null}
@@ -387,9 +393,11 @@ export default function ConsultationFlowWorkspace({ role }: { role: Role }) {
                     [t('consultationFlow.fields.source'), current.sourceOrientation || '—'],
                     [t('consultationFlow.fields.created'), dateLabel(current.createdAt)],
                   ].map(([label, value]) => (
-                    <div key={label} className="rounded-sm bg-slate-50 px-3 py-2 dark:bg-white/5">
+                    <div key={label} className="rounded-sm bg-slate-50 px-3 py-2 dark:bg-white/5" title={`${label} : ${value}`}>
                       <p className="text-[11px] font-semibold text-slate-500">{label}</p>
-                      <p className="mt-0.5 truncate text-sm font-semibold text-slate-800 dark:text-white">{value}</p>
+                      <TooltipInfo text={value} className="mt-0.5 w-full">
+                        <p className="truncate text-sm font-semibold text-slate-800 dark:text-white">{value}</p>
+                      </TooltipInfo>
                     </div>
                   ))}
                 </div>
@@ -433,20 +441,22 @@ export default function ConsultationFlowWorkspace({ role }: { role: Role }) {
                 </div>
               </SectionCard>
 
-              {(role === 'medecin' || role === 'patient') && current.statut === 'EN_COURS' ? (
+              {['EN_COURS', 'TERMINEE'].includes(current.statut) ? (
                 <SectionCard title={t('consultationFlow.fields.compteRendu')} icon={<ClipboardList className="h-4 w-4" />} accent="mint">
-                  {role === 'medecin' ? (
+                  {role === 'medecin' && current.statut === 'EN_COURS' ? (
                     <>
                       <textarea value={compteRendu} onChange={(event) => setCompteRendu(event.target.value)} rows={7}
                         placeholder={t('consultationFlow.fields.compteRendu')}
-                        className={`${fieldClass} h-auto resize-none py-3`} />
+                        className={`${fieldClass} min-h-[160px] resize-none py-3`} />
                       <button type="button" disabled={busy || !compteRendu.trim()} onClick={() => finish(current.id)}
                         className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-sm bg-[#0F2C52] px-4 text-sm font-semibold text-white transition hover:bg-[#0a2444] disabled:opacity-50">
                         <CheckCircle2 className="h-4 w-4" />{t('consultationFlow.action.finish')}
                       </button>
                     </>
                   ) : (
-                    <p className="text-sm text-slate-600 dark:text-slate-300">{current.compteRendu || t('consultationFlow.detail.noReport')}</p>
+                    <p className="whitespace-pre-wrap break-words text-sm leading-6 text-slate-600 dark:text-slate-300">
+                      {current.compteRendu || t('consultationFlow.detail.noReport')}
+                    </p>
                   )}
                 </SectionCard>
               ) : null}

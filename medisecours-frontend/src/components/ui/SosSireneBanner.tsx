@@ -61,8 +61,8 @@ export default function SosSireneBanner({ alerte, sireneActivee, couperSirene, a
           {enSirene ? <Siren className="h-5 w-5" /> : <BellRing className="h-5 w-5" />}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold ">{titre}</p>
-          <p className="truncate text-xs font-medium text-white/85">{desc}</p>
+          <p className="truncate text-sm font-semibold" title={titre}>{titre}</p>
+          <p className="truncate text-xs font-medium text-white/85" title={desc}>{desc}</p>
         </div>
         {enSirene && audioUnlocked === false && (
           <button type="button" onClick={onUnlockAudio}

@@ -804,7 +804,7 @@ export default function PatientConsultationsPage() {
                             </span>
                           )}
                         </div>
-                        <h3 className="mt-3 line-clamp-2 font-display text-lg font-semibold leading-6 text-slate-950 dark:text-white">
+                        <h3 title={consultation.motif || t('patient.consultations.fallbackTitle')} className="mt-3 line-clamp-2 font-display text-lg font-semibold leading-6 text-slate-950 dark:text-white">
                           {consultation.motif || t('patient.consultations.fallbackTitle')}
                         </h3>
                         <div className="mt-3 space-y-2 text-xs text-slate-500 dark:text-slate-300">

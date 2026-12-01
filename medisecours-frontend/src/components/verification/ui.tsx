@@ -7,6 +7,7 @@ import {
   FileCheck2, FileWarning, ShieldCheck, XCircle,
 } from 'lucide-react'
 import type { Checks, VerificationEvent } from './types'
+import TooltipInfo from '../ui/TooltipInfo'
 
 export function formatDate(value: string | null | undefined, withTime = false): string {
   if (!value) return '—'
@@ -116,8 +117,12 @@ export function StatTile({ label, value, tone = 'navy' }: { label: string; value
   }
   return (
     <div className="rounded-sm border border-white/70 bg-white px-3 py-2.5 shadow-sm">
-      <p className="truncate text-xs font-semibold text-slate-700">{label}</p>
-      <p className={`mt-1 text-3xl font-bold tabular-nums ${tones[tone]}`}>{value}</p>
+      <TooltipInfo text={label} className="w-full">
+        <p className="truncate text-xs font-semibold text-slate-700">{label}</p>
+      </TooltipInfo>
+      <TooltipInfo text={value} className="mt-1 w-full">
+        <p className={`text-3xl font-bold tabular-nums ${tones[tone]}`}>{value}</p>
+      </TooltipInfo>
     </div>
   )
 }

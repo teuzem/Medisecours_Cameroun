@@ -8,6 +8,7 @@ use App\Entity\Consultation;
 use App\Entity\DossierEvenement;
 use App\Entity\DossierMedical;
 use App\Entity\EtablissementEquipe;
+use App\Entity\EtablissementManager;
 use App\Entity\Hospitalisation;
 use App\Entity\HospitalService;
 use App\Entity\Medecin;
@@ -17,6 +18,7 @@ use App\Entity\User;
 use App\Message\WebSocketNotification;
 use App\Service\ConsultationClosureService;
 use App\Service\ConsultationNotificationService;
+use App\Repository\EtablissementEquipeRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -35,6 +37,7 @@ class ConsultationFlowController extends AbstractController
         private readonly ConsultationNotificationService $alerts,
         private readonly ConsultationClosureService $closure,
         private readonly MessageBusInterface $bus,
+        private readonly EtablissementEquipeRepository $equipeRepository,
     ) {
     }
 
@@ -119,6 +122,12 @@ class ConsultationFlowController extends AbstractController
             $qb->andWhere('c.etablissement = :centre')->setParameter('centre', $user->getEtablissementActif());
         } elseif ($user instanceof PersonnelSante) {
             $qb->andWhere('c.etablissement = :centre')->setParameter('centre', $user->getEtablissement());
+        } elseif ($user instanceof EtablissementManager) {
+            $centre = $this->equipeRepository->findManagedCentre($user);
+            if (!$centre) {
+                return new JsonResponse(['consultations' => [], 'comptes' => $this->counts([])]);
+            }
+            $qb->andWhere('c.etablissement = :centre')->setParameter('centre', $centre);
         }
 
         $rows = $qb->getQuery()->getResult();
@@ -342,6 +351,19 @@ class ConsultationFlowController extends AbstractController
     {
         $c = $this->em->getRepository(Consultation::class)->find($id);
         if (!$c instanceof Consultation) throw new NotFoundHttpException('Consultation introuvable.');
+
+        $user = $this->getUser();
+        if ($user instanceof User && !$user->isPlatformAdmin()) {
+            $centre = $c->getEtablissement();
+            $allowed = $user->getId() === $c->getPatient()?->getId()
+                || $user->getId() === $c->getMedecin()?->getId()
+                || ($user instanceof EtablissementManager && $centre !== null && $this->equipeRepository->canManage($user, $centre))
+                || ($user instanceof PersonnelSante && $centre !== null && $user->getEtablissement()?->getId() === $centre->getId());
+            if (!$allowed) {
+                throw new AccessDeniedHttpException('Accès à cette consultation refusé.');
+            }
+        }
+
         return $c;
     }
 
