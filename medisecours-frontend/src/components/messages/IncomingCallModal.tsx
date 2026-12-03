@@ -6,6 +6,7 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Mic, PhoneOff, Video } from 'lucide-react'
 import UserAvatar from './UserAvatar'
+import { startRingtone, stopRingtone } from './callSounds'
 import styles from './CallModal.module.css'
 
 export default function IncomingCallModal({ caller, kind, onAnswer, onDecline }: {
@@ -17,8 +18,9 @@ export default function IncomingCallModal({ caller, kind, onAnswer, onDecline }:
   const { t } = useTranslation()
 
   useEffect(() => {
+    startRingtone('incoming')
     const timer = setTimeout(onDecline, 45000)
-    return () => clearTimeout(timer)
+    return () => { clearTimeout(timer); stopRingtone() }
   }, [onDecline])
 
   const name = `${caller?.prenom ?? ''} ${caller?.nom ?? ''}`.trim() || t('messaging.unknown', 'Correspondant')

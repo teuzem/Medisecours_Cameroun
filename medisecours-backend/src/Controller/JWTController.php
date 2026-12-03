@@ -12,6 +12,7 @@ use App\Entity\Medecin;
 use App\Entity\MediaObject;
 use App\Entity\Patient;
 use App\Entity\User;
+use App\Service\PresenceService;
 use App\Service\UserSerializer;
 use App\Service\EmailVerificationService;
 use App\Service\IdentityDocumentStorage;
@@ -48,6 +49,7 @@ class JWTController extends AbstractController
         private readonly AuthSessionFactory $sessionFactory,
         private readonly SecurityAuditService $securityAudit,
         private readonly SecurityMailerService $securityMailer,
+        private readonly PresenceService $presence,
     ) {
     }
 
@@ -160,6 +162,7 @@ class JWTController extends AbstractController
             ], Response::HTTP_UNAUTHORIZED);
         }
 
+        $this->presence->setOnline($user);
         $result = $this->sessionFactory->buildLoginResult($user, $request);
         $entityManager->flush();
 
@@ -235,6 +238,7 @@ class JWTController extends AbstractController
     {
         $current = $sessionService->findRefreshToken($request->cookies->get('medisecours_refresh'));
         if ($current) {
+            $this->presence->setOffline($current->getUser());
             $securityAudit->log($current->getUser(), 'logout', $request);
             $sessionService->revokeFamily($current->getFamily());
             $entityManager->flush();

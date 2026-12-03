@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Loader2, Mic, MicOff, PhoneOff, Video, VideoOff } from 'lucide-react'
+import { startRingtone, stopRingtone } from './callSounds'
 import styles from './CallModal.module.css'
 
 declare global {
@@ -83,6 +84,12 @@ export default function CallModal({ roomName, displayName, email, kind, onEnded 
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomName])
+
+  useEffect(() => {
+    if (status === 'loading') startRingtone('outgoing')
+    else stopRingtone()
+    return () => stopRingtone()
+  }, [status])
 
   const hangup = () => {
     if (ended.current) return

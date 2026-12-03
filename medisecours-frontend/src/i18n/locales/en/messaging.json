@@ -413,6 +413,28 @@
       "invite": "Invite to group"
     },
     "save": "Save",
-    "groupJoinPending": "Request sent to the admins."
+    "groupJoinPending": "Request sent to the admins.",
+    "emptyPaneDescription": "Make and join secure voice and video calls directly from your messages.",
+    "openCalls": "Go to Calls",
+    "sendDocument": "Send document",
+    "inviteRelative": "Invite a relative",
+    "lastSeen": "Last seen {{time}}",
+    "lastSeenToday": "today at {{time}}",
+    "lastSeenYesterday": "yesterday at {{time}}",
+    "offline": "Offline",
+    "inviteRelativeTitle": "Invite a relative on MediSecours+",
+    "inviteRelativeDesc": "This person will receive an email with a link to join MediSecours+.",
+    "emailAddress": "Email address",
+    "inviteHintMultiple": "Enter one or more email addresses, separated by a comma.",
+    "inviteSubject": "Join MediSecours+",
+    "inviteBody": "{{name}} invites you to join MediSecours+ to chat securely.",
+    "inviteSentCount": "{{count}} invitation(s) sent.",
+    "inviteError": "Unable to send the invitation.",
+    "inviteDone": "Invitations sent.",
+    "inviteSend": "Send invitations",
+    "sendViaGmail": "Send via Gmail",
+    "openMailApp": "Open the mail app",
+    "selectConversations": "Select chats",
+    "documentSent": "Document sent."
   }
 }

@@ -163,14 +163,16 @@ class CallController extends AbstractController
             'kind' => $call->getKind(), 'statut' => Call::STATUT_SONNERIE,
         ]);
         $this->em->flush();
-        $this->alerts->callInitiated($call, $callee);
-
-        $this->signal($call, $caller, $callee, 'offer', [
-            'callId' => $call->getId(),
-            'kind' => $call->getKind(),
-            'roomName' => $roomName,
-            'sdp' => $data['sdp'] ?? null,
-        ]);
+        foreach ($this->callParticipants($call) as $participant) {
+            if ($participant->getId() === $caller->getId()) continue;
+            $this->alerts->callInitiated($call, $participant);
+            $this->signal($call, $caller, $participant, 'offer', [
+                'callId' => $call->getId(),
+                'kind' => $call->getKind(),
+                'roomName' => $roomName,
+                'sdp' => $data['sdp'] ?? null,
+            ]);
+        }
 
         return new JsonResponse(['call' => $this->serialize($call)], 201);
     }
@@ -181,7 +183,7 @@ class CallController extends AbstractController
     {
         $user = $this->requireUser();
         $call = $this->findCall($id);
-        if ($user->getId() !== $call->getCaller()?->getId() && $user->getId() !== $call->getCallee()?->getId()) {
+        if (!$this->isCallParticipant($user, $call)) {
             throw new AccessDeniedHttpException('Vous ne participez pas à cet appel.');
         }
         $data = $request->toArray();
@@ -208,8 +210,8 @@ class CallController extends AbstractController
     {
         $user = $this->requireUser();
         $call = $this->findCall($id);
-        if ($user->getId() !== $call->getCallee()?->getId()) {
-            throw new AccessDeniedHttpException('Seul le destinataire peut accepter.');
+        if ($user->getId() === $call->getCaller()?->getId() || !$this->isCallParticipant($user, $call)) {
+            throw new AccessDeniedHttpException('Seul un destinataire peut accepter.');
         }
         $call->setStatut(Call::STATUT_EN_COURS)->setStartedAt(new \DateTimeImmutable());
         $this->em->flush();
@@ -226,8 +228,8 @@ class CallController extends AbstractController
     {
         $user = $this->requireUser();
         $call = $this->findCall($id);
-        if ($user->getId() !== $call->getCallee()?->getId()) {
-            throw new AccessDeniedHttpException('Seul le destinataire peut refuser.');
+        if ($user->getId() === $call->getCaller()?->getId() || !$this->isCallParticipant($user, $call)) {
+            throw new AccessDeniedHttpException('Seul un destinataire peut refuser.');
         }
         $this->end($call, 'REFUSE');
         $caller = $call->getCaller();
@@ -243,18 +245,15 @@ class CallController extends AbstractController
     {
         $user = $this->requireUser();
         $call = $this->findCall($id);
-        if ($user->getId() !== $call->getCaller()?->getId() && $user->getId() !== $call->getCallee()?->getId()) {
+        if (!$this->isCallParticipant($user, $call)) {
             throw new AccessDeniedHttpException('Vous ne participez pas à cet appel.');
         }
         $wasRinging = $call->getStartedAt() === null;
         $this->end($call, 'TERMINE');
-        $target = $user->getId() === $call->getCaller()?->getId() ? $call->getCallee() : $call->getCaller();
-        if ($target instanceof User) {
-            if ($wasRinging) {
-                $this->alerts->callMissed($call, $target);
-            } else {
-                $this->alerts->callEnded($call, $target);
-            }
+        foreach ($this->callParticipants($call) as $target) {
+            if ($target->getId() === $user->getId()) continue;
+            if ($wasRinging) $this->alerts->callMissed($call, $target);
+            else $this->alerts->callEnded($call, $target);
         }
 
         return new JsonResponse(['call' => $this->serialize($call)]);
@@ -310,7 +309,7 @@ class CallController extends AbstractController
                     'issue' => $issue,
                     'duree' => $call->getDureeSecondes(),
                 ],
-                targetUserIds: [(string) $call->getCaller()->getId(), (string) $call->getCallee()->getId()],
+                targetUserIds: array_map(static fn (User $user): string => (string) $user->getId(), $this->callParticipants($call)),
             ));
         }
     }
@@ -369,6 +368,27 @@ class CallController extends AbstractController
         return str_contains($policy->getJours(), $day)
             && $time >= $policy->getHeureDebut()
             && $time <= $policy->getHeureFin();
+    }
+
+    /** @return User[] Tous les participants de la conversation de l'appel. */
+    private function callParticipants(Call $call): array
+    {
+        $users = [];
+        foreach ([$call->getCaller(), $call->getCallee()] as $user) {
+            if ($user instanceof User) $users[$user->getId()->toString()] = $user;
+        }
+        foreach ($call->getConversation()?->getParticipants() ?? [] as $user) {
+            if ($user instanceof User) $users[$user->getId()->toString()] = $user;
+        }
+        return array_values($users);
+    }
+
+    private function isCallParticipant(User $user, Call $call): bool
+    {
+        foreach ($this->callParticipants($call) as $participant) {
+            if ($participant->getId()->toString() === $user->getId()->toString()) return true;
+        }
+        return false;
     }
 
     private function otherParticipant(Conversation $conversation, User $user): ?User

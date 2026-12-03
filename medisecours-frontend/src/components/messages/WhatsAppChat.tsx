@@ -11,7 +11,7 @@ import {
   ArrowDown, ArrowLeft, BadgeCheck, BarChart3, Bell, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight,
   CalendarDays, Clock, Contact, Copy, Download, Eye, FileText, Flag, Forward, Image as ImageIcon, Info, Link2, Loader2,
   MapPin, MessageCircle, Mic, MoreVertical, Phone, PhoneOff, Pin, Plus, RotateCcw, Search,
-  Send, Smile, Star, Trash2, UserPlus, UserRound, Users, UsersRound, Video, X,
+  Send, Smile, Star, Stethoscope, Trash2, UserPlus, UserRound, Users, UsersRound, Video, X,
 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -37,6 +37,9 @@ import ChatHeaderMenu from './ChatHeaderMenu'
 import EventCreateModal from './EventCreateModal'
 import EventMessageCard from './EventMessageCard'
 import FormatToolbar from './FormatToolbar'
+import WhatsAppChatIcon from './WhatsAppChatIcon'
+import InviteRelativeModal from './InviteRelativeModal'
+import DocumentSendModal from './DocumentSendModal'
 import GroupInfoModal from './GroupInfoModal'
 import QrInviteModal from './QrInviteModal'
 import MediaLibraryModal from './MediaLibraryModal'
@@ -79,11 +82,22 @@ function senderColor(value: string) {
   return SENDER_COLORS[sum % SENDER_COLORS.length]
 }
 
+function presenceTime(value?: string | null): string {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  const time = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(date)
+  const today = new Date()
+  const start = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())
+  const days = Math.round((start(today) - start(date)) / 86_400_000)
+  return days <= 0 ? time : days === 1 ? `hier ${time}` : `${new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit' }).format(date)} ${time}`
+}
+
 export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (message: string, kind?: 'success' | 'error') => void }) {
   const { t } = useTranslation()
   const router = useRouter()
   const { user } = useAuth()
-  const { subscribeToMessages, setActiveConversationId } = useNotification()
+  const { subscribeToMessages, setActiveConversationId, onlineUsers } = useNotification()
   const { startCall } = useCalls()
   const meId = String(user?.id ?? '')
 
@@ -115,6 +129,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [shareLinkFor, setShareLinkFor] = useState<number | null>(null)
   const [groupInfoOpen, setGroupInfoOpen] = useState(false)
   const [inviteGroupFor, setInviteGroupFor] = useState<any>(null)
+  const [inviteRelativeOpen, setInviteRelativeOpen] = useState(false)
+  const [documentToSend, setDocumentToSend] = useState<File | null>(null)
   const [joinToken, setJoinToken] = useState<string | null>(null)
   const [mutedIds, setMutedIds] = useState<number[]>(() => {
     if (typeof window === 'undefined') return []
@@ -153,6 +169,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const mentionIdsRef = useRef<string[]>([])
   const mentionAllRef = useRef(false)
   const textRef = useRef<HTMLTextAreaElement>(null)
+  const docInputRef = useRef<HTMLInputElement>(null)
   const [mediaCounts, setMediaCounts] = useState({ medias: 0, documents: 0, links: 0 })
   const [infoOpen, setInfoOpen] = useState(false)
   const [infoMessage, setInfoMessage] = useState<ChatMessage | null>(null)
@@ -170,7 +187,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [filterCounts, setFilterCounts] = useState<Record<string, number>>({ toutes: 0, nonlues: 0, favoris: 0, groupes: 0 })
   const [showNewConversation, setShowNewConversation] = useState(false)
   const [groupDraft, setGroupDraft] = useState<{ contacts: any[]; community: boolean } | null>(null)
-  const [canCreateGroup, setCanCreateGroup] = useState(false)
+  const [canCreateGroup, setCanCreateGroup] = useState(role !== 'patient')
   const [recording, setRecording] = useState(false)
   const [recordSeconds, setRecordSeconds] = useState(0)
   const recorderRef = useRef<MediaRecorder | null>(null)
@@ -185,7 +202,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   } = useMessaging(activeId)
 
   const active = conversations.find((c) => c.id === activeId) ?? null
-  const activeIsGroup = Boolean(active && ['GROUPE', 'COMMUNAUTE', 'EQUIPE_SOINS'].includes(active.type ?? '') || (active?.participants?.length ?? 0) > 2)
+  const isGroupLike = (conversation: any) => Boolean(['GROUPE', 'COMMUNAUTE', 'EQUIPE_SOINS'].includes(conversation?.type ?? '') || (conversation?.participants?.length ?? 0) > 2)
+  const activeIsGroup = active ? isGroupLike(active) : false
   const dashboardHref = user ? destinationForUser(user) : '/patient'
   const roles: string[] = user?.roles ?? []
   const canCreateCommunity = roles.includes('ROLE_ETABLISSEMENT') || roles.includes('ROLE_ADMIN') || roles.includes('ROLE_SUPER_ADMIN')
@@ -193,6 +211,10 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const notificationsHref = role === 'medecin' ? '/medecin/notifications'
     : role === 'personnel' ? '/personnel/notifications'
       : role === 'admin' ? '/admin/notifications' : '/patient/notifications'
+  const teleconsultationHref = role === 'medecin' ? '/medecin/teleconsultation'
+    : role === 'patient' ? '/patient/teleconsultation'
+      : role === 'admin' ? '/admin/teleconsultation'
+        : role === 'etablissement' ? '/espace-etablissement/tarifs' : '/personnel/hospitalisations'
   const profileHref = role === 'medecin' ? '/medecin/profil'
     : role === 'personnel' ? '/personnel/profil'
       : role === 'admin' && user?.roles?.some((r: string) => r.includes('ETABLISSEMENT')) ? '/espace-etablissement/profil'
@@ -213,6 +235,14 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     if (elapsed === 1) return t('messaging.yesterday', 'Hier')
     return new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date)
   }, [t])
+
+  const isOnline = useCallback((person: any) => Boolean(person?.estEnLigne) || Boolean(person?.id && onlineUsers.has(String(person.id))), [onlineUsers])
+
+  const presenceLabel = useCallback((person: any) => {
+    if (isOnline(person)) return t('messaging.online', 'En ligne')
+    const time = presenceTime(person?.dernierePresence)
+    return time ? t('messaging.lastSeen', { time }) : t('messaging.offline', 'Hors ligne')
+  }, [isOnline, t])
 
   const updateSelection = (element: HTMLTextAreaElement) => {
     const start = element.selectionStart
@@ -257,7 +287,9 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   }, [active])
 
   const loadFilters = useCallback(() => {
-    void api.get('/api/messaging/filters').then((r) => setFilterCounts(r.data)).catch(() => {})
+    void api.get('/api/messaging/counters')
+      .then((r) => setFilterCounts(r.data?.filters ?? r.data ?? {}))
+      .catch(() => { void api.get('/api/messaging/filters').then((r) => setFilterCounts(r.data)).catch(() => {}) })
   }, [])
 
   /** Marque un message comme important (préférence locale). */
@@ -368,6 +400,22 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   }, [active, messages, meId, notify, t])
 
   useEffect(() => { loadFilters() }, [loadFilters, conversations.length])
+
+  useEffect(() => {
+    const send = (online: boolean) => {
+      void fetch('/api/me/presence', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/ld+json' },
+        body: JSON.stringify({ online }),
+        keepalive: true,
+      }).catch(() => {})
+    }
+    send(true)
+    const timer = setInterval(() => send(true), 60_000)
+    const leave = () => send(false)
+    window.addEventListener('beforeunload', leave)
+    return () => { clearInterval(timer); window.removeEventListener('beforeunload', leave) }
+  }, [])
 
   useEffect(() => {
     void mediaLibrary().then((r) => setMediaCounts(r.counts)).catch(() => {})
@@ -527,14 +575,15 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     recorderRef.current?.stop()
   }
 
-  const onFile = async (file: File) => {
-    if (!activeId) return
+  const onFile = async (file: File, targetId?: number) => {
+    const destinationId = targetId ?? activeId
+    if (!destinationId) return
     try {
       const up = await uploadMedia(file)
       const mime = file.type
       const type: ChatMessage['typeMessage'] = mime.startsWith('image/') ? 'IMAGE'
         : mime.startsWith('video/') ? 'VIDEO' : mime.startsWith('audio/') ? 'VOIX' : 'FICHIER'
-      await sendMessage(activeId, file.name, {
+      await sendMessage(destinationId, file.name, {
         typeMessage: type,
         media: up['@id'],
         payload: { mimeType: file.type, size: file.size, pages: up.pages ?? null },
@@ -583,6 +632,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       const p = peerOf(c, meId)
       if (!`${p?.prenom ?? ''} ${p?.nom ?? ''} ${c.contexteLabel ?? ''}`.toLowerCase().includes(q)) return false
     }
+    if (filter === 'nonlues') return Number(c.nonLues ?? 0) > 0
     if (filter === 'favoris') return (c as any).estEpingle === true
     if (filter === 'groupes') return ['GROUPE', 'COMMUNAUTE', 'EQUIPE_SOINS'].includes(c.type ?? '') || (c.participants?.length ?? 0) > 2
     return true
@@ -863,8 +913,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     <div className={styles.shell}>
       <aside className={`${styles.railPane} ${mobileChat ? styles.mobileHidden : ''}`}>
         <div className={styles.railTop}>
-          <button className={`${styles.railBtn} ${styles.railBtnActive}`} title={t('messaging.chats', 'Discussions')} onClick={() => { setShowCalls(false); setActiveId(null) }}>
-            <MessageCircle size={22} />
+          <button className={`${styles.railBtn} ${styles.railBtnActive} ${styles.railBrand}`} title={t('messaging.chats', 'Discussions')} onClick={() => { setShowCalls(false); setActiveId(null) }}>
+            <WhatsAppChatIcon size={24} className={styles.railBrandIcon} />
             {(unreadTotal > 0 || filterCounts.nonlues > 0) && <span className={styles.railBadge}>{unreadTotal || filterCounts.nonlues}</span>}
           </button>
           <button className={styles.railBtn} title={t('messaging.calls', 'Appels')} onClick={() => setShowCalls(true)}>
@@ -927,7 +977,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                     <UserAvatar user={c as any} size={56} className={styles.avatar} variant={['GROUPE', 'COMMUNAUTE', 'EQUIPE_SOINS'].includes(c.type ?? '') || (c.participants?.length ?? 0) > 2 ? (c.type === 'COMMUNAUTE' ? 'community' : 'group') : 'user'} />
                     <div className={styles.convBody}>
                       <div className={styles.convTop}>
-                        <span className={styles.convName}>{p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : t('messaging.unknown', 'Correspondant')}</span>
+                        <span className={styles.convName}>{isGroupLike(c) ? (c.titre || t('messaging.group', 'Groupe')) : (p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : t('messaging.unknown', 'Correspondant'))}</span>
                         <span className={styles.convTime}>{fmtListTime(last?.createdAt ?? c.updatedAt)}</span>
                       </div>
                       <div className={styles.convBottom}>
@@ -997,10 +1047,13 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                   if (convSelectMode) toggleConvSelected(c.id)
                   else { setActiveId(c.id); setReplyTo(null); setMobileChat(true) }
                 }}>
-                <UserAvatar user={c as any} size={49} className={styles.avatar} variant={['GROUPE', 'COMMUNAUTE', 'EQUIPE_SOINS'].includes(c.type ?? '') || (c.participants?.length ?? 0) > 2 ? (c.type === 'COMMUNAUTE' ? 'community' : 'group') : 'user'} />
+                <span style={{ position: 'relative', flexShrink: 0 }}>
+                  <UserAvatar user={c as any} size={49} className={styles.avatar} variant={['GROUPE', 'COMMUNAUTE', 'EQUIPE_SOINS'].includes(c.type ?? '') || (c.participants?.length ?? 0) > 2 ? (c.type === 'COMMUNAUTE' ? 'community' : 'group') : 'user'} />
+                  {!(['GROUPE', 'COMMUNAUTE', 'EQUIPE_SOINS'].includes(c.type ?? '') || (c.participants?.length ?? 0) > 2) && isOnline(p) && <span className={styles.presenceDot} />}
+                </span>
                 <div className={styles.convBody}>
                   <div className={styles.convTop}>
-                    <span className={styles.convName}>{p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : t('messaging.unknown', 'Correspondant')}</span>
+                    <span className={styles.convName}>{isGroupLike(c) ? (c.titre || t('messaging.group', 'Groupe')) : (p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : t('messaging.unknown', 'Correspondant'))}</span>
                     <span className={styles.convTime}>{fmtTime(c.dernierMessage?.createdAt ?? c.updatedAt)}</span>
                   </div>
                   <div className={styles.convBottom}>
@@ -1059,9 +1112,40 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         style={{ background: chatTheme === 'dark' ? '#1f2c34' : chatTheme === 'light' ? '#f7f8fa' : undefined }}>
         {!active ? (
           <div className={styles.emptyChat}>
-            <div className={styles.emptyIcon}><MessageCircle size={44} /></div>
-            <h3 style={{ margin: 0, color: '#0f2c52' }}>{t('messaging.selectConversation', 'Sélectionnez une conversation')}</h3>
-            <p style={{ margin: 0, maxWidth: 360 }}>{t('messaging.intro', 'Vos échanges sont liés à vos soins. Aucune discussion entre patients n’est possible.')}</p>
+            <div className={styles.emptyCard}>
+              <div className={styles.emptyIllustration} aria-hidden="true">
+                <div className={styles.emptyLaptop}>
+                  <div className={styles.emptyLaptopGreen}><span /><span /><span /></div>
+                  <div className={styles.emptyLaptopCream}><Phone size={40} fill="#00a884" stroke="#111b21" strokeWidth={1.6} /></div>
+                </div>
+                <div className={styles.emptyLaptopBase} />
+              </div>
+              <h3 className={styles.emptyCardTitle}>{t('messaging.callsPage.emptyTitle', 'Appels vocaux et vidéo')}</h3>
+              <p className={styles.emptyCardText}>{t('messaging.emptyPaneDescription', 'Passez et rejoignez des appels vocaux et vidéo sécurisés depuis votre messagerie.')}</p>
+              <button className={styles.emptyCta} onClick={() => setShowCalls(true)}>{t('messaging.openCalls', 'Accéder aux Appels')}</button>
+            </div>
+            <div className={styles.emptyActions}>
+              <button className={styles.emptyAction} onClick={() => docInputRef.current?.click()}>
+                <span className={styles.emptyActionCircle}><FileText size={24} /></span>
+                <span>{t('messaging.sendDocument', 'Envoyer le document')}</span>
+              </button>
+              <button className={styles.emptyAction} onClick={() => setNewContactOpen(true)}>
+                <span className={styles.emptyActionCircle}><Contact size={24} /></span>
+                <span>{t('messaging.newContact', 'Ajouter le contact')}</span>
+              </button>
+              <button className={styles.emptyAction} onClick={() => setInviteRelativeOpen(true)}>
+                <span className={styles.emptyActionCircle}><Users size={24} /></span>
+                <span>{t('messaging.inviteRelative', 'Inviter un proche')}</span>
+              </button>
+              <button className={styles.emptyAction} onClick={() => setShowCalls(true)}>
+                <span className={styles.emptyActionCircle}><Video size={24} /></span>
+                <span>{t('messaging.callsPage.newCall', 'Nouvel appel')}</span>
+              </button>
+              <Link href={teleconsultationHref} className={styles.emptyAction}>
+                <span className={styles.emptyActionCircle}><Stethoscope size={24} /></span>
+                <span>{t('teleconsultation.nav.patient', 'Téléconsultation')}</span>
+              </Link>
+            </div>
           </div>
         ) : (
           <>
@@ -1081,7 +1165,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                     const shown = names.slice(0, 6).join(', ')
                     return names.length > 6 ? `${shown}…` : (shown || `${active.participants?.length ?? 0} ${t('messaging.members', 'Participants').toLowerCase()}`)
                   })()
-                  : (active.etiquette || active.contexteLabel || active.titre || t('messaging.online', 'En ligne'))}</div>
+                  : presenceLabel(peerOf(active, meId))}</div>
               </div>
               <button className={styles.iconBtn} title={t('messaging.videoCall', 'Appel vidéo')} onClick={() => active && void startCall(active.id, 'VIDEO')}><Video size={21} /></button>
               <button className={styles.iconBtn} title={t('messaging.call', 'Appel audio')} onClick={() => active && void startCall(active.id, 'AUDIO')}><Phone size={20} /></button>
@@ -1410,6 +1494,19 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           }} />
       )}
       {mediaOpen && <MediaLibraryModal onClose={() => setMediaOpen(false)} load={mediaLibrary} meId={meId} />}
+      <input ref={docInputRef} type="file" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"
+        onChange={(event) => { const file = event.target.files?.[0]; if (file) setDocumentToSend(file); event.target.value = '' }} />
+      {documentToSend && (
+        <DocumentSendModal
+          fileName={documentToSend.name}
+          onClose={() => setDocumentToSend(null)}
+          onSend={async (ids) => {
+            for (const id of ids) await onFile(documentToSend, id)
+            notify?.(t('messaging.documentSent', 'Document envoyé.'))
+          }}
+        />
+      )}
+      {inviteRelativeOpen && <InviteRelativeModal onClose={() => setInviteRelativeOpen(false)} />}
       {callLinkOpen && <CallLinkModal onClose={() => setCallLinkOpen(false)} notify={notify} />}
       {showEvent && (
         <EventCreateModal conversationId={activeId} onClose={() => setShowEvent(false)} onCreate={(event) => {

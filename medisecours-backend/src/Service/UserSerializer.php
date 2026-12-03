@@ -40,6 +40,8 @@ final class UserSerializer
             'emailVerified' => $user->isEmailVerified(),
             'actif'         => $user->isActif(),
             'banni'         => $user->isBanni(),
+            'estEnLigne'    => $user->isEstEnLigne(),
+            'dernierePresence' => $user->getDernierePresence()?->format('c'),
             'authProvider'  => $user->getGoogleId() !== null ? 'google' : 'local',
             'type'          => $user instanceof EtablissementManager
                 ? 'etablissement'

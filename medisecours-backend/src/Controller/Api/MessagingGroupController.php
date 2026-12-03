@@ -22,6 +22,7 @@ use App\Repository\ConversationRepository;
 use App\Repository\EtablissementEquipeRepository;
 use App\Service\MessagingAuthorizationChecker;
 use App\Service\MessagingNotificationService;
+use App\Service\SchemaSelfHeal;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -44,6 +45,7 @@ class MessagingGroupController extends AbstractController
         private readonly ConversationRepository $conversations,
         private readonly MessagingAuthorizationChecker $authorization,
         private readonly MessagingNotificationService $alerts,
+        private readonly SchemaSelfHeal $schemaSelfHeal,
     ) {
     }
 
@@ -179,6 +181,7 @@ class MessagingGroupController extends AbstractController
     #[Route('/api/messaging/groups', name: 'api_messaging_group_create', methods: ['POST'])]
     public function createGroup(Request $request): JsonResponse
     {
+        $this->schemaSelfHeal->ensureWriteSchema('group.create');
         $creator = $this->requireUser();
         if (!$this->canCreateGroup($creator)) {
             throw new AccessDeniedHttpException('Votre rôle ne permet pas de créer un groupe.');
@@ -314,6 +317,7 @@ class MessagingGroupController extends AbstractController
     #[Route('/api/messaging/groups/join', name: 'api_messaging_group_join', methods: ['POST'])]
     public function joinGroup(Request $request): JsonResponse
     {
+        $this->schemaSelfHeal->ensureWriteSchema('group.join');
         $user = $this->requireUser();
         $token = trim((string) ($request->toArray()['token'] ?? ''));
         if ($token === '') {
@@ -773,6 +777,8 @@ class MessagingGroupController extends AbstractController
                     'photoProfil' => $u->getPhotoProfil(),
                     'type' => $u instanceof Patient ? 'patient' : ($u instanceof Medecin ? 'medecin' : ($u instanceof PersonnelSante ? 'personnel' : 'utilisateur')),
                     'role' => $this->participantRow($c, (string) $u->getId())?->getRole() ?? ConversationParticipant::ROLE_MEMBRE,
+                    'estEnLigne' => $u->isEstEnLigne(),
+                    'dernierePresence' => $u->getDernierePresence()?->format('c'),
                 ];
             }, $c->getParticipants()->toArray()),
             'createdAt' => $c->getCreatedAt()?->format('c'),
@@ -823,6 +829,7 @@ class MessagingGroupController extends AbstractController
 
     private function groupForModerator(int $id): Conversation
     {
+        $this->schemaSelfHeal->ensureWriteSchema('group.settings');
         $group = $this->em->getRepository(Conversation::class)->find($id);
         if (!$group instanceof Conversation || !in_array($group->getType(), [Conversation::TYPE_GROUPE, Conversation::TYPE_COMMUNAUTE], true)) {
             throw new NotFoundHttpException('Groupe introuvable.');

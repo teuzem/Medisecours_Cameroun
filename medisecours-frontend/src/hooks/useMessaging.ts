@@ -69,6 +69,8 @@ export interface ChatConversation {
     prenom?: string | null
     type?: string
     role?: string
+    estEnLigne?: boolean
+    dernierePresence?: string | null
   }>
   dernierMessage?: ChatMessage | null
 }

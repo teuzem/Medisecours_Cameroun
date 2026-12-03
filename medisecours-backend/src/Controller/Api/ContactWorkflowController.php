@@ -125,6 +125,57 @@ class ContactWorkflowController extends AbstractController
         return new JsonResponse(['contact' => $synthetic, 'existing' => false, 'invited' => true, 'delivered' => $delivered]);
     }
 
+    /** Invite plusieurs proches qui ne sont pas encore inscrits sur la plateforme. */
+    #[Route('/invitations', name: 'api_messaging_invite_many', methods: ['POST'])]
+    public function inviteMany(Request $request): JsonResponse
+    {
+        $user = $this->requireUser();
+        $raw = (string) ($request->toArray()['emails'] ?? '');
+        $emails = array_values(array_unique(array_filter(array_map(
+            static fn (string $value): string => mb_strtolower(trim($value)),
+            preg_split('/[,;\n]+/', $raw) ?: [],
+        ), static fn (string $value): bool => filter_var($value, FILTER_VALIDATE_EMAIL) !== false)));
+        if ($emails === []) {
+            throw new BadRequestHttpException('Aucune adresse e-mail valide.');
+        }
+        if (count($emails) > 10) {
+            throw new BadRequestHttpException('Dix adresses maximum par invitation.');
+        }
+
+        $senderName = trim((string) $user->getPrenom() . ' ' . (string) $user->getNom());
+        $sent = 0;
+        $delivered = 0;
+        $skipped = [];
+        foreach ($emails as $email) {
+            if ($this->em->getRepository(User::class)->findOneBy(['email' => $email]) instanceof User) {
+                $skipped[] = $email;
+                continue;
+            }
+            $registerUrl = rtrim($this->appUrl, '/') . '/register?email=' . rawurlencode($email);
+            $body = '<p>Bonjour,</p>'
+                . '<p>' . EmailBrand::escape($senderName) . ' vous invite à rejoindre <strong>MediSecours+</strong>, '
+                . 'la plateforme de santé qui relie patients, médecins et personnels soignants au Cameroun.</p>'
+                . EmailBrand::callout('Créez votre compte pour échanger en toute sécurité avec ' . EmailBrand::escape($senderName) . '.')
+                . EmailBrand::ctaButton($registerUrl, 'Rejoindre MediSecours+');
+            $html = EmailBrand::layout('Invitation à rejoindre MediSecours+', 'Vous êtes invité à rejoindre MediSecours+', $body, 'Invitation envoyée à la demande d’un membre', rtrim($this->appUrl, '/'));
+            $mail = (new Email())
+                ->from(sprintf('%s <%s>', $this->senderName, $this->senderEmail))
+                ->to($email)
+                ->subject('Rejoignez MediSecours+ sur l’invitation de ' . $senderName)
+                ->html($html)
+                ->text('Bonjour, ' . $senderName . ' vous invite à rejoindre MediSecours+. ' . $registerUrl);
+            $sent++;
+            try {
+                $this->mailer->send($mail);
+                $delivered++;
+            } catch (\Throwable $error) {
+                error_log('Invitation MediSecours+ non distribuée : ' . $error->getMessage());
+            }
+        }
+
+        return new JsonResponse(['sent' => $sent, 'delivered' => $delivered, 'skipped' => $skipped]);
+    }
+
     /** Contacts les plus fréquents, calculés sur les échanges réels. */
     #[Route('/frequent-contacts', name: 'api_messaging_frequent_contacts', methods: ['GET'])]
     public function frequent(): JsonResponse

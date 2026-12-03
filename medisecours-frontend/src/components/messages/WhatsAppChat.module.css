@@ -56,6 +56,11 @@
 }
 .railBtn:hover { background: #e9edef; color: #111b21; }
 .railBtnActive { color: #00a884; }
+.railBrand { background: transparent !important; border-radius: 14px !important; }
+.railBrand:hover { background: #e9edef !important; }
+.railBrandIcon { display: block; }
+.railBrand .railBadge { border-color: #f7f8fa; }
+.presenceDot { position: absolute; right: 0; bottom: 1px; width: 12px; height: 12px; border-radius: 50%; background: #25d366; border: 2px solid #fff; }
 .railBadge {
   position: absolute;
   top: 2px;
@@ -482,3 +487,31 @@
 .themeLight .chatHeader { background: #fff; }
 .themeLight .chatName { color: #111b21; }
 .themeLight .chatContext { color: #667781; }
+
+/* État vide façon WhatsApp Web : carte illustrative et actions rapides. */
+.emptyChat { gap: 32px; justify-content: center; padding: 24px 32px 40px; }
+.emptyCard { width: min(540px, 100%); background: #fff; border-radius: 18px; padding: 26px 28px 24px; text-align: center; box-shadow: 0 2px 18px rgba(0,0,0,.05); }
+.emptyIllustration { width: 180px; margin: 0 auto 18px; }
+.emptyLaptop { display: flex; width: 152px; height: 94px; margin: 0 auto; border: 2px solid #111b21; border-radius: 9px; overflow: hidden; background: #f7f1e4; }
+.emptyLaptopGreen { width: 42%; background: #00a884; padding: 14px 10px; display: flex; flex-direction: column; gap: 8px; }
+.emptyLaptopGreen span { height: 3px; border-radius: 2px; background: #fff; width: 85%; }
+.emptyLaptopCream { flex: 1; display: flex; align-items: center; justify-content: center; }
+.emptyLaptopBase { width: 168px; height: 9px; margin: 3px auto 0; border: 2px solid #111b21; border-top: 0; border-radius: 0 0 7px 7px; background: #f0f2f5; }
+.emptyCardTitle { margin: 0 0 8px; font-size: 23px; line-height: 1.28; font-weight: 600; color: #111b21; }
+.emptyCardText { margin: 0 auto; max-width: 360px; color: #667781; font-size: 14px; line-height: 1.5; }
+.emptyCta { margin-top: 20px; border: none; border-radius: 20px; background: #d9fdd3; color: #075e54; padding: 10px 22px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.emptyCta:hover { background: #c9f7bf; }
+.emptyActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; max-width: 900px; }
+.emptyAction { display: flex; flex-direction: column; align-items: center; gap: 9px; width: 170px; border: none; background: transparent; color: #111b21; font-size: 12.5px; cursor: pointer; text-decoration: none; text-align: center; }
+.emptyActionCircle { width: 64px; height: 64px; border-radius: 50%; background: #f0f2f5; display: flex; align-items: center; justify-content: center; color: #54656f; }
+.emptyAction:hover .emptyActionCircle { background: #e9edef; color: #00a884; }
+.emptyAction > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* Barres de défilement très fines et discrètes, comme WhatsApp Web. */
+.listScroll, .archivedScroll, .messagesScroll { scrollbar-width: thin; scrollbar-color: rgba(134,150,160,.35) transparent; }
+.listScroll::-webkit-scrollbar, .archivedScroll::-webkit-scrollbar, .messagesScroll::-webkit-scrollbar { width: 4px; height: 4px; }
+.listScroll::-webkit-scrollbar-thumb, .archivedScroll::-webkit-scrollbar-thumb, .messagesScroll::-webkit-scrollbar-thumb { background: rgba(134,150,160,.35); border: none; border-radius: 999px; }
+.listScroll::-webkit-scrollbar-thumb:hover, .archivedScroll::-webkit-scrollbar-thumb:hover, .messagesScroll::-webkit-scrollbar-thumb:hover { background: rgba(134,150,160,.6); }
+
+/* Titles always stay on a single line. */
+.convName, .chatName, .emptyCardTitle, .sectionTitle, .modalTitle, .backTitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
