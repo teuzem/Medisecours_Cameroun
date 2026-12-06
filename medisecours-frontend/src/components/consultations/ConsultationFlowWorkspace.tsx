@@ -10,7 +10,8 @@ import {
   UserRound, XCircle,
 } from 'lucide-react'
 import api from '@/api/axios'
-import { useNotification } from '@/contexts/NotificationContext'
+import { useAuth } from '@/hooks/useAuth'
+import { useWebSocket } from '@/hooks/useWebSocket'
 import { FieldLabel, SectionCard, StatTile, Timeline, fieldClass } from '../verification/ui'
 import type { VerificationEvent } from '../verification/types'
 import TooltipInfo from '../ui/TooltipInfo'
@@ -25,6 +26,7 @@ type Item = {
   serviceMedical?: string | null
   sourceOrientation?: string
   hospitalisationNumero?: string | null
+  motifAbsence?: string | null
   priorite: string
   mode: string
   compteRendu: string | null
@@ -64,7 +66,7 @@ function dateLabel(value: string | null | undefined): string {
 export default function ConsultationFlowWorkspace({ role }: { role: Role }) {
   const { t } = useTranslation()
   const router = useRouter()
-  const { subscribeToMessages } = useNotification()
+  const { user, token } = useAuth()
 
   const [items, setItems] = useState<Item[]>([])
   const [selectedId, setSelectedId] = useState<number | null>(null)
@@ -107,11 +109,13 @@ export default function ConsultationFlowWorkspace({ role }: { role: Role }) {
     }
   }, [filter, t])
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void load() }, [load])
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     const id = Number(params.get('id'))
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (id > 0) setSelectedId(id)
     const d = Number(params.get('dossier'))
     if (d > 0) setDossierId(d)
@@ -140,8 +144,20 @@ export default function ConsultationFlowWorkspace({ role }: { role: Role }) {
   }, [])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (selectedId !== null) void loadDetail(selectedId)
   }, [selectedId, loadDetail])
+
+  // Temps réel : arrivée, hospitalisation et absence des autres écrans
+  // rechargent la liste et le détail sélectionné sans action manuelle.
+  useWebSocket(user?.id || '', token || '', {
+    onConsultationCreated: () => void load(),
+    onConsultationAccepted: (payload: any) => { void load(); if (payload?.id && payload.id === selectedId) void loadDetail(payload.id) },
+    onConsultationArrived: (payload: any) => { void load(); if (payload?.id && payload.id === selectedId) void loadDetail(payload.id) },
+    onConsultationHospitalisee: (payload: any) => { void load(); if (payload?.id && payload.id === selectedId) void loadDetail(payload.id) },
+    onConsultationCancelled: (payload: any) => { void load(); if (payload?.id && payload.id === selectedId) void loadDetail(payload.id) },
+    onConsultationClosed: (payload: any) => { void load(); if (payload?.id && payload.id === selectedId) void loadDetail(payload.id) },
+  })
 
   const run = useCallback(async (action: () => Promise<void>, success: string) => {
     setBusy(true)
@@ -491,6 +507,14 @@ export default function ConsultationFlowWorkspace({ role }: { role: Role }) {
                       {current.compteRendu || t('consultationFlow.detail.noReport')}
                     </p>
                   )}
+                </SectionCard>
+              ) : null}
+
+              {current.statut === 'ANNULEE' && current.motifAbsence ? (
+                <SectionCard title={t('consultationFlow.fields.motifAbsence', 'Motif d’absence')} icon={<XCircle className="h-4 w-4" />}>
+                  <p className="whitespace-pre-wrap break-words text-sm leading-6 text-slate-600 dark:text-slate-300">
+                    {current.motifAbsence}
+                  </p>
                 </SectionCard>
               ) : null}
 

@@ -69,6 +69,9 @@ export function useWebSocket(userId: string, token: string | null, handlers: {
   onConsultationCreated?: (data: any) => void
   onConsultationAccepted?: (data: any) => void
   onConsultationClosed?: (data: any) => void
+  onConsultationArrived?: (data: any) => void
+  onConsultationHospitalisee?: (data: any) => void
+  onConsultationCancelled?: (data: any) => void
   onProfilePhotoChanged?: (data: any) => void
   onLanguageChanged?: (data: any) => void
   onSosCreee?: (data: any) => void
@@ -206,6 +209,18 @@ export function useWebSocket(userId: string, token: string | null, handlers: {
           if (evt === 'consultation_created' && h.onConsultationCreated) h.onConsultationCreated(payload)
           if (evt === 'consultation_accepted' && h.onConsultationAccepted) h.onConsultationAccepted(payload)
           if (evt === 'consultation_closed' && h.onConsultationClosed) h.onConsultationClosed(payload)
+          if (evt === 'consultation_arrived') {
+            if (h.onConsultationArrived) h.onConsultationArrived(payload)
+            else h.onConsultationAccepted?.(payload)
+          }
+          if (evt === 'consultation_hospitalisee') {
+            if (h.onConsultationHospitalisee) h.onConsultationHospitalisee(payload)
+            else h.onConsultationClosed?.(payload)
+          }
+          if (evt === 'consultation_cancelled') {
+            if (h.onConsultationCancelled) h.onConsultationCancelled(payload)
+            else h.onConsultationClosed?.(payload)
+          }
           if (evt === 'profile_photo_changed' && h.onProfilePhotoChanged) h.onProfilePhotoChanged(payload)
           if (evt === 'sos_creee' && h.onSosCreee) h.onSosCreee(payload)
           if (evt === 'sos_verifiee' && h.onSosVerifiee) h.onSosVerifiee(payload)

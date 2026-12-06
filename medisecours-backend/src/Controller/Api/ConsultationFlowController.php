@@ -368,8 +368,8 @@ class ConsultationFlowController extends AbstractController
         $user = $this->getUser();
         if ($user instanceof User && !$user->isPlatformAdmin()) {
             $centre = $c->getEtablissement();
-            $allowed = $user->getId() === $c->getPatient()?->getId()
-                || $user->getId() === $c->getMedecin()?->getId()
+            $allowed = (string) $user->getId() === (string) ($c->getPatient()?->getId() ?? '')
+                || (string) $user->getId() === (string) ($c->getMedecin()?->getId() ?? '')
                 || ($user instanceof EtablissementManager && $centre !== null && $this->equipeRepository->canManage($user, $centre))
                 || ($user instanceof PersonnelSante && $centre !== null && $user->getEtablissement()?->getId() === $centre->getId());
             if (!$allowed) {
@@ -398,8 +398,16 @@ class ConsultationFlowController extends AbstractController
                     $ids[] = (string) $member->getUser()->getId();
                 }
             }
-            foreach ($this->em->getRepository(User::class)->findAll() as $admin) {
-                if ($admin->isPlatformAdmin()) $ids[] = (string) $admin->getId();
+            // Administrateurs plateforme par requête ciblée (jamais findAll()) :
+            // les rôles sont stockés en JSON, recherche textuelle bornée.
+            try {
+                $adminIds = $this->em->getConnection()->fetchFirstColumn(
+                    'SELECT id::text FROM "user" WHERE roles::text LIKE ? OR roles::text LIKE ?',
+                    ['%"ROLE_ADMIN"%', '%"ROLE_SUPER_ADMIN"%'],
+                );
+                foreach ($adminIds as $adminId) $ids[] = (string) $adminId;
+            } catch (\Throwable) {
+                // La notification temps réel reste best-effort.
             }
         }
 
@@ -442,6 +450,7 @@ class ConsultationFlowController extends AbstractController
             'serviceMedical' => $c->getServiceMedical(),
             'sourceOrientation' => $c->getSourceOrientation(),
             'hospitalisationNumero' => $c->getHospitalisationNumero(),
+            'motifAbsence' => $c->getMotifAbsence(),
             'priorite' => $c->getPriorite(),
             'mode' => $c->getMode(),
             'compteRendu' => $c->getCompteRendu(),
