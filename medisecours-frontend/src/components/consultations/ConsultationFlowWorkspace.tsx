@@ -81,6 +81,9 @@ export default function ConsultationFlowWorkspace({ role }: { role: Role }) {
   const [motif, setMotif] = useState('')
   const [priorite, setPriorite] = useState('NORMALE')
   const [compteRendu, setCompteRendu] = useState('')
+  const [hospitalService, setHospitalService] = useState('')
+  const [diagnostic, setDiagnostic] = useState('')
+  const [absenceMotif, setAbsenceMotif] = useState('')
   const [context, setContext] = useState<{
     etablissementActifId: number | null; etablissementActifNom: string | null
     serviceActif: string | null; services: Array<{ id: number; nom: string; code: string }>
@@ -159,7 +162,7 @@ export default function ConsultationFlowWorkspace({ role }: { role: Role }) {
     if (!dossierId) return
     void run(async () => {
       await api.post(`/api/personnel/dossiers/${dossierId}/orienter-consultation`, {
-        specialite, service, motif: motif || 'Orientation depuis le dossier de soins', priorite,
+        specialite, service, motif: motif || t('consultationFlow.defaults.referMotif'), priorite,
       })
       setMotif('')
     }, t('consultationFlow.toast.referred'))
@@ -174,7 +177,10 @@ export default function ConsultationFlowWorkspace({ role }: { role: Role }) {
   }, t('consultationFlow.toast.finished'))
 
   const absent = (id: number) => void run(async () => {
-    await api.post(`/api/consultations-presentielles/${id}/absent`, { motif: 'Patient absent au rendez-vous' })
+    await api.post(`/api/consultations-presentielles/${id}/absent`, {
+      motif: absenceMotif.trim() || t('consultationFlow.defaults.absentMotif'),
+    })
+    setAbsenceMotif('')
   }, t('consultationFlow.toast.absent'))
 
   const arrival = (id: number) => void run(async () => {
@@ -183,8 +189,11 @@ export default function ConsultationFlowWorkspace({ role }: { role: Role }) {
 
   const hospitalize = (id: number) => void run(async () => {
     await api.post(`/api/consultations-presentielles/${id}/hospitaliser`, {
-      motif: 'Admission après consultation en présentiel',
+      motif: diagnostic.trim() || t('consultationFlow.defaults.hospitalMotif'),
+      serviceId: hospitalService ? Number(hospitalService) : null,
+      diagnostic: diagnostic.trim() || null,
     })
+    setDiagnostic('')
   }, t('consultationFlow.toast.hospitalized'))
 
   const switchContext = async (affiliationId: number, service?: string) => {
@@ -303,7 +312,7 @@ export default function ConsultationFlowWorkspace({ role }: { role: Role }) {
                 <input value={specialite} onChange={(event) => setSpecialite(event.target.value)} className={fieldClass} />
               </div>
               <div className="mt-3"><FieldLabel>{t('consultationFlow.fields.service')}</FieldLabel>
-                <input value={service} onChange={(event) => setService(event.target.value)} className={fieldClass} placeholder="Urgences, Pédiatrie…" />
+                <input value={service} onChange={(event) => setService(event.target.value)} className={fieldClass} placeholder={t('consultationFlow.defaults.specialites')} />
               </div>
               <div className="mt-3"><FieldLabel>{t('consultationFlow.fields.priorite')}</FieldLabel>
                 <select value={priorite} onChange={(event) => setPriorite(event.target.value)} className={fieldClass}>
@@ -433,12 +442,36 @@ export default function ConsultationFlowWorkspace({ role }: { role: Role }) {
                     </button>
                   ) : null}
                   {role === 'medecin' && current.statut === 'EN_COURS' && current.medecin?.id ? (
-                    <button type="button" disabled={busy} onClick={() => absent(current.id)}
-                      className="inline-flex min-h-9 items-center gap-2 rounded-sm border border-amber-300 px-3 text-xs font-semibold text-amber-800 transition hover:bg-amber-50 disabled:opacity-50">
-                      <XCircle className="h-4 w-4" />{t('consultationFlow.action.absent')}
-                    </button>
+                    <>
+                      <input value={absenceMotif} onChange={(event) => setAbsenceMotif(event.target.value)}
+                        placeholder={t('consultationFlow.defaults.absentMotif')}
+                        className={`${fieldClass} w-56 text-xs`} />
+                      <button type="button" disabled={busy} onClick={() => absent(current.id)}
+                        className="inline-flex min-h-9 items-center gap-2 rounded-sm border border-amber-300 px-3 text-xs font-semibold text-amber-800 transition hover:bg-amber-50 disabled:opacity-50">
+                        <XCircle className="h-4 w-4" />{t('consultationFlow.action.absent')}
+                      </button>
+                    </>
                   ) : null}
                 </div>
+                {(role === 'medecin' || role === 'manager' || role === 'admin')
+                  && ['EN_COURS', 'TERMINEE'].includes(current.statut) && !current.hospitalisationNumero ? (
+                  <div className="mt-3 grid gap-2 border-t border-slate-100 pt-3 sm:grid-cols-2 dark:border-white/10">
+                    <label className="space-y-1">
+                      <FieldLabel>{t('consultationFlow.fields.service')}</FieldLabel>
+                      <select value={hospitalService} onChange={(event) => setHospitalService(event.target.value)} className={fieldClass}>
+                        <option value="">{t('consultationFlow.defaults.noService')}</option>
+                        {(context.services ?? []).map((item) => (
+                          <option key={item.id} value={item.id}>{item.nom}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="space-y-1">
+                      <FieldLabel>{t('consultationFlow.fields.diagnostic')}</FieldLabel>
+                      <input value={diagnostic} onChange={(event) => setDiagnostic(event.target.value)}
+                        placeholder={t('consultationFlow.fields.diagnostic')} className={fieldClass} />
+                    </label>
+                  </div>
+                ) : null}
               </SectionCard>
 
               {['EN_COURS', 'TERMINEE'].includes(current.statut) ? (

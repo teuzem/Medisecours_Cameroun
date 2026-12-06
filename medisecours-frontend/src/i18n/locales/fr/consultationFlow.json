@@ -97,6 +97,13 @@
       "error": "L’action n’a pas pu aboutir.",
       "arrived": "Arrivée du patient enregistrée.",
       "hospitalized": "Patient admis, dossier mis à jour."
+    },
+    "defaults": {
+      "referMotif": "Orientation depuis le dossier de soins",
+      "absentMotif": "Patient absent au rendez-vous",
+      "hospitalMotif": "Admission après consultation en présentiel",
+      "specialites": "Urgences, Pédiatrie, Médecine générale",
+      "noService": "Service non renseigné"
     }
   }
 }

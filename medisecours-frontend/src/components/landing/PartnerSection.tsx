@@ -147,7 +147,7 @@ export default function PartnerSection() {
      */
     const charger = async (tentative: number) => {
       try {
-        const response = await api.get('/api/public/partenaires', { timeout: 20_000 })
+        const response = await api.get('/api/public/partenaires', { timeout: 45_000 })
         if (annule) return
         const data = response.data as { total?: number; partenaires?: Partenaire[] }
         const liste = Array.isArray(data?.partenaires) ? data.partenaires : []

@@ -97,6 +97,13 @@
       "error": "The action could not be completed.",
       "arrived": "Patient arrival recorded.",
       "hospitalized": "Patient admitted, dossier updated."
+    },
+    "defaults": {
+      "referMotif": "Referral from the care record",
+      "absentMotif": "Patient did not attend the appointment",
+      "hospitalMotif": "Admission after in-person consultation",
+      "specialites": "Emergency, Pediatrics, General medicine",
+      "noService": "No service selected"
     }
   }
 }

@@ -82,9 +82,9 @@ export default function AboutContent() {
     let retryTimer = 0
     const load = async (attempt = 0) => {
       const [partenaires, medecins, personnels] = await Promise.allSettled([
-        api.get('/api/public/partenaires', { timeout: 20_000 }),
-        api.get('/api/medecins-publics', { params: { limit: 1 }, timeout: 20_000 }),
-        api.get('/api/personnels-publics', { params: { limit: 1 }, timeout: 20_000 }),
+        api.get('/api/public/partenaires', { timeout: 45_000 }),
+        api.get('/api/medecins-publics', { params: { limit: 1 }, timeout: 45_000 }),
+        api.get('/api/personnels-publics', { params: { limit: 1 }, timeout: 45_000 }),
       ])
       if (cancelled) return
       const next: Counts = {

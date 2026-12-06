@@ -188,6 +188,10 @@ class Consultation
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $notesAuto = null;
 
+    /** Motif d'absence / annulation, distinct du compte rendu médical. */
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $motifAbsence = null;
+
     #[ORM\Column(length: 30, nullable: true)]
     #[Groups(['consultation:read'])]
     private ?string $specialite = null;
@@ -509,6 +513,8 @@ class Consultation
     public function setTranscription(?array $value): static { $this->transcription = $value; return $this; }
     public function getNotesAuto(): ?string { return $this->notesAuto; }
     public function setNotesAuto(?string $value): static { $this->notesAuto = $value; return $this; }
+    public function getMotifAbsence(): ?string { return $this->motifAbsence; }
+    public function setMotifAbsence(?string $value): static { $this->motifAbsence = $value; return $this; }
 
     public function getSpecialite(): ?string { return $this->specialite; }
     public function setSpecialite(?string $value): static { $this->specialite = $value; return $this; }

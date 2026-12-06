@@ -93,6 +93,12 @@
 .doctorFoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid #EEF1F5; }
 .slotHint { font-size: 11px; font-weight: 700; color: #0F7A5A; }
 .doctorIcons { display: flex; align-items: center; gap: 6px; }
+.cardProviderLogo { width: 22px; height: 22px; object-fit: contain; }
+.cardProviderLogoZoom { width: 44px; height: 18px; object-fit: contain; }
+.doctorActions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.groupBtn { display: inline-flex; align-items: center; gap: 6px; }
+.groupBtnLabel { font-size: 11px; font-weight: 700; }
+@media (max-width: 640px) { .groupBtnLabel { display: none; } }
 
 .provider { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #E3E8EF; border-radius: 6px; cursor: pointer; background: #FFFFFF; }
 .providerActive { border-color: #10B981; background: #F3FBF8; }

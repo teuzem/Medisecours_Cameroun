@@ -222,6 +222,7 @@
     },
     "group": {
       "title": "Avis multi-spécialistes",
+      "short": "Avis groupés",
       "help": "Sélectionnez 2 à 5 spécialistes. Chaque consultation est payée et facturée séparément.",
       "create": "Demander les avis"
     }

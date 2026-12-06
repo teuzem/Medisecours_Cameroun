@@ -222,6 +222,7 @@
     },
     "group": {
       "title": "Multi-specialist opinions",
+      "short": "Group opinions",
       "help": "Select 2 to 5 specialists. Each consultation is paid and invoiced separately.",
       "create": "Request opinions"
     }

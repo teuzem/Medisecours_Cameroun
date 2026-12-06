@@ -231,7 +231,7 @@ class ConsultationFlowController extends AbstractController
         }
         $this->em->flush();
         $this->alerts->arrived($c, $actor);
-        $this->publish('consultation_accepted', $c, $this->targets($c));
+        $this->publish('consultation_arrived', $c, $this->targets($c));
 
         return new JsonResponse(['consultation' => $this->serialize($c)]);
     }
@@ -286,6 +286,9 @@ class ConsultationFlowController extends AbstractController
         }
         $this->em->flush();
         $this->alerts->hospitalized($c, $hospitalisation, $actor);
+        $this->publish('consultation_hospitalisee', $c, $this->targets($c), [
+            'hospitalisationNumero' => $hospitalisation->getNumero(),
+        ]);
 
         return new JsonResponse([
             'consultation' => $this->serialize($c),
@@ -306,10 +309,20 @@ class ConsultationFlowController extends AbstractController
             throw new BadRequestHttpException('Statut incompatible.');
         }
         $motif = trim((string) ($request->toArray()['motif'] ?? 'Patient absent au rendez-vous'));
-        $c->setStatut('ANNULEE')->setCompteRendu(mb_substr($motif, 0, 2000));
+        $c->setStatut('ANNULEE')->setMotifAbsence(mb_substr($motif, 0, 2000));
+        if ($c->getDossier() instanceof DossierMedical && $c->getPatient() instanceof Patient) {
+            $this->em->persist((new DossierEvenement())
+                ->setDossier($c->getDossier())
+                ->setPatient($c->getPatient())
+                ->setCentre($c->getEtablissement())
+                ->setType(DossierEvenement::TYPE_NOTE)
+                ->setTitre('Patient absent : ' . mb_substr($motif, 0, 120))
+                ->setDetails(['consultationId' => $c->getId(), 'motif' => $motif])
+                ->setAuteur($actor));
+        }
         $this->em->flush();
         $this->alerts->noShow($c, $actor);
-        $this->publish('consultation_closed', $c, $this->targets($c));
+        $this->publish('consultation_cancelled', $c, $this->targets($c));
 
         return new JsonResponse(['consultation' => $this->serialize($c)]);
     }
@@ -375,15 +388,33 @@ class ConsultationFlowController extends AbstractController
         if ($patient instanceof User) $ids[] = (string) $patient->getId();
         $doctor = $c->getMedecin();
         if ($doctor instanceof User) $ids[] = (string) $doctor->getId();
+
+        $centre = $c->getEtablissement();
+        if ($centre !== null) {
+            foreach ($this->em->getRepository(EtablissementEquipe::class)->findBy([
+                'etablissement' => $centre, 'statut' => 'ACTIF',
+            ]) as $member) {
+                if ($member instanceof EtablissementEquipe && $member->getUser() !== null) {
+                    $ids[] = (string) $member->getUser()->getId();
+                }
+            }
+            foreach ($this->em->getRepository(User::class)->findAll() as $admin) {
+                if ($admin->isPlatformAdmin()) $ids[] = (string) $admin->getId();
+            }
+        }
+
         return array_values(array_unique($ids));
     }
 
-    private function publish(string $event, Consultation $c, array $targets): void
+    private function publish(string $event, Consultation $c, array $targets, array $extra = []): void
     {
         if ($targets === []) return;
         $this->bus->dispatch(new WebSocketNotification(
             event: $event,
-            payload: ['id' => $c->getId(), 'statut' => $c->getStatut(), 'motif' => $c->getMotif(), 'specialite' => $c->getSpecialite()],
+            payload: array_merge(
+                ['id' => $c->getId(), 'statut' => $c->getStatut(), 'motif' => $c->getMotif(), 'specialite' => $c->getSpecialite()],
+                $extra,
+            ),
             targetUserIds: $targets,
         ));
     }
