@@ -1,0 +1,84 @@
+/* Panneau « Infos du contact » façon WhatsApp : page complète défilante. */
+
+.panel { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; background: #fff; overflow: hidden; }
+.header { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-bottom: 1px solid #e9edef; flex-shrink: 0; }
+.headerTitle { margin: 0; font-size: 16.5px; font-weight: 600; color: #111b21; white-space: nowrap; }
+.closeBtn { display: flex; border: none; background: transparent; color: #54656f; cursor: pointer; padding: 6px; border-radius: 50%; }
+.closeBtn:hover { background: #f0f2f5; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(134,150,160,.35) transparent; }
+.scroll::-webkit-scrollbar { width: 4px; }
+.scroll::-webkit-scrollbar-thumb { background: rgba(134,150,160,.35); border-radius: 2px; }
+
+.profileHead { display: flex; flex-direction: column; align-items: center; padding: 26px 24px 20px; text-align: center; }
+.avatarBtn { border: none; background: transparent; padding: 0; cursor: pointer; border-radius: 50%; }
+.avatarBtn:focus-visible { outline: 2px solid #00a884; outline-offset: 3px; }
+.contactName { margin: 16px 0 0; font-size: 24px; font-weight: 400; color: #111b21; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.contactPhone { margin-top: 6px; font-size: 15px; color: #54656f; text-decoration: none; white-space: nowrap; }
+.contactPhone:hover { text-decoration: underline; }
+.contactMeta { margin-top: 4px; font-size: 13px; color: #008069; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.actions { display: flex; justify-content: center; gap: 34px; padding: 14px 16px 20px; border-bottom: 1px solid #e9edef; }
+.action { display: flex; flex-direction: column; align-items: center; gap: 7px; border: none; background: transparent; cursor: pointer; color: #111b21; font-size: 13px; white-space: nowrap; }
+.actionCircle { width: 54px; height: 54px; border-radius: 50%; background: #f0f2f5; display: flex; align-items: center; justify-content: center; color: #111b21; }
+.action:hover .actionCircle { background: #e9edef; }
+
+.sectionLabel { padding: 18px 24px 6px; font-size: 13px; font-weight: 600; color: #667781; white-space: nowrap; }
+.row { display: flex; align-items: center; gap: 20px; width: 100%; padding: 13px 24px; border: none; background: transparent; cursor: pointer; text-align: left; color: #111b21; }
+.row:hover { background: #f5f6f6; }
+.rowStatic { cursor: default; }
+.rowStatic:hover { background: transparent; }
+.rowIcon { display: flex; flex-shrink: 0; color: #54656f; }
+.rowIconDanger { color: #d92d20; }
+.rowBody { flex: 1; min-width: 0; }
+.rowLabel { font-size: 16px; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rowLabelDanger { color: #d92d20; }
+.rowValue { font-size: 13px; color: #667781; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rowDangerBg { background: #fdeef1; }
+.rowDangerBg:hover { background: #fbdde4; }
+.divider { height: 1px; background: #e9edef; margin: 6px 0; }
+.spacer { height: 14px; }
+
+.mediaHead { display: flex; align-items: center; gap: 20px; width: 100%; padding: 16px 24px 10px; border: none; background: transparent; cursor: pointer; text-align: left; }
+.mediaHead:hover { background: #f5f6f6; }
+.mediaIcon { display: flex; color: #54656f; flex-shrink: 0; }
+.mediaTitle { flex: 1; font-size: 16px; color: #111b21; white-space: nowrap; }
+.mediaCount { font-size: 15px; color: #667781; }
+.mediaStrip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding: 0 0 14px; }
+.mediaThumb { position: relative; aspect-ratio: 1; border: none; padding: 0; cursor: pointer; overflow: hidden; background: #f0f2f5; }
+.mediaThumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mediaEmpty { padding: 0 24px 16px; font-size: 13px; color: #667781; }
+
+.groupRow { display: flex; align-items: center; gap: 14px; width: 100%; padding: 9px 24px; border: none; background: transparent; cursor: pointer; text-align: left; }
+.groupRow:hover { background: #f5f6f6; }
+.groupBody { flex: 1; min-width: 0; }
+.groupName { font-size: 16px; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.groupPreview { font-size: 13px; color: #667781; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+
+/* Feuilles d'action */
+.sheetBackdrop { position: absolute; inset: 0; z-index: 30; background: rgba(11,20,26,.45); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: #fff; width: 100%; max-height: 86%; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 10px 0 calc(14px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 30px rgba(0,0,0,.25); }
+.sheetHandle { width: 40px; height: 4px; border-radius: 2px; background: #cfd4d6; margin: 2px auto 10px; }
+.sheetTitle { margin: 0; padding: 4px 24px 8px; font-size: 18px; font-weight: 600; color: #111b21; }
+.sheetText { padding: 0 24px 12px; font-size: 14px; line-height: 1.5; color: #54656f; }
+.sheetRow { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 24px; border: none; background: transparent; cursor: pointer; text-align: left; font-size: 15px; color: #111b21; white-space: nowrap; }
+.sheetRow:hover { background: #f5f6f6; }
+.sheetRowDanger { color: #d92d20; }
+.radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #8696a0; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.radioOn { border-color: #00a884; }
+.radioOn::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #00a884; }
+.checkbox { width: 20px; height: 20px; border-radius: 4px; border: 2px solid #8696a0; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; }
+.checkboxOn { background: #00a884; border-color: #00a884; }
+.sheetActions { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 24px 4px; }
+.btnGhost { border: none; background: transparent; color: #008069; font-size: 14px; font-weight: 600; cursor: pointer; padding: 9px 14px; border-radius: 8px; }
+.btnGhost:hover { background: #f0f2f5; }
+.btnDanger { border: none; background: #d92d20; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; padding: 9px 18px; border-radius: 20px; }
+.btnPrimary { border: none; background: #00a884; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; padding: 9px 18px; border-radius: 20px; }
+.btnDanger:disabled, .btnPrimary:disabled { opacity: .55; cursor: not-allowed; }
+.field { margin: 4px 24px 10px; width: calc(100% - 48px); border: 1px solid #d9dee1; border-radius: 8px; padding: 10px 12px; font-size: 15px; outline: none; color: #111b21; }
+.field:focus { border-color: #00a884; }
+.fieldLabel { display: block; padding: 8px 24px 2px; font-size: 13px; color: #54656f; }
+.errorText { padding: 2px 24px 8px; font-size: 13px; color: #b42318; }
+.textarea { margin: 4px 24px 10px; width: calc(100% - 48px); min-height: 84px; border: 1px solid #d9dee1; border-radius: 8px; padding: 10px 12px; font-size: 14px; outline: none; resize: vertical; color: #111b21; font-family: inherit; }
+.textarea:focus { border-color: #00a884; }
+
+.photoOverlay { position: absolute; inset: 0; z-index: 40; background: rgba(0,0,0,.92); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.photoOverlay img { max-width: 92%; max-height: 92%; border-radius: 8px; }

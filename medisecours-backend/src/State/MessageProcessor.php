@@ -103,12 +103,24 @@ class MessageProcessor implements ProcessorInterface
                 }
             }
 
+            // Blocage : en conversation directe, un contact bloqué (dans un
+            // sens ou dans l'autre) ne peut plus ni envoyer ni recevoir.
+            if ($conversation->getParticipants()->count() === 2) {
+                foreach ($conversation->getParticipants() as $other) {
+                    if ($other instanceof User
+                        && (string) $other->getId() !== (string) $user->getId()
+                        && $this->messagingSettings->eitherBlocked($user, $other)) {
+                        throw new AccessDeniedHttpException('Ce contact est bloqué.');
+                    }
+                }
+            }
+
             $media = $data->getMedia();
             if (trim((string) $data->getContenu()) === '' && $media === null) {
                 throw new BadRequestHttpException('Un message doit contenir du texte ou un média.');
             }
 
-            if ($media !== null && $media->getUploadedBy() !== $user && !$this->security->isGranted('ROLE_ADMIN')) {
+            if ($media !== null && ($media->getUploadedBy() === null || (string) $media->getUploadedBy()->getId() !== (string) $user->getId()) && !$this->security->isGranted('ROLE_ADMIN')) {
                 throw new AccessDeniedHttpException('Vous ne pouvez pas joindre un média téléversé par un autre utilisateur.');
             }
 
@@ -129,11 +141,30 @@ class MessageProcessor implements ProcessorInterface
             $conv = $result->getConversation();
             $conv?->setDernierMessage($result);
 
+            // Une discussion supprimée pour un destinataire réapparaît à un
+            // nouveau message (comportement WhatsApp).
+            if ($conv !== null) {
+                try {
+                    $this->em->createQueryBuilder()
+                        ->update(ConversationParticipant::class, 'r')
+                        ->set('r.hiddenAt', ':hidden')
+                        ->where('r.conversation = :conv')
+                        ->andWhere('r.user != :me')
+                        ->setParameter('hidden', null)
+                        ->setParameter('conv', $conv)
+                        ->setParameter('me', $result->getExpediteur())
+                        ->getQuery()
+                        ->execute();
+                } catch (\Throwable) {
+                    // Best-effort : ne jamais empêcher l'envoi.
+                }
+            }
+
             // Un nouveau message peut sortir la discussion des archivées
             // lorsque l'utilisateur a choisi cette option dans ses réglages.
             if ($conv?->getArchiveAt() !== null) {
                 foreach ($conv->getParticipants() as $participant) {
-                    if ($participant === $result->getExpediteur()) {
+                    if ($participant instanceof User && (string) $participant->getId() === (string) $result->getExpediteur()?->getId()) {
                         continue;
                     }
                     if ($this->messagingSettings->restoreArchivedOnNewMessage($participant)) {
@@ -145,7 +176,7 @@ class MessageProcessor implements ProcessorInterface
             }
 
             foreach ($conv?->getParticipants() ?? [] as $participant) {
-                if ($participant !== $result->getExpediteur()) {
+                if ($participant instanceof User && (string) $participant->getId() !== (string) $result->getExpediteur()?->getId()) {
                     $this->alerts->messageReceived($result, $participant);
                 }
             }

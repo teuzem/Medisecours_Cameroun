@@ -95,6 +95,14 @@ class ConversationParticipant
     #[Groups(['participant:read', 'conversation:read'])]
     private bool $estEpingle = false;
 
+    /** Hash du code PIN de verrouillage de la discussion pour cet utilisateur. */
+    #[ORM\Column(name: 'lock_pin_hash', length: 255, nullable: true)]
+    private ?string $lockPinHash = null;
+
+    /** Discussion supprimée pour cet utilisateur (réapparaît à un nouveau message). */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $hiddenAt = null;
+
     public function __construct()
     {
         $this->joinedAt = new \DateTimeImmutable();
@@ -126,4 +134,9 @@ class ConversationParticipant
     public function setEstMuet(bool $v): static { $this->estMuet = $v; return $this; }
     public function isEstEpingle(): bool { return $this->estEpingle; }
     public function setEstEpingle(bool $v): static { $this->estEpingle = $v; return $this; }
+    public function getLockPinHash(): ?string { return $this->lockPinHash; }
+    public function setLockPinHash(?string $v): static { $this->lockPinHash = $v; return $this; }
+    public function isVerrouillee(): bool { return $this->lockPinHash !== null && $this->lockPinHash !== ''; }
+    public function getHiddenAt(): ?\DateTimeImmutable { return $this->hiddenAt; }
+    public function setHiddenAt(?\DateTimeImmutable $v): static { $this->hiddenAt = $v; return $this; }
 }

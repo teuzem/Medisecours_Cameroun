@@ -23,6 +23,7 @@ import {
   Hospital,
   LoaderCircle,
   MapPin,
+  Phone,
   MessageSquareText,
   Music2,
   Siren,
@@ -51,6 +52,7 @@ import { usePhotoSrc } from '@/hooks/usePhotoSrc'
 import type { PersonnelPublic } from '@/lib/personnel'
 import { personnelFullName, personnelInitials } from '@/lib/personnel'
 import { useToast } from '@/components/ui/Toast'
+import { useCalls } from '@/components/messages/CallProvider'
 import VerifiedMark from '@/components/ui/VerifiedMark'
 
 type AvisPersonnelPublic = {
@@ -159,6 +161,7 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
   const router = useRouter()
   const reducedMotion = useReducedMotion()
   const toast = useToast()
+  const { callUser } = useCalls()
   const { user, isAuthenticated, mounted } = useAuth()
   const dateLocale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
 
@@ -496,6 +499,28 @@ export default function PersonnelPublicPage({ params }: { params: Promise<{ id: 
                   <Copy className="h-4 w-4" aria-hidden="true" />
                   {t('personnel.profil.copierLien')}
                 </button>
+                {mounted && isAuthenticated && String(user?.id ?? '') !== String(data.id) && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => void callUser(String(data.id), 'AUDIO')}
+                      className={styles.secondaryButton}
+                      title={t('messaging.call', 'Appel audio')}
+                    >
+                      <Phone className="h-4 w-4" aria-hidden="true" />
+                      {t('messaging.call', 'Appel audio')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void callUser(String(data.id), 'VIDEO')}
+                      className={styles.secondaryButton}
+                      title={t('messaging.videoCall', 'Appel vidéo')}
+                    >
+                      <Video className="h-4 w-4" aria-hidden="true" />
+                      {t('messaging.videoCall', 'Appel vidéo')}
+                    </button>
+                  </>
+                )}
               </div>
             </div>
 

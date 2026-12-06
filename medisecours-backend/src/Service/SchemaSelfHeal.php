@@ -67,9 +67,10 @@ final class SchemaSelfHeal
         'archive_consultation' => 'motif, sortie_at, retour_at',
         'visite_postnatale' => 'type_echeance, allaitement, involution_uterine, temperature_c, pertes_sang, prochain_rdv',
         'acte_nursing' => 'type, valeur, cible, actions',
-        'conversation' => 'group_icon, group_description, approval_required, share_token, type',
+        'conversation' => 'group_icon, group_description, approval_required, share_token, type, ephemeral_seconds, ephemeral_since',
+        'conversation_participant' => 'lock_pin_hash, hidden_at',
         'evenement_partage' => 'lien_appel_url, share_token, lieu',
-        'user_messaging_settings' => 'call_favorites, chat_theme',
+        'user_messaging_settings' => 'call_favorites, chat_theme, blocked_user_ids, chat_lists',
         'group_join_request' => 'statut, created_at',
     ];
 

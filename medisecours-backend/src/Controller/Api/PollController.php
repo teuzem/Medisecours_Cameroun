@@ -81,7 +81,7 @@ class PollController extends AbstractController
         $result = $this->results($message, $user);
         $this->broadcast($message, $result);
         $author = $message->getExpediteur();
-        if ($author instanceof User && $author->getId() !== $user->getId()) {
+        if ($author instanceof User && (string) $author->getId() !== (string) $user->getId()) {
             $this->alerts->pollVoted($message, $user, $author);
         }
 
@@ -105,7 +105,7 @@ class PollController extends AbstractController
         $result = $this->results($message, $user);
         $this->broadcast($message, $result);
         $author = $message->getExpediteur();
-        if ($author instanceof User && $author->getId() !== $user->getId()) {
+        if ($author instanceof User && (string) $author->getId() !== (string) $user->getId()) {
             $this->alerts->pollVoted($message, $user, $author);
         }
 
@@ -167,7 +167,7 @@ class PollController extends AbstractController
             if (!$vote instanceof PollVote) continue;
             $idx = $vote->getOptionIndex();
             if (isset($counts[$idx])) $counts[$idx]++;
-            if ($vote->getUser()?->getId() === $user->getId()) $mine[] = $idx;
+            if ((string) ($vote->getUser()?->getId() ?? '') === (string) $user->getId()) $mine[] = $idx;
         }
         $total = array_sum($counts);
         $out = [];
@@ -195,7 +195,7 @@ class PollController extends AbstractController
         if (!$conv) return;
         $targets = array_values(array_map(
             static fn (User $u): string => (string) $u->getId(),
-            array_filter($conv->getParticipants()->toArray(), static fn (User $u): bool => $u->getId() !== $message->getExpediteur()?->getId()),
+            array_filter($conv->getParticipants()->toArray(), static fn (User $u): bool => (string) $u->getId() !== (string) ($message->getExpediteur()?->getId() ?? '')),
         ));
         if ($targets) {
             $this->bus->dispatch(new WebSocketNotification(

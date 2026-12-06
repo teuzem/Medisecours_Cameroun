@@ -181,9 +181,12 @@ export default function NewConversationModal({ onClose, onDirect, onNewGroup, on
         </div>
 
         {groupMode && selected.length > 0 && (
-          <div style={{ padding: 12, borderTop: '1px solid #e9edef', display: 'flex', justifyContent: 'flex-end', flexShrink: 0 }}>
-            <button onClick={() => onNewGroup(contacts.filter((c) => selected.includes(c.id)), false)}
-              style={{ border: 'none', background: '#00a884', color: '#fff', borderRadius: 24, padding: '10px 22px', fontWeight: 600, cursor: 'pointer' }}>
+          <div style={{ padding: 12, borderTop: '1px solid #e9edef', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexShrink: 0 }}>
+            {selected.length < 2
+              ? <span style={{ fontSize: 12, color: '#b45309' }}>{t('messaging.groupMinMembers', 'Sélectionnez au moins deux membres.')}</span>
+              : <span style={{ fontSize: 12, color: '#667781' }}>{selected.length}</span>}
+            <button disabled={selected.length < 2} onClick={() => onNewGroup(contacts.filter((c) => selected.includes(c.id)), false)}
+              style={{ border: 'none', background: '#00a884', color: '#fff', borderRadius: 24, padding: '10px 22px', fontWeight: 600, cursor: selected.length < 2 ? 'not-allowed' : 'pointer', opacity: selected.length < 2 ? .5 : 1, whiteSpace: 'nowrap' }}>
               {t('messaging.continue', 'Continuer')}
             </button>
           </div>

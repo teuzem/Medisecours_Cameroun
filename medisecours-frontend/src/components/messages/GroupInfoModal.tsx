@@ -57,25 +57,32 @@ export default function GroupInfoModal({ group, onClose, onInvite }: { group: Gr
   const saveSettings = async () => {
     try {
       await api.patch(`/api/messaging/groups/${group.id}/settings`, {
-        titre, description, groupIcon: icon, approvalRequired: approval,
+        titre, groupDescription: description, groupIcon: icon, approvalRequired: approval,
       })
       toast.success(t('messaging.groupInfo.saved', 'Réglages du groupe enregistrés.'))
-    } catch { toast.error(t('messaging.error', 'Une erreur est survenue.')) }
+    } catch (e: any) { toast.error(e?.response?.data?.detail ?? t('messaging.error', 'Une erreur est survenue.')) }
   }
 
   const setRole = async (userId: string, role: string) => {
-    await api.post(`/api/messaging/groups/${group.id}/members/${userId}/role`, { role })
-    await load()
+    try { await api.post(`/api/messaging/groups/${group.id}/members/${userId}/role`, { role }); await load() }
+    catch (e: any) { toast.error(e?.response?.data?.detail ?? t('messaging.error', 'Une erreur est survenue.')) }
   }
 
   const remove = async (userId: string) => {
-    await api.delete(`/api/messaging/groups/${group.id}/members/${userId}`)
-    await load()
+    try { await api.delete(`/api/messaging/groups/${group.id}/members/${userId}`); await load() }
+    catch (e: any) { toast.error(e?.response?.data?.detail ?? t('messaging.error', 'Une erreur est survenue.')) }
   }
 
   const decide = async (userId: string, approve: boolean) => {
-    await api.post(`/api/messaging/groups/${group.id}/join-requests/${userId}/decision`, { approve })
-    await load()
+    try { await api.post(`/api/messaging/groups/${group.id}/join-requests/${userId}/decision`, { approve }); await load() }
+    catch (e: any) { toast.error(e?.response?.data?.detail ?? t('messaging.error', 'Une erreur est survenue.')) }
+  }
+
+  const setEphemeral = async (seconds: number) => {
+    try {
+      await api.patch(`/api/messaging/conversations/${group.id}/ephemeral`, { seconds })
+      toast.success(t('messaging.ephemeralUpdated', 'Messages éphémères mis à jour.'))
+    } catch (e: any) { toast.error(e?.response?.data?.detail ?? t('messaging.error', 'Une erreur est survenue.')) }
   }
 
   const variant = group.type === 'COMMUNAUTE' ? 'community' : 'group'
@@ -160,12 +167,31 @@ export default function GroupInfoModal({ group, onClose, onInvite }: { group: Gr
           )}
 
           {tab === 'permissions' && (
-            <Toggle
-              checked={approval}
-              onChange={(value) => { setApproval(value); if (isAdmin) void api.patch(`/api/messaging/groups/${group.id}/settings`, { approvalRequired: value }) }}
-              label={t('messaging.groupInfo.approveNewMembers', 'Approuver les nouveaux membres')}
-              description={t('messaging.groupInfo.approveNewMembersDesc', 'Les personnes ayant le lien devront être approuvées avant de rejoindre le groupe.')}
-            />
+            <>
+              <Toggle
+                checked={approval}
+                onChange={(value) => { setApproval(value); if (isAdmin) void api.patch(`/api/messaging/groups/${group.id}/settings`, { approvalRequired: value }).catch((e: any) => toast.error(e?.response?.data?.detail ?? t('messaging.error', 'Une erreur est survenue.'))) }}
+                label={t('messaging.groupInfo.approveNewMembers', 'Approuver les nouveaux membres')}
+                description={t('messaging.groupInfo.approveNewMembersDesc', 'Les personnes ayant le lien devront être approuvées avant de rejoindre le groupe.')}
+              />
+              {isAdmin && (
+                <div style={{ marginTop: 22 }}>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: '#111b21', marginBottom: 4 }}>{t('messaging.ephemeralMessages', 'Messages éphémères')}</div>
+                  <p style={{ fontSize: 12.5, color: '#667781', margin: '0 0 8px' }}>{t('messaging.ephemeralHint', 'Après activation, les nouveaux messages disparaissent de cette discussion après le délai choisi. Les messages déjà affichés avant l’activation sont masqués.')}</p>
+                  <select
+                    defaultValue={String((group as any).ephemeralSeconds ?? 0)}
+                    onChange={(e) => void setEphemeral(Number(e.target.value))}
+                    style={{ width: '100%', border: '1px solid #d9dee1', borderRadius: 8, padding: '9px 10px', fontSize: 14, color: '#111b21', background: '#fff' }}
+                    aria-label={t('messaging.ephemeralMessages', 'Messages éphémères')}
+                  >
+                    <option value="0">{t('messaging.no', 'Non')}</option>
+                    <option value="86400">{t('messaging.ephemeral24h', '24 heures')}</option>
+                    <option value="604800">{t('messaging.ephemeral7d', '7 jours')}</option>
+                    <option value="7776000">{t('messaging.ephemeral90d', '90 jours')}</option>
+                  </select>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>

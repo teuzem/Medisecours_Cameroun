@@ -160,6 +160,14 @@ class Conversation
     #[Groups(['conversation:read'])]
     private ?\DateTimeImmutable $closedAt = null;
 
+    /** Durée de vie des messages éphémères en secondes (null = désactivé). */
+    #[ORM\Column(name: 'ephemeral_seconds', nullable: true)]
+    private ?int $ephemeralSeconds = null;
+
+    /** Instant d'activation du minuteur : seuls les messages postérieurs vivent. */
+    #[ORM\Column(name: 'ephemeral_since', nullable: true)]
+    private ?\DateTimeImmutable $ephemeralSince = null;
+
     #[ORM\OneToMany(targetEntity: ConversationParticipant::class, mappedBy: 'conversation', cascade: ['persist', 'remove'])]
     private Collection $participantRows;
 
@@ -301,6 +309,11 @@ class Conversation
 
     public function getClosedAt(): ?\DateTimeImmutable { return $this->closedAt; }
     public function setClosedAt(?\DateTimeImmutable $date): static { $this->closedAt = $date; return $this; }
+
+    public function getEphemeralSeconds(): ?int { return $this->ephemeralSeconds; }
+    public function setEphemeralSeconds(?int $seconds): static { $this->ephemeralSeconds = $seconds; return $this; }
+    public function getEphemeralSince(): ?\DateTimeImmutable { return $this->ephemeralSince; }
+    public function setEphemeralSince(?\DateTimeImmutable $since): static { $this->ephemeralSince = $since; return $this; }
 
     /** @return Collection<int, ConversationParticipant> */
     public function getParticipantRows(): Collection { return $this->participantRows; }

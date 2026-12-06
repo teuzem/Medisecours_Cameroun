@@ -93,6 +93,8 @@ final class NotificationService
             'tag' => is_string($options['tag'] ?? null) ? $options['tag'] : 'notif-' . substr(hash('sha256', $type . '|' . $title . '|' . ($body ?? '')), 0, 40),
             'requireInteraction' => (bool) ($options['requireInteraction'] ?? false),
             'renotify' => true,
+            // Le service worker adapte vibration/sonnerie (ex. call_incoming).
+            'type' => $type,
         ];
 
         $dirty = false;

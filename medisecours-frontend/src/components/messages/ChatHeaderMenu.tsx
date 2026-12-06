@@ -26,9 +26,10 @@ type Props = {
   onCallLink: () => void
   onNewGroupCall: () => void
   onReport: () => void
-  onBlock: () => void
+  onBlock?: () => void
   onAddToList: () => void
   onEvent: () => void
+  onEphemeral?: () => void
 }
 
 export default function ChatHeaderMenu(p: Props) {
@@ -53,7 +54,7 @@ export default function ChatHeaderMenu(p: Props) {
             <Item icon={<Search size={18} />} label={t('messaging.searchInChat', 'Rechercher')} onClick={() => run(p.onSearch)} />
             <Item icon={<UserCheck size={18} />} label={t('messaging.selectMessages', 'Sélectionner des messages')} onClick={() => run(p.onSelectMessages)} />
             <Item icon={<BellOff size={18} />} label={t('messaging.silentMode', 'Mode silencieux')} value={p.muted ? t('messaging.yes', 'Oui') : t('messaging.no', 'Non')} onClick={() => { p.onToggleMute(); setSubmenu(null) }} hasChevron />
-            <Item icon={<ClockIcon />} label={t('messaging.ephemeralMessages', 'Messages éphémères')} onClick={() => run(p.onToggleMute)} />
+            <Item icon={<ClockIcon />} label={t('messaging.ephemeralMessages', 'Messages éphémères')} onClick={() => run(p.onEphemeral ?? p.onInfo)} />
             <Item icon={<Paintbrush size={18} />} label={t('messaging.chatTheme', 'Thème de la discussion')} onClick={() => run(p.onTheme)} />
             <Item icon={<Star size={18} />} label={p.favorite ? t('messaging.removeFavorite', 'Retirer des favoris') : t('messaging.addFavorite', 'Ajouter aux favoris')} onClick={() => { p.onToggleFavorite(); setSubmenu(null) }} />
             {p.archived && p.onToggleArchive && <Item icon={<ArchiveRestore size={18} />} label={t('messaging.unarchive', 'Désarchiver')} onClick={() => run(p.onToggleArchive!)} />}
@@ -66,7 +67,7 @@ export default function ChatHeaderMenu(p: Props) {
             <Sep />
             <Item icon={<CalendarPlus size={18} />} label={t('messaging.newEvent', 'Nouvel événement')} onClick={() => run(p.onEvent)} />
             <Item icon={<Trash2 size={18} />} label={t('messaging.report', 'Signaler')} onClick={() => run(p.onReport)} />
-            <Item icon={<X size={18} />} label={t('messaging.block', 'Bloquer')} onClick={() => run(p.onBlock)} />
+            {p.onBlock && <Item icon={<X size={18} />} label={t('messaging.block', 'Bloquer')} onClick={() => run(p.onBlock!)} />}
           </div>
         </>
       )}

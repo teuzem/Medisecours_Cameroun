@@ -9,6 +9,7 @@ use App\Entity\EvenementPartage;
 use App\Entity\ParticipationEvenement;
 use App\Entity\User;
 use App\Service\NotificationService;
+use App\Service\SchemaSelfHeal;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -24,12 +25,14 @@ class EvenementPartageController extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly NotificationService $notifications,
+        private readonly SchemaSelfHeal $schemaSelfHeal,
     ) {
     }
 
     #[Route('/api/evenements', name: 'api_evenements_create', methods: ['POST'])]
     public function create(Request $request): JsonResponse
     {
+        $this->schemaSelfHeal->ensureWriteSchema('evenement.create');
         $user = $this->requireUser();
         $data = $request->toArray();
         $titre = trim((string) ($data['titre'] ?? ''));
@@ -95,7 +98,7 @@ class EvenementPartageController extends AbstractController
         $this->em->flush();
 
         $organizer = $event->getOrganisateur();
-        if ($organizer instanceof User && $organizer->getId() !== $user->getId()) {
+        if ($organizer instanceof User && (string) $organizer->getId() !== (string) $user->getId()) {
             $name = trim((string) $user->getPrenom() . ' ' . (string) $user->getNom());
             $this->notifications->create(
                 $organizer,
@@ -140,7 +143,7 @@ class EvenementPartageController extends AbstractController
                     'photoProfil' => $participant->getPhotoProfil(),
                     'statut' => $statut,
                 ];
-                if ($participant->getId() === $viewer->getId()) $mine = $statut;
+                if ((string) $participant->getId() === (string) $viewer->getId()) $mine = $statut;
             }
         }
         $organizer = $event->getOrganisateur();

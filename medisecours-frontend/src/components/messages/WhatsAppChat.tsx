@@ -9,9 +9,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowDown, ArrowLeft, BadgeCheck, BarChart3, Bell, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight,
-  CalendarDays, Clock, Contact, Copy, Download, Eye, FileText, Flag, Forward, Image as ImageIcon, Info, Link2, Loader2,
-  MapPin, MessageCircle, Mic, MoreVertical, Phone, PhoneOff, Pin, Plus, RotateCcw, Search,
-  Send, Smile, Star, Stethoscope, Trash2, UserPlus, UserRound, Users, UsersRound, Video, X,
+  Ban, CalendarDays, Clock, Contact, Copy, Download, Eye, FileText, Flag, Forward, Image as ImageIcon, Info, Link2, Loader2,
+  Lock, LockKeyhole, MapPin, MessageCircle, Mic, MoreVertical, Phone, PhoneOff, Pin, Plus, RotateCcw, Search,
+  Send, Smile, Star, Stethoscope, Timer, Trash2, UserPlus, UserRound, Users, UsersRound, Video, X,
 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -54,12 +54,13 @@ import NewContactModal from './NewContactModal'
 import CallsWorkspace from './CallsWorkspace'
 import CallLinkModal from './CallLinkModal'
 import { useCalls } from './CallProvider'
+import ContactInfoPanel from './ContactInfoPanel'
 import { downloadMessage, messageItems } from './downloadMessage'
 import styles from './WhatsAppChat.module.css'
 import mobileStyles from './MobileMessaging.module.css'
 
 type Role = 'patient' | 'medecin' | 'personnel' | 'admin' | 'etablissement'
-type Filter = 'toutes' | 'nonlues' | 'favoris' | 'groupes'
+type Filter = 'toutes' | 'nonlues' | 'favoris' | 'groupes' | `list:${string}`
 const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏']
 const PAGE_SIZE = 30
 
@@ -139,6 +140,19 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [showEvent, setShowEvent] = useState(false)
   const [callLinkOpen, setCallLinkOpen] = useState(false)
   const [mediaOpen, setMediaOpen] = useState(false)
+  const [mediaForConversationId, setMediaForConversationId] = useState<number | null>(null)
+  const [blockedIds, setBlockedIds] = useState<string[]>([])
+  const [chatLists, setChatLists] = useState<Array<{ id: string; name: string; conversationIds: number[] }>>([])
+  const [onlyImportant, setOnlyImportant] = useState(false)
+  const [showLocked, setShowLocked] = useState(false)
+  const [unlockedIds, setUnlockedIds] = useState<number[]>(() => {
+    if (typeof window === 'undefined') return []
+    try { return JSON.parse(sessionStorage.getItem('ms-unlocked-chats') ?? '[]') as number[] } catch { return [] }
+  })
+  const [lockPromptId, setLockPromptId] = useState<number | null>(null)
+  const [lockPinInput, setLockPinInput] = useState('')
+  const [lockPickerOpen, setLockPickerOpen] = useState(false)
+  const [reportConversationOpen, setReportConversationOpen] = useState(false)
   const [photoFiles, setPhotoFiles] = useState<File[] | null>(null)
   const [forwardFor, setForwardFor] = useState<ChatMessage | null>(null)
   const [mentionOpen, setMentionOpen] = useState(false)
@@ -361,26 +375,178 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     setTimeout(() => setFloating((f) => (f?.id === id ? null : f)), 1400)
   }, [notify, react, t])
 
-  /** Bascule le mode silencieux pour la conversation courante (persisté). */
-  const toggleMute = useCallback(() => {
+  const apiFeedback = useCallback((error: any) => {
+    notify?.(error?.response?.data?.detail ?? t('messaging.error', 'Une erreur est survenue.'), 'error')
+  }, [notify, t])
+
+  const persistSettings = useCallback(async (data: Record<string, unknown>): Promise<boolean> => {
+    try {
+      const r = await api.patch('/api/me/messaging-settings', data)
+      if (Array.isArray(r.data?.blockedUserIds)) setBlockedIds(r.data.blockedUserIds)
+      if (Array.isArray(r.data?.chatLists)) setChatLists(r.data.chatLists)
+      return true
+    } catch (e: any) { apiFeedback(e); return false }
+  }, [apiFeedback])
+
+  const unlockConversation = useCallback((id: number) => {
+    setUnlockedIds((prev) => {
+      const next = prev.includes(id) ? prev : [...prev, id]
+      try { sessionStorage.setItem('ms-unlocked-chats', JSON.stringify(next)) } catch { /* session indisponible */ }
+      return next
+    })
+  }, [])
+
+  /** Bascule le mode silencieux : serveur (tous appareils) + état local. */
+  const toggleMute = useCallback(async (nextMuted?: boolean) => {
     if (activeId === null) return
+    const target = nextMuted ?? !mutedIds.includes(activeId)
     setMutedIds((prev) => {
-      const next = prev.includes(activeId) ? prev.filter((id) => id !== activeId) : [...prev, activeId]
+      const next = target ? Array.from(new Set([...prev, activeId])) : prev.filter((id) => id !== activeId)
       try { localStorage.setItem('ms-muted-chats', JSON.stringify(next)) } catch { /* stockage indisponible */ }
       return next
     })
-    notify?.(t('messaging.muteToggled', 'Mode silencieux mis à jour.'))
-  }, [activeId, notify, t])
+    try {
+      await api.patch(`/api/messaging/conversations/${activeId}/mute`, { muted: target })
+      notify?.(t('messaging.muteToggled', 'Mode silencieux mis à jour.'))
+      void refresh()
+    } catch (e: any) {
+      setMutedIds((prev) => (target ? prev.filter((id) => id !== activeId) : Array.from(new Set([...prev, activeId]))))
+      apiFeedback(e)
+    }
+  }, [activeId, mutedIds, notify, t, refresh, apiFeedback])
 
-  /** Alterne le thème de la discussion (persisté côté serveur et en local). */
-  const cycleTheme = useCallback(() => {
-    const order: Array<'default' | 'dark' | 'light'> = ['default', 'dark', 'light']
-    const next = order[(order.indexOf(chatTheme) + 1) % order.length]
+  /** Définit directement le thème de la discussion (persisté serveur + local). */
+  const setTheme = useCallback((next: 'default' | 'dark' | 'light') => {
     setChatTheme(next)
     try { localStorage.setItem('ms-chat-theme', next) } catch { /* stockage indisponible */ }
-    void api.patch('/api/me/messaging-settings', { chatTheme: next }).catch(() => {})
-    notify?.(t('messaging.themeChanged', 'Thème de la discussion mis à jour.'))
-  }, [chatTheme, notify, t])
+    void api.patch('/api/me/messaging-settings', { chatTheme: next })
+      .then(() => notify?.(t('messaging.themeChanged', 'Thème de la discussion mis à jour.')))
+      .catch(() => notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error'))
+  }, [notify, t])
+
+  /** Alterne le thème de la discussion (menu d'en-tête). */
+  const cycleTheme = useCallback(() => {
+    const order: Array<'default' | 'dark' | 'light'> = ['default', 'dark', 'light']
+    setTheme(order[(order.indexOf(chatTheme) + 1) % order.length])
+  }, [chatTheme, setTheme])
+
+  const toggleFavoriteCurrent = useCallback(async () => {
+    if (activeId === null) return
+    try {
+      await api.patch(`/api/messaging/conversations/${activeId}/favorite`)
+      loadFilters()
+      void refresh()
+    } catch (e: any) { apiFeedback(e) }
+  }, [activeId, refresh, loadFilters, apiFeedback])
+
+  const toggleImportantMany = useCallback((ids: number[]) => {
+    setImportantIds((prev) => {
+      let next = [...prev]
+      for (const id of ids) next = next.includes(id) ? next.filter((x) => x !== id) : [...next, id]
+      try { localStorage.setItem('ms-important-messages', JSON.stringify(next)) } catch { /* stockage indisponible */ }
+      return next
+    })
+    notify?.(t('messaging.importantToggled', 'Importance du message mise à jour.'))
+  }, [notify, t])
+
+  const toggleBlockCurrent = useCallback(async (): Promise<boolean> => {
+    const peer = active ? peerOf(active, meId) : null
+    if (!peer?.id) return false
+    const peerId = String(peer.id)
+    const blocked = blockedIds.includes(peerId)
+    const ok = await persistSettings({ blockedUserIds: blocked ? blockedIds.filter((x) => x !== peerId) : [...blockedIds, peerId] })
+    if (ok) {
+      notify?.(t(blocked ? 'messaging.unblockDone' : 'messaging.blockDone', blocked ? 'Contact débloqué.' : 'Contact bloqué.'))
+      if (!blocked) setInfoOpen(false)
+    }
+    return ok
+  }, [active, meId, blockedIds, persistSettings, notify, t])
+
+  const toggleListMembership = useCallback(async (listId: string, included: boolean): Promise<boolean> => {
+    if (activeId === null) return false
+    const next = chatLists.map((l) => l.id === listId
+      ? { ...l, conversationIds: included ? Array.from(new Set([...l.conversationIds, activeId])) : l.conversationIds.filter((id) => id !== activeId) }
+      : l)
+    const ok = await persistSettings({ chatLists: next })
+    if (ok) notify?.(t('messaging.listUpdated', 'Liste mise à jour.'))
+    return ok
+  }, [activeId, chatLists, persistSettings, notify, t])
+
+  const createChatList = useCallback(async (name: string): Promise<boolean> => {
+    const list = { id: `list-${Date.now()}`, name, conversationIds: activeId !== null ? [activeId] : [] }
+    const ok = await persistSettings({ chatLists: [...chatLists, list] })
+    if (ok) notify?.(t('messaging.listCreated', 'Liste créée.'))
+    return ok
+  }, [activeId, chatLists, persistSettings, notify, t])
+
+  const setEphemeralCurrent = useCallback(async (seconds: number): Promise<boolean> => {
+    if (activeId === null) return false
+    try {
+      await api.patch(`/api/messaging/conversations/${activeId}/ephemeral`, { seconds })
+      notify?.(t('messaging.ephemeralUpdated', 'Messages éphémères mis à jour.'))
+      void refresh()
+      return true
+    } catch (e: any) { apiFeedback(e); return false }
+  }, [activeId, refresh, notify, t, apiFeedback])
+
+  const lockSetCurrent = useCallback(async (pin: string, currentPin?: string): Promise<boolean> => {
+    if (activeId === null) return false
+    try {
+      await api.post(`/api/messaging/conversations/${activeId}/lock`, { pin, currentPin })
+      notify?.(t('messaging.lockEnabled', 'Discussion restreinte activée.'))
+      void refresh()
+      return true
+    } catch (e: any) { apiFeedback(e); return false }
+  }, [activeId, refresh, notify, t, apiFeedback])
+
+  const lockVerifyFor = useCallback(async (conversationId: number, pin: string): Promise<boolean> => {
+    try {
+      await api.post(`/api/messaging/conversations/${conversationId}/lock/verify`, { pin })
+      unlockConversation(conversationId)
+      return true
+    } catch { return false }
+  }, [unlockConversation])
+
+  const lockRemoveCurrent = useCallback(async (pin: string): Promise<boolean> => {
+    if (activeId === null) return false
+    try {
+      await api.post(`/api/messaging/conversations/${activeId}/lock/remove`, { pin })
+      setUnlockedIds((prev) => prev.filter((id) => id !== activeId))
+      try { sessionStorage.setItem('ms-unlocked-chats', JSON.stringify(unlockedIds.filter((id) => id !== activeId))) } catch { /* ignore */ }
+      notify?.(t('messaging.lockDisabled', 'Discussion restreinte désactivée.'))
+      void refresh()
+      return true
+    } catch (e: any) { apiFeedback(e); return false }
+  }, [activeId, unlockedIds, refresh, notify, t, apiFeedback])
+
+  const clearCurrentConversation = useCallback(async (): Promise<boolean> => {
+    if (activeId === null) return false
+    try {
+      await api.post(`/api/messaging/conversations/${activeId}/clear`)
+      notify?.(t('messaging.chatCleared', 'Discussion effacée.'))
+      void refresh()
+      return true
+    } catch (e: any) { apiFeedback(e); return false }
+  }, [activeId, refresh, notify, t, apiFeedback])
+
+  const deleteConversationForMe = useCallback(async (id: number): Promise<boolean> => {
+    try {
+      await api.post(`/api/messaging/conversations/${id}/delete-for-me`)
+      void refresh()
+      if (id === activeId) { setInfoOpen(false); setActiveId(null); setMobileChat(false) }
+      notify?.(t('messaging.chatDeleted', 'Discussion supprimée.'))
+      return true
+    } catch (e: any) { apiFeedback(e); return false }
+  }, [activeId, refresh, notify, t, apiFeedback])
+
+  const reportCurrentConversation = useCallback(async (reason: string): Promise<boolean> => {
+    if (activeId === null) return false
+    try {
+      await api.post(`/api/messaging/conversations/${activeId}/report`, { reason })
+      notify?.(t('messaging.reportDone', 'Signalement transmis à l’équipe de modération.'))
+      return true
+    } catch (e: any) { apiFeedback(e); return false }
+  }, [activeId, notify, t, apiFeedback])
 
   /** Exporte la conversation au format texte. */
   const exportChat = useCallback(() => {
@@ -435,11 +601,21 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   useEffect(() => {
     let active = true
     void api.get('/api/me/messaging-settings').then((r) => {
+      if (!active) return
       const theme = r.data?.chatTheme
-      if (active && ['default', 'dark', 'light'].includes(theme)) setChatTheme(theme)
+      if (['default', 'dark', 'light'].includes(theme)) setChatTheme(theme)
+      if (Array.isArray(r.data?.blockedUserIds)) setBlockedIds(r.data.blockedUserIds.map(String))
+      if (Array.isArray(r.data?.chatLists)) setChatLists(r.data.chatLists)
     }).catch(() => {})
     return () => { active = false }
   }, [])
+
+  // Le mode silencieux serveur fait foi dès que les conversations sont chargées.
+  useEffect(() => {
+    if (conversations.length === 0) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMutedIds(conversations.filter((c) => (c as any).estMuet).map((c) => c.id))
+  }, [conversations])
 
   useEffect(() => subscribeToMessages((p: any) => {
     if (p?.event === 'typing' || p?._type === 'typing') {
@@ -575,9 +751,9 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     recorderRef.current?.stop()
   }
 
-  const onFile = async (file: File, targetId?: number) => {
+  const onFile = async (file: File, targetId?: number): Promise<boolean> => {
     const destinationId = targetId ?? activeId
-    if (!destinationId) return
+    if (!destinationId) return false
     try {
       const up = await uploadMedia(file)
       const mime = file.type
@@ -588,7 +764,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         media: up['@id'],
         payload: { mimeType: file.type, size: file.size, pages: up.pages ?? null },
       })
-    } catch { notify?.(t('messaging.attachError', 'Pièce jointe refusée.'), 'error') }
+      return true
+    } catch { notify?.(t('messaging.attachError', 'Pièce jointe refusée.'), 'error'); return false }
   }
 
   const autoResize = useCallback((el: HTMLTextAreaElement | null) => {
@@ -625,7 +802,16 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     return () => clearTimeout(timer)
   }, [chatSearch, chatSearchOpen, runSearch])
 
+  const lockedConversations = useMemo(
+    () => conversations.filter((c) => (c as any).estVerrouillee && !(c as any).hiddenAt),
+    [conversations],
+  )
   const visible = conversations.filter((c) => {
+    if ((c as any).hiddenAt) return false
+    const lockedHidden = Boolean((c as any).estVerrouillee) && !unlockedIds.includes(c.id)
+    if (showLocked) {
+      if (!(c as any).estVerrouillee) return false
+    } else if (lockedHidden) return false
     if (isArchived(c) !== showArchived) return false
     const q = search.trim().toLowerCase()
     if (q) {
@@ -635,10 +821,35 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     if (filter === 'nonlues') return Number(c.nonLues ?? 0) > 0
     if (filter === 'favoris') return (c as any).estEpingle === true
     if (filter === 'groupes') return ['GROUPE', 'COMMUNAUTE', 'EQUIPE_SOINS'].includes(c.type ?? '') || (c.participants?.length ?? 0) > 2
+    if (filter.startsWith('list:')) {
+      const list = chatLists.find((l) => l.id === filter.slice(5))
+      return Boolean(list?.conversationIds.includes(c.id))
+    }
     return true
   })
 
-  const grouped = useMemo(() => messages.slice(Math.max(0, messages.length - page * PAGE_SIZE)), [messages, page])
+  const grouped = useMemo(() => {
+    const source = onlyImportant ? messages.filter((m) => importantIds.includes(m.id)) : messages
+    return source.slice(Math.max(0, source.length - page * PAGE_SIZE))
+  }, [messages, page, onlyImportant, importantIds])
+
+  const activePeer = active ? peerOf(active, meId) : null
+  const peerBlocked = Boolean(active && !activeIsGroup && activePeer?.id && blockedIds.includes(String(activePeer.id)))
+  const activeLockedGate = Boolean(active?.estVerrouillee && activeId !== null && !unlockedIds.includes(activeId))
+  const importantCount = useMemo(
+    () => messages.filter((m) => importantIds.includes(m.id)).length,
+    [messages, importantIds],
+  )
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { setOnlyImportant(false); setShowLocked(false) }, [activeId])
+
+  const commonGroups = useMemo(() => {
+    if (!active || activeIsGroup || !activePeer?.id) return []
+    const peerId = String(activePeer.id)
+    return conversations.filter((c) => c.id !== active.id
+      && (['GROUPE', 'COMMUNAUTE', 'EQUIPE_SOINS'].includes(c.type ?? '') || (c.participants?.length ?? 0) > 2)
+      && (c.participants ?? []).some((p) => String(p.id) === peerId))
+  }, [active, activeIsGroup, activePeer, conversations])
 
   const pinnedMessages = useMemo(() => messages
     .filter((m) => Boolean(m.pineAt))
@@ -931,7 +1142,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           </button>
         </div>
         <div className={styles.railBottom}>
-          <button className={styles.railBtn} title={t('messaging.mediaLibrary', 'Médias')} onClick={() => setMediaOpen(true)}>
+          <button className={styles.railBtn} title={t('messaging.mediaLibrary', 'Médias')} onClick={() => { setMediaForConversationId(null); setMediaOpen(true) }}>
             <ImageIcon size={21} />
             {(mediaCounts.medias + mediaCounts.documents + mediaCounts.links) > 0 && (
               <span className={styles.railBadge}>{mediaCounts.medias + mediaCounts.documents + mediaCounts.links}</span>
@@ -1023,6 +1234,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 {label}{(filterCounts[k] ?? 0) > 0 ? ` ${filterCounts[k]}` : ''}
               </button>
             ))}
+            {chatLists.map((list) => (
+              <button key={list.id} className={`${styles.filterChip} ${filter === `list:${list.id}` ? styles.filterChipActive : ''}`} onClick={() => setFilter(`list:${list.id}`)}>
+                {list.name}
+              </button>
+            ))}
           </div>
         </div>
         <div className={styles.listScroll}>
@@ -1031,6 +1247,13 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg>
               <span style={{ flex: 1, fontSize: 14 }}>{t('messaging.archived', 'Archivées')}</span>
               <span style={{ fontSize: 12, color: '#667781' }}>{archivedCount}</span>
+            </button>
+          )}
+          {!convSelectMode && lockedConversations.length > 0 && (
+            <button onClick={() => { if (lockedConversations.some((c) => !unlockedIds.includes(c.id))) setLockPickerOpen(true); else setShowLocked((v) => !v) }} style={{ display: 'flex', alignItems: 'center', gap: 14, width: '100%', padding: '12px 14px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left', color: '#111b21' }}>
+              <LockKeyhole size={20} color="#54656f" />
+              <span style={{ flex: 1, fontSize: 14 }}>{t('messaging.lockedChats', 'Discussions restreintes')}</span>
+              <span style={{ fontSize: 12, color: '#667781' }}>{lockedConversations.length}</span>
             </button>
           )}
           {visible.length === 0 && <p style={{ padding: 20, fontSize: 13, color: '#667781' }}>{t('messaging.noConversation', 'Aucune conversation pour le moment.')}</p>}
@@ -1079,7 +1302,12 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             <button className={mobileStyles.selectionAction} disabled={!selectedConvs.length} onClick={() => void markSelectedRead()}>
               <CheckCheck size={22} /> {t('messaging.markRead', 'Marquer comme lu')}
             </button>
-            <button className={`${mobileStyles.selectionAction} ${mobileStyles.selectionActionDanger}`} disabled={!selectedConvs.length} onClick={() => { selectedConvs.forEach((id) => { void setConversationArchived(id, true) }); setSelectedConvs([]); setConvSelectMode(false); setShowArchived(false) }}>
+            <button className={`${mobileStyles.selectionAction} ${mobileStyles.selectionActionDanger}`} disabled={!selectedConvs.length} onClick={async () => {
+              const ids = [...selectedConvs]
+              setSelectedConvs([]); setConvSelectMode(false); setShowArchived(false)
+              for (const id of ids) await deleteConversationForMe(id)
+              if (activeId !== null && ids.includes(activeId)) { setActiveId(null); setMobileChat(false) }
+            }}>
               <Trash2 size={22} /> {t('messaging.delete', 'Supprimer')}
             </button>
           </div>
@@ -1110,6 +1338,14 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
       <section className={`${styles.chatPane} ${chatTheme === 'dark' ? styles.themeDark : ''} ${chatTheme === 'light' ? styles.themeLight : ''} ${!mobileChat ? styles.mobileHiddenChat : ''}`}
         style={{ background: chatTheme === 'dark' ? '#1f2c34' : chatTheme === 'light' ? '#f7f8fa' : undefined }}>
+        {activeLockedGate && active && (
+          <div style={{ position: 'absolute', inset: 0, zIndex: 46, background: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, padding: 24, textAlign: 'center' }}>
+            <span style={{ width: 72, height: 72, borderRadius: '50%', background: '#f0f2f5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><LockKeyhole size={32} color="#54656f" /></span>
+            <strong style={{ fontSize: 18, color: '#111b21' }}>{t('messaging.lockedChat', 'Discussion restreinte')}</strong>
+            <p style={{ margin: 0, fontSize: 14, color: '#667781', maxWidth: 360 }}>{t('messaging.lockedChatGateHint', 'Cette discussion est protégée par un code PIN. Entrez-le pour afficher ses messages.')}</p>
+            <button type="button" className={styles.btnPrimary} onClick={() => { setLockPinInput(''); setLockPromptId(active.id) }}>{t('messaging.unlock', 'Déverrouiller')}</button>
+          </div>
+        )}
         {!active ? (
           <div className={styles.emptyChat}>
             <div className={styles.emptyCard}>
@@ -1147,6 +1383,42 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               </Link>
             </div>
           </div>
+        ) : infoOpen && !activeIsGroup && activePeer ? (
+          <ContactInfoPanel
+            conversation={active}
+            peer={activePeer}
+            presenceLabel={presenceLabel(activePeer)}
+            onClose={() => setInfoOpen(false)}
+            onCall={(kind) => { setInfoOpen(false); void startCall(active.id, kind) }}
+            onSearch={() => { setInfoOpen(false); setChatSearchOpen(true) }}
+            onOpenMedia={() => { setMediaForConversationId(active.id); setMediaOpen(true) }}
+            loadMedia={mediaLibrary}
+            muted={muted}
+            onToggleMute={(next) => void toggleMute(next)}
+            favorite={active.estEpingle ?? false}
+            onToggleFavorite={() => void toggleFavoriteCurrent()}
+            importantCount={importantCount}
+            onOpenImportant={() => { setInfoOpen(false); setOnlyImportant(true) }}
+            ephemeralSeconds={active.ephemeralSeconds ?? null}
+            onSetEphemeral={(seconds) => setEphemeralCurrent(seconds)}
+            locked={Boolean((active as any).estVerrouillee)}
+            onLockSet={(pin, currentPin) => lockSetCurrent(pin, currentPin)}
+            onLockVerify={(pin) => lockVerifyFor(active.id, pin)}
+            onLockRemove={(pin) => lockRemoveCurrent(pin)}
+            theme={chatTheme}
+            onSetTheme={setTheme}
+            commonGroups={commonGroups}
+            onOpenConversation={(id) => { setInfoOpen(false); setActiveId(id); setMobileChat(true) }}
+            blocked={peerBlocked}
+            onToggleBlock={toggleBlockCurrent}
+            onExport={exportChat}
+            onClear={clearCurrentConversation}
+            onDelete={() => deleteConversationForMe(active.id)}
+            onReport={(reason) => reportCurrentConversation(reason)}
+            chatLists={chatLists}
+            onToggleConversationList={toggleListMembership}
+            onCreateList={createChatList}
+          />
         ) : (
           <>
             <div className={styles.chatHeader}>
@@ -1167,8 +1439,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                   })()
                   : presenceLabel(peerOf(active, meId))}</div>
               </div>
-              <button className={styles.iconBtn} title={t('messaging.videoCall', 'Appel vidéo')} onClick={() => active && void startCall(active.id, 'VIDEO')}><Video size={21} /></button>
-              <button className={styles.iconBtn} title={t('messaging.call', 'Appel audio')} onClick={() => active && void startCall(active.id, 'AUDIO')}><Phone size={20} /></button>
+              {!peerBlocked && <button className={styles.iconBtn} title={t('messaging.videoCall', 'Appel vidéo')} onClick={() => active && void startCall(active.id, 'VIDEO')}><Video size={21} /></button>}
+              {!peerBlocked && <button className={styles.iconBtn} title={t('messaging.call', 'Appel audio')} onClick={() => active && void startCall(active.id, 'AUDIO')}><Phone size={20} /></button>}
               <button className={styles.iconBtn} title={t('messaging.searchInChat', 'Rechercher')} onClick={() => setChatSearchOpen((v) => !v)}><Search size={20} /></button>
               <ChatHeaderMenu
                 isGroup={active.type === 'GROUPE' || active.type === 'COMMUNAUTE'}
@@ -1176,19 +1448,20 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 favorite={active.estEpingle ?? false}
                 archived={isArchived(active)}
                 onToggleArchive={() => { void setConversationArchived(active.id, !isArchived(active)) }}
-                onToggleMute={toggleMute}
-                onToggleFavorite={() => { void api.patch(`/api/messaging/conversations/${active.id}/favorite`); loadFilters() }}
+                onToggleMute={() => void toggleMute()}
+                onToggleFavorite={() => void toggleFavoriteCurrent()}
                 onSelectMessages={() => { setSelectMode((v) => !v); setSelectedMsgs([]) }}
                 onSearch={() => setChatSearchOpen(true)}
                 onInfo={() => setInfoOpen(true)}
-                onTheme={cycleTheme}
+                onTheme={() => activeIsGroup ? cycleTheme() : setInfoOpen(true)}
+                onEphemeral={() => activeIsGroup ? setGroupInfoOpen(true) : setInfoOpen(true)}
                 onExport={exportChat}
                 onCloseChat={() => setActiveId(null)}
                 onCallLink={() => setCallLinkOpen(true)}
                 onNewGroupCall={() => setCallLinkOpen(true)}
-                onReport={() => setReportFor(active.id)}
-                onBlock={() => notify?.(t('messaging.blockDone', 'Contact bloqué.'))}
-                onAddToList={() => notify?.(t('messaging.addToListDone', 'Ajouté à la liste.'))}
+                onReport={() => setReportConversationOpen(true)}
+                onBlock={activeIsGroup ? undefined : () => setInfoOpen(true)}
+                onAddToList={() => setInfoOpen(true)}
                 onEvent={() => setShowEvent(true)}
               />
             </div>
@@ -1223,6 +1496,14 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                   onClick={() => void unpinMessage(pinnedMessages[0].id).catch(() => notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error'))}>
                   <ChevronDown size={18} />
                 </button>
+              </div>
+            )}
+
+            {onlyImportant && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 14px', background: '#fff8e1', borderBottom: '1px solid #e9edef', fontSize: 13, color: '#111b21' }}>
+                <Star size={15} color="#b45309" />
+                <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t('messaging.starredMessages', 'Messages importants')}{importantCount > 0 ? ` (${importantCount})` : ''}</span>
+                <button type="button" className={styles.iconBtn} onClick={() => setOnlyImportant(false)} title={t('messaging.close', 'Fermer')}><X size={16} /></button>
               </div>
             )}
 
@@ -1262,6 +1543,20 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               </button>
             )}
 
+            {!peerBlocked && active.ephemeralSeconds ? (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '6px 14px', background: '#e7f6ec', color: '#075e54', fontSize: 12.5 }}>
+                <Timer size={14} />
+                <span style={{ whiteSpace: 'nowrap' }}>{t('messaging.ephemeralActiveBanner', 'Les messages éphémères sont activés dans cette discussion.')}</span>
+              </div>
+            ) : null}
+
+            {peerBlocked ? (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, padding: '12px 16px', background: '#fff', borderTop: '1px solid #e9edef' }}>
+                <Ban size={17} color="#d92d20" />
+                <span style={{ fontSize: 13.5, color: '#111b21', whiteSpace: 'nowrap' }}>{t('messaging.youBlockedContact', 'Vous avez bloqué ce contact.')}</span>
+                <button type="button" onClick={() => void toggleBlockCurrent()} style={{ border: 'none', background: 'transparent', color: '#00a884', fontWeight: 700, fontSize: 13.5, cursor: 'pointer', whiteSpace: 'nowrap' }}>{t('messaging.unblockAction', 'Débloquer')}</button>
+              </div>
+            ) : (
             <div className={styles.composer} onClick={() => setMenuId(null)}>
               <div className={styles.composerBox} style={{ position: 'relative' }}>
                 <AttachmentMenu role={role} onFile={(f) => void onFile(f)} onPhotos={setPhotoFiles}
@@ -1305,6 +1600,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 {recording ? <Mic size={18} /> : <Send size={18} />}
               </button>}
             </div>
+            )}
 
             {picker?.mode === 'reaction' && (
               <div style={{ position: 'absolute', bottom: 76, left: 20, zIndex: 45, width: 460, maxWidth: 'calc(100vw - 32px)' }}>
@@ -1442,20 +1738,79 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           </div>
         </>
       )}
-      {reportFor !== null && (
-        <div className={styles.modalBackdrop} onClick={() => setReportFor(null)}>
+      {(reportFor !== null || reportConversationOpen) && (
+        <div className={styles.modalBackdrop} onClick={() => { setReportFor(null); setReportConversationOpen(false) }}>
           <div className={styles.modalCard} onClick={(e) => e.stopPropagation()} style={{ maxWidth: 400 }}>
             <h3 className={styles.modalTitle}>{t('messaging.report', 'Signaler')}</h3>
             <textarea className={styles.modalTextarea} value={reportReason} onChange={(e) => setReportReason(e.target.value)} placeholder={t('messaging.reportReason', 'Précisez le motif du signalement')} />
             <div className={styles.modalRow}>
-              <button className={styles.btnGhost} onClick={() => setReportFor(null)}>{t('messaging.cancel', 'Annuler')}</button>
+              <button className={styles.btnGhost} onClick={() => { setReportFor(null); setReportConversationOpen(false) }}>{t('messaging.cancel', 'Annuler')}</button>
               <button className={styles.btnPrimary} disabled={!reportReason.trim()} onClick={async () => {
                 try {
-                  await api.post(`/api/messages/${reportFor}/report`, { reason: reportReason.trim() })
+                  if (reportConversationOpen && activeId !== null) {
+                    await api.post(`/api/messaging/conversations/${activeId}/report`, { reason: reportReason.trim() })
+                  } else if (reportFor !== null) {
+                    await api.post(`/api/messages/${reportFor}/report`, { reason: reportReason.trim() })
+                  }
                   notify?.(t('messaging.reportDone', 'Signalement transmis à l’équipe de modération.'))
-                } catch { notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error') }
-                setReportFor(null); setReportReason('')
+                } catch (e: any) { apiFeedback(e) }
+                setReportFor(null); setReportConversationOpen(false); setReportReason('')
               }}>{t('messaging.send', 'Envoyer')}</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {lockPickerOpen && (
+        <div className={styles.modalBackdrop} onClick={() => setLockPickerOpen(false)}>
+          <div className={styles.modalCard} onClick={(e) => e.stopPropagation()} style={{ maxWidth: 400 }}>
+            <h3 className={styles.modalTitle}>{t('messaging.lockedChats', 'Discussions restreintes')}</h3>
+            {lockedConversations.map((c) => {
+              const p = peerOf(c, meId)
+              const label = isGroupLike(c) ? (c.titre || t('messaging.group', 'Groupe')) : (p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : t('messaging.unknown', 'Correspondant'))
+              const unlocked = unlockedIds.includes(c.id)
+              return (
+                <button key={c.id} type="button" onClick={() => { if (unlocked) { setLockPickerOpen(false); setShowLocked(true); setActiveId(c.id); setMobileChat(true) } else { setLockPickerOpen(false); setLockPinInput(''); setLockPromptId(c.id) } }}
+                  style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '10px 4px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left' }}>
+                  <UserAvatar user={c as any} size={42} variant={isGroupLike(c) ? 'group' : 'user'} />
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: 'block', fontSize: 14.5, color: '#111b21', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>
+                    <span style={{ display: 'block', fontSize: 12, color: '#667781' }}>{unlocked ? t('messaging.unlocked', 'Déverrouillée pour cette session') : t('messaging.lockedProtected', 'Protégée par un code PIN')}</span>
+                  </span>
+                  <LockKeyhole size={18} color="#54656f" />
+                </button>
+              )
+            })}
+            <div className={styles.modalRow}>
+              <button className={styles.btnGhost} onClick={() => setLockPickerOpen(false)}>{t('messaging.close', 'Fermer')}</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {lockPromptId !== null && (
+        <div className={styles.modalBackdrop} onClick={() => setLockPromptId(null)}>
+          <div className={styles.modalCard} onClick={(e) => e.stopPropagation()} style={{ maxWidth: 360 }}>
+            <h3 className={styles.modalTitle}>{t('messaging.lockedChat', 'Discussion restreinte')}</h3>
+            <p style={{ fontSize: 13, color: '#54656f', margin: '0 0 10px' }}>{t('messaging.enterPinToUnlock', 'Entrez votre code PIN pour ouvrir cette discussion.')}</p>
+            <input
+              autoFocus
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={6}
+              value={lockPinInput}
+              onChange={(e) => setLockPinInput(e.target.value.replace(/\D/g, ''))}
+              onKeyDown={(e) => { if (e.key === 'Enter' && lockPinInput.length >= 4) void (async () => { if (await lockVerifyFor(lockPromptId, lockPinInput)) { const id = lockPromptId; setLockPromptId(null); setShowLocked(true); setActiveId(id); setMobileChat(true) } else notify?.(t('messaging.incorrectPin', 'Code PIN incorrect.'), 'error') })() }}
+              placeholder={t('messaging.yourPin', 'Votre code PIN')}
+              style={{ width: '100%', border: '1px solid #d9dee1', borderRadius: 8, padding: '10px 12px', fontSize: 16, outline: 'none', textAlign: 'center', letterSpacing: 4 }}
+            />
+            <div className={styles.modalRow}>
+              <button className={styles.btnGhost} onClick={() => setLockPromptId(null)}>{t('messaging.cancel', 'Annuler')}</button>
+              <button className={styles.btnPrimary} disabled={lockPinInput.length < 4} onClick={async () => {
+                if (await lockVerifyFor(lockPromptId, lockPinInput)) {
+                  const id = lockPromptId
+                  setLockPromptId(null); setShowLocked(true); setActiveId(id); setMobileChat(true)
+                } else notify?.(t('messaging.incorrectPin', 'Code PIN incorrect.'), 'error')
+              }}>{t('messaging.unlock', 'Déverrouiller')}</button>
             </div>
           </div>
         </div>
@@ -1493,7 +1848,16 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             setPhotoFiles(null)
           }} />
       )}
-      {mediaOpen && <MediaLibraryModal onClose={() => setMediaOpen(false)} load={mediaLibrary} meId={meId} />}
+      {mediaOpen && (
+        <MediaLibraryModal
+          onClose={() => { setMediaOpen(false); setMediaForConversationId(null) }}
+          load={mediaLibrary}
+          meId={meId}
+          conversationId={mediaForConversationId}
+          onToggleImportant={toggleImportantMany}
+          onChanged={() => void refresh()}
+        />
+      )}
       <input ref={docInputRef} type="file" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"
         onChange={(event) => { const file = event.target.files?.[0]; if (file) setDocumentToSend(file); event.target.value = '' }} />
       {documentToSend && (
@@ -1501,8 +1865,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           fileName={documentToSend.name}
           onClose={() => setDocumentToSend(null)}
           onSend={async (ids) => {
-            for (const id of ids) await onFile(documentToSend, id)
-            notify?.(t('messaging.documentSent', 'Document envoyé.'))
+            let sent = 0
+            for (const id of ids) { if (await onFile(documentToSend, id)) sent++ }
+            if (sent === ids.length) notify?.(t('messaging.documentSent', 'Document envoyé.'))
+            else if (sent > 0) notify?.(t('messaging.documentPartiallySent', 'Document envoyé à certaines discussions seulement.'), 'error')
+            else notify?.(t('messaging.attachError', 'Pièce jointe refusée.'), 'error')
           }}
         />
       )}
@@ -1537,30 +1904,6 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           setShowEvent(false)
         }} />
       )}
-      {infoOpen && active && (() => {
-        const peer = peerOf(active, meId)
-        return (
-          <div className={styles.modalBackdrop} onClick={() => setInfoOpen(false)}>
-            <div className={styles.modalCard} onClick={(e) => e.stopPropagation()} style={{ maxWidth: 380 }}>
-              <h3 className={styles.modalTitle}>{t('messaging.contactInfo', 'Infos du contact')}</h3>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 14, margin: '12px 0' }}>
-                <UserAvatar user={peer as any} size={64} className={styles.avatar} />
-                <div>
-                  <strong style={{ fontSize: 16, color: '#111b21' }}>{peer ? `${peer.prenom ?? ''} ${peer.nom ?? ''}`.trim() : active.titre}</strong>
-                  <div style={{ fontSize: 12, color: '#667781' }}>{(peer as any)?.role ?? active.contexteLabel ?? ''}</div>
-                </div>
-              </div>
-              <div style={{ fontSize: 13, color: '#54656f' }}>
-                <div style={{ padding: '8px 0', borderTop: '1px solid #e9edef' }}>{t('messaging.group', 'Discussion')} : {active.titre || active.contexteLabel}</div>
-                <div style={{ padding: '8px 0', borderTop: '1px solid #e9edef' }}>{t('messaging.members', 'Participants')} : {active.participants?.length ?? 0}</div>
-              </div>
-              <div className={styles.modalRow}>
-                <button className={styles.btnGhost} onClick={() => setInfoOpen(false)}>{t('messaging.close', 'Fermer')}</button>
-              </div>
-            </div>
-          </div>
-        )
-      })()}
       {infoMessage && (() => {
         const m = infoMessage
         return (

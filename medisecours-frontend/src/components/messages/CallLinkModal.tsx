@@ -38,6 +38,7 @@ export default function CallLinkModal({ onClose, notify }: { onClose: () => void
   const [selected, setSelected] = useState<string[]>([])
   const [search, setSearch] = useState('')
   const [busy, setBusy] = useState(false)
+  const [contactsError, setContactsError] = useState(false)
   const loaded = useRef(false)
 
   const generate = useCallback(async (selectedKind: Kind) => {
@@ -53,7 +54,7 @@ export default function CallLinkModal({ onClose, notify }: { onClose: () => void
     if (loaded.current) return
     loaded.current = true
     void Promise.resolve().then(() => generate('VIDEO'))
-    void api.get('/api/messaging/contacts').then((r) => setContacts(r.data?.items ?? [])).catch(() => {})
+    void api.get('/api/messaging/contacts').then((r) => setContacts(r.data?.items ?? [])).catch(() => setContactsError(true))
   }, [generate])
 
   const changeKind = (next: Kind) => {
@@ -197,6 +198,7 @@ export default function CallLinkModal({ onClose, notify }: { onClose: () => void
                   style={{ flex: 1, border: 'none', outline: 'none', fontSize: 14 }} />
               </div>
               <div style={{ fontSize: 12.5, color: '#667781', fontWeight: 600, padding: '16px 4px 6px' }}>{t('messaging.callLinkModal.recentChats')}</div>
+              {contactsError && <p style={{ color: '#b42318', fontSize: 13, padding: '0 4px 8px', margin: 0 }}>{t('messaging.error', 'Une erreur est survenue.')}</p>}
               <div style={{ maxHeight: 400, overflowY: 'auto' }}>
                 {filtered.map((contact) => {
                   const active = selected.includes(contact.id)

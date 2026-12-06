@@ -108,7 +108,7 @@
 }
 
 .listTitleRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.listTitle { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; color: #00a884; letter-spacing: -.4px; text-decoration: none; cursor: pointer; }
+.listTitle { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; color: #00a884; letter-spacing: -.4px; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .listTitle:hover { color: #019369; }
 
 .dashboardLink {
@@ -499,13 +499,16 @@
 .emptyLaptopBase { width: 168px; height: 9px; margin: 3px auto 0; border: 2px solid #111b21; border-top: 0; border-radius: 0 0 7px 7px; background: #f0f2f5; }
 .emptyCardTitle { margin: 0 0 8px; font-size: 23px; line-height: 1.28; font-weight: 600; color: #111b21; }
 .emptyCardText { margin: 0 auto; max-width: 360px; color: #667781; font-size: 14px; line-height: 1.5; }
-.emptyCta { margin-top: 20px; border: none; border-radius: 20px; background: #d9fdd3; color: #075e54; padding: 10px 22px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.emptyCta { margin-top: 20px; border: none; border-radius: 20px; background: #d9fdd3; color: #075e54; padding: 10px 22px; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .emptyCta:hover { background: #c9f7bf; }
-.emptyActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; max-width: 900px; }
-.emptyAction { display: flex; flex-direction: column; align-items: center; gap: 9px; width: 170px; border: none; background: transparent; color: #111b21; font-size: 12.5px; cursor: pointer; text-decoration: none; text-align: center; }
+/* Les cinq raccourcis restent toujours sur une seule ligne. Le texte n'est
+   jamais tronqué : le groupe défile horizontalement sur les petits écrans. */
+.emptyActions { display: flex; flex-wrap: nowrap; justify-content: center; gap: 14px; width: 100%; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 4px 2px 8px; scrollbar-width: none; }
+.emptyActions::-webkit-scrollbar { display: none; }
+.emptyAction { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; gap: 9px; min-width: max-content; padding: 0 4px; border: none; background: transparent; color: #111b21; font-size: 12.5px; cursor: pointer; text-decoration: none; text-align: center; }
 .emptyActionCircle { width: 64px; height: 64px; border-radius: 50%; background: #f0f2f5; display: flex; align-items: center; justify-content: center; color: #54656f; }
 .emptyAction:hover .emptyActionCircle { background: #e9edef; color: #00a884; }
-.emptyAction > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.emptyAction > span:last-child { display: block; white-space: nowrap; overflow: visible; text-overflow: clip; }
 
 /* Barres de défilement très fines et discrètes, comme WhatsApp Web. */
 .listScroll, .archivedScroll, .messagesScroll { scrollbar-width: thin; scrollbar-color: rgba(134,150,160,.35) transparent; }

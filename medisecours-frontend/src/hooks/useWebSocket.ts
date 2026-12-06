@@ -190,7 +190,15 @@ export function useWebSocket(userId: string, token: string | null, handlers: {
           if (evt === 'new_message' && h.onNewMessage) h.onNewMessage(payload)
           if (evt === 'message_delivered' && h.onMessageDelivered) h.onMessageDelivered(payload)
           if (evt === 'message_read' && h.onMessageRead) h.onMessageRead(payload)
-          if (evt === 'message.reaction' || evt === 'message.pinned' || evt === 'message.unpinned') {
+          // Événements de conversation génériques : appels (signal + fin),
+          // saisie, réactions, épingles, modifications, suppressions, votes.
+          // Sans ce relais, l'appel entrant ne sonnait jamais et la saisie
+          // au clavier de l'interlocuteur n'apparaissait pas.
+          if (evt === 'message.reaction' || evt === 'message.pinned' || evt === 'message.unpinned'
+            || evt === 'message.edited' || evt === 'message.deleted'
+            || evt === 'call.signal' || evt === 'call.ended' || evt === 'typing'
+            || evt === 'conversation.ephemeral'
+            || evt === 'poll.updated' || evt === 'poll_voted') {
             h.onConversationEvent?.(evt, payload)
           }
           if (evt === 'user_online' && h.onUserOnline) h.onUserOnline(payload)

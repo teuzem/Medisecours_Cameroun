@@ -285,6 +285,12 @@ final class MessagingAuthorizationChecker
         }
         $row = $this->findParticipantRow($conversation, $user);
         if ($row === null) {
+            // Conversations héritées : la relation participants (ManyToMany)
+            // existe mais aucune ligne ConversationParticipant n'a été
+            // créée. Le participant reste autorisé (droits par défaut).
+            if ($this->isParticipant($conversation, $user)) {
+                return $this->allow();
+            }
             return $this->deny('Vous ne participez pas à cette conversation.');
         }
         if ($row->isEstObservateur() || !$row->isPeutEcrire()) {
@@ -294,10 +300,22 @@ final class MessagingAuthorizationChecker
         return $this->allow();
     }
 
+    /** Appartenance par identifiant (les UUID sont comparés en chaînes). */
+    public function isParticipant(Conversation $conversation, User $user): bool
+    {
+        foreach ($conversation->getParticipants() as $participant) {
+            if ($participant instanceof User && (string) $participant->getId() === (string) $user->getId()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function findParticipantRow(Conversation $conversation, User $user): ?\App\Entity\ConversationParticipant
     {
         foreach ($conversation->getParticipantRows() as $row) {
-            if ($row->getUser()?->getId() === $user->getId()) {
+            if ($row->getUser() instanceof User && (string) $row->getUser()->getId() === (string) $user->getId()) {
                 return $row;
             }
         }

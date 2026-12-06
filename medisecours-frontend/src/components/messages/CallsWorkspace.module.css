@@ -42,8 +42,11 @@
 .laptopBase { width: 168px; height: 9px; margin: 3px auto 0; border: 2px solid #111b21; border-top: none; border-radius: 0 0 7px 7px; background: #f0f2f5; }
 .emptyTitle { margin: 18px 0 8px; font-size: 22px; font-weight: 600; color: #111b21; }
 .emptyDescription { margin: 0 auto; max-width: 340px; color: #667781; font-size: 14px; line-height: 1.5; }
-.emptyActions { display: flex; align-items: flex-start; justify-content: center; gap: 30px; margin-top: 34px; }
-.action { display: flex; flex-direction: column; align-items: center; gap: 9px; border: none; background: transparent; cursor: pointer; color: #111b21; font-size: 13px; }
+/* Une seule ligne pour les libellés, jamais tronqués : défilement horizontal si besoin. */
+.emptyActions { display: flex; flex-wrap: nowrap; align-items: flex-start; justify-content: center; gap: 30px; margin-top: 34px; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 4px 2px 8px; scrollbar-width: none; }
+.emptyActions::-webkit-scrollbar { display: none; }
+.action { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; gap: 9px; min-width: max-content; border: none; background: transparent; cursor: pointer; color: #111b21; font-size: 13px; }
+.action > span:last-child { display: block; white-space: nowrap; overflow: visible; text-overflow: clip; }
 .actionCircle { width: 64px; height: 64px; border-radius: 50%; background: #f0f2f5; display: flex; align-items: center; justify-content: center; color: #54656f; }
 .actionCircleAccent { background: #00a884; color: #fff; }
 .privacy { position: absolute; bottom: 26px; left: 0; right: 0; text-align: center; color: #667781; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 7px; }

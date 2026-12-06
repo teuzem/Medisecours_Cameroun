@@ -578,7 +578,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     },
     onConversationEvent: (event: string, payload: any) => {
       messageHandlers.current.forEach((h) => h({ _type: event, ...payload }))
-      globalMutate((key: unknown) => typeof key === 'string' && key.startsWith('/api/messages?'))
+      globalMutate((key: unknown) => typeof key === 'string' && (key.startsWith('/api/messages?') || key.includes('/messages?page=')))
     },
     onUserOnline: (payload: any) => {
       if (payload?.userId) {

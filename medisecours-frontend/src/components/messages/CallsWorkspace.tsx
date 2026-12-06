@@ -122,7 +122,7 @@ export default function CallsWorkspace({ role, onClose, notify }: {
   const { t } = useTranslation()
   const { user } = useAuth()
   const toast = useToast()
-  const { startCall } = useCalls()
+  const { startCall, callUser } = useCalls()
   const [view, setView] = useState<View>('history')
   const [query, setQuery] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
@@ -197,22 +197,16 @@ export default function CallsWorkspace({ role, onClose, notify }: {
   }, [favorites, saveFavorites, t, toast])
 
   const callContact = useCallback(async (contact: Contact | Favorite, kind: CallKind) => {
-    try {
-      const response = await api.post('/api/messaging/direct', { userId: contact.id })
-      await startCall(response.data.conversation.id, kind)
-    } catch (error: any) {
-      notify?.(error?.response?.data?.detail ?? t('messaging.callUnavailable', 'Appel indisponible.'), 'error')
-    }
-  }, [notify, startCall, t])
+    await callUser(String(contact.id), kind)
+  }, [callUser])
 
   const callRecent = useCallback(async (item: CallItem, kind: CallKind) => {
     if (!item.conversationId || !item.peer) {
       await callContact(item.peer as Favorite, kind)
       return
     }
-    try { await startCall(item.conversationId, kind) }
-    catch { notify?.(t('messaging.callUnavailable', 'Appel indisponible.'), 'error') }
-  }, [callContact, notify, startCall, t])
+    await startCall(Number(item.conversationId), kind)
+  }, [callContact, startCall])
 
   const filteredFavorites = useMemo(() => {
     const needle = query.trim().toLowerCase()

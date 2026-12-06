@@ -48,6 +48,7 @@ final class MessagingNotificationService
             $this->preview($message),
             $this->link($recipient, $message->getConversation()),
             ['tag' => 'message-' . $message->getId(), 'requireInteraction' => false],
+            $message->getConversation(),
         );
     }
 
@@ -62,6 +63,7 @@ final class MessagingNotificationService
             $this->preview($message),
             $this->link($recipient, $message->getConversation()),
             ['tag' => 'mention-' . $message->getId(), 'requireInteraction' => true],
+            $message->getConversation(),
         );
     }
 
@@ -69,7 +71,7 @@ final class MessagingNotificationService
     {
         $this->send($recipient, 'message_reaction', $sender->getPrenom() . ' a réagi ' . $emoji,
             $this->preview($message), $this->link($recipient, $message->getConversation()),
-            ['tag' => 'reaction-' . $message->getId()]);
+            ['tag' => 'reaction-' . $message->getId()], $message->getConversation());
     }
 
     public function pin(Message $message, User $sender, string $duree, User $recipient): void
@@ -77,14 +79,14 @@ final class MessagingNotificationService
         $label = $duree === '24h' ? '24 heures' : ($duree === 'always' ? 'toujours' : '7 jours');
         $this->send($recipient, 'message_pinned', $sender->getPrenom() . ' a épinglé un message (' . $label . ')',
             $this->preview($message), $this->link($recipient, $message->getConversation()),
-            ['tag' => 'pin-' . $message->getId(), 'requireInteraction' => false]);
+            ['tag' => 'pin-' . $message->getId(), 'requireInteraction' => false], $message->getConversation());
     }
 
     public function edited(Message $message, User $editor, User $recipient): void
     {
         $this->send($recipient, 'message_edited', $editor->getPrenom() . ' a modifié un message',
             $this->preview($message), $this->link($recipient, $message->getConversation()),
-            ['tag' => 'edit-' . $message->getId()]);
+            ['tag' => 'edit-' . $message->getId()], $message->getConversation());
     }
 
     public function deleted(Message $message, User $deleter, User $recipient, bool $forAll): void
@@ -92,18 +94,18 @@ final class MessagingNotificationService
         $this->send($recipient, 'message_deleted',
             $deleter->getPrenom() . ($forAll ? ' a supprimé un message' : ' a retiré un message'),
             $this->preview($message), $this->link($recipient, $message->getConversation()),
-            ['tag' => 'delete-' . $message->getId()]);
+            ['tag' => 'delete-' . $message->getId()], $message->getConversation());
     }
 
     public function read(Message $message, User $reader): void
     {
         $sender = $message->getExpediteur();
-        if (!$sender instanceof User || $sender->getId() === $reader->getId()) {
+        if (!$sender instanceof User || (string) $sender->getId() === (string) $reader->getId()) {
             return;
         }
         $this->send($sender, 'message_read', $reader->getPrenom() . ' a lu votre message',
             $this->preview($message), $this->link($sender, $message->getConversation()),
-            ['tag' => 'read-' . $message->getId()]);
+            ['tag' => 'read-' . $message->getId()], $message->getConversation());
     }
 
     public function callInitiated(Call $call, User $callee): void
@@ -136,32 +138,48 @@ final class MessagingNotificationService
     {
         $this->send($recipient, 'group_created', $creator->getPrenom() . ' vous a ajouté à un groupe',
             $conversation->getTitre() ?? 'Nouveau groupe',
-            $this->link($recipient, $conversation), ['tag' => 'group-' . $conversation->getId()]);
+            $this->link($recipient, $conversation), ['tag' => 'group-' . $conversation->getId()], $conversation);
     }
 
     public function memberAdded(Conversation $conversation, User $adder, User $recipient): void
     {
         $this->send($recipient, 'group_member_added', $adder->getPrenom() . ' vous a ajouté au groupe',
             $conversation->getTitre() ?? 'Groupe',
-            $this->link($recipient, $conversation), ['tag' => 'group-' . $conversation->getId()]);
+            $this->link($recipient, $conversation), ['tag' => 'group-' . $conversation->getId()], $conversation);
     }
 
     public function pollVoted(Message $message, User $voter, User $recipient): void
     {
         $this->send($recipient, 'poll_voted', $voter->getPrenom() . ' a voté à votre sondage',
             $this->preview($message), $this->link($recipient, $message->getConversation()),
-            ['tag' => 'poll-' . $message->getId()]);
+            ['tag' => 'poll-' . $message->getId()], $message->getConversation());
     }
 
-    private function send(User $user, string $type, string $title, string $body, string $link, array $options): void
+    private function send(User $user, string $type, string $title, string $body, string $link, array $options, ?Conversation $conversation = null): void
     {
         if (in_array($type, self::MESSAGE_TYPES, true) && !$this->settings->notificationsEnabled($user)) {
             return;
         }
+        // Mode silencieux de la discussion : aucune notification pour cette
+        // conversation (les appels entrants restent signalés, comme WhatsApp).
+        if ($conversation !== null && !str_starts_with($type, 'call_')) {
+            foreach ($conversation->getParticipantRows() as $row) {
+                if ($row->getUser() instanceof User
+                    && (string) $row->getUser()->getId() === (string) $user->getId()
+                    && $row->isEstMuet()) {
+                    return;
+                }
+            }
+        }
         if (in_array($type, self::PREVIEW_TYPES, true) && !$this->settings->previewsEnabled($user)) {
             $body = 'Nouveau message';
         }
-        $this->notifications->create($user, $type, $title, $body, $link, $options);
+        // Best-effort : une notification en échec (table, push…) ne doit
+        // jamais faire échouer l'action principale (appel, groupe, message).
+        try {
+            $this->notifications->create($user, $type, $title, $body, $link, $options);
+        } catch (\Throwable) {
+        }
     }
 
     private function preview(Message $message): string

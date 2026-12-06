@@ -50,6 +50,14 @@ class UserMessagingSettings
     #[ORM\Column(type: 'json', options: ['default' => '[]'])]
     private array $callFavorites = [];
 
+    /** Identifiants des utilisateurs bloqués par cet utilisateur. */
+    #[ORM\Column(name: 'blocked_user_ids', type: 'json', options: ['default' => '[]'])]
+    private array $blockedUserIds = [];
+
+    /** Listes de discussions personnalisées : [{id, name, conversationIds[]}]. */
+    #[ORM\Column(name: 'chat_lists', type: 'json', options: ['default' => '[]'])]
+    private array $chatLists = [];
+
     #[ORM\Column]
     private \DateTimeImmutable $updatedAt;
 
@@ -77,6 +85,12 @@ class UserMessagingSettings
     /** @return array<int, array<string, mixed>> */
     public function getCallFavorites(): array { return $this->callFavorites; }
     public function setCallFavorites(array $favorites): static { $this->callFavorites = $favorites; $this->touch(); return $this; }
+    /** @return list<string> */
+    public function getBlockedUserIds(): array { return $this->blockedUserIds; }
+    public function setBlockedUserIds(array $ids): static { $this->blockedUserIds = $ids; $this->touch(); return $this; }
+    /** @return array<int, array<string, mixed>> */
+    public function getChatLists(): array { return $this->chatLists; }
+    public function setChatLists(array $lists): static { $this->chatLists = $lists; $this->touch(); return $this; }
     public function getUpdatedAt(): \DateTimeImmutable { return $this->updatedAt; }
 
     private function touch(): void { $this->updatedAt = new \DateTimeImmutable(); }
@@ -89,6 +103,8 @@ class UserMessagingSettings
             'messagePreviews' => $this->messagePreviews,
             'chatTheme' => $this->chatTheme,
             'callFavorites' => $this->callFavorites,
+            'blockedUserIds' => $this->blockedUserIds,
+            'chatLists' => $this->chatLists,
             'updatedAt' => $this->updatedAt->format('c'),
         ];
     }

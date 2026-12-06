@@ -12,17 +12,22 @@ use App\Entity\ConversationParticipant;
 use App\Entity\DossierEvenement;
 use App\Entity\DossierMedical;
 use App\Entity\EtablissementEquipe;
+use App\Entity\AuditLog;
 use App\Entity\GroupJoinRequest;
 use App\Entity\Message;
+use App\Entity\MessageDeletion;
 use App\Entity\Medecin;
 use App\Entity\Patient;
 use App\Entity\PersonnelSante;
 use App\Entity\User;
 use App\Repository\ConversationRepository;
 use App\Repository\EtablissementEquipeRepository;
+use App\Message\WebSocketNotification;
 use App\Service\MessagingAuthorizationChecker;
 use App\Service\MessagingNotificationService;
+use App\Service\MessagingSettingsService;
 use App\Service\SchemaSelfHeal;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -46,6 +51,8 @@ class MessagingGroupController extends AbstractController
         private readonly MessagingAuthorizationChecker $authorization,
         private readonly MessagingNotificationService $alerts,
         private readonly SchemaSelfHeal $schemaSelfHeal,
+        private readonly MessagingSettingsService $settings,
+        private readonly MessageBusInterface $bus,
     ) {
     }
 
@@ -99,6 +106,7 @@ class MessagingGroupController extends AbstractController
     #[Route('/api/messaging/direct', name: 'api_messaging_direct_start', methods: ['POST'])]
     public function startDirect(Request $request): JsonResponse
     {
+        $this->schemaSelfHeal->ensureWriteSchema('direct.start');
         $user = $this->requireUser();
         $targetId = trim((string) ($request->toArray()['userId'] ?? ''));
         if ($targetId === '') {
@@ -110,6 +118,9 @@ class MessagingGroupController extends AbstractController
         }
         if (!$target->isActif()) {
             throw new AccessDeniedHttpException('Ce contact n’est plus disponible.');
+        }
+        if ($this->settings->eitherBlocked($user, $target)) {
+            throw new AccessDeniedHttpException('Ce contact est bloqué.');
         }
 
         $centre = $this->resolveCentre($user, $request);
@@ -201,11 +212,19 @@ class MessagingGroupController extends AbstractController
         }
         $ids = array_values(array_unique(array_map('strval', $ids)));
         $users = [$creator];
+        $foundIds = 0;
         foreach ($ids as $id) {
-            $member = $this->em->getRepository(User::class)->find($id);
-            if ($member instanceof User) {
-                $users[] = $member;
+            if ($id === (string) $creator->getId()) {
+                continue;
             }
+            $member = $this->em->getRepository(User::class)->find($id);
+            if ($member instanceof User && $member->isActif()) {
+                $users[] = $member;
+                $foundIds++;
+            }
+        }
+        if ($foundIds < 2) {
+            throw new BadRequestHttpException('Sélectionnez au moins deux membres valides.');
         }
         $dedup = [];
         foreach ($users as $candidate) {
@@ -223,7 +242,19 @@ class MessagingGroupController extends AbstractController
         }
 
         $suffix = $centre ? (string) $centre->getId() : 'global';
-        $contextKey = 'groupe|' . $suffix . '|' . mb_strtolower($titre) . '|' . implode(',', array_map(static fn (User $u): string => (string) $u->getId(), $users));
+        // La colonne contexte_key fait 160 caractères : l'ancien format
+        // (titre + UUID complets) la dépassait dès 3-4 membres et Postgres
+        // rejetait l'insertion (500). On conserve l'ancien format quand il
+        // tient, sinon une clé réduite au hash des membres triés.
+        $legacyKey = 'groupe|' . $suffix . '|' . mb_strtolower($titre) . '|' . implode(',', array_map(static fn (User $u): string => (string) $u->getId(), $users));
+        if (strlen($legacyKey) <= 160) {
+            $contextKey = $legacyKey;
+        } else {
+            $memberIds = array_map(static fn (User $u): string => (string) $u->getId(), $users);
+            sort($memberIds, SORT_STRING);
+            $digest = hash('sha256', mb_strtolower($titre) . '|' . implode(',', $memberIds));
+            $contextKey = 'groupe|' . $suffix . '|' . substr($digest, 0, 96);
+        }
 
         $this->conversations->acquirePairLock($contextKey);
         try {
@@ -248,7 +279,7 @@ class MessagingGroupController extends AbstractController
                 $row = (new ConversationParticipant())
                     ->setConversation($conversation)
                     ->setUser($member)
-                    ->setRole($member->getId() === $creator->getId()
+                    ->setRole((string) $member->getId() === (string) $creator->getId()
                         ? ConversationParticipant::ROLE_MODERATEUR
                         : ConversationParticipant::ROLE_MEMBRE);
                 $conversation->addParticipantRow($row);
@@ -257,8 +288,13 @@ class MessagingGroupController extends AbstractController
             $this->em->persist($conversation);
             $this->em->flush();
             foreach ($users as $member) {
-                if ($member->getId() !== $creator->getId()) {
-                    $this->alerts->groupCreated($conversation, $creator, $member);
+                if ((string) $member->getId() !== (string) $creator->getId()) {
+                    // Best-effort : un échec de notification ne doit jamais
+                    // transformer une création réussie en 500.
+                    try {
+                        $this->alerts->groupCreated($conversation, $creator, $member);
+                    } catch (\Throwable) {
+                    }
                 }
             }
 
@@ -531,6 +567,222 @@ class MessagingGroupController extends AbstractController
         return $this->togglePin($id);
     }
 
+    /** Mode silencieux de la discussion pour l'utilisateur courant. */
+    #[Route('/api/messaging/conversations/{id}/mute', name: 'api_messaging_conversation_mute', methods: ['PATCH'], requirements: ['id' => '\d+'])]
+    public function setMuted(int $id, Request $request): JsonResponse
+    {
+        $this->schemaSelfHeal->ensureWriteSchema('conversation.mute');
+        $user = $this->requireUser();
+        $conversation = $this->participantConversation($id, $user);
+        $muted = (bool) ($request->toArray()['muted'] ?? true);
+        $row = $this->participantRowForWrite($conversation, $user);
+        $row->setEstMuet($muted);
+        $this->em->flush();
+
+        return new JsonResponse(['conversationId' => $id, 'muted' => $muted]);
+    }
+
+    /** Messages éphémères : minuteur de la discussion (modérateur en groupe). */
+    #[Route('/api/messaging/conversations/{id}/ephemeral', name: 'api_messaging_conversation_ephemeral', methods: ['PATCH'], requirements: ['id' => '\d+'])]
+    public function setEphemeral(int $id, Request $request): JsonResponse
+    {
+        $this->schemaSelfHeal->ensureWriteSchema('conversation.ephemeral');
+        $user = $this->requireUser();
+        $conversation = $this->participantConversation($id, $user);
+        $seconds = (int) ($request->toArray()['seconds'] ?? 0);
+        if (!in_array($seconds, [0, 86400, 604800, 7776000], true)) {
+            throw new BadRequestHttpException('Durée éphémère invalide.');
+        }
+        $isGroup = in_array($conversation->getType(), [Conversation::TYPE_GROUPE, Conversation::TYPE_COMMUNAUTE], true)
+            || $conversation->getParticipants()->count() > 2;
+        if ($isGroup) {
+            $row = $this->authorization->findParticipantRow($conversation, $user);
+            if ($row === null || $row->getRole() !== ConversationParticipant::ROLE_MODERATEUR) {
+                throw new AccessDeniedHttpException('Seuls les administrateurs du groupe peuvent régler les messages éphémères.');
+            }
+        }
+        $conversation->setEphemeralSeconds($seconds > 0 ? $seconds : null)
+            ->setEphemeralSince($seconds > 0 ? new \DateTimeImmutable() : null)
+            ->setUpdatedAt(new \DateTimeImmutable());
+        $label = $seconds === 0 ? 'Les messages éphémères ont été désactivés.'
+            : 'Les messages disparaissent après ' . match ($seconds) {
+                86400 => '24 heures',
+                604800 => '7 jours',
+                default => '90 jours',
+            } . '.';
+        $message = (new Message())
+            ->setConversation($conversation)
+            ->setExpediteur($user)
+            ->setContenu($label)
+            ->setStatut(Message::STATUT_ENVOYE)
+            ->setTypeMessage(Message::TYPE_SYSTEME);
+        $this->em->persist($message);
+        $conversation->setDernierMessage($message);
+        $this->em->flush();
+
+        $targets = array_values(array_filter(array_map(
+            static fn (User $p): string => (string) $p->getId(),
+            $conversation->getParticipants()->toArray(),
+        ), static fn (string $pid): bool => $pid !== (string) $user->getId()));
+        if ($targets !== []) {
+            $this->bus->dispatch(new WebSocketNotification(
+                event: 'conversation.ephemeral',
+                payload: ['conversationId' => (string) $id, 'seconds' => $seconds],
+                targetUserIds: $targets,
+            ));
+        }
+
+        return new JsonResponse(['conversation' => $this->serializeConversation($conversation)]);
+    }
+
+    /** Efface la discussion pour l'utilisateur courant (suppression pour moi de tous les messages). */
+    #[Route('/api/messaging/conversations/{id}/clear', name: 'api_messaging_conversation_clear', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function clearConversation(int $id): JsonResponse
+    {
+        $this->schemaSelfHeal->ensureWriteSchema('conversation.clear');
+        $user = $this->requireUser();
+        $conversation = $this->participantConversation($id, $user);
+        $conn = $this->em->getConnection();
+        $conn->executeStatement(
+            'INSERT INTO message_deletion (message_id, user_id, deleted_at)
+             SELECT m.id, :uid, NOW() FROM message m
+             WHERE m.conversation_id = :cid
+             ON CONFLICT (message_id, user_id) DO NOTHING',
+            ['uid' => (string) $user->getId(), 'cid' => $id],
+        );
+
+        return new JsonResponse(['conversationId' => $id, 'cleared' => true]);
+    }
+
+    /** Supprime la discussion pour l'utilisateur courant (masquée, réapparaît à un nouveau message). */
+    #[Route('/api/messaging/conversations/{id}/delete-for-me', name: 'api_messaging_conversation_delete_for_me', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function deleteForMe(int $id): JsonResponse
+    {
+        $this->schemaSelfHeal->ensureWriteSchema('conversation.deleteForMe');
+        $user = $this->requireUser();
+        $conversation = $this->participantConversation($id, $user);
+        $row = $this->participantRowForWrite($conversation, $user);
+        $row->setHiddenAt(new \DateTimeImmutable());
+        $this->em->flush();
+
+        return new JsonResponse(['conversationId' => $id, 'deleted' => true]);
+    }
+
+    /** Signale une discussion (ou son contact) à la modération. */
+    #[Route('/api/messaging/conversations/{id}/report', name: 'api_messaging_conversation_report', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function reportConversation(int $id, Request $request): JsonResponse
+    {
+        $user = $this->requireUser();
+        $conversation = $this->participantConversation($id, $user);
+        $reason = trim((string) ($request->toArray()['reason'] ?? ''));
+        if ($reason === '' || mb_strlen($reason) > 500) {
+            throw new BadRequestHttpException('Motif du signalement requis (500 caractères maximum).');
+        }
+        $peer = null;
+        foreach ($conversation->getParticipants() as $participant) {
+            if ($participant instanceof User && (string) $participant->getId() !== (string) $user->getId()) {
+                $peer = $participant;
+            }
+        }
+        $audit = (new AuditLog())
+            ->setActeur($user)
+            ->setConversation($conversation)
+            ->setAction(AuditLog::ACTION_SIGNALEMENT_CONVERSATION)
+            ->setMotif(mb_substr($reason, 0, 500))
+            ->setPortee($peer instanceof User ? 'contact:' . (string) $peer->getId() : 'conversation')
+            ->setIp($request->getClientIp());
+        $this->em->persist($audit);
+        $this->em->flush();
+
+        return new JsonResponse(['ok' => true]);
+    }
+
+    /** Définit ou change le code PIN de verrouillage de la discussion. */
+    #[Route('/api/messaging/conversations/{id}/lock', name: 'api_messaging_conversation_lock_set', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function setConversationLock(int $id, Request $request): JsonResponse
+    {
+        $this->schemaSelfHeal->ensureWriteSchema('conversation.lock');
+        $user = $this->requireUser();
+        $conversation = $this->participantConversation($id, $user);
+        $data = $request->toArray();
+        $pin = trim((string) ($data['pin'] ?? ''));
+        if (!preg_match('/^\d{4,6}$/', $pin)) {
+            throw new BadRequestHttpException('Le code PIN doit comporter 4 à 6 chiffres.');
+        }
+        $row = $this->participantRowForWrite($conversation, $user);
+        if ($row->isVerrouillee()) {
+            $current = trim((string) ($data['currentPin'] ?? ''));
+            if ($current === '' || !password_verify($current, (string) $row->getLockPinHash())) {
+                throw new AccessDeniedHttpException('Code PIN actuel incorrect.');
+            }
+        }
+        $row->setLockPinHash(password_hash($pin, PASSWORD_DEFAULT));
+        $this->em->flush();
+
+        return new JsonResponse(['conversationId' => $id, 'locked' => true]);
+    }
+
+    /** Vérifie le code PIN d'une discussion verrouillée. */
+    #[Route('/api/messaging/conversations/{id}/lock/verify', name: 'api_messaging_conversation_lock_verify', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function verifyConversationLock(int $id, Request $request): JsonResponse
+    {
+        $this->schemaSelfHeal->ensureWriteSchema('conversation.lockVerify');
+        $user = $this->requireUser();
+        $conversation = $this->participantConversation($id, $user);
+        $row = $this->authorization->findParticipantRow($conversation, $user);
+        $pin = trim((string) ($request->toArray()['pin'] ?? ''));
+        if ($row === null || !$row->isVerrouillee() || $pin === '' || !password_verify($pin, (string) $row->getLockPinHash())) {
+            throw new AccessDeniedHttpException('Code PIN incorrect.');
+        }
+
+        return new JsonResponse(['conversationId' => $id, 'unlocked' => true]);
+    }
+
+    /** Retire le verrouillage après vérification du code PIN. */
+    #[Route('/api/messaging/conversations/{id}/lock/remove', name: 'api_messaging_conversation_lock_remove', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function removeConversationLock(int $id, Request $request): JsonResponse
+    {
+        $this->schemaSelfHeal->ensureWriteSchema('conversation.lockRemove');
+        $user = $this->requireUser();
+        $conversation = $this->participantConversation($id, $user);
+        $row = $this->participantRowForWrite($conversation, $user);
+        $pin = trim((string) ($request->toArray()['pin'] ?? ''));
+        if (!$row->isVerrouillee() || $pin === '' || !password_verify($pin, (string) $row->getLockPinHash())) {
+            throw new AccessDeniedHttpException('Code PIN incorrect.');
+        }
+        $row->setLockPinHash(null);
+        $this->em->flush();
+
+        return new JsonResponse(['conversationId' => $id, 'locked' => false]);
+    }
+
+    private function participantConversation(int $id, User $user): Conversation
+    {
+        $conversation = $this->em->getRepository(Conversation::class)->find($id);
+        if (!$conversation instanceof Conversation || !$this->authorization->isParticipant($conversation, $user)) {
+            throw new AccessDeniedHttpException('Conversation introuvable.');
+        }
+
+        return $conversation;
+    }
+
+    private function participantRowForWrite(Conversation $conversation, User $user): ConversationParticipant
+    {
+        $row = $this->authorization->findParticipantRow($conversation, $user);
+        if ($row instanceof ConversationParticipant) {
+            return $row;
+        }
+        // Conversation héritée sans ligne participant : on la crée avec les droits par défaut.
+        $row = (new ConversationParticipant())
+            ->setConversation($conversation)
+            ->setUser($user)
+            ->setRole(ConversationParticipant::ROLE_MEMBRE);
+        $conversation->addParticipantRow($row);
+        $this->em->persist($row);
+
+        return $row;
+    }
+
     /** Compteurs des filtres de la liste des conversations. */
     #[Route('/api/messaging/filters', name: 'api_messaging_filters', methods: ['GET'])]
     public function filterCounts(): JsonResponse
@@ -764,6 +1016,10 @@ class MessagingGroupController extends AbstractController
             'groupDescription' => $c->getGroupDescription(),
             'approvalRequired' => $c->isApprovalRequired(),
             'myRole' => $myRow?->getRole() ?? null,
+            'estMuet' => $myRow?->isEstMuet() ?? false,
+            'estVerrouillee' => $myRow?->isVerrouillee() ?? false,
+            'hiddenAt' => $myRow?->getHiddenAt()?->format('c'),
+            'ephemeralSeconds' => $c->getEphemeralSeconds(),
             'pendingCount' => $pendingCount,
             'shareToken' => $c->getShareToken(),
             'shareUrl' => in_array($c->getType(), [Conversation::TYPE_GROUPE, Conversation::TYPE_COMMUNAUTE], true) && $c->getShareToken()
@@ -775,6 +1031,9 @@ class MessagingGroupController extends AbstractController
                     'nom' => $u->getNom(),
                     'prenom' => $u->getPrenom(),
                     'photoProfil' => $u->getPhotoProfil(),
+                    'telephone' => $u->getTelephone(),
+                    'specialite' => $u instanceof Medecin ? $u->getSpecialite() : null,
+                    'etablissementNom' => $u instanceof PersonnelSante ? $u->getEtablissement()?->getNom() : null,
                     'type' => $u instanceof Patient ? 'patient' : ($u instanceof Medecin ? 'medecin' : ($u instanceof PersonnelSante ? 'personnel' : 'utilisateur')),
                     'role' => $this->participantRow($c, (string) $u->getId())?->getRole() ?? ConversationParticipant::ROLE_MEMBRE,
                     'estEnLigne' => $u->isEstEnLigne(),
@@ -794,18 +1053,26 @@ class MessagingGroupController extends AbstractController
         if (!$user instanceof User) {
             return 0;
         }
-        return (int) $this->em->createQueryBuilder()
+        $qb = $this->em->createQueryBuilder()
             ->select('COUNT(m.id)')
             ->from(Message::class, 'm')
+            ->leftJoin(MessageDeletion::class, 'd', \Doctrine\ORM\Query\Expr\Join::WITH, 'd.message = m AND d.user = :user')
             ->where('m.conversation = :conversation')
             ->andWhere('m.expediteur != :user')
             ->andWhere('m.statut != :statut')
             ->andWhere('m.supprimePourTousAt IS NULL')
+            ->andWhere('d.id IS NULL')
             ->setParameter('conversation', $c)
             ->setParameter('user', $user)
-            ->setParameter('statut', Message::STATUT_LU)
-            ->getQuery()
-            ->getSingleScalarResult();
+            ->setParameter('statut', Message::STATUT_LU);
+        if ($c->getEphemeralSeconds() !== null && $c->getEphemeralSeconds() > 0) {
+            $qb->andWhere('m.createdAt >= :ephemeralSince')
+                ->andWhere('m.createdAt >= :ephemeralCutoff')
+                ->setParameter('ephemeralSince', $c->getEphemeralSince() ?? new \DateTimeImmutable('@0'))
+                ->setParameter('ephemeralCutoff', new \DateTimeImmutable('-' . $c->getEphemeralSeconds() . ' seconds'));
+        }
+
+        return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
     /** @return User[] Contacts autorisés par le rôle et le périmètre de soin. */

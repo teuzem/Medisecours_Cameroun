@@ -1,6 +1,6 @@
-/* MediSecours+ service worker v10 : offline, cache, push, installation. */
-const CACHE = 'medisecours-v10';
-const RUNTIME = 'medisecours-runtime-v10';
+/* MediSecours+ service worker v11 : offline, cache, push appels, installation. */
+const CACHE = 'medisecours-v11';
+const RUNTIME = 'medisecours-runtime-v11';
 const SHELL = [
   '/offline',
   '/manifest.webmanifest',
@@ -156,6 +156,7 @@ self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = { title: 'MediSecours+', body: event.data ? event.data.text() : '' }; }
   const appName = data.appName || 'MediSecours+';
+  const isIncomingCall = data.type === 'call_incoming' || (data.tag || '').startsWith('call-');
   const options = {
     body: data.detail || data.body || '',
     icon: '/icons/icon-192.png',
@@ -164,14 +165,23 @@ self.addEventListener('push', (event) => {
     renotify: data.renotify !== false,
     requireInteraction: data.requireInteraction !== false,
     silent: false,
-    vibrate: [180, 80, 180],
+    // Appel entrant, app fermée ou en arrière-plan : vibration longue et
+    // répétée sur l'appareil, comme un appel WhatsApp.
+    vibrate: isIncomingCall
+      ? [400, 200, 400, 200, 400, 800, 400, 200, 400, 200, 400]
+      : [180, 80, 180],
     lang: 'fr',
     timestamp: Date.now(),
-    actions: [
-      { action: 'open', title: 'Ouvrir' },
-      { action: 'dismiss', title: 'Ignorer' },
-    ],
-    data: { url: data.url || '/notifications', appName },
+    actions: isIncomingCall
+      ? [
+          { action: 'open', title: 'Répondre' },
+          { action: 'dismiss', title: 'Refuser' },
+        ]
+      : [
+          { action: 'open', title: 'Ouvrir' },
+          { action: 'dismiss', title: 'Ignorer' },
+        ],
+    data: { url: data.url || '/notifications', appName, type: data.type || null },
   };
   event.waitUntil(self.registration.showNotification(data.title || appName, options));
   // La page ouverte (même masquée) rafraîchit ses compteurs dès que le push

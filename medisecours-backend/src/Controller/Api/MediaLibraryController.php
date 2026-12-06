@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller\Api;
 
 use App\Entity\Message;
+use App\Entity\MessageDeletion;
 use App\Entity\User;
 use App\Service\MessagingAuthorizationChecker;
 use Doctrine\ORM\EntityManagerInterface;
@@ -47,7 +48,9 @@ class MediaLibraryController extends AbstractController
             ->leftJoin('m.media', 'media')
             ->leftJoin('c.participants', 'p')
             ->leftJoin('c.participantRows', 'pr')
+            ->leftJoin(MessageDeletion::class, 'd', \Doctrine\ORM\Query\Expr\Join::WITH, 'd.message = m AND d.user = :user')
             ->where('m.supprimePourTousAt IS NULL')
+            ->andWhere('d.id IS NULL')
             ->andWhere('p = :user OR pr.user = :user')
             ->andWhere('m.typeMessage IN (:types) OR m.media IS NOT NULL OR m.contenu LIKE :link')
             ->setParameter('user', $user)
@@ -73,6 +76,15 @@ class MediaLibraryController extends AbstractController
             if (!$conversation->getParticipants()->contains($user)
                 && $this->authorization->findParticipantRow($conversation, $user) === null) {
                 continue;
+            }
+            // Messages éphémères expirés : hors bibliothèque, comme WhatsApp.
+            if ($conversation->getEphemeralSeconds() !== null && $conversation->getEphemeralSeconds() > 0) {
+                $createdAt = $message->getCreatedAt();
+                $cutoff = new \DateTimeImmutable('-' . $conversation->getEphemeralSeconds() . ' seconds');
+                $since = $conversation->getEphemeralSince();
+                if ($createdAt === null || $createdAt < $cutoff || ($since !== null && $createdAt < $since)) {
+                    continue;
+                }
             }
 
             $expediteur = $message->getExpediteur();

@@ -267,7 +267,7 @@ class MessagingInteractionController extends AbstractController
     {
         $user = $this->requireUser();
         $message = $this->findMessage($id, $user);
-        if ($message->getExpediteur()?->getId() !== $user->getId()) {
+        if ((string) ($message->getExpediteur()?->getId() ?? '') !== (string) $user->getId()) {
             throw new AccessDeniedHttpException('Seul l’expéditeur peut modifier un message.');
         }
         if ($message->getTypeMessage() !== Message::TYPE_TEXTE) {
@@ -325,7 +325,7 @@ class MessagingInteractionController extends AbstractController
         if ($mode !== 'pour_tous') {
             throw new BadRequestHttpException('Mode de suppression inconnu.');
         }
-        if ($message->getExpediteur()?->getId() !== $user->getId()) {
+        if ((string) ($message->getExpediteur()?->getId() ?? '') !== (string) $user->getId()) {
             throw new AccessDeniedHttpException('Seul l’expéditeur peut supprimer pour tous.');
         }
         if (in_array($message->getTypeMessage(), [Message::TYPE_SYSTEME, Message::TYPE_APPEL], true)) {
@@ -388,7 +388,7 @@ class MessagingInteractionController extends AbstractController
 
         $targets = array_values(array_map(
             static fn (User $p): string => (string) $p->getId(),
-            array_filter($conversation->getParticipants()->toArray(), static fn (User $p): bool => $p->getId() !== $user->getId()),
+            array_filter($conversation->getParticipants()->toArray(), static fn (User $p): bool => (string) $p->getId() !== (string) $user->getId()),
         ));
         if ($targets !== []) {
             $this->bus->dispatch(new WebSocketNotification(
@@ -403,6 +403,95 @@ class MessagingInteractionController extends AbstractController
         }
 
         return new JsonResponse(['ok' => true]);
+    }
+
+    /**
+     * Liste paginée des messages d'une conversation pour l'utilisateur courant.
+     * Filtre les messages supprimés pour lui et ceux expirés par le minuteur
+     * éphémère (l'ancien listing ApiPlatform ne filtrait ni l'un ni l'autre).
+     */
+    #[Route('/api/messaging/conversations/{id}/messages', name: 'api_messaging_conversation_messages', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function conversationMessages(int $id, Request $request): JsonResponse
+    {
+        $user = $this->requireUser();
+        $conversation = $this->em->getRepository(Conversation::class)->find($id);
+        if (!$conversation instanceof Conversation || !$this->authorization->isParticipant($conversation, $user)) {
+            throw new AccessDeniedHttpException('Conversation introuvable.');
+        }
+
+        $page = max(1, (int) $request->query->get('page', 1));
+        $limit = min(200, max(1, (int) $request->query->get('itemsPerPage', 100)));
+
+        $qb = $this->em->createQueryBuilder()
+            ->select('m')
+            ->from(Message::class, 'm')
+            ->leftJoin('m.expediteur', 'e')
+            ->leftJoin('m.media', 'media')
+            ->leftJoin('m.messageParent', 'parent')
+            ->leftJoin(MessageDeletion::class, 'd', \Doctrine\ORM\Query\Expr\Join::WITH, 'd.message = m AND d.user = :user')
+            ->where('m.conversation = :conv')
+            ->andWhere('d.id IS NULL')
+            ->setParameter('conv', $conversation)
+            ->setParameter('user', $user)
+            ->orderBy('m.createdAt', 'DESC')
+            ->addOrderBy('m.id', 'DESC')
+            ->setFirstResult(($page - 1) * $limit)
+            ->setMaxResults($limit);
+        if ($conversation->getEphemeralSeconds() !== null && $conversation->getEphemeralSeconds() > 0) {
+            $qb->andWhere('m.createdAt >= :since')
+                ->andWhere('m.createdAt >= :cutoff')
+                ->setParameter('since', $conversation->getEphemeralSince() ?? new \DateTimeImmutable('@0'))
+                ->setParameter('cutoff', new \DateTimeImmutable('-' . $conversation->getEphemeralSeconds() . ' seconds'));
+        }
+
+        $countQb = clone $qb;
+        $total = (int) $countQb->select('COUNT(m.id)')->resetDQLPart('orderBy')->setFirstResult(0)->setMaxResults(null)->getQuery()->getSingleScalarResult();
+        $messages = $qb->getQuery()->getResult();
+
+        $items = [];
+        foreach ($messages as $message) {
+            if (!$message instanceof Message) continue;
+            $expediteur = $message->getExpediteur();
+            $media = $message->getMedia();
+            $parent = $message->getMessageParent();
+            $parentExpediteur = $parent?->getExpediteur();
+            $items[] = [
+                'id' => $message->getId(),
+                'uuid' => $message->getUuid(),
+                'contenu' => $message->getContenu(),
+                'statut' => $message->getStatut(),
+                'typeMessage' => $message->getTypeMessage(),
+                'dureeVoix' => $message->getDureeVoix(),
+                'payload' => $message->getPayload(),
+                'createdAt' => $message->getCreatedAt()?->format('c'),
+                'modifieAt' => $message->getModifieAt()?->format('c'),
+                'estModifie' => $message->isEstModifie(),
+                'pineAt' => $message->getPineAt()?->format('c'),
+                'pinUntil' => $message->getPinUntil()?->format('c'),
+                'supprimePourTousAt' => $message->getSupprimePourTousAt()?->format('c'),
+                'reactionSummary' => $message->getReactionSummary(),
+                'expediteur' => [
+                    'id' => $expediteur ? (string) $expediteur->getId() : null,
+                    'nom' => $expediteur?->getNom(),
+                    'prenom' => $expediteur?->getPrenom(),
+                    'photoProfil' => $expediteur?->getPhotoProfil(),
+                ],
+                'media' => $media !== null ? [
+                    '@id' => $media->getId() ? '/api/media/' . $media->getId() : null,
+                    'contentUrl' => $media->getContentUrl(),
+                    'originalName' => $media->getOriginalName(),
+                    'mimeType' => $media->getMimeType(),
+                    'size' => $media->getSize(),
+                ] : null,
+                'messageParent' => $parent !== null ? [
+                    'id' => $parent->getId(),
+                    'contenu' => $parent->getContenu(),
+                    'expediteur' => trim((string) ($parentExpediteur?->getPrenom() ?? '') . ' ' . (string) ($parentExpediteur?->getNom() ?? '')) ?: null,
+                ] : null,
+            ];
+        }
+
+        return new JsonResponse(['hydra:member' => $items, 'hydra:totalItems' => $total]);
     }
 
     /** Recherche dans les conversations de l'utilisateur. */
@@ -485,7 +574,7 @@ class MessagingInteractionController extends AbstractController
             return;
         }
         foreach ($conversation->getParticipants() as $participant) {
-            if ($participant instanceof User && $participant->getId() !== $sender->getId()) {
+            if ($participant instanceof User && (string) $participant->getId() !== (string) $sender->getId()) {
                 $notify($participant);
             }
         }
@@ -499,7 +588,7 @@ class MessagingInteractionController extends AbstractController
         }
         $targets = array_values(array_map(
             static fn (User $p): string => (string) $p->getId(),
-            array_filter($conversation->getParticipants()->toArray(), static fn (User $p): bool => $p->getId() !== $message->getExpediteur()?->getId()),
+            array_filter($conversation->getParticipants()->toArray(), static fn (User $p): bool => (string) $p->getId() !== (string) $message->getExpediteur()?->getId()),
         ));
         if ($targets !== []) {
             $this->bus->dispatch(new WebSocketNotification(event: $event, payload: $payload, targetUserIds: $targets));

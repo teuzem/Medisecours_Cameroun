@@ -29,10 +29,11 @@
 .navItem {
   position: relative;
   display: flex;
+  flex: 1 1 0;
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  min-width: 58px;
+  min-width: 0;
   padding: 4px 2px;
   border: none;
   background: transparent;
@@ -40,7 +41,10 @@
   font-size: 10px;
   text-decoration: none;
   cursor: pointer;
+  text-align: center;
 }
+/* Libellés de navigation toujours sur une seule ligne, sans troncature. */
+.navItem > span { white-space: nowrap; }
 .navActive { color: #00a884; font-weight: 700; }
 .navActive::before {
   content: '';

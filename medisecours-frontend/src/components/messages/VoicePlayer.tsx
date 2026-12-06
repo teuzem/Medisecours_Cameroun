@@ -15,6 +15,7 @@ export default function VoicePlayer({ src, duration, bars, onForward }: Props) {
   const [wave, setWave] = useState<number[]>(bars ?? [])
   const [progress, setProgress] = useState(0)
   const [current, setCurrent] = useState(0)
+  const [error, setError] = useState(false)
 
   useEffect(() => {
     if (wave.length) return
@@ -50,7 +51,10 @@ export default function VoicePlayer({ src, duration, bars, onForward }: Props) {
     const a = audioRef.current
     if (!a) return
     if (playing) { a.pause(); setPlaying(false) }
-    else { a.play().then(() => setPlaying(true)).catch(() => {}) }
+    else {
+      setError(false)
+      a.play().then(() => setPlaying(true)).catch(() => setError(true))
+    }
   }
 
   const fmt = (s?: number) => s && isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00'
@@ -77,7 +81,7 @@ export default function VoicePlayer({ src, duration, bars, onForward }: Props) {
           }} />
         ))}
       </div>
-      <span style={{ fontSize: 11, color: '#667781', flexShrink: 0, minWidth: 32 }}>{fmt(current || (duration ?? undefined))}</span>
+      <span style={{ fontSize: 11, color: error ? '#b42318' : '#667781', flexShrink: 0, minWidth: 32 }}>{error ? t('messaging.playbackError', 'Lecture impossible') : fmt(current || (duration ?? undefined))}</span>
       {onForward && (
         <button onClick={onForward} title={t('messaging.forward', 'Transférer')} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#8696a0', padding: 2 }}>↗</button>
       )}

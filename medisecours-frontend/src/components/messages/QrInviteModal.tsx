@@ -26,6 +26,8 @@ export default function QrInviteModal({ group, onClose }: { group: Group; onClos
   const [selected, setSelected] = useState<string[]>([])
   const [step, setStep] = useState<'qr' | 'send'>('qr')
   const [busy, setBusy] = useState(false)
+  const [qrError, setQrError] = useState(false)
+  const [contactsError, setContactsError] = useState(false)
   const loaded = useRef(false)
 
   useEffect(() => {
@@ -36,8 +38,8 @@ export default function QrInviteModal({ group, onClose }: { group: Group; onClos
     void QRCode.toDataURL(link, {
       errorCorrectionLevel: 'M', margin: 1, width: 240,
       color: { dark: '#075e54', light: '#FFFFFF' },
-    }).then(setQr).catch(() => {})
-    void api.get('/api/messaging/contacts').then((r) => setContacts(r.data?.items ?? [])).catch(() => {})
+    }).then(setQr).catch(() => setQrError(true))
+    void api.get('/api/messaging/contacts').then((r) => setContacts(r.data?.items ?? [])).catch(() => setContactsError(true))
   }, [group.shareUrl])
 
   const copy = async () => {
@@ -79,6 +81,7 @@ export default function QrInviteModal({ group, onClose }: { group: Group; onClos
             <div style={{ padding: '22px 24px 8px', textAlign: 'center' }}>
               <div style={{ fontSize: 17, fontWeight: 700, color: '#111b21' }}>{group.titre}</div>
               {qr && <img src={qr} alt="QR code" style={{ width: 240, height: 240, margin: '16px auto 8px', display: 'block', borderRadius: 8 }} />}
+              {!qr && qrError && <p style={{ color: '#b42318', fontSize: 13, margin: '12px 0 0' }}>{t('messaging.error', 'Une erreur est survenue.')}</p>}
               <p style={{ color: '#667781', fontSize: 13, margin: '4px 0 12px' }}>{t('messaging.groupInfo.qrHint', 'Scannez ce code ou partagez le lien pour rejoindre le groupe.')}</p>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, border: '1px solid #d9dee1', borderRadius: 10, padding: '10px 12px', textAlign: 'left' }}>
                 <Link2 size={17} color="#00a884" />
@@ -95,6 +98,7 @@ export default function QrInviteModal({ group, onClose }: { group: Group; onClos
         ) : (
           <>
             <div style={{ padding: '12px 24px' }}>
+              {contactsError && <p style={{ color: '#b42318', fontSize: 13 }}>{t('messaging.error', 'Une erreur est survenue.')}</p>}
               {contacts.map((contact) => {
                 const active = selected.includes(contact.id)
                 return (

@@ -12,8 +12,10 @@ import {
   Flag,
   LoaderCircle,
   MessageSquareText,
+  Phone,
   PhoneCall,
   Star,
+  Video,
   Stethoscope,
   UserRound,
 } from 'lucide-react'
@@ -34,6 +36,7 @@ import {
   type PublicMedecinDetail,
 } from '@/types/api'
 import { useToast } from '@/components/ui/Toast'
+import { useCalls } from '@/components/messages/CallProvider'
 import { useTranslation } from 'react-i18next'
 
 import { apiErrorMessage } from '../../../lib/apiError'
@@ -106,6 +109,7 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
   const { mounted, isAuthenticated, isMedecin, user } = useAuth()
   const { t } = useTranslation()
   const toast = useToast()
+  const { callUser } = useCalls()
   const [note, setNote] = useState(0)
   const [commentaire, setCommentaire] = useState('')
   const [sending, setSending] = useState(false)
@@ -388,6 +392,26 @@ export default function MedecinDetailPage({ params }: { params: Promise<{ id: st
               <MessageSquareText className="h-4 w-4" aria-hidden="true" />
               {contactLabel}
             </Link>
+            {mounted && isAuthenticated && String(user?.id ?? '') !== String(id) && (
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => void callUser(String(id), 'AUDIO')}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 dark:border-white/15 dark:bg-slate-900 dark:text-white"
+                >
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                  {t('messaging.call', 'Appel audio')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void callUser(String(id), 'VIDEO')}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 dark:border-white/15 dark:bg-slate-900 dark:text-white"
+                >
+                  <Video className="h-4 w-4" aria-hidden="true" />
+                  {t('messaging.videoCall', 'Appel vidéo')}
+                </button>
+              </div>
+            )}
             {isPatient && (
               <>
                 <Link

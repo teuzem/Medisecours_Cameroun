@@ -1526,6 +1526,15 @@ final class SchemaRepairStatements
             'ALTER TABLE group_join_request ADD CONSTRAINT fk_group_join_request_conversation FOREIGN KEY (conversation_id) REFERENCES conversation (id) ON DELETE CASCADE NOT DEFERRABLE INITIALLY IMMEDIATE',
             'ALTER TABLE group_join_request DROP CONSTRAINT IF EXISTS fk_group_join_request_user',
             'ALTER TABLE group_join_request ADD CONSTRAINT fk_group_join_request_user FOREIGN KEY (user_id) REFERENCES "user" (id) ON DELETE CASCADE NOT DEFERRABLE INITIALLY IMMEDIATE',
+
+            // Panneau d'informations du contact : éphémère, verrouillage,
+            // suppression pour soi, blocage et listes personnalisées.
+            'ALTER TABLE conversation ADD COLUMN IF NOT EXISTS ephemeral_seconds INT DEFAULT NULL',
+            'ALTER TABLE conversation ADD COLUMN IF NOT EXISTS ephemeral_since TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL',
+            'ALTER TABLE conversation_participant ADD COLUMN IF NOT EXISTS lock_pin_hash VARCHAR(255) DEFAULT NULL',
+            'ALTER TABLE conversation_participant ADD COLUMN IF NOT EXISTS hidden_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL',
+            'ALTER TABLE user_messaging_settings ADD COLUMN IF NOT EXISTS blocked_user_ids JSON DEFAULT \'[]\' NOT NULL',
+            'ALTER TABLE user_messaging_settings ADD COLUMN IF NOT EXISTS chat_lists JSON DEFAULT \'[]\' NOT NULL',
         ];
     }
 }

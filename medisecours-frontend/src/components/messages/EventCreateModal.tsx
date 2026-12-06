@@ -39,12 +39,34 @@ export default function EventCreateModal({ conversationId, onClose, onCreate }: 
         const { data: link } = await api.post('/api/calls/link', { kind: 'VIDEO' })
         callUrl = String(link.url ?? '')
       }
+      // Lieu saisi librement sans suggestion choisie : on tente de le
+      // géocoder pour que le lien « Ouvrir dans Google Maps » soit réel.
+      let resolvedPlace: Place | null = place
+      if (!resolvedPlace && placeName.trim()) {
+        try {
+          const params = new URLSearchParams({
+            q: placeName.trim(), format: 'jsonv2', limit: '1', countrycodes: 'cm', 'accept-language': 'fr',
+          })
+          const geo = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, { headers: { 'Accept-Language': 'fr' } })
+          if (geo.ok) {
+            const hits = await geo.json() as Array<{ lat?: string; lon?: string; display_name?: string }>
+            if (hits[0]?.lat && hits[0]?.lon) {
+              resolvedPlace = {
+                name: placeName.trim(),
+                latitude: Number(hits[0].lat),
+                longitude: Number(hits[0].lon),
+                formattedAddress: String(hits[0].display_name ?? ''),
+              }
+            }
+          }
+        } catch { /* le nom seul reste accepté */ }
+      }
       const payload = {
         titre: name.trim(),
         description: description.trim(),
         dateDebut: startDate && startTime ? `${startDate}T${startTime}:00` : null,
         dateFin: endDate && endTime ? `${endDate}T${endTime}:00` : null,
-        lieu: place ?? (placeName.trim() ? { name: placeName.trim() } : null),
+        lieu: resolvedPlace ?? (placeName.trim() ? { name: placeName.trim() } : null),
         lienAppel: callLink,
         lienAppelUrl: callUrl,
         conversationId: conversationId ?? null,
@@ -116,11 +138,17 @@ export default function EventCreateModal({ conversationId, onClose, onCreate }: 
               onChange={(value) => { setPlaceName(value); if (place && place.name !== value) setPlace(null) }}
               onSelect={(selected) => { setPlace(selected); setPlaceName(selected.name) }}
             />
-            <button onClick={() => navigator.geolocation?.getCurrentPosition((pos) => {
-              const label = t('messaging.myPosition', 'Ma position')
-              setPlace({ name: label, latitude: pos.coords.latitude, longitude: pos.coords.longitude })
-              setPlaceName(label)
-            })} style={{ display: 'flex', alignItems: 'center', gap: 8, border: 'none', background: 'transparent', color: '#00a884', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', padding: '8px 0' }}>
+            <button onClick={() => {
+              if (!navigator.geolocation) {
+                toast.error(t('messaging.eventRsvp.searchError', 'Recherche indisponible.'))
+                return
+              }
+              navigator.geolocation.getCurrentPosition((pos) => {
+                const label = t('messaging.myPosition', 'Ma position')
+                setPlace({ name: label, latitude: pos.coords.latitude, longitude: pos.coords.longitude })
+                setPlaceName(label)
+              }, () => toast.error(t('messaging.locatingError', 'Position indisponible.')))
+            }} style={{ display: 'flex', alignItems: 'center', gap: 8, border: 'none', background: 'transparent', color: '#00a884', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', padding: '8px 0' }}>
               <MapPin size={16} /> {t('messaging.useCurrentPosition', 'Utiliser ma position actuelle (Google Maps)')}
             </button>
             {place && (

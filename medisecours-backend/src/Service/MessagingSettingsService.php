@@ -47,9 +47,73 @@ final class MessagingSettingsService
         if (array_key_exists('callFavorites', $data)) {
             $settings->setCallFavorites($this->sanitizeFavorites($data['callFavorites']));
         }
+        if (array_key_exists('blockedUserIds', $data)) {
+            $settings->setBlockedUserIds($this->sanitizeIdList($data['blockedUserIds']));
+        }
+        if (array_key_exists('chatLists', $data)) {
+            $settings->setChatLists($this->sanitizeChatLists($data['chatLists']));
+        }
         $this->em->flush();
 
         return $settings;
+    }
+
+    /** @return list<string> Identifiants bloqués par l'utilisateur. */
+    public function blockedUserIds(User $user): array
+    {
+        return $this->get($user)->getBlockedUserIds();
+    }
+
+    /** Vrai si $owner a bloqué $target (comparaison en chaînes). */
+    public function hasBlocked(User $owner, User|string $target): bool
+    {
+        $targetId = $target instanceof User ? (string) $target->getId() : (string) $target;
+        return in_array($targetId, $this->blockedUserIds($owner), true);
+    }
+
+    /** Blocage dans un sens ou dans l'autre (les deux ne peuvent plus communiquer). */
+    public function eitherBlocked(User $first, User $second): bool
+    {
+        return $this->hasBlocked($first, $second) || $this->hasBlocked($second, $first);
+    }
+
+    /** @return list<string> */
+    private function sanitizeIdList(mixed $ids): array
+    {
+        if (!is_array($ids)) return [];
+        $out = [];
+        $seen = [];
+        foreach (array_slice($ids, 0, 500) as $id) {
+            $id = trim((string) $id);
+            if ($id === '' || isset($seen[$id]) || mb_strlen($id) > 64) continue;
+            $seen[$id] = true;
+            $out[] = $id;
+        }
+
+        return $out;
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function sanitizeChatLists(mixed $lists): array
+    {
+        if (!is_array($lists)) return [];
+        $out = [];
+        $seen = [];
+        foreach (array_slice($lists, 0, 20) as $list) {
+            if (!is_array($list)) continue;
+            $id = trim((string) ($list['id'] ?? ''));
+            $name = mb_substr(trim((string) ($list['name'] ?? '')), 0, 60);
+            if ($id === '' || $name === '' || isset($seen[$id]) || mb_strlen($id) > 64) continue;
+            $seen[$id] = true;
+            $ids = [];
+            foreach (array_slice(is_array($list['conversationIds'] ?? null) ? $list['conversationIds'] : [], 0, 500) as $cid) {
+                $cid = (int) $cid;
+                if ($cid > 0) $ids[] = $cid;
+            }
+            $out[] = ['id' => $id, 'name' => $name, 'conversationIds' => array_values(array_unique($ids))];
+        }
+
+        return $out;
     }
 
     /** @return array<int, array<string, string>> */

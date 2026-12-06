@@ -63,6 +63,8 @@
   background: #0b1a33;
 }
 .error { color: #fca5a5; max-width: 420px; text-align: center; line-height: 1.5; }
+.externalLink { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: #25d366; color: #06251a; font-weight: 600; text-decoration: none; }
+.externalLink:hover { background: #1ebe5d; }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 

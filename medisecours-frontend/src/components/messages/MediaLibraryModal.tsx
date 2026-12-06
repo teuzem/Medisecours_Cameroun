@@ -5,9 +5,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  Check, ChevronDown, Download, ExternalLink, Forward, Link2, ListFilter,
+  Check, ChevronDown, Download, ExternalLink, Link2, ListFilter,
   Loader2, Search, Star, Trash2, X,
 } from 'lucide-react'
+import api from '@/api/axios'
 import UserAvatar from './UserAvatar'
 import styles from './MediaLibraryModal.module.css'
 
@@ -23,10 +24,14 @@ type Library = {
 
 const EMPTY: Library = { medias: [], documents: [], links: [], counts: { medias: 0, documents: 0, links: 0 } }
 
-export default function MediaLibraryModal({ onClose, load, meId }: {
+export default function MediaLibraryModal({ onClose, load, meId, conversationId = null, onToggleImportant, onChanged }: {
   onClose: () => void
   load: () => Promise<Library>
   meId: string
+  /** Si fourni, bibliothèque limitée à cette conversation (depuis Infos du contact). */
+  conversationId?: number | null
+  onToggleImportant?: (ids: number[]) => void
+  onChanged?: () => void
 }) {
   const { t } = useTranslation()
   const [tab, setTab] = useState<Tab>('medias')
@@ -73,7 +78,8 @@ export default function MediaLibraryModal({ onClose, load, meId }: {
     return new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(d)
   }, [])
 
-  const baseItems = tab === 'medias' ? data.medias : tab === 'docs' ? data.documents : data.links
+  const baseItems = (tab === 'medias' ? data.medias : tab === 'docs' ? data.documents : data.links)
+    .filter((it) => conversationId === null || Number(it.conversationId) === Number(conversationId))
 
   const items = useMemo(() => {
     let result = baseItems
@@ -101,11 +107,24 @@ export default function MediaLibraryModal({ onClose, load, meId }: {
     return Array.from(map.entries())
   }, [items, dayLabel])
 
-  const title = tab === 'medias'
-    ? t('messaging.mediaTabTitle', 'Médias de toutes les discussions')
-    : tab === 'docs'
-      ? t('messaging.docsTabTitle', 'Documents de toutes les discussions')
-      : t('messaging.linksTabTitle', 'Liens de toutes les discussions')
+  const title = conversationId !== null
+    ? t('messaging.mediaLinksDocuments', 'Médias, liens et documents')
+    : tab === 'medias'
+      ? t('messaging.mediaTabTitle', 'Médias de toutes les discussions')
+      : tab === 'docs'
+        ? t('messaging.docsTabTitle', 'Documents de toutes les discussions')
+        : t('messaging.linksTabTitle', 'Liens de toutes les discussions')
+
+  const deleteSelected = async () => {
+    try {
+      await Promise.all(selected.map((id) => api.delete(`/api/messages/${id}?mode=pour_moi`)))
+      const refreshed = await load().catch(() => null)
+      if (refreshed) setData(refreshed)
+      setSelected([])
+      setSelectionMode(false)
+      onChanged?.()
+    } catch { /* les autres éléments restent affichés pour réessayer */ }
+  }
 
   const toggle = (id: number) => setSelected((s) => s.includes(id) ? s.filter((x) => x !== id) : [...s, id])
 
@@ -281,12 +300,13 @@ export default function MediaLibraryModal({ onClose, load, meId }: {
 
         {selectionMode && (
           <div className={styles.actionBar}>
-            <button title={t('messaging.delete', 'Supprimer')} disabled={!selected.length}><Trash2 size={20} /></button>
+            <button title={t('messaging.delete', 'Supprimer')} disabled={!selected.length} onClick={() => void deleteSelected()}><Trash2 size={20} /></button>
             <span className={styles.selectionCount}>{selected.length} {t('messaging.selected', 'sélectionné')}{selected.length > 1 ? 's' : ''}</span>
             <div className={styles.actionSpacer} />
-            <button title={t('messaging.favorite', 'Favori')} disabled={!selected.length}><Star size={20} /></button>
+            {onToggleImportant && (
+              <button title={t('messaging.important', 'Marquer comme important')} disabled={!selected.length} onClick={() => { onToggleImportant(selected); setSelected([]); setSelectionMode(false) }}><Star size={20} /></button>
+            )}
             <a title={t('messaging.download', 'Télécharger')} className={selected.length ? '' : styles.disabled} href={selected.length ? (items.find((i) => i.id === selected[0])?.url ?? '#') : undefined} download><Download size={20} /></a>
-            <button title={t('messaging.forward', 'Transférer')} disabled={!selected.length}><Forward size={20} /></button>
           </div>
         )}
       </div>

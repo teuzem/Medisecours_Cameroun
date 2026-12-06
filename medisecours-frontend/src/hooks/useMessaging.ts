@@ -13,8 +13,10 @@ import { fetcher } from '@/lib/fetcher'
 import { UNREAD_MESSAGES_KEY } from '@/lib/keys'
 
 export const CONVERSATIONS_KEY = '/api/messaging/conversations'
+// Endpoint filtré côté serveur : l'ancien listing ApiPlatform ne masquait ni
+// les suppressions « pour moi » ni les messages éphémères expirés.
 export const messagesKey = (conversationId: number | string) =>
-  `/api/messages?conversation=/api/conversations/${conversationId}&order[createdAt]=DESC&order[id]=DESC&itemsPerPage=30&page=1`
+  `/api/messaging/conversations/${conversationId}/messages?page=1&itemsPerPage=100`
 
 export type MessageType = 'TEXTE' | 'VOIX' | 'IMAGE' | 'VIDEO' | 'FICHIER' | 'LOCALISATION' | 'CONTACT' | 'INTERACTIF' | 'APPEL' | 'SYSTEME' | 'SONDAGE' | 'STICKER'
 
@@ -60,6 +62,10 @@ export interface ChatConversation {
   approvalRequired?: boolean
   myRole?: 'MEMBRE' | 'MODERATEUR' | 'OBSERVATEUR' | null
   pendingCount?: number
+  estMuet?: boolean
+  estVerrouillee?: boolean
+  hiddenAt?: string | null
+  ephemeralSeconds?: number | null
   archiveAt?: string | null
   updatedAt?: string
   etablissement?: { id: number; nom: string } | null
@@ -67,6 +73,10 @@ export interface ChatConversation {
     id: string
     nom?: string | null
     prenom?: string | null
+    telephone?: string | null
+    specialite?: string | null
+    etablissementNom?: string | null
+    photoProfil?: string | null
     type?: string
     role?: string
     estEnLigne?: boolean

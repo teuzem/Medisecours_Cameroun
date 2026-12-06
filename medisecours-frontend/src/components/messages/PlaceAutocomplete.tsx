@@ -1,6 +1,14 @@
 'use client'
 
-/** Recherche de lieux en temps réel (Google Places, repli Mapbox) avec sélection précise. */
+/**
+ * Recherche de lieux en temps réel pour les événements.
+ *
+ * Chaîne de fournisseurs, du plus précis au repli toujours disponible :
+ * Google Places (nouvelle API) → Google hérité → Mapbox → Nominatim
+ * (OpenStreetMap, sans clé). Si Google échoue (clé absente au build,
+ * facturation Places non activée, quota…), la recherche ne reste plus
+ * silencieusement vide : quartiers et localités s'affichent quand même.
+ */
 
 import { useEffect, useId, useRef, useState } from 'react'
 import { MapPin } from 'lucide-react'
@@ -21,6 +29,141 @@ type Suggestion = {
   label: string
   detail: string
   resolve: () => Promise<SelectedPlace>
+}
+
+async function googleSuggestions(query: string, language: string): Promise<Suggestion[]> {
+  const google = await loadGoogleMaps()
+  if (!google.loaded || !window.google?.maps) return []
+  const places = (await window.google.maps.importLibrary('places')) as google.maps.PlacesLibrary & {
+    AutocompleteService?: new () => {
+      getPlacePredictions: (
+        request: Record<string, unknown>,
+        callback: (predictions: Array<Record<string, any>> | null, status: string) => void,
+      ) => void
+    }
+  }
+
+  // 1) Nouvelle API Places.
+  const AutocompleteSuggestion = (places as unknown as { AutocompleteSuggestion?: {
+    fetchAutocompleteSuggestions: (r: Record<string, unknown>) => Promise<{ suggestions: Array<{ placePrediction?: any }> }>
+  } }).AutocompleteSuggestion
+  if (AutocompleteSuggestion?.fetchAutocompleteSuggestions) {
+    try {
+      const response = await AutocompleteSuggestion.fetchAutocompleteSuggestions({
+        input: query,
+        includedRegionCodes: ['cm'],
+        language,
+      })
+      const items = (response?.suggestions ?? []).flatMap(({ placePrediction }: { placePrediction?: any }) => {
+        if (!placePrediction) return []
+        const label = placePrediction.mainText?.toString() ?? placePrediction.text.toString()
+        return [{
+          id: String(placePrediction.placeId ?? label),
+          label,
+          detail: placePrediction.secondaryText?.toString() ?? '',
+          resolve: async () => {
+            const place = placePrediction.toPlace()
+            await place.fetchFields({ fields: ['location', 'displayName', 'formattedAddress', 'addressComponents'] })
+            if (!place.location) throw new Error('Lieu sans coordonnées')
+            return {
+              name: String(place.displayName ?? label),
+              latitude: place.location.lat(),
+              longitude: place.location.lng(),
+              placeId: placePrediction.placeId,
+              formattedAddress: String(placePrediction.text.toString()),
+            }
+          },
+        }]
+      })
+      if (items.length) return items
+    } catch { /* on tente le repli hérité */ }
+  }
+
+  // 2) API héritée (AutocompleteService), encore exposée par la librairie places.
+  if (places.AutocompleteService) {
+    const predictions = await new Promise<Array<Record<string, any>>>((resolve) => {
+      try {
+        const ServiceClass = places.AutocompleteService
+        if (!ServiceClass) { resolve([]); return }
+        new ServiceClass().getPlacePredictions(
+          { input: query, componentRestrictions: { country: 'cm' } },
+          (preds, status) => resolve(status === 'OK' && preds ? preds : []),
+        )
+      } catch { resolve([]) }
+    })
+    return predictions.map((prediction) => {
+      const label = String(prediction.structured_formatting?.main_text ?? prediction.description ?? '')
+      return {
+        id: String(prediction.place_id ?? label),
+        label,
+        detail: String(prediction.structured_formatting?.secondary_text ?? ''),
+        resolve: async () => {
+          const geocoder = new window.google!.maps.Geocoder()
+          const result = await geocoder.geocode({ placeId: String(prediction.place_id) })
+          const first = result.results[0]
+          if (!first?.geometry?.location) throw new Error('Lieu sans coordonnées')
+          return {
+            name: String(first.formatted_address ?? label),
+            latitude: first.geometry.location.lat(),
+            longitude: first.geometry.location.lng(),
+            placeId: String(prediction.place_id),
+            formattedAddress: String(first.formatted_address ?? ''),
+          }
+        },
+      }
+    })
+  }
+  return []
+}
+
+async function mapboxSuggestions(query: string, signal: AbortSignal): Promise<Suggestion[]> {
+  const token = getMapboxToken()
+  if (!token) return []
+  const params = new URLSearchParams({
+    q: query, country: 'cm', autocomplete: 'true', limit: '6', access_token: token,
+  })
+  const response = await fetch(`https://api.mapbox.com/search/geocode/v6/forward?${params}`, { signal })
+  if (!response.ok) throw new Error('Recherche indisponible')
+  const data = await response.json()
+  return (data.features ?? []).map((feature: any) => ({
+    id: String(feature.properties?.mapbox_id ?? feature.id),
+    label: String(feature.properties?.name ?? ''),
+    detail: String(feature.properties?.full_address ?? feature.properties?.place_formatted ?? ''),
+    resolve: async () => ({
+      name: String(feature.properties?.name ?? query),
+      latitude: feature.geometry.coordinates[1],
+      longitude: feature.geometry.coordinates[0],
+      formattedAddress: String(feature.properties?.full_address ?? ''),
+    }),
+  }))
+}
+
+async function nominatimSuggestions(query: string, signal: AbortSignal): Promise<Suggestion[]> {
+  const params = new URLSearchParams({
+    q: query, format: 'jsonv2', limit: '6', countrycodes: 'cm',
+    'accept-language': 'fr', addressdetails: '1',
+  })
+  const response = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
+    signal,
+    headers: { 'Accept-Language': 'fr' },
+  })
+  if (!response.ok) throw new Error('Recherche indisponible')
+  const data = await response.json() as Array<{ place_id?: number; display_name?: string; lat?: string; lon?: string }>
+  return (data ?? []).map((item) => {
+    const full = String(item.display_name ?? '')
+    const [label, ...rest] = full.split(',')
+    return {
+      id: String(item.place_id ?? full),
+      label: label.trim() || query,
+      detail: rest.join(',').trim(),
+      resolve: async () => ({
+        name: label.trim() || query,
+        latitude: Number(item.lat),
+        longitude: Number(item.lon),
+        formattedAddress: full,
+      }),
+    }
+  }).filter((s) => s.label)
 }
 
 export default function PlaceAutocomplete({ value, onChange, onSelect, placeholder }: {
@@ -59,65 +202,29 @@ export default function PlaceAutocomplete({ value, onChange, onSelect, placehold
     const timer = setTimeout(async () => {
       setBusy(true)
       setError('')
-      try {
-        const google = await loadGoogleMaps()
-        let items: Suggestion[] = []
-        if (google.loaded && window.google?.maps) {
-          const places = (await window.google.maps.importLibrary('places')) as google.maps.PlacesLibrary
-          const response = await places.AutocompleteSuggestion.fetchAutocompleteSuggestions({
-            input: query,
-            includedRegionCodes: ['cm'],
-            language: i18n.language.toLowerCase().startsWith('en') ? 'en' : 'fr',
-          })
-          items = response.suggestions.flatMap(({ placePrediction }) => {
-            if (!placePrediction) return []
-            const label = placePrediction.mainText?.toString() ?? placePrediction.text.toString()
-            return [{
-              id: placePrediction.placeId,
-              label,
-              detail: placePrediction.secondaryText?.toString() ?? '',
-              resolve: async () => {
-                const place = placePrediction.toPlace()
-                await place.fetchFields({ fields: ['location', 'displayName', 'formattedAddress', 'addressComponents'] })
-                if (!place.location) throw new Error('Lieu sans coordonnées')
-                return {
-                  name: String(place.displayName ?? label),
-                  latitude: place.location.lat(),
-                  longitude: place.location.lng(),
-                  placeId: placePrediction.placeId,
-                  formattedAddress: String((place as any).formattedAddress ?? placePrediction.text.toString()),
-                }
-              },
-            }]
-          })
-        } else if (getMapboxToken()) {
-          const params = new URLSearchParams({
-            q: query, country: 'cm', autocomplete: 'true', limit: '6', access_token: getMapboxToken(),
-          })
-          const response = await fetch(`https://api.mapbox.com/search/geocode/v6/forward?${params}`, { signal: controller.signal })
-          if (!response.ok) throw new Error('Recherche indisponible')
-          const data = await response.json()
-          items = (data.features ?? []).map((feature: any) => ({
-            id: String(feature.properties?.mapbox_id ?? feature.id),
-            label: String(feature.properties?.name ?? ''),
-            detail: String(feature.properties?.full_address ?? feature.properties?.place_formatted ?? ''),
-            resolve: async () => ({
-              name: String(feature.properties?.name ?? query),
-              latitude: feature.geometry.coordinates[1],
-              longitude: feature.geometry.coordinates[0],
-              formattedAddress: String(feature.properties?.full_address ?? ''),
-            }),
-          }))
+      let items: Suggestion[] = []
+      let lastError: unknown = null
+      const providers: Array<() => Promise<Suggestion[]>> = [
+        () => googleSuggestions(query, i18n.language.toLowerCase().startsWith('en') ? 'en' : 'fr'),
+        () => mapboxSuggestions(query, controller.signal),
+        () => nominatimSuggestions(query, controller.signal),
+      ]
+      for (const provider of providers) {
+        if (id !== requestId.current || controller.signal.aborted) return
+        try {
+          items = await provider()
+          if (items.length) break
+        } catch (e) {
+          lastError = e
         }
-        if (id === requestId.current) {
-          setSuggestions(items.slice(0, 6))
-          setOpen(true)
-        }
-      } catch {
-        if (id === requestId.current && !controller.signal.aborted) setError(t('messaging.eventRsvp.searchError'))
-      } finally {
-        if (id === requestId.current) setBusy(false)
       }
+      if (id !== requestId.current) return
+      setSuggestions(items.slice(0, 6))
+      setBusy(false)
+      if (!items.length && lastError && !controller.signal.aborted) {
+        setError(t('messaging.eventRsvp.searchError'))
+      }
+      if (items.length) setOpen(true)
     }, 300)
     return () => { clearTimeout(timer); controller.abort() }
   }, [i18n.language, t, value])

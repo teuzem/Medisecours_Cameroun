@@ -2,7 +2,7 @@
 
 /** Appel entrant : accepter, refuser, sonnerie avec délai d'expiration. */
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Mic, PhoneOff, Video } from 'lucide-react'
 import UserAvatar from './UserAvatar'
@@ -16,12 +16,16 @@ export default function IncomingCallModal({ caller, kind, onAnswer, onDecline }:
   onDecline: () => void
 }) {
   const { t } = useTranslation()
+  const declineRef = useRef(onDecline)
+  const answerRef = useRef(onAnswer)
+  useEffect(() => { declineRef.current = onDecline }, [onDecline])
+  useEffect(() => { answerRef.current = onAnswer }, [onAnswer])
 
   useEffect(() => {
     startRingtone('incoming')
-    const timer = setTimeout(onDecline, 45000)
+    const timer = setTimeout(() => declineRef.current(), 45000)
     return () => { clearTimeout(timer); stopRingtone() }
-  }, [onDecline])
+  }, [])
 
   const name = `${caller?.prenom ?? ''} ${caller?.nom ?? ''}`.trim() || t('messaging.unknown', 'Correspondant')
 
@@ -36,8 +40,8 @@ export default function IncomingCallModal({ caller, kind, onAnswer, onDecline }:
           </p>
         </div>
         <div style={{ display: 'flex', gap: 18 }}>
-          <button className={`${styles.ctrl} ${styles.hangup}`} title={t('messaging.decline', 'Refuser')} onClick={onDecline}><PhoneOff size={24} /></button>
-          <button className={styles.ctrl} style={{ background: '#25d366', width: 56, height: 56 }} title={t('messaging.answer', 'Répondre')} onClick={onAnswer}>
+          <button className={`${styles.ctrl} ${styles.hangup}`} title={t('messaging.decline', 'Refuser')} onClick={() => declineRef.current()}><PhoneOff size={24} /></button>
+          <button className={styles.ctrl} style={{ background: '#25d366', width: 56, height: 56 }} title={t('messaging.answer', 'Répondre')} onClick={() => answerRef.current()}>
             {kind === 'VIDEO' ? <Video size={24} /> : <Mic size={24} />}
           </button>
         </div>
