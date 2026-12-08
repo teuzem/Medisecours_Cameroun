@@ -1,77 +1,186 @@
-/* Fenêtre d'appel Jitsi intégrée à la messagerie. */
+/* Écran d'appel façon WhatsApp Web : plein écran sombre, avatar centré,
+   nom et statut dessous, barre de contrôles en bas. */
 
 .backdrop {
   position: fixed;
   inset: 0;
   z-index: 120;
-  background: rgba(11, 20, 26, .92);
+  background: #0b141a;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
+  padding: 10px;
 }
 .panel {
-  width: min(1180px, 100%);
-  height: min(820px, 94vh);
-  background: #0b1a33;
-  border-radius: 16px;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: #111111;
+  border-radius: 10px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, .45);
+  color: #e9edef;
 }
-.bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 18px;
-  color: #fff;
-  background: #102039;
-  flex-shrink: 0;
-}
-.barTitle { font-size: 15px; font-weight: 600; }
-.barStatus { font-size: 12px; color: #94a3b8; margin-left: 8px; }
-.controls { display: flex; align-items: center; gap: 8px; }
-.ctrl {
-  width: 42px;
-  height: 42px;
-  border: none;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .12);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-.ctrl:hover { background: rgba(255, 255, 255, .22); }
-.ctrlOff { background: #e11d48; }
-.hangup { background: #e11d48; width: 48px; height: 48px; }
-.stage { position: relative; flex: 1; min-height: 0; background: #0b1a33; }
+.panel:fullscreen { border-radius: 0; }
+.stage { position: relative; flex: 1; min-height: 0; background: #161616; }
 .host { width: 100%; height: 100%; }
-.loading {
+.hostHidden { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+
+/* Écran de l'interlocuteur : avatar, nom, statut. */
+.avatarScreen {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  color: #cbd5e1;
-  font-size: 14px;
-  background: #0b1a33;
+  gap: 0;
+  padding: 24px 24px 90px;
+  text-align: center;
 }
-.error { color: #fca5a5; max-width: 420px; text-align: center; line-height: 1.5; }
-.externalLink { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: #25d366; color: #06251a; font-weight: 600; text-decoration: none; }
-.externalLink:hover { background: #1ebe5d; }
+.callAvatar {
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  background: #34241a;
+  color: #e8b48c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.callAvatarImg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.callAvatarRinging { animation: avatarPulse 1.6s ease-in-out infinite; }
+@keyframes avatarPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 168, 132, .0); }
+  50% { box-shadow: 0 0 0 14px rgba(0, 168, 132, .18); }
+}
+.peerName {
+  margin-top: 22px;
+  font-size: 20px;
+  font-weight: 400;
+  color: #e9edef;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.callStatus { margin-top: 7px; font-size: 14px; color: #8696a0; white-space: nowrap; }
+
+/* Barre de contrôles du bas, comme WhatsApp Web. */
+.controlsBar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+  background: #000;
+  flex-shrink: 0;
+}
+.controlsLeft, .controlsRight { display: flex; align-items: center; gap: 10px; }
+.controlsCenter { display: flex; align-items: center; justify-content: center; flex: 1; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 42px;
+  padding: 0 14px 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .16);
+  color: #fff;
+  cursor: pointer;
+  transition: background .15s ease;
+}
+.pill:hover { background: rgba(255, 255, 255, .26); }
+.pillOff { background: #fff; color: #111b21; }
+.pillOff:hover { background: #e9edef; }
+.pillChevron { opacity: .75; }
+.roundBtn {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #aebac1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.roundBtn:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.roundBtnActive { background: rgba(0, 168, 132, .25); color: #25d366; }
+.hangupBtn {
+  width: 62px;
+  height: 42px;
+  border: none;
+  border-radius: 999px;
+  background: #ed2b4f;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background .15s ease;
+}
+.hangupBtn:hover { background: #d61f45; }
+.hangupIcon { transform: rotate(135deg); }
+
+.errorOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  color: #fca5a5;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.errorOverlay p { margin: 0; max-width: 420px; }
+.externalLink { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 18px; border-radius: 999px; background: #00a884; color: #fff; font-weight: 600; text-decoration: none; }
+.externalLink:hover { background: #019369; }
+
+/* Appel entrant : mêmes codes, boutons répondre et refuser. */
+.incomingAvatar { animation: incomingPulse 1.4s ease-in-out infinite; }
+@keyframes incomingPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, .0); }
+  50% { box-shadow: 0 0 0 16px rgba(37, 211, 102, .16); }
+}
+.declineBtn, .answerBtn {
+  width: 60px;
+  height: 60px;
+  border: none;
+  border-radius: 50%;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform .15s ease, background .15s ease;
+}
+.declineBtn { background: #ed2b4f; }
+.declineBtn:hover { background: #d61f45; transform: scale(1.05); }
+.answerBtn { background: #25d366; animation: answerBounce 1.2s ease-in-out infinite; }
+.answerBtn:hover { background: #1ebe5d; }
+@keyframes answerBounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08) rotate(-6deg); }
+}
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 900px) {
   .backdrop { padding: 0; }
-  .panel { width: 100%; height: 100dvh; border-radius: 0; }
-  .bar { padding: 8px 10px; }
-  .barTitle { font-size: 13px; }
-  .ctrl { width: 38px; height: 38px; }
+  .panel { border-radius: 0; }
+  .controlsBar { padding-inline: 12px; }
+  .pill { padding: 0 10px 0 12px; min-height: 40px; }
+  .hangupBtn { width: 56px; }
+  .callAvatar { width: 100px; height: 100px; }
 }

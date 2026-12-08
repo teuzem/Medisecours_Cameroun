@@ -1,10 +1,13 @@
 'use client'
 
-/** Appel audio/vidéo intégré via l'API officielle Jitsi Meet (service gratuit). */
+/** Appel audio/vidéo intégré via l'API officielle Jitsi Meet (service gratuit).
+ *  L'écran reprend la présentation WhatsApp Web : interlocuteur centré, nom,
+ *  statut dessous et barre de contrôles en bas de l'écran. */
 
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Loader2, Mic, MicOff, PhoneOff, Video, VideoOff } from 'lucide-react'
+import { ChevronDown, Maximize, Mic, MicOff, Minimize, MonitorUp, Phone, User, Video, VideoOff } from 'lucide-react'
+import { resolveImgPath } from '../../lib/config'
 import { startRingtone, stopRingtone } from './callSounds'
 import styles from './CallModal.module.css'
 
@@ -18,23 +21,40 @@ type JitsiApi = {
   dispose: () => void
 }
 
-export default function CallModal({ roomName, displayName, email, kind, ringing, onEnded }: {
+export type CallPeer = { prenom?: string; nom?: string; photoProfil?: string | null; displayName?: string } | null
+
+function formatDuration(totalSeconds: number): string {
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = totalSeconds % 60
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+}
+
+export default function CallModal({ roomName, displayName, email, kind, ringing, peer, peerTitle, onEnded }: {
   roomName: string
   displayName: string
   email?: string
   kind: 'AUDIO' | 'VIDEO'
   /** Appel sortant sans réponse : sonnerie sortante + vibration jusqu'à la réponse. */
   ringing?: boolean
+  /** Interlocuteur affiché au centre de l'écran (nom et photo). */
+  peer?: CallPeer
+  /** Titre d'un appel de groupe, affiché à la place du nom d'une personne. */
+  peerTitle?: string | null
   onEnded: (seconds: number) => void
 }) {
   const { t } = useTranslation()
   const host = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const api = useRef<JitsiApi | null>(null)
   const started = useRef(0)
+  const connectedAt = useRef(0)
   const ended = useRef(false)
   const [status, setStatus] = useState<'loading' | 'connected' | 'error'>('loading')
   const [micOn, setMicOn] = useState(true)
   const [camOn, setCamOn] = useState(kind === 'VIDEO')
+  const [sharing, setSharing] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [elapsed, setElapsed] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -58,10 +78,17 @@ export default function CallModal({ roomName, displayName, email, kind, ringing,
           interfaceConfigOverwrite: {
             SHOW_JITSI_WATERMARK: false,
             SHOW_WATERMARK_FOR_GUESTS: false,
+            SHOW_CHROME_EXTENSION_BANNER: false,
+            TOOLBAR_BUTTONS: [],
+            TOOLBAR_ALWAYS_VISIBLE: false,
           },
         })
         api.current = instance
-        instance.addEventListener('videoConferenceJoined', () => { if (!cancelled) setStatus('connected') })
+        instance.addEventListener('videoConferenceJoined', () => {
+          if (cancelled) return
+          connectedAt.current = Date.now()
+          setStatus('connected')
+        })
         const finish = () => {
           if (ended.current) return
           ended.current = true
@@ -105,6 +132,22 @@ export default function CallModal({ roomName, displayName, email, kind, ringing,
     return () => stopRingtone()
   }, [ringing, status])
 
+  // Durée de l'appel une fois le correspondant en ligne.
+  useEffect(() => {
+    if (status !== 'connected' || ringing) return undefined
+    const base = connectedAt.current || Date.now()
+    const tick = () => setElapsed(Math.max(0, Math.floor((Date.now() - base) / 1000)))
+    tick()
+    const timer = setInterval(tick, 1000)
+    return () => clearInterval(timer)
+  }, [status, ringing])
+
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement))
+    document.addEventListener('fullscreenchange', onChange)
+    return () => document.removeEventListener('fullscreenchange', onChange)
+  }, [])
+
   const hangup = () => {
     if (ended.current) return
     ended.current = true
@@ -112,39 +155,111 @@ export default function CallModal({ roomName, displayName, email, kind, ringing,
     onEnded(Math.max(1, Math.round((Date.now() - started.current) / 1000)))
   }
 
+  const toggleMic = () => {
+    const next = !micOn
+    setMicOn(next)
+    api.current?.executeCommand('setAudioMuted', !next)
+  }
+
+  const toggleCamera = () => {
+    const next = !camOn
+    setCamOn(next)
+    api.current?.executeCommand('setVideoMuted', !next)
+  }
+
+  const toggleShare = () => {
+    const next = !sharing
+    setSharing(next)
+    api.current?.executeCommand('toggleShareScreen')
+  }
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
+    else void panelRef.current?.requestFullscreen?.().catch(() => {})
+  }
+
+  const peerName = peerTitle
+    || `${peer?.prenom ?? ''} ${peer?.nom ?? ''}`.trim()
+    || peer?.displayName
+    || t('messaging.unknown', 'Correspondant')
+  const peerPhoto = peer?.photoProfil ? resolveImgPath(peer.photoProfil) : null
+  const showAvatarScreen = kind === 'AUDIO' || status !== 'connected'
+  const statusLabel = status === 'error'
+    ? t('messaging.callError', 'Indisponible')
+    : ringing
+      ? t('messaging.callRinging', 'Appel en cours…')
+      : status === 'connected'
+        ? formatDuration(elapsed)
+        : t('messaging.callConnecting', 'Connexion…')
+
   return (
     <div className={styles.backdrop}>
-      <div className={styles.panel}>
-        <div className={styles.bar}>
-          <div>
-            <span className={styles.barTitle}>{kind === 'VIDEO' ? t('messaging.videoCall', 'Appel vidéo') : t('messaging.call', 'Appel audio')}</span>
-            <span className={styles.barStatus}>{status === 'connected' ? t('messaging.callConnected', 'En cours') : status === 'error' ? t('messaging.callError', 'Indisponible') : t('messaging.callConnecting', 'Connexion…')}</span>
-          </div>
-          <div className={styles.controls}>
-            <button className={`${styles.ctrl} ${!micOn ? styles.ctrlOff : ''}`} title={micOn ? t('messaging.mute', 'Couper le micro') : t('messaging.unmute', 'Activer le micro')}
-              onClick={() => { const next = !micOn; setMicOn(next); api.current?.executeCommand('setAudioMuted', !next) }}>
-              {micOn ? <Mic size={20} /> : <MicOff size={20} />}
-            </button>
-            {kind === 'VIDEO' && (
-              <button className={`${styles.ctrl} ${!camOn ? styles.ctrlOff : ''}`} title={camOn ? t('messaging.cameraOff', 'Couper la caméra') : t('messaging.cameraOn', 'Activer la caméra')}
-                onClick={() => { const next = !camOn; setCamOn(next); api.current?.executeCommand('setVideoMuted', !next) }}>
-                {camOn ? <Video size={20} /> : <VideoOff size={20} />}
-              </button>
-            )}
-            <button className={`${styles.ctrl} ${styles.hangup}`} title={t('messaging.hangup', 'Raccrocher')} onClick={hangup}><PhoneOff size={22} /></button>
-          </div>
-        </div>
+      <div className={styles.panel} ref={panelRef}>
         <div className={styles.stage}>
-          <div ref={host} className={styles.host} />
-          {status === 'loading' && <div className={styles.loading}><Loader2 size={26} className={styles.spin} /> {t('messaging.callConnecting', 'Connexion…')}</div>}
+          <div ref={host} className={`${styles.host} ${kind === 'AUDIO' ? styles.hostHidden : ''}`} />
+          {showAvatarScreen && status !== 'error' && (
+            <div className={styles.avatarScreen}>
+              <div className={`${styles.callAvatar} ${ringing ? styles.callAvatarRinging : ''}`} aria-hidden="true">
+                {peerPhoto ? (
+                  <img src={peerPhoto} alt="" className={styles.callAvatarImg} />
+                ) : (
+                  <User size={58} strokeWidth={1.4} />
+                )}
+              </div>
+              {peerName && <div className={styles.peerName}>{peerName}</div>}
+              <div className={styles.callStatus}>{statusLabel}</div>
+            </div>
+          )}
           {status === 'error' && (
-            <div className={`${styles.loading} ${styles.error}`}>
-              <span>{t('messaging.callUnavailable', 'Le service d’appel est momentanément indisponible.')}</span>
+            <div className={styles.errorOverlay}>
+              <p>{t('messaging.callUnavailable', 'Le service d’appel est momentanément indisponible.')}</p>
               <a href={`https://meet.jit.si/${encodeURIComponent(roomName)}`} target="_blank" rel="noreferrer" className={styles.externalLink}>
                 {t('messaging.callOpenBrowser', 'Ouvrir l’appel dans le navigateur')}
               </a>
             </div>
           )}
+        </div>
+
+        <div className={styles.controlsBar}>
+          <div className={styles.controlsLeft}>
+            <button type="button" className={`${styles.pill} ${!camOn ? styles.pillOff : ''}`}
+              title={camOn ? t('messaging.cameraOff', 'Couper la caméra') : t('messaging.cameraOn', 'Activer la caméra')}
+              aria-label={camOn ? t('messaging.cameraOff', 'Couper la caméra') : t('messaging.cameraOn', 'Activer la caméra')}
+              onClick={toggleCamera}>
+              {camOn ? <Video size={20} /> : <VideoOff size={20} />}
+              <ChevronDown size={14} className={styles.pillChevron} />
+            </button>
+            <button type="button" className={`${styles.pill} ${!micOn ? styles.pillOff : ''}`}
+              title={micOn ? t('messaging.mute', 'Couper le micro') : t('messaging.unmute', 'Activer le micro')}
+              aria-label={micOn ? t('messaging.mute', 'Couper le micro') : t('messaging.unmute', 'Activer le micro')}
+              onClick={toggleMic}>
+              {micOn ? <Mic size={20} /> : <MicOff size={20} />}
+              <ChevronDown size={14} className={styles.pillChevron} />
+            </button>
+          </div>
+
+          {kind === 'VIDEO' && (
+            <div className={styles.controlsCenter}>
+              <button type="button" className={`${styles.roundBtn} ${sharing ? styles.roundBtnActive : ''}`}
+                title={t('messaging.shareScreen', 'Partager l’écran')} aria-label={t('messaging.shareScreen', 'Partager l’écran')}
+                onClick={toggleShare}>
+                <MonitorUp size={20} />
+              </button>
+            </div>
+          )}
+
+          <div className={styles.controlsRight}>
+            <button type="button" className={styles.roundBtn}
+              title={isFullscreen ? t('messaging.exitFullscreen', 'Quitter le plein écran') : t('messaging.fullscreen', 'Plein écran')}
+              aria-label={isFullscreen ? t('messaging.exitFullscreen', 'Quitter le plein écran') : t('messaging.fullscreen', 'Plein écran')}
+              onClick={toggleFullscreen}>
+              {isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
+            </button>
+            <button type="button" className={styles.hangupBtn} title={t('messaging.hangup', 'Raccrocher')}
+              aria-label={t('messaging.hangup', 'Raccrocher')} onClick={hangup}>
+              <Phone size={22} className={styles.hangupIcon} />
+            </button>
+          </div>
         </div>
       </div>
     </div>

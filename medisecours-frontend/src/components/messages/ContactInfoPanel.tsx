@@ -25,7 +25,7 @@ type Peer = ChatConversation['participants'][number]
 type ChatList = { id: string; name: string; conversationIds: number[] }
 type Theme = 'default' | 'dark' | 'light'
 type Sheet = 'ephemeral' | 'theme' | 'lists' | 'encryption' | 'pinSet' | 'pinUnlock' | 'pinRemove'
-  | 'confirmClear' | 'confirmBlock' | 'confirmDelete' | 'report' | null
+  | 'confirmClear' | 'confirmBlock' | 'confirmDelete' | 'report' | 'export' | null
 
 type Props = {
   conversation: ChatConversation
@@ -54,7 +54,7 @@ type Props = {
   onOpenConversation: (id: number) => void
   blocked: boolean
   onToggleBlock: () => Promise<boolean>
-  onExport: () => void
+  onExport: (range?: { from?: string; to?: string }) => void
   onClear: () => Promise<boolean>
   onDelete: () => Promise<boolean>
   onReport: (reason: string) => Promise<boolean>
@@ -96,6 +96,9 @@ export default function ContactInfoPanel(props: Props) {
   const [currentPin, setCurrentPin] = useState('')
   const [reportReason, setReportReason] = useState('')
   const [newListName, setNewListName] = useState('')
+  const [exportMode, setExportMode] = useState<'all' | 'custom'>('all')
+  const [exportFrom, setExportFrom] = useState('')
+  const [exportTo, setExportTo] = useState('')
 
   const name = `${peer.prenom ?? ''} ${peer.nom ?? ''}`.trim() || t('messaging.unknown', 'Correspondant')
   const firstName = String(peer.prenom ?? name.split(' ')[0] ?? name)
@@ -259,7 +262,7 @@ export default function ContactInfoPanel(props: Props) {
           () => void props.onToggleFavorite(),
         )}
         {row(<ListPlus size={22} />, t('messaging.changeList', 'Changer la liste'), undefined, () => { setError(''); setSheet('lists') })}
-        {row(<Download size={22} />, t('messaging.exportChat', 'Exporter la discussion'), undefined, props.onExport)}
+        {row(<Download size={22} />, t('messaging.exportChat', 'Exporter la discussion'), undefined, () => { setError(''); setExportMode('all'); setExportFrom(''); setExportTo(''); setSheet('export') })}
         <div className={styles.divider} />
         {row(<CircleMinus size={22} />, t('messaging.clearChat', 'Effacer la discussion'), undefined, () => { setError(''); setSheet('confirmClear') }, true, true)}
         {row(<Ban size={22} />, props.blocked ? t('messaging.unblock', 'Débloquer {{name}}', { name: firstName }) : t('messaging.block', 'Bloquer {{name}}', { name: firstName }), undefined, () => { setError(''); setSheet('confirmBlock') }, true)}
@@ -323,6 +326,41 @@ export default function ContactInfoPanel(props: Props) {
             <div className={styles.sheetActions}>
               <button type="button" className={styles.btnGhost} onClick={closeSheet}>{t('messaging.cancel', 'Annuler')}</button>
               <button type="button" className={styles.btnPrimary} disabled={busy || !newListName.trim()} onClick={() => void run(async () => { const ok = await props.onCreateList(newListName.trim()); if (ok) setNewListName(''); return ok })}>{t('messaging.create', 'Créer')}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {sheet === 'export' && (
+        <div className={styles.sheetBackdrop} onClick={closeSheet}>
+          <div className={styles.sheet} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+            <div className={styles.sheetHandle} />
+            <h3 className={styles.sheetTitle}>{t('messaging.exportChat', 'Exporter la discussion')}</h3>
+            <p className={styles.sheetText}>{t('messaging.exportPeriod', 'Période')}</p>
+            <button type="button" className={styles.sheetRow} onClick={() => setExportMode('all')}>
+              <span className={`${styles.radio} ${exportMode === 'all' ? styles.radioOn : ''}`} />
+              {t('messaging.exportAllMessages', 'Tous les messages')}
+            </button>
+            <button type="button" className={styles.sheetRow} onClick={() => setExportMode('custom')}>
+              <span className={`${styles.radio} ${exportMode === 'custom' ? styles.radioOn : ''}`} />
+              {t('messaging.exportCustomPeriod', 'Période personnalisée')}
+            </button>
+            {exportMode === 'custom' && (
+              <div className={styles.dateRow}>
+                <label htmlFor="ms-export-from">{t('messaging.dateFrom', 'Du')}</label>
+                <input id="ms-export-from" className={styles.dateField} type="date" value={exportFrom} onChange={(e) => setExportFrom(e.target.value)} />
+                <label htmlFor="ms-export-to">{t('messaging.dateTo', 'Jusqu’au')}</label>
+                <input id="ms-export-to" className={styles.dateField} type="date" value={exportTo} onChange={(e) => setExportTo(e.target.value)} />
+              </div>
+            )}
+            {error && <p className={styles.errorText}>{error}</p>}
+            <div className={styles.sheetActions}>
+              <button type="button" className={styles.btnGhost} onClick={closeSheet}>{t('messaging.cancel', 'Annuler')}</button>
+              <button type="button" className={styles.btnPrimary}
+                disabled={exportMode === 'custom' && (!exportFrom || !exportTo || exportFrom > exportTo)}
+                onClick={() => { props.onExport(exportMode === 'custom' ? { from: exportFrom, to: exportTo } : undefined); closeSheet() }}>
+                {t('messaging.exportAction', 'Exporter')}
+              </button>
             </div>
           </div>
         </div>

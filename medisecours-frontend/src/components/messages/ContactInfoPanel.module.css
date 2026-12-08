@@ -22,7 +22,7 @@
 .action:hover .actionCircle { background: #e9edef; }
 
 .sectionLabel { padding: 18px 24px 6px; font-size: 13px; font-weight: 600; color: #667781; white-space: nowrap; }
-.row { display: flex; align-items: center; gap: 20px; width: 100%; padding: 13px 24px; border: none; background: transparent; cursor: pointer; text-align: left; color: #111b21; }
+.row { display: flex; align-items: center; gap: 20px; width: calc(100% - 16px); margin: 2px 8px; padding: 12px 16px; border: none; border-radius: 8px; background: transparent; cursor: pointer; text-align: left; color: #111b21; }
 .row:hover { background: #f5f6f6; }
 .rowStatic { cursor: default; }
 .rowStatic:hover { background: transparent; }
@@ -32,12 +32,13 @@
 .rowLabel { font-size: 16px; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rowLabelDanger { color: #d92d20; }
 .rowValue { font-size: 13px; color: #667781; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rowDangerBg { background: #fdeef1; }
-.rowDangerBg:hover { background: #fbdde4; }
+/* Survol des actions sensibles : rose très léger, comme WhatsApp. */
+.rowDangerBg { background: transparent; }
+.rowDangerBg:hover { background: #fdeef1; }
 .divider { height: 1px; background: #e9edef; margin: 6px 0; }
 .spacer { height: 14px; }
 
-.mediaHead { display: flex; align-items: center; gap: 20px; width: 100%; padding: 16px 24px 10px; border: none; background: transparent; cursor: pointer; text-align: left; }
+.mediaHead { display: flex; align-items: center; gap: 20px; width: calc(100% - 16px); margin: 2px 8px 0; padding: 14px 16px 10px; border: none; border-radius: 8px; background: transparent; cursor: pointer; text-align: left; }
 .mediaHead:hover { background: #f5f6f6; }
 .mediaIcon { display: flex; color: #54656f; flex-shrink: 0; }
 .mediaTitle { flex: 1; font-size: 16px; color: #111b21; white-space: nowrap; }
@@ -47,7 +48,7 @@
 .mediaThumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .mediaEmpty { padding: 0 24px 16px; font-size: 13px; color: #667781; }
 
-.groupRow { display: flex; align-items: center; gap: 14px; width: 100%; padding: 9px 24px; border: none; background: transparent; cursor: pointer; text-align: left; }
+.groupRow { display: flex; align-items: center; gap: 14px; width: calc(100% - 16px); margin: 2px 8px; padding: 9px 16px; border: none; border-radius: 8px; background: transparent; cursor: pointer; text-align: left; }
 .groupRow:hover { background: #f5f6f6; }
 .groupBody { flex: 1; min-width: 0; }
 .groupName { font-size: 16px; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -57,22 +58,28 @@
 .sheetBackdrop { position: absolute; inset: 0; z-index: 30; background: rgba(11,20,26,.45); display: flex; align-items: flex-end; justify-content: center; }
 .sheet { background: #fff; width: 100%; max-height: 86%; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 10px 0 calc(14px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 30px rgba(0,0,0,.25); }
 .sheetHandle { width: 40px; height: 4px; border-radius: 2px; background: #cfd4d6; margin: 2px auto 10px; }
-.sheetTitle { margin: 0; padding: 4px 24px 8px; font-size: 18px; font-weight: 600; color: #111b21; }
+.sheetTitle { margin: 0; padding: 4px 24px 12px; font-size: 20px; font-weight: 400; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sheetText { padding: 0 24px 12px; font-size: 14px; line-height: 1.5; color: #54656f; }
-.sheetRow { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 24px; border: none; background: transparent; cursor: pointer; text-align: left; font-size: 15px; color: #111b21; white-space: nowrap; }
+.sheetRow { display: flex; align-items: center; gap: 14px; width: calc(100% - 16px); margin: 2px 8px; padding: 12px 16px; border: none; border-radius: 8px; background: transparent; cursor: pointer; text-align: left; font-size: 15px; color: #111b21; white-space: nowrap; }
 .sheetRow:hover { background: #f5f6f6; }
 .sheetRowDanger { color: #d92d20; }
+.sheetRowDanger:hover { background: #fdeef1; }
 .radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #8696a0; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .radioOn { border-color: #00a884; }
 .radioOn::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #00a884; }
 .checkbox { width: 20px; height: 20px; border-radius: 4px; border: 2px solid #8696a0; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; }
 .checkboxOn { background: #00a884; border-color: #00a884; }
-.sheetActions { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 24px 4px; }
-.btnGhost { border: none; background: transparent; color: #008069; font-size: 14px; font-weight: 600; cursor: pointer; padding: 9px 14px; border-radius: 8px; }
+.sheetActions { display: flex; justify-content: flex-end; align-items: center; gap: 14px; padding: 16px 24px 4px; }
+.btnGhost { border: none; background: transparent; color: #008069; font-size: 14px; font-weight: 600; cursor: pointer; padding: 10px 18px; border-radius: 999px; }
 .btnGhost:hover { background: #f0f2f5; }
-.btnDanger { border: none; background: #d92d20; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; padding: 9px 18px; border-radius: 20px; }
-.btnPrimary { border: none; background: #00a884; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; padding: 9px 18px; border-radius: 20px; }
-.btnDanger:disabled, .btnPrimary:disabled { opacity: .55; cursor: not-allowed; }
+.btnDanger { border: none; background: #d92d20; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; padding: 10px 24px; border-radius: 999px; }
+.btnDanger:hover { background: #b42318; }
+.btnPrimary { border: none; background: #00a884; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; padding: 10px 24px; border-radius: 999px; }
+.btnPrimary:hover { background: #019369; }
+.btnDanger:disabled, .btnPrimary:disabled { background: #e9edef; color: #8696a0; cursor: default; }
+.dateRow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 24px 4px; color: #54656f; font-size: 14px; }
+.dateField { border: 1px solid #d9dee1; border-radius: 8px; padding: 9px 10px; font-size: 14px; outline: none; color: #111b21; background: #fff; }
+.dateField:focus { border-color: #00a884; }
 .field { margin: 4px 24px 10px; width: calc(100% - 48px); border: 1px solid #d9dee1; border-radius: 8px; padding: 10px 12px; font-size: 15px; outline: none; color: #111b21; }
 .field:focus { border-color: #00a884; }
 .fieldLabel { display: block; padding: 8px 24px 2px; font-size: 13px; color: #54656f; }
@@ -82,3 +89,12 @@
 
 .photoOverlay { position: absolute; inset: 0; z-index: 40; background: rgba(0,0,0,.92); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .photoOverlay img { max-width: 92%; max-height: 92%; border-radius: 8px; }
+
+/* Sur desktop et tablette, les feuilles d'action deviennent des popups
+   centrées arrondies, comme « Choisir une liste » et « Exporter la
+   discussion » dans WhatsApp. Sur mobile, elles restent en bas d'écran. */
+@media (min-width: 769px) {
+  .sheetBackdrop { align-items: center; padding: 20px; }
+  .sheet { width: min(540px, 100%); max-height: 88dvh; border-radius: 18px; padding: 22px 0 18px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  .sheetHandle { display: none; }
+}

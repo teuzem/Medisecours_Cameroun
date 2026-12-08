@@ -34,13 +34,16 @@ function tone(samples, start, duration, frequency, volume) {
   const count = Math.floor(duration * RATE)
   for (let i = 0; i < count && first + i < samples.length; i++) {
     const t = i / RATE
-    const fade = Math.min(1, t / 0.012, (duration - t) / 0.02)
+    const fade = Math.min(1, t / 0.008)
     if (fade <= 0) continue
-    const envelope = Math.sin(Math.PI * Math.min(1, t / duration)) ** 0.35
-    const wave = Math.sin(2 * Math.PI * frequency * t) * 0.75
-      + Math.sin(4 * Math.PI * frequency * t) * 0.18
-      + Math.sin(6 * Math.PI * frequency * t) * 0.07
-    samples[first + i] += wave * volume * fade * envelope
+    // Timbre en clochette électronique : fondamentale soutenue et harmoniques
+    // qui s'amortissent vite, proche des sonneries d'appel type WhatsApp.
+    const decay = Math.exp(-2.4 * t / duration)
+    const wave = Math.sin(2 * Math.PI * frequency * t) * 0.62 * decay
+      + Math.sin(2 * Math.PI * frequency * 2 * t) * 0.24 * Math.exp(-5 * t / duration)
+      + Math.sin(2 * Math.PI * frequency * 2.76 * t) * 0.1 * Math.exp(-8 * t / duration)
+      + Math.sin(2 * Math.PI * frequency * 0.5 * t) * 0.12 * decay
+    samples[first + i] += wave * volume * fade
   }
 }
 

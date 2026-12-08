@@ -1,11 +1,12 @@
 'use client'
 
-/** Appel entrant : accepter, refuser, sonnerie avec délai d'expiration. */
+/** Appel entrant façon WhatsApp : plein écran sombre, avatar animé,
+ *  boutons refuser et répondre, sonnerie avec vibration jusqu'à réponse. */
 
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Mic, PhoneOff, Video } from 'lucide-react'
-import UserAvatar from './UserAvatar'
+import { Phone, User, Video } from 'lucide-react'
+import { resolveImgPath } from '../../lib/config'
 import { startRingtone, stopRingtone } from './callSounds'
 import styles from './CallModal.module.css'
 
@@ -28,22 +29,42 @@ export default function IncomingCallModal({ caller, kind, onAnswer, onDecline }:
   }, [])
 
   const name = `${caller?.prenom ?? ''} ${caller?.nom ?? ''}`.trim() || t('messaging.unknown', 'Correspondant')
+  const photo = caller?.photoProfil ? resolveImgPath(caller.photoProfil) : null
 
   return (
     <div className={styles.backdrop}>
-      <div className={styles.panel} style={{ maxWidth: 420, height: 'auto', padding: '36px 24px', alignItems: 'center', textAlign: 'center', gap: 18 }}>
-        <UserAvatar user={caller as any} size={88} />
-        <div>
-          <strong style={{ color: '#fff', fontSize: 20 }}>{name}</strong>
-          <p style={{ color: '#94a3b8', fontSize: 14, marginTop: 6 }}>
-            {kind === 'VIDEO' ? t('messaging.incomingVideo', 'Appel vidéo entrant…') : t('messaging.incomingAudio', 'Appel audio entrant…')}
-          </p>
+      <div className={styles.panel}>
+        <div className={styles.stage}>
+          <div className={styles.avatarScreen}>
+            <div className={`${styles.callAvatar} ${styles.incomingAvatar}`} aria-hidden="true">
+              {photo ? (
+                <img src={photo} alt="" className={styles.callAvatarImg} />
+              ) : (
+                <User size={58} strokeWidth={1.4} />
+              )}
+            </div>
+            <div className={styles.peerName}>{name}</div>
+            <div className={styles.callStatus}>
+              {kind === 'VIDEO' ? t('messaging.incomingVideo', 'Appel vidéo entrant…') : t('messaging.incomingAudio', 'Appel audio entrant…')}
+            </div>
+          </div>
         </div>
-        <div style={{ display: 'flex', gap: 18 }}>
-          <button className={`${styles.ctrl} ${styles.hangup}`} title={t('messaging.decline', 'Refuser')} onClick={() => declineRef.current()}><PhoneOff size={24} /></button>
-          <button className={styles.ctrl} style={{ background: '#25d366', width: 56, height: 56 }} title={t('messaging.answer', 'Répondre')} onClick={() => answerRef.current()}>
-            {kind === 'VIDEO' ? <Video size={24} /> : <Mic size={24} />}
-          </button>
+
+        <div className={styles.controlsBar}>
+          <div className={styles.controlsLeft}>
+            <button type="button" className={styles.declineBtn}
+              title={t('messaging.decline', 'Refuser')} aria-label={t('messaging.decline', 'Refuser')}
+              onClick={() => declineRef.current()}>
+              <Phone size={26} style={{ transform: 'rotate(135deg)' }} />
+            </button>
+          </div>
+          <div className={styles.controlsRight}>
+            <button type="button" className={styles.answerBtn}
+              title={t('messaging.answer', 'Répondre')} aria-label={t('messaging.answer', 'Répondre')}
+              onClick={() => answerRef.current()}>
+              {kind === 'VIDEO' ? <Video size={26} /> : <Phone size={26} />}
+            </button>
+          </div>
         </div>
       </div>
     </div>

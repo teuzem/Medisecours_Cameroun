@@ -548,10 +548,18 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     } catch (e: any) { apiFeedback(e); return false }
   }, [activeId, notify, t, apiFeedback])
 
-  /** Exporte la conversation au format texte. */
-  const exportChat = useCallback(() => {
+  /** Exporte la conversation au format texte, pour tout ou partie de la période. */
+  const exportChat = useCallback((range?: { from?: string; to?: string }) => {
     if (!active) return
-    const lines = messages.map((m) => {
+    const fromTs = range?.from ? new Date(`${range.from}T00:00:00`).getTime() : Number.NaN
+    const toTs = range?.to ? new Date(`${range.to}T23:59:59`).getTime() : Number.NaN
+    const visible = messages.filter((m) => {
+      const ts = new Date(m.createdAt).getTime()
+      if (!Number.isNaN(fromTs) && ts < fromTs) return false
+      if (!Number.isNaN(toTs) && ts > toTs) return false
+      return true
+    })
+    const lines = visible.map((m) => {
       const who = String(m.expediteur?.id) === meId ? t('messaging.you', 'Vous') : `${m.expediteur?.prenom ?? ''} ${m.expediteur?.nom ?? ''}`.trim()
       return `[${fmtTime(m.createdAt)}] ${who} : ${m.contenu || m.typeMessage}`
     })

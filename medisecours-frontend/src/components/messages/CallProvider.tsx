@@ -14,19 +14,36 @@ import IncomingCallModal from './IncomingCallModal'
 import { installAudioUnlock, stopRingtone } from './callSounds'
 
 export type CallKind = 'AUDIO' | 'VIDEO'
+type PeerInfo = { id?: string; prenom?: string; nom?: string; photoProfil?: string | null; displayName?: string } | null
 type CallState = {
   callId: number
   roomName: string
   kind: CallKind
   conversationId: number
   caller: { id?: string; prenom?: string; nom?: string; photoProfil?: string | null } | null
+  /** Interlocuteur affiché sur l'écran d'appel (nom et photo). */
+  peer?: PeerInfo
+  /** Titre affiché pour un appel de groupe ou de communauté. */
+  peerTitle?: string | null
   /** Appel sortant en attente de réponse : sonnerie sortante + vibration. */
   ringing?: boolean
 }
 
+/** Extrait l'interlocuteur à afficher depuis une conversation sérialisée. */
+function pickPeer(conversation: any, meId: string): { peer: PeerInfo; peerTitle: string | null } {
+  if (!conversation) return { peer: null, peerTitle: null }
+  const participants: any[] = Array.isArray(conversation.participants) ? conversation.participants : []
+  const others = participants.filter((p: any) => String(p.id ?? '') !== meId)
+  const isGroup = conversation.type === 'GROUPE' || conversation.type === 'COMMUNAUTE'
+  if (isGroup) {
+    return { peer: null, peerTitle: String(conversation.titre ?? '') || null }
+  }
+  return { peer: others[0] ?? null, peerTitle: null }
+}
+
 type CallsContext = {
   /** Démarre un appel dans une conversation existante. */
-  startCall: (conversationId: number, kind: CallKind) => Promise<boolean>
+  startCall: (conversationId: number, kind: CallKind, peerHint?: { peer?: PeerInfo; peerTitle?: string | null }) => Promise<boolean>
   /** Crée ou retrouve la conversation d'un utilisateur puis l'appelle. */
   callUser: (userId: string, kind: CallKind) => Promise<boolean>
   activeCall: CallState | null
@@ -73,7 +90,7 @@ export default function CallProvider({ children }: { children: React.ReactNode }
     }
   }, [clearRingTimer])
 
-  const startCall = useCallback(async (conversationId: number, kind: CallKind): Promise<boolean> => {
+  const startCall = useCallback(async (conversationId: number, kind: CallKind, peerHint?: { peer?: PeerInfo; peerTitle?: string | null }): Promise<boolean> => {
     const fallback = t('messaging.callUnavailable', 'Appel indisponible.')
     if (!conversationId || Number.isNaN(conversationId)) {
       toast.error(fallback)
@@ -96,10 +113,23 @@ export default function CallProvider({ children }: { children: React.ReactNode }
         kind: call.kind === 'VIDEO' ? 'VIDEO' : 'AUDIO',
         conversationId,
         caller: user,
+        peer: peerHint?.peer ?? null,
+        peerTitle: peerHint?.peerTitle ?? null,
         ringing: true,
       }
       setActive(state)
       activeRef.current = state
+      // Enrichissement différé : nom et photo de l'interlocuteur sur l'écran
+      // d'appel, sans retarder ni la sonnerie ni l'ouverture de la salle.
+      if (!peerHint?.peer && !peerHint?.peerTitle) {
+        void api.get('/api/messaging/conversations').then((r) => {
+          const items = r.data.items ?? []
+          const conv = items.find((c: any) => String(c.id) === String(conversationId))
+          if (!conv || activeRef.current?.callId !== state.callId) return
+          const picked = pickPeer(conv, String(user?.id ?? ''))
+          setActive((a) => (a?.callId === state.callId ? { ...a, peer: picked.peer, peerTitle: picked.peerTitle } : a))
+        }).catch(() => { /* l'écran d'appel reste utilisable sans photo */ })
+      }
       // Sans réponse après 45 s : fin d'appel propre, comme WhatsApp.
       clearRingTimer()
       ringTimerRef.current = setTimeout(() => {
@@ -126,7 +156,8 @@ export default function CallProvider({ children }: { children: React.ReactNode }
         toast.error(fallback)
         return false
       }
-      return await startCall(Number(conversation.id), kind)
+      const picked = pickPeer(conversation, meId)
+      return await startCall(Number(conversation.id), kind, picked)
     } catch (error) {
       toast.error(apiErrorMessage(error, fallback))
       return false
@@ -140,8 +171,8 @@ export default function CallProvider({ children }: { children: React.ReactNode }
       await api.post(`/api/calls/${call.callId}/accept`)
       setIncoming(null)
       incomingRef.current = null
-      setActive({ ...call, ringing: false })
-      activeRef.current = { ...call, ringing: false }
+      setActive({ ...call, peer: call.caller, ringing: false })
+      activeRef.current = { ...call, peer: call.caller, ringing: false }
     } catch (error) {
       toast.error(apiErrorMessage(error, t('messaging.callUnavailable', 'Appel indisponible.')))
       setIncoming(null)
@@ -231,7 +262,8 @@ export default function CallProvider({ children }: { children: React.ReactNode }
       {children}
       {active && (
         <CallModal roomName={active.roomName} displayName={`${user?.prenom ?? ''} ${user?.nom ?? ''}`.trim() || 'MediSecours+'}
-          email={user?.email ?? undefined} kind={active.kind} ringing={Boolean(active.ringing)} onEnded={hangup} />
+          email={user?.email ?? undefined} kind={active.kind} ringing={Boolean(active.ringing)}
+          peer={active.peer ?? null} peerTitle={active.peerTitle ?? null} onEnded={hangup} />
       )}
       {incoming && <IncomingCallModal caller={incoming.caller} kind={incoming.kind} onAnswer={answer} onDecline={decline} />}
     </Ctx.Provider>
