@@ -103,6 +103,10 @@ class ConversationParticipant
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $hiddenAt = null;
 
+    /** Étiquette de membre propre à ce groupe (texte libre affiché sous le nom). */
+    #[ORM\Column(name: 'member_tag', length: 60, nullable: true)]
+    private ?string $memberTag = null;
+
     public function __construct()
     {
         $this->joinedAt = new \DateTimeImmutable();
@@ -139,4 +143,6 @@ class ConversationParticipant
     public function isVerrouillee(): bool { return $this->lockPinHash !== null && $this->lockPinHash !== ''; }
     public function getHiddenAt(): ?\DateTimeImmutable { return $this->hiddenAt; }
     public function setHiddenAt(?\DateTimeImmutable $v): static { $this->hiddenAt = $v; return $this; }
+    public function getMemberTag(): ?string { return $this->memberTag; }
+    public function setMemberTag(?string $tag): static { $this->memberTag = $tag; return $this; }
 }

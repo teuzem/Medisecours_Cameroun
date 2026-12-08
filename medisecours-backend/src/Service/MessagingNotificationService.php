@@ -8,6 +8,8 @@ use App\Entity\Call;
 use App\Entity\Conversation;
 use App\Entity\Message;
 use App\Entity\User;
+use App\Message\WebSocketNotification;
+use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
  * Toutes les notifications de messagerie (base + Web Push) passent par ici.
@@ -34,6 +36,7 @@ final class MessagingNotificationService
     public function __construct(
         private readonly NotificationService $notifications,
         private readonly MessagingSettingsService $settings,
+        private readonly MessageBusInterface $bus,
     ) {
     }
 
@@ -178,6 +181,34 @@ final class MessagingNotificationService
         // jamais faire échouer l'action principale (appel, groupe, message).
         try {
             $this->notifications->create($user, $type, $title, $body, $link, $options);
+        } catch (\Throwable) {
+        }
+        // Temps réel : l'utilisateur connecté reçoit la notification et voit
+        // sa liste de discussions se rafraîchir immédiatement (création de
+        // groupe, membre ajouté, vote, mention…), comme sur WhatsApp.
+        try {
+            // Les messages et mentions arrivent déjà en temps réel via
+            // l'événement new_message : ne pas les doubler ici.
+            if (!in_array($type, ['message_received', 'message_mention'], true)) {
+                $this->bus->dispatch(new WebSocketNotification(
+                    event: 'notification',
+                    payload: [
+                        'type' => $type,
+                        'title' => $title,
+                        'body' => $body,
+                        'link' => $link,
+                        'conversationId' => $conversation?->getId() !== null ? (string) $conversation->getId() : null,
+                    ],
+                    targetUserIds: [(string) $user->getId()],
+                ));
+            }
+            if ($conversation !== null && $conversation->getId() !== null) {
+                $this->bus->dispatch(new WebSocketNotification(
+                    event: 'conversation.updated',
+                    payload: ['conversationId' => (string) $conversation->getId()],
+                    targetUserIds: [(string) $user->getId()],
+                ));
+            }
         } catch (\Throwable) {
         }
     }

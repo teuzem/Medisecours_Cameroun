@@ -710,7 +710,10 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     // Chaque email envoyé par MediSecours+ est aussi enregistré dans la boîte
     // in-app (miroir) : on carillonne, le compteur et la liste se rafraîchissent
     // immédiatement, sans attendre le polling.
-    onNotificationReceived: (_payload: { id?: string; type?: string; title?: string; body?: string }) => {
+    onNotificationReceived: (_payload: { id?: string; type?: string; title?: string; body?: string; conversationId?: string | null }) => {
+      // Les pages de discussion rafraîchissent conversation et messages dès
+      // qu'une notification de messagerie arrive (groupe créé, membre ajouté…).
+      messageHandlers.current.forEach((h) => h({ _type: 'notification', ..._payload }))
       playChime()
       globalMutate(UNREAD_NOTIFICATIONS_KEY); globalMutate(MESSAGING_COUNTERS_KEY)
       globalMutate(NOTIFICATIONS_KEY)

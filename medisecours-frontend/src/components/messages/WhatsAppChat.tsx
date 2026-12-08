@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowDown, ArrowLeft, BadgeCheck, BarChart3, Bell, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight,
-  Ban, CalendarDays, Clock, Contact, Copy, Download, Eye, FileText, Flag, Forward, Image as ImageIcon, Info, Link2, Loader2,
+  Ban, CalendarDays, Camera, Clock, Contact, Copy, Download, Eye, FileText, Flag, Forward, Image as ImageIcon, Info, Link2, Loader2, Mail, Tag,
   Lock, LockKeyhole, MapPin, MessageCircle, Mic, MoreVertical, Phone, PhoneOff, Pin, Plus, RotateCcw, Search,
   Send, Smile, Star, Stethoscope, Timer, Trash2, UserPlus, UserRound, Users, UsersRound, Video, X,
 } from 'lucide-react'
@@ -21,7 +21,7 @@ import { useMessaging, type ChatConversation, type ChatMessage } from '@/hooks/u
 import { useNotification } from '@/contexts/NotificationContext'
 import api from '@/api/axios'
 import { resolveImgPath } from '@/lib/config'
-import DocumentPreviewModal from '@/components/documents/DocumentPreviewModal'
+import DocumentViewer from './DocumentViewer'
 import UserAvatar from './UserAvatar'
 import AttachmentMenu from './AttachmentMenu'
 import ContactPickerModal, { type SharedContact } from './ContactPickerModal'
@@ -129,6 +129,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [showJump, setShowJump] = useState(false)
   const [shareLinkFor, setShareLinkFor] = useState<number | null>(null)
   const [groupInfoOpen, setGroupInfoOpen] = useState(false)
+  const [groupPanelSheet, setGroupPanelSheet] = useState<string | null>(null)
+  const [infoPanelSheet, setInfoPanelSheet] = useState<string | null>(null)
   const [inviteGroupFor, setInviteGroupFor] = useState<any>(null)
   const [inviteRelativeOpen, setInviteRelativeOpen] = useState(false)
   const [documentToSend, setDocumentToSend] = useState<File | null>(null)
@@ -196,7 +198,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     return () => { alive = false }
   }, [broadcastOpen])
   const [frequent, setFrequent] = useState<any[]>([])
-  const [previewDoc, setPreviewDoc] = useState<{ url: string; name?: string; mimeType?: string; size?: number } | null>(null)
+  const [previewDoc, setPreviewDoc] = useState<{ url: string; name: string; mimeType?: string; size?: number; message: ChatMessage | null } | null>(null)
   const mentionIdsRef = useRef<string[]>([])
   const mentionAllRef = useRef(false)
   const textRef = useRef<HTMLTextAreaElement>(null)
@@ -923,7 +925,67 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     .filter((m) => Boolean(m.pineAt))
     .sort((a, b) => new Date(b.pineAt ?? 0).getTime() - new Date(a.pineAt ?? 0).getTime()), [messages])
 
-  const MessageBubble = ({ m }: { m: ChatMessage }) => {
+  const systemText = (m: ChatMessage): string => {
+    const p = (m.payload ?? {}) as Record<string, any>
+    const names: string[] = Array.isArray(p.names) ? p.names : []
+    switch (String(p.kind ?? '')) {
+      case 'members_joined': {
+        const joined = names.join(', ')
+        if (String(p.adderId ?? '') === meId) {
+          return names.length > 1
+            ? t('messaging.system.joinedThanksPlural', '{{names}} ont rejoint le groupe grâce à votre invitation.', { names: joined })
+            : t('messaging.system.joinedThanksOne', '{{names}} ont rejoint le groupe grâce à votre invitation.', { names: joined })
+        }
+        return m.contenu ?? ''
+      }
+      case 'member_joined':
+        return t('messaging.system.memberJoinedLink', '{{name}} a rejoint le groupe grâce au lien.', { name: String(p.userName ?? '') })
+      case 'member_removed':
+        return String(p.byId ?? '') === meId
+          ? t('messaging.system.youRemovedMember', 'Vous avez retiré {{name}} du groupe.', { name: String(p.userName ?? '') })
+          : t('messaging.system.memberRemovedBy', '{{by}} a retiré {{name}} du groupe.', { by: String(p.byName ?? ''), name: String(p.userName ?? '') })
+      case 'member_left':
+        return String(p.userId ?? '') === meId
+          ? t('messaging.system.youLeftGroup', 'Vous avez quitté le groupe.')
+          : t('messaging.system.memberLeft', '{{name}} a quitté le groupe.', { name: String(p.userName ?? '') })
+      case 'admin_promoted':
+        return String(p.userId ?? '') === meId
+          ? t('messaging.system.youPromotedAdmin', 'Vous êtes maintenant admin du groupe.')
+          : t('messaging.system.memberPromoted', '{{name}} est maintenant admin du groupe.', { name: String(p.userName ?? '') })
+      case 'admin_demoted':
+        return String(p.userId ?? '') === meId
+          ? t('messaging.system.youDemotedAdmin', 'Vous n’êtes plus admin du groupe.')
+          : t('messaging.system.memberDemoted', '{{name}} n’est plus admin du groupe.', { name: String(p.userName ?? '') })
+      case 'group_renamed':
+        return String(p.byId ?? '') === meId
+          ? t('messaging.system.youRenamedGroup', 'Vous avez changé le nom du groupe pour « {{name}} ».', { name: String(p.newName ?? '') })
+          : t('messaging.system.groupRenamed', '{{by}} a changé le nom du groupe pour « {{name}} ».', { by: String(p.byName ?? ''), name: String(p.newName ?? '') })
+      case 'group_description_changed':
+        return String(p.byId ?? '') === meId
+          ? t('messaging.system.youChangedDescription', 'Vous avez modifié la description du groupe.')
+          : t('messaging.system.descriptionChanged', '{{by}} a modifié la description du groupe.', { by: String(p.byName ?? '') })
+      case 'group_icon_changed':
+        return String(p.byId ?? '') === meId
+          ? t('messaging.system.youChangedIcon', 'Vous avez changé l’icône du groupe.')
+          : t('messaging.system.iconChanged', '{{by}} a changé l’icône du groupe.', { by: String(p.byName ?? '') })
+      case 'phone_changed':
+        return String(p.userId ?? '') === meId
+          ? t('messaging.system.youChangedNumber', 'Vous avez changé de numéro de téléphone.')
+          : t('messaging.system.phoneChanged', '{{phone}} a changé de numéro de téléphone.', { phone: String(p.phone ?? '') })
+      case 'ephemeral_changed': {
+        if (!p.seconds) return t('messaging.system.ephemeralOff', 'Les messages éphémères ont été désactivés.')
+        const duration = p.seconds === 86400 ? t('messaging.ephemeral24h', '24 heures') : p.seconds === 604800 ? t('messaging.ephemeral7d', '7 jours') : t('messaging.ephemeral90d', '90 jours')
+        const actor = `${m.expediteur?.prenom ?? ''} ${m.expediteur?.nom ?? ''}`.trim()
+        return String(m.expediteur?.id ?? '') === meId
+          ? t('messaging.system.youSetEphemeral', 'Vous avez réglé les messages éphémères sur {{duration}}.', { duration })
+          : t('messaging.system.ephemeralSet', '{{name}} a réglé les messages éphémères sur {{duration}}.', { name: actor, duration })
+      }
+      default:
+        return m.contenu ?? ''
+    }
+  }
+
+  const MessageBubble = ({ m, showAvatar }: { m: ChatMessage; showAvatar?: boolean }) => {
     const mine = String(m.expediteur?.id) === meId
     const deleted = m.supprimePourTousAt != null
     const poll = pollResults[m.id]
@@ -937,14 +999,61 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       if (!voterLists[m.id]) void votersPoll(m.id).then((r) => setVoterLists((v) => ({ ...v, [m.id]: r }))).catch(() => {})
     }, [m.id, m.typeMessage])
 
+    if (m.typeMessage === 'SYSTEME') {
+      const p = (m.payload ?? {}) as Record<string, any>
+      if (p.kind === 'group_created') {
+        const isMine = String(p.creatorId ?? '') === meId
+        const memberTotal = Number(p.memberCount ?? active?.participants?.length ?? 0)
+        const createdLabel = fmtDay(m.createdAt)
+        return (
+          <div id={`msg-${m.id}`} className={styles.groupCardWrap}>
+            <div className={styles.groupCard}>
+              {active?.groupIcon ? (
+                <img src={resolveImgPath(active.groupIcon) ?? active.groupIcon} alt="" className={styles.groupCardAvatarImg} />
+              ) : (
+                <span className={styles.groupCardAvatar}><Camera size={52} strokeWidth={1.5} /></span>
+              )}
+              <h3 className={styles.groupCardTitle}>
+                {isMine ? t('messaging.system.youCreatedGroup', 'Vous avez créé ce groupe') : t('messaging.system.userCreatedGroup', '{{name}} a créé ce groupe', { name: String(p.creatorName ?? '') })}
+              </h3>
+              <p className={styles.groupCardSub}>
+                {t('messaging.system.groupCreatedSub', '{{members}} membres · {{contacts}} contacts · Créé le {{date}}', { members: memberTotal, contacts: Math.max(0, memberTotal - 1), date: createdLabel })}
+              </p>
+              {active?.groupDescription ? (
+                <p className={styles.groupCardDesc}>{active.groupDescription}</p>
+              ) : isMine || active?.myRole === 'MODERATEUR' ? (
+                <button type="button" className={styles.groupCardDescLink} onClick={() => { setGroupPanelSheet('editDesc'); setGroupInfoOpen(true) }}>
+                  {t('messaging.system.addDescription', 'Ajouter une description…')}
+                </button>
+              ) : null}
+              <button type="button" className={styles.groupCardBtn} onClick={() => { setGroupPanelSheet('addMembers'); setGroupInfoOpen(true) }}>
+                <UserPlus size={18} /> {t('messaging.system.addMembers', 'Ajouter des membres')}
+              </button>
+              <button type="button" className={styles.groupCardBtn} onClick={() => { setGroupPanelSheet('emailInvite'); setGroupInfoOpen(true) }}>
+                <Mail size={18} /> {t('messaging.system.inviteByEmail', 'Inviter par e-mail')}
+              </button>
+              <button type="button" className={styles.groupCardBtn} onClick={() => { setGroupPanelSheet('tag'); setGroupInfoOpen(true) }}>
+                <Tag size={18} /> {t('messaging.system.addMyTag', 'Ajouter votre étiquette de membre')}
+              </button>
+            </div>
+          </div>
+        )
+      }
+      return (
+        <div id={`msg-${m.id}`} className={`${styles.bubbleRow} ${styles.systemRow}`}>
+          <div className={`${styles.bubble} ${styles.system}`}>{systemText(m)}</div>
+        </div>
+      )
+    }
+
     return (
       <div id={`msg-${m.id}`} className={`${styles.bubbleRow} ${mine ? styles.out : styles.in}`}>
-        {activeIsGroup && !mine && m.typeMessage !== 'SYSTEME' && (
-          <span className={styles.senderName} style={{ color: senderColor(String(m.expediteur?.id ?? m.expediteur?.prenom ?? '')) }}>
-            {`${m.expediteur?.prenom ?? ''} ${m.expediteur?.nom ?? ''}`.trim() || t('messaging.unknown', 'Inconnu')}
+        {activeIsGroup && !mine && (
+          <span className={styles.bubbleAvatar}>
+            {showAvatar && <UserAvatar user={m.expediteur as any} size={28} />}
           </span>
         )}
-        <div className={`${styles.bubble} ${mine ? styles.out : styles.in} ${m.typeMessage === 'SYSTEME' ? styles.system : ''} ${deleted ? styles.deleted : ''} ${highlighted ? styles.accent : ''} ${isPinned ? styles.pinned : ''} ${importantIds.includes(m.id) ? styles.important : ''} ${Array.isArray(m.payload?.gallery) ? styles.bubbleGallery : ''} ${m.typeMessage === 'SONDAGE' ? styles.bubblePoll : ''}`}
+        <div className={`${styles.bubble} ${mine ? styles.out : styles.in} ${deleted ? styles.deleted : ''} ${highlighted ? styles.accent : ''} ${isPinned ? styles.pinned : ''} ${importantIds.includes(m.id) ? styles.important : ''} ${Array.isArray(m.payload?.gallery) ? styles.bubbleGallery : ''} ${m.typeMessage === 'SONDAGE' ? styles.bubblePoll : ''}`}
           onDoubleClick={() => setReplyTo(m)}>
 
           {reactionFor === m.id && (
@@ -991,10 +1100,15 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             </div>
           )}
 
+          {activeIsGroup && !mine && (
+            <span className={styles.senderNameIn} style={{ color: senderColor(String(m.expediteur?.id ?? m.expediteur?.prenom ?? '')) }}>
+              {`${m.expediteur?.prenom ?? ''} ${m.expediteur?.nom ?? ''}`.trim() || t('messaging.unknown', 'Inconnu')}
+            </span>
+          )}
           {m.messageParent && (
-            <div style={{ borderLeft: '3px solid #06cf9c', paddingLeft: 7, marginBottom: 5, fontSize: 11.5, color: '#54656f' }}>
-              <strong>{m.messageParent.expediteur || ''}</strong>
-              <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.messageParent.contenu}</div>
+            <div className={styles.quoteBox}>
+              <strong className={styles.quoteAuthor}>{m.messageParent.expediteur || ''}</strong>
+              <div className={styles.quoteText}>{m.messageParent.contenu}</div>
             </div>
           )}
 
@@ -1012,8 +1126,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           {m.typeMessage === 'VOIX' && m.media && <VoicePlayer src={mediaUrl(m)} duration={m.dureeVoix} bars={(m.payload?.wave as number[]) ?? undefined} />}
           {m.typeMessage === 'FICHIER' && m.media && (
             <DocumentCard message={m} onOpen={() => setPreviewDoc({
-              url: mediaUrl(m), name: m.media?.originalName ?? undefined,
-              mimeType: m.media?.mimeType ?? undefined, size: m.media?.size ?? undefined,
+              url: mediaUrl(m), name: m.media?.originalName ?? m.contenu ?? t('messaging.document', 'Document'),
+              mimeType: m.media?.mimeType ?? undefined, size: m.media?.size ?? undefined, message: m,
             })} />
           )}
           {m.typeMessage === 'LOCALISATION' && m.payload && (() => {
@@ -1456,7 +1570,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             conversation={active}
             peer={activePeer}
             presenceLabel={presenceLabel(activePeer)}
-            onClose={() => setInfoOpen(false)}
+            initialSheet={infoPanelSheet}
+            onClose={() => { setInfoOpen(false); setInfoPanelSheet(null) }}
             onCall={(kind) => { setInfoOpen(false); void startCall(active.id, kind) }}
             onSearch={() => { setInfoOpen(false); setChatSearchOpen(true) }}
             onOpenMedia={() => { setMediaForConversationId(active.id); setMediaOpen(true) }}
@@ -1492,7 +1607,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             key={active.id}
             conversation={active}
             meId={meId}
-            onClose={() => setGroupInfoOpen(false)}
+            initialSheet={groupPanelSheet}
+            onClose={() => { setGroupInfoOpen(false); setGroupPanelSheet(null) }}
             onCall={(kind) => { setGroupInfoOpen(false); void startCall(active.id, kind) }}
             onSearch={() => { setGroupInfoOpen(false); setChatSearchOpen(true) }}
             onOpenMedia={() => { setMediaForConversationId(active.id); setMediaOpen(true) }}
@@ -1624,10 +1740,22 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                   <button className={styles.iconBtn} onClick={() => setReplyTo(null)}><X size={16} /></button>
                 </div>
               )}
+              {active && !['SOS', 'SUPPORT_ADMIN'].includes(String(active.type ?? '')) && (
+                <div className={styles.encryptionNotice}>
+                  <Lock size={13} style={{ flexShrink: 0, marginTop: 1 }} />
+                  <span>
+                    {t('messaging.encryptionNotice', 'Les messages et les appels sont chiffrés de bout en bout. Seules les personnes prenant part à cette discussion peuvent les lire, les écouter ou les partager. ')}{' '}
+                    <button type="button" className={styles.encryptionNoticeBtn} onClick={() => { if (activeIsGroup) { setGroupPanelSheet('encryption'); setGroupInfoOpen(true) } else { setInfoPanelSheet('encryption'); setInfoOpen(true) } }}>
+                      {t('messaging.learnMoreEncryption', 'En savoir plus')}
+                    </button>
+                  </span>
+                </div>
+              )}
               {grouped.map((m, i) => {
                 const prev = grouped[i - 1]
                 const newDay = !prev || fmtDay(prev.createdAt) !== fmtDay(m.createdAt)
-                return <div key={m.uuid || m.id}>{newDay && <div className={styles.dateDivider}><span className={styles.dateChip}>{fmtDay(m.createdAt)}</span></div>}<MessageBubble m={m} /></div>
+                const showAvatar = !prev || String(prev.expediteur?.id ?? '') !== String(m.expediteur?.id ?? '') || prev.typeMessage === 'SYSTEME' || newDay
+                return <div key={m.uuid || m.id}>{newDay && <div className={styles.dateDivider}><span className={styles.dateChip}>{fmtDay(m.createdAt)}</span></div>}<MessageBubble m={m} showAvatar={showAvatar} /></div>
               })}
               {typing[active.id] && <div className={styles.typing}><span className={styles.typingDot} /><span className={styles.typingDot} /><span className={styles.typingDot} /></div>}
             </div>
@@ -1957,12 +2085,22 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           setPinFor(null)
         }} />
       )}
-      <DocumentPreviewModal
-        open={previewDoc !== null}
+      <DocumentViewer
+        doc={previewDoc}
+        senderLabel={previewDoc?.message && String(previewDoc.message.expediteur?.id ?? '') === meId
+          ? t('messaging.you', 'Vous')
+          : `${previewDoc?.message?.expediteur?.prenom ?? ''} ${previewDoc?.message?.expediteur?.nom ?? ''}`.trim() || t('messaging.document', 'Document')}
+        senderPhoto={previewDoc?.message?.expediteur?.photoProfil ?? null}
+        dateLabel={previewDoc?.message ? `${fmtDay(previewDoc.message.createdAt)} à ${fmtTime(previewDoc.message.createdAt)}` : ''}
+        documents={grouped.filter((m) => ['FICHIER', 'IMAGE', 'VIDEO'].includes(m.typeMessage) && Boolean(m.media))}
         onClose={() => setPreviewDoc(null)}
-        src={previewDoc?.url ?? null}
-        fileName={previewDoc?.name ?? null}
-        mimeType={previewDoc?.mimeType ?? null}
+        onNavigate={(msg) => setPreviewDoc({ url: mediaUrl(msg), name: msg.media?.originalName ?? msg.contenu ?? t('messaging.document', 'Document'), mimeType: msg.media?.mimeType ?? undefined, size: msg.media?.size ?? undefined, message: msg })}
+        onForward={(msg) => setForwardFor(msg)}
+        onReact={(msg, emoji) => fireReaction(msg.id, emoji)}
+        onPinToggle={(msg) => { if (msg.pineAt) void unpinMessage(msg.id).catch(() => {}); else setPinFor(msg.id) }}
+        pinned={Boolean(previewDoc?.message?.pineAt)}
+        important={previewDoc?.message ? importantIds.includes(previewDoc.message.id) : false}
+        onToggleImportant={(msg) => toggleImportant(msg.id)}
       />
       {forwardFor && (
         <ForwardModal conversations={conversations} excludeId={activeId} onClose={() => setForwardFor(null)}

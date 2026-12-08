@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next'
 import {
   Ban, BellOff, Check, ChevronDown, CircleMinus, Copy, Download, Flag, Heart, HeartOff,
   History, Images, Link2, ListPlus, LockKeyhole, Mail, Palette, Pencil, Phone, Search, Send,
-  Settings2, Share2, ShieldCheck, Star, Timer, Trash2, UserPlus, Users, Video, X,
+  Settings2, Share2, ShieldCheck, Star, Tag, Timer, Trash2, UserPlus, Users, Video, X,
 } from 'lucide-react'
 import api from '@/api/axios'
 import { useToast } from '@/components/ui/Toast'
@@ -25,13 +25,13 @@ import Toggle from '../ui/Toggle'
 import styles from './ContactInfoPanel.module.css'
 import gstyles from './GroupInfoPanel.module.css'
 
-type Member = { id: string; displayName: string; photoProfil?: string | null; telephone?: string | null; role: string; joinedAt: string }
+type Member = { id: string; displayName: string; photoProfil?: string | null; telephone?: string | null; role: string; memberTag?: string | null; joinedAt: string }
 type RequestItem = { userId: string; displayName: string; photoProfil?: string | null; telephone?: string | null; createdAt: string }
 type ContactItem = { id: string; prenom?: string | null; nom?: string | null; photoProfil?: string | null; telephone?: string | null }
 type Theme = 'default' | 'dark' | 'light'
 type Sheet = 'editName' | 'editDesc' | 'addMembers' | 'memberActions' | 'permissions' | 'admins' | 'link'
   | 'emailInvite' | 'ephemeral' | 'theme' | 'mute' | 'lists' | 'encryption' | 'community' | 'history'
-  | 'pinSet' | 'pinUnlock' | 'pinRemove' | 'confirmClear' | 'confirmDelete' | 'confirmLeave' | 'report' | 'export' | null
+  | 'pinSet' | 'pinUnlock' | 'pinRemove' | 'confirmClear' | 'confirmDelete' | 'confirmLeave' | 'report' | 'export' | 'tag' | null
 
 type Props = {
   conversation: ChatConversation
@@ -66,6 +66,7 @@ type Props = {
   onSendLink: (text: string) => void
   onChanged: () => void
   communities: ChatConversation[]
+  initialSheet?: string | null
 }
 
 export default function GroupInfoPanel(props: Props) {
@@ -78,7 +79,8 @@ export default function GroupInfoPanel(props: Props) {
   const canEditBasic = isAdmin || conversation.membersCanEditSettings !== false
   const canAddMembers = !isBroadcast && (isAdmin || conversation.membersCanAddMembers !== false)
 
-  const [sheet, setSheet] = useState<Sheet>(null)
+  const [sheet, setSheet] = useState<Sheet>((props.initialSheet as Sheet) ?? null)
+  const [tagValue, setTagValue] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [members, setMembers] = useState<Member[]>([])
@@ -132,6 +134,7 @@ export default function GroupInfoPanel(props: Props) {
     photoProfil: p.photoProfil,
     telephone: p.telephone,
     role: p.role ?? 'MEMBRE',
+    memberTag: (p as any).memberTag ?? null,
     joinedAt: '',
   }))
   const visibleMembers = memberQuery.trim()
@@ -296,7 +299,11 @@ export default function GroupInfoPanel(props: Props) {
         <UserAvatar user={member as any} size={48} />
         <span className={styles.groupBody}>
           <span className={styles.groupName}>{isMe ? t('messaging.you', 'Vous') : member.displayName}</span>
-          <span className={styles.groupPreview}>{member.telephone ?? ''}</span>
+          {member.memberTag ? (
+            <span className={styles.groupPreview} style={{ color: '#00a884' }}>{member.memberTag}</span>
+          ) : (
+            <span className={styles.groupPreview}>{member.telephone ?? ''}</span>
+          )}
         </span>
         {isModerator && <span className={gstyles.adminBadge}>{t('messaging.groupInfo.adminBadge', 'Admin du groupe')}</span>}
         {isAdmin && !isMe && (
@@ -402,6 +409,7 @@ export default function GroupInfoPanel(props: Props) {
             <span className={gstyles.newBadge}>{t('messaging.groupInfo.newBadge', 'Nouveau')}</span>
           </button>
         )}
+        {!isBroadcast && row(<Tag size={22} />, t('messaging.groupInfo.myTag', 'Votre étiquette de membre'), memberRows.find((m) => String(m.id) === String(meId))?.memberTag ?? undefined, () => { setTagValue(memberRows.find((m) => String(m.id) === String(meId))?.memberTag ?? ''); openSheet('tag') })}
         {visibleMembers.map(memberRow)}
         {visibleMembers.length === 0 && <p className={styles.sheetText}>{t('messaging.groupInfo.noMemberFound', 'Aucun membre trouvé.')}</p>}
 
@@ -751,6 +759,31 @@ export default function GroupInfoPanel(props: Props) {
             ))}
             {props.communities.length === 0 && <p className={styles.sheetText}>{t('messaging.groupInfo.noCommunityAvailable', 'Aucune communauté administrée par vous.')}</p>}
             <div className={styles.sheetActions}><button type="button" className={styles.btnGhost} onClick={closeSheet}>{t('messaging.cancel', 'Annuler')}</button></div>
+          </div>
+        </div>
+      )}
+
+      {sheet === 'tag' && (
+        <div className={styles.sheetBackdrop} onClick={closeSheet}>
+          <div className={styles.sheet} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+            <div className={styles.sheetHandle} />
+            <h3 className={styles.sheetTitle}>{t('messaging.groupInfo.myTag', 'Votre étiquette de membre')}</h3>
+            <p className={styles.sheetText}>{t('messaging.groupInfo.myTagHint', 'L’étiquette s’affiche sous votre nom pour les membres de ce groupe uniquement.')}</p>
+            <label className={styles.fieldLabel} htmlFor="ms-my-tag">{t('messaging.groupInfo.myTag', 'Votre étiquette de membre')}</label>
+            <input id="ms-my-tag" className={styles.field} value={tagValue} maxLength={60} onChange={(e) => setTagValue(e.target.value)} placeholder={t('messaging.groupInfo.myTagPlaceholder', 'Ex. : coordinatrice du projet')} />
+            {error && <p className={styles.errorText}>{error}</p>}
+            <div className={styles.sheetActions}>
+              <button type="button" className={styles.btnGhost} onClick={closeSheet}>{t('messaging.cancel', 'Annuler')}</button>
+              <button type="button" className={styles.btnPrimary} disabled={busy}
+                onClick={() => void run(async () => {
+                  await api.patch(`/api/messaging/groups/${conversation.id}/my-tag`, { tag: tagValue.trim() })
+                  props.onChanged()
+                  toast.success(t('messaging.groupInfo.saved', 'Réglages du groupe enregistrés.'))
+                  return true
+                })}>
+                {t('messaging.save', 'Enregistrer')}
+              </button>
+            </div>
           </div>
         </div>
       )}

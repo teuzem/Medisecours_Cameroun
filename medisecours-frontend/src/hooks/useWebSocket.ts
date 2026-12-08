@@ -200,7 +200,7 @@ export function useWebSocket(userId: string, token: string | null, handlers: {
           if (evt === 'message.reaction' || evt === 'message.pinned' || evt === 'message.unpinned'
             || evt === 'message.edited' || evt === 'message.deleted'
             || evt === 'call.signal' || evt === 'call.ended' || evt === 'typing'
-            || evt === 'conversation.ephemeral'
+            || evt === 'conversation.ephemeral' || evt === 'conversation.updated'
             || evt === 'poll.updated' || evt === 'poll_voted') {
             h.onConversationEvent?.(evt, payload)
           }

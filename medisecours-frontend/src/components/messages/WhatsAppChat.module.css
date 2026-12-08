@@ -198,8 +198,47 @@
 .dateDivider { display: flex; justify-content: center; margin: 10px 0 16px; }
 .dateChip { background: #fff; color: #667781; font-size: 11.5px; font-weight: 500; padding: 6px 13px; border-radius: 7px; box-shadow: 0 1px 1px rgba(0,0,0,.05); }
 
-.bubbleRow { display: flex; margin: 3px 0; position: relative; }
+.bubbleRow { display: flex; gap: 6px; align-items: flex-start; margin: 3px 0; position: relative; }
 .senderName { position: absolute; top: -15px; left: 2px; z-index: 2; font-size: 12px; font-weight: 600; }
+.senderNameIn { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bubbleAvatar { width: 28px; flex-shrink: 0; margin-top: 2px; }
+.quoteBox { background: rgba(11,20,26,.05); border-radius: 6px; padding: 6px 9px; margin-bottom: 5px; }
+.quoteAuthor { display: block; font-size: 12px; font-weight: 600; color: #00a884; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quoteText { font-size: 12.5px; color: #54656f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bubbleRow.systemRow { justify-content: center; }
+.encryptionNotice {
+  display: flex; gap: 8px; align-items: flex-start; justify-content: center;
+  max-width: 520px; margin: 8px auto 16px; padding: 10px 16px;
+  background: #fdf3c6; color: #54656f; border-radius: 8px;
+  font-size: 12.5px; line-height: 1.45; text-align: center;
+  box-shadow: 0 1px 1px rgba(0,0,0,.05);
+}
+.encryptionNoticeBtn { border: none; background: transparent; padding: 0; color: #54656f; font: inherit; font-weight: 700; cursor: pointer; }
+.encryptionNoticeBtn:hover { text-decoration: underline; }
+.groupCardWrap { display: flex; justify-content: center; margin: 14px 0 18px; }
+.groupCard {
+  width: min(430px, 94%); background: #fff; border-radius: 12px;
+  box-shadow: 0 2px 14px rgba(0,0,0,.10); padding: 28px 30px 24px; text-align: center;
+}
+.groupCardAvatar {
+  width: 116px; height: 116px; border-radius: 50%; margin: 0 auto 16px;
+  background: #d9f5ee; color: #00a884;
+  display: flex; align-items: center; justify-content: center;
+}
+.groupCardAvatarImg { width: 116px; height: 116px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 16px; }
+.groupCardTitle { margin: 0 0 8px; font-size: 21px; font-weight: 400; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.groupCardSub { margin: 0 0 6px; font-size: 13.5px; color: #667781; }
+.groupCardDesc { margin: 10px 0 4px; font-size: 14px; color: #111b21; line-height: 1.5; }
+.groupCardDescLink { border: none; background: transparent; color: #00a884; font-size: 14.5px; font-weight: 500; cursor: pointer; padding: 6px 0; }
+.groupCardDescLink:hover { text-decoration: underline; }
+.groupCardBtn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; margin-top: 10px; padding: 12px 16px;
+  border: 1px solid #d9dee1; border-radius: 999px; background: #fff;
+  color: #00a884; font-size: 15px; font-weight: 500; cursor: pointer;
+  transition: background .15s ease;
+}
+.groupCardBtn:hover { background: #f0f2f5; }
 .bubbleRow.out { justify-content: flex-end; }
 .bubbleRow.in { justify-content: flex-start; }
 
@@ -223,7 +262,8 @@
 }
 .bubble.in::before { left: -8px; border-color: transparent #fff transparent transparent; }
 .bubble.out::before { right: -8px; border-color: transparent #d9fdd3 transparent transparent; transform: scaleX(-1); }
-.bubble.system { background: #fdf3c6; color: #5c4b00; }
+.bubble.system { background: #fff; color: #54656f; font-size: 12.5px; line-height: 1.4; border-radius: 7.5px; padding: 6px 12px; max-width: 85%; min-width: 0; text-align: center; }
+.bubble.system::before { display: none; }
 .bubble.deleted { font-style: italic; color: #667781; }
 .bubble.accent { box-shadow: inset 3px 0 0 #d97706, 0 1px .5px rgba(0,0,0,.08); }
 .bubble.pinned { box-shadow: inset 3px 0 0 #00a884, 0 1px .5px rgba(0,0,0,.08); }
@@ -495,6 +535,14 @@
 .themeDark .bubble.in::before { border-color: transparent #2a3942 transparent transparent; }
 .themeDark .bubble.out { background: #005c4b; color: #e9edef; }
 .themeDark .bubble.out::before { border-color: transparent #005c4b transparent transparent; }
+.themeDark .bubble.system { background: #2a3942; color: #e9edef; }
+.themeDark .groupCard { background: #2a3942; }
+.themeDark .groupCardTitle { color: #e9edef; }
+.themeDark .groupCardSub { color: #8696a0; }
+.themeDark .groupCardDesc { color: #e9edef; }
+.themeDark .groupCardBtn { background: transparent; border-color: #3b4a54; }
+.themeDark .groupCardBtn:hover { background: #374045; }
+.themeDark .quoteBox { background: rgba(255,255,255,.08); }
 .themeDark .composer { background: #1f2c34; }
 .themeLight .chatHeader { background: #fff; }
 .themeLight .chatName { color: #111b21; }

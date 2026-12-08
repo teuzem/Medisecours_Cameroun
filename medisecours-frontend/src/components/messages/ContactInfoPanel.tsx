@@ -61,6 +61,7 @@ type Props = {
   chatLists: ChatList[]
   onToggleConversationList: (listId: string, included: boolean) => Promise<boolean>
   onCreateList: (name: string) => Promise<boolean>
+  initialSheet?: string | null
 }
 
 function formatPhone(raw?: string | null): string {
@@ -85,7 +86,7 @@ function ephemeralLabel(seconds: number | null, t: (k: string, d: string) => str
 export default function ContactInfoPanel(props: Props) {
   const { t } = useTranslation()
   const { conversation, peer } = props
-  const [sheet, setSheet] = useState<Sheet>(null)
+  const [sheet, setSheet] = useState<Sheet>((props.initialSheet as Sheet) ?? null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [showPhoto, setShowPhoto] = useState(false)

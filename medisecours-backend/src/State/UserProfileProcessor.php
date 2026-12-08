@@ -9,6 +9,7 @@ use ApiPlatform\State\ProcessorInterface;
 use App\Entity\Medecin;
 use App\Entity\PersonnelSante;
 use App\Entity\User;
+use App\Service\SystemMessageService;
 use App\Service\WebSocketNotifier;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -23,15 +24,18 @@ class UserProfileProcessor implements ProcessorInterface
         private readonly WebSocketNotifier $wsNotifier,
         private readonly EntityManagerInterface $em,
         private readonly RequestStack $requestStack,
+        private readonly SystemMessageService $systemMessages,
     ) {
     }
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): mixed
     {
         $oldPhoto = null;
+        $oldPhone = null;
         if ($data instanceof User) {
             $original = $this->em->getUnitOfWork()->getOriginalEntityData($data);
             $oldPhoto = $original['photoProfil'] ?? $data->getPhotoProfil();
+            $oldPhone = $original['telephone'] ?? null;
             $requestData = json_decode($this->requestStack->getCurrentRequest()?->getContent() ?? '', true);
 
             if (is_array($requestData) && array_key_exists('password', $requestData)) {
@@ -119,6 +123,18 @@ class UserProfileProcessor implements ProcessorInterface
         }
 
         $result = $this->persistProcessor->process($data, $operation, $uriVariables, $context);
+
+        // Changement de numéro : bulle système dans les groupes et discussions
+        // directes de l'utilisateur, comme sur WhatsApp.
+        if ($result instanceof User) {
+            $newPhone = trim((string) ($result->getTelephone() ?? ''));
+            if ($newPhone !== '' && $newPhone !== trim((string) ($oldPhone ?? ''))) {
+                try {
+                    $this->systemMessages->notifyPhoneChanged($result, $newPhone);
+                } catch (\Throwable) {
+                }
+            }
+        }
 
         if ($result instanceof User && $oldPhoto !== $result->getPhotoProfil()) {
             $this->wsNotifier->broadcast([

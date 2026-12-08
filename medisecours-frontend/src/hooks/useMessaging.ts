@@ -36,7 +36,7 @@ export interface ChatMessage {
   reactionSummary?: Array<{ emoji: string; count: number }>
   supprimePourTousAt?: string | null
   messageParent?: { id: number; contenu: string | null; expediteur?: string } | null
-  expediteur: { id: string; nom?: string | null; prenom?: string | null }
+  expediteur: { id: string; nom?: string | null; prenom?: string | null; photoProfil?: string | null }
   media?: {
     '@id'?: string
     contentUrl?: string
@@ -86,6 +86,7 @@ export interface ChatConversation {
     photoProfil?: string | null
     type?: string
     role?: string
+    memberTag?: string | null
     joinedAt?: string
     estEnLigne?: boolean
     dernierePresence?: string | null

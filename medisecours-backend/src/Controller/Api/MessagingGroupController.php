@@ -27,6 +27,7 @@ use App\Service\MessagingAuthorizationChecker;
 use App\Service\MessagingNotificationService;
 use App\Service\MessagingSettingsService;
 use App\Service\SchemaSelfHeal;
+use App\Service\SystemMessageService;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -51,6 +52,7 @@ class MessagingGroupController extends AbstractController
         private readonly MessagingAuthorizationChecker $authorization,
         private readonly MessagingNotificationService $alerts,
         private readonly SchemaSelfHeal $schemaSelfHeal,
+        private readonly SystemMessageService $systemMessages,
         private readonly MessagingSettingsService $settings,
         private readonly MessageBusInterface $bus,
     ) {
@@ -302,6 +304,16 @@ class MessagingGroupController extends AbstractController
                     }
                 }
             }
+            try {
+                $creatorName = SystemMessageService::displayName($creator);
+                $this->systemMessages->append($conversation, $creator, $creatorName . ($type === Conversation::TYPE_COMMUNAUTE ? ' a créé la communauté.' : ' a créé le groupe.'), [
+                    'kind' => 'group_created',
+                    'creatorId' => (string) $creator->getId(),
+                    'creatorName' => $creatorName,
+                    'memberCount' => count($users),
+                ]);
+            } catch (\Throwable) {
+            }
 
             return new JsonResponse(['conversation' => $this->serializeConversation($conversation), 'created' => true], 201);
         } finally {
@@ -351,6 +363,20 @@ class MessagingGroupController extends AbstractController
         foreach ($addedUsers as $member) {
             $this->alerts->memberAdded($conversation, $user, $member);
         }
+        if ($addedUsers !== []) {
+            $names = array_map(static fn (User $m): string => SystemMessageService::displayName($m), $addedUsers);
+            try {
+                $this->systemMessages->append($conversation, $user, implode(', ', $names) . ' ont rejoint le groupe grâce à l’invitation de ' . SystemMessageService::displayName($user) . '.', [
+                    'kind' => 'members_joined',
+                    'userIds' => array_map(static fn (User $m): string => (string) $m->getId(), $addedUsers),
+                    'names' => $names,
+                    'adderId' => (string) $user->getId(),
+                    'adderName' => SystemMessageService::displayName($user),
+                    'via' => 'invitation',
+                ]);
+            } catch (\Throwable) {
+            }
+        }
 
         return new JsonResponse(['conversation' => $this->serializeConversation($conversation), 'added' => $added]);
     }
@@ -395,6 +421,16 @@ class MessagingGroupController extends AbstractController
             }
             $this->addMemberRow($conversation, $user);
             $this->em->flush();
+            try {
+                $joinerName = SystemMessageService::displayName($user);
+                $this->systemMessages->append($conversation, $user, $joinerName . ' a rejoint le groupe grâce au lien.', [
+                    'kind' => 'member_joined',
+                    'userId' => (string) $user->getId(),
+                    'userName' => $joinerName,
+                    'via' => 'link',
+                ]);
+            } catch (\Throwable) {
+            }
         }
 
         return new JsonResponse(['conversation' => $this->serializeConversation($conversation), 'joined' => $row === null]);
@@ -444,6 +480,9 @@ class MessagingGroupController extends AbstractController
             throw new AccessDeniedHttpException('Seuls les administrateurs peuvent modifier les paramètres de ce groupe.');
         }
 
+        $previousTitre = $group->getTitre();
+        $previousDescription = $group->getGroupDescription();
+        $previousIcon = $group->getGroupIcon();
         if (array_key_exists('titre', $data)) {
             $titre = trim((string) $data['titre']);
             if ($titre === '' || mb_strlen($titre) > 120) {
@@ -494,7 +533,59 @@ class MessagingGroupController extends AbstractController
         $group->setUpdatedAt(new \DateTimeImmutable());
         $this->em->flush();
 
+        $actorName = SystemMessageService::displayName($user);
+        try {
+            if ($group->getTitre() !== null && $group->getTitre() !== '' && $group->getTitre() !== $previousTitre) {
+                $this->systemMessages->append($group, $user, $actorName . ' a changé le nom du groupe pour « ' . $group->getTitre() . ' ».', [
+                    'kind' => 'group_renamed',
+                    'byId' => (string) $user->getId(),
+                    'byName' => $actorName,
+                    'oldName' => $previousTitre,
+                    'newName' => $group->getTitre(),
+                ]);
+            }
+            if ($group->getGroupDescription() !== $previousDescription) {
+                $this->systemMessages->append($group, $user, $actorName . ' a modifié la description du groupe.', [
+                    'kind' => 'group_description_changed',
+                    'byId' => (string) $user->getId(),
+                    'byName' => $actorName,
+                ]);
+            }
+            if ($group->getGroupIcon() !== $previousIcon) {
+                $this->systemMessages->append($group, $user, $actorName . ' a changé l’icône du groupe.', [
+                    'kind' => 'group_icon_changed',
+                    'byId' => (string) $user->getId(),
+                    'byName' => $actorName,
+                ]);
+            }
+        } catch (\Throwable) {
+        }
+
         return new JsonResponse(['conversation' => $this->serializeConversation($group)]);
+    }
+
+    /** Étiquette de membre de l'utilisateur courant dans ce groupe. */
+    #[Route('/api/messaging/groups/{id}/my-tag', name: 'api_messaging_group_my_tag', methods: ['PATCH'], requirements: ['id' => '\d+'])]
+    public function setMyTag(int $id, Request $request): JsonResponse
+    {
+        $this->schemaSelfHeal->ensureWriteSchema('group.settings');
+        $user = $this->requireUser();
+        $group = $this->em->getRepository(Conversation::class)->find($id);
+        if (!$group instanceof Conversation || !in_array($group->getType(), [Conversation::TYPE_GROUPE, Conversation::TYPE_COMMUNAUTE], true)) {
+            throw new NotFoundHttpException('Groupe introuvable.');
+        }
+        $row = $this->participantRow($group, (string) $user->getId());
+        if (!$row instanceof ConversationParticipant) {
+            throw new AccessDeniedHttpException('Vous ne participez pas à ce groupe.');
+        }
+        $tag = trim((string) ($request->toArray()['tag'] ?? ''));
+        if (mb_strlen($tag) > 60) {
+            throw new BadRequestHttpException('Étiquette trop longue (60 caractères maximum).');
+        }
+        $row->setMemberTag($tag !== '' ? $tag : null);
+        $this->em->flush();
+
+        return new JsonResponse(['conversation' => $this->serializeConversation($group), 'memberTag' => $row->getMemberTag()]);
     }
 
     /** Réinitialise le lien d'invitation d'un groupe (administrateurs uniquement). */
@@ -536,6 +627,25 @@ class MessagingGroupController extends AbstractController
         }
         $group->setUpdatedAt(new \DateTimeImmutable());
         $this->em->flush();
+        try {
+            $leaverName = SystemMessageService::displayName($user);
+            $this->systemMessages->append($group, $user, $leaverName . ' a quitté le groupe.', [
+                'kind' => 'member_left',
+                'userId' => (string) $user->getId(),
+                'userName' => $leaverName,
+            ]);
+            if ($wasModerator && $successor !== null && $successor->getUser() instanceof User) {
+                $successorName = SystemMessageService::displayName($successor->getUser());
+                $this->systemMessages->append($group, $successor->getUser(), $successorName . ' est maintenant admin du groupe.', [
+                    'kind' => 'admin_promoted',
+                    'userId' => (string) $successor->getUser()->getId(),
+                    'userName' => $successorName,
+                    'byId' => (string) $user->getId(),
+                    'byName' => $leaverName,
+                ]);
+            }
+        } catch (\Throwable) {
+        }
 
         return new JsonResponse(['left' => true, 'groupId' => $id]);
     }
@@ -568,6 +678,19 @@ class MessagingGroupController extends AbstractController
         }
         $row->setRole($role);
         $this->em->flush();
+        try {
+            $actor = $this->requireUser();
+            $targetName = SystemMessageService::displayName($row->getUser());
+            $promoted = $role === ConversationParticipant::ROLE_MODERATEUR;
+            $this->systemMessages->append($group, $actor, $targetName . ($promoted ? ' est maintenant admin du groupe.' : ' n’est plus admin du groupe.'), [
+                'kind' => $promoted ? 'admin_promoted' : 'admin_demoted',
+                'userId' => (string) ($row->getUser()?->getId() ?? ''),
+                'userName' => $targetName,
+                'byId' => (string) $actor->getId(),
+                'byName' => SystemMessageService::displayName($actor),
+            ]);
+        } catch (\Throwable) {
+        }
 
         return new JsonResponse(['member' => $this->serializeMember($row)]);
     }
@@ -582,10 +705,22 @@ class MessagingGroupController extends AbstractController
             throw new NotFoundHttpException('Membre introuvable.');
         }
         $user = $row->getUser();
+        $removedName = SystemMessageService::displayName($user);
         $group->removeParticipant($user);
         $group->removeParticipantRow($row);
         $this->em->remove($row);
         $this->em->flush();
+        try {
+            $actor = $this->requireUser();
+            $this->systemMessages->append($group, $actor, SystemMessageService::displayName($actor) . ' a retiré ' . $removedName . ' du groupe.', [
+                'kind' => 'member_removed',
+                'userId' => (string) $userId,
+                'userName' => $removedName,
+                'byId' => (string) $actor->getId(),
+                'byName' => SystemMessageService::displayName($actor),
+            ]);
+        } catch (\Throwable) {
+        }
 
         return new JsonResponse(['removed' => true, 'userId' => $userId]);
     }
@@ -631,11 +766,26 @@ class MessagingGroupController extends AbstractController
         $user = $requestRow->getUser();
         $approve = (bool) ($request->toArray()['approve'] ?? false);
         $requestRow->setStatut($approve ? GroupJoinRequest::STATUT_APPROVED : GroupJoinRequest::STATUT_REJECTED);
+        $actor = $this->requireUser();
         if ($approve && $user instanceof User) {
             $this->addMemberRow($group, $user);
-            $this->alerts->memberAdded($group, $this->requireUser(), $user);
+            $this->alerts->memberAdded($group, $actor, $user);
         }
         $this->em->flush();
+        if ($approve && $user instanceof User) {
+            try {
+                $joinerName = SystemMessageService::displayName($user);
+                $this->systemMessages->append($group, $actor, $joinerName . ' ont rejoint le groupe grâce à l’invitation de ' . SystemMessageService::displayName($actor) . '.', [
+                    'kind' => 'members_joined',
+                    'userIds' => [(string) $user->getId()],
+                    'names' => [$joinerName],
+                    'adderId' => (string) $actor->getId(),
+                    'adderName' => SystemMessageService::displayName($actor),
+                    'via' => 'approval',
+                ]);
+            } catch (\Throwable) {
+            }
+        }
 
         return new JsonResponse(['approved' => $approve, 'userId' => $userId]);
     }
@@ -744,6 +894,7 @@ class MessagingGroupController extends AbstractController
             ->setExpediteur($user)
             ->setContenu($label)
             ->setStatut(Message::STATUT_ENVOYE)
+            ->setPayload(['kind' => 'ephemeral_changed', 'seconds' => $seconds])
             ->setTypeMessage(Message::TYPE_SYSTEME);
         $this->em->persist($message);
         $conversation->setDernierMessage($message);
@@ -1171,6 +1322,7 @@ class MessagingGroupController extends AbstractController
                     'etablissementNom' => $u instanceof PersonnelSante ? $u->getEtablissement()?->getNom() : null,
                     'type' => $u instanceof Patient ? 'patient' : ($u instanceof Medecin ? 'medecin' : ($u instanceof PersonnelSante ? 'personnel' : 'utilisateur')),
                     'role' => $this->participantRow($c, (string) $u->getId())?->getRole() ?? ConversationParticipant::ROLE_MEMBRE,
+                    'memberTag' => $this->participantRow($c, (string) $u->getId())?->getMemberTag(),
                     'estEnLigne' => $u->isEstEnLigne(),
                     'dernierePresence' => $u->getDernierePresence()?->format('c'),
                 ];
@@ -1273,6 +1425,7 @@ class MessagingGroupController extends AbstractController
             'photoProfil' => $user?->getPhotoProfil(),
             'telephone' => $user?->getTelephone(),
             'role' => $row->getRole(),
+            'memberTag' => $row->getMemberTag(),
             'joinedAt' => $row->getJoinedAt()->format('c'),
         ];
     }
