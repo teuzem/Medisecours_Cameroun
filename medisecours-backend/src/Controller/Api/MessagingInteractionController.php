@@ -437,6 +437,16 @@ class MessagingInteractionController extends AbstractController
             ->addOrderBy('m.id', 'DESC')
             ->setFirstResult(($page - 1) * $limit)
             ->setMaxResults($limit);
+        // Historique non partagé avec les nouveaux membres : seuls les
+        // messages postérieurs à l'arrivée du lecteur sont visibles.
+        $readerRow = $this->authorization->findParticipantRow($conversation, $user);
+        if (in_array($conversation->getType(), [Conversation::TYPE_GROUPE, Conversation::TYPE_COMMUNAUTE], true)
+            && !$conversation->isShareHistoryNewMembers()
+            && $readerRow !== null
+            && $readerRow->getJoinedAt() > $conversation->getCreatedAt()) {
+            $qb->andWhere('m.createdAt >= :joinedAt')
+                ->setParameter('joinedAt', $readerRow->getJoinedAt());
+        }
         if ($conversation->getEphemeralSeconds() !== null && $conversation->getEphemeralSeconds() > 0) {
             $qb->andWhere('m.createdAt >= :since')
                 ->andWhere('m.createdAt >= :cutoff')

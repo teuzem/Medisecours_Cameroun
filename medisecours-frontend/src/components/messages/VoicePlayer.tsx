@@ -16,6 +16,12 @@ export default function VoicePlayer({ src, duration, bars, onForward }: Props) {
   const [progress, setProgress] = useState(0)
   const [current, setCurrent] = useState(0)
   const [error, setError] = useState(false)
+  const [realDuration, setRealDuration] = useState<number | null>(null)
+  const [rateIndex, setRateIndex] = useState(0)
+  const rates = [1, 1.5, 2]
+  const [playedAll, setPlayedAll] = useState<boolean>(() => {
+    try { return localStorage.getItem(`ms-voice-played:${src}`) === '1' } catch { return false }
+  })
 
   useEffect(() => {
     if (wave.length) return
@@ -62,12 +68,17 @@ export default function VoicePlayer({ src, duration, bars, onForward }: Props) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 260 }}>
       <audio ref={audioRef} src={src} preload="metadata"
+        onLoadedMetadata={(e) => setRealDuration(e.currentTarget.duration || null)}
         onTimeUpdate={(e) => {
           const a = e.currentTarget
           setCurrent(a.currentTime)
           setProgress(a.duration ? a.currentTime / a.duration : 0)
         }}
-        onEnded={() => { setPlaying(false); setProgress(0); setCurrent(0) }}
+        onEnded={() => {
+          setPlaying(false); setProgress(0); setCurrent(0)
+          setPlayedAll(true)
+          try { localStorage.setItem(`ms-voice-played:${src}`, '1') } catch { /* ignoré */ }
+        }}
         style={{ display: 'none' }} />
       <button onClick={toggle} style={{ width: 36, height: 36, borderRadius: '50%', border: 'none', background: '#00a884', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
         {playing ? <Pause size={16} /> : <Play size={16} />}
@@ -76,12 +87,17 @@ export default function VoicePlayer({ src, duration, bars, onForward }: Props) {
         {values.map((v, i) => (
           <span key={i} style={{
             width: 2.5, height: `${Math.max(4, v * 30)}px`, borderRadius: 2,
-            background: i / values.length <= progress ? '#00a884' : '#b8c4c9',
+            background: playedAll ? '#34b7f1' : i / values.length <= progress ? '#00a884' : '#b8c4c9',
             transition: 'background .15s',
           }} />
         ))}
       </div>
-      <span style={{ fontSize: 11, color: error ? '#b42318' : '#667781', flexShrink: 0, minWidth: 32 }}>{error ? t('messaging.playbackError', 'Lecture impossible') : fmt(current || (duration ?? undefined))}</span>
+      <span style={{ fontSize: 11, color: error ? '#b42318' : '#667781', flexShrink: 0, minWidth: 32 }}>{error ? t('messaging.playbackError', 'Lecture impossible') : fmt(current || realDuration || (duration ?? undefined))}</span>
+      <button onClick={() => {
+        const next = (rateIndex + 1) % rates.length
+        setRateIndex(next)
+        if (audioRef.current) audioRef.current.playbackRate = rates[next]
+      }} title={t('messaging.playbackSpeed', 'Vitesse de lecture')} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#00a884', fontSize: 12, fontWeight: 700, padding: '2px 4px', flexShrink: 0 }}>{rates[rateIndex]}x</button>
       {onForward && (
         <button onClick={onForward} title={t('messaging.forward', 'Transférer')} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#8696a0', padding: 2 }}>↗</button>
       )}

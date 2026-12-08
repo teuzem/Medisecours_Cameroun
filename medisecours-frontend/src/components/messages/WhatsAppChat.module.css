@@ -400,8 +400,13 @@
 .sendBtn { width: 38px; height: 38px; border: none; border-radius: 50%; background: #00a884; color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
 .sendBtn:disabled { background: #e9edef; color: #aeb8bd; cursor: default; }
 
-.recording { display: flex; align-items: center; gap: 10px; flex: 1; color: #ea4335; font-size: 13px; }
-.recDot { width: 10px; height: 10px; border-radius: 50%; background: #ea4335; animation: pulse 1s infinite; }
+.recording { display: flex; align-items: center; gap: 10px; flex: 1; color: #ea4335; font-size: 13px; min-width: 0; }
+.recDot { width: 10px; height: 10px; border-radius: 50%; background: #ea4335; animation: pulse 1s infinite; flex-shrink: 0; }
+.recTime { font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.recDelete { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: none; border-radius: 50%; background: transparent; color: #ea4335; cursor: pointer; flex-shrink: 0; }
+.recDelete:hover { background: #fdeef1; }
+.recWave { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; height: 30px; overflow: hidden; }
+.recBar { width: 3px; border-radius: 2px; background: #ea4335; opacity: .75; flex-shrink: 0; transition: height .12s ease; }
 
 /* ---------- Modales ---------- */
 /* Popups façon WhatsApp Web : carte blanche très arrondie, titre léger,

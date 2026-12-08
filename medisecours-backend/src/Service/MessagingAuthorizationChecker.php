@@ -7,6 +7,7 @@ namespace App\Service;
 use App\Entity\AffiliationMedecin;
 use App\Entity\Consultation;
 use App\Entity\Conversation;
+use App\Entity\ConversationParticipant;
 use App\Entity\DemandeSos;
 use App\Entity\EtablissementEquipe;
 use App\Entity\Hospitalisation;
@@ -295,6 +296,13 @@ final class MessagingAuthorizationChecker
         }
         if ($row->isEstObservateur() || !$row->isPeutEcrire()) {
             return $this->deny('Votre rôle dans cette conversation ne permet pas d’écrire.');
+        }
+        // Réglage « Les membres peuvent envoyer de nouveaux messages » :
+        // désactivé, seuls les administrateurs du groupe peuvent écrire.
+        if (in_array($conversation->getType(), [Conversation::TYPE_GROUPE, Conversation::TYPE_COMMUNAUTE], true)
+            && !$conversation->isMembersCanSend()
+            && $row->getRole() !== ConversationParticipant::ROLE_MODERATEUR) {
+            return $this->deny('Seuls les administrateurs peuvent envoyer des messages dans ce groupe.');
         }
 
         return $this->allow();

@@ -60,6 +60,13 @@ export interface ChatConversation {
   groupIcon?: string | null
   groupDescription?: string | null
   approvalRequired?: boolean
+  membersCanEditSettings?: boolean
+  membersCanSend?: boolean
+  membersCanAddMembers?: boolean
+  linkInviteEnabled?: boolean
+  shareHistoryNewMembers?: boolean
+  communityId?: number | null
+  createdAt?: string
   myRole?: 'MEMBRE' | 'MODERATEUR' | 'OBSERVATEUR' | null
   pendingCount?: number
   estMuet?: boolean
@@ -79,6 +86,7 @@ export interface ChatConversation {
     photoProfil?: string | null
     type?: string
     role?: string
+    joinedAt?: string
     estEnLigne?: boolean
     dernierePresence?: string | null
   }>
@@ -295,8 +303,8 @@ export function useMessaging(activeConversationId?: number | null) {
     return response.data.conversation
   }, [])
 
-  const createBroadcast = useCallback(async (titre: string) => {
-    const response = await api.post('/api/messaging/broadcasts', { titre })
+  const createBroadcast = useCallback(async (titre: string, userIds?: string[]) => {
+    const response = await api.post('/api/messaging/broadcasts', { titre, userIds })
     await mutateGlobal(CONVERSATIONS_KEY)
     return response.data.conversation
   }, [])
@@ -322,6 +330,17 @@ export function useMessaging(activeConversationId?: number | null) {
     const response = await api.post('/api/messaging/groups/join', { token })
     await mutateGlobal(CONVERSATIONS_KEY)
     return response.data
+  }, [])
+
+  /** Quitte un groupe ou une communauté (l'administration est transférée si besoin). */
+  const leaveGroup = useCallback(async (groupId: number): Promise<boolean> => {
+    try {
+      await api.post(`/api/messaging/groups/${groupId}/leave`)
+      await mutateGlobal(CONVERSATIONS_KEY)
+      return true
+    } catch {
+      return false
+    }
   }, [])
 
   /** Transfert d'un message vers une autre conversation autorisée. */
@@ -361,6 +380,7 @@ export function useMessaging(activeConversationId?: number | null) {
     createBroadcast,
     votersPoll,
     joinGroup,
+    leaveGroup,
     forward,
     refresh: () => { mutateConversations(); if (activeConversationId) mutateGlobal(messagesKey(activeConversationId)) },
     mutateMessages,

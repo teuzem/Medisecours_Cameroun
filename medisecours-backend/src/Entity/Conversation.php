@@ -152,6 +152,31 @@ class Conversation
     #[Groups(['conversation:read'])]
     private bool $approvalRequired = false;
 
+    /** Les membres peuvent modifier les paramètres du groupe (nom, icône, description). */
+    #[ORM\Column(name: 'members_can_edit_settings', options: ['default' => true])]
+    private bool $membersCanEditSettings = true;
+
+    /** Les membres peuvent envoyer de nouveaux messages (sinon, admins uniquement). */
+    #[ORM\Column(name: 'members_can_send', options: ['default' => true])]
+    private bool $membersCanSend = true;
+
+    /** Les membres peuvent ajouter d'autres membres au groupe. */
+    #[ORM\Column(name: 'members_can_add_members', options: ['default' => true])]
+    private bool $membersCanAddMembers = true;
+
+    /** L'invitation via un lien de partage est activée. */
+    #[ORM\Column(name: 'link_invite_enabled', options: ['default' => true])]
+    private bool $linkInviteEnabled = true;
+
+    /** L'historique des messages est partagé avec les nouveaux membres. */
+    #[ORM\Column(name: 'share_history_new_members', options: ['default' => true])]
+    private bool $shareHistoryNewMembers = true;
+
+    /** Communauté parente lorsqu'un groupe y est rattaché (groupes et communautés). */
+    #[ORM\ManyToOne(targetEntity: self::class)]
+    #[ORM\JoinColumn(name: 'community_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    private ?self $community = null;
+
     #[ORM\Column(nullable: true)]
     #[Groups(['conversation:read'])]
     private ?\DateTimeImmutable $archiveAt = null;
@@ -303,6 +328,24 @@ class Conversation
     public function setGroupDescription(?string $description): static { $this->groupDescription = $description; return $this; }
     public function isApprovalRequired(): bool { return $this->approvalRequired; }
     public function setApprovalRequired(bool $required): static { $this->approvalRequired = $required; return $this; }
+
+    public function isMembersCanEditSettings(): bool { return $this->membersCanEditSettings; }
+    public function setMembersCanEditSettings(bool $value): static { $this->membersCanEditSettings = $value; return $this; }
+
+    public function isMembersCanSend(): bool { return $this->membersCanSend; }
+    public function setMembersCanSend(bool $value): static { $this->membersCanSend = $value; return $this; }
+
+    public function isMembersCanAddMembers(): bool { return $this->membersCanAddMembers; }
+    public function setMembersCanAddMembers(bool $value): static { $this->membersCanAddMembers = $value; return $this; }
+
+    public function isLinkInviteEnabled(): bool { return $this->linkInviteEnabled; }
+    public function setLinkInviteEnabled(bool $value): static { $this->linkInviteEnabled = $value; return $this; }
+
+    public function isShareHistoryNewMembers(): bool { return $this->shareHistoryNewMembers; }
+    public function setShareHistoryNewMembers(bool $value): static { $this->shareHistoryNewMembers = $value; return $this; }
+
+    public function getCommunity(): ?self { return $this->community; }
+    public function setCommunity(?self $community): static { $this->community = $community; return $this; }
 
     public function getArchiveAt(): ?\DateTimeImmutable { return $this->archiveAt; }
     public function setArchiveAt(?\DateTimeImmutable $date): static { $this->archiveAt = $date; return $this; }

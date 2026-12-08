@@ -175,9 +175,16 @@ class MessageProcessor implements ProcessorInterface
                 }
             }
 
-            foreach ($conv?->getParticipants() ?? [] as $participant) {
-                if ($participant instanceof User && (string) $participant->getId() !== (string) $result->getExpediteur()?->getId()) {
-                    $this->alerts->messageReceived($result, $participant);
+            // Liste de diffusion : le message est livré individuellement dans
+            // la discussion directe de chaque destinataire, qui peut alors
+            // répondre en privé à l'expéditeur, comme sur WhatsApp.
+            if ($conv?->getType() === Conversation::TYPE_DIFFUSION) {
+                $this->fanOutBroadcast($result);
+            } else {
+                foreach ($conv?->getParticipants() ?? [] as $participant) {
+                    if ($participant instanceof User && (string) $participant->getId() !== (string) $result->getExpediteur()?->getId()) {
+                        $this->alerts->messageReceived($result, $participant);
+                    }
                 }
             }
 
@@ -212,6 +219,77 @@ class MessageProcessor implements ProcessorInterface
         }
 
         return $result;
+    }
+
+    /** Recopie un message de liste de diffusion dans chaque discussion directe. */
+    private function fanOutBroadcast(Message $original): void
+    {
+        $conv = $original->getConversation();
+        $sender = $original->getExpediteur();
+        if ($conv === null || !$sender instanceof User) return;
+
+        foreach ($conv->getParticipants() as $recipient) {
+            if (!$recipient instanceof User || (string) $recipient->getId() === (string) $sender->getId() || !$recipient->isActif()) {
+                continue;
+            }
+            try {
+                $direct = $this->findOrCreateDirect($sender, $recipient);
+                $payload = $original->getPayload() ?? [];
+                $payload['broadcastListId'] = $conv->getId();
+                $payload['broadcastTitre'] = $conv->getTitre();
+                $copy = (new Message())
+                    ->setConversation($direct)
+                    ->setExpediteur($sender)
+                    ->setContenu($original->getContenu())
+                    ->setTypeMessage($original->getTypeMessage())
+                    ->setStatut(Message::STATUT_ENVOYE)
+                    ->setMedia($original->getMedia())
+                    ->setPayload($payload)
+                    ->setDureeVoix($original->getDureeVoix());
+                $this->em->persist($copy);
+                $direct->setDernierMessage($copy)->setUpdatedAt(new \DateTimeImmutable());
+                $row = $this->authorization->findParticipantRow($direct, $recipient);
+                if ($row !== null && $row->getHiddenAt() !== null) {
+                    $row->setHiddenAt(null);
+                }
+                $this->em->flush();
+                $this->alerts->messageReceived($copy, $recipient);
+                $this->notifyWebSocket($copy);
+            } catch (\Throwable $e) {
+                // Un destinataire en échec ne bloque pas les autres envois.
+                error_log('MediSecours diffusion fanout: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+                continue;
+            }
+        }
+    }
+
+    private function findOrCreateDirect(User $a, User $b): Conversation
+    {
+        $pairKey = ConversationRepository::pairKey($a, $b);
+        $existing = $this->conversations->findOneBy(['pairKey' => $pairKey])
+            ?? $this->conversations->findExactParticipants($a, $b);
+        if ($existing instanceof Conversation) {
+            if ($existing->getPairKey() === null) {
+                $existing->setPairKey($pairKey);
+            }
+            return $existing;
+        }
+
+        $conversation = (new Conversation())
+            ->setType(Conversation::TYPE_DIRECT_SOINS)
+            ->setTitre(trim(($b->getPrenom() ?? '') . ' ' . ($b->getNom() ?? '')))
+            ->setPairKey($pairKey)
+            ->setContexteKey('direct|' . $pairKey)
+            ->setContexteKeyLabel('Discussion')
+            ->setShareToken(bin2hex(random_bytes(16)));
+        foreach ([$a, $b] as $member) {
+            $conversation->addParticipant($member);
+            $conversation->addParticipantRow($this->createParticipantRow($conversation, $member));
+        }
+        $this->em->persist($conversation);
+        $this->em->flush();
+
+        return $conversation;
     }
 
     private function notifyWebSocket(Message $message): void

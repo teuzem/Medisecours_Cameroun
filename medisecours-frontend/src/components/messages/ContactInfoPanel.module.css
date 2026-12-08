@@ -51,7 +51,7 @@
 .groupRow { display: flex; align-items: center; gap: 14px; width: calc(100% - 16px); margin: 2px 8px; padding: 9px 16px; border: none; border-radius: 8px; background: transparent; cursor: pointer; text-align: left; }
 .groupRow:hover { background: #f5f6f6; }
 .groupBody { flex: 1; min-width: 0; }
-.groupName { font-size: 16px; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.groupName { display: block; font-size: 16px; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .groupPreview { font-size: 13px; color: #667781; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 
 /* Feuilles d'action */

@@ -40,7 +40,7 @@ import FormatToolbar from './FormatToolbar'
 import WhatsAppChatIcon from './WhatsAppChatIcon'
 import InviteRelativeModal from './InviteRelativeModal'
 import DocumentSendModal from './DocumentSendModal'
-import GroupInfoModal from './GroupInfoModal'
+import GroupInfoPanel from './GroupInfoPanel'
 import QrInviteModal from './QrInviteModal'
 import MediaLibraryModal from './MediaLibraryModal'
 import PhotoEditorModal, { type EditedPhoto } from './PhotoEditorModal'
@@ -178,6 +178,23 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [communityAll, setCommunityAll] = useState(false)
   const [broadcastOpen, setBroadcastOpen] = useState(false)
   const [broadcastTitle, setBroadcastTitle] = useState('')
+  const [broadcastContacts, setBroadcastContacts] = useState<any[]>([])
+  const [broadcastPicked, setBroadcastPicked] = useState<string[]>([])
+  const [broadcastQuery, setBroadcastQuery] = useState('')
+
+  useEffect(() => {
+    if (!broadcastOpen) return
+    let alive = true
+    void Promise.resolve().then(() => {
+      if (!alive) return
+      setBroadcastPicked([])
+      setBroadcastQuery('')
+      void api.get('/api/messaging/contacts').then((r) => {
+        if (alive) setBroadcastContacts(Array.isArray(r.data?.items) ? r.data.items : [])
+      }).catch(() => { if (alive) setBroadcastContacts([]) })
+    })
+    return () => { alive = false }
+  }, [broadcastOpen])
   const [frequent, setFrequent] = useState<any[]>([])
   const [previewDoc, setPreviewDoc] = useState<{ url: string; name?: string; mimeType?: string; size?: number } | null>(null)
   const mentionIdsRef = useRef<string[]>([])
@@ -205,6 +222,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [recording, setRecording] = useState(false)
   const [recordSeconds, setRecordSeconds] = useState(0)
   const recorderRef = useRef<MediaRecorder | null>(null)
+  const liveWaveRef = useRef<number[]>([])
   const chunksRef = useRef<Blob[]>([])
   const recordTimer = useRef<ReturnType<typeof setInterval> | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -212,7 +230,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
   const {
     conversations, messages, sendMessage, markAsRead, react, edit, remove,
-    sendTyping, uploadMedia, sendGallery, search: apiSearch, votePoll, resultsPoll, mediaLibrary, createContact, frequentContacts, createCommunity, createBroadcast, votersPoll, joinGroup, forward, pinMessage, unpinMessage, refresh,
+    sendTyping, uploadMedia, sendGallery, search: apiSearch, votePoll, resultsPoll, mediaLibrary, createContact, frequentContacts, createCommunity, createBroadcast, votersPoll, joinGroup, leaveGroup, forward, pinMessage, unpinMessage, refresh,
   } = useMessaging(activeId)
 
   const active = conversations.find((c) => c.id === activeId) ?? null
@@ -728,35 +746,77 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     })
   }
 
+  const recordSecondsRef = useRef(0)
+  const discardRecordingRef = useRef(false)
+  const analyserRef = useRef<{ context: AudioContext; analyser: AnalyserNode; timer: ReturnType<typeof setInterval> } | null>(null)
+  const [liveWave, setLiveWave] = useState<number[]>([])
+
+  const stopRecording = (send = true) => {
+    discardRecordingRef.current = !send
+    if (recordTimer.current) clearInterval(recordTimer.current)
+    if (recorderRef.current && recorderRef.current.state !== 'inactive') recorderRef.current.stop()
+    else { setRecording(false); setRecordSeconds(0); recordSecondsRef.current = 0; setLiveWave([]) }
+  }
+
   const startRecording = async () => {
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
       notify?.(t('messaging.voiceNotSupported', 'Enregistrement vocal non pris en charge.'), 'error'); return
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      const rec = new MediaRecorder(stream)
+      const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg']
+      const mimeType = candidates.find((c) => MediaRecorder.isTypeSupported(c))
+      const rec = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream)
       chunksRef.current = []
+      discardRecordingRef.current = false
+      recordSecondsRef.current = 0
+      setLiveWave([])
       rec.ondataavailable = (e) => { if (e.data.size) chunksRef.current.push(e.data) }
       rec.onstop = async () => {
         stream.getTracks().forEach((tr) => tr.stop())
-        const blob = new Blob(chunksRef.current, { type: rec.mimeType || 'audio/webm' })
-        if (blob.size && activeId) {
-          try {
-            const up = await uploadMedia(blob as File)
-            await sendMessage(activeId, t('messaging.voiceMessage', 'Message vocal'), { typeMessage: 'VOIX', media: up['@id'], dureeVoix: recordSeconds })
-          } catch { notify?.(t('messaging.attachError', 'Pièce jointe refusée.'), 'error') }
-        }
-        setRecording(false); setRecordSeconds(0)
+        if (analyserRef.current) { clearInterval(analyserRef.current.timer); void analyserRef.current.context.close().catch(() => {}); analyserRef.current = null }
+        const discard = discardRecordingRef.current
+        const seconds = recordSecondsRef.current
+        const wave = liveWaveRef.current
+        const blob = new Blob(chunksRef.current, { type: rec.mimeType || mimeType || 'audio/webm' })
+        setRecording(false); setRecordSeconds(0); recordSecondsRef.current = 0; setLiveWave([]); liveWaveRef.current = []
+        if (discard || !blob.size || !activeId) return
+        try {
+          const up = await uploadMedia(blob as File)
+          await sendMessage(activeId, t('messaging.voiceMessage', 'Message vocal'), { typeMessage: 'VOIX', media: up['@id'], dureeVoix: seconds, payload: wave.length ? { wave } : undefined })
+        } catch { notify?.(t('messaging.attachError', 'Pièce jointe refusée.'), 'error') }
       }
       recorderRef.current = rec
-      rec.start()
+      rec.start(250)
       setRecording(true); setRecordSeconds(0)
-      recordTimer.current = setInterval(() => setRecordSeconds((s) => s + 1), 1000)
+      recordTimer.current = setInterval(() => {
+        recordSecondsRef.current += 1
+        setRecordSeconds(recordSecondsRef.current)
+        if (recordSecondsRef.current >= 600) stopRecording(true)
+      }, 1000)
+      // Forme d'onde en direct, comme l'enregistreur WhatsApp.
+      try {
+        const AudioContextClass = window.AudioContext ?? (window as any).webkitAudioContext
+        if (AudioContextClass) {
+          const context = new AudioContextClass()
+          const source = context.createMediaStreamSource(stream)
+          const analyser = context.createAnalyser()
+          analyser.fftSize = 256
+          source.connect(analyser)
+          const buffer = new Uint8Array(analyser.frequencyBinCount)
+          const timer = setInterval(() => {
+            analyser.getByteTimeDomainData(buffer)
+            let sum = 0
+            for (let i = 0; i < buffer.length; i++) { const v = (buffer[i] - 128) / 128; sum += v * v }
+            const rms = Math.sqrt(sum / buffer.length)
+            const level = Math.min(1, Math.max(0.12, rms * 4))
+            liveWaveRef.current = [...liveWaveRef.current.slice(-47), level]
+            setLiveWave(liveWaveRef.current)
+          }, 120)
+          analyserRef.current = { context, analyser, timer }
+        }
+      } catch { /* l'analyse est optionnelle */ }
     } catch { notify?.(t('messaging.micDenied', 'Microphone refusé.'), 'error') }
-  }
-  const stopRecording = () => {
-    if (recordTimer.current) clearInterval(recordTimer.current)
-    recorderRef.current?.stop()
   }
 
   const onFile = async (file: File, targetId?: number): Promise<boolean> => {
@@ -1427,6 +1487,42 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             onToggleConversationList={toggleListMembership}
             onCreateList={createChatList}
           />
+        ) : groupInfoOpen && active ? (
+          <GroupInfoPanel
+            key={active.id}
+            conversation={active}
+            meId={meId}
+            onClose={() => setGroupInfoOpen(false)}
+            onCall={(kind) => { setGroupInfoOpen(false); void startCall(active.id, kind) }}
+            onSearch={() => { setGroupInfoOpen(false); setChatSearchOpen(true) }}
+            onOpenMedia={() => { setMediaForConversationId(active.id); setMediaOpen(true) }}
+            loadMedia={mediaLibrary}
+            muted={muted}
+            onToggleMute={(next) => void toggleMute(next)}
+            favorite={active.estEpingle ?? false}
+            onToggleFavorite={() => void toggleFavoriteCurrent()}
+            ephemeralSeconds={active.ephemeralSeconds ?? null}
+            onSetEphemeral={(seconds) => setEphemeralCurrent(seconds)}
+            locked={Boolean((active as any).estVerrouillee)}
+            onLockSet={(pin, currentPin) => lockSetCurrent(pin, currentPin)}
+            onLockVerify={(pin) => lockVerifyFor(active.id, pin)}
+            onLockRemove={(pin) => lockRemoveCurrent(pin)}
+            theme={chatTheme}
+            onSetTheme={setTheme}
+            onExport={exportChat}
+            onClear={clearCurrentConversation}
+            onDelete={() => deleteConversationForMe(active.id)}
+            onReport={(reason) => reportCurrentConversation(reason)}
+            onLeave={async () => { const ok = await leaveGroup(active.id); if (ok) { setGroupInfoOpen(false); setActiveId(null); notify?.(t('messaging.groupInfo.left', 'Vous avez quitté le groupe.')) } return ok }}
+            chatLists={chatLists}
+            onToggleConversationList={toggleListMembership}
+            onCreateList={createChatList}
+            onMessageUser={(userId) => { setGroupInfoOpen(false); void openContactChat({ id: userId }) }}
+            onDuplicate={() => { setGroupInfoOpen(false); setGroupDraft({ contacts: (active.participants ?? []).filter((p) => String(p.id) !== meId), community: active.type === 'COMMUNAUTE' }) }}
+            onSendLink={(text) => { void sendMessage(active.id, text) }}
+            onChanged={() => { void loadFilters(); refresh() }}
+            communities={conversations.filter((c) => c.type === 'COMMUNAUTE')}
+          />
         ) : (
           <>
             <div className={styles.chatHeader}>
@@ -1460,7 +1556,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 onToggleFavorite={() => void toggleFavoriteCurrent()}
                 onSelectMessages={() => { setSelectMode((v) => !v); setSelectedMsgs([]) }}
                 onSearch={() => setChatSearchOpen(true)}
-                onInfo={() => setInfoOpen(true)}
+                onInfo={() => { if (activeIsGroup) setGroupInfoOpen(true); else setInfoOpen(true) }}
                 onTheme={() => activeIsGroup ? cycleTheme() : setInfoOpen(true)}
                 onEphemeral={() => activeIsGroup ? setGroupInfoOpen(true) : setInfoOpen(true)}
                 onExport={exportChat}
@@ -1586,6 +1682,19 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                     }}
                     onClose={() => setPicker(null)} />
                 )}
+                {recording ? (
+                  <div className={styles.recording}>
+                    <button type="button" className={styles.recDelete} onClick={() => stopRecording(false)} title={t('messaging.deleteRecording', 'Supprimer l’enregistrement')} aria-label={t('messaging.deleteRecording', 'Supprimer l’enregistrement')}><Trash2 size={18} /></button>
+                    <span className={styles.recDot} />
+                    <span className={styles.recTime}>{Math.floor(recordSeconds / 60)}:{String(recordSeconds % 60).padStart(2, '0')}</span>
+                    <div className={styles.recWave} aria-hidden="true">
+                      {Array.from({ length: 40 }, (_, i) => {
+                        const v = liveWave[liveWave.length - 40 + i] ?? 0.12
+                        return <span key={i} className={styles.recBar} style={{ height: `${Math.max(4, v * 26)}px` }} />
+                      })}
+                    </div>
+                  </div>
+                ) : (<>
                 <textarea ref={textRef} className={styles.textInput} rows={1} value={draft}
                   onChange={(e) => { onInput(e.target.value); updateSelection(e.currentTarget) }}
                   onSelect={(e) => updateSelection(e.currentTarget)}
@@ -1603,9 +1712,10 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                   />
                 )}
                 {!draft.trim() && <button className={`${styles.iconBtn} ${styles.micBtn}`} onClick={() => void startRecording()}><Mic size={19} /></button>}
+                </>)}
               </div>
-              {(draft.trim() || recording) && <button className={styles.sendBtn} onClick={() => { if (recording) stopRecording(); else void doSend() }}>
-                {recording ? <Mic size={18} /> : <Send size={18} />}
+              {(draft.trim() || recording) && <button className={styles.sendBtn} onClick={() => { if (recording) stopRecording(true); else void doSend() }}>
+                <Send size={18} />
               </button>}
             </div>
             )}
@@ -1616,11 +1726,6 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               </div>
             )}
 
-            {recording && (
-              <div style={{ position: 'absolute', bottom: 70, left: '50%', transform: 'translateX(-50%)', zIndex: 5, background: '#fff', borderRadius: 20, padding: '8px 16px', boxShadow: '0 4px 18px rgba(0,0,0,.15)', display: 'flex', gap: 10, alignItems: 'center', color: '#ea4335', fontSize: 13 }}>
-                <span className={styles.recDot} /> {t('messaging.recording', 'Enregistrement')} · {Math.floor(recordSeconds / 60)}:{String(recordSeconds % 60).padStart(2, '0')}
-              </div>
-            )}
           </>
         )}
       </section>
@@ -1715,17 +1820,40 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           <div className={mobileStyles.sheetPanel} style={{ maxWidth: 440 }} onClick={(e) => e.stopPropagation()}>
             <div style={{ padding: '18px 20px', borderBottom: '1px solid #e9edef' }}>
               <h3 className={styles.modalTitle} style={{ margin: 0, fontSize: 19 }}>{t('messaging.newBroadcast', 'Nouvelle diffusion')}</h3>
-              <p style={{ fontSize: 12.5, color: '#667781', margin: '6px 0 0' }}>{t('messaging.broadcastHint', 'Votre audience est sélectionnée automatiquement selon votre rôle.')}</p>
+              <p style={{ fontSize: 12.5, color: '#667781', margin: '6px 0 0' }}>{t('messaging.broadcastHint', 'Sélectionnez les destinataires. Sans sélection, toute votre audience autorisée reçoit la diffusion dans sa discussion directe avec vous.')}</p>
             </div>
             <div style={{ padding: '18px 20px' }}>
               <input className={styles.modalTextarea} style={{ minHeight: 44 }} value={broadcastTitle} onChange={(e) => setBroadcastTitle(e.target.value)} placeholder={t('messaging.groupSubject', 'Objet du message')} />
+              <input className={styles.modalTextarea} style={{ minHeight: 44, marginTop: 10 }} value={broadcastQuery} onChange={(e) => setBroadcastQuery(e.target.value)} placeholder={t('messaging.search', 'Rechercher un destinataire')} />
+              <div style={{ maxHeight: 260, overflowY: 'auto', marginTop: 10 }}>
+                {broadcastContacts
+                  .filter((c) => !broadcastQuery.trim() || `${c.prenom ?? ''} ${c.nom ?? ''} ${c.telephone ?? ''}`.toLowerCase().includes(broadcastQuery.trim().toLowerCase()))
+                  .map((contact) => {
+                    const picked = broadcastPicked.includes(String(contact.id))
+                    const label = `${contact.prenom ?? ''} ${contact.nom ?? ''}`.trim() || String(contact.telephone ?? '')
+                    return (
+                      <button key={contact.id} type="button" onClick={() => setBroadcastPicked((current) => picked ? current.filter((id) => id !== String(contact.id)) : [...current, String(contact.id)])}
+                        style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '9px 10px', border: 'none', borderRadius: 8, background: picked ? '#eef7f3' : 'transparent', cursor: 'pointer', textAlign: 'left' }}>
+                        <UserAvatar user={contact} size={40} />
+                        <span style={{ flex: 1, minWidth: 0, fontSize: 14, color: '#111b21', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>
+                        <span style={{ width: 22, height: 22, borderRadius: 6, border: picked ? '1px solid #00a884' : '1px solid #b8c4c9', background: picked ? '#00a884' : '#fff', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{picked && <Check size={14} />}</span>
+                      </button>
+                    )
+                  })}
+                {broadcastContacts.length === 0 && <p style={{ fontSize: 13, color: '#667781' }}>{t('messaging.broadcastNoContacts', 'Chargement des contacts…')}</p>}
+              </div>
+              <p style={{ fontSize: 12.5, color: '#667781', margin: '10px 0 0' }}>
+                {broadcastPicked.length > 0
+                  ? t('messaging.broadcastPickedCount', '{{count}} destinataire(s) sélectionné(s)', { count: broadcastPicked.length })
+                  : t('messaging.broadcastAllAudience', 'Aucune sélection : toute l’audience autorisée.')}
+              </p>
             </div>
             <div className={styles.modalRow} style={{ justifyContent: 'space-between', padding: '14px 20px' }}>
               <button className={styles.btnGhost} onClick={() => setBroadcastOpen(false)}>{t('messaging.cancel', 'Annuler')}</button>
               <button className={styles.btnPrimary} onClick={async () => {
                 try {
-                  const conv = await createBroadcast(broadcastTitle.trim() || t('messaging.newBroadcast', 'Nouvelle diffusion'))
-                  setActiveId(conv.id); setMobileChat(true); setBroadcastOpen(false); setBroadcastTitle('')
+                  const conv = await createBroadcast(broadcastTitle.trim() || t('messaging.newBroadcast', 'Nouvelle diffusion'), broadcastPicked.length ? broadcastPicked : undefined)
+                  setActiveId(conv.id); setMobileChat(true); setBroadcastOpen(false); setBroadcastTitle(''); setBroadcastPicked([])
                   notify?.(t('messaging.groupCreated', 'Groupe créé.'))
                 } catch { notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error') }
               }}>{t('messaging.create', 'Créer')}</button>
@@ -1951,7 +2079,6 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           }}
         />
       )}
-      {groupInfoOpen && active && <GroupInfoModal group={active as any} onClose={() => setGroupInfoOpen(false)} onInvite={() => { setGroupInfoOpen(false); setInviteGroupFor(active) }} />}
       {inviteGroupFor && <QrInviteModal group={inviteGroupFor} onClose={() => setInviteGroupFor(null)} />}
       {groupDraft && (
         <CreateGroupModal

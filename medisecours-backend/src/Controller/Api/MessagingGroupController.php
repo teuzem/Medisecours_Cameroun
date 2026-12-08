@@ -273,6 +273,11 @@ class MessagingGroupController extends AbstractController
                 ->setGroupIcon(str_starts_with($icon, 'data:image/') ? $this->text($icon, 2_000_000) : null)
                 ->setGroupDescription($this->text($data['description'] ?? null, 600))
                 ->setApprovalRequired((bool) ($data['approvalRequired'] ?? false))
+                ->setMembersCanEditSettings((bool) ($data['membersCanEditSettings'] ?? true))
+                ->setMembersCanSend((bool) ($data['membersCanSend'] ?? true))
+                ->setMembersCanAddMembers((bool) ($data['membersCanAddMembers'] ?? true))
+                ->setLinkInviteEnabled((bool) ($data['linkInviteEnabled'] ?? true))
+                ->setShareHistoryNewMembers((bool) ($data['shareHistoryNewMembers'] ?? true))
                 ->setContexteKeyLabel($type === Conversation::TYPE_COMMUNAUTE ? 'Communauté' : 'Groupe');
             foreach ($users as $member) {
                 $conversation->addParticipant($member);
@@ -314,8 +319,9 @@ class MessagingGroupController extends AbstractController
             throw new BadRequestHttpException('Groupe introuvable.');
         }
         $row = $this->authorization->findParticipantRow($conversation, $user);
-        if ($row === null || $row->getRole() !== ConversationParticipant::ROLE_MODERATEUR) {
-            throw new AccessDeniedHttpException('Seuls les modérateurs peuvent ajouter des membres.');
+        $isModerator = $row !== null && $row->getRole() === ConversationParticipant::ROLE_MODERATEUR;
+        if ($row === null || (!$isModerator && !$conversation->isMembersCanAddMembers())) {
+            throw new AccessDeniedHttpException('Vous ne pouvez pas ajouter de membres dans ce groupe.');
         }
 
         $data = $request->toArray();
@@ -365,6 +371,9 @@ class MessagingGroupController extends AbstractController
         }
 
         $row = $this->authorization->findParticipantRow($conversation, $user);
+        if ($row === null && !$conversation->isLinkInviteEnabled()) {
+            throw new AccessDeniedHttpException('Les invitations par lien sont désactivées pour ce groupe.');
+        }
         if ($row === null) {
             // Vérifie le périmètre d'établissement pour un groupe lié à un centre.
             $centre = $conversation->getEtablissement();
@@ -403,27 +412,132 @@ class MessagingGroupController extends AbstractController
         return $user->isPlatformAdmin();
     }
 
-    /** Réglages avancés d'un groupe : réservé aux administrateurs. */
+    /**
+     * Réglages d'un groupe. Nom, icône et description : administrateurs, ou
+     * tous les membres quand « Modifier les paramètres » est activé. Les
+     * autorisations elles-mêmes et le rattachement à une communauté sont
+     * réservés aux administrateurs.
+     */
     #[Route('/api/messaging/groups/{id}/settings', name: 'api_messaging_group_settings', methods: ['PATCH'], requirements: ['id' => '\d+'])]
     public function updateSettings(int $id, Request $request): JsonResponse
     {
-        $group = $this->groupForModerator($id);
+        $this->schemaSelfHeal->ensureWriteSchema('group.settings');
+        $user = $this->requireUser();
+        $group = $this->em->getRepository(Conversation::class)->find($id);
+        if (!$group instanceof Conversation || !in_array($group->getType(), [Conversation::TYPE_GROUPE, Conversation::TYPE_COMMUNAUTE], true)) {
+            throw new NotFoundHttpException('Groupe introuvable.');
+        }
+        $row = $this->authorization->findParticipantRow($group, $user);
+        if ($row === null) {
+            throw new AccessDeniedHttpException('Vous ne participez pas à ce groupe.');
+        }
+        $isModerator = $row->getRole() === ConversationParticipant::ROLE_MODERATEUR;
         $data = $request->toArray();
-        $titre = trim((string) ($data['titre'] ?? $group->getTitre() ?? ''));
-        if ($titre === '' || mb_strlen($titre) > 120) {
-            throw new BadRequestHttpException('Le nom du groupe est invalide.');
+        $basicKeys = ['titre', 'groupDescription', 'groupIcon'];
+        $permissionKeys = ['approvalRequired', 'membersCanEditSettings', 'membersCanSend', 'membersCanAddMembers', 'linkInviteEnabled', 'shareHistoryNewMembers', 'communityId'];
+        $touchesBasic = array_intersect($basicKeys, array_keys($data)) !== [];
+        $touchesPermissions = array_intersect($permissionKeys, array_keys($data)) !== [];
+        if ($touchesPermissions && !$isModerator) {
+            throw new AccessDeniedHttpException('Seuls les administrateurs peuvent modifier les autorisations du groupe.');
         }
-        $icon = (string) (array_key_exists('groupIcon', $data) ? ($data['groupIcon'] ?? '') : ($group->getGroupIcon() ?? ''));
-        if ($icon !== '' && !str_starts_with($icon, 'data:image/')) {
-            throw new BadRequestHttpException('Icône de groupe invalide.');
+        if ($touchesBasic && !$isModerator && !$group->isMembersCanEditSettings()) {
+            throw new AccessDeniedHttpException('Seuls les administrateurs peuvent modifier les paramètres de ce groupe.');
         }
-        $group->setTitre($titre)
-            ->setGroupDescription($this->text($data['groupDescription'] ?? $group->getGroupDescription(), 600))
-            ->setGroupIcon($icon !== '' ? $this->text($icon, 2_000_000) : null)
-            ->setApprovalRequired((bool) ($data['approvalRequired'] ?? $group->isApprovalRequired()));
+
+        if (array_key_exists('titre', $data)) {
+            $titre = trim((string) $data['titre']);
+            if ($titre === '' || mb_strlen($titre) > 120) {
+                throw new BadRequestHttpException('Le nom du groupe est invalide.');
+            }
+            $group->setTitre($titre);
+        }
+        if (array_key_exists('groupDescription', $data)) {
+            $group->setGroupDescription($this->text($data['groupDescription'], 600));
+        }
+        if (array_key_exists('groupIcon', $data)) {
+            $icon = (string) ($data['groupIcon'] ?? '');
+            if ($icon !== '' && !str_starts_with($icon, 'data:image/')) {
+                throw new BadRequestHttpException('Icône de groupe invalide.');
+            }
+            $group->setGroupIcon($icon !== '' ? $this->text($icon, 2_000_000) : null);
+        }
+        if ($isModerator) {
+            if (array_key_exists('approvalRequired', $data)) {
+                $group->setApprovalRequired((bool) $data['approvalRequired']);
+            }
+            if (array_key_exists('membersCanEditSettings', $data)) {
+                $group->setMembersCanEditSettings((bool) $data['membersCanEditSettings']);
+            }
+            if (array_key_exists('membersCanSend', $data)) {
+                $group->setMembersCanSend((bool) $data['membersCanSend']);
+            }
+            if (array_key_exists('membersCanAddMembers', $data)) {
+                $group->setMembersCanAddMembers((bool) $data['membersCanAddMembers']);
+            }
+            if (array_key_exists('linkInviteEnabled', $data)) {
+                $group->setLinkInviteEnabled((bool) $data['linkInviteEnabled']);
+            }
+            if (array_key_exists('shareHistoryNewMembers', $data)) {
+                $group->setShareHistoryNewMembers((bool) $data['shareHistoryNewMembers']);
+            }
+            if (array_key_exists('communityId', $data)) {
+                $community = $data['communityId'] !== null && $data['communityId'] !== ''
+                    ? $this->em->getRepository(Conversation::class)->find((int) $data['communityId'])
+                    : null;
+                if ($community !== null && (!$community instanceof Conversation || $community->getType() !== Conversation::TYPE_COMMUNAUTE
+                    || $this->authorization->findParticipantRow($community, $user)?->getRole() !== ConversationParticipant::ROLE_MODERATEUR)) {
+                    throw new BadRequestHttpException('Communauté introuvable ou non administrée par vous.');
+                }
+                $group->setCommunity($community instanceof Conversation ? $community : null);
+            }
+        }
+        $group->setUpdatedAt(new \DateTimeImmutable());
         $this->em->flush();
 
         return new JsonResponse(['conversation' => $this->serializeConversation($group)]);
+    }
+
+    /** Réinitialise le lien d'invitation d'un groupe (administrateurs uniquement). */
+    #[Route('/api/messaging/groups/{id}/reset-link', name: 'api_messaging_group_reset_link', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function resetLink(int $id): JsonResponse
+    {
+        $group = $this->groupForModerator($id);
+        $group->setShareToken(bin2hex(random_bytes(16)));
+        $this->em->flush();
+
+        return new JsonResponse(['conversation' => $this->serializeConversation($group)]);
+    }
+
+    /** Quitte un groupe ou une communauté. Le dernier administrateur est transféré au membre le plus ancien. */
+    #[Route('/api/messaging/groups/{id}/leave', name: 'api_messaging_group_leave', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function leaveGroup(int $id): JsonResponse
+    {
+        $user = $this->requireUser();
+        $group = $this->em->getRepository(Conversation::class)->find($id);
+        if (!$group instanceof Conversation || !in_array($group->getType(), [Conversation::TYPE_GROUPE, Conversation::TYPE_COMMUNAUTE, Conversation::TYPE_DIFFUSION], true)) {
+            throw new NotFoundHttpException('Groupe introuvable.');
+        }
+        $row = $this->participantRow($group, (string) $user->getId());
+        if (!$row instanceof ConversationParticipant) {
+            throw new AccessDeniedHttpException('Vous ne participez pas à ce groupe.');
+        }
+        $wasModerator = $row->getRole() === ConversationParticipant::ROLE_MODERATEUR;
+        $group->removeParticipant($user);
+        $group->removeParticipantRow($row);
+        $this->em->remove($row);
+        if ($wasModerator) {
+            $successor = null;
+            foreach ($group->getParticipantRows() as $candidate) {
+                if ($successor === null || $candidate->getJoinedAt() < $successor->getJoinedAt()) {
+                    $successor = $candidate;
+                }
+            }
+            $successor?->setRole(ConversationParticipant::ROLE_MODERATEUR);
+        }
+        $group->setUpdatedAt(new \DateTimeImmutable());
+        $this->em->flush();
+
+        return new JsonResponse(['left' => true, 'groupId' => $id]);
     }
 
     /** Membres d'un groupe avec leur rôle. */
@@ -542,11 +656,26 @@ class MessagingGroupController extends AbstractController
         $items = [];
         foreach ($rows as $c) {
             if (!$c instanceof Conversation) continue;
-            $data = $this->serializeConversation($c);
             $row = $this->authorization->findParticipantRow($c, $user);
+            // Une liste de diffusion n'apparaît que chez son créateur : chaque
+            // destinataire reçoit les messages dans sa discussion directe.
+            if ($c->getType() === Conversation::TYPE_DIFFUSION
+                && $row?->getRole() !== ConversationParticipant::ROLE_MODERATEUR) {
+                continue;
+            }
+            $data = $this->serializeConversation($c);
             $data['estEpingle'] = $row?->isEstEpingle() ?? false;
             $data['updatedAt'] = $c->getUpdatedAt()?->format('c');
-            $data['dernierMessage'] = $c->getDernierMessage() ? [
+            // Historique non partagé : l'aperçu ne révèle pas les messages
+            // échangés avant l'arrivée du membre.
+            $dernier = $c->getDernierMessage();
+            $historyHidden = in_array($c->getType(), [Conversation::TYPE_GROUPE, Conversation::TYPE_COMMUNAUTE], true)
+                && !$c->isShareHistoryNewMembers()
+                && $row !== null
+                && $dernier !== null
+                && $dernier->getCreatedAt() !== null
+                && $dernier->getCreatedAt() < $row->getJoinedAt();
+            $data['dernierMessage'] = $dernier && !$historyHidden ? [
                 'id' => $c->getDernierMessage()->getId(),
                 'contenu' => $c->getDernierMessage()->getContenu(),
                 'typeMessage' => $c->getDernierMessage()->getTypeMessage(),
@@ -1015,6 +1144,12 @@ class MessagingGroupController extends AbstractController
             'groupIcon' => $c->getGroupIcon(),
             'groupDescription' => $c->getGroupDescription(),
             'approvalRequired' => $c->isApprovalRequired(),
+            'membersCanEditSettings' => $c->isMembersCanEditSettings(),
+            'membersCanSend' => $c->isMembersCanSend(),
+            'membersCanAddMembers' => $c->isMembersCanAddMembers(),
+            'linkInviteEnabled' => $c->isLinkInviteEnabled(),
+            'shareHistoryNewMembers' => $c->isShareHistoryNewMembers(),
+            'communityId' => $c->getCommunity()?->getId(),
             'myRole' => $myRow?->getRole() ?? null,
             'estMuet' => $myRow?->isEstMuet() ?? false,
             'estVerrouillee' => $myRow?->isVerrouillee() ?? false,
@@ -1098,7 +1233,7 @@ class MessagingGroupController extends AbstractController
     {
         $this->schemaSelfHeal->ensureWriteSchema('group.settings');
         $group = $this->em->getRepository(Conversation::class)->find($id);
-        if (!$group instanceof Conversation || !in_array($group->getType(), [Conversation::TYPE_GROUPE, Conversation::TYPE_COMMUNAUTE], true)) {
+        if (!$group instanceof Conversation || !in_array($group->getType(), [Conversation::TYPE_GROUPE, Conversation::TYPE_COMMUNAUTE, Conversation::TYPE_DIFFUSION], true)) {
             throw new NotFoundHttpException('Groupe introuvable.');
         }
         $user = $this->requireUser();

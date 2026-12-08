@@ -96,6 +96,24 @@ class MessagingAudienceController extends AbstractController
             $recipients = $this->allPlatformMembers();
         }
 
+        // Sélection explicite de destinataires (sous-ensemble de l'audience
+        // autorisée) : les identifiants hors audience sont ignorés.
+        $requested = $data['userIds'] ?? null;
+        if (is_array($requested) && $requested !== []) {
+            $allowedIds = [];
+            foreach ($recipients as $recipient) {
+                if ($recipient instanceof User) $allowedIds[(string) $recipient->getId()] = $recipient;
+            }
+            $selected = [];
+            foreach ($requested as $id) {
+                $candidate = $allowedIds[(string) $id] ?? null;
+                if ($candidate instanceof User) $selected[] = $candidate;
+            }
+            if ($selected !== []) {
+                $recipients = $selected;
+            }
+        }
+
         $conversation = $this->createConversation($user, $titre, Conversation::TYPE_DIFFUSION, 'Diffusion', null, $recipients, true);
 
         return new JsonResponse(['conversation' => $this->serialize($conversation)], 201);
