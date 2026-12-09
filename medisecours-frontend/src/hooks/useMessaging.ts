@@ -35,8 +35,8 @@ export interface ChatMessage {
   pinUntil?: string | null
   reactionSummary?: Array<{ emoji: string; count: number }>
   supprimePourTousAt?: string | null
-  messageParent?: { id: number; contenu: string | null; expediteur?: string } | null
-  expediteur: { id: string; nom?: string | null; prenom?: string | null; photoProfil?: string | null }
+  messageParent?: { id: number; contenu: string | null; expediteur?: string; expediteurId?: string | null; expediteurPhotoProfil?: string | null; telephone?: string | null } | null
+  expediteur: { id: string; nom?: string | null; prenom?: string | null; photoProfil?: string | null; telephone?: string | null }
   media?: {
     '@id'?: string
     contentUrl?: string

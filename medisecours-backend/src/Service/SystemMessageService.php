@@ -72,6 +72,7 @@ final class SystemMessageService
                             'nom' => $author->getNom(),
                             'prenom' => $author->getPrenom(),
                             'photoProfil' => $author->getPhotoProfil(),
+                            'telephone' => $author->getTelephone(),
                         ] : null,
                         'conversation' => '/api/conversations/' . $conversation->getId(),
                         'conversationId' => (string) $conversation->getId(),

@@ -18,6 +18,33 @@ const MARKERS: Marker[] = [
   { token: '_', wrap: (content, key) => <em key={key} className={styles.italic}>{content}</em> },
 ]
 
+const LINK_RE = /((?:https?:\/\/|www\.)[^\s<]+)|([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})|(\+\d{1,3}[\s().-]?\d[\d\s().-]{6,}\d|\b\d{2}(?:[\s.-]\d{2}){3,}\b|\b\d{9}\b)/gi
+
+function linkify(text: string, prefix: string): ReactNode[] {
+  const out: ReactNode[] = []
+  let last = 0
+  for (const match of text.matchAll(LINK_RE)) {
+    const start = match.index ?? 0
+    let token = match[0]
+    const trailing = /[.,;:!?]+$/.exec(token)?.[0] ?? ''
+    if (trailing) token = token.slice(0, -trailing.length)
+    if (start > last) out.push(<span key={`${prefix}-p-${out.length}`}>{text.slice(last, start)}</span>)
+    const key = `${prefix}-l-${out.length}`
+    if (match[2]) {
+      out.push(<a key={key} href={`mailto:${token}`} className={styles.emailLink}>{token}</a>)
+    } else if (match[3]) {
+      out.push(<a key={key} href={`tel:${token.replace(/[^\d+]/g, '')}`} className={styles.phoneLink}>{token}</a>)
+    } else {
+      const href = token.startsWith('www.') ? `https://${token}` : token
+      out.push(<a key={key} href={href} target="_blank" rel="noreferrer" className={styles.urlLink}>{token}</a>)
+    }
+    if (trailing) out.push(<span key={`${prefix}-tp-${out.length}`}>{trailing}</span>)
+    last = start + token.length + trailing.length
+  }
+  if (last < text.length) out.push(<span key={`${prefix}-p-${out.length}`}>{text.slice(last)}</span>)
+  return out.length ? out : [<span key={`${prefix}-plain`}>{text}</span>]
+}
+
 function parseInline(text: string, prefix: string): ReactNode[] {
   const nodes: ReactNode[] = []
   let buffer = ''
@@ -25,7 +52,7 @@ function parseInline(text: string, prefix: string): ReactNode[] {
 
   const flush = () => {
     if (!buffer) return
-    nodes.push(<span key={`${prefix}-t-${nodes.length}`}>{buffer}</span>)
+    nodes.push(...linkify(buffer, `${prefix}-t-${nodes.length}`))
     buffer = ''
   }
 

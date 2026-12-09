@@ -41,6 +41,7 @@ import WhatsAppChatIcon from './WhatsAppChatIcon'
 import InviteRelativeModal from './InviteRelativeModal'
 import DocumentSendModal from './DocumentSendModal'
 import GroupInfoPanel from './GroupInfoPanel'
+import MemberInfoModal from './MemberInfoModal'
 import QrInviteModal from './QrInviteModal'
 import MediaLibraryModal from './MediaLibraryModal'
 import PhotoEditorModal, { type EditedPhoto } from './PhotoEditorModal'
@@ -81,6 +82,11 @@ const SENDER_COLORS = ['#e11d48', '#1976d2', '#00897b', '#8e24aa', '#ef6c00', '#
 function senderColor(value: string) {
   const sum = value.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)
   return SENDER_COLORS[sum % SENDER_COLORS.length]
+}
+function displayPhone(raw?: string | null): string {
+  const value = String(raw ?? '').trim()
+  if (/^\+237\d{8}$/.test(value)) return `+237 ${value.slice(4)}`
+  return value
 }
 
 function presenceTime(value?: string | null): string {
@@ -132,6 +138,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [groupPanelSheet, setGroupPanelSheet] = useState<string | null>(null)
   const [infoPanelSheet, setInfoPanelSheet] = useState<string | null>(null)
   const [inviteGroupFor, setInviteGroupFor] = useState<any>(null)
+  const [memberInfoFor, setMemberInfoFor] = useState<any>(null)
   const [inviteRelativeOpen, setInviteRelativeOpen] = useState(false)
   const [documentToSend, setDocumentToSend] = useState<File | null>(null)
   const [joinToken, setJoinToken] = useState<string | null>(null)
@@ -992,6 +999,18 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     const reactions = (m.reactionSummary ?? m.payload?.reactions) as Array<{ emoji: string; count: number }> | undefined
     const isPinned = Boolean(m.pineAt)
     const highlighted = results.some((r) => r.id === m.id)
+    const senderParticipant = active?.participants?.find((p) => String(p.id) === String(m.expediteur?.id ?? ''))
+    const senderName = `${senderParticipant?.prenom ?? m.expediteur?.prenom ?? ''} ${senderParticipant?.nom ?? m.expediteur?.nom ?? ''}`.trim()
+    const senderPhone = displayPhone(senderParticipant?.telephone ?? m.expediteur?.telephone)
+    const parent = m.messageParent
+    const parentIsMe = Boolean(parent?.expediteurId && String(parent.expediteurId) === meId)
+    const parentName = parentIsMe ? t('messaging.you', 'Vous') : String(parent?.expediteur ?? '')
+    const parentColor = parentIsMe ? '#00a884' : senderColor(String(parent?.expediteurId ?? parentName))
+    const parentLabel = activeIsGroup && !parentIsMe && parentName ? `~ ${parentName}` : parentName
+    const scrollToParent = () => {
+      if (!parent?.id) return
+      document.getElementById(`msg-${parent.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
 
     useEffect(() => {
       if (m.typeMessage !== 'SONDAGE') return
@@ -1050,7 +1069,13 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       <div id={`msg-${m.id}`} className={`${styles.bubbleRow} ${mine ? styles.out : styles.in}`}>
         {activeIsGroup && !mine && (
           <span className={styles.bubbleAvatar}>
-            {showAvatar && <UserAvatar user={m.expediteur as any} size={28} />}
+            {showAvatar && (
+              <button type="button" className={styles.bubbleAvatarBtn}
+                title={t('messaging.message', 'Message')}
+                onClick={() => void openContactChat(senderParticipant ?? m.expediteur)}>
+                <UserAvatar user={(senderParticipant ?? m.expediteur) as any} size={28} />
+              </button>
+            )}
           </span>
         )}
         <div className={`${styles.bubble} ${mine ? styles.out : styles.in} ${deleted ? styles.deleted : ''} ${highlighted ? styles.accent : ''} ${isPinned ? styles.pinned : ''} ${importantIds.includes(m.id) ? styles.important : ''} ${Array.isArray(m.payload?.gallery) ? styles.bubbleGallery : ''} ${m.typeMessage === 'SONDAGE' ? styles.bubblePoll : ''}`}
@@ -1100,14 +1125,21 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             </div>
           )}
 
-          {activeIsGroup && !mine && (
-            <span className={styles.senderNameIn} style={{ color: senderColor(String(m.expediteur?.id ?? m.expediteur?.prenom ?? '')) }}>
-              {`${m.expediteur?.prenom ?? ''} ${m.expediteur?.nom ?? ''}`.trim() || t('messaging.unknown', 'Inconnu')}
+          {activeIsGroup && !mine && showAvatar && (
+            <span className={styles.senderNameRow}>
+              <button type="button" className={styles.senderNameBtn} style={{ color: senderColor(String(m.expediteur?.id ?? senderName)) }}
+                onClick={() => setMemberInfoFor(senderParticipant ?? m.expediteur)}>
+                ~ {senderName || t('messaging.unknown', 'Inconnu')}
+              </button>
+              {senderPhone && <span className={styles.senderPhone}>{senderPhone}</span>}
             </span>
           )}
           {m.messageParent && (
-            <div className={styles.quoteBox}>
-              <strong className={styles.quoteAuthor}>{m.messageParent.expediteur || ''}</strong>
+            <div className={styles.quoteBox} style={{ borderLeftColor: parentColor }} onClick={scrollToParent} title={t('messaging.jumpToOriginal', 'Aller au message original')}>
+              <span className={styles.quoteHead}>
+                <strong className={styles.quoteAuthor} style={{ color: parentColor }}>{parentLabel}</strong>
+                {activeIsGroup && !parentIsMe && parent?.telephone && <span className={styles.quotePhone}>{displayPhone(parent.telephone)}</span>}
+              </span>
               <div className={styles.quoteText}>{m.messageParent.contenu}</div>
             </div>
           )}
@@ -1162,13 +1194,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             const mine: number[] = poll?.myOptions ?? (poll?.myOption !== null && poll?.myOption !== undefined ? [poll.myOption] : [])
             const byIndex = new Map<number, any[]>()
             for (const o of (voterLists[m.id]?.options ?? [])) byIndex.set(o.index, o.voters ?? [])
-            const author = `${m.expediteur?.prenom ?? ''} ${m.expediteur?.nom ?? ''}`.trim()
             return (
               <div style={{ width: '100%' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                  <UserAvatar user={m.expediteur as any} size={28} />
-                  <strong style={{ fontSize: 12.5, color: '#e11d48' }}>{author || t('messaging.unknown', 'Inconnu')}</strong>
-                </div>
                 <strong style={{ fontSize: 15, color: '#111b21', display: 'block', marginBottom: 4 }}>
                   <MentionText text={String(m.payload.question ?? '')} mentions={[]} query={chatSearchOpen ? chatSearch : ''} />
                 </strong>
@@ -1768,13 +1795,6 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               </button>
             )}
 
-            {(active.type === 'GROUPE' || active.type === 'COMMUNAUTE') && (active as any).shareUrl && (
-              <button onClick={() => setInviteGroupFor(active)}
-                style={{ position: 'absolute', right: 22, bottom: showJump ? 138 : 86, zIndex: 5, padding: '7px 12px', borderRadius: 18, border: 'none', background: '#fff', color: '#00a884', boxShadow: '0 3px 12px rgba(0,0,0,.12)', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-                <UserPlus size={15} /> {t('messaging.groupInfo.invite', 'Inviter au groupe')}
-              </button>
-            )}
-
             {!peerBlocked && active.ephemeralSeconds ? (
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '6px 14px', background: '#e7f6ec', color: '#075e54', fontSize: 12.5 }}>
                 <Timer size={14} />
@@ -2218,6 +2238,16 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         />
       )}
       {inviteGroupFor && <QrInviteModal group={inviteGroupFor} onClose={() => setInviteGroupFor(null)} />}
+      {memberInfoFor && (
+        <MemberInfoModal
+          member={memberInfoFor}
+          presenceLabel={presenceLabel(memberInfoFor)}
+          commonGroups={conversations.filter((c) => c.id !== activeId && (['GROUPE', 'COMMUNAUTE', 'EQUIPE_SOINS'].includes(c.type ?? '') || (c.participants?.length ?? 0) > 2) && (c.participants ?? []).some((p) => String(p.id) === String(memberInfoFor.id)))}
+          onClose={() => setMemberInfoFor(null)}
+          onMessage={(member) => { setMemberInfoFor(null); void openContactChat(member) }}
+          onOpenConversation={(id) => { setMemberInfoFor(null); setActiveId(id); setMobileChat(true) }}
+        />
+      )}
       {groupDraft && (
         <CreateGroupModal
           initial={groupDraft.contacts}

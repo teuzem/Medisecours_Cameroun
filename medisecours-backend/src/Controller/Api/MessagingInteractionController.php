@@ -485,6 +485,7 @@ class MessagingInteractionController extends AbstractController
                     'nom' => $expediteur?->getNom(),
                     'prenom' => $expediteur?->getPrenom(),
                     'photoProfil' => $expediteur?->getPhotoProfil(),
+                    'telephone' => $expediteur?->getTelephone(),
                 ],
                 'media' => $media !== null ? [
                     '@id' => $media->getId() ? '/api/media/' . $media->getId() : null,
@@ -497,6 +498,9 @@ class MessagingInteractionController extends AbstractController
                     'id' => $parent->getId(),
                     'contenu' => $parent->getContenu(),
                     'expediteur' => trim((string) ($parentExpediteur?->getPrenom() ?? '') . ' ' . (string) ($parentExpediteur?->getNom() ?? '')) ?: null,
+                    'expediteurId' => $parentExpediteur ? (string) $parentExpediteur->getId() : null,
+                    'expediteurPhotoProfil' => $parentExpediteur?->getPhotoProfil(),
+                    'telephone' => $parentExpediteur?->getTelephone(),
                 ] : null,
             ];
         }

@@ -5,3 +5,7 @@
 .quote { margin: 4px 0; padding: 2px 0 2px 10px; border-left: 3px solid #00a884; color: inherit; }
 .list { margin: 4px 0; padding-left: 22px; list-style: disc; }
 .list ol { list-style: decimal; }
+.phoneLink { color: #008069; font-weight: 700; text-decoration: none; }
+.phoneLink:hover { text-decoration: underline; }
+.emailLink { color: #00a884; text-decoration: underline; }
+.urlLink { color: #00a884; text-decoration: underline; word-break: break-all; }
