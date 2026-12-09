@@ -266,6 +266,17 @@ class MessagingGroupController extends AbstractController
             }
 
             $icon = (string) ($data['icon'] ?? '');
+            // Rattachement à une communauté (groupe créé depuis la communauté).
+            $parentCommunity = null;
+            if (!empty($data['communityId']) && $type === Conversation::TYPE_GROUPE) {
+                $candidate = $this->em->getRepository(Conversation::class)->find((int) $data['communityId']);
+                if ($candidate instanceof Conversation && $candidate->getType() === Conversation::TYPE_COMMUNAUTE
+                    && $this->authorization->findParticipantRow($candidate, $creator) !== null) {
+                    $parentCommunity = $candidate;
+                } else {
+                    throw new BadRequestHttpException('Communauté introuvable ou non administrée par vous.');
+                }
+            }
             $conversation = (new Conversation())
                 ->setType($type)
                 ->setTitre($titre)
@@ -276,7 +287,9 @@ class MessagingGroupController extends AbstractController
                 ->setGroupDescription($this->text($data['description'] ?? null, 600))
                 ->setApprovalRequired((bool) ($data['approvalRequired'] ?? false))
                 ->setMembersCanEditSettings((bool) ($data['membersCanEditSettings'] ?? true))
-                ->setMembersCanSend((bool) ($data['membersCanSend'] ?? true))
+                // Une communauté est un canal d'annonces : seuls les admins y écrivent.
+                ->setMembersCanSend((bool) ($data['membersCanSend'] ?? $type !== Conversation::TYPE_COMMUNAUTE))
+                ->setCommunity($parentCommunity)
                 ->setMembersCanAddMembers((bool) ($data['membersCanAddMembers'] ?? true))
                 ->setLinkInviteEnabled((bool) ($data['linkInviteEnabled'] ?? true))
                 ->setShareHistoryNewMembers((bool) ($data['shareHistoryNewMembers'] ?? true))
@@ -648,6 +661,103 @@ class MessagingGroupController extends AbstractController
         }
 
         return new JsonResponse(['left' => true, 'groupId' => $id]);
+    }
+
+    /** Renomme une liste de diffusion (son créateur uniquement). */
+    #[Route('/api/messaging/broadcasts/{id}', name: 'api_messaging_broadcast_rename', methods: ['PATCH'], requirements: ['id' => '\d+'])]
+    public function renameBroadcast(int $id, Request $request): JsonResponse
+    {
+        $broadcast = $this->broadcastForModerator($id);
+        $titre = trim((string) ($request->toArray()['titre'] ?? ''));
+        if ($titre === '' || mb_strlen($titre) > 120) {
+            throw new BadRequestHttpException('Le nom de la liste est invalide.');
+        }
+        $broadcast->setTitre($titre)->setUpdatedAt(new \DateTimeImmutable());
+        $this->em->flush();
+
+        return new JsonResponse(['conversation' => $this->serializeConversation($broadcast)]);
+    }
+
+    /** Ajoute ou retire des destinataires d'une liste de diffusion. */
+    #[Route('/api/messaging/broadcasts/{id}/recipients', name: 'api_messaging_broadcast_recipients', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function updateBroadcastRecipients(int $id, Request $request): JsonResponse
+    {
+        $broadcast = $this->broadcastForModerator($id);
+        $data = $request->toArray();
+        $addIds = is_array($data['addUserIds'] ?? null) ? $data['addUserIds'] : [];
+        $removeIds = is_array($data['removeUserIds'] ?? null) ? $data['removeUserIds'] : [];
+        $user = $this->requireUser();
+
+        foreach ($removeIds as $removeId) {
+            $row = $this->participantRow($broadcast, (string) $removeId);
+            if ($row instanceof ConversationParticipant && (string) ($row->getUser()?->getId() ?? '') !== (string) $user->getId()) {
+                $target = $row->getUser();
+                if ($target instanceof User) {
+                    $broadcast->removeParticipant($target);
+                }
+                $broadcast->removeParticipantRow($row);
+                $this->em->remove($row);
+            }
+        }
+
+        $centre = $this->resolveCentre($user, $request);
+        $allowedIds = [];
+        foreach ($this->allowedContacts($user, $centre) as $candidate) {
+            $allowedIds[(string) $candidate->getId()] = $candidate;
+        }
+        $added = 0;
+        foreach ($addIds as $addId) {
+            $target = $allowedIds[(string) $addId] ?? null;
+            if (!$target instanceof User || $broadcast->getParticipants()->contains($target)) {
+                continue;
+            }
+            $broadcast->addParticipant($target);
+            $newRow = (new ConversationParticipant())
+                ->setConversation($broadcast)
+                ->setUser($target)
+                ->setRole(ConversationParticipant::ROLE_OBSERVATEUR)
+                ->setPeutEcrire(false)
+                ->setEstObservateur(true);
+            $broadcast->addParticipantRow($newRow);
+            $this->em->persist($newRow);
+            $added++;
+        }
+        $broadcast->setUpdatedAt(new \DateTimeImmutable());
+        $this->em->flush();
+
+        return new JsonResponse(['conversation' => $this->serializeConversation($broadcast), 'added' => $added]);
+    }
+
+    /** Supprime une liste de diffusion pour son créateur. */
+    #[Route('/api/messaging/broadcasts/{id}', name: 'api_messaging_broadcast_delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]
+    public function deleteBroadcast(int $id): JsonResponse
+    {
+        $broadcast = $this->broadcastForModerator($id);
+        $user = $this->requireUser();
+        $row = $this->participantRow($broadcast, (string) $user->getId());
+        if ($row instanceof ConversationParticipant) {
+            $broadcast->removeParticipant($user);
+            $broadcast->removeParticipantRow($row);
+            $this->em->remove($row);
+            $this->em->flush();
+        }
+
+        return new JsonResponse(['deleted' => true, 'broadcastId' => $id]);
+    }
+
+    private function broadcastForModerator(int $id): Conversation
+    {
+        $broadcast = $this->em->getRepository(Conversation::class)->find($id);
+        if (!$broadcast instanceof Conversation || $broadcast->getType() !== Conversation::TYPE_DIFFUSION) {
+            throw new NotFoundHttpException('Liste de diffusion introuvable.');
+        }
+        $user = $this->requireUser();
+        $row = $this->authorization->findParticipantRow($broadcast, $user);
+        if (!$row instanceof ConversationParticipant || $row->getRole() !== ConversationParticipant::ROLE_MODERATEUR) {
+            throw new AccessDeniedHttpException('Seul le créateur de la liste peut la modifier.');
+        }
+
+        return $broadcast;
     }
 
     /** Membres d'un groupe avec leur rôle. */

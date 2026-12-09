@@ -58,6 +58,9 @@ class MessagingAudienceController extends AbstractController
             ? $this->allPlatformMembers()
             : $this->centreMembers($centre);
         $conversation = $this->createConversation($user, $titre, Conversation::TYPE_COMMUNAUTE, 'Communauté', $centre, $recipients, false);
+        // Canal d'annonces de la communauté : seuls les administrateurs écrivent.
+        $conversation->setMembersCanSend(false);
+        $this->em->flush();
 
         return new JsonResponse(['conversation' => $this->serialize($conversation)], 201);
     }

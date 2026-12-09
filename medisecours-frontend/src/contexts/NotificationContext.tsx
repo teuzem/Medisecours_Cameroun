@@ -489,6 +489,14 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   // Le compteur unread est mis à jour immédiatement par l'événement WebSocket.
   useWebSocket(user?.id || '', token || '', {
     onConnected: () => {
+      // Resynchronisation complète après (re)connexion : les messages,
+      // discussions, compteurs et notifications manqués pendant la coupure
+      // reviennent sans rechargement de page.
+      globalMutate((key: unknown) => typeof key === 'string'
+        && (key.startsWith('/api/messaging/conversations') || key.startsWith('/api/messaging/counters') || key.startsWith('/api/messages'))
+      )
+      globalMutate(UNREAD_NOTIFICATIONS_KEY); globalMutate(MESSAGING_COUNTERS_KEY)
+      globalMutate(NOTIFICATIONS_KEY); globalMutate(UNREAD_MESSAGES_KEY)
       void api.get('/api/sos/actives').then((response) => {
         const alertes = response.data?.alertes ?? []
         if (Array.isArray(alertes) && alertes.some((a: any) => a.sireneActive)) {
@@ -581,6 +589,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       globalMutate((key: unknown) => typeof key === 'string' && (key.startsWith('/api/messages?') || key.includes('/messages?page=')))
     },
     onUserOnline: (payload: any) => {
+      messageHandlers.current.forEach((h) => h({ _type: 'user_online', ...payload }))
       if (payload?.userId) {
         setOnlineUsers(prev => {
           const next = new Set(prev)
@@ -590,6 +599,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       }
     },
     onUserOffline: (payload: any) => {
+      messageHandlers.current.forEach((h) => h({ _type: 'user_offline', ...payload }))
       if (payload?.userId) {
         setOnlineUsers(prev => {
           const next = new Set(prev)

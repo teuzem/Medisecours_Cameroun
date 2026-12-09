@@ -67,6 +67,9 @@ type Props = {
   onChanged: () => void
   communities: ChatConversation[]
   initialSheet?: string | null
+  communityGroups?: ChatConversation[]
+  onCreateSubgroup?: () => void
+  onOpenConversation?: (id: number) => void
 }
 
 export default function GroupInfoPanel(props: Props) {
@@ -211,7 +214,12 @@ export default function GroupInfoPanel(props: Props) {
   }, [conversation.id, props])
 
   const saveBasic = () => void run(async () => {
-    await patchSettings({ titre: titre.trim(), groupDescription: description })
+    if (isBroadcast) {
+      await api.patch(`/api/messaging/broadcasts/${conversation.id}`, { titre: titre.trim() })
+      props.onChanged()
+    } else {
+      await patchSettings({ titre: titre.trim(), groupDescription: description })
+    }
     toast.success(t('messaging.groupInfo.saved', 'Réglages du groupe enregistrés.'))
     return true
   })
@@ -341,7 +349,7 @@ export default function GroupInfoPanel(props: Props) {
           )}
           <div className={gstyles.nameRow} style={{ marginTop: 16 }}>
             <h3 className={`${styles.contactName} ${gstyles.groupNameText}`} style={{ margin: 0 }}>{groupName}</h3>
-            {canEditBasic && !isBroadcast && (
+            {((canEditBasic && !isBroadcast) || (isBroadcast && isAdmin)) && (
               <button type="button" className={styles.closeBtn} aria-label={t('messaging.groupInfo.editName', 'Modifier le nom')}
                 onClick={() => { setTitre(groupName); openSheet('editName') }}>
                 <Pencil size={18} className={gstyles.editPencil} />
@@ -402,6 +410,12 @@ export default function GroupInfoPanel(props: Props) {
             <span className={styles.rowBody}><span className={styles.rowLabel}>{t('messaging.groupInfo.addMember', 'Ajouter un membre')}</span></span>
           </button>
         )}
+        {isBroadcast && isAdmin && (
+          <button type="button" className={styles.row} onClick={() => { setPicked([]); openSheet('addMembers') }}>
+            <span className={gstyles.greenAddIcon}><UserPlus size={22} /></span>
+            <span className={styles.rowBody}><span className={styles.rowLabel}>{t('messaging.groupInfo.addRecipients', 'Ajouter des destinataires')}</span></span>
+          </button>
+        )}
         {!isBroadcast && (
           <button type="button" className={styles.row} onClick={() => openSheet('emailInvite')}>
             <span className={gstyles.greenAddIcon}><Mail size={22} /></span>
@@ -428,6 +442,23 @@ export default function GroupInfoPanel(props: Props) {
         )}
 
         {isAdmin && !isBroadcast && row(<History size={22} />, t('messaging.groupInfo.memberChanges', 'Voir les modifications apportées aux membres'), undefined, () => openSheet('history'))}
+
+        {isCommunity && (
+          <>
+            <div className={styles.sectionLabel}>{t('messaging.groupInfo.communityGroups', 'Groupes de la communauté')}</div>
+            {(props.communityGroups ?? []).map((child) => (
+              <button key={child.id} type="button" className={styles.groupRow} onClick={() => props.onOpenConversation?.(child.id)}>
+                <UserAvatar user={child as any} size={48} variant="group" />
+                <span className={styles.groupBody}>
+                  <span className={styles.groupName}>{child.titre || t('messaging.group', 'Groupe')}</span>
+                  <span className={styles.groupPreview}>{child.participants?.length ?? 0} {t('messaging.members', 'membres')}</span>
+                </span>
+              </button>
+            ))}
+            {(props.communityGroups ?? []).length === 0 && <p className={styles.sheetText}>{t('messaging.groupInfo.noCommunityGroups', 'Aucun groupe rattaché pour le moment.')}</p>}
+            {isAdmin && row(<UserPlus size={22} />, t('messaging.groupInfo.createGroupInCommunity', 'Créer un groupe'), t('messaging.groupInfo.createGroupInCommunityDesc', 'Créez un groupe rattaché à cette communauté.'), props.onCreateSubgroup)}
+          </>
+        )}
 
         <div className={styles.divider} />
         <div className={styles.sectionLabel}>{t('messaging.groupInfo.mediaSection', 'Médias')}</div>
@@ -462,6 +493,7 @@ export default function GroupInfoPanel(props: Props) {
         <div className={styles.divider} />
         {row(<CircleMinus size={22} />, t('messaging.clearChat', 'Effacer la discussion'), undefined, () => openSheet('confirmClear'), true, true)}
         {!isBroadcast && row(<Ban size={22} />, isCommunity ? t('messaging.groupInfo.leaveCommunity', 'Quitter la communauté') : t('messaging.groupInfo.leaveGroup', 'Quitter le groupe'), undefined, () => openSheet('confirmLeave'), true)}
+        {isBroadcast && isAdmin && row(<Trash2 size={22} />, t('messaging.groupInfo.deleteBroadcast', 'Supprimer la liste de diffusion'), undefined, () => openSheet('confirmDelete'), true, true)}
         {row(<Flag size={22} />, isBroadcast ? t('messaging.groupInfo.reportList', 'Signaler la liste') : isCommunity ? t('messaging.groupInfo.reportCommunity', 'Signaler la communauté') : t('messaging.groupInfo.reportGroup', 'Signaler le groupe'), undefined, () => openSheet('report'), true, true)}
         <p className={gstyles.footerNote}>
           {createdDate
@@ -683,9 +715,15 @@ export default function GroupInfoPanel(props: Props) {
               <button type="button" className={styles.btnGhost} onClick={closeSheet}>{t('messaging.cancel', 'Annuler')}</button>
               <button type="button" className={styles.btnPrimary} disabled={busy || picked.length === 0}
                 onClick={() => void run(async () => {
-                  await api.post(`/api/messaging/groups/${conversation.id}/members`, { userIds: picked })
-                  await load(); props.onChanged()
-                  toast.success(t('messaging.groupInfo.membersAdded', 'Membres ajoutés.'))
+                  if (isBroadcast) {
+                    await api.post(`/api/messaging/broadcasts/${conversation.id}/recipients`, { addUserIds: picked })
+                    props.onChanged()
+                    toast.success(t('messaging.groupInfo.recipientsAdded', 'Destinataires ajoutés.'))
+                  } else {
+                    await api.post(`/api/messaging/groups/${conversation.id}/members`, { userIds: picked })
+                    await load(); props.onChanged()
+                    toast.success(t('messaging.groupInfo.membersAdded', 'Membres ajoutés.'))
+                  }
                   return true
                 })}>
                 {t('messaging.add', 'Ajouter')}
@@ -703,13 +741,15 @@ export default function GroupInfoPanel(props: Props) {
             <button type="button" className={styles.sheetRow} onClick={() => { closeSheet(); props.onMessageUser(selectedMember.id) }}>
               <Send size={20} /> {t('messaging.groupInfo.messageMember', 'Envoyer un message')}
             </button>
-            <button type="button" className={styles.sheetRow} disabled={busy}
-              onClick={() => void run(async () => { await setRole(selectedMember.id, selectedMember.role === 'MODERATEUR' ? 'MEMBRE' : 'MODERATEUR'); return true })}>
-              <ShieldCheck size={20} /> {selectedMember.role === 'MODERATEUR' ? t('messaging.groupInfo.demoteAdmin', 'Rétrograder administrateur') : t('messaging.groupInfo.promote', 'Promouvoir administrateur')}
-            </button>
+            {!isBroadcast && (
+              <button type="button" className={styles.sheetRow} disabled={busy}
+                onClick={() => void run(async () => { await setRole(selectedMember.id, selectedMember.role === 'MODERATEUR' ? 'MEMBRE' : 'MODERATEUR'); return true })}>
+                <ShieldCheck size={20} /> {selectedMember.role === 'MODERATEUR' ? t('messaging.groupInfo.demoteAdmin', 'Rétrograder administrateur') : t('messaging.groupInfo.promote', 'Promouvoir administrateur')}
+              </button>
+            )}
             <button type="button" className={`${styles.sheetRow} ${styles.sheetRowDanger}`} disabled={busy}
               onClick={() => void run(async () => { await removeMember(selectedMember.id); return true })}>
-              <Trash2 size={20} /> {t('messaging.groupInfo.removeMember', 'Retirer du groupe')}
+              <Trash2 size={20} /> {isBroadcast ? t('messaging.groupInfo.removeRecipient', 'Retirer de la liste') : t('messaging.groupInfo.removeMember', 'Retirer du groupe')}
             </button>
             {error && <p className={styles.errorText}>{error}</p>}
             <div className={styles.sheetActions}><button type="button" className={styles.btnGhost} onClick={closeSheet}>{t('messaging.cancel', 'Annuler')}</button></div>
@@ -1002,8 +1042,8 @@ export default function GroupInfoPanel(props: Props) {
         <div className={styles.sheetBackdrop} onClick={closeSheet}>
           <div className={styles.sheet} onClick={(e) => e.stopPropagation()} role="alertdialog" aria-modal="true">
             <div className={styles.sheetHandle} />
-            <h3 className={styles.sheetTitle}>{t('messaging.deleteChat', 'Supprimer la discussion')}</h3>
-            <p className={styles.sheetText}>{t('messaging.deleteChatConfirm', 'La discussion sera supprimée de votre liste.')}</p>
+            <h3 className={styles.sheetTitle}>{isBroadcast ? t('messaging.groupInfo.deleteBroadcast', 'Supprimer la liste de diffusion') : t('messaging.deleteChat', 'Supprimer la discussion')}</h3>
+            <p className={styles.sheetText}>{isBroadcast ? t('messaging.groupInfo.deleteBroadcastConfirm', 'La liste de diffusion sera supprimée de votre compte. Les messages déjà envoyés restent dans les discussions de chaque destinataire.') : t('messaging.deleteChatConfirm', 'La discussion sera supprimée de votre liste.')}</p>
             {error && <p className={styles.errorText}>{error}</p>}
             <div className={styles.sheetActions}>
               <button type="button" className={styles.btnGhost} onClick={closeSheet}>{t('messaging.cancel', 'Annuler')}</button>

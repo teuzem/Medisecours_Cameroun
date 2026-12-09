@@ -17,7 +17,7 @@ const MAX_TARGET_USERS = 1000
 const AUTH_TIMEOUT_MS = 10_000
 const HEARTBEAT_INTERVAL_MS = 30_000
 const ALLOWED_ORIGINS = new Set(
-  (process.env.WS_ALLOWED_ORIGINS || 'http://localhost:3000,http://127.0.0.1:3000')
+  (process.env.WS_ALLOWED_ORIGINS || 'http://localhost:3000,http://127.0.0.1:3000,http://localhost:8080,http://127.0.0.1:8080')
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),
@@ -57,10 +57,24 @@ const ALLOWED_EVENTS = new Set([
   'message.edited',
   'message.deleted',
   'message.reaction',
+  'message.pinned',
+  'message.unpinned',
+  'poll.updated',
+  'poll_voted',
   'typing',
   'presence',
   'call.signal',
   'call.ended',
+  'conversation.updated',
+  'conversation.ephemeral',
+  'consultation_arrived',
+  'consultation_hospitalisee',
+  'consultation_cancelled',
+  'device_connected',
+  'sos_prise_en_charge',
+  'sos_cloturee',
+  'sos_relayee',
+  'sos_verifiee',
 ])
 
 if (!PUBLISH_SECRET || PUBLISH_SECRET.length < 32) {

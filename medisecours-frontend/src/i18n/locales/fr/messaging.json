@@ -592,7 +592,16 @@
       "membersAdded": "Membres ajoutés.",
       "myTag": "Votre étiquette de membre",
       "myTagHint": "L’étiquette s’affiche sous votre nom pour les membres de ce groupe uniquement.",
-      "myTagPlaceholder": "Ex. : coordinatrice du projet"
+      "myTagPlaceholder": "Ex. : coordinatrice du projet",
+      "addRecipients": "Ajouter des destinataires",
+      "recipientsAdded": "Destinataires ajoutés.",
+      "removeRecipient": "Retirer de la liste",
+      "communityGroups": "Groupes de la communauté",
+      "noCommunityGroups": "Aucun groupe rattaché pour le moment.",
+      "createGroupInCommunity": "Créer un groupe",
+      "createGroupInCommunityDesc": "Créez un groupe rattaché à cette communauté.",
+      "deleteBroadcast": "Supprimer la liste de diffusion",
+      "deleteBroadcastConfirm": "La liste de diffusion sera supprimée de votre compte. Les messages déjà envoyés restent dans les discussions de chaque destinataire."
     },
     "save": "Enregistrer",
     "groupJoinPending": "Demande envoyée aux administrateurs.",

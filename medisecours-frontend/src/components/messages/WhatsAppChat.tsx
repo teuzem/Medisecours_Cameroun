@@ -41,7 +41,6 @@ import WhatsAppChatIcon from './WhatsAppChatIcon'
 import InviteRelativeModal from './InviteRelativeModal'
 import DocumentSendModal from './DocumentSendModal'
 import GroupInfoPanel from './GroupInfoPanel'
-import MemberInfoModal from './MemberInfoModal'
 import QrInviteModal from './QrInviteModal'
 import MediaLibraryModal from './MediaLibraryModal'
 import PhotoEditorModal, { type EditedPhoto } from './PhotoEditorModal'
@@ -138,7 +137,6 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [groupPanelSheet, setGroupPanelSheet] = useState<string | null>(null)
   const [infoPanelSheet, setInfoPanelSheet] = useState<string | null>(null)
   const [inviteGroupFor, setInviteGroupFor] = useState<any>(null)
-  const [memberInfoFor, setMemberInfoFor] = useState<any>(null)
   const [inviteRelativeOpen, setInviteRelativeOpen] = useState(false)
   const [documentToSend, setDocumentToSend] = useState<File | null>(null)
   const [joinToken, setJoinToken] = useState<string | null>(null)
@@ -226,7 +224,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const muted = activeId !== null && mutedIds.includes(activeId)
   const [filterCounts, setFilterCounts] = useState<Record<string, number>>({ toutes: 0, nonlues: 0, favoris: 0, groupes: 0 })
   const [showNewConversation, setShowNewConversation] = useState(false)
-  const [groupDraft, setGroupDraft] = useState<{ contacts: any[]; community: boolean } | null>(null)
+  const [groupDraft, setGroupDraft] = useState<{ contacts: any[]; community: boolean; communityId?: number | null } | null>(null)
   const [canCreateGroup, setCanCreateGroup] = useState(role !== 'patient')
   const [recording, setRecording] = useState(false)
   const [recordSeconds, setRecordSeconds] = useState(0)
@@ -277,7 +275,12 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     return new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date)
   }, [t])
 
-  const isOnline = useCallback((person: any) => Boolean(person?.estEnLigne) || Boolean(person?.id && onlineUsers.has(String(person.id))), [onlineUsers])
+  const [presenceOverride, setPresenceOverride] = useState<Record<string, boolean>>({})
+  const isOnline = useCallback((person: any) => {
+    const id = person?.id ? String(person.id) : ''
+    if (id && presenceOverride[id] !== undefined) return presenceOverride[id]
+    return Boolean(person?.estEnLigne) || Boolean(id && onlineUsers.has(id))
+  }, [onlineUsers, presenceOverride])
 
   const presenceLabel = useCallback((person: any) => {
     if (isOnline(person)) return t('messaging.online', 'En ligne')
@@ -308,7 +311,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   }
 
   const openContactChat = async (contact: any) => {
-    if (!contact?.id) return
+    if (!contact?.id) return null
     try {
       const r = await api.post('/api/messaging/direct', { userId: contact.id })
       const conversation = r.data?.conversation
@@ -317,8 +320,19 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       setActiveId(conversation.id)
       setMobileChat(true)
       await refresh()
+      return conversation
     } catch (e: any) {
       notify?.(e?.response?.data?.detail ?? t('messaging.error', 'Une erreur est survenue.'), 'error')
+      return null
+    }
+  }
+
+  /** Ouvre le panneau profil complet du membre (celui des discussions directes). */
+  const openMemberProfile = async (member: any) => {
+    const conversation = await openContactChat(member)
+    if (conversation) {
+      setGroupInfoOpen(false)
+      setInfoOpen(true)
     }
   }
 
@@ -653,6 +667,14 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   }, [conversations])
 
   useEffect(() => subscribeToMessages((p: any) => {
+    if (p?._type === 'user_online' && p?.userId) {
+      setPresenceOverride((s) => ({ ...s, [String(p.userId)]: true }))
+      return
+    }
+    if (p?._type === 'user_offline' && p?.userId) {
+      setPresenceOverride((s) => ({ ...s, [String(p.userId)]: false }))
+      return
+    }
     if (p?.event === 'typing' || p?._type === 'typing') {
       const cid = Number(p.conversationId)
       if (cid && p.isTyping) {
@@ -1128,7 +1150,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           {activeIsGroup && !mine && showAvatar && (
             <span className={styles.senderNameRow}>
               <button type="button" className={styles.senderNameBtn} style={{ color: senderColor(String(m.expediteur?.id ?? senderName)) }}
-                onClick={() => setMemberInfoFor(senderParticipant ?? m.expediteur)}>
+                onClick={() => void openMemberProfile(senderParticipant ?? m.expediteur)}>
                 ~ {senderName || t('messaging.unknown', 'Inconnu')}
               </button>
               {senderPhone && <span className={styles.senderPhone}>{senderPhone}</span>}
@@ -1661,10 +1683,13 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             onToggleConversationList={toggleListMembership}
             onCreateList={createChatList}
             onMessageUser={(userId) => { setGroupInfoOpen(false); void openContactChat({ id: userId }) }}
-            onDuplicate={() => { setGroupInfoOpen(false); setGroupDraft({ contacts: (active.participants ?? []).filter((p) => String(p.id) !== meId), community: active.type === 'COMMUNAUTE' }) }}
+            onDuplicate={() => { setGroupInfoOpen(false); setGroupDraft({ contacts: (active.participants ?? []).filter((p) => String(p.id) !== meId), community: false, communityId: (active as any).communityId ?? (active.type === 'COMMUNAUTE' ? active.id : null) }) }}
             onSendLink={(text) => { void sendMessage(active.id, text) }}
             onChanged={() => { void loadFilters(); refresh() }}
             communities={conversations.filter((c) => c.type === 'COMMUNAUTE')}
+            communityGroups={conversations.filter((c) => (c as any).communityId === active.id)}
+            onCreateSubgroup={() => { setGroupInfoOpen(false); setGroupDraft({ contacts: [], community: false, communityId: active.id }) }}
+            onOpenConversation={(id) => { setGroupInfoOpen(false); setActiveId(id); setMobileChat(true) }}
           />
         ) : (
           <>
@@ -2238,20 +2263,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         />
       )}
       {inviteGroupFor && <QrInviteModal group={inviteGroupFor} onClose={() => setInviteGroupFor(null)} />}
-      {memberInfoFor && (
-        <MemberInfoModal
-          member={memberInfoFor}
-          presenceLabel={presenceLabel(memberInfoFor)}
-          commonGroups={conversations.filter((c) => c.id !== activeId && (['GROUPE', 'COMMUNAUTE', 'EQUIPE_SOINS'].includes(c.type ?? '') || (c.participants?.length ?? 0) > 2) && (c.participants ?? []).some((p) => String(p.id) === String(memberInfoFor.id)))}
-          onClose={() => setMemberInfoFor(null)}
-          onMessage={(member) => { setMemberInfoFor(null); void openContactChat(member) }}
-          onOpenConversation={(id) => { setMemberInfoFor(null); setActiveId(id); setMobileChat(true) }}
-        />
-      )}
       {groupDraft && (
         <CreateGroupModal
           initial={groupDraft.contacts}
           community={groupDraft.community}
+          communityId={groupDraft.communityId ?? null}
           onClose={() => setGroupDraft(null)}
           onCreated={(conv) => {
             setGroupDraft(null)

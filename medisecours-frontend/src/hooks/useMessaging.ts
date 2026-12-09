@@ -103,10 +103,15 @@ function newUuid(): string {
 }
 
 export function useMessaging(activeConversationId?: number | null) {
-  const { data: conversations, mutate: mutateConversations } = useSWR<any>(CONVERSATIONS_KEY, fetcher)
+  const { data: conversations, mutate: mutateConversations } = useSWR<any>(CONVERSATIONS_KEY, fetcher, {
+    // Filet de sécurité temps réel : si le WebSocket est indisponible, la
+    // liste se resynchronise seule sans rechargement de page.
+    refreshInterval: 20_000,
+  })
   const { data: messagesData, mutate: mutateMessages } = useSWR<any>(
     activeConversationId ? messagesKey(activeConversationId) : null,
     fetcher,
+    { refreshInterval: 15_000 },
   )
 
   const conversationList = useMemo<ChatConversation[]>(() => {

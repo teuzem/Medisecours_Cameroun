@@ -592,7 +592,16 @@
       "membersAdded": "Members added.",
       "myTag": "Your member tag",
       "myTagHint": "The tag is shown below your name to members of this group only.",
-      "myTagPlaceholder": "E.g.: project coordinator"
+      "myTagPlaceholder": "E.g.: project coordinator",
+      "addRecipients": "Add recipients",
+      "recipientsAdded": "Recipients added.",
+      "removeRecipient": "Remove from list",
+      "communityGroups": "Community groups",
+      "noCommunityGroups": "No attached group yet.",
+      "createGroupInCommunity": "Create a group",
+      "createGroupInCommunityDesc": "Create a group attached to this community.",
+      "deleteBroadcast": "Delete broadcast list",
+      "deleteBroadcastConfirm": "The broadcast list will be deleted from your account. Messages already sent stay in each recipient's chat."
     },
     "save": "Save",
     "groupJoinPending": "Request sent to the admins.",

@@ -15,8 +15,8 @@ import styles from './WhatsAppChat.module.css'
 
 type Contact = { id: string; nom?: string | null; prenom?: string | null; displayName?: string; type?: string; photoProfil?: string | null }
 
-export default function CreateGroupModal({ initial, community, onClose, onCreated }: {
-  initial: Contact[]; community: boolean; onClose: () => void; onCreated: (c: any) => void
+export default function CreateGroupModal({ initial, community, communityId, onClose, onCreated }: {
+  initial: Contact[]; community: boolean; communityId?: number | null; onClose: () => void; onCreated: (c: any) => void
 }) {
   const { t } = useTranslation()
   const [step, setStep] = useState<1 | 2>(initial.length ? 2 : 1)
@@ -39,13 +39,17 @@ export default function CreateGroupModal({ initial, community, onClose, onCreate
         titre: subject.trim(),
         type: community ? 'COMMUNAUTE' : 'GROUPE',
         userIds: selected.map((s) => s.id),
-        ephemeral,
-        permissions,
         icon,
         description: description.trim(),
         approvalRequired,
+        communityId: community ? null : (communityId ?? null),
+        membersCanSend: permissions === 'all',
       })
-      onCreated(r.data.conversation)
+      const created = r.data.conversation
+      if (ephemeral && created?.id) {
+        try { await api.patch(`/api/messaging/conversations/${created.id}/ephemeral`, { seconds: 604800 }) } catch { /* best effort */ }
+      }
+      onCreated(created)
     } catch (e: any) {
       setError(apiErrorMessage(e, t('messaging.error', 'Une erreur est survenue.')))
     } finally { setBusy(false) }

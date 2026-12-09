@@ -6,17 +6,26 @@ import { changeLanguage, type AppLocale } from '../i18n'
 import { mutate as globalMutate } from 'swr'
 
 function resolveWebSocketUrl(configuredUrl?: string): string {
-  const fallbackUrl = 'ws://127.0.0.1:8081/ws'
-
-  try {
-    const url = new URL(configuredUrl || fallbackUrl)
-    if (url.pathname === '/' || url.pathname === '') {
-      url.pathname = '/ws'
+  if (configuredUrl) {
+    try {
+      const url = new URL(configuredUrl)
+      if (url.pathname === '/' || url.pathname === '') {
+        url.pathname = '/ws'
+      }
+      return url.toString()
+    } catch {
+      return configuredUrl
     }
-    return url.toString()
-  } catch {
-    return fallbackUrl
   }
+  if (typeof window !== 'undefined') {
+    const { protocol, hostname, host } = window.location
+    if (hostname === 'localhost' || hostname === '127.0.0.1') {
+      return 'ws://127.0.0.1:8081/ws'
+    }
+    const scheme = protocol === 'https:' ? 'wss:' : 'ws:'
+    return `${scheme}//${host}/ws`
+  }
+  return 'ws://127.0.0.1:8081/ws'
 }
 
 const WS_URL = resolveWebSocketUrl(process.env.NEXT_PUBLIC_WS_URL)
