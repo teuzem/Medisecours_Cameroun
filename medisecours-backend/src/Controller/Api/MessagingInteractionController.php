@@ -142,6 +142,60 @@ class MessagingInteractionController extends AbstractController
         ]);
     }
 
+    /**
+     * Accusé de livraison confirmé par le client destinataire.
+     * C’est ce signal qui fait passer le message de « envoyé » (une barre)
+     * à « livré » (deux barres) chez l’expéditeur.
+     */
+    #[Route('/api/messages/{id}/delivered', name: 'api_messaging_message_delivered', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function markDelivered(int $id): JsonResponse
+    {
+        $user = $this->requireUser();
+        $message = $this->findMessage($id, $user);
+
+        $sender = $message->getExpediteur();
+        if ($sender !== null && (string) $sender->getId() === (string) $user->getId()) {
+            return new JsonResponse(['ok' => true, 'statut' => $message->getStatut()]);
+        }
+
+        $now = new \DateTimeImmutable();
+        $existing = $this->em->getRepository(MessageReceipt::class)->findOneBy([
+            'message' => $message,
+            'user' => $user,
+            'statut' => MessageReceipt::STATUT_LIVRE,
+        ]);
+        if (!$existing instanceof MessageReceipt) {
+            $receipt = (new MessageReceipt())
+                ->setMessage($message)
+                ->setUser($user)
+                ->setStatut(MessageReceipt::STATUT_LIVRE)
+                ->setDate($now);
+            $this->em->persist($receipt);
+        }
+
+        if ($message->getStatut() === Message::STATUT_ENVOYE) {
+            $message->setStatut(Message::STATUT_LIVRE);
+        }
+        $this->em->flush();
+
+        if ($sender !== null) {
+            $this->bus->dispatch(new WebSocketNotification(
+                event: 'message_delivered',
+                payload: [
+                    'id' => $message->getId(),
+                    'messageId' => $message->getId(),
+                    'uuid' => $message->getUuid(),
+                    'conversationId' => (string) ($message->getConversation()?->getId() ?? ''),
+                    'userId' => (string) $user->getId(),
+                    'statut' => Message::STATUT_LIVRE,
+                ],
+                targetUserIds: [(string) $sender->getId()],
+            ));
+        }
+
+        return new JsonResponse(['ok' => true, 'statut' => $message->getStatut()]);
+    }
+
     /** Ajoute ou retire une réaction à un message. */
     #[Route('/api/messages/{id}/react', name: 'api_messaging_message_react', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function react(int $id, Request $request): JsonResponse
@@ -479,6 +533,7 @@ class MessagingInteractionController extends AbstractController
                 'pineAt' => $message->getPineAt()?->format('c'),
                 'pinUntil' => $message->getPinUntil()?->format('c'),
                 'supprimePourTousAt' => $message->getSupprimePourTousAt()?->format('c'),
+                'vuUniqueAt' => $message->getVuUniqueAt()?->format('c'),
                 'reactionSummary' => $message->getReactionSummary(),
                 'expediteur' => [
                     'id' => $expediteur ? (string) $expediteur->getId() : null,
@@ -489,7 +544,7 @@ class MessagingInteractionController extends AbstractController
                 ],
                 'media' => $media !== null ? [
                     '@id' => $media->getId() ? '/api/media/' . $media->getId() : null,
-                    'contentUrl' => $media->getContentUrl(),
+                    'contentUrl' => $this->isViewOnce($message) ? null : $media->getContentUrl(),
                     'originalName' => $media->getOriginalName(),
                     'mimeType' => $media->getMimeType(),
                     'size' => $media->getSize(),
@@ -507,6 +562,21 @@ class MessagingInteractionController extends AbstractController
         }
 
         return new JsonResponse(['hydra:member' => $items, 'hydra:totalItems' => $total]);
+    }
+
+    private function isViewOnce(Message $message): bool
+    {
+        $payload = $message->getPayload() ?? [];
+        return !empty($payload['viewOnce']);
+    }
+
+    private function isViewOnceOpened(Message $message): bool
+    {
+        $payload = $message->getPayload() ?? [];
+        if (empty($payload['viewOnce'])) return false;
+        return $message->getVuUniqueAt() !== null
+            || !empty($payload['viewOnceOpenedAt'])
+            || !empty($payload['viewOnceOpened']);
     }
 
     /** Nombre approximatif de pages d'un PDF (compte des objets /Type /Page). */

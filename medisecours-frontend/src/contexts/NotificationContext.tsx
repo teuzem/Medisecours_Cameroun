@@ -507,6 +507,10 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       }).catch(() => undefined)
     },
     onNewMessage: (payload: any) => {
+      const incomingMessageId = payload?.id ?? payload?.['@id']
+      if (incomingMessageId && rawId(payload.expediteur) !== user?.id) {
+        void api.post(`/api/messages/${Number(incomingMessageId)}/delivered`).catch(() => undefined)
+      }
       const messageId = String(payload?.id ?? payload?.['@id'] ?? '')
       if (messageId && receivedMessageIds.current.has(messageId)) return
       if (messageId) {

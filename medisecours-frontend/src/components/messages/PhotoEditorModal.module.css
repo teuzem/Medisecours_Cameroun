@@ -194,6 +194,21 @@
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(0, 168, 132, .35);
 }
+.viewOnceBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 10px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: #8696a0;
+  cursor: pointer;
+}
+.viewOnceBtn:hover { background: #f0f2f5; color: #111b21; }
+.viewOnceBtnOn { background: #e7f6ec; color: #008069; border-color: #00a884; }
 .countBadge {
   position: absolute;
   top: -4px;

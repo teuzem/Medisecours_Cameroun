@@ -1,0 +1,155 @@
+/* Envoi d’un seul média avec vue unique, façon WhatsApp. */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(11, 20, 26, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.card {
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  padding: 14px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.head button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #54656f;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.head button:hover { background: #f0f2f5; }
+
+.fileName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: #111b21;
+}
+
+.preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  max-height: 52dvh;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f0f2f5;
+  margin-bottom: 12px;
+}
+
+.preview img,
+.preview video {
+  display: block;
+  max-width: 100%;
+  max-height: 52dvh;
+  object-fit: contain;
+}
+
+.preview audio { width: min(420px, 90%); }
+
+.captionRow {
+  display: flex;
+  align-items: center;
+  background: #f0f2f5;
+  border-radius: 22px;
+  padding: 6px 14px;
+  margin-bottom: 12px;
+}
+
+.captionRow input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 15px;
+  color: #111b21;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.viewOnceBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  background: #f0f2f5;
+  color: #8696a0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.viewOnceBtn:hover { color: #111b21; background: #e9edef; }
+
+.viewOnceBtnOn {
+  background: #e7f6ec;
+  color: #008069;
+  border-color: #00a884;
+}
+
+.hint {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  color: #667781;
+}
+
+.sendBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border: none;
+  border-radius: 50%;
+  background: #00a884;
+  color: #fff;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(0, 168, 132, 0.35);
+}
+
+.sendBtn:disabled { opacity: 0.55; cursor: default; }
+
+@media (max-width: 700px) {
+  .card { padding: 10px; }
+  .sendBtn { width: 50px; height: 50px; }
+}

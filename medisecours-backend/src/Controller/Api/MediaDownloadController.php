@@ -148,6 +148,11 @@ final class MediaDownloadController extends AbstractController
         if ($media->isIdentityVerificationMedia()) {
             return false;
         }
+        $viewOnceMessage = $entityManager->getRepository(Message::class)->findOneBy(['media' => $media]);
+        $viewOncePayload = $viewOnceMessage?->getPayload() ?? [];
+        if ($viewOnceMessage !== null && !empty($viewOncePayload['viewOnce'])) {
+            return false;
+        }
         if ($media->getUploadedBy() === $user) {
             return true;
         }
@@ -162,8 +167,16 @@ final class MediaDownloadController extends AbstractController
         }
 
         $message = $entityManager->getRepository(Message::class)->findOneBy(['media' => $media]);
+        if ($message === null) return false;
 
-        return $message !== null && $message->getConversation()?->getParticipants()->contains($user);
+        // Vue unique : une fois ouvert, le fichier ne transite plus jamais
+        // par le téléchargement classique, même pour l'expéditeur.
+        $payload = $message->getPayload() ?? [];
+        if (!empty($payload['viewOnce']) && ($message->getVuUniqueAt() !== null || !empty($payload['viewOnceOpenedAt']) || !empty($payload['viewOnceOpened']))) {
+            return false;
+        }
+
+        return $message->getConversation()?->getParticipants()->contains($user) ?? false;
     }
 
     /**

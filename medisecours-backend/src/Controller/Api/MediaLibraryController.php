@@ -124,11 +124,15 @@ class MediaLibraryController extends AbstractController
                 }
             }
 
+            $payload = $message->getPayload() ?? [];
+            $isViewOnce = !empty($payload['viewOnce']);
             if (\in_array($type, [Message::TYPE_IMAGE, Message::TYPE_VIDEO], true) && $media !== null) {
                 $medias[] = $base + [
                     'type' => $type,
-                    'url' => $media->getContentUrl(),
-                    'thumbnailUrl' => $media->getThumbnailUrl(),
+                    'url' => $isViewOnce ? null : $media->getContentUrl(),
+                    'thumbnailUrl' => $isViewOnce ? null : $media->getThumbnailUrl(),
+                    'viewOnce' => $isViewOnce,
+                    'viewOnceOpened' => $isViewOnce && ($message->getVuUniqueAt() !== null || !empty($payload['viewOnceOpenedAt']) || !empty($payload['viewOnceOpened'])),
                     'name' => $media->getOriginalName(),
                     'mimeType' => $media->getMimeType(),
                     'size' => $media->getSize(),

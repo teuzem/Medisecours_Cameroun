@@ -36,7 +36,7 @@ const uid = () => Math.random().toString(36).slice(2, 10)
 
 export default function PhotoEditorModal({ files, onSend, onClose }: {
   files: File[]
-  onSend: (photos: EditedPhoto[], caption: string) => void
+  onSend: (photos: EditedPhoto[], caption: string, viewOnce?: boolean) => void
   onClose: () => void
 }) {
   const { t } = useTranslation()
@@ -47,6 +47,7 @@ export default function PhotoEditorModal({ files, onSend, onClose }: {
   const [future, setFuture] = useState<EditedPhoto[][]>([])
   const [active, setActive] = useState(0)
   const [caption, setCaption] = useState('')
+  const [viewOnce, setViewOnce] = useState(false)
   const [tool, setTool] = useState<'draw' | 'text' | 'emoji' | null>(null)
   const [textValue, setTextValue] = useState('')
   const [hd, setHd] = useState(false)
@@ -223,8 +224,23 @@ export default function PhotoEditorModal({ files, onSend, onClose }: {
             <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = '' }} />
           </div>
           <div className={styles.sendWrap}>
+            {photos.length === 1 && (
+              <button
+                type="button"
+                className={`${styles.viewOnceBtn} ${viewOnce ? styles.viewOnceBtnOn : ''}`}
+                onClick={() => setViewOnce((v) => !v)}
+                title={t('messaging.viewOnce.singleView', 'Vue unique')}
+                aria-label={t('messaging.viewOnce.singleView', 'Vue unique')}
+                aria-pressed={viewOnce}
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.7" strokeDasharray="3 3" strokeLinecap="round" />
+                  <path d="M10.2 15.2 7 12l3.2-3.2M7.6 12H14a3.2 3.2 0 0 1 3.2 3.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            )}
             {photos.length > 1 && <span className={styles.countBadge}>{photos.length}</span>}
-            <button className={styles.sendBtn} onClick={() => onSend(photos, caption)}><Send size={24} /></button>
+            <button className={styles.sendBtn} onClick={() => onSend(photos, caption, photos.length === 1 ? viewOnce : false)}><Send size={24} /></button>
           </div>
         </div>
       </div>

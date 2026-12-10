@@ -129,6 +129,21 @@ class MessageProcessor implements ProcessorInterface
                 throw new BadRequestHttpException('Le message cité doit appartenir à la même conversation.');
             }
 
+            // Vue unique : uniquement un média seul (image, vidéo ou vocal),
+            // jamais un document ni une galerie de plusieurs éléments.
+            $payload = $data->getPayload() ?? [];
+            if (!empty($payload['viewOnce'])) {
+                if (!\in_array($data->getTypeMessage(), [Message::TYPE_IMAGE, Message::TYPE_VIDEO, Message::TYPE_VOIX], true)) {
+                    throw new BadRequestHttpException('La vue unique ne concerne que les images, vidéos et messages vocaux.');
+                }
+                if (isset($payload['gallery']) && \is_array($payload['gallery']) && \count($payload['gallery']) > 1) {
+                    throw new BadRequestHttpException('La vue unique ne permet qu’un seul média à la fois.');
+                }
+                if ($media !== null && isset($payload['gallery'])) {
+                    throw new BadRequestHttpException('La vue unique ne permet qu’un seul média à la fois.');
+                }
+            }
+
             $data->setConversation($conversation);
             $data->setStatut(Message::STATUT_ENVOYE);
 
@@ -334,7 +349,7 @@ class MessageProcessor implements ProcessorInterface
                 'conversationId' => (string) $conv->getId(),
                 'media' => $message->getMedia() ? [
                     '@id' => '/api/media_objects/' . $message->getMedia()->getId(),
-                    'contentUrl' => '/api/media_objects/' . $message->getMedia()->getId() . '/download',
+                    'contentUrl' => !empty(($message->getPayload() ?? [])['viewOnce']) ? null : '/api/media_objects/' . $message->getMedia()->getId() . '/download',
                     'originalName' => $message->getMedia()->getOriginalName(),
                     'mimeType' => $message->getMedia()->getMimeType(),
                     'size' => $message->getMedia()->getSize(),

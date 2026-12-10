@@ -6,9 +6,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-type Props = { src: string; duration?: number | null; bars?: number[]; onForward?: () => void }
+type Props = { src: string; duration?: number | null; bars?: number[]; onForward?: () => void; secure?: boolean; onEnded?: () => void }
 
-export default function VoicePlayer({ src, duration, bars, onForward }: Props) {
+export default function VoicePlayer({ src, duration, bars, onForward, secure = false, onEnded }: Props) {
   const { t } = useTranslation()
   const audioRef = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
@@ -24,7 +24,7 @@ export default function VoicePlayer({ src, duration, bars, onForward }: Props) {
   })
 
   useEffect(() => {
-    if (wave.length) return
+    if (wave.length || secure) return
     let cancelled = false
     fetch(src).then((r) => r.arrayBuffer()).then((buf) => {
       const Ctx = window.AudioContext || (window as any).webkitAudioContext
@@ -49,7 +49,7 @@ export default function VoicePlayer({ src, duration, bars, onForward }: Props) {
       }).catch(() => { void ctx.close() })
     }).catch(() => {})
     return () => { cancelled = true }
-  }, [src, wave.length])
+  }, [secure, src, wave.length])
 
   const values = useMemo(() => wave.length ? wave : Array.from({ length: 48 }, (_, i) => 0.25 + 0.45 * Math.abs(Math.sin(i * 0.6))), [wave])
 
@@ -67,7 +67,7 @@ export default function VoicePlayer({ src, duration, bars, onForward }: Props) {
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 260 }}>
-      <audio ref={audioRef} src={src} preload="metadata"
+      <audio ref={audioRef} src={src} preload={secure ? 'none' : 'metadata'} controlsList="nodownload"
         onLoadedMetadata={(e) => setRealDuration(e.currentTarget.duration || null)}
         onTimeUpdate={(e) => {
           const a = e.currentTarget
@@ -78,6 +78,11 @@ export default function VoicePlayer({ src, duration, bars, onForward }: Props) {
           setPlaying(false); setProgress(0); setCurrent(0)
           setPlayedAll(true)
           try { localStorage.setItem(`ms-voice-played:${src}`, '1') } catch { /* ignoré */ }
+          onEnded?.()
+        }}
+        onError={() => {
+          setPlaying(false); setError(true)
+          if (secure) onEnded?.()
         }}
         style={{ display: 'none' }} />
       <button onClick={toggle} style={{ width: 36, height: 36, borderRadius: '50%', border: 'none', background: '#00a884', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
@@ -93,12 +98,12 @@ export default function VoicePlayer({ src, duration, bars, onForward }: Props) {
         ))}
       </div>
       <span style={{ fontSize: 11, color: error ? '#b42318' : '#667781', flexShrink: 0, minWidth: 32 }}>{error ? t('messaging.playbackError', 'Lecture impossible') : fmt(current || realDuration || (duration ?? undefined))}</span>
-      <button onClick={() => {
+      {!secure && <button onClick={() => {
         const next = (rateIndex + 1) % rates.length
         setRateIndex(next)
         if (audioRef.current) audioRef.current.playbackRate = rates[next]
-      }} title={t('messaging.playbackSpeed', 'Vitesse de lecture')} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#00a884', fontSize: 12, fontWeight: 700, padding: '2px 4px', flexShrink: 0 }}>{rates[rateIndex]}x</button>
-      {onForward && (
+      }} title={t('messaging.playbackSpeed', 'Vitesse de lecture')} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#00a884', fontSize: 12, fontWeight: 700, padding: '2px 4px', flexShrink: 0 }}>{rates[rateIndex]}x</button>}
+      {!secure && onForward && (
         <button onClick={onForward} title={t('messaging.forward', 'Transférer')} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#8696a0', padding: 2 }}>↗</button>
       )}
     </div>

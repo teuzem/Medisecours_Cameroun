@@ -35,6 +35,7 @@ export interface ChatMessage {
   pinUntil?: string | null
   reactionSummary?: Array<{ emoji: string; count: number }>
   supprimePourTousAt?: string | null
+  vuUniqueAt?: string | null
   messageParent?: { id: number; contenu: string | null; expediteur?: string; expediteurId?: string | null; expediteurPhotoProfil?: string | null; telephone?: string | null } | null
   expediteur: { id: string; nom?: string | null; prenom?: string | null; photoProfil?: string | null; telephone?: string | null }
   media?: {
@@ -256,7 +257,19 @@ export function useMessaging(activeConversationId?: number | null) {
     conversationId: number,
     photos: Array<{ file: File; name: string; size: number; edit?: Record<string, unknown> }>,
     caption: string,
+    viewOnce = false,
   ) => {
+    // Vue unique : une seule image, jamais une galerie.
+    if (viewOnce && photos.length === 1) {
+      const photo = photos[0]
+      const up = await uploadMedia(photo.file)
+      const response = await sendMessage(conversationId, caption || photo.name, {
+        typeMessage: 'IMAGE',
+        media: up['@id'],
+        payload: { viewOnce: true, mimeType: up.mimeType, size: photo.size, edit: photo.edit ?? null },
+      })
+      return response
+    }
     const images: Array<Record<string, unknown>> = []
     for (const photo of photos) {
       const up = await uploadMedia(photo.file)
@@ -278,7 +291,7 @@ export function useMessaging(activeConversationId?: number | null) {
     })
     if (activeConversationId) await mutateGlobal(messagesKey(conversationId))
     return response.data as ChatMessage
-  }, [activeConversationId, uploadMedia])
+  }, [activeConversationId, uploadMedia, sendMessage])
 
   const search = useCallback(async (q: string, conversationId?: number) => {
     const params = new URLSearchParams({ q })

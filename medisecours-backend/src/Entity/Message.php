@@ -89,6 +89,11 @@ class Message
     #[Groups(['message:read', 'message:create', 'conversation:read'])]
     private ?array $payload = null;
 
+    /** Date d'ouverture d'un média en vue unique (null = jamais ouvert). */
+    #[ORM\Column(name: 'vu_unique_at', type: 'datetime_immutable', nullable: true)]
+    #[Groups(['message:read'])]
+    private ?\DateTimeImmutable $vuUniqueAt = null;
+
     #[ORM\Column(nullable: true)]
     #[Groups(['message:read'])]
     private ?\DateTimeImmutable $supprimePourTousAt = null;
@@ -175,6 +180,8 @@ class Message
     public function setUuid(?string $uuid): static { $this->uuid = $uuid; return $this; }
     public function getPayload(): ?array { return $this->payload; }
     public function setPayload(?array $payload): static { $this->payload = $payload; return $this; }
+    public function getVuUniqueAt(): ?\DateTimeImmutable { return $this->vuUniqueAt; }
+    public function setVuUniqueAt(?\DateTimeImmutable $vuUniqueAt): static { $this->vuUniqueAt = $vuUniqueAt; return $this; }
     public function getSupprimePourTousAt(): ?\DateTimeImmutable { return $this->supprimePourTousAt; }
     public function setSupprimePourTousAt(?\DateTimeImmutable $date): static { $this->supprimePourTousAt = $date; return $this; }
 

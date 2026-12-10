@@ -15,6 +15,7 @@ import {
 
 type Props = {
   onFile: (file: File, kind: 'document' | 'media' | 'camera' | 'audio') => void
+  onSingleMedia?: (file: File) => void
   onPhotos: (files: File[]) => void
   onContact: () => void
   onLocation: () => void
@@ -37,7 +38,7 @@ const ICON_COLORS = {
   sticker: '#00A884',
 }
 
-export default function AttachmentMenu({ onFile, onPhotos, onContact, onLocation, onPoll, onEvent, onSticker, role }: Props) {
+export default function AttachmentMenu({ onFile, onSingleMedia, onPhotos, onContact, onLocation, onPoll, onEvent, onSticker, role }: Props) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const docRef = useRef<HTMLInputElement>(null)
@@ -67,14 +68,15 @@ export default function AttachmentMenu({ onFile, onPhotos, onContact, onLocation
         onChange={(e) => {
           const files = Array.from(e.target.files ?? [])
           const images = files.filter((f) => f.type.startsWith('image/'))
-          if (images.length > 0 && images.length === files.length) onPhotos(images.slice(0, 20))
+          if (onSingleMedia && files.length === 1 && images.length === 0) onSingleMedia(files[0])
+          else if (images.length > 0 && images.length === files.length) onPhotos(images.slice(0, 20))
           else files.forEach((f) => onFile(f, 'media'))
           e.target.value = ''
         }} />
       <input ref={audioRef} type="file" hidden accept="audio/*"
-        onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f, 'audio'); e.target.value = '' }} />
-      <input ref={cameraRef} type="file" hidden accept="image/*;capture=camera" capture="environment"
-        onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f, 'camera'); e.target.value = '' }} />
+        onChange={(e) => { const f = e.target.files?.[0]; if (f && onSingleMedia) onSingleMedia(f); else if (f) onFile(f, 'audio'); e.target.value = '' }} />
+      <input ref={cameraRef} type="file" hidden accept="image/*,video/*;capture=camera" capture="environment"
+        onChange={(e) => { const f = e.target.files?.[0]; if (f && onSingleMedia) onSingleMedia(f); else if (f) onFile(f, 'camera'); e.target.value = '' }} />
 
       {open && (
         <>

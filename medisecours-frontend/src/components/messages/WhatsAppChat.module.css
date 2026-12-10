@@ -456,6 +456,15 @@
 .recDelete:hover { background: #fdeef1; }
 .recWave { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; height: 30px; overflow: hidden; }
 .recBar { width: 3px; border-radius: 2px; background: #ea4335; opacity: .75; flex-shrink: 0; transition: height .12s ease; }
+.recPlay { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: none; border-radius: 50%; background: transparent; color: #111b21; cursor: pointer; flex-shrink: 0; }
+.recPlay:hover { background: #f0f2f5; }
+.recPaused { color: #667781; }
+.recPauseBtn { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: none; border-radius: 50%; background: transparent; color: #ea4335; cursor: pointer; flex-shrink: 0; }
+.recPauseBtn:hover { background: #fdeef1; }
+.recBarPlayed { background: #00a884; opacity: 1; }
+.viewOnceButton { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: none; border-radius: 50%; background: transparent; color: #8696a0; cursor: pointer; flex-shrink: 0; font-size: 18px; line-height: 1; }
+.viewOnceButton:hover { background: #f0f2f5; color: #111b21; }
+.viewOnceButtonActive { background: #e7f6ec; color: #008069; border: 1.5px solid #00a884; }
 
 /* ---------- Modales ---------- */
 /* Popups façon WhatsApp Web : carte blanche très arrondie, titre léger,
@@ -584,6 +593,25 @@
 .listScroll::-webkit-scrollbar, .archivedScroll::-webkit-scrollbar, .messagesScroll::-webkit-scrollbar { width: 4px; height: 4px; }
 .listScroll::-webkit-scrollbar-thumb, .archivedScroll::-webkit-scrollbar-thumb, .messagesScroll::-webkit-scrollbar-thumb { background: rgba(134,150,160,.35); border: none; border-radius: 999px; }
 .listScroll::-webkit-scrollbar-thumb:hover, .archivedScroll::-webkit-scrollbar-thumb:hover, .messagesScroll::-webkit-scrollbar-thumb:hover { background: rgba(134,150,160,.6); }
+
+/* Vue unique dans les bulles et en lecture sécurisée. */
+.viewOnceTrigger { display: flex; align-items: center; gap: 10px; min-width: min(320px, 72vw); border: 1px solid #d1d7db; background: #f0f2f5; border-radius: 10px; padding: 12px 14px; cursor: pointer; text-align: left; color: #111b21; }
+.viewOnceTrigger:disabled { opacity: .65; cursor: default; }
+.viewOnceIcon { display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; background: #d9fdd3; color: #008069; flex-shrink: 0; }
+.viewOnceText { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.viewOnceText strong { font-size: 13.5px; }
+.viewOnceText small { font-size: 11.5px; color: #667781; }
+.viewOncePlaceholder { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; background: #202c33; color: #e9edef; padding: 7px 14px 7px 10px; font-size: 14px; box-shadow: 0 1px 2px rgba(11,20,26,.25); }
+.viewOncePlaceholder small { color: #aeb8bd; font-size: 11px; }
+.viewOncePlaceholder em { font-style: italic; }
+.viewOnceOpenedIcon { display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
+.viewOnceSecure { min-width: min(360px, 78vw); border-radius: 12px; background: #111b21; color: #e9edef; overflow: hidden; }
+.viewOnceSecureHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; font-size: 13px; font-weight: 600; }
+.viewOnceSecureHead button { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: none; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
+.viewOnceImg { display: block; width: 100%; max-height: 420px; object-fit: contain; background: #000; }
+.viewOnceVideo { display: block; width: 100%; max-height: 420px; background: #000; }
+.viewOnceHint { margin: 0; padding: 10px 12px 12px; font-size: 11.5px; color: #aeb8bd; }
+.viewOnceSpin { animation: spin 1s linear infinite; }
 
 /* Titles always stay on a single line. */
 .convName, .chatName, .emptyCardTitle, .sectionTitle, .modalTitle, .backTitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

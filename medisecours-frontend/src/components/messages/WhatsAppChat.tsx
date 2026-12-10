@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next'
 import {
   ArrowDown, ArrowLeft, BadgeCheck, BarChart3, Bell, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight,
   Ban, CalendarDays, Camera, Clock, Contact, Copy, Download, Eye, FileText, Flag, Forward, Image as ImageIcon, Info, Link2, Loader2, Mail, Tag,
-  Lock, LockKeyhole, MapPin, MessageCircle, Mic, MoreVertical, Phone, PhoneOff, Pin, Plus, RotateCcw, Search,
+  Lock, LockKeyhole, MapPin, MessageCircle, Mic, MoreVertical, Pause, Phone, PhoneOff, Pin, Play, Plus, RotateCcw, Search,
   Send, Smile, Star, Stethoscope, Timer, Trash2, UserPlus, UserRound, Users, UsersRound, Video, X,
 } from 'lucide-react'
 import Link from 'next/link'
@@ -29,6 +29,7 @@ import LocationPickerModal, { type SharedLocation } from './LocationPickerModal'
 import PollCreateModal from './PollCreateModal'
 import EmojiPicker from './EmojiPicker'
 import VoicePlayer from './VoicePlayer'
+import ViewOnceMedia from './ViewOnceMedia'
 import DocumentCard from './DocumentCard'
 import NewConversationModal from './NewConversationModal'
 import CreateGroupModal from './CreateGroupModal'
@@ -56,6 +57,7 @@ import CallLinkModal from './CallLinkModal'
 import { useCalls } from './CallProvider'
 import ContactInfoPanel from './ContactInfoPanel'
 import { downloadMessage, messageItems } from './downloadMessage'
+import SingleMediaSendModal from './SingleMediaSendModal'
 import styles from './WhatsAppChat.module.css'
 import mobileStyles from './MobileMessaging.module.css'
 
@@ -75,7 +77,10 @@ function fmtDay(iso?: string) {
   if (!iso) return ''
   try { return new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(iso)) } catch { return '' }
 }
-function mediaUrl(m: ChatMessage) { return m.media?.contentUrl ?? m.media?.['@id'] ?? '' }
+function mediaUrl(m: ChatMessage) {
+  if (Boolean((m.payload as Record<string, any> | null | undefined)?.viewOnce)) return ''
+  return m.media?.contentUrl ?? m.media?.['@id'] ?? ''
+}
 
 const SENDER_COLORS = ['#e11d48', '#1976d2', '#00897b', '#8e24aa', '#ef6c00', '#5d4037']
 function senderColor(value: string) {
@@ -161,6 +166,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [lockPickerOpen, setLockPickerOpen] = useState(false)
   const [reportConversationOpen, setReportConversationOpen] = useState(false)
   const [photoFiles, setPhotoFiles] = useState<File[] | null>(null)
+  const [singleMediaFile, setSingleMediaFile] = useState<File | null>(null)
+  const [viewOnceGrants, setViewOnceGrants] = useState<Record<number, { token: string }>>({})
   const [forwardFor, setForwardFor] = useState<ChatMessage | null>(null)
   const [mentionOpen, setMentionOpen] = useState(false)
   const [expandedBubbles, setExpandedBubbles] = useState<number[]>([])
@@ -227,8 +234,16 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [groupDraft, setGroupDraft] = useState<{ contacts: any[]; community: boolean; communityId?: number | null } | null>(null)
   const [canCreateGroup, setCanCreateGroup] = useState(role !== 'patient')
   const [recording, setRecording] = useState(false)
+  const [recordPaused, setRecordPaused] = useState(false)
+  const [recordPreviewPlaying, setRecordPreviewPlaying] = useState(false)
+  const [recordViewOnce, setRecordViewOnce] = useState(false)
   const [recordSeconds, setRecordSeconds] = useState(0)
+  const [recordPreviewProgress, setRecordPreviewProgress] = useState(0)
   const recorderRef = useRef<MediaRecorder | null>(null)
+  const recorderMimeRef = useRef<string>('audio/webm')
+  const recorderStreamRef = useRef<MediaStream | null>(null)
+  const recordPreviewRef = useRef<HTMLAudioElement | null>(null)
+  const recordPreviewUrlRef = useRef<string | null>(null)
   const liveWaveRef = useRef<number[]>([])
   const chunksRef = useRef<Blob[]>([])
   const recordTimer = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -779,29 +794,152 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
   const recordSecondsRef = useRef(0)
   const discardRecordingRef = useRef(false)
+  const recordViewOnceRef = useRef(false)
   const analyserRef = useRef<{ context: AudioContext; analyser: AnalyserNode; timer: ReturnType<typeof setInterval> } | null>(null)
   const [liveWave, setLiveWave] = useState<number[]>([])
 
+  const stopRecordTimer = () => {
+    if (recordTimer.current) { clearInterval(recordTimer.current); recordTimer.current = null }
+  }
+
+  const stopRecordPreview = () => {
+    const audio = recordPreviewRef.current
+    if (audio) { try { audio.pause(); audio.currentTime = 0 } catch { /* lecture déjà arrêtée */ } }
+    setRecordPreviewPlaying(false)
+    setRecordPreviewProgress(0)
+  }
+
+  const discardCurrentRecording = () => {
+    stopRecordPreview()
+    if (recordPreviewUrlRef.current) { URL.revokeObjectURL(recordPreviewUrlRef.current); recordPreviewUrlRef.current = null }
+    chunksRef.current = []
+    liveWaveRef.current = []
+    setLiveWave([])
+    recordSecondsRef.current = 0
+    setRecordSeconds(0)
+    setRecordPaused(false)
+    setRecordViewOnce(false)
+    recordViewOnceRef.current = false
+  }
+
+  const resetRecordingState = () => {
+    stopRecordTimer()
+    stopRecordPreview()
+    if (recordPreviewUrlRef.current) { URL.revokeObjectURL(recordPreviewUrlRef.current); recordPreviewUrlRef.current = null }
+    setRecording(false)
+    setRecordPaused(false)
+    setRecordSeconds(0)
+    recordSecondsRef.current = 0
+    setLiveWave([])
+    liveWaveRef.current = []
+    chunksRef.current = []
+    setRecordViewOnce(false)
+    recordViewOnceRef.current = false
+    recorderRef.current = null
+    recorderStreamRef.current = null
+  }
+
   const stopRecording = (send = true) => {
     discardRecordingRef.current = !send
-    if (recordTimer.current) clearInterval(recordTimer.current)
-    if (recorderRef.current && recorderRef.current.state !== 'inactive') recorderRef.current.stop()
-    else { setRecording(false); setRecordSeconds(0); recordSecondsRef.current = 0; setLiveWave([]) }
+    stopRecordTimer()
+    stopRecordPreview()
+    const rec = recorderRef.current
+    if (rec && rec.state !== 'inactive') rec.stop()
+    else resetRecordingState()
+  }
+
+  const toggleRecordPause = () => {
+    const rec = recorderRef.current
+    if (!rec || rec.state === 'inactive') return
+    if (rec.state === 'recording') {
+      rec.pause()
+      stopRecordTimer()
+      setRecordPaused(true)
+    } else if (rec.state === 'paused') {
+      stopRecordPreview()
+      rec.resume()
+      setRecordPaused(false)
+      recordTimer.current = setInterval(() => {
+        recordSecondsRef.current += 1
+        setRecordSeconds(recordSecondsRef.current)
+        if (recordSecondsRef.current >= 600) stopRecording(true)
+      }, 1000)
+    }
+  }
+
+  const toggleRecordPreview = async () => {
+    const rec = recorderRef.current
+    if (!rec) return
+    if (recordPreviewPlaying) {
+      stopRecordPreview()
+      return
+    }
+    if (rec.state === 'recording') {
+      rec.pause()
+      stopRecordTimer()
+      setRecordPaused(true)
+    }
+    if (!chunksRef.current.length) return
+    const blob = new Blob(chunksRef.current, { type: recorderMimeRef.current })
+    if (!blob.size) return
+    if (recordPreviewUrlRef.current) URL.revokeObjectURL(recordPreviewUrlRef.current)
+    recordPreviewUrlRef.current = URL.createObjectURL(blob)
+    let audio = recordPreviewRef.current
+    if (!audio) {
+      audio = new Audio()
+      audio.preload = 'auto'
+      audio.onended = () => { setRecordPreviewPlaying(false); setRecordPreviewProgress(0) }
+      audio.ontimeupdate = () => {
+        if (audio?.duration) setRecordPreviewProgress(audio.currentTime / audio.duration)
+      }
+      recordPreviewRef.current = audio
+    }
+    audio.src = recordPreviewUrlRef.current
+    audio.currentTime = 0
+    try {
+      await audio.play()
+      setRecordPreviewPlaying(true)
+    } catch {
+      setRecordPreviewPlaying(false)
+    }
   }
 
   const startRecording = async () => {
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
       notify?.(t('messaging.voiceNotSupported', 'Enregistrement vocal non pris en charge.'), 'error'); return
     }
+    // Reprise après pause/écoute : on relance le même enregistrement.
+    const existing = recorderRef.current
+    if (existing && existing.state === 'recording') {
+      return
+    }
+    if (existing && existing.state === 'paused') {
+      stopRecordPreview()
+      existing.resume()
+      setRecordPaused(false)
+      setRecording(true)
+      recordTimer.current = setInterval(() => {
+        recordSecondsRef.current += 1
+        setRecordSeconds(recordSecondsRef.current)
+        if (recordSecondsRef.current >= 600) stopRecording(true)
+      }, 1000)
+      return
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      recorderStreamRef.current = stream
       const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg']
       const mimeType = candidates.find((c) => MediaRecorder.isTypeSupported(c))
       const rec = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream)
+      recorderMimeRef.current = rec.mimeType || mimeType || 'audio/webm'
       chunksRef.current = []
       discardRecordingRef.current = false
       recordSecondsRef.current = 0
       setLiveWave([])
+      liveWaveRef.current = []
+      setRecordPaused(false)
+      setRecordPreviewPlaying(false)
+      setRecordPreviewProgress(0)
       rec.ondataavailable = (e) => { if (e.data.size) chunksRef.current.push(e.data) }
       rec.onstop = async () => {
         stream.getTracks().forEach((tr) => tr.stop())
@@ -809,12 +947,21 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         const discard = discardRecordingRef.current
         const seconds = recordSecondsRef.current
         const wave = liveWaveRef.current
-        const blob = new Blob(chunksRef.current, { type: rec.mimeType || mimeType || 'audio/webm' })
-        setRecording(false); setRecordSeconds(0); recordSecondsRef.current = 0; setLiveWave([]); liveWaveRef.current = []
+        const viewOnce = recordViewOnceRef.current
+        const blob = new Blob(chunksRef.current, { type: rec.mimeType || recorderMimeRef.current || 'audio/webm' })
+        resetRecordingState()
         if (discard || !blob.size || !activeId) return
         try {
           const up = await uploadMedia(blob as File)
-          await sendMessage(activeId, t('messaging.voiceMessage', 'Message vocal'), { typeMessage: 'VOIX', media: up['@id'], dureeVoix: seconds, payload: wave.length ? { wave } : undefined })
+          await sendMessage(activeId, t('messaging.voiceMessage', 'Message vocal'), {
+            typeMessage: 'VOIX',
+            media: up['@id'],
+            dureeVoix: seconds,
+            payload: {
+              ...(wave.length ? { wave } : {}),
+              ...(viewOnce ? { viewOnce: true } : {}),
+            },
+          })
         } catch { notify?.(t('messaging.attachError', 'Pièce jointe refusée.'), 'error') }
       }
       recorderRef.current = rec
@@ -836,6 +983,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           source.connect(analyser)
           const buffer = new Uint8Array(analyser.frequencyBinCount)
           const timer = setInterval(() => {
+            const current = recorderRef.current
+            if (!current || current.state !== 'recording') return
             analyser.getByteTimeDomainData(buffer)
             let sum = 0
             for (let i = 0; i < buffer.length; i++) { const v = (buffer[i] - 128) / 128; sum += v * v }
@@ -850,7 +999,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     } catch { notify?.(t('messaging.micDenied', 'Microphone refusé.'), 'error') }
   }
 
-  const onFile = async (file: File, targetId?: number): Promise<boolean> => {
+  const onFile = async (file: File, targetId?: number, viewOnce = false, caption?: string): Promise<boolean> => {
     const destinationId = targetId ?? activeId
     if (!destinationId) return false
     try {
@@ -858,10 +1007,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       const mime = file.type
       const type: ChatMessage['typeMessage'] = mime.startsWith('image/') ? 'IMAGE'
         : mime.startsWith('video/') ? 'VIDEO' : mime.startsWith('audio/') ? 'VOIX' : 'FICHIER'
-      await sendMessage(destinationId, file.name, {
+      const canViewOnce = viewOnce && ['IMAGE', 'VIDEO', 'VOIX'].includes(type)
+      await sendMessage(destinationId, caption?.trim() ? caption.trim() : file.name, {
         typeMessage: type,
         media: up['@id'],
-        payload: { mimeType: file.type, size: file.size, pages: up.pages ?? null },
+        payload: { mimeType: file.type, size: file.size, pages: up.pages ?? null, ...(canViewOnce ? { viewOnce: true } : {}) },
       })
       return true
     } catch { notify?.(t('messaging.attachError', 'Pièce jointe refusée.'), 'error'); return false }
@@ -1116,8 +1266,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               <MenuItem icon={<ArrowLeft size={17} />} label={t('messaging.reply', 'Répondre')} onClick={() => { setReplyTo(m); setMenuId(null) }} />
               <MenuItem icon={<Copy size={17} />} label={t('messaging.copy', 'Copier')} onClick={() => { void navigator.clipboard?.writeText(m.contenu ?? ''); setMenuId(null) }} />
               <MenuItem icon={<Smile size={17} />} label={t('messaging.react', 'Réagir')} onClick={() => { setReactionFor(m.id); setMenuId(null) }} />
-              <MenuItem icon={<Forward size={17} />} label={t('messaging.forward', 'Transférer')} onClick={() => { setForwardFor(m); setMenuId(null) }} />
-              {messageItems(m).length > 0 && (
+              {!m.payload?.viewOnce && <MenuItem icon={<Forward size={17} />} label={t('messaging.forward', 'Transférer')} onClick={() => { setForwardFor(m); setMenuId(null) }} />}
+              {!m.payload?.viewOnce && messageItems(m).length > 0 && (
                 <MenuItem icon={<Download size={17} />} label={messageItems(m).length > 1 ? t('messaging.downloadAll', 'Tout télécharger') : t('messaging.download', 'Télécharger')} onClick={() => {
                   void downloadMessage(m).catch(() => notify?.(t('messaging.downloadError', 'Téléchargement impossible.'), 'error'))
                   setMenuId(null)
@@ -1175,9 +1325,23 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               {m.contenu && <div className={styles.bubbleText} style={{ marginTop: 6 }}><MentionText text={m.contenu} mentions={[]} query={chatSearchOpen ? chatSearch : ''} format /></div>}
             </div>
           )}
-          {m.typeMessage === 'IMAGE' && m.media && <img src={mediaUrl(m)} alt="" className={styles.mediaImg} />}
-          {m.typeMessage === 'VIDEO' && m.media && <video src={mediaUrl(m)} controls playsInline style={{ maxWidth: '100%', borderRadius: 6 }} />}
-          {m.typeMessage === 'VOIX' && m.media && <VoicePlayer src={mediaUrl(m)} duration={m.dureeVoix} bars={(m.payload?.wave as number[]) ?? undefined} />}
+          {['IMAGE', 'VIDEO', 'VOIX'].includes(m.typeMessage) && Boolean(m.payload?.viewOnce) && (
+            <ViewOnceMedia
+              message={m}
+              mine={mine}
+              notify={notify}
+              activeGrant={viewOnceGrants[m.id] ?? null}
+              onGrantChange={(messageId, grant) => setViewOnceGrants((current) => {
+                if (!grant) { const next = { ...current }; delete next[messageId]; return next }
+                return { ...current, [messageId]: grant }
+              })}
+              onOpened={() => undefined}
+              onClose={() => void refresh()}
+            />
+          )}
+          {!(m.payload?.viewOnce) && m.typeMessage === 'IMAGE' && m.media && <img src={mediaUrl(m)} alt="" className={styles.mediaImg} />}
+          {!(m.payload?.viewOnce) && m.typeMessage === 'VIDEO' && m.media && <video src={mediaUrl(m)} controls playsInline style={{ maxWidth: '100%', borderRadius: 6 }} />}
+          {!(m.payload?.viewOnce) && m.typeMessage === 'VOIX' && m.media && <VoicePlayer src={mediaUrl(m)} duration={m.dureeVoix} bars={(m.payload?.wave as number[]) ?? undefined} />}
           {m.typeMessage === 'FICHIER' && m.media && (
             <DocumentCard message={m} onOpen={() => setPreviewDoc({
               url: mediaUrl(m), name: m.media?.originalName ?? m.contenu ?? t('messaging.document', 'Document'),
@@ -1326,8 +1490,9 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
           <div className={styles.bubbleMeta}>
             {m.estModifie && <span style={{ fontSize: 9 }}>{t('messaging.edited', 'modifié')}</span>}
+            {Boolean(m.payload?.viewOnce) && <span aria-hidden="true" title={t('messaging.viewOnce.singleView', 'Vue unique')} style={{ display: 'inline-flex', alignItems: 'center' }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" strokeDasharray="3 3" strokeLinecap="round" /><path d="M10.2 15.2 7 12l3.2-3.2M7.6 12H14a3.2 3.2 0 0 1 3.2 3.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}
             <span>{fmtTime(m.createdAt)}</span>
-            {mine && !deleted && (m._sending ? <Clock size={13} className={styles.tick} /> : <CheckCheck size={14} className={m.statut === 'LU' ? styles.tickSeen : styles.tick} />)}
+            {mine && !deleted && (m._sending ? <Clock size={13} className={styles.tick} /> : m.statut === 'ENVOYE' ? <Check size={14} className={styles.tick} /> : m.statut === 'LIVRE' ? <CheckCheck size={14} className={styles.tick} /> : <CheckCheck size={14} className={styles.tickSeen} />)}
           </div>
 
           {selectMode && (
@@ -1424,6 +1589,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                       </div>
                       <div className={styles.convBottom}>
                         <span className={styles.convPreview}>
+                          {mine && last?.statut === 'ENVOYE' && <Check size={14} color="#8696a0" />}
+                          {mine && last?.statut === 'LIVRE' && <CheckCheck size={14} color="#8696a0" />}
                           {mine && last?.statut === 'LU' && <CheckCheck size={14} color="#53bdeb" />}
                           {last?.contenu || t('messaging.noMessage', 'Aucun message')}
                         </span>
@@ -1836,7 +2003,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             ) : (
             <div className={styles.composer} onClick={() => setMenuId(null)}>
               <div className={styles.composerBox} style={{ position: 'relative' }}>
-                <AttachmentMenu role={role} onFile={(f) => void onFile(f)} onPhotos={setPhotoFiles}
+                <AttachmentMenu role={role} onFile={(f) => void onFile(f)} onSingleMedia={setSingleMediaFile} onPhotos={setPhotoFiles}
                   onContact={() => setShowContact(true)} onLocation={() => setShowLocation(true)}
                   onPoll={() => setShowPoll(true)} onEvent={() => setShowEvent(true)}
                   onSticker={() => setPicker({ mode: 'sticker' })} />
@@ -1857,15 +2024,29 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 )}
                 {recording ? (
                   <div className={styles.recording}>
-                    <button type="button" className={styles.recDelete} onClick={() => stopRecording(false)} title={t('messaging.deleteRecording', 'Supprimer l’enregistrement')} aria-label={t('messaging.deleteRecording', 'Supprimer l’enregistrement')}><Trash2 size={18} /></button>
-                    <span className={styles.recDot} />
-                    <span className={styles.recTime}>{Math.floor(recordSeconds / 60)}:{String(recordSeconds % 60).padStart(2, '0')}</span>
+                    <button type="button" className={styles.recDelete} onClick={() => { discardCurrentRecording(); stopRecording(false) }} title={t('messaging.deleteRecording', 'Supprimer l’enregistrement')} aria-label={t('messaging.deleteRecording', 'Supprimer l’enregistrement')}><Trash2 size={18} /></button>
+                    <button type="button" className={styles.recPlay} onClick={() => void toggleRecordPreview()} title={recordPreviewPlaying ? t('messaging.pauseRecording', 'Mettre en pause') : t('messaging.playRecording', 'Écouter l’enregistrement')} aria-label={recordPreviewPlaying ? t('messaging.pauseRecording', 'Mettre en pause') : t('messaging.playRecording', 'Écouter l’enregistrement')}>
+                      {recordPreviewPlaying ? <Pause size={18} /> : <Play size={18} />}
+                    </button>
+                    {!recordPaused && !recordPreviewPlaying ? <span className={styles.recDot} /> : null}
+                    <span className={`${styles.recTime} ${recordPaused ? styles.recPaused : ''}`}>{Math.floor(recordSeconds / 60)}:{String(recordSeconds % 60).padStart(2, '0')}</span>
                     <div className={styles.recWave} aria-hidden="true">
                       {Array.from({ length: 40 }, (_, i) => {
                         const v = liveWave[liveWave.length - 40 + i] ?? 0.12
-                        return <span key={i} className={styles.recBar} style={{ height: `${Math.max(4, v * 26)}px` }} />
+                        const played = recordPreviewPlaying || recordPaused ? i / 40 <= recordPreviewProgress : false
+                        return <span key={i} className={`${styles.recBar} ${played ? styles.recBarPlayed : ''}`} style={{ height: `${Math.max(4, v * 26)}px` }} />
                       })}
                     </div>
+                    <button type="button" className={styles.recPauseBtn} onClick={toggleRecordPause} title={recordPaused ? t('messaging.resumeRecording', 'Reprendre l’enregistrement') : t('messaging.pauseRecording', 'Mettre en pause')} aria-label={recordPaused ? t('messaging.resumeRecording', 'Reprendre l’enregistrement') : t('messaging.pauseRecording', 'Mettre en pause')}>
+                      {recordPaused ? <Play size={18} /> : <Pause size={18} />}
+                    </button>
+                    <button type="button" className={`${styles.viewOnceButton} ${recordViewOnce ? styles.viewOnceButtonActive : ''}`} onClick={() => { const next = !recordViewOnce; setRecordViewOnce(next); recordViewOnceRef.current = next }} title={t('messaging.viewOnce.singleView', 'Vue unique')} aria-label={t('messaging.viewOnce.singleView', 'Vue unique')} aria-pressed={recordViewOnce}>
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.7" strokeDasharray="3 3" strokeLinecap="round" />
+                        <path d="M10.2 15.2 7 12l3.2-3.2M7.6 12H14a3.2 3.2 0 0 1 3.2 3.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                    <button type="button" className={styles.recPlay} onClick={() => void startRecording()} title={t('messaging.resumeRecording', 'Reprendre l’enregistrement')} aria-label={t('messaging.resumeRecording', 'Reprendre l’enregistrement')}><Mic size={18} color="#ea4335" /></button>
                   </div>
                 ) : (<>
                 <textarea ref={textRef} className={styles.textInput} rows={1} value={draft}
@@ -2164,12 +2345,23 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       )}
       {photoFiles && (
         <PhotoEditorModal files={photoFiles} onClose={() => setPhotoFiles(null)}
-          onSend={(photos: EditedPhoto[], caption: string) => {
+          onSend={(photos: EditedPhoto[], caption: string, viewOnce = false) => {
             if (activeId) {
-              void sendGallery(activeId, photos, caption).catch(() => notify?.(t('messaging.sendError', 'Message non envoyé.'), 'error'))
+              void sendGallery(activeId, photos, caption, viewOnce).catch(() => notify?.(t('messaging.sendError', 'Message non envoyé.'), 'error'))
             }
             setPhotoFiles(null)
           }} />
+      )}
+      {singleMediaFile && (
+        <SingleMediaSendModal
+          file={singleMediaFile}
+          onClose={() => setSingleMediaFile(null)}
+          onSend={async (caption, viewOnce) => {
+            const file = singleMediaFile
+            setSingleMediaFile(null)
+            await onFile(file, undefined, viewOnce, caption || undefined)
+          }}
+        />
       )}
       {mediaOpen && (
         <MediaLibraryModal

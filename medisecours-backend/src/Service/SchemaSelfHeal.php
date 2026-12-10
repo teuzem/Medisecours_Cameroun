@@ -52,6 +52,7 @@ final class SchemaSelfHeal
         'participation_evenement',
         'user_messaging_settings',
         'group_join_request',
+        'view_once_grant',
     ];
 
     /** Colonnes sélectionnées par le mapping Doctrine : un SELECT complet doit passer. */
@@ -72,6 +73,7 @@ final class SchemaSelfHeal
         'evenement_partage' => 'lien_appel_url, share_token, lieu',
         'user_messaging_settings' => 'call_favorites, chat_theme, blocked_user_ids, chat_lists',
         'group_join_request' => 'statut, created_at',
+        'view_once_grant' => 'token, message_id, recipient_id, sender_id, statut, expires_at, consumed_at, started_at',
     ];
 
     public function __construct(
@@ -122,6 +124,17 @@ final class SchemaSelfHeal
         $this->logger->info('SchemaSelfHeal: rejeu terminé', ['context' => $context, 'healthy' => $healthy]);
 
         return $healthy;
+    }
+
+    /** Garantit la table des jetons de vue unique avant une écriture. */
+    public function ensureViewOnceTable(): bool
+    {
+        try {
+            $this->connection->executeQuery('SELECT token, message_id, recipient_id, sender_id, statut, expires_at, consumed_at, started_at FROM view_once_grant LIMIT 0');
+            return true;
+        } catch (\Throwable) {
+            return $this->ensureWriteSchema('view_once');
+        }
     }
 
     private function isHealthy(): bool

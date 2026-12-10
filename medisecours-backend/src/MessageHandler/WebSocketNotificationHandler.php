@@ -34,29 +34,10 @@ final class WebSocketNotificationHandler
                 $message->getTargetUserIds(),
             );
 
-            if ($message->getEvent() === 'new_message' && $sent > 0) {
-                $messageId = $message->getPayload()['id'] ?? null;
-                $entity = $messageId ? $this->entityManager->getRepository(Message::class)->find($messageId) : null;
-                if ($entity instanceof Message && $entity->getStatut() === Message::STATUT_ENVOYE) {
-                    $entity->setStatut(Message::STATUT_LIVRE);
-                    $this->entityManager->flush();
-
-                    $senderId = $entity->getExpediteur()?->getId();
-                    if ($senderId !== null) {
-                        $this->wsNotifier->notifyConversation(
-                            (string) ($message->getPayload()['conversationId'] ?? ''),
-                            'message_delivered',
-                            [
-                                'id' => $entity->getId(),
-                                'messageId' => $entity->getId(),
-                                'conversationId' => (string) ($message->getPayload()['conversationId'] ?? ''),
-                                'statut' => Message::STATUT_LIVRE,
-                            ],
-                            [(string) $senderId],
-                        );
-                    }
-                }
-            }
+            // Le statut « livré » exige une confirmation du client destinataire
+            // (POST /api/messages/{id}/delivered). La seule tentative WebSocket
+            // ci-dessus ne suffit pas : un destinataire hors ligne doit rester
+            // à une seule barre chez l’expéditeur.
         }
     }
 }
