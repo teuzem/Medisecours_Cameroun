@@ -480,6 +480,7 @@
       "notFound": "Event not found.",
       "coming": "Are you attending?",
       "linkCopied": "Event link copied.",
+      "addCalendar": "Add to calendar",
       "searchError": "Place search unavailable.",
       "resolveError": "Unable to resolve this place.",
       "searching": "Searching…"

@@ -51,6 +51,8 @@ function formFromUser(user: any) {
     prenom: user?.prenom ?? '',
     nom: user?.nom ?? '',
     telephone: user?.telephone ?? '',
+    dateNaissance: user?.dateNaissance ? String(user.dateNaissance).slice(0, 10) : '',
+    sexe: user?.sexe ?? '',
     quartier: user?.quartier ?? '',
     siteWeb: user?.siteWeb ?? '',
     linkedinUrl: user?.linkedinUrl ?? '',
@@ -178,6 +180,8 @@ export default function RoleProfilePage({ role }: { role: Role }) {
         prenom: form.prenom.trim() || null,
         nom: form.nom.trim() || null,
         telephone: phone,
+        dateNaissance: form.dateNaissance || null,
+        sexe: form.sexe || null,
         quartier: form.quartier.trim() || null,
         estEnLigne: form.estEnLigne,
         region: form.region || null,
@@ -444,6 +448,17 @@ export default function RoleProfilePage({ role }: { role: Role }) {
                   {editing
                     ? <PhoneField value={form.telephone} onChange={(value) => setForm((c: any) => ({ ...c, telephone: value }))} country={phoneCountry} onCountryChange={setPhoneCountry} />
                     : <p className="text-sm font-medium text-slate-800 dark:text-white">{form.telephone || '—'}</p>}</label>
+                <label><span className={labelClass}>{t('visitor.profil.birthDate')}</span>
+                  {editing ? <input type="date" className={inputClass} value={form.dateNaissance ?? ''} onChange={set('dateNaissance')} /> : <p className="text-sm font-medium text-slate-800 dark:text-white">{form.dateNaissance ? new Date(form.dateNaissance).toLocaleDateString('fr-FR') : '—'}</p>}</label>
+                <label><span className={labelClass}>{t('visitor.profil.gender')}</span>
+                  {editing ? (
+                    <select className={inputClass} value={form.sexe ?? ''} onChange={set('sexe')}>
+                      <option value="">{t('visitor.profil.genderUnspecified')}</option>
+                      <option value="M">{t('visitor.profil.genderMale')}</option>
+                      <option value="F">{t('visitor.profil.genderFemale')}</option>
+                    </select>
+                  ) : <p className="text-sm font-medium text-slate-800 dark:text-white">{form.sexe === 'F' ? t('visitor.profil.genderFemale') : form.sexe === 'M' ? t('visitor.profil.genderMale') : '—'}</p>}</label>
+                <p className="text-xs text-slate-500 sm:col-span-2 dark:text-slate-400">{t('visitor.profil.birthdayHint')}</p>
                 <label className="sm:col-span-2"><span className={labelClass}>{t('visitor.profil.neighborhood')}</span>
                   {editing
                     ? <QuartierAutocomplete value={form.quartier} onChange={(value) => setForm((c: any) => ({ ...c, quartier: value }))} inputClass={inputClass} />

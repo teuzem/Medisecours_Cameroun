@@ -43,6 +43,7 @@ export interface ChatMessage {
     originalName?: string
     mimeType?: string
     size?: number
+    pages?: number | null
   } | null
   _sending?: boolean
   _failed?: boolean
@@ -155,7 +156,10 @@ export function useMessaging(activeConversationId?: number | null) {
     const key = messagesKey(conversationId)
     await mutateGlobal(key, (current: any) => {
       const arr = Array.isArray(current) ? current : (current?.['hydra:member'] ?? current?.member ?? [])
-      return { 'hydra:member': [...arr, temp], 'hydra:totalItems': arr.length + 1 }
+      // Le cache serveur est en ordre décroissant (plus récent en premier) et
+      // l'affichage l'inverse : le nouveau message optimiste va donc en tête
+      // du tableau pour apparaître en bas de la discussion, comme WhatsApp.
+      return { 'hydra:member': [temp, ...arr], 'hydra:totalItems': arr.length + 1 }
     }, { revalidate: false })
 
     try {
@@ -179,6 +183,9 @@ export function useMessaging(activeConversationId?: number | null) {
           'hydra:totalItems': arr.length,
         }
       }, { revalidate: false })
+      // Revalidation complète : si le cache était incomplet (envoi avant la
+      // fin du chargement), la liste repart de l'état serveur cohérent.
+      void mutateGlobal(key)
       await mutateConversations()
       await mutateGlobal(UNREAD_MESSAGES_KEY)
       return saved

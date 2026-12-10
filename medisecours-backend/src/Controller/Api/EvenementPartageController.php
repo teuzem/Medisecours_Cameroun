@@ -8,6 +8,8 @@ use App\Entity\Conversation;
 use App\Entity\EvenementPartage;
 use App\Entity\ParticipationEvenement;
 use App\Entity\User;
+use App\Message\WebSocketNotification;
+use App\Service\MessagingAuthorizationChecker;
 use App\Service\NotificationService;
 use App\Service\SchemaSelfHeal;
 use Doctrine\ORM\EntityManagerInterface;
@@ -17,6 +19,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Annotation\Route;
 
 /** Événements partagés dans la messagerie, avec lien et présence des contacts. */
@@ -26,6 +29,8 @@ class EvenementPartageController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly NotificationService $notifications,
         private readonly SchemaSelfHeal $schemaSelfHeal,
+        private readonly MessagingAuthorizationChecker $authorization,
+        private readonly MessageBusInterface $bus,
     ) {
     }
 
@@ -45,6 +50,10 @@ class EvenementPartageController extends AbstractController
             $conversation = $this->em->getRepository(Conversation::class)->find((int) $data['conversationId']);
             if (!$conversation instanceof Conversation || !$conversation->getParticipants()->contains($user)) {
                 throw new AccessDeniedHttpException('Conversation introuvable.');
+            }
+            $write = $this->authorization->canWrite($conversation, $user);
+            if (!$write['ok']) {
+                throw new AccessDeniedHttpException($write['motif']);
             }
         }
 
@@ -88,6 +97,10 @@ class EvenementPartageController extends AbstractController
         if (!in_array($statut, ParticipationEvenement::STATUTS, true)) {
             throw new BadRequestHttpException('Réponse invalide.');
         }
+        $eventConversation = $event->getConversation();
+        if ($eventConversation instanceof Conversation && !$this->authorization->isParticipant($eventConversation, $user)) {
+            throw new AccessDeniedHttpException('Vous ne participez pas à cette discussion.');
+        }
 
         $participation = $this->em->getRepository(ParticipationEvenement::class)->findOneBy(['evenement' => $event, 'user' => $user]);
         if (!$participation instanceof ParticipationEvenement) {
@@ -108,6 +121,31 @@ class EvenementPartageController extends AbstractController
                 '/evenements?token=' . $event->getShareToken(),
                 ['tag' => 'event-rsvp-' . $event->getId()],
             );
+        }
+
+        // Temps réel : les cartes d'événement des autres participants se
+        // rechargent immédiatement avec les nouveaux compteurs.
+        if ($eventConversation instanceof Conversation) {
+            $targets = [];
+            foreach ($eventConversation->getParticipants() as $participant) {
+                if ($participant instanceof User && (string) $participant->getId() !== (string) $user->getId()) {
+                    $targets[] = (string) $participant->getId();
+                }
+            }
+            if ($targets !== []) {
+                try {
+                    $this->bus->dispatch(new WebSocketNotification(
+                        event: 'event.updated',
+                        payload: [
+                            'eventId' => $event->getId(),
+                            'conversationId' => (string) $eventConversation->getId(),
+                            'shareToken' => $event->getShareToken(),
+                        ],
+                        targetUserIds: $targets,
+                    ));
+                } catch (\Throwable) {
+                }
+            }
         }
 
         return new JsonResponse(['event' => $this->serialize($event, $user)]);

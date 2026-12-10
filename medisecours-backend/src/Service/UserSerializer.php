@@ -34,6 +34,8 @@ final class UserSerializer
             'nom'           => $user->getNom(),
             'prenom'        => $user->getPrenom(),
             'telephone'     => $user->getTelephone(),
+            'dateNaissance' => $user->getDateNaissance()?->format('Y-m-d'),
+            'sexe'          => $user->getSexe(),
             'quartier'      => $user->getQuartier(),
             'photoProfil'   => $user->getPhotoProfil(),
             'roles'         => $user->getRoles(),

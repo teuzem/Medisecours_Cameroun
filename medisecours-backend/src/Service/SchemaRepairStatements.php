@@ -1518,6 +1518,8 @@ final class SchemaRepairStatements
             'ALTER TABLE conversation ADD COLUMN IF NOT EXISTS members_can_send BOOLEAN DEFAULT true NOT NULL',
             'ALTER TABLE conversation ADD COLUMN IF NOT EXISTS members_can_add_members BOOLEAN DEFAULT true NOT NULL',
             'ALTER TABLE conversation_participant ADD COLUMN IF NOT EXISTS member_tag VARCHAR(60) DEFAULT NULL',
+            'ALTER TABLE "user" ADD COLUMN IF NOT EXISTS date_naissance DATE DEFAULT NULL',
+            'ALTER TABLE "user" ADD COLUMN IF NOT EXISTS sexe VARCHAR(1) DEFAULT NULL',
             'ALTER TABLE conversation ADD COLUMN IF NOT EXISTS link_invite_enabled BOOLEAN DEFAULT true NOT NULL',
             'ALTER TABLE conversation ADD COLUMN IF NOT EXISTS share_history_new_members BOOLEAN DEFAULT true NOT NULL',
             'ALTER TABLE conversation ADD COLUMN IF NOT EXISTS community_id INT DEFAULT NULL',

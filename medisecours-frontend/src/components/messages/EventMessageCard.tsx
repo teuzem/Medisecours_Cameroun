@@ -2,10 +2,11 @@
 
 /** Carte d'événement dans une discussion, avec présence et lien partageable. */
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CalendarDays, Check, Copy, MapPin, Users } from 'lucide-react'
+import { CalendarDays, CalendarPlus, Check, Copy, MapPin, Users } from 'lucide-react'
 import api from '@/api/axios'
+import { useNotification } from '@/contexts/NotificationContext'
 import UserAvatar from './UserAvatar'
 import LocationMap, { googleMapsUrl } from './LocationMap'
 
@@ -31,7 +32,8 @@ export default function EventMessageCard({ payload, notify }: {
   notify?: (message: string, kind?: 'success' | 'error') => void
 }) {
   const { t } = useTranslation()
-  const initial = payload as EventData
+  const { subscribeToMessages } = useNotification()
+  const initial = useMemo<EventData>(() => ({ ...(payload as EventData), id: (payload as EventData).id ?? (payload as any).eventId }), [payload])
   const [event, setEvent] = useState<EventData>(initial)
   const [busy, setBusy] = useState(false)
   const loaded = useRef(false)
@@ -49,6 +51,43 @@ export default function EventMessageCard({ payload, notify }: {
     loaded.current = true
     void Promise.resolve().then(load)
   }, [load])
+
+  // Temps réel : quand un autre participant répond, la carte se recharge.
+  useEffect(() => subscribeToMessages((p: any) => {
+    if (p?._type === 'event.updated' && Number(p.eventId) === Number(initial.id)) void load()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [subscribeToMessages, initial.id])
+
+  const downloadIcs = () => {
+    const fmt = (iso?: string) => {
+      if (!iso) return ''
+      const d = new Date(iso)
+      return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+    }
+    const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n')
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//MediSecours+//Evenements//FR',
+      'BEGIN:VEVENT',
+      `UID:event-${event.id}@medisecours.local`,
+      `DTSTAMP:${fmt(new Date().toISOString())}`,
+      event.dateDebut ? `DTSTART:${fmt(event.dateDebut)}` : '',
+      event.dateFin ? `DTEND:${fmt(event.dateFin)}` : '',
+      `SUMMARY:${esc(String(event.titre ?? ''))}`,
+      event.description ? `DESCRIPTION:${esc(String(event.description))}` : '',
+      event.lieu?.name ? `LOCATION:${esc(String(event.lieu.name))}` : '',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].filter(Boolean)
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `${String(event.titre ?? 'evenement').replace(/[^\p{L}\p{N}_-]+/gu, '-').slice(0, 60) || 'evenement'}.ics`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
 
   const answer = async (statut: Statut) => {
     if (!event.id || busy) return
@@ -134,6 +173,11 @@ export default function EventMessageCard({ payload, notify }: {
           <a href={event.lienAppelUrl} target="_blank" rel="noreferrer" style={{ color: '#00a884', fontSize: 12, fontWeight: 600 }}>
             {t('messaging.rejoinCall', 'Rejoindre l’appel')}
           </a>
+        )}
+        {event.dateDebut && (
+          <button onClick={downloadIcs} style={{ display: 'flex', alignItems: 'center', gap: 4, border: 'none', background: 'transparent', color: '#00a884', fontSize: 12, fontWeight: 600, cursor: 'pointer', padding: 0 }}>
+            <CalendarPlus size={13} /> {t('messaging.eventRsvp.addCalendar', 'Ajouter au calendrier')}
+          </button>
         )}
       </div>
       {rsvp?.mine && <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 6, fontSize: 11, color: '#00a884' }}><Check size={12} /> {label(rsvp.mine)}</div>}

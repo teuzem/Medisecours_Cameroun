@@ -172,6 +172,16 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Groups(['user:read', 'user:write'])]
     private ?string $telephone = null;
 
+    /** Date de naissance : sert aux souhaits d'anniversaire automatiques dans la messagerie. */
+    #[ORM\Column(name: 'date_naissance', type: 'date_immutable', nullable: true)]
+    #[Groups(['user:read', 'user:write'])]
+    private ?\DateTimeImmutable $dateNaissance = null;
+
+    /** Sexe (M/F) : sert à personnaliser les formules de politesse des messages automatiques. */
+    #[ORM\Column(length: 1, nullable: true)]
+    #[Groups(['user:read', 'user:write'])]
+    private ?string $sexe = null;
+
     #[ORM\Column(length: 255, nullable: true)]
     #[Assert\Length(max: 255, maxMessage: 'Le quartier ne peut pas dépasser {{ limit }} caractères')]
     #[Groups(['user:read', 'user:write', 'prescription:read'])]
@@ -464,6 +474,31 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setTelephone(?string $telephone): static
     {
         $this->telephone = $telephone;
+
+        return $this;
+    }
+
+    public function getDateNaissance(): ?\DateTimeImmutable
+    {
+        return $this->dateNaissance;
+    }
+
+    public function setDateNaissance(?\DateTimeImmutable $dateNaissance): static
+    {
+        $this->dateNaissance = $dateNaissance;
+
+        return $this;
+    }
+
+    public function getSexe(): ?string
+    {
+        return $this->sexe;
+    }
+
+    public function setSexe(?string $sexe): static
+    {
+        $sexe = $sexe !== null ? strtoupper(trim($sexe)) : null;
+        $this->sexe = in_array($sexe, ['M', 'F'], true) ? $sexe : null;
 
         return $this;
     }

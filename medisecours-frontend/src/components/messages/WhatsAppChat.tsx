@@ -1015,7 +1015,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   }
 
   const MessageBubble = ({ m, showAvatar }: { m: ChatMessage; showAvatar?: boolean }) => {
-    const mine = String(m.expediteur?.id) === meId
+    const mine = String(m.expediteur?.id) === meId || m.expediteur?.id === 'me'
     const deleted = m.supprimePourTousAt != null
     const poll = pollResults[m.id]
     const reactions = (m.reactionSummary ?? m.payload?.reactions) as Array<{ emoji: string; count: number }> | undefined
@@ -2134,7 +2134,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         doc={previewDoc}
         senderLabel={previewDoc?.message && String(previewDoc.message.expediteur?.id ?? '') === meId
           ? t('messaging.you', 'Vous')
-          : `${previewDoc?.message?.expediteur?.prenom ?? ''} ${previewDoc?.message?.expediteur?.nom ?? ''}`.trim() || t('messaging.document', 'Document')}
+          : (() => {
+              const fullName = `${previewDoc?.message?.expediteur?.prenom ?? ''} ${previewDoc?.message?.expediteur?.nom ?? ''}`.trim()
+              const phone = displayPhone(previewDoc?.message?.expediteur?.telephone)
+              return phone && fullName ? `${phone} ~${fullName}` : fullName || t('messaging.document', 'Document')
+            })()}
         senderPhoto={previewDoc?.message?.expediteur?.photoProfil ?? null}
         dateLabel={previewDoc?.message ? `${fmtDay(previewDoc.message.createdAt)} à ${fmtTime(previewDoc.message.createdAt)}` : ''}
         documents={grouped.filter((m) => ['FICHIER', 'IMAGE', 'VIDEO'].includes(m.typeMessage) && Boolean(m.media))}
@@ -2142,7 +2146,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         onNavigate={(msg) => setPreviewDoc({ url: mediaUrl(msg), name: msg.media?.originalName ?? msg.contenu ?? t('messaging.document', 'Document'), mimeType: msg.media?.mimeType ?? undefined, size: msg.media?.size ?? undefined, message: msg })}
         onForward={(msg) => setForwardFor(msg)}
         onReact={(msg, emoji) => fireReaction(msg.id, emoji)}
-        onPinToggle={(msg) => { if (msg.pineAt) void unpinMessage(msg.id).catch(() => {}); else setPinFor(msg.id) }}
+        onPinToggle={(msg) => { if (msg.pineAt) void unpinMessage(msg.id).catch(() => notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error')); else setPinFor(msg.id) }}
         pinned={Boolean(previewDoc?.message?.pineAt)}
         important={previewDoc?.message ? importantIds.includes(previewDoc.message.id) : false}
         onToggleImportant={(msg) => toggleImportant(msg.id)}
@@ -2205,6 +2209,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               typeMessage: 'INTERACTIF',
               payload: {
                 kind: 'event',
+                id: event.id,
                 eventId: event.id,
                 token: event.shareToken,
                 shareUrl: event.shareUrl,

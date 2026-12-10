@@ -94,7 +94,7 @@ export default function DocumentCard({ message, onOpen }: { message: ChatMessage
   const [genPages, setGenPages] = useState<number | undefined>(undefined)
   const { ext, color, Icon } = fileMeta(name, mime)
   const isPdf = ext === 'PDF' || mime === 'application/pdf'
-  const pages = (message.payload?.pages as number | null | undefined) ?? genPages
+  const pages = (message.payload?.pages as number | null | undefined) ?? message.media?.pages ?? genPages
   const parts = [pages ? `${pages} ${t('messaging.pages', 'pages')}` : null, ext, sizeLabel(size)].filter(Boolean)
 
   useEffect(() => {

@@ -67,6 +67,7 @@ const ALLOWED_EVENTS = new Set([
   'call.ended',
   'conversation.updated',
   'conversation.ephemeral',
+  'event.updated',
   'consultation_arrived',
   'consultation_hospitalisee',
   'consultation_cancelled',

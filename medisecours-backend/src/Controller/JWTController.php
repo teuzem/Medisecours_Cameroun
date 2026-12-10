@@ -12,6 +12,7 @@ use App\Entity\Medecin;
 use App\Entity\MediaObject;
 use App\Entity\Patient;
 use App\Entity\User;
+use App\Service\BirthdayService;
 use App\Service\PresenceService;
 use App\Service\UserSerializer;
 use App\Service\EmailVerificationService;
@@ -50,6 +51,7 @@ class JWTController extends AbstractController
         private readonly SecurityAuditService $securityAudit,
         private readonly SecurityMailerService $securityMailer,
         private readonly PresenceService $presence,
+        private readonly BirthdayService $birthdays,
     ) {
     }
 
@@ -163,6 +165,12 @@ class JWTController extends AbstractController
         }
 
         $this->presence->setOnline($user);
+        // Souhaits d'anniversaire automatiques du jour (idempotent) : ils
+        // partent sans effort dès la connexion, comme un geste de la plateforme.
+        try {
+            $this->birthdays->sendTodaysWishesFor($user);
+        } catch (\Throwable) {
+        }
         $result = $this->sessionFactory->buildLoginResult($user, $request);
         $entityManager->flush();
 

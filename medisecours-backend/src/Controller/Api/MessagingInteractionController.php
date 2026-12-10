@@ -493,6 +493,7 @@ class MessagingInteractionController extends AbstractController
                     'originalName' => $media->getOriginalName(),
                     'mimeType' => $media->getMimeType(),
                     'size' => $media->getSize(),
+                    'pages' => $media->getMimeType() === 'application/pdf' ? $this->pdfPageCount($media->getFilePath()) : null,
                 ] : null,
                 'messageParent' => $parent !== null ? [
                     'id' => $parent->getId(),
@@ -506,6 +507,19 @@ class MessagingInteractionController extends AbstractController
         }
 
         return new JsonResponse(['hydra:member' => $items, 'hydra:totalItems' => $total]);
+    }
+
+    /** Nombre approximatif de pages d'un PDF (compte des objets /Type /Page). */
+    private function pdfPageCount(?string $path): ?int
+    {
+        if ($path === null || $path === '') return null;
+        $fullPath = str_contains($path, '/var/uploads/media/') || str_starts_with($path, '/')
+            ? $path
+            : dirname(__DIR__, 3) . '/var/uploads/media/' . $path;
+        $content = @file_get_contents($fullPath);
+        if ($content === false) return null;
+        $count = preg_match_all('/\/Type\s*\/Page\b/', $content);
+        return $count > 0 ? $count : null;
     }
 
     /** Recherche dans les conversations de l'utilisateur. */
