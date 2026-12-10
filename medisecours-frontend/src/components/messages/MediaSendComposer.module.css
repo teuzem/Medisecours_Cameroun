@@ -1,9 +1,10 @@
 /* Écran d’envoi WhatsApp : image, vidéo, audio et document. */
 
 .backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
   background: #fff;
   display: flex;
 }
@@ -472,6 +473,127 @@
   background: transparent;
   color: #00a884;
 }
+
+.aaLabel { font-size: 17px; font-weight: 600; line-height: 1; color: #111b21; }
+
+.toolOptions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 8px 34px 10px;
+  background: #f0f2f5;
+  border-top: 1px solid #e9edef;
+  border-bottom: 1px solid #e9edef;
+}
+
+.toolOptions label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #111b21;
+}
+
+.toolOptions input[type="range"] { width: 130px; accent-color: #00a884; }
+
+.colorRow { display: flex; align-items: center; gap: 8px; }
+
+.colorDot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #d1d7db;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.colorDotOn { box-shadow: 0 0 0 2px #00a884; }
+
+.shapeRow { display: flex; align-items: center; gap: 8px; }
+
+.shapeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #111b21;
+  cursor: pointer;
+}
+
+.shapeBtn:hover { background: #e9edef; }
+.shapeBtnOn { background: #d9fdd3; color: #008069; }
+
+.checkLabel { cursor: pointer; }
+.checkLabel input { accent-color: #00a884; width: 16px; height: 16px; }
+
+.toolHint { font-size: 12.5px; color: #667781; }
+
+.selectionBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 34px;
+  background: #e7f6ec;
+  border-bottom: 1px solid #d1e7dd;
+  font-size: 13px;
+  color: #075e54;
+}
+
+.selectionBar button,
+.deleteSelectedBtn {
+  border: none;
+  background: transparent;
+  color: #b42318;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stickerOverlay {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+  pointer-events: auto;
+}
+
+.stickerOverlay img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.stickerOverlay span { line-height: 1; pointer-events: none; }
+
+.shapeHit {
+  position: absolute;
+  cursor: move;
+  touch-action: none;
+  pointer-events: auto;
+}
+
+.overlaySelected { outline: 1.5px dashed #00a884; outline-offset: 2px; }
+
+.resizeHandle {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #00a884;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.textOverlay { cursor: move; touch-action: none; pointer-events: auto; user-select: none; white-space: nowrap; }
 
 @media (max-width: 700px) {
   .topBar { padding: 6px 12px 2px; }

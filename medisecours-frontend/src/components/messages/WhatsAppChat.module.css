@@ -195,6 +195,7 @@
 }
 
 .messagesScroll { position: relative; z-index: 1; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 6% 10px; }
+.mediaComposerPane { position: relative; z-index: 1; flex: 1 1 auto; min-height: 0; display: flex; overflow: hidden; background: #fff; }
 .dateDivider { display: flex; justify-content: center; margin: 10px 0 16px; }
 .dateChip { background: #fff; color: #667781; font-size: 11.5px; font-weight: 500; padding: 6px 13px; border-radius: 7px; box-shadow: 0 1px 1px rgba(0,0,0,.05); }
 

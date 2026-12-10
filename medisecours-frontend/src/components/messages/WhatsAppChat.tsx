@@ -1,8 +1,8 @@
 'use client'
 
 /**
- * Messagerie de santé : interface fidèle à WhatsApp, branchée sur l'API réelle.
- * Les conversations sont déterminées côté serveur depuis le contexte de soin.
+ * Messagerie de santé : interface fidéle Ã  WhatsApp, branchée sur l'API réelle.
+ * Les conversations sont déterminées cÃ´té serveur depuis le contexte de soin.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -64,7 +64,7 @@ import mobileStyles from './MobileMessaging.module.css'
 
 type Role = 'patient' | 'medecin' | 'personnel' | 'admin' | 'etablissement'
 type Filter = 'toutes' | 'nonlues' | 'favoris' | 'groupes' | `list:${string}`
-const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏']
+const QUICK_REACTIONS = ['ðŸ‘', 'â¤ï¸', 'ðŸ˜‚', 'ðŸ˜®', 'ðŸ˜¢', 'ðŸ™']
 const PAGE_SIZE = 30
 
 function peerOf(conv: ChatConversation, meId: string) {
@@ -372,7 +372,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       try { localStorage.setItem('ms-important-messages', JSON.stringify(next)) } catch { /* stockage indisponible */ }
       return next
     })
-    notify?.(t('messaging.importantToggled', 'Importance du message mise à jour.'))
+    notify?.(t('messaging.importantToggled', 'Importance du message mise Ã  jour.'))
   }, [notify, t])
 
   const toggleSelected = (id: number) => setSelectedMsgs((s) => s.includes(id) ? s.filter((x) => x !== id) : [...s, id])
@@ -466,7 +466,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     })
     try {
       await api.patch(`/api/messaging/conversations/${activeId}/mute`, { muted: target })
-      notify?.(t('messaging.muteToggled', 'Mode silencieux mis à jour.'))
+      notify?.(t('messaging.muteToggled', 'Mode silencieux mis Ã  jour.'))
       void refresh()
     } catch (e: any) {
       setMutedIds((prev) => (target ? prev.filter((id) => id !== activeId) : Array.from(new Set([...prev, activeId]))))
@@ -474,16 +474,16 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     }
   }, [activeId, mutedIds, notify, t, refresh, apiFeedback])
 
-  /** Définit directement le thème de la discussion (persisté serveur + local). */
+  /** Définit directement le théme de la discussion (persisté serveur + local). */
   const setTheme = useCallback((next: 'default' | 'dark' | 'light') => {
     setChatTheme(next)
     try { localStorage.setItem('ms-chat-theme', next) } catch { /* stockage indisponible */ }
     void api.patch('/api/me/messaging-settings', { chatTheme: next })
-      .then(() => notify?.(t('messaging.themeChanged', 'Thème de la discussion mis à jour.')))
+      .then(() => notify?.(t('messaging.themeChanged', 'Théme de la discussion mis Ã  jour.')))
       .catch(() => notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error'))
   }, [notify, t])
 
-  /** Alterne le thème de la discussion (menu d'en-tête). */
+  /** Alterne le théme de la discussion (menu d'en-tÃªte). */
   const cycleTheme = useCallback(() => {
     const order: Array<'default' | 'dark' | 'light'> = ['default', 'dark', 'light']
     setTheme(order[(order.indexOf(chatTheme) + 1) % order.length])
@@ -505,7 +505,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       try { localStorage.setItem('ms-important-messages', JSON.stringify(next)) } catch { /* stockage indisponible */ }
       return next
     })
-    notify?.(t('messaging.importantToggled', 'Importance du message mise à jour.'))
+    notify?.(t('messaging.importantToggled', 'Importance du message mise Ã  jour.'))
   }, [notify, t])
 
   const toggleBlockCurrent = useCallback(async (): Promise<boolean> => {
@@ -527,7 +527,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       ? { ...l, conversationIds: included ? Array.from(new Set([...l.conversationIds, activeId])) : l.conversationIds.filter((id) => id !== activeId) }
       : l)
     const ok = await persistSettings({ chatLists: next })
-    if (ok) notify?.(t('messaging.listUpdated', 'Liste mise à jour.'))
+    if (ok) notify?.(t('messaging.listUpdated', 'Liste mise Ã  jour.'))
     return ok
   }, [activeId, chatLists, persistSettings, notify, t])
 
@@ -542,7 +542,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     if (activeId === null) return false
     try {
       await api.patch(`/api/messaging/conversations/${activeId}/ephemeral`, { seconds })
-      notify?.(t('messaging.ephemeralUpdated', 'Messages éphémères mis à jour.'))
+      notify?.(t('messaging.ephemeralUpdated', 'Messages éphéméres mis Ã  jour.'))
       void refresh()
       return true
     } catch (e: any) { apiFeedback(e); return false }
@@ -602,7 +602,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     if (activeId === null) return false
     try {
       await api.post(`/api/messaging/conversations/${activeId}/report`, { reason })
-      notify?.(t('messaging.reportDone', 'Signalement transmis à l’équipe de modération.'))
+      notify?.(t('messaging.reportDone', 'Signalement transmis Ã  lâ€™équipe de modération.'))
       return true
     } catch (e: any) { apiFeedback(e); return false }
   }, [activeId, notify, t, apiFeedback])
@@ -677,7 +677,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     return () => { active = false }
   }, [])
 
-  // Le mode silencieux serveur fait foi dès que les conversations sont chargées.
+  // Le mode silencieux serveur fait foi dés que les conversations sont chargées.
   useEffect(() => {
     if (conversations.length === 0) return
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -725,7 +725,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
   useEffect(() => { const el = scrollRef.current; if (el) el.scrollTop = el.scrollHeight }, [messages.length, activeId])
 
-  // Détection du scroll pour afficher le bouton « aller au dernier message ».
+  // Détection du scroll pour afficher le bouton Â« aller au dernier message Â».
   useEffect(() => {
     const el = scrollRef.current
     if (!el) return
@@ -810,7 +810,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
   const stopRecordPreview = () => {
     const audio = recordPreviewRef.current
-    if (audio) { try { audio.pause(); audio.currentTime = 0 } catch { /* lecture déjà arrêtée */ } }
+    if (audio) { try { audio.pause(); audio.currentTime = 0 } catch { /* lecture déjÃ  arrÃªtée */ } }
     setRecordPreviewPlaying(false)
     setRecordPreviewProgress(0)
   }
@@ -914,7 +914,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
       notify?.(t('messaging.voiceNotSupported', 'Enregistrement vocal non pris en charge.'), 'error'); return
     }
-    // Reprise après pause/écoute : on relance le même enregistrement.
+    // Reprise aprés pause/écoute : on relance le mÃªme enregistrement.
     const existing = recorderRef.current
     if (existing && existing.state === 'recording') {
       return
@@ -968,7 +968,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               ...(viewOnce ? { viewOnce: true } : {}),
             },
           })
-        } catch { notify?.(t('messaging.attachError', 'Pièce jointe refusée.'), 'error') }
+        } catch { notify?.(t('messaging.attachError', 'Piéce jointe refusée.'), 'error') }
       }
       recorderRef.current = rec
       rec.start(250)
@@ -1021,7 +1021,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         planifiePour: scheduledFor,
       })
       return true
-    } catch { notify?.(t('messaging.attachError', 'Pièce jointe refusée.'), 'error'); return false }
+    } catch { notify?.(t('messaging.attachError', 'Piéce jointe refusée.'), 'error'); return false }
   }
 
   const sendComposerItems = async (items: MediaSendItem[], caption: string, options: { viewOnce: boolean; scheduledFor: Date | null }) => {
@@ -1135,13 +1135,13 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         const joined = names.join(', ')
         if (String(p.adderId ?? '') === meId) {
           return names.length > 1
-            ? t('messaging.system.joinedThanksPlural', '{{names}} ont rejoint le groupe grâce à votre invitation.', { names: joined })
-            : t('messaging.system.joinedThanksOne', '{{names}} ont rejoint le groupe grâce à votre invitation.', { names: joined })
+            ? t('messaging.system.joinedThanksPlural', '{{names}} ont rejoint le groupe grÃ¢ce Ã  votre invitation.', { names: joined })
+            : t('messaging.system.joinedThanksOne', '{{names}} ont rejoint le groupe grÃ¢ce Ã  votre invitation.', { names: joined })
         }
         return m.contenu ?? ''
       }
       case 'member_joined':
-        return t('messaging.system.memberJoinedLink', '{{name}} a rejoint le groupe grâce au lien.', { name: String(p.userName ?? '') })
+        return t('messaging.system.memberJoinedLink', '{{name}} a rejoint le groupe grÃ¢ce au lien.', { name: String(p.userName ?? '') })
       case 'member_removed':
         return String(p.byId ?? '') === meId
           ? t('messaging.system.youRemovedMember', 'Vous avez retiré {{name}} du groupe.', { name: String(p.userName ?? '') })
@@ -1152,35 +1152,35 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           : t('messaging.system.memberLeft', '{{name}} a quitté le groupe.', { name: String(p.userName ?? '') })
       case 'admin_promoted':
         return String(p.userId ?? '') === meId
-          ? t('messaging.system.youPromotedAdmin', 'Vous êtes maintenant admin du groupe.')
+          ? t('messaging.system.youPromotedAdmin', 'Vous Ãªtes maintenant admin du groupe.')
           : t('messaging.system.memberPromoted', '{{name}} est maintenant admin du groupe.', { name: String(p.userName ?? '') })
       case 'admin_demoted':
         return String(p.userId ?? '') === meId
-          ? t('messaging.system.youDemotedAdmin', 'Vous n’êtes plus admin du groupe.')
-          : t('messaging.system.memberDemoted', '{{name}} n’est plus admin du groupe.', { name: String(p.userName ?? '') })
+          ? t('messaging.system.youDemotedAdmin', 'Vous nâ€™Ãªtes plus admin du groupe.')
+          : t('messaging.system.memberDemoted', '{{name}} nâ€™est plus admin du groupe.', { name: String(p.userName ?? '') })
       case 'group_renamed':
         return String(p.byId ?? '') === meId
-          ? t('messaging.system.youRenamedGroup', 'Vous avez changé le nom du groupe pour « {{name}} ».', { name: String(p.newName ?? '') })
-          : t('messaging.system.groupRenamed', '{{by}} a changé le nom du groupe pour « {{name}} ».', { by: String(p.byName ?? ''), name: String(p.newName ?? '') })
+          ? t('messaging.system.youRenamedGroup', 'Vous avez changé le nom du groupe pour Â« {{name}} Â».', { name: String(p.newName ?? '') })
+          : t('messaging.system.groupRenamed', '{{by}} a changé le nom du groupe pour Â« {{name}} Â».', { by: String(p.byName ?? ''), name: String(p.newName ?? '') })
       case 'group_description_changed':
         return String(p.byId ?? '') === meId
           ? t('messaging.system.youChangedDescription', 'Vous avez modifié la description du groupe.')
           : t('messaging.system.descriptionChanged', '{{by}} a modifié la description du groupe.', { by: String(p.byName ?? '') })
       case 'group_icon_changed':
         return String(p.byId ?? '') === meId
-          ? t('messaging.system.youChangedIcon', 'Vous avez changé l’icône du groupe.')
-          : t('messaging.system.iconChanged', '{{by}} a changé l’icône du groupe.', { by: String(p.byName ?? '') })
+          ? t('messaging.system.youChangedIcon', 'Vous avez changé lâ€™icÃ´ne du groupe.')
+          : t('messaging.system.iconChanged', '{{by}} a changé lâ€™icÃ´ne du groupe.', { by: String(p.byName ?? '') })
       case 'phone_changed':
         return String(p.userId ?? '') === meId
           ? t('messaging.system.youChangedNumber', 'Vous avez changé de numéro de téléphone.')
           : t('messaging.system.phoneChanged', '{{phone}} a changé de numéro de téléphone.', { phone: String(p.phone ?? '') })
       case 'ephemeral_changed': {
-        if (!p.seconds) return t('messaging.system.ephemeralOff', 'Les messages éphémères ont été désactivés.')
+        if (!p.seconds) return t('messaging.system.ephemeralOff', 'Les messages éphéméres ont été désactivés.')
         const duration = p.seconds === 86400 ? t('messaging.ephemeral24h', '24 heures') : p.seconds === 604800 ? t('messaging.ephemeral7d', '7 jours') : t('messaging.ephemeral90d', '90 jours')
         const actor = `${m.expediteur?.prenom ?? ''} ${m.expediteur?.nom ?? ''}`.trim()
         return String(m.expediteur?.id ?? '') === meId
-          ? t('messaging.system.youSetEphemeral', 'Vous avez réglé les messages éphémères sur {{duration}}.', { duration })
-          : t('messaging.system.ephemeralSet', '{{name}} a réglé les messages éphémères sur {{duration}}.', { name: actor, duration })
+          ? t('messaging.system.youSetEphemeral', 'Vous avez réglé les messages éphéméres sur {{duration}}.', { duration })
+          : t('messaging.system.ephemeralSet', '{{name}} a réglé les messages éphéméres sur {{duration}}.', { name: actor, duration })
       }
       default:
         return m.contenu ?? ''
@@ -1231,13 +1231,13 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 {isMine ? t('messaging.system.youCreatedGroup', 'Vous avez créé ce groupe') : t('messaging.system.userCreatedGroup', '{{name}} a créé ce groupe', { name: String(p.creatorName ?? '') })}
               </h3>
               <p className={styles.groupCardSub}>
-                {t('messaging.system.groupCreatedSub', '{{members}} membres · {{contacts}} contacts · Créé le {{date}}', { members: memberTotal, contacts: Math.max(0, memberTotal - 1), date: createdLabel })}
+                {t('messaging.system.groupCreatedSub', '{{members}} membres Â· {{contacts}} contacts Â· Créé le {{date}}', { members: memberTotal, contacts: Math.max(0, memberTotal - 1), date: createdLabel })}
               </p>
               {active?.groupDescription ? (
                 <p className={styles.groupCardDesc}>{active.groupDescription}</p>
               ) : isMine || active?.myRole === 'MODERATEUR' ? (
                 <button type="button" className={styles.groupCardDescLink} onClick={() => { setGroupPanelSheet('editDesc'); setGroupInfoOpen(true) }}>
-                  {t('messaging.system.addDescription', 'Ajouter une description…')}
+                  {t('messaging.system.addDescription', 'Ajouter une descriptionâ€¦')}
                 </button>
               ) : null}
               <button type="button" className={styles.groupCardBtn} onClick={() => { setGroupPanelSheet('addMembers'); setGroupInfoOpen(true) }}>
@@ -1296,13 +1296,13 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                   setMenuId(null)
                 }} />
               )}
-              <MenuItem icon={<Pin size={17} />} label={isPinned ? t('messaging.unpin', 'Désépingler') : t('messaging.pin', 'Épingler')} onClick={() => {
+              <MenuItem icon={<Pin size={17} />} label={isPinned ? t('messaging.unpin', 'Désépingler') : t('messaging.pin', 'Ã‰pingler')} onClick={() => {
                 if (isPinned) void unpinMessage(m.id).catch(() => notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error'))
                 else setPinFor(m.id)
                 setMenuId(null)
               }} />
               <div className={styles.menuSep} />
-              <MenuItem icon={<Star size={17} />} label={importantIds.includes(m.id) ? t('messaging.unimportant', 'Retirer l’importance') : t('messaging.important', 'Marquer comme important')} onClick={() => { toggleImportant(m.id); setMenuId(null) }} />
+              <MenuItem icon={<Star size={17} />} label={importantIds.includes(m.id) ? t('messaging.unimportant', 'Retirer lâ€™importance') : t('messaging.important', 'Marquer comme important')} onClick={() => { toggleImportant(m.id); setMenuId(null) }} />
               <MenuItem icon={<Star size={17} />} label={t('messaging.markAllImportant', 'Tout marquer comme important')} onClick={() => {
                 setImportantIds(messages.map((x) => x.id))
                 try { localStorage.setItem('ms-important-messages', JSON.stringify(messages.map((x) => x.id))) } catch { /* stockage indisponible */ }
@@ -1311,7 +1311,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               }} />
               <MenuItem icon={<Flag size={17} />} label={t('messaging.report', 'Signaler')} onClick={() => { setReportFor(m.id); setMenuId(null) }} />
               <div className={styles.menuSep} />
-              {mine && m.statut === 'PLANIFIE' && <MenuItem icon={<Clock size={17} color="#b42318" />} label={t('messaging.schedule.cancelScheduled', 'Annuler l’envoi planifié')} onClick={async () => {
+              {mine && m.statut === 'PLANIFIE' && <MenuItem icon={<Clock size={17} color="#b42318" />} label={t('messaging.schedule.cancelScheduled', 'Annuler lâ€™envoi planifié')} onClick={async () => {
                 try { await api.post(`/api/messages/${m.id}/schedule/cancel`); notify?.(t('messaging.schedule.cancelled', 'Envoi planifié annulé.')); void refresh() }
                 catch (e: any) { notify?.(e?.response?.data?.detail ?? t('messaging.error', 'Une erreur est survenue.'), 'error') }
                 setMenuId(null)
@@ -1484,7 +1484,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             <div style={{ minWidth: 220 }}>
               <strong style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#111b21' }}>
                 {m.payload?.callKind === 'AUDIO' ? <Phone size={15} color="#00a884" /> : <Video size={15} color="#00a884" />}
-                {t('messaging.callLinkMessage', 'Rejoignez l’appel')}
+                {t('messaging.callLinkMessage', 'Rejoignez lâ€™appel')}
               </strong>
               {m.payload?.organizer && <span style={{ display: 'block', fontSize: 11.5, color: '#667781', marginTop: 2 }}>{t('messaging.eventOrganizer', 'Organisé par')} {String((m.payload.organizer as any).displayName ?? '')}</span>}
               <a href={String(m.payload?.url ?? '#')} target="_blank" rel="noreferrer" style={{ display: 'block', color: '#00a884', fontSize: 11.5, wordBreak: 'break-all', marginTop: 4 }}>{String(m.payload?.url ?? '')}</a>
@@ -1592,8 +1592,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               <h2 className={styles.archivedTitle}>{t('messaging.archived', 'Archivées')}</h2>
             </div>
             <p className={styles.archivedIntro}>
-              {t('messaging.archivedIntro', 'Ces discussions restent archivées lorsque vous recevez de nouveaux messages. Pour modifier cette option, accédez à')}{' '}
-              <Link href={discussionsHref} className="font-semibold text-[#075e54] underline underline-offset-2">{t('messaging.archivedIntroSettings', 'Paramètres > Discussions')}</Link>{' '}
+              {t('messaging.archivedIntro', 'Ces discussions restent archivées lorsque vous recevez de nouveaux messages. Pour modifier cette option, accédez Ã ')}{' '}
+              <Link href={discussionsHref} className="font-semibold text-[#075e54] underline underline-offset-2">{t('messaging.archivedIntroSettings', 'Paramétres > Discussions')}</Link>{' '}
               {t('messaging.archivedIntroEnd', 'sur votre téléphone.')}
             </p>
             <div className={styles.archivedDivider} />
@@ -1903,7 +1903,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                       .map((p) => `${p.prenom ?? ''} ${p.nom ?? ''}`.trim())
                       .filter(Boolean)
                     const shown = names.slice(0, 6).join(', ')
-                    return names.length > 6 ? `${shown}…` : (shown || `${active.participants?.length ?? 0} ${t('messaging.members', 'Participants').toLowerCase()}`)
+                    return names.length > 6 ? `${shown}â€¦` : (shown || `${active.participants?.length ?? 0} ${t('messaging.members', 'Participants').toLowerCase()}`)
                   })()
                   : presenceLabel(peerOf(active, meId))}</div>
               </div>
@@ -1975,6 +1975,42 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               </div>
             )}
 
+            {mediaComposerFiles || documentComposerFiles ? (
+              <div className={styles.mediaComposerPane}>
+                {mediaComposerFiles && (
+                  <MediaSendComposer
+                    files={mediaComposerFiles}
+                    kind="media"
+                    onClose={() => setMediaComposerFiles(null)}
+                    onSend={async (items, caption, options) => {
+                      try {
+                        await sendComposerItems(items, caption, options)
+                        setMediaComposerFiles(null)
+                        notify?.(options.scheduledFor ? t('messaging.schedule.scheduled', 'Message planifié.') : t('messaging.sent', 'Message envoyé.'))
+                      } catch {
+                        notify?.(t('messaging.sendError', 'Message non envoyé.'), 'error')
+                      }
+                    }}
+                  />
+                )}
+                {documentComposerFiles && (
+                  <MediaSendComposer
+                    files={documentComposerFiles}
+                    kind="document"
+                    onClose={() => setDocumentComposerFiles(null)}
+                    onSend={async (items, caption, options) => {
+                      try {
+                        await sendComposerItems(items, caption, options)
+                        setDocumentComposerFiles(null)
+                        notify?.(options.scheduledFor ? t('messaging.schedule.scheduled', 'Message planifié.') : t('messaging.documentSent', 'Document envoyé.'))
+                      } catch {
+                        notify?.(t('messaging.attachError', 'Piéce jointe refusée.'), 'error')
+                      }
+                    }}
+                  />
+                )}
+              </div>
+            ) : (<>
             <div className={styles.wallpaper} aria-hidden="true" />
             <div className={styles.messagesScroll} ref={scrollRef}>
               {messages.length > page * PAGE_SIZE && (
@@ -1992,7 +2028,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 <div className={styles.encryptionNotice}>
                   <Lock size={13} style={{ flexShrink: 0, marginTop: 1 }} />
                   <span>
-                    {t('messaging.encryptionNotice', 'Les messages et les appels sont chiffrés de bout en bout. Seules les personnes prenant part à cette discussion peuvent les lire, les écouter ou les partager. ')}{' '}
+                    {t('messaging.encryptionNotice', 'Les messages et les appels sont chiffrés de bout en bout. Seules les personnes prenant part Ã  cette discussion peuvent les lire, les écouter ou les partager. ')}{' '}
                     <button type="button" className={styles.encryptionNoticeBtn} onClick={() => { if (activeIsGroup) { setGroupPanelSheet('encryption'); setGroupInfoOpen(true) } else { setInfoPanelSheet('encryption'); setInfoOpen(true) } }}>
                       {t('messaging.learnMoreEncryption', 'En savoir plus')}
                     </button>
@@ -2019,7 +2055,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             {!peerBlocked && active.ephemeralSeconds ? (
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '6px 14px', background: '#e7f6ec', color: '#075e54', fontSize: 12.5 }}>
                 <Timer size={14} />
-                <span style={{ whiteSpace: 'nowrap' }}>{t('messaging.ephemeralActiveBanner', 'Les messages éphémères sont activés dans cette discussion.')}</span>
+                <span style={{ whiteSpace: 'nowrap' }}>{t('messaging.ephemeralActiveBanner', 'Les messages éphéméres sont activés dans cette discussion.')}</span>
               </div>
             ) : null}
 
@@ -2053,9 +2089,9 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 )}
                 {recording ? (
                   <div className={styles.recording}>
-                    <button type="button" className={styles.recDelete} onClick={() => { discardCurrentRecording(); stopRecording(false) }} title={t('messaging.deleteRecording', 'Supprimer l’enregistrement')} aria-label={t('messaging.deleteRecording', 'Supprimer l’enregistrement')}><Trash2 size={20} /></button>
+                    <button type="button" className={styles.recDelete} onClick={() => { discardCurrentRecording(); stopRecording(false) }} title={t('messaging.deleteRecording', 'Supprimer lâ€™enregistrement')} aria-label={t('messaging.deleteRecording', 'Supprimer lâ€™enregistrement')}><Trash2 size={20} /></button>
                     {(recordPaused || recordPreviewPlaying) && (
-                      <button type="button" className={styles.recPlay} onClick={() => void toggleRecordPreview()} title={recordPreviewPlaying ? t('messaging.pauseRecording', 'Mettre en pause') : t('messaging.playRecording', 'Écouter l’enregistrement')} aria-label={recordPreviewPlaying ? t('messaging.pauseRecording', 'Mettre en pause') : t('messaging.playRecording', 'Écouter l’enregistrement')}>
+                      <button type="button" className={styles.recPlay} onClick={() => void toggleRecordPreview()} title={recordPreviewPlaying ? t('messaging.pauseRecording', 'Mettre en pause') : t('messaging.playRecording', 'Ã‰couter lâ€™enregistrement')} aria-label={recordPreviewPlaying ? t('messaging.pauseRecording', 'Mettre en pause') : t('messaging.playRecording', 'Ã‰couter lâ€™enregistrement')}>
                         {recordPreviewPlaying ? <Pause size={18} /> : <Play size={18} />}
                       </button>
                     )}
@@ -2068,7 +2104,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                         return <span key={i} className={`${styles.recBar} ${played ? styles.recBarPlayed : ''}`} style={{ height: `${Math.max(4, v * 26)}px` }} />
                       })}
                     </div>
-                    <button type="button" className={styles.recPauseBtn} onClick={toggleRecordPause} title={recordPaused ? t('messaging.resumeRecording', 'Reprendre l’enregistrement') : t('messaging.pauseRecording', 'Mettre en pause')} aria-label={recordPaused ? t('messaging.resumeRecording', 'Reprendre l’enregistrement') : t('messaging.pauseRecording', 'Mettre en pause')}>
+                    <button type="button" className={styles.recPauseBtn} onClick={toggleRecordPause} title={recordPaused ? t('messaging.resumeRecording', 'Reprendre lâ€™enregistrement') : t('messaging.pauseRecording', 'Mettre en pause')} aria-label={recordPaused ? t('messaging.resumeRecording', 'Reprendre lâ€™enregistrement') : t('messaging.pauseRecording', 'Mettre en pause')}>
                       {recordPaused ? <Play size={19} /> : <Pause size={19} />}
                     </button>
                     <button type="button" className={`${styles.viewOnceButton} ${recordViewOnce ? styles.viewOnceButtonActive : ''}`} onClick={() => { const next = !recordViewOnce; setRecordViewOnce(next); recordViewOnceRef.current = next }} title={t('messaging.viewOnce.singleView', 'Vue unique')} aria-label={t('messaging.viewOnce.singleView', 'Vue unique')} aria-pressed={recordViewOnce}>
@@ -2077,7 +2113,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                         <path d="M10.2 15.2 7 12l3.2-3.2M7.6 12H14a3.2 3.2 0 0 1 3.2 3.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </button>
-                    {(recordPaused || recordPreviewPlaying) && <button type="button" className={styles.recPlay} onClick={() => void startRecording()} title={t('messaging.resumeRecording', 'Reprendre l’enregistrement')} aria-label={t('messaging.resumeRecording', 'Reprendre l’enregistrement')}><Mic size={20} color="#ea4335" /></button>}
+                    {(recordPaused || recordPreviewPlaying) && <button type="button" className={styles.recPlay} onClick={() => void startRecording()} title={t('messaging.resumeRecording', 'Reprendre lâ€™enregistrement')} aria-label={t('messaging.resumeRecording', 'Reprendre lâ€™enregistrement')}><Mic size={20} color="#ea4335" /></button>}
                   </div>
                 ) : (<>
                 <textarea ref={textRef} className={styles.textInput} rows={1} value={draft}
@@ -2087,7 +2123,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                   onKeyUp={(e) => updateSelection(e.currentTarget)}
                   onBlur={() => setSelection(null)}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void doSend() } }}
-                  placeholder={t('messaging.typeHere', 'Écrivez un message')} />
+                  placeholder={t('messaging.typeHere', 'Ã‰crivez un message')} />
                 {selection && !picker && !mentionOpen && (
                   <FormatToolbar
                     draft={draft}
@@ -2115,6 +2151,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 <EmojiPicker placement="inline" mode="reaction" onPick={(value) => { if (picker.messageId) fireReaction(picker.messageId, value) }} onClose={() => setPicker(null)} />
               </div>
             )}
+            </>
+            )}
 
           </>
         )}
@@ -2140,7 +2178,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         return (
           <div className={styles.modalBackdrop} onClick={() => setShareLinkFor(null)}>
             <div className={styles.modalCard} onClick={(e) => e.stopPropagation()} style={{ maxWidth: 400 }}>
-              <h3 className={styles.modalTitle}>{t('messaging.inviteGroup', 'Invitation à une discussion de groupe')}</h3>
+              <h3 className={styles.modalTitle}>{t('messaging.inviteGroup', 'Invitation Ã  une discussion de groupe')}</h3>
               <div style={{ background: '#f7f8fa', borderRadius: 8, padding: 12, margin: '10px 0' }}>
                 <strong style={{ fontSize: 14, color: '#111b21' }}>{conv?.titre ?? t('messaging.group', 'Groupe')}</strong>
                 <div style={{ fontSize: 12, color: '#54656f', marginTop: 4, wordBreak: 'break-all' }}>{url}</div>
@@ -2210,7 +2248,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           <div className={mobileStyles.sheetPanel} style={{ maxWidth: 440 }} onClick={(e) => e.stopPropagation()}>
             <div style={{ padding: '18px 20px', borderBottom: '1px solid #e9edef' }}>
               <h3 className={styles.modalTitle} style={{ margin: 0, fontSize: 19 }}>{t('messaging.newBroadcast', 'Nouvelle diffusion')}</h3>
-              <p style={{ fontSize: 12.5, color: '#667781', margin: '6px 0 0' }}>{t('messaging.broadcastHint', 'Sélectionnez les destinataires. Sans sélection, toute votre audience autorisée reçoit la diffusion dans sa discussion directe avec vous.')}</p>
+              <p style={{ fontSize: 12.5, color: '#667781', margin: '6px 0 0' }}>{t('messaging.broadcastHint', 'Sélectionnez les destinataires. Sans sélection, toute votre audience autorisée reÃ§oit la diffusion dans sa discussion directe avec vous.')}</p>
             </div>
             <div style={{ padding: '18px 20px' }}>
               <input className={styles.modalTextarea} style={{ minHeight: 44 }} value={broadcastTitle} onChange={(e) => setBroadcastTitle(e.target.value)} placeholder={t('messaging.groupSubject', 'Objet du message')} />
@@ -2230,12 +2268,12 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                       </button>
                     )
                   })}
-                {broadcastContacts.length === 0 && <p style={{ fontSize: 13, color: '#667781' }}>{t('messaging.broadcastNoContacts', 'Chargement des contacts…')}</p>}
+                {broadcastContacts.length === 0 && <p style={{ fontSize: 13, color: '#667781' }}>{t('messaging.broadcastNoContacts', 'Chargement des contactsâ€¦')}</p>}
               </div>
               <p style={{ fontSize: 12.5, color: '#667781', margin: '10px 0 0' }}>
                 {broadcastPicked.length > 0
                   ? t('messaging.broadcastPickedCount', '{{count}} destinataire(s) sélectionné(s)', { count: broadcastPicked.length })
-                  : t('messaging.broadcastAllAudience', 'Aucune sélection : toute l’audience autorisée.')}
+                  : t('messaging.broadcastAllAudience', 'Aucune sélection : toute lâ€™audience autorisée.')}
               </p>
             </div>
             <div className={styles.modalRow} style={{ justifyContent: 'space-between', padding: '14px 20px' }}>
@@ -2278,7 +2316,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                   } else if (reportFor !== null) {
                     await api.post(`/api/messages/${reportFor}/report`, { reason: reportReason.trim() })
                   }
-                  notify?.(t('messaging.reportDone', 'Signalement transmis à l’équipe de modération.'))
+                  notify?.(t('messaging.reportDone', 'Signalement transmis Ã  lâ€™équipe de modération.'))
                 } catch (e: any) { apiFeedback(e) }
                 setReportFor(null); setReportConversationOpen(false); setReportReason('')
               }}>{t('messaging.send', 'Envoyer')}</button>
@@ -2357,7 +2395,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               return phone && fullName ? `${phone} ~${fullName}` : fullName || t('messaging.document', 'Document')
             })()}
         senderPhoto={previewDoc?.message?.expediteur?.photoProfil ?? null}
-        dateLabel={previewDoc?.message ? `${fmtDay(previewDoc.message.createdAt)} à ${fmtTime(previewDoc.message.createdAt)}` : ''}
+        dateLabel={previewDoc?.message ? `${fmtDay(previewDoc.message.createdAt)} Ã  ${fmtTime(previewDoc.message.createdAt)}` : ''}
         documents={grouped.filter((m) => ['FICHIER', 'IMAGE', 'VIDEO'].includes(m.typeMessage) && Boolean(m.media))}
         onClose={() => setPreviewDoc(null)}
         onNavigate={(msg) => setPreviewDoc({ url: mediaUrl(msg), name: msg.media?.originalName ?? msg.contenu ?? t('messaging.document', 'Document'), mimeType: msg.media?.mimeType ?? undefined, size: msg.media?.size ?? undefined, message: msg })}
@@ -2379,38 +2417,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             }
           }} />
       )}
-      {mediaComposerFiles && (
-        <MediaSendComposer
-          files={mediaComposerFiles}
-          kind="media"
-          onClose={() => setMediaComposerFiles(null)}
-          onSend={async (items, caption, options) => {
-            try {
-              await sendComposerItems(items, caption, options)
-              setMediaComposerFiles(null)
-              notify?.(options.scheduledFor ? t('messaging.schedule.scheduled', 'Message planifié.') : t('messaging.sent', 'Message envoyé.'))
-            } catch {
-              notify?.(t('messaging.sendError', 'Message non envoyé.'), 'error')
-            }
-          }}
-        />
-      )}
-      {documentComposerFiles && (
-        <MediaSendComposer
-          files={documentComposerFiles}
-          kind="document"
-          onClose={() => setDocumentComposerFiles(null)}
-          onSend={async (items, caption, options) => {
-            try {
-              await sendComposerItems(items, caption, options)
-              setDocumentComposerFiles(null)
-              notify?.(options.scheduledFor ? t('messaging.schedule.scheduled', 'Message planifié.') : t('messaging.documentSent', 'Document envoyé.'))
-            } catch {
-              notify?.(t('messaging.attachError', 'Pièce jointe refusée.'), 'error')
-            }
-          }}
-        />
-      )}
+
       {mediaOpen && (
         <MediaLibraryModal
           onClose={() => { setMediaOpen(false); setMediaForConversationId(null) }}
@@ -2431,8 +2438,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             let sent = 0
             for (const id of ids) { if (await onFile(documentToSend, id)) sent++ }
             if (sent === ids.length) notify?.(t('messaging.documentSent', 'Document envoyé.'))
-            else if (sent > 0) notify?.(t('messaging.documentPartiallySent', 'Document envoyé à certaines discussions seulement.'), 'error')
-            else notify?.(t('messaging.attachError', 'Pièce jointe refusée.'), 'error')
+            else if (sent > 0) notify?.(t('messaging.documentPartiallySent', 'Document envoyé Ã  certaines discussions seulement.'), 'error')
+            else notify?.(t('messaging.attachError', 'Piéce jointe refusée.'), 'error')
           }}
         />
       )}
@@ -2450,7 +2457,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             const lines = [event.titre]
             if (event.description) lines.push(event.description)
             if (event.dateDebut) lines.push(`${t('messaging.eventStart', 'Début')} : ${new Date(event.dateDebut).toLocaleString('fr-FR')}`)
-            if (event.lieu?.name) lines.push(`${t('messaging.eventPlace', 'Lieu')} : ${event.lieu.name} — ${googleMapsUrl(event.lieu.latitude, event.lieu.longitude, event.lieu.placeId)}`)
+            if (event.lieu?.name) lines.push(`${t('messaging.eventPlace', 'Lieu')} : ${event.lieu.name} â€” ${googleMapsUrl(event.lieu.latitude, event.lieu.longitude, event.lieu.placeId)}`)
             void sendMessage(activeId, lines.join('\n'), {
               typeMessage: 'INTERACTIF',
               payload: {
@@ -2482,7 +2489,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               <h3 className={styles.modalTitle}>{t('messaging.info', 'Infos du message')}</h3>
               <div style={{ fontSize: 13, color: '#54656f', lineHeight: 1.8 }}>
                 <div>{t('messaging.from', 'De')} : <strong style={{ color: '#111b21' }}>{String(m.expediteur?.prenom ?? '')} {String(m.expediteur?.nom ?? '')}</strong></div>
-                <div>{t('messaging.date', 'Date')} : <strong style={{ color: '#111b21' }}>{m.createdAt ? new Date(m.createdAt).toLocaleString('fr-FR') : '—'}</strong></div>
+                <div>{t('messaging.date', 'Date')} : <strong style={{ color: '#111b21' }}>{m.createdAt ? new Date(m.createdAt).toLocaleString('fr-FR') : 'â€”'}</strong></div>
                 <div>{t('messaging.type', 'Type')} : <strong style={{ color: '#111b21' }}>{m.typeMessage}</strong></div>
               </div>
               <div className={styles.modalRow}>

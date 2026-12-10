@@ -1,20 +1,35 @@
 'use client'
 
 /**
- * Écran d’envoi fidèle à WhatsApp : aperçu plein écran, barre d’outils,
- * légende, vignettes, vue unique ① et horloge de planification.
- * Utilisé pour les photos, les vidéos et les documents.
+ * Écran d’envoi confiné à la zone de conversation, fidèle à WhatsApp :
+ * aperçu, barre d’outils originale, légende, vignettes, vue unique ①
+ * et horloge de planification. Les retouches photo sont réellement
+ * appliquées au fichier envoyé.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  Clock, Copy, Download, FileText, Grid3x3, Loader2, Pencil, Plus, RotateCcw, Send,
-  Smile, Sparkles, Square, Sticker, Type, Undo2, Redo2, X,
+  Clock, Copy, Download, FileText, Loader2, Plus, Redo2, Send, Smile, Undo2, X,
 } from 'lucide-react'
 import EmojiPicker from './EmojiPicker'
 import ScheduleSendModal from './ScheduleSendModal'
 import styles from './MediaSendComposer.module.css'
+
+export type PhotoTextItem = { id: string; x: number; y: number; value: string; color: string; size: number }
+export type PhotoStickerItem = { id: string; x: number; y: number; value: string; kind: 'emoji' | 'sticker'; size: number }
+export type PhotoShapeItem = { id: string; kind: 'rect' | 'circle' | 'line' | 'arrow'; x: number; y: number; w: number; h: number; color: string; fill: boolean; strokeWidth: number }
+export type PhotoStroke = { id: string; points: Array<{ x: number; y: number }>; color: string; width: number }
+export type PhotoEditData = {
+  rotation: number
+  enhance: boolean
+  pixelate: boolean
+  aspect: 'free' | 'square' | 'wide'
+  texts: PhotoTextItem[]
+  emojis: PhotoStickerItem[]
+  strokes: PhotoStroke[]
+  shapes: PhotoShapeItem[]
+}
 
 export type MediaSendItem = {
   id: string
@@ -23,15 +38,7 @@ export type MediaSendItem = {
   size: number
   url: string
   kind: 'image' | 'video' | 'audio' | 'document'
-  edit?: {
-    rotation: number
-    enhance: boolean
-    pixelate: boolean
-    aspect: 'free' | 'square' | 'wide'
-    texts: Array<{ id: string; x: number; y: number; value: string }>
-    emojis: Array<{ id: string; x: number; y: number; value: string }>
-    strokes: Array<{ id: string; points: Array<{ x: number; y: number }> }>
-  }
+  edit?: PhotoEditData
 }
 
 type Props = {
@@ -44,7 +51,8 @@ type Props = {
 
 const MAX_ITEMS = 20
 const uid = () => Math.random().toString(36).slice(2, 10)
-const emptyEdit = (): NonNullable<MediaSendItem['edit']> => ({ rotation: 0, enhance: false, pixelate: false, aspect: 'free', texts: [], emojis: [], strokes: [] })
+const DRAW_COLORS = ['#111b21', '#e11d48', '#f59e0b', '#00a884', '#1976d2', '#ffffff']
+const emptyEdit = (): PhotoEditData => ({ rotation: 0, enhance: false, pixelate: false, aspect: 'free', texts: [], emojis: [], strokes: [], shapes: [] })
 
 function kindOf(file: File): MediaSendItem['kind'] {
   if (file.type.startsWith('image/')) return 'image'
@@ -65,6 +73,225 @@ function extensionLabel(name: string, mime: string): string {
   return (mime.split('/').pop() || 'FICHIER').toUpperCase().slice(0, 8)
 }
 
+function clamp(n: number, min: number, max: number) { return Math.min(max, Math.max(min, n)) }
+function anglePoint(x: number, y: number, angleDeg: number) {
+  const rad = (angleDeg * Math.PI) / 180
+  const cos = Math.cos(rad)
+  const sin = Math.sin(rad)
+  return { x: 50 + (x - 50) * cos - (y - 50) * sin, y: 50 + (x - 50) * sin + (y - 50) * cos }
+}
+
+function WhatsAppRotateIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M20.5 12a8.5 8.5 0 1 1-2.49-6.01" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M21 3.5v4h-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 8.2v3.8l2.6 1.6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function WhatsAppEnhanceIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.8 5.8l1.5 1.5M16.7 16.7l1.5 1.5M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <circle cx="12" cy="12" r="3.1" stroke="currentColor" strokeWidth="1.7" />
+      <path d="m14.2 9.8 1.1-1.1M13.4 8.6l.5-1.7M15.4 8l1.7-.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function WhatsAppDrawIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="m14.8 4.6 4.6 4.6L8.9 19.7l-5 1.2 1.2-5L14.8 4.6Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="m13 6.4 4.6 4.6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function WhatsAppTextIcon() {
+  return <span className={styles.aaLabel} aria-hidden="true">Aa</span>
+}
+
+function WhatsAppCropIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M7 3v13h13M3 7h13v13" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function WhatsAppBlurIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      {[5, 9, 13, 17].map((x) => [5, 9, 13, 17].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r={x === 9 && y === 9 ? 1.5 : 1.05} />))}
+      <circle cx="13" cy="9" r="1.35" />
+      <circle cx="9" cy="13" r="1.35" />
+    </svg>
+  )
+}
+
+function WhatsAppEmojiIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.6" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M8.3 14.2c.9 1.4 2.2 2.1 3.7 2.1s2.8-.7 3.7-2.1" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <circle cx="8.8" cy="9.5" r="1.05" fill="currentColor" />
+      <circle cx="15.2" cy="9.5" r="1.05" fill="currentColor" />
+    </svg>
+  )
+}
+
+function WhatsAppStickerIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M15.5 3.5H7a3.5 3.5 0 0 0-3.5 3.5v10A3.5 3.5 0 0 0 7 20.5h8.5a3.5 3.5 0 0 0 3.5-3.5V7a3.5 3.5 0 0 0-3.5-3.5Z" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M15.5 3.5c.2 2.5 1.5 3.8 4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M9 10.6c.6.9 1.4 1.3 2.3 1.3s1.7-.4 2.3-1.3M7.9 9.3h.01M16.1 9.3h.01" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function WhatsAppHdIcon() {
+  return (
+    <svg width="26" height="24" viewBox="0 0 28 24" fill="none" aria-hidden="true">
+      <rect x="2" y="5" width="18" height="14" rx="3" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M7 9v6M13 9v6M7 12h6M13 10.4v3.2M20 9h3M20 15h3M20 12h2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function ShapeGlyph({ kind }: { kind: PhotoShapeItem['kind'] }) {
+  if (kind === 'circle') return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7" stroke="currentColor" strokeWidth="2" /></svg>
+  if (kind === 'line') return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20 20 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+  if (kind === 'arrow') return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20 19 5M11 5h8v8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="1.5" stroke="currentColor" strokeWidth="2" /></svg>
+}
+
+async function bakeImage(item: MediaSendItem, hd: boolean): Promise<File> {
+  const edit = item.edit
+  const bitmap = await createImageBitmap(item.file)
+  const extra = hd ? 2 : 1
+  const maxSide = hd ? 4096 : 2048
+  const scale = Math.min(extra, maxSide / Math.max(bitmap.width, bitmap.height), 3)
+  const rotated = edit && [90, 270].includes(((edit.rotation % 360) + 360) % 360)
+  const sourceW = Math.max(1, Math.round(bitmap.width * scale))
+  const sourceH = Math.max(1, Math.round(bitmap.height * scale))
+  const canvas = document.createElement('canvas')
+  canvas.width = rotated ? sourceH : sourceW
+  canvas.height = rotated ? sourceW : sourceH
+  const ctx = canvas.getContext('2d')
+  if (!ctx) { bitmap.close(); return item.file }
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.save()
+  ctx.translate(canvas.width / 2, canvas.height / 2)
+  ctx.rotate(((edit?.rotation ?? 0) * Math.PI) / 180)
+  ctx.filter = [edit?.enhance ? 'brightness(1.15) contrast(1.12) saturate(1.1)' : '', edit?.pixelate ? 'blur(3px)' : ''].filter(Boolean).join(' ') || 'none'
+  ctx.drawImage(bitmap, -sourceW / 2, -sourceH / 2, sourceW, sourceH)
+  ctx.restore()
+  ctx.filter = 'none'
+  bitmap.close()
+
+  // Recadrage : fenêtre centrale calculée avant le dessin des overlays.
+  // Les coordonnées normalisées sont ensuite remappées dans cette fenêtre,
+  // exactement comme l’aperçu (object-fit: contain dans le cadre recadré).
+  let cropX = 0
+  let cropY = 0
+  let cropW = canvas.width
+  let cropH = canvas.height
+  if (edit && edit.aspect !== 'free') {
+    const targetRatio = edit.aspect === 'square' ? 1 : 16 / 9
+    const currentRatio = canvas.width / canvas.height
+    if (currentRatio > targetRatio) { cropW = Math.round(canvas.height * targetRatio) } else { cropH = Math.round(canvas.width / targetRatio) }
+    cropX = Math.round((canvas.width - cropW) / 2)
+    cropY = Math.round((canvas.height - cropH) / 2)
+  }
+
+  const toNorm = (x: number, y: number) => anglePoint(x, y, edit?.rotation ?? 0)
+  const px = (v: number) => cropX + (v / 100) * cropW
+  const py = (v: number) => cropY + (v / 100) * cropH
+  const relW = (v: number) => (v / 100) * cropW
+  const relH = (v: number) => (v / 100) * cropH
+
+  if (edit) {
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    for (const stroke of edit.strokes) {
+      if (stroke.points.length < 2) continue
+      ctx.strokeStyle = stroke.color
+      ctx.lineWidth = Math.max(1, stroke.width * cropW / 100)
+      ctx.beginPath()
+      stroke.points.forEach((p, i) => { const np = toNorm(p.x, p.y); const X = px(np.x); const Y = py(np.y); if (i === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y) })
+      ctx.stroke()
+    }
+    for (const shape of edit.shapes) {
+      const a = toNorm(shape.x, shape.y)
+      const b = toNorm(shape.x + shape.w, shape.y + shape.h)
+      const X = px(a.x); const Y = py(a.y); const W = relW(b.x - a.x); const H = relH(b.y - a.y)
+      ctx.strokeStyle = shape.color
+      ctx.lineWidth = Math.max(1, shape.strokeWidth * cropW / 100)
+      if (shape.fill) { ctx.fillStyle = shape.color }
+      ctx.beginPath()
+      if (shape.kind === 'rect') { ctx.rect(X, Y, W, H) } else if (shape.kind === 'circle') { ctx.ellipse(X + W / 2, Y + H / 2, Math.abs(W / 2), Math.abs(H / 2), 0, 0, Math.PI * 2) } else if (shape.kind === 'arrow') {
+        ctx.moveTo(X, Y + H); ctx.lineTo(X + W, Y); ctx.lineTo(X + W - Math.max(10, canvas.width * 0.035), Y); ctx.moveTo(X + W, Y); ctx.lineTo(X + W, Y + Math.max(10, canvas.height * 0.035))
+      } else { ctx.moveTo(X, Y + H); ctx.lineTo(X + W, Y) }
+      if (shape.fill && (shape.kind === 'rect' || shape.kind === 'circle')) ctx.fill()
+      ctx.stroke()
+    }
+    for (const txt of edit.texts) {
+      const np = toNorm(txt.x, txt.y)
+      const fontSize = Math.max(12, txt.size * cropW / 100)
+      ctx.font = `700 ${fontSize}px Arial, sans-serif`
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.lineWidth = Math.max(2, fontSize / 8)
+      ctx.strokeStyle = 'rgba(0,0,0,0.45)'
+      ctx.strokeText(txt.value, px(np.x), py(np.y))
+      ctx.fillStyle = txt.color
+      ctx.fillText(txt.value, px(np.x), py(np.y))
+    }
+    for (const sticker of edit.emojis) {
+      const np = toNorm(sticker.x, sticker.y)
+      const fontSize = Math.max(16, sticker.size * cropW / 100)
+      if (sticker.kind === 'emoji') {
+        ctx.font = `${fontSize}px Arial, sans-serif`
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText(sticker.value, px(np.x), py(np.y))
+      } else {
+        try {
+          const img = new Image()
+          img.crossOrigin = 'anonymous'
+          await new Promise<void>((resolve, reject) => { img.onload = () => resolve(); img.onerror = () => reject(new Error('sticker')); img.src = sticker.value })
+          const size = fontSize * 1.4
+          ctx.drawImage(img, px(np.x) - size / 2, py(np.y) - size / 2, size, size)
+        } catch { /* sticker distant illisible : l’emoji reste dans l’aperçu */ }
+      }
+    }
+  }
+
+  let finalCanvas = canvas
+  if (cropX !== 0 || cropY !== 0 || cropW !== canvas.width || cropH !== canvas.height) {
+    const cropped = document.createElement('canvas')
+    cropped.width = cropW
+    cropped.height = cropH
+    const cctx = cropped.getContext('2d')
+    if (cctx) {
+      cctx.fillStyle = '#ffffff'
+      cctx.fillRect(0, 0, cropped.width, cropped.height)
+      cctx.drawImage(canvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH)
+      finalCanvas = cropped
+    }
+  }
+
+  const blob = await new Promise<Blob | null>((resolve) => finalCanvas.toBlob(resolve, 'image/jpeg', hd ? 0.92 : 0.88))
+  if (!blob) return item.file
+  const base = item.name.replace(/\.[^.]+$/, '') || 'image'
+  return new File([blob], `${base}.jpg`, { type: 'image/jpeg' })
+}
+
 export default function MediaSendComposer({ files, kind = 'media', onClose, onSend, onAddFiles }: Props) {
   const { t } = useTranslation()
   const isDocument = kind === 'document'
@@ -80,9 +307,18 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
   const [active, setActive] = useState(0)
   const [caption, setCaption] = useState('')
   const [viewOnce, setViewOnce] = useState(false)
-  const [showEmoji, setShowEmoji] = useState<'caption' | 'overlay' | null>(null)
-  const [tool, setTool] = useState<'draw' | 'text' | null>(null)
+  const [showEmoji, setShowEmoji] = useState<'caption' | 'emoji' | 'sticker' | null>(null)
+  const [tool, setTool] = useState<'draw' | 'text' | 'shape' | null>(null)
   const [textValue, setTextValue] = useState('')
+  const [textColor, setTextColor] = useState('#ffffff')
+  const [textSize, setTextSize] = useState(7)
+  const [drawColor, setDrawColor] = useState('#e11d48')
+  const [drawWidth, setDrawWidth] = useState(0.7)
+  const [shapeKind, setShapeKind] = useState<PhotoShapeItem['kind']>('rect')
+  const [shapeFill, setShapeFill] = useState(false)
+  const [selectedShapeId, setSelectedShapeId] = useState<string | null>(null)
+  const [selectedTextId, setSelectedTextId] = useState<string | null>(null)
+  const [selectedStickerId, setSelectedStickerId] = useState<string | null>(null)
   const [hd, setHd] = useState(false)
   const [showSchedule, setShowSchedule] = useState(false)
   const [confirmAbandon, setConfirmAbandon] = useState(false)
@@ -94,6 +330,9 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
   const fileRef = useRef<HTMLInputElement>(null)
   const canvasRef = useRef<HTMLDivElement>(null)
   const drawingRef = useRef<string | null>(null)
+  const shapeStartRef = useRef<{ x: number; y: number } | null>(null)
+  const dragRef = useRef<{ kind: 'text' | 'sticker' | 'shape'; id: string; dx: number; dy: number } | null>(null)
+  const resizeRef = useRef<{ kind: 'text' | 'sticker'; id: string } | null>(null)
 
   const current = items[active]
   const canUndo = past.length > 0
@@ -103,21 +342,19 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
   const showTools = !isDocument && current?.kind === 'image'
   const pdfPreview = current ? pdfPreviews[current.id] ?? null : null
   const pdfError = current ? Boolean(pdfErrors[current.id]) : false
-
-
+  const selectedShape = current?.edit?.shapes.find((s) => s.id === selectedShapeId) ?? null
+  const selectedText = current?.edit?.texts.find((s) => s.id === selectedTextId) ?? null
+  const selectedSticker = current?.edit?.emojis.find((s) => s.id === selectedStickerId) ?? null
 
   useEffect(() => {
-    if (!isDocument || !current || current.kind !== 'document' || !current.name.toLowerCase().endsWith('.pdf')) {
-      return undefined
-    }
+    if (!isDocument || !current || current.kind !== 'document' || !current.name.toLowerCase().endsWith('.pdf')) return undefined
     let cancelled = false
     const currentId = current.id
     const currentFile = current.file
     void (async () => {
       try {
         const pdfjs = await import('pdfjs-dist')
-        const workerUrl = '/vendor/pdf.worker.min.mjs'
-        pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
+        pdfjs.GlobalWorkerOptions.workerSrc = '/vendor/pdf.worker.min.mjs'
         const data = await currentFile.arrayBuffer()
         const pdf = await pdfjs.getDocument({ data }).promise
         const page = await pdf.getPage(1)
@@ -145,10 +382,14 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
     setItems(next)
   }, [items])
 
-  const updateEdit = useCallback((fn: (edit: NonNullable<MediaSendItem['edit']>) => NonNullable<MediaSendItem['edit']>) => {
+  const updateEdit = useCallback((fn: (edit: PhotoEditData) => PhotoEditData) => {
     if (!current?.edit) return
     commit(items.map((item, i) => i === active ? { ...item, edit: fn(item.edit!) } : item))
   }, [active, commit, current, items])
+
+  const patchCurrent = useCallback((fn: (item: MediaSendItem) => MediaSendItem) => {
+    setItems((list) => list.map((item, i) => i === active ? fn(item) : item))
+  }, [active])
 
   const undo = () => {
     if (!past.length) return
@@ -208,45 +449,141 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
 
   const point = (e: React.PointerEvent) => {
     const r = canvasRef.current!.getBoundingClientRect()
-    return { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 }
+    return { x: clamp(((e.clientX - r.left) / r.width) * 100, 0, 100), y: clamp(((e.clientY - r.top) / r.height) * 100, 0, 100) }
+  }
+
+  const setEditLive = (fn: (edit: PhotoEditData) => PhotoEditData) => {
+    patchCurrent((item) => item.edit ? { ...item, edit: fn(item.edit) } : item)
   }
 
   const onPointerDown = (e: React.PointerEvent) => {
-    if (tool !== 'draw' || !current?.edit) return
-    drawingRef.current = uid()
+    if (!current?.edit) return
     const p = point(e)
-    const strokeId = drawingRef.current
-    updateEdit((ed) => ({ ...ed, strokes: [...ed.strokes, { id: strokeId, points: [p] }] }))
-    e.currentTarget.setPointerCapture(e.pointerId)
+    if (tool === 'draw') {
+      drawingRef.current = uid()
+      const strokeId = drawingRef.current
+      const color = drawColor
+      const width = drawWidth
+      updateEdit((ed) => ({ ...ed, strokes: [...ed.strokes, { id: strokeId, points: [p], color, width }] }))
+      e.currentTarget.setPointerCapture(e.pointerId)
+      return
+    }
+    if (tool === 'shape') {
+      shapeStartRef.current = p
+      const id = uid()
+      setSelectedShapeId(id)
+      updateEdit((ed) => ({ ...ed, shapes: [...ed.shapes, { id, kind: shapeKind, x: p.x, y: p.y, w: 0, h: 0, color: drawColor, fill: shapeFill, strokeWidth: 0.7 }] }))
+      e.currentTarget.setPointerCapture(e.pointerId)
+    }
   }
 
   const onPointerMove = (e: React.PointerEvent) => {
-    if (!drawingRef.current) return
     const p = point(e)
-    setItems((list) => list.map((item, i) => i === active && item.edit ? {
-      ...item,
-      edit: { ...item.edit, strokes: item.edit.strokes.map((s) => s.id === drawingRef.current ? { ...s, points: [...s.points, p] } : s) },
-    } : item))
+    if (dragRef.current) {
+      const drag = dragRef.current
+      const nx = clamp(p.x - drag.dx, 2, 98)
+      const ny = clamp(p.y - drag.dy, 2, 98)
+      setEditLive((ed) => {
+        if (drag.kind === 'text') return { ...ed, texts: ed.texts.map((txt) => txt.id === drag.id ? { ...txt, x: nx, y: ny } : txt) }
+        if (drag.kind === 'sticker') return { ...ed, emojis: ed.emojis.map((s) => s.id === drag.id ? { ...s, x: nx, y: ny } : s) }
+        return { ...ed, shapes: ed.shapes.map((s) => s.id === drag.id ? { ...s, x: nx - s.w / 2, y: ny - s.h / 2 } : s) }
+      })
+      return
+    }
+    if (resizeRef.current) {
+      const resize = resizeRef.current
+      const nextSize = clamp(p.x, 3, 30)
+      setEditLive((ed) => {
+        if (resize.kind === 'text') return { ...ed, texts: ed.texts.map((txt) => txt.id === resize.id ? { ...txt, size: nextSize } : txt) }
+        return { ...ed, emojis: ed.emojis.map((s) => s.id === resize.id ? { ...s, size: nextSize } : s) }
+      })
+      return
+    }
+    if (drawingRef.current) {
+      const strokeId = drawingRef.current
+      setEditLive((ed) => ({
+        ...ed,
+        strokes: ed.strokes.map((s) => s.id === strokeId ? { ...s, points: [...s.points, p] } : s),
+      }))
+      return
+    }
+    if (shapeStartRef.current && selectedShapeId) {
+      const start = shapeStartRef.current
+      const id = selectedShapeId
+      setEditLive((ed) => ({
+        ...ed,
+        shapes: ed.shapes.map((s) => s.id === id ? { ...s, x: Math.min(start.x, p.x), y: Math.min(start.y, p.y), w: Math.abs(p.x - start.x), h: Math.abs(p.y - start.y) } : s),
+      }))
+    }
   }
 
-  const onPointerUp = () => { drawingRef.current = null }
+  const endPointer = () => {
+    drawingRef.current = null
+    shapeStartRef.current = null
+    dragRef.current = null
+    resizeRef.current = null
+  }
 
   const onCanvasClick = (e: React.MouseEvent) => {
+    if (!current?.edit || tool !== 'text') return
+    const p = point(e as unknown as React.PointerEvent)
+    updateEdit((ed) => ({ ...ed, texts: [...ed.texts, { id: uid(), x: p.x, y: p.y, value: textValue || t('messaging.photoText', 'Texte'), color: textColor, size: textSize }] }))
+    setTextValue('')
+    setTool(null)
+  }
+
+  const startDrag = (kind: 'text' | 'sticker' | 'shape', id: string, x: number, y: number) => (e: React.PointerEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    const p = point(e)
+    dragRef.current = { kind, id, dx: p.x - x, dy: p.y - y }
+    if (kind === 'text') { setSelectedTextId(id); setSelectedStickerId(null); setSelectedShapeId(null) }
+    if (kind === 'sticker') { setSelectedStickerId(id); setSelectedTextId(null); setSelectedShapeId(null) }
+    if (kind === 'shape') setSelectedShapeId(id)
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+
+  const startResize = (kind: 'text' | 'sticker', id: string) => (e: React.PointerEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    resizeRef.current = { kind, id }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+
+  const deleteSelected = () => {
     if (!current?.edit) return
-    if (tool === 'text') {
-      const p = point(e as unknown as React.PointerEvent)
-      updateEdit((ed) => ({ ...ed, texts: [...ed.texts, { id: uid(), x: p.x, y: p.y, value: textValue || t('messaging.photoText', 'Texte') }] }))
-      setTextValue('')
-      setTool(null)
-    }
+    if (selectedTextId) updateEdit((ed) => ({ ...ed, texts: ed.texts.filter((txt) => txt.id !== selectedTextId) }))
+    if (selectedStickerId) updateEdit((ed) => ({ ...ed, emojis: ed.emojis.filter((s) => s.id !== selectedStickerId) }))
+    if (selectedShapeId) updateEdit((ed) => ({ ...ed, shapes: ed.shapes.filter((s) => s.id !== selectedShapeId) }))
+    setSelectedTextId(null)
+    setSelectedStickerId(null)
+    setSelectedShapeId(null)
   }
 
   const close = () => setConfirmAbandon(true)
 
+  const prepareItems = async () => {
+    const prepared: MediaSendItem[] = []
+    for (const item of items) {
+      if (item.kind !== 'image' || !item.edit) { prepared.push(item); continue }
+      const edited = await bakeImage(item, hd)
+      prepared.push({
+        ...item,
+        file: edited,
+        name: edited.name,
+        size: edited.size,
+        url: URL.createObjectURL(edited),
+        edit: emptyEdit(),
+      })
+    }
+    return prepared
+  }
+
   const sendNow = async () => {
     if (busy || items.length === 0) return
     setBusy(true)
-    try { await onSend(items, caption.trim(), { viewOnce: Boolean(canViewOnce && viewOnce), scheduledFor: null }) }
+    try { await onSend(await prepareItems(), caption.trim(), { viewOnce: Boolean(canViewOnce && viewOnce), scheduledFor: null }) }
+    catch { /* l’appelant affiche l’erreur */ }
     finally { setBusy(false) }
   }
 
@@ -254,9 +591,10 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
     if (busy || items.length === 0) return
     setBusy(true)
     try {
-      await onSend(items, caption.trim(), { viewOnce: Boolean(canViewOnce && viewOnce), scheduledFor: date })
+      await onSend(await prepareItems(), caption.trim(), { viewOnce: Boolean(canViewOnce && viewOnce), scheduledFor: date })
       setShowSchedule(false)
-    } finally { setBusy(false) }
+    } catch { /* l’appelant affiche l’erreur */ }
+    finally { setBusy(false) }
   }
 
   const filter = useMemo(() => {
@@ -268,6 +606,7 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
     : current?.edit?.aspect === 'wide' ? { aspectRatio: '16 / 9' } : undefined
 
   if (!current) return null
+  const edit = current.edit
 
   return (
     <div className={styles.backdrop}>
@@ -281,19 +620,20 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
         ) : showTools ? (
           <div className={styles.toolRow}>
             <button type="button" className={styles.iconBtn} title={t('messaging.cancel', 'Fermer')} aria-label={t('messaging.cancel', 'Fermer')} onClick={close}><X size={24} /></button>
-            <button type="button" className={styles.iconBtn} disabled={!canUndo} title={t('messaging.undo', 'Annuler')} onClick={undo}><Undo2 size={21} /></button>
-            <button type="button" className={styles.iconBtn} disabled={!canRedo} title={t('messaging.redo', 'Rétablir')} onClick={redo}><Redo2 size={21} /></button>
-            <button type="button" className={styles.iconBtn} title={t('messaging.rotate', 'Pivoter')} onClick={() => updateEdit((e) => ({ ...e, rotation: (e.rotation + 90) % 360 }))}><RotateCcw size={21} /></button>
-            <button type="button" className={styles.iconBtn} title={t('messaging.enhance', 'Améliorer')} onClick={() => updateEdit((e) => ({ ...e, enhance: !e.enhance }))}><Sparkles size={20} /></button>
-            <button type="button" className={`${styles.iconBtn} ${tool === 'draw' ? styles.toolOn : ''}`} title={t('messaging.draw', 'Dessiner')} onClick={() => setTool(tool === 'draw' ? null : 'draw')}><Pencil size={20} /></button>
-            <button type="button" className={`${styles.iconBtn} ${tool === 'text' ? styles.toolOn : ''}`} title={t('messaging.addText', 'Ajouter du texte')} onClick={() => setTool(tool === 'text' ? null : 'text')}><Type size={20} /></button>
-            <button type="button" className={styles.iconBtn} title={t('messaging.cropping', 'Recadrer')} onClick={() => updateEdit((e) => ({ ...e, aspect: e.aspect === 'free' ? 'square' : e.aspect === 'square' ? 'wide' : 'free' }))}><Square size={20} /></button>
-            <button type="button" className={`${styles.iconBtn} ${current.edit?.pixelate ? styles.toolOn : ''}`} title={t('messaging.blur', 'Flouter')} onClick={() => updateEdit((e) => ({ ...e, pixelate: !e.pixelate }))}><Grid3x3 size={20} /></button>
-            <button type="button" className={`${styles.iconBtn} ${showEmoji === 'overlay' ? styles.toolOn : ''}`} title={t('messaging.stickers', 'Stickers')} onClick={() => setShowEmoji(showEmoji === 'overlay' ? null : 'overlay')}><Smile size={20} /></button>
-            <button type="button" className={`${styles.iconBtn} ${hd ? styles.toolOn : ''}`} title="HD" aria-label="HD" onClick={() => setHd((v) => !v)}><span className={styles.hdLabel}>HD</span></button>
+            <button type="button" className={styles.iconBtn} disabled={!canUndo} title={t('messaging.undo', 'Annuler')} aria-label={t('messaging.undo', 'Annuler')} onClick={undo}><Undo2 size={21} /></button>
+            <button type="button" className={styles.iconBtn} disabled={!canRedo} title={t('messaging.redo', 'Rétablir')} aria-label={t('messaging.redo', 'Rétablir')} onClick={redo}><Redo2 size={21} /></button>
+            <button type="button" className={styles.iconBtn} title={t('messaging.rotate', 'Pivoter')} aria-label={t('messaging.rotate', 'Pivoter')} onClick={() => updateEdit((e) => ({ ...e, rotation: (e.rotation + 90) % 360 }))}><WhatsAppRotateIcon /></button>
+            <button type="button" className={`${styles.iconBtn} ${edit?.enhance ? styles.toolOn : ''}`} title={t('messaging.enhance', 'Améliorer')} aria-label={t('messaging.enhance', 'Améliorer')} onClick={() => updateEdit((e) => ({ ...e, enhance: !e.enhance }))}><WhatsAppEnhanceIcon /></button>
+            <button type="button" className={`${styles.iconBtn} ${tool === 'draw' ? styles.toolOn : ''}`} title={t('messaging.draw', 'Dessiner')} aria-label={t('messaging.draw', 'Dessiner')} onClick={() => { setTool(tool === 'draw' ? null : 'draw'); setShowEmoji(null) }}><WhatsAppDrawIcon /></button>
+            <button type="button" className={`${styles.iconBtn} ${tool === 'text' ? styles.toolOn : ''}`} title={t('messaging.addText', 'Ajouter du texte')} aria-label={t('messaging.addText', 'Ajouter du texte')} onClick={() => { setTool(tool === 'text' ? null : 'text'); setShowEmoji(null) }}><WhatsAppTextIcon /></button>
+            <button type="button" className={`${styles.iconBtn} ${tool === 'shape' ? styles.toolOn : ''}`} title={t('messaging.shapes', 'Formes')} aria-label={t('messaging.shapes', 'Formes')} onClick={() => { setTool(tool === 'shape' ? null : 'shape'); setShowEmoji(null) }}><WhatsAppCropIcon /></button>
+            <button type="button" className={`${styles.iconBtn} ${edit?.pixelate ? styles.toolOn : ''}`} title={t('messaging.blur', 'Flouter')} aria-label={t('messaging.blur', 'Flouter')} onClick={() => updateEdit((e) => ({ ...e, pixelate: !e.pixelate }))}><WhatsAppBlurIcon /></button>
+            <button type="button" className={`${styles.iconBtn} ${showEmoji === 'emoji' ? styles.toolOn : ''}`} title={t('messaging.emoji', 'Emoji')} aria-label={t('messaging.emoji', 'Emoji')} onClick={() => { setShowEmoji(showEmoji === 'emoji' ? null : 'emoji'); setTool(null) }}><WhatsAppEmojiIcon /></button>
+            <button type="button" className={`${styles.iconBtn} ${showEmoji === 'sticker' ? styles.toolOn : ''}`} title={t('messaging.stickers', 'Stickers')} aria-label={t('messaging.stickers', 'Stickers')} onClick={() => { setShowEmoji(showEmoji === 'sticker' ? null : 'sticker'); setTool(null) }}><WhatsAppStickerIcon /></button>
+            <button type="button" className={`${styles.iconBtn} ${hd ? styles.toolOn : ''}`} title="HD" aria-label="HD" onClick={() => setHd((v) => !v)}><WhatsAppHdIcon /></button>
             <div className={styles.toolSpacer} />
-            <button type="button" className={styles.iconBtn} title={t('messaging.duplicate', 'Dupliquer')} onClick={duplicate}><Copy size={20} /></button>
-            <a className={styles.iconBtn} href={current.url} download={current.name} title={t('messaging.download', 'Télécharger')}><Download size={20} /></a>
+            <button type="button" className={styles.iconBtn} title={t('messaging.duplicate', 'Dupliquer')} aria-label={t('messaging.duplicate', 'Dupliquer')} onClick={duplicate}><Copy size={20} /></button>
+            <a className={styles.iconBtn} href={current.url} download={current.name} title={t('messaging.download', 'Télécharger')} aria-label={t('messaging.download', 'Télécharger')}><Download size={20} /></a>
           </div>
         ) : (
           <div className={styles.docTopBar}>
@@ -302,22 +642,103 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
           </div>
         )}
 
-        {tool === 'text' && showTools && (
-          <input autoFocus className={styles.textField} value={textValue} onChange={(e) => setTextValue(e.target.value)} placeholder={t('messaging.photoText', 'Texte à placer sur la photo')} />
+        {tool === 'draw' && showTools && (
+          <div className={styles.toolOptions} aria-label={t('messaging.toolOptions', 'Options de dessin')}>
+            <div className={styles.colorRow}>
+              {DRAW_COLORS.map((color) => (
+                <button key={color} type="button" className={`${styles.colorDot} ${drawColor === color ? styles.colorDotOn : ''}`} style={{ background: color }} onClick={() => setDrawColor(color)} aria-label={color} />
+              ))}
+            </div>
+            <label>{t('messaging.thickness', 'Épaisseur')}<input type="range" min="0.25" max="2.2" step="0.1" value={drawWidth} onChange={(e) => setDrawWidth(Number(e.target.value))} /></label>
+          </div>
         )}
-        {showEmoji === 'overlay' && showTools && current.edit && (
-          <div className={styles.emojiPopup}><EmojiPicker placement="inline" mode="emoji" onPick={(e) => { updateEdit((ed) => ({ ...ed, emojis: [...ed.emojis, { id: uid(), x: 50, y: 50, value: e }] })); setShowEmoji(null) }} onClose={() => setShowEmoji(null)} /></div>
+        {tool === 'text' && showTools && (
+          <div className={styles.toolOptions}>
+            <input autoFocus className={styles.textField} value={textValue} onChange={(e) => setTextValue(e.target.value)} placeholder={t('messaging.photoText', 'Texte à placer sur la photo')} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault() }} />
+            <div className={styles.colorRow}>
+              {DRAW_COLORS.map((color) => (
+                <button key={color} type="button" className={`${styles.colorDot} ${textColor === color ? styles.colorDotOn : ''}`} style={{ background: color }} onClick={() => setTextColor(color)} aria-label={color} />
+              ))}
+            </div>
+            <label>{t('messaging.textSize', 'Taille')}<input type="range" min="3" max="16" step="0.5" value={textSize} onChange={(e) => setTextSize(Number(e.target.value))} /></label>
+            <span className={styles.toolHint}>{selectedText ? t('messaging.textSelectedHint', 'Texte sélectionné : glissez-le, tirez le coin pour changer sa taille.') : t('messaging.textPlaceHint', 'Écrivez, puis touchez l’image pour placer le texte.')}</span>
+          </div>
+        )}
+        {tool === 'shape' && showTools && (
+          <div className={styles.toolOptions}>
+            <div className={styles.shapeRow} role="radiogroup" aria-label={t('messaging.shapes', 'Formes')}>
+              {(['rect', 'circle', 'line', 'arrow'] as const).map((kind) => (
+                <button key={kind} type="button" className={`${styles.shapeBtn} ${shapeKind === kind ? styles.shapeBtnOn : ''}`} onClick={() => setShapeKind(kind)} aria-label={kind} aria-pressed={shapeKind === kind}><ShapeGlyph kind={kind} /></button>
+              ))}
+            </div>
+            <label className={styles.checkLabel}><input type="checkbox" checked={shapeFill} onChange={(e) => setShapeFill(e.target.checked)} /> {t('messaging.fill', 'Remplir')}</label>
+            <div className={styles.colorRow}>
+              {DRAW_COLORS.map((color) => (
+                <button key={color} type="button" className={`${styles.colorDot} ${drawColor === color ? styles.colorDotOn : ''}`} style={{ background: color }} onClick={() => setDrawColor(color)} aria-label={color} />
+              ))}
+            </div>
+            {selectedShape && <button type="button" className={styles.deleteSelectedBtn} onClick={deleteSelected}>{t('messaging.delete', 'Supprimer')}</button>}
+          </div>
+        )}
+        {(selectedText || selectedSticker) && (
+          <div className={styles.selectionBar}>
+            <span>{selectedText ? t('messaging.textSelected', 'Texte sélectionné') : t('messaging.stickerSelected', 'Sticker sélectionné')}</span>
+            <button type="button" onClick={deleteSelected}>{t('messaging.delete', 'Supprimer')}</button>
+          </div>
+        )}
+        {showEmoji && (showEmoji === 'emoji' || showEmoji === 'sticker') && showTools && current.edit && (
+          <div className={styles.emojiPopup}><EmojiPicker placement="inline" mode={showEmoji === 'sticker' ? 'sticker' : 'emoji'} onPick={(value, kind) => {
+            const isUrl = /^https?:\/\//.test(value)
+            updateEdit((ed) => ({ ...ed, emojis: [...ed.emojis, { id: uid(), x: 50, y: 50, value, kind: kind === 'gif' || kind === 'sticker' || isUrl ? 'sticker' : 'emoji', size: 9 }] }))
+            setShowEmoji(null)
+          }} onClose={() => setShowEmoji(null)} /></div>
         )}
 
         <div className={styles.stage}>
           {current.kind === 'image' && (
-            <div ref={canvasRef} className={styles.canvas} style={aspectStyle} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onClick={onCanvasClick}>
-              <img src={current.url} alt={current.name} draggable={false} style={{ transform: `rotate(${current.edit?.rotation ?? 0}deg)`, filter }} />
+            <div ref={canvasRef} className={styles.canvas} style={aspectStyle} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPointer} onPointerLeave={endPointer} onClick={onCanvasClick}>
+              <img src={current.url} alt={current.name} draggable={false} style={{ transform: `rotate(${edit?.rotation ?? 0}deg)`, filter }} />
               <svg className={styles.overlay} viewBox="0 0 100 100" preserveAspectRatio="none">
-                {current.edit?.strokes.map((s) => <polyline key={s.id} points={s.points.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#e11d48" strokeWidth="0.6" strokeLinecap="round" strokeLinejoin="round" />)}
+                {edit?.strokes.map((s) => <polyline key={s.id} points={s.points.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={s.color} strokeWidth={s.width} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />)}
+                {edit?.shapes.map((s) => {
+                  const common = { stroke: s.color, strokeWidth: s.strokeWidth, fill: s.fill && (s.kind === 'rect' || s.kind === 'circle') ? s.color : 'none', vectorEffect: 'non-scaling-stroke' as const }
+                  if (s.kind === 'circle') return <ellipse key={s.id} {...common} cx={s.x + s.w / 2} cy={s.y + s.h / 2} rx={Math.abs(s.w / 2)} ry={Math.abs(s.h / 2)} />
+                  if (s.kind === 'arrow') return <g key={s.id} stroke={s.color} strokeWidth={s.strokeWidth} fill="none" vectorEffect="non-scaling-stroke"><path d={`M ${s.x} ${s.y + s.h} L ${s.x + s.w} ${s.y} M ${s.x + s.w - 4} ${s.y} L ${s.x + s.w} ${s.y} L ${s.x + s.w} ${s.y + 4}`} /></g>
+                  if (s.kind === 'line') return <line key={s.id} {...common} x1={s.x} y1={s.y + s.h} x2={s.x + s.w} y2={s.y} />
+                  return <rect key={s.id} {...common} x={s.x} y={s.y} width={s.w} height={s.h} />
+                })}
               </svg>
-              {current.edit?.texts.map((tx) => <span key={tx.id} className={styles.textOverlay} style={{ left: `${tx.x}%`, top: `${tx.y}%` }}>{tx.value}</span>)}
-              {current.edit?.emojis.map((em) => <span key={em.id} className={styles.emojiOverlay} style={{ left: `${em.x}%`, top: `${em.y}%` }}>{em.value}</span>)}
+              {edit?.texts.map((tx) => (
+                <span
+                  key={tx.id}
+                  className={`${styles.textOverlay} ${selectedTextId === tx.id ? styles.overlaySelected : ''}`}
+                  style={{ left: `${tx.x}%`, top: `${tx.y}%`, color: tx.color, fontSize: `${clamp(tx.size * 4.2, 12, 64)}px` }}
+                  onPointerDown={startDrag('text', tx.id, tx.x, tx.y)}
+                >
+                  {tx.value}
+                  {selectedTextId === tx.id && <i className={styles.resizeHandle} onPointerDown={startResize('text', tx.id)} aria-hidden="true" />}
+                </span>
+              ))}
+              {edit?.emojis.map((st) => (
+                <span
+                  key={st.id}
+                  className={`${styles.stickerOverlay} ${selectedStickerId === st.id ? styles.overlaySelected : ''}`}
+                  style={{ left: `${st.x}%`, top: `${st.y}%`, width: `${st.size * 2.4}%`, height: `${st.size * 2.4}%` }}
+                  onPointerDown={startDrag('sticker', st.id, st.x, st.y)}
+                >
+                  {st.kind === 'sticker' ? <img src={st.value} alt="" draggable={false} /> : <span style={{ fontSize: `${clamp(st.size * 4.2, 16, 72)}px` }}>{st.value}</span>}
+                  {selectedStickerId === st.id && <i className={styles.resizeHandle} onPointerDown={startResize('sticker', st.id)} aria-hidden="true" />}
+                </span>
+              ))}
+              {edit?.shapes.map((s) => (
+                <span
+                  key={`hit-${s.id}`}
+                  className={`${styles.shapeHit} ${selectedShapeId === s.id ? styles.overlaySelected : ''}`}
+                  style={{ left: `${s.x}%`, top: `${s.y}%`, width: `${Math.max(2, s.w)}%`, height: `${Math.max(2, s.h)}%` }}
+                  onPointerDown={startDrag('shape', s.id, s.x + s.w / 2, s.y + s.h / 2)}
+                  aria-hidden="true"
+                />
+              ))}
             </div>
           )}
           {current.kind === 'video' && <video src={current.url} controls playsInline preload="metadata" className={styles.video} />}
@@ -345,8 +766,12 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
         <div className={styles.captionArea}>
           <div className={styles.captionRow}>
             <input value={caption} onChange={(e) => setCaption(e.target.value)} placeholder={t('messaging.addCaption', 'Ajouter une légende')} onKeyDown={(e) => { if (e.key === 'Enter') void sendNow() }} />
-            <button type="button" className={styles.captionEmojiBtn} onClick={() => setShowEmoji(showEmoji === 'caption' ? null : 'caption')} aria-label={t('messaging.emoji', 'Emoji')}><Smile size={24} /></button>
-            {showEmoji === 'caption' && <div className={styles.captionEmoji}><EmojiPicker placement="inline" onPick={(e) => { setCaption((c) => c + e); setShowEmoji(null) }} onClose={() => setShowEmoji(null)} /></div>}
+            {showEmoji === 'caption' && <div className={styles.captionEmoji}><EmojiPicker placement="inline" onPick={(value, kind) => {
+              if (kind === 'emoji') setCaption((c) => c + value)
+              else updateEdit((ed) => ({ ...ed, emojis: [...ed.emojis, { id: uid(), x: 50, y: 50, value, kind: 'sticker', size: 9 }] }))
+              setShowEmoji(null)
+            }} onClose={() => setShowEmoji(null)} /></div>}
+            <button type="button" className={styles.captionEmojiBtn} onClick={() => setShowEmoji(showEmoji === 'caption' ? null : 'caption')} aria-label={t('messaging.emoji', 'Emoji')}><WhatsAppEmojiIcon /></button>
           </div>
           {canViewOnce && (
             <button
