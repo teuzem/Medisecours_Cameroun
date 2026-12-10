@@ -2053,10 +2053,12 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 )}
                 {recording ? (
                   <div className={styles.recording}>
-                    <button type="button" className={styles.recDelete} onClick={() => { discardCurrentRecording(); stopRecording(false) }} title={t('messaging.deleteRecording', 'Supprimer l’enregistrement')} aria-label={t('messaging.deleteRecording', 'Supprimer l’enregistrement')}><Trash2 size={18} /></button>
-                    <button type="button" className={styles.recPlay} onClick={() => void toggleRecordPreview()} title={recordPreviewPlaying ? t('messaging.pauseRecording', 'Mettre en pause') : t('messaging.playRecording', 'Écouter l’enregistrement')} aria-label={recordPreviewPlaying ? t('messaging.pauseRecording', 'Mettre en pause') : t('messaging.playRecording', 'Écouter l’enregistrement')}>
-                      {recordPreviewPlaying ? <Pause size={18} /> : <Play size={18} />}
-                    </button>
+                    <button type="button" className={styles.recDelete} onClick={() => { discardCurrentRecording(); stopRecording(false) }} title={t('messaging.deleteRecording', 'Supprimer l’enregistrement')} aria-label={t('messaging.deleteRecording', 'Supprimer l’enregistrement')}><Trash2 size={20} /></button>
+                    {(recordPaused || recordPreviewPlaying) && (
+                      <button type="button" className={styles.recPlay} onClick={() => void toggleRecordPreview()} title={recordPreviewPlaying ? t('messaging.pauseRecording', 'Mettre en pause') : t('messaging.playRecording', 'Écouter l’enregistrement')} aria-label={recordPreviewPlaying ? t('messaging.pauseRecording', 'Mettre en pause') : t('messaging.playRecording', 'Écouter l’enregistrement')}>
+                        {recordPreviewPlaying ? <Pause size={18} /> : <Play size={18} />}
+                      </button>
+                    )}
                     {!recordPaused && !recordPreviewPlaying ? <span className={styles.recDot} /> : null}
                     <span className={`${styles.recTime} ${recordPaused ? styles.recPaused : ''}`}>{Math.floor(recordSeconds / 60)}:{String(recordSeconds % 60).padStart(2, '0')}</span>
                     <div className={styles.recWave} aria-hidden="true">
@@ -2067,15 +2069,15 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                       })}
                     </div>
                     <button type="button" className={styles.recPauseBtn} onClick={toggleRecordPause} title={recordPaused ? t('messaging.resumeRecording', 'Reprendre l’enregistrement') : t('messaging.pauseRecording', 'Mettre en pause')} aria-label={recordPaused ? t('messaging.resumeRecording', 'Reprendre l’enregistrement') : t('messaging.pauseRecording', 'Mettre en pause')}>
-                      {recordPaused ? <Play size={18} /> : <Pause size={18} />}
+                      {recordPaused ? <Play size={19} /> : <Pause size={19} />}
                     </button>
                     <button type="button" className={`${styles.viewOnceButton} ${recordViewOnce ? styles.viewOnceButtonActive : ''}`} onClick={() => { const next = !recordViewOnce; setRecordViewOnce(next); recordViewOnceRef.current = next }} title={t('messaging.viewOnce.singleView', 'Vue unique')} aria-label={t('messaging.viewOnce.singleView', 'Vue unique')} aria-pressed={recordViewOnce}>
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.7" strokeDasharray="3 3" strokeLinecap="round" />
                         <path d="M10.2 15.2 7 12l3.2-3.2M7.6 12H14a3.2 3.2 0 0 1 3.2 3.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </button>
-                    <button type="button" className={styles.recPlay} onClick={() => void startRecording()} title={t('messaging.resumeRecording', 'Reprendre l’enregistrement')} aria-label={t('messaging.resumeRecording', 'Reprendre l’enregistrement')}><Mic size={18} color="#ea4335" /></button>
+                    {(recordPaused || recordPreviewPlaying) && <button type="button" className={styles.recPlay} onClick={() => void startRecording()} title={t('messaging.resumeRecording', 'Reprendre l’enregistrement')} aria-label={t('messaging.resumeRecording', 'Reprendre l’enregistrement')}><Mic size={20} color="#ea4335" /></button>}
                   </div>
                 ) : (<>
                 <textarea ref={textRef} className={styles.textInput} rows={1} value={draft}

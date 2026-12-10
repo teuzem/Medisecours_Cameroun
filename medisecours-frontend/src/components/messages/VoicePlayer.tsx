@@ -66,7 +66,7 @@ export default function VoicePlayer({ src, duration, bars, onForward, secure = f
   const fmt = (s?: number) => s && isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00'
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 260 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 260, color: '#111b21' }}>
       <audio ref={audioRef} src={src} preload={secure ? 'none' : 'metadata'} controlsList="nodownload"
         onLoadedMetadata={(e) => setRealDuration(e.currentTarget.duration || null)}
         onTimeUpdate={(e) => {
@@ -92,12 +92,13 @@ export default function VoicePlayer({ src, duration, bars, onForward, secure = f
         {values.map((v, i) => (
           <span key={i} style={{
             width: 2.5, height: `${Math.max(4, v * 30)}px`, borderRadius: 2,
-            background: playedAll ? '#34b7f1' : i / values.length <= progress ? '#00a884' : '#b8c4c9',
-            transition: 'background .15s',
+            background: playedAll ? '#53bdeb' : '#111b21',
+            opacity: playedAll || i / values.length <= progress ? 1 : 0.28,
+            transition: 'background .15s, opacity .15s',
           }} />
         ))}
       </div>
-      <span style={{ fontSize: 11, color: error ? '#b42318' : '#667781', flexShrink: 0, minWidth: 32 }}>{error ? t('messaging.playbackError', 'Lecture impossible') : fmt(current || realDuration || (duration ?? undefined))}</span>
+      <span style={{ fontSize: 12, color: error ? '#b42318' : '#111b21', flexShrink: 0, minWidth: 34, fontVariantNumeric: 'tabular-nums' }}>{error ? t('messaging.playbackError', 'Lecture impossible') : fmt(current || realDuration || (duration ?? undefined))}</span>
       {!secure && <button onClick={() => {
         const next = (rateIndex + 1) % rates.length
         setRateIndex(next)

@@ -272,19 +272,17 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
   return (
     <div className={styles.backdrop}>
       <div className={styles.editor}>
-        <div className={styles.topBar}>
-          <button type="button" className={styles.iconBtn} title={t('messaging.cancel', 'Fermer')} aria-label={t('messaging.cancel', 'Fermer')} onClick={close}><X size={24} /></button>
-          {showTools && (
-            <div className={styles.history}>
-              <button type="button" className={styles.iconBtn} disabled={!canUndo} title={t('messaging.undo', 'Annuler')} onClick={undo}><Undo2 size={21} /></button>
-              <button type="button" className={styles.iconBtn} disabled={!canRedo} title={t('messaging.redo', 'Rétablir')} onClick={redo}><Redo2 size={21} /></button>
-            </div>
-          )}
-          {isDocument && <span className={styles.docTitle} title={current.name}>{current.name}</span>}
-        </div>
-
-        {showTools && (
+        {isDocument ? (
+          <div className={styles.docTopBar}>
+            <button type="button" className={styles.iconBtn} title={t('messaging.cancel', 'Fermer')} aria-label={t('messaging.cancel', 'Fermer')} onClick={close}><X size={24} /></button>
+            <span className={styles.docTitle} title={current.name}>{current.name}</span>
+            <span className={styles.docTopSpacer} aria-hidden="true" />
+          </div>
+        ) : showTools ? (
           <div className={styles.toolRow}>
+            <button type="button" className={styles.iconBtn} title={t('messaging.cancel', 'Fermer')} aria-label={t('messaging.cancel', 'Fermer')} onClick={close}><X size={24} /></button>
+            <button type="button" className={styles.iconBtn} disabled={!canUndo} title={t('messaging.undo', 'Annuler')} onClick={undo}><Undo2 size={21} /></button>
+            <button type="button" className={styles.iconBtn} disabled={!canRedo} title={t('messaging.redo', 'Rétablir')} onClick={redo}><Redo2 size={21} /></button>
             <button type="button" className={styles.iconBtn} title={t('messaging.rotate', 'Pivoter')} onClick={() => updateEdit((e) => ({ ...e, rotation: (e.rotation + 90) % 360 }))}><RotateCcw size={21} /></button>
             <button type="button" className={styles.iconBtn} title={t('messaging.enhance', 'Améliorer')} onClick={() => updateEdit((e) => ({ ...e, enhance: !e.enhance }))}><Sparkles size={20} /></button>
             <button type="button" className={`${styles.iconBtn} ${tool === 'draw' ? styles.toolOn : ''}`} title={t('messaging.draw', 'Dessiner')} onClick={() => setTool(tool === 'draw' ? null : 'draw')}><Pencil size={20} /></button>
@@ -292,10 +290,15 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
             <button type="button" className={styles.iconBtn} title={t('messaging.cropping', 'Recadrer')} onClick={() => updateEdit((e) => ({ ...e, aspect: e.aspect === 'free' ? 'square' : e.aspect === 'square' ? 'wide' : 'free' }))}><Square size={20} /></button>
             <button type="button" className={`${styles.iconBtn} ${current.edit?.pixelate ? styles.toolOn : ''}`} title={t('messaging.blur', 'Flouter')} onClick={() => updateEdit((e) => ({ ...e, pixelate: !e.pixelate }))}><Grid3x3 size={20} /></button>
             <button type="button" className={`${styles.iconBtn} ${showEmoji === 'overlay' ? styles.toolOn : ''}`} title={t('messaging.stickers', 'Stickers')} onClick={() => setShowEmoji(showEmoji === 'overlay' ? null : 'overlay')}><Smile size={20} /></button>
-            <button type="button" className={`${styles.iconBtn} ${hd ? styles.toolOn : ''}`} title="HD" onClick={() => setHd((v) => !v)}><Sticker size={20} /></button>
+            <button type="button" className={`${styles.iconBtn} ${hd ? styles.toolOn : ''}`} title="HD" aria-label="HD" onClick={() => setHd((v) => !v)}><span className={styles.hdLabel}>HD</span></button>
             <div className={styles.toolSpacer} />
             <button type="button" className={styles.iconBtn} title={t('messaging.duplicate', 'Dupliquer')} onClick={duplicate}><Copy size={20} /></button>
             <a className={styles.iconBtn} href={current.url} download={current.name} title={t('messaging.download', 'Télécharger')}><Download size={20} /></a>
+          </div>
+        ) : (
+          <div className={styles.docTopBar}>
+            <button type="button" className={styles.iconBtn} title={t('messaging.cancel', 'Fermer')} aria-label={t('messaging.cancel', 'Fermer')} onClick={close}><X size={24} /></button>
+            <span className={styles.docTopSpacer} aria-hidden="true" />
           </div>
         )}
 
@@ -339,10 +342,12 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
           {hd && current.kind === 'image' && <span className={styles.hdBadge}>HD</span>}
         </div>
 
-        <div className={styles.captionRow}>
-          <input value={caption} onChange={(e) => setCaption(e.target.value)} placeholder={t('messaging.addCaption', 'Ajouter une légende')} onKeyDown={(e) => { if (e.key === 'Enter') void sendNow() }} />
-          <button type="button" className={styles.iconBtn} onClick={() => setShowEmoji(showEmoji === 'caption' ? null : 'caption')} aria-label={t('messaging.emoji', 'Emoji')}><Smile size={22} /></button>
-          {showEmoji === 'caption' && <div className={styles.captionEmoji}><EmojiPicker placement="inline" onPick={(e) => { setCaption((c) => c + e); setShowEmoji(null) }} onClose={() => setShowEmoji(null)} /></div>}
+        <div className={styles.captionArea}>
+          <div className={styles.captionRow}>
+            <input value={caption} onChange={(e) => setCaption(e.target.value)} placeholder={t('messaging.addCaption', 'Ajouter une légende')} onKeyDown={(e) => { if (e.key === 'Enter') void sendNow() }} />
+            <button type="button" className={styles.captionEmojiBtn} onClick={() => setShowEmoji(showEmoji === 'caption' ? null : 'caption')} aria-label={t('messaging.emoji', 'Emoji')}><Smile size={24} /></button>
+            {showEmoji === 'caption' && <div className={styles.captionEmoji}><EmojiPicker placement="inline" onPick={(e) => { setCaption((c) => c + e); setShowEmoji(null) }} onClose={() => setShowEmoji(null)} /></div>}
+          </div>
           {canViewOnce && (
             <button
               type="button"
@@ -352,7 +357,7 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
               aria-label={t('messaging.viewOnce.singleView', 'Vue unique')}
               aria-pressed={viewOnce}
             >
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.7" strokeDasharray="3 3" strokeLinecap="round" />
                 <path d="M10.2 15.2 7 12l3.2-3.2M7.6 12H14a3.2 3.2 0 0 1 3.2 3.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -375,10 +380,10 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
           </div>
           <div className={styles.sendWrap}>
             <button type="button" className={styles.scheduleBtn} onClick={() => setShowSchedule(true)} title={t('messaging.schedule.title', 'Planifier un message')} aria-label={t('messaging.schedule.title', 'Planifier un message')}>
-              <Clock size={24} />
+              <Clock size={27} strokeWidth={1.8} />
             </button>
             <button type="button" className={styles.sendBtn} onClick={() => void sendNow()} disabled={busy} aria-label={t('messaging.send', 'Envoyer')}>
-              {busy ? <Loader2 size={26} className={styles.spin} /> : <Send size={28} />}
+              {busy ? <Loader2 size={30} className={styles.spin} /> : <Send size={32} />}
             </button>
           </div>
         </div>

@@ -451,19 +451,19 @@
 .scheduleSendBtn { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: none; border-radius: 50%; background: transparent; color: #111b21; cursor: pointer; flex-shrink: 0; }
 .scheduleSendBtn:hover { background: #e9edef; }
 
-.recording { display: flex; align-items: center; gap: 10px; flex: 1; color: #ea4335; font-size: 13px; min-width: 0; }
-.recDot { width: 10px; height: 10px; border-radius: 50%; background: #ea4335; animation: pulse 1s infinite; flex-shrink: 0; }
-.recTime { font-variant-numeric: tabular-nums; flex-shrink: 0; }
-.recDelete { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: none; border-radius: 50%; background: transparent; color: #ea4335; cursor: pointer; flex-shrink: 0; }
-.recDelete:hover { background: #fdeef1; }
+.recording { display: flex; align-items: center; gap: 12px; flex: 1; color: #111b21; font-size: 15px; min-width: 0; }
+.recDot { width: 10px; height: 10px; border-radius: 50%; background: #ea4335; flex-shrink: 0; }
+.recTime { font-variant-numeric: tabular-nums; flex-shrink: 0; color: #111b21; font-size: 15px; }
+.recDelete { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: none; border-radius: 50%; background: transparent; color: #111b21; cursor: pointer; flex-shrink: 0; }
+.recDelete:hover { background: #f0f2f5; }
 .recWave { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; height: 30px; overflow: hidden; }
-.recBar { width: 3px; border-radius: 2px; background: #ea4335; opacity: .75; flex-shrink: 0; transition: height .12s ease; }
-.recPlay { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: none; border-radius: 50%; background: transparent; color: #111b21; cursor: pointer; flex-shrink: 0; }
+.recBar { width: 3px; border-radius: 2px; background: #111b21; opacity: .88; flex-shrink: 0; transition: height .12s ease; }
+.recPlay { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: none; border-radius: 50%; background: transparent; color: #111b21; cursor: pointer; flex-shrink: 0; }
 .recPlay:hover { background: #f0f2f5; }
 .recPaused { color: #667781; }
-.recPauseBtn { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: none; border-radius: 50%; background: transparent; color: #ea4335; cursor: pointer; flex-shrink: 0; }
+.recPauseBtn { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: none; border-radius: 50%; background: transparent; color: #ea4335; cursor: pointer; flex-shrink: 0; }
 .recPauseBtn:hover { background: #fdeef1; }
-.recBarPlayed { background: #00a884; opacity: 1; }
+.recBarPlayed { background: #111b21; opacity: 1; }
 .viewOnceButton { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: none; border-radius: 50%; background: transparent; color: #8696a0; cursor: pointer; flex-shrink: 0; font-size: 18px; line-height: 1; }
 .viewOnceButton:hover { background: #f0f2f5; color: #111b21; }
 .viewOnceButtonActive { background: #e7f6ec; color: #008069; border: 1.5px solid #00a884; }
@@ -603,10 +603,12 @@
 .viewOnceText { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .viewOnceText strong { font-size: 13.5px; }
 .viewOnceText small { font-size: 11.5px; color: #667781; }
-.viewOncePlaceholder { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; background: #202c33; color: #e9edef; padding: 7px 14px 7px 10px; font-size: 14px; box-shadow: 0 1px 2px rgba(11,20,26,.25); }
-.viewOncePlaceholder small { color: #aeb8bd; font-size: 11px; }
+.viewOncePlaceholder { display: inline-flex; align-items: center; gap: 7px; background: transparent; color: #53646e; padding: 2px 2px 2px 0; font-size: 14px; box-shadow: none; }
+.viewOncePlaceholder small { color: #8696a0; font-size: 11px; }
 .viewOncePlaceholder em { font-style: italic; }
-.viewOnceOpenedIcon { display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
+.viewOnceOpenedIcon { display: inline-flex; align-items: center; justify-content: center; line-height: 0; color: #53646e; }
+.themeDark .viewOncePlaceholder, .themeDark .viewOnceOpenedIcon { color: #aeb8bd; }
+.themeDark .viewOncePlaceholder small { color: #8696a0; }
 .viewOnceSecure { min-width: min(360px, 78vw); border-radius: 12px; background: #111b21; color: #e9edef; overflow: hidden; }
 .viewOnceSecureHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; font-size: 13px; font-weight: 600; }
 .viewOnceSecureHead button { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: none; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
