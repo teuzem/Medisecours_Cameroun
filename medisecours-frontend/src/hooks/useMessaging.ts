@@ -24,7 +24,7 @@ export interface ChatMessage {
   id: number
   uuid?: string | null
   contenu: string | null
-  statut: 'ENVOYE' | 'LIVRE' | 'LU'
+  statut: 'ENVOYE' | 'LIVRE' | 'LU' | 'PLANIFIE'
   typeMessage: MessageType
   dureeVoix?: number | null
   payload?: Record<string, unknown> | null
@@ -36,6 +36,7 @@ export interface ChatMessage {
   reactionSummary?: Array<{ emoji: string; count: number }>
   supprimePourTousAt?: string | null
   vuUniqueAt?: string | null
+  planifiePour?: string | null
   messageParent?: { id: number; contenu: string | null; expediteur?: string; expediteurId?: string | null; expediteurPhotoProfil?: string | null; telephone?: string | null } | null
   expediteur: { id: string; nom?: string | null; prenom?: string | null; photoProfil?: string | null; telephone?: string | null }
   media?: {
@@ -139,7 +140,7 @@ export function useMessaging(activeConversationId?: number | null) {
   const sendMessage = useCallback(async (
     conversationId: number,
     contenu: string,
-    options: { typeMessage?: MessageType; media?: string; dureeVoix?: number; payload?: Record<string, unknown>; messageParent?: number } = {},
+    options: { typeMessage?: MessageType; media?: string; dureeVoix?: number; payload?: Record<string, unknown>; messageParent?: number; planifiePour?: string | Date | null } = {},
   ) => {
     const uuid = newUuid()
     const temp: ChatMessage = {
@@ -151,6 +152,7 @@ export function useMessaging(activeConversationId?: number | null) {
       dureeVoix: options.dureeVoix,
       payload: options.payload,
       createdAt: new Date().toISOString(),
+      planifiePour: options.planifiePour ? (options.planifiePour instanceof Date ? options.planifiePour.toISOString() : options.planifiePour) : null,
       expediteur: { id: 'me' },
       _sending: true,
     }
@@ -173,6 +175,7 @@ export function useMessaging(activeConversationId?: number | null) {
       if (options.media) body.media = options.media
       if (options.dureeVoix) body.dureeVoix = options.dureeVoix
       if (options.payload) body.payload = options.payload
+      if (options.planifiePour) body.planifiePour = options.planifiePour instanceof Date ? options.planifiePour.toISOString() : options.planifiePour
       if (options.messageParent) body.messageParent = `/api/messages/${options.messageParent}`
 
       const response = await api.post('/api/messages', body)
@@ -258,6 +261,7 @@ export function useMessaging(activeConversationId?: number | null) {
     photos: Array<{ file: File; name: string; size: number; edit?: Record<string, unknown> }>,
     caption: string,
     viewOnce = false,
+    scheduledFor: Date | null = null,
   ) => {
     // Vue unique : une seule image, jamais une galerie.
     if (viewOnce && photos.length === 1) {
@@ -267,6 +271,7 @@ export function useMessaging(activeConversationId?: number | null) {
         typeMessage: 'IMAGE',
         media: up['@id'],
         payload: { viewOnce: true, mimeType: up.mimeType, size: photo.size, edit: photo.edit ?? null },
+        planifiePour: scheduledFor,
       })
       return response
     }
@@ -288,6 +293,7 @@ export function useMessaging(activeConversationId?: number | null) {
       conversation: `/api/conversations/${conversationId}`,
       typeMessage: 'IMAGE',
       payload: { gallery: images },
+      ...(scheduledFor ? { planifiePour: scheduledFor.toISOString() } : {}),
     })
     if (activeConversationId) await mutateGlobal(messagesKey(conversationId))
     return response.data as ChatMessage

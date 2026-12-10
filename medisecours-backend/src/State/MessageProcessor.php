@@ -145,14 +145,24 @@ class MessageProcessor implements ProcessorInterface
             }
 
             $data->setConversation($conversation);
-            $data->setStatut(Message::STATUT_ENVOYE);
+            $plannedFor = $data->getPlanifiePour();
+            $isScheduled = $plannedFor !== null && $plannedFor > new \DateTimeImmutable();
+            if (!$isScheduled && $plannedFor !== null) {
+                $data->setPlanifiePour(null);
+            }
+            $data->setStatut($isScheduled ? Message::STATUT_PLANIFIE : Message::STATUT_ENVOYE);
 
-            $conversation->setUpdatedAt(new \DateTimeImmutable());
+            if (!$isScheduled) {
+                $conversation->setUpdatedAt(new \DateTimeImmutable());
+            }
         }
 
         $result = $this->persistProcessor->process($data, $operation, $uriVariables, $context);
 
         if ($result instanceof Message) {
+            if ($result->getStatut() === Message::STATUT_PLANIFIE) {
+                return $result;
+            }
             $conv = $result->getConversation();
             $conv?->setDernierMessage($result);
 

@@ -150,6 +150,27 @@
       "onlyOnceHint": "The recipient can open it only once.",
       "normalHint": "Regular delivery in the chat."
     },
+    "addCaption": "Add a caption",
+    "addMore": "Add",
+    "cropping": "Crop",
+    "emoji": "Emoji",
+    "sent": "Message sent.",
+    "documentPreview": {
+      "generating": "Generating preview…",
+      "unavailable": "No preview available"
+    },
+    "schedule": {
+      "title": "Schedule a message",
+      "dateTime": "Date and time",
+      "date": "Date",
+      "time": "Time",
+      "futureRequired": "Choose a date and time in the future.",
+      "confirm": "Schedule sending",
+      "scheduled": "Message scheduled.",
+      "cancelScheduled": "Cancel scheduled sending",
+      "cancelled": "Scheduled sending cancelled.",
+      "plannedFor": "Scheduled for {{date}}"
+    },
     "playbackSpeed": "Playback speed",
     "broadcastList": "Broadcast list",
     "broadcastNoContacts": "Loading contacts…",

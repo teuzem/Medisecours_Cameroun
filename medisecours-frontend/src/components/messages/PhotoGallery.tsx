@@ -5,8 +5,17 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
-import type { PhotoEdit } from './PhotoEditorModal'
 import styles from './PhotoGallery.module.css'
+
+export type PhotoEdit = {
+  rotation: number
+  enhance: boolean
+  pixelate: boolean
+  aspect: 'free' | 'square' | 'wide'
+  texts: Array<{ id: string; x: number; y: number; value: string }>
+  emojis: Array<{ id: string; x: number; y: number; value: string }>
+  strokes: Array<{ id: string; points: Array<{ x: number; y: number }> }>
+}
 
 export type GalleryImage = { url: string; name?: string; size?: number; edit?: PhotoEdit | null }
 

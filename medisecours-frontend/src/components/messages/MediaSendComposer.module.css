@@ -1,0 +1,445 @@
+/* Écran d’envoi WhatsApp : image, vidéo, audio et document. */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: #fff;
+  display: flex;
+}
+
+.editor {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 22px 2px;
+  border-bottom: 1px solid #e9edef;
+}
+
+.history { display: flex; gap: 10px; margin-left: 18px; }
+
+.docTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+  color: #111b21;
+}
+
+.iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #54656f;
+  cursor: pointer;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.iconBtn:hover:not(:disabled) { background: #f0f2f5; }
+.iconBtn:disabled { opacity: 0.3; cursor: default; }
+.toolOn { background: #d9fdd3 !important; color: #00a884 !important; }
+
+.toolRow {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 8px 40px 10px;
+  flex-wrap: wrap;
+}
+
+.toolSpacer { flex: 1; }
+
+.textField {
+  align-self: center;
+  margin: 2px 0 10px;
+  width: min(420px, 80%);
+  border: 2px solid #00a884;
+  border-radius: 18px;
+  padding: 8px 16px;
+  font-size: 14px;
+  outline: none;
+}
+
+.emojiPopup {
+  position: absolute;
+  z-index: 40;
+  top: 118px;
+  right: 40px;
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: hidden;
+}
+
+.canvas {
+  position: relative;
+  max-width: min(560px, 88%);
+  max-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 6px 30px rgba(0, 0, 0, 0.12);
+  background: #f7f8fa;
+}
+
+.canvas img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+.overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.textOverlay,
+.emojiOverlay {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 1px 4px #000;
+  pointer-events: none;
+}
+
+.textOverlay { font-size: 20px; }
+.emojiOverlay { font-size: 38px; }
+
+.hdBadge {
+  position: absolute;
+  top: 26px;
+  right: 34px;
+  background: #111b21;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 4px;
+  padding: 3px 6px;
+}
+
+.video {
+  display: block;
+  max-width: min(760px, 94%);
+  max-height: 100%;
+  border-radius: 10px;
+  background: #000;
+  box-shadow: 0 6px 30px rgba(0, 0, 0, 0.16);
+}
+
+.audioPreview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(520px, 92%);
+  padding: 28px;
+  border-radius: 16px;
+  background: #f0f2f5;
+  color: #54656f;
+}
+
+.audioPreview strong {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #111b21;
+}
+
+.audioPreview audio { width: 100%; }
+
+.docPreview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: min(760px, 92%);
+  min-height: min(420px, 58dvh);
+  padding: 24px;
+  border-radius: 10px;
+  background: #eef1f3;
+  color: #8696a0;
+  overflow: hidden;
+}
+
+.docPreview img {
+  display: block;
+  max-width: 100%;
+  max-height: min(470px, 58dvh);
+  object-fit: contain;
+  border: 1px solid #d1d7db;
+  background: #fff;
+}
+
+.docPreview strong { font-size: 18px; font-weight: 400; color: #8696a0; }
+.docPreview small { font-size: 13px; color: #8696a0; }
+.docIcon { color: #c3ccd1; line-height: 0; }
+
+.captionRow {
+  position: relative;
+  align-self: center;
+  width: min(760px, 92%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f0f2f5;
+  border-radius: 22px;
+  padding: 6px 12px;
+  margin-bottom: 14px;
+}
+
+.captionRow input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 15px;
+  color: #111b21;
+}
+
+.captionEmoji {
+  position: absolute;
+  z-index: 40;
+  right: 0;
+  bottom: 54px;
+}
+
+.viewOnceBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: #111b21;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.viewOnceBtn:hover { background: #e9edef; }
+
+.viewOnceBtnOn {
+  background: #e7f6ec;
+  color: #008069;
+  border-color: #00a884;
+}
+
+.bottomRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 26px 18px;
+  border-top: 1px solid #e9edef;
+}
+
+.thumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  flex: 1;
+  min-width: 0;
+}
+
+.thumb {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  padding: 2px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.thumbActive { border-color: #00a884; }
+
+.thumb img,
+.thumb video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 5px;
+  display: block;
+}
+
+.thumbDoc {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 5px;
+  background: #f0f2f5;
+  color: #c81e1e;
+}
+
+.thumbDoc small { font-size: 8px; font-weight: 700; color: #667781; }
+
+.thumbRemove {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #111b21;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.addThumb {
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  border: 1px solid #8696a0;
+  border-radius: 8px;
+  background: #fff;
+  color: #54656f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sendWrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.scheduleBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #111b21;
+  cursor: pointer;
+}
+
+.scheduleBtn:hover { background: #f0f2f5; }
+
+.sendBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  border: none;
+  border-radius: 50%;
+  background: #00a884;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 5px 16px rgba(0, 168, 132, 0.38);
+}
+
+.sendBtn:hover:not(:disabled) { background: #019369; }
+.sendBtn:disabled { opacity: 0.55; cursor: default; }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.confirmBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  background: rgba(11, 20, 26, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.confirm {
+  width: min(430px, 100%);
+  background: #fff;
+  border-radius: 26px;
+  padding: 30px 26px 20px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(11, 20, 26, 0.35);
+}
+
+.confirm h3 {
+  margin: 0 0 22px;
+  font-size: 26px;
+  line-height: 1.3;
+  font-weight: 400;
+  color: #111b21;
+}
+
+.confirm button {
+  display: block;
+  width: 100%;
+  border-radius: 28px;
+  padding: 13px;
+  margin: 8px 0;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.abandon {
+  border: 1px solid #aeb8bd;
+  background: #fff;
+  color: #b42318;
+}
+
+.keep {
+  border: none;
+  background: transparent;
+  color: #00a884;
+}
+
+@media (max-width: 700px) {
+  .topBar { padding: 6px 12px 2px; }
+  .toolRow { gap: 8px; padding: 6px 12px 8px; }
+  .toolRow .iconBtn { width: 34px; height: 34px; }
+  .stage { padding: 12px; }
+  .bottomRow { padding: 10px 12px 14px; }
+  .sendBtn { width: 58px; height: 58px; }
+  .thumb, .addThumb { width: 52px; height: 52px; }
+  .emojiPopup { top: 104px; right: 12px; }
+}

@@ -448,6 +448,8 @@
 .textInput::placeholder { color: #8696a0; }
 .sendBtn { width: 38px; height: 38px; border: none; border-radius: 50%; background: #00a884; color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
 .sendBtn:disabled { background: #e9edef; color: #aeb8bd; cursor: default; }
+.scheduleSendBtn { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: none; border-radius: 50%; background: transparent; color: #111b21; cursor: pointer; flex-shrink: 0; }
+.scheduleSendBtn:hover { background: #e9edef; }
 
 .recording { display: flex; align-items: center; gap: 10px; flex: 1; color: #ea4335; font-size: 13px; min-width: 0; }
 .recDot { width: 10px; height: 10px; border-radius: 50%; background: #ea4335; animation: pulse 1s infinite; flex-shrink: 0; }

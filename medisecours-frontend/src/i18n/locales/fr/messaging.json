@@ -150,6 +150,27 @@
       "onlyOnceHint": "Le destinataire pourra l’ouvrir une seule fois.",
       "normalHint": "Envoi classique dans la discussion."
     },
+    "addCaption": "Ajouter une légende",
+    "addMore": "Ajouter",
+    "cropping": "Recadrer",
+    "emoji": "Emoji",
+    "sent": "Message envoyé.",
+    "documentPreview": {
+      "generating": "Génération de l’aperçu…",
+      "unavailable": "Aucun aperçu disponible"
+    },
+    "schedule": {
+      "title": "Planifier un message",
+      "dateTime": "Date et heure",
+      "date": "Date",
+      "time": "Heure",
+      "futureRequired": "Choisissez une date et une heure dans le futur.",
+      "confirm": "Planifier l’envoi",
+      "scheduled": "Message planifié.",
+      "cancelScheduled": "Annuler l’envoi planifié",
+      "cancelled": "Envoi planifié annulé.",
+      "plannedFor": "Envoi prévu le {{date}}"
+    },
     "playbackSpeed": "Vitesse de lecture",
     "broadcastList": "Liste de diffusion",
     "broadcastNoContacts": "Chargement des contacts…",

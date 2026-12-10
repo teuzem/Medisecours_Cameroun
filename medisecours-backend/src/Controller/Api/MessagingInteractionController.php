@@ -72,7 +72,9 @@ class MessagingInteractionController extends AbstractController
             ->set('m.statut', ':lu')
             ->where('m.conversation = :conv')
             ->andWhere('m.expediteur != :user')
+            ->andWhere('m.statut != :planifie')
             ->setParameter('lu', Message::STATUT_LU)
+            ->setParameter('planifie', Message::STATUT_PLANIFIE)
             ->setParameter('conv', $conversation)
             ->setParameter('user', $user);
         if ($lastReadId !== null) {
@@ -194,6 +196,52 @@ class MessagingInteractionController extends AbstractController
         }
 
         return new JsonResponse(['ok' => true, 'statut' => $message->getStatut()]);
+    }
+
+    /**
+     * Annule un message planifié avant son envoi.
+     * Seul l'expéditeur peut annuler son propre envoi planifié.
+     */
+    #[Route('/api/messages/{id}/schedule/cancel', name: 'api_messaging_message_schedule_cancel', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function cancelScheduled(int $id): JsonResponse
+    {
+        $user = $this->requireUser();
+        $message = $this->findMessage($id, $user);
+        if ((string) ($message->getExpediteur()?->getId() ?? '') !== (string) $user->getId()) {
+            throw new AccessDeniedHttpException('Seul l’expéditeur peut annuler un envoi planifié.');
+        }
+        if ($message->getStatut() !== Message::STATUT_PLANIFIE) {
+            throw new BadRequestHttpException('Ce message n’est pas planifié.');
+        }
+
+        $conversation = $message->getConversation();
+        $message->setSupprimePourTousAt(new \DateTimeImmutable());
+        $message->setStatut(Message::STATUT_ENVOYE);
+        $message->setPlanifiePour(null);
+        $message->setContenu('Message supprimé');
+        $message->setMedia(null);
+        $payload = $message->getPayload() ?? [];
+        $payload['scheduledCancelled'] = true;
+        $message->setPayload($payload);
+        $this->em->flush();
+
+        if ($conversation instanceof Conversation) {
+            $this->bus->dispatch(new WebSocketNotification(
+                event: 'message.deleted',
+                payload: [
+                    'id' => $message->getId(),
+                    'messageId' => $message->getId(),
+                    'uuid' => $message->getUuid(),
+                    'conversationId' => (string) $conversation->getId(),
+                    'mode' => 'pour_tous',
+                    'supprimePourTousAt' => $message->getSupprimePourTousAt()?->format('c'),
+                    'scheduledCancelled' => true,
+                ],
+                targetUserIds: [(string) $user->getId()],
+            ));
+        }
+
+        return new JsonResponse(['ok' => true, 'statut' => Message::STATUT_ENVOYE]);
     }
 
     /** Ajoute ou retire une réaction à un message. */
@@ -485,7 +533,10 @@ class MessagingInteractionController extends AbstractController
             ->leftJoin(MessageDeletion::class, 'd', \Doctrine\ORM\Query\Expr\Join::WITH, 'd.message = m AND d.user = :user')
             ->where('m.conversation = :conv')
             ->andWhere('d.id IS NULL')
+            ->andWhere('(m.statut != :planifie OR m.expediteur = :user)')
+            ->andWhere('(m.supprimePourTousAt IS NULL OR m.expediteur = :user)')
             ->setParameter('conv', $conversation)
+            ->setParameter('planifie', Message::STATUT_PLANIFIE)
             ->setParameter('user', $user)
             ->orderBy('m.createdAt', 'DESC')
             ->addOrderBy('m.id', 'DESC')
@@ -534,6 +585,7 @@ class MessagingInteractionController extends AbstractController
                 'pinUntil' => $message->getPinUntil()?->format('c'),
                 'supprimePourTousAt' => $message->getSupprimePourTousAt()?->format('c'),
                 'vuUniqueAt' => $message->getVuUniqueAt()?->format('c'),
+                'planifiePour' => $message->getPlanifiePour()?->format('c'),
                 'reactionSummary' => $message->getReactionSummary(),
                 'expediteur' => [
                     'id' => $expediteur ? (string) $expediteur->getId() : null,

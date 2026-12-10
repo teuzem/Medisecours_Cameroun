@@ -40,6 +40,7 @@ class Message
     public const STATUT_ENVOYE = 'ENVOYE';
     public const STATUT_LIVRE = 'LIVRE';
     public const STATUT_LU = 'LU';
+    public const STATUT_PLANIFIE = 'PLANIFIE';
 
     public const TYPE_TEXTE = 'TEXTE';
     public const TYPE_VOIX = 'VOIX';
@@ -72,7 +73,7 @@ class Message
     private ?string $contenu = null;
 
     #[ORM\Column(length: 20)]
-    #[Assert\Choice(choices: [self::STATUT_ENVOYE, self::STATUT_LIVRE, self::STATUT_LU])]
+    #[Assert\Choice(choices: [self::STATUT_ENVOYE, self::STATUT_LIVRE, self::STATUT_LU, self::STATUT_PLANIFIE])]
     #[Groups(['message:read', 'conversation:read'])]
     private string $statut = self::STATUT_ENVOYE;
 
@@ -93,6 +94,11 @@ class Message
     #[ORM\Column(name: 'vu_unique_at', type: 'datetime_immutable', nullable: true)]
     #[Groups(['message:read'])]
     private ?\DateTimeImmutable $vuUniqueAt = null;
+
+    /** Date et heure prévues pour un message planifié (null = envoi immédiat). */
+    #[ORM\Column(name: 'planifie_pour', type: 'datetime_immutable', nullable: true)]
+    #[Groups(['message:read', 'message:create'])]
+    private ?\DateTimeImmutable $planifiePour = null;
 
     #[ORM\Column(nullable: true)]
     #[Groups(['message:read'])]
@@ -182,6 +188,9 @@ class Message
     public function setPayload(?array $payload): static { $this->payload = $payload; return $this; }
     public function getVuUniqueAt(): ?\DateTimeImmutable { return $this->vuUniqueAt; }
     public function setVuUniqueAt(?\DateTimeImmutable $vuUniqueAt): static { $this->vuUniqueAt = $vuUniqueAt; return $this; }
+    public function getPlanifiePour(): ?\DateTimeImmutable { return $this->planifiePour; }
+    public function setPlanifiePour(?\DateTimeImmutable $planifiePour): static { $this->planifiePour = $planifiePour; return $this; }
+    public function isPlanifie(): bool { return $this->statut === self::STATUT_PLANIFIE && $this->planifiePour !== null; }
     public function getSupprimePourTousAt(): ?\DateTimeImmutable { return $this->supprimePourTousAt; }
     public function setSupprimePourTousAt(?\DateTimeImmutable $date): static { $this->supprimePourTousAt = $date; return $this; }
 

@@ -41,10 +41,11 @@ import FormatToolbar from './FormatToolbar'
 import WhatsAppChatIcon from './WhatsAppChatIcon'
 import InviteRelativeModal from './InviteRelativeModal'
 import DocumentSendModal from './DocumentSendModal'
+import MediaSendComposer, { type MediaSendItem } from './MediaSendComposer'
 import GroupInfoPanel from './GroupInfoPanel'
 import QrInviteModal from './QrInviteModal'
 import MediaLibraryModal from './MediaLibraryModal'
-import PhotoEditorModal, { type EditedPhoto } from './PhotoEditorModal'
+
 import PhotoGallery, { type GalleryImage } from './PhotoGallery'
 import ForwardModal from './ForwardModal'
 import ExpandableText from './ExpandableText'
@@ -57,7 +58,7 @@ import CallLinkModal from './CallLinkModal'
 import { useCalls } from './CallProvider'
 import ContactInfoPanel from './ContactInfoPanel'
 import { downloadMessage, messageItems } from './downloadMessage'
-import SingleMediaSendModal from './SingleMediaSendModal'
+import ScheduleSendModal from './ScheduleSendModal'
 import styles from './WhatsAppChat.module.css'
 import mobileStyles from './MobileMessaging.module.css'
 
@@ -165,8 +166,10 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [lockPinInput, setLockPinInput] = useState('')
   const [lockPickerOpen, setLockPickerOpen] = useState(false)
   const [reportConversationOpen, setReportConversationOpen] = useState(false)
-  const [photoFiles, setPhotoFiles] = useState<File[] | null>(null)
-  const [singleMediaFile, setSingleMediaFile] = useState<File | null>(null)
+
+  const [mediaComposerFiles, setMediaComposerFiles] = useState<File[] | null>(null)
+  const [documentComposerFiles, setDocumentComposerFiles] = useState<File[] | null>(null)
+  const [scheduleTextOpen, setScheduleTextOpen] = useState(false)
   const [viewOnceGrants, setViewOnceGrants] = useState<Record<number, { token: string }>>({})
   const [forwardFor, setForwardFor] = useState<ChatMessage | null>(null)
   const [mentionOpen, setMentionOpen] = useState(false)
@@ -766,18 +769,21 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     if (page !== 1) setPage(1)
   }, [activeId]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const doSend = async () => {
+  const doSend = async (scheduledFor: Date | null = null) => {
     if (!activeId || !draft.trim()) return
     const text = draft.trim(); const parent = replyTo?.id
     const mentions = mentionIdsRef.current
     const mentionAll = mentionAllRef.current
-    const options: { messageParent?: number; payload?: Record<string, unknown> } = {}
+    const options: { messageParent?: number; payload?: Record<string, unknown>; planifiePour?: Date | null } = {}
     if (parent) options.messageParent = parent
     if (mentions.length || mentionAll) options.payload = { mentions, mentionAll }
+    if (scheduledFor) options.planifiePour = scheduledFor
     setDraft(''); setSelection(null); setReplyTo(null); void sendTyping(activeId, false)
     mentionIdsRef.current = []; mentionAllRef.current = false
-    try { await sendMessage(activeId, text, options) }
-    catch { notify?.(t('messaging.sendError', 'Message non envoyé.'), 'error') }
+    try {
+      await sendMessage(activeId, text, options)
+      if (scheduledFor) notify?.(t('messaging.schedule.scheduled', 'Message planifié.'))
+    } catch { notify?.(t('messaging.sendError', 'Message non envoyé.'), 'error') }
   }
   const onInput = (v: string) => { setDraft(v); if (activeId) void sendTyping(activeId, v.length > 0) }
 
@@ -999,7 +1005,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     } catch { notify?.(t('messaging.micDenied', 'Microphone refusé.'), 'error') }
   }
 
-  const onFile = async (file: File, targetId?: number, viewOnce = false, caption?: string): Promise<boolean> => {
+  const onFile = async (file: File, targetId?: number, viewOnce = false, caption?: string, scheduledFor: Date | null = null): Promise<boolean> => {
     const destinationId = targetId ?? activeId
     if (!destinationId) return false
     try {
@@ -1012,9 +1018,26 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         typeMessage: type,
         media: up['@id'],
         payload: { mimeType: file.type, size: file.size, pages: up.pages ?? null, ...(canViewOnce ? { viewOnce: true } : {}) },
+        planifiePour: scheduledFor,
       })
       return true
     } catch { notify?.(t('messaging.attachError', 'Pièce jointe refusée.'), 'error'); return false }
+  }
+
+  const sendComposerItems = async (items: MediaSendItem[], caption: string, options: { viewOnce: boolean; scheduledFor: Date | null }) => {
+    if (!activeId || items.length === 0) return
+    const isDocumentMode = items.every((item) => item.kind === 'document')
+    if (!isDocumentMode && items.length > 1 && items.every((item) => item.kind === 'image')) {
+      await sendGallery(activeId, items, caption, false, options.scheduledFor)
+      return
+    }
+    if (items.length === 1) {
+      await onFile(items[0].file, undefined, options.viewOnce, caption || undefined, options.scheduledFor)
+      return
+    }
+    for (const item of items) {
+      await onFile(item.file, undefined, false, caption || undefined, options.scheduledFor)
+    }
   }
 
   const autoResize = useCallback((el: HTMLTextAreaElement | null) => {
@@ -1288,6 +1311,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               }} />
               <MenuItem icon={<Flag size={17} />} label={t('messaging.report', 'Signaler')} onClick={() => { setReportFor(m.id); setMenuId(null) }} />
               <div className={styles.menuSep} />
+              {mine && m.statut === 'PLANIFIE' && <MenuItem icon={<Clock size={17} color="#b42318" />} label={t('messaging.schedule.cancelScheduled', 'Annuler l’envoi planifié')} onClick={async () => {
+                try { await api.post(`/api/messages/${m.id}/schedule/cancel`); notify?.(t('messaging.schedule.cancelled', 'Envoi planifié annulé.')); void refresh() }
+                catch (e: any) { notify?.(e?.response?.data?.detail ?? t('messaging.error', 'Une erreur est survenue.'), 'error') }
+                setMenuId(null)
+              }} />}
               <MenuItem icon={<Trash2 size={17} />} label={t('messaging.deleteForMe', 'Supprimer pour moi')} onClick={() => { void remove(m.id, 'pour_moi'); setMenuId(null) }} />
               {mine && !deleted && <MenuItem icon={<Trash2 size={17} color="#b42318" />} label={t('messaging.deleteForEveryone', 'Supprimer pour tout le monde')} onClick={async () => {
                 try { await remove(m.id, 'pour_tous'); notify?.(t('messaging.deletedForEveryone', 'Message supprimé pour tout le monde.')) }
@@ -1491,8 +1519,9 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           <div className={styles.bubbleMeta}>
             {m.estModifie && <span style={{ fontSize: 9 }}>{t('messaging.edited', 'modifié')}</span>}
             {Boolean(m.payload?.viewOnce) && <span aria-hidden="true" title={t('messaging.viewOnce.singleView', 'Vue unique')} style={{ display: 'inline-flex', alignItems: 'center' }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" strokeDasharray="3 3" strokeLinecap="round" /><path d="M10.2 15.2 7 12l3.2-3.2M7.6 12H14a3.2 3.2 0 0 1 3.2 3.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}
+            {m.statut === 'PLANIFIE' && m.planifiePour && <span title={t('messaging.schedule.plannedFor', 'Envoi prévu le {{date}}', { date: new Date(m.planifiePour).toLocaleString('fr-FR') })} style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><Clock size={12} /> {new Date(m.planifiePour).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>}
             <span>{fmtTime(m.createdAt)}</span>
-            {mine && !deleted && (m._sending ? <Clock size={13} className={styles.tick} /> : m.statut === 'ENVOYE' ? <Check size={14} className={styles.tick} /> : m.statut === 'LIVRE' ? <CheckCheck size={14} className={styles.tick} /> : <CheckCheck size={14} className={styles.tickSeen} />)}
+            {mine && !deleted && m.statut !== 'PLANIFIE' && (m._sending ? <Clock size={13} className={styles.tick} /> : m.statut === 'ENVOYE' ? <Check size={14} className={styles.tick} /> : m.statut === 'LIVRE' ? <CheckCheck size={14} className={styles.tick} /> : <CheckCheck size={14} className={styles.tickSeen} />)}
           </div>
 
           {selectMode && (
@@ -2003,7 +2032,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             ) : (
             <div className={styles.composer} onClick={() => setMenuId(null)}>
               <div className={styles.composerBox} style={{ position: 'relative' }}>
-                <AttachmentMenu role={role} onFile={(f) => void onFile(f)} onSingleMedia={setSingleMediaFile} onPhotos={setPhotoFiles}
+                <AttachmentMenu role={role} onFile={(f, kind) => { if (kind === 'document') setDocumentComposerFiles([f]); else if (kind === 'media' || kind === 'camera' || kind === 'audio') setMediaComposerFiles([f]); else void onFile(f) }} onSingleMedia={(f) => setMediaComposerFiles([f])} onPhotos={setMediaComposerFiles}
                   onContact={() => setShowContact(true)} onLocation={() => setShowLocation(true)}
                   onPoll={() => setShowPoll(true)} onEvent={() => setShowEvent(true)}
                   onSticker={() => setPicker({ mode: 'sticker' })} />
@@ -2068,6 +2097,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 {!draft.trim() && <button className={`${styles.iconBtn} ${styles.micBtn}`} onClick={() => void startRecording()}><Mic size={19} /></button>}
                 </>)}
               </div>
+              {draft.trim() && !recording && (
+                <button type="button" className={styles.scheduleSendBtn} onClick={() => setScheduleTextOpen(true)} title={t('messaging.schedule.title', 'Planifier un message')} aria-label={t('messaging.schedule.title', 'Planifier un message')}>
+                  <Clock size={20} />
+                </button>
+              )}
               {(draft.trim() || recording) && <button className={styles.sendBtn} onClick={() => { if (recording) stopRecording(true); else void doSend() }}>
                 <Send size={18} />
               </button>}
@@ -2343,23 +2377,35 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             }
           }} />
       )}
-      {photoFiles && (
-        <PhotoEditorModal files={photoFiles} onClose={() => setPhotoFiles(null)}
-          onSend={(photos: EditedPhoto[], caption: string, viewOnce = false) => {
-            if (activeId) {
-              void sendGallery(activeId, photos, caption, viewOnce).catch(() => notify?.(t('messaging.sendError', 'Message non envoyé.'), 'error'))
+      {mediaComposerFiles && (
+        <MediaSendComposer
+          files={mediaComposerFiles}
+          kind="media"
+          onClose={() => setMediaComposerFiles(null)}
+          onSend={async (items, caption, options) => {
+            try {
+              await sendComposerItems(items, caption, options)
+              setMediaComposerFiles(null)
+              notify?.(options.scheduledFor ? t('messaging.schedule.scheduled', 'Message planifié.') : t('messaging.sent', 'Message envoyé.'))
+            } catch {
+              notify?.(t('messaging.sendError', 'Message non envoyé.'), 'error')
             }
-            setPhotoFiles(null)
-          }} />
+          }}
+        />
       )}
-      {singleMediaFile && (
-        <SingleMediaSendModal
-          file={singleMediaFile}
-          onClose={() => setSingleMediaFile(null)}
-          onSend={async (caption, viewOnce) => {
-            const file = singleMediaFile
-            setSingleMediaFile(null)
-            await onFile(file, undefined, viewOnce, caption || undefined)
+      {documentComposerFiles && (
+        <MediaSendComposer
+          files={documentComposerFiles}
+          kind="document"
+          onClose={() => setDocumentComposerFiles(null)}
+          onSend={async (items, caption, options) => {
+            try {
+              await sendComposerItems(items, caption, options)
+              setDocumentComposerFiles(null)
+              notify?.(options.scheduledFor ? t('messaging.schedule.scheduled', 'Message planifié.') : t('messaging.documentSent', 'Document envoyé.'))
+            } catch {
+              notify?.(t('messaging.attachError', 'Pièce jointe refusée.'), 'error')
+            }
           }}
         />
       )}
@@ -2373,8 +2419,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           onChanged={() => void refresh()}
         />
       )}
-      <input ref={docInputRef} type="file" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"
-        onChange={(event) => { const file = event.target.files?.[0]; if (file) setDocumentToSend(file); event.target.value = '' }} />
+      <input ref={docInputRef} type="file" hidden multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"
+        onChange={(event) => { const files = Array.from(event.target.files ?? []); if (files.length) setDocumentComposerFiles(files); event.target.value = '' }} />
       {documentToSend && (
         <DocumentSendModal
           fileName={documentToSend.name}
@@ -2386,6 +2432,12 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             else if (sent > 0) notify?.(t('messaging.documentPartiallySent', 'Document envoyé à certaines discussions seulement.'), 'error')
             else notify?.(t('messaging.attachError', 'Pièce jointe refusée.'), 'error')
           }}
+        />
+      )}
+      {scheduleTextOpen && (
+        <ScheduleSendModal
+          onClose={() => setScheduleTextOpen(false)}
+          onConfirm={async (date) => { setScheduleTextOpen(false); await doSend(date) }}
         />
       )}
       {inviteRelativeOpen && <InviteRelativeModal onClose={() => setInviteRelativeOpen(false)} />}
