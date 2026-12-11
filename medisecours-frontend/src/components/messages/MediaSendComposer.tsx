@@ -15,6 +15,7 @@ import {
 import EmojiPicker from './EmojiPicker'
 import ScheduleSendModal from './ScheduleSendModal'
 import ViewOnceIcon from './ViewOnceIcon'
+import { docTypeMeta, renderDocumentPreview } from './documentPreview'
 import styles from './MediaSendComposer.module.css'
 
 export type PhotoTextItem = { id: string; x: number; y: number; value: string; color: string; size: number }
@@ -185,6 +186,16 @@ function WhatsAppDownloadIcon() {
   )
 }
 
+/** Pastille de type document : W bleu Word, X vert Excel, P orange, PDF rouge… */
+function DocTypeIcon({ file, big = false }: { file: File; big?: boolean }) {
+  const meta = docTypeMeta(file)
+  return (
+    <span className={big ? styles.docTypeBig : styles.docTypeIcon} style={{ background: meta.color }} aria-hidden="true">
+      {meta.label}
+    </span>
+  )
+}
+
 function ShapeGlyph({ kind }: { kind: PhotoShapeItem['kind'] }) {
   if (kind === 'circle') return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7" stroke="currentColor" strokeWidth="2" /></svg>
   if (kind === 'line') return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20 20 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
@@ -350,6 +361,9 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
   const [future, setFuture] = useState<MediaSendItem[][]>([])
   const [pdfPreviews, setPdfPreviews] = useState<Record<string, string>>({})
   const [pdfErrors, setPdfErrors] = useState<Record<string, boolean>>({})
+  const [docState, setDocState] = useState<'loading' | 'rendered' | 'none'>('loading')
+  const docBoxRef = useRef<HTMLDivElement>(null)
+  const [prevDocItemId, setPrevDocItemId] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const canvasRef = useRef<HTMLDivElement>(null)
   const drawingRef = useRef<string | null>(null)
@@ -395,6 +409,29 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
       } catch {
         if (!cancelled) setPdfErrors((prev) => ({ ...prev, [currentId]: true }))
       }
+    })()
+    return () => { cancelled = true }
+  }, [current, isDocument])
+
+  // Aperçu des autres types de documents (DOCX, Excel, CSV, texte,
+  // présentations, ODT, archives) rendu dans la boîte dédiée.
+  const currentDocKey = current?.id ?? null
+  if (currentDocKey !== prevDocItemId) {
+    setPrevDocItemId(currentDocKey)
+    setDocState('loading')
+  }
+
+  useEffect(() => {
+    if (!isDocument || !current || current.kind !== 'document') return undefined
+    if (current.name.toLowerCase().endsWith('.pdf')) return undefined
+    let cancelled = false
+    const file = current.file
+    const box = docBoxRef.current
+    if (box) box.innerHTML = ''
+    void (async () => {
+      if (!box) { if (!cancelled) setDocState('none'); return }
+      const ok = await renderDocumentPreview(file, box)
+      if (!cancelled) setDocState(ok ? 'rendered' : 'none')
     })()
     return () => { cancelled = true }
   }, [current, isDocument])
@@ -782,9 +819,22 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
             <div className={styles.docPreview}>
               {pdfPreview ? <img src={pdfPreview} alt={current.name} /> : (
                 <>
-                  <span className={styles.docIcon}><FileText size={72} strokeWidth={1.2} /></span>
-                  <strong>{pdfError ? t('messaging.documentPreview.unavailable', 'Aucun aperçu disponible') : t('messaging.documentPreview.generating', 'Génération de l’aperçu…')}</strong>
-                  <small>{formatSize(current.size)} - {extensionLabel(current.name, current.file.type)}</small>
+                  <div
+                    ref={docBoxRef}
+                    className={styles.docRender}
+                    style={{ display: docState === 'rendered' ? undefined : 'none' }}
+                    aria-label={current.name}
+                  />
+                  {docState !== 'rendered' && (
+                    <>
+                      <DocTypeIcon file={current.file} big />
+                      <strong>{docState === 'loading' && !pdfError ? t('messaging.documentPreview.generating', 'Génération de l’aperçu…') : t('messaging.documentPreview.unavailable', 'Aucun aperçu disponible')}</strong>
+                      <small>{formatSize(current.size)} - {extensionLabel(current.name, current.file.type)}</small>
+                    </>
+                  )}
+                  {docState === 'rendered' && (
+                    <small className={styles.docMeta}>{formatSize(current.size)} - {extensionLabel(current.name, current.file.type)}</small>
+                  )}
                 </>
               )}
             </div>
@@ -826,7 +876,7 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
           <div className={styles.thumbs}>
             {items.map((item, i) => (
               <button key={item.id} type="button" className={`${styles.thumb} ${i === active ? styles.thumbActive : ''}`} onClick={() => setActive(i)}>
-                {item.kind === 'image' ? <img src={item.url} alt={item.name} /> : item.kind === 'video' ? <video src={item.url} preload="metadata" muted /> : <span className={styles.thumbDoc}><FileText size={20} /><small>{extensionLabel(item.name, item.file.type)}</small></span>}
+                {item.kind === 'image' ? <img src={item.url} alt={item.name} /> : item.kind === 'video' ? <video src={item.url} preload="metadata" muted /> : <span className={styles.thumbDoc}><DocTypeIcon file={item.file} /><small>{extensionLabel(item.name, item.file.type)}</small></span>}
                 <span className={styles.thumbRemove} onClick={(e) => { e.stopPropagation(); removeItem(item.id) }}><X size={12} /></span>
               </button>
             ))}

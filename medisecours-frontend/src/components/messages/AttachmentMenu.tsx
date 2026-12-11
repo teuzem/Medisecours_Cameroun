@@ -62,7 +62,7 @@ export default function AttachmentMenu({ onFile, onSingleMedia, onPhotos, onCont
         <Plus size={24} />
       </button>
 
-      <input ref={docRef} type="file" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"
+      <input ref={docRef} type="file" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.txt,.md,.csv,.rtf,.zip"
         onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f, 'document'); e.target.value = '' }} />
       <input ref={mediaRef} type="file" hidden multiple accept="image/*,video/*"
         onChange={(e) => {

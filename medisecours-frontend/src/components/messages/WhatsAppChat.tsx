@@ -2426,7 +2426,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           onChanged={() => void refresh()}
         />
       )}
-      <input ref={docInputRef} type="file" hidden multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"
+      <input ref={docInputRef} type="file" hidden multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.txt,.md,.csv,.rtf,.zip"
         onChange={(event) => { const files = Array.from(event.target.files ?? []); if (files.length) setDocumentComposerFiles(files); event.target.value = '' }} />
       {documentToSend && (
         <DocumentSendModal
