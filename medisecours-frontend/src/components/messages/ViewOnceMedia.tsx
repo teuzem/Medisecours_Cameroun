@@ -15,6 +15,7 @@ import { Camera, Eye, Loader2, Mic, Video, X } from 'lucide-react'
 import api from '@/api/axios'
 import type { ChatMessage } from '@/hooks/useMessaging'
 import VoicePlayer from './VoicePlayer'
+import ViewOnceIcon from './ViewOnceIcon'
 import styles from './WhatsAppChat.module.css'
 
 type Props = {
@@ -118,10 +119,7 @@ export default function ViewOnceMedia({ message, mine, onOpened, onClose, notify
     return (
       <div className={styles.viewOncePlaceholder} role="status" aria-label={t('messaging.viewOnce.opened', 'Ouvert')}>
         <span className={styles.viewOnceOpenedIcon} aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.6" strokeDasharray="3 3" strokeLinecap="round" />
-            <path d="M10.2 15.2 7 12l3.2-3.2M7.6 12H14a3.2 3.2 0 0 1 3.2 3.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <ViewOnceIcon size={18} />
         </span>
         <span><em>{t('messaging.viewOnce.openedLabel', 'Ouvert')}</em></span>
         {message.vuUniqueAt || payload.viewOnceOpenedAt ? (

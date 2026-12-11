@@ -467,7 +467,8 @@
 .recBarPlayed { background: #111b21; opacity: 1; }
 .viewOnceButton { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: none; border-radius: 50%; background: transparent; color: #8696a0; cursor: pointer; flex-shrink: 0; font-size: 18px; line-height: 1; }
 .viewOnceButton:hover { background: #f0f2f5; color: #111b21; }
-.viewOnceButtonActive { background: #e7f6ec; color: #008069; border: 1.5px solid #00a884; }
+.viewOnceButtonActive { background: #00a884; color: #fff; border: none; }
+.viewOnceButtonActive:hover { background: #019369; color: #fff; }
 
 /* ---------- Modales ---------- */
 /* Popups façon WhatsApp Web : carte blanche très arrondie, titre léger,

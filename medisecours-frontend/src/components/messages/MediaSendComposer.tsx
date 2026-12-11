@@ -10,10 +10,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  Clock, Copy, Download, FileText, Loader2, Plus, Redo2, Send, Smile, Undo2, X,
+  Clock, Copy, FileText, Loader2, Plus, Redo2, Send, Smile, Undo2, X,
 } from 'lucide-react'
 import EmojiPicker from './EmojiPicker'
 import ScheduleSendModal from './ScheduleSendModal'
+import ViewOnceIcon from './ViewOnceIcon'
 import styles from './MediaSendComposer.module.css'
 
 export type PhotoTextItem = { id: string; x: number; y: number; value: string; color: string; size: number }
@@ -82,21 +83,27 @@ function anglePoint(x: number, y: number, angleDeg: number) {
 }
 
 function WhatsAppRotateIcon() {
+  // Rotation WhatsApp Web : un carré au centre, entouré de deux flèches
+  // courbes (haut à droite, bas à gauche) — « square with curved arrow ».
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M20.5 12a8.5 8.5 0 1 1-2.49-6.01" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-      <path d="M21 3.5v4h-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M12 8.2v3.8l2.6 1.6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="8.9" y="8.9" width="6.2" height="6.2" rx="1" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M4.7 10.2A8.7 8.7 0 0 1 17.8 4.4" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+      <path d="m15 4.6 3-.3-.2 3" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M19.3 13.8A8.7 8.7 0 0 1 6.2 19.6" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+      <path d="m9 19.4-3 .3.2-3" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
 
 function WhatsAppEnhanceIcon() {
+  // Amélioration WhatsApp : baguette magique inclinée, étincelles en haut à gauche.
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.8 5.8l1.5 1.5M16.7 16.7l1.5 1.5M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-      <circle cx="12" cy="12" r="3.1" stroke="currentColor" strokeWidth="1.7" />
-      <path d="m14.2 9.8 1.1-1.1M13.4 8.6l.5-1.7M15.4 8l1.7-.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M8.6 15.4 16.8 7.2" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" />
+      <path d="M6.1 2.9l.85 2.05L9 5.8l-2.05.85L6.1 8.7l-.85-2.05L3.2 5.8l2.05-.85L6.1 2.9Z" fill="currentColor" />
+      <path d="M11.6 3.4l.55 1.3 1.3.55-1.3.55-.55 1.3-.55-1.3-1.3-.55 1.3-.55.55-1.3Z" fill="currentColor" />
+      <circle cx="3.6" cy="11" r="1" fill="currentColor" />
     </svg>
   )
 }
@@ -114,10 +121,11 @@ function WhatsAppTextIcon() {
   return <span className={styles.aaLabel} aria-hidden="true">Aa</span>
 }
 
-function WhatsAppCropIcon() {
+function WhatsAppShapeIcon() {
+  // Outil « Formes » de WhatsApp : un simple carré en contour.
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M7 3v13h13M3 7h13v13" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="4.8" y="4.8" width="14.4" height="14.4" rx="1.6" stroke="currentColor" strokeWidth="1.8" />
     </svg>
   )
 }
@@ -144,20 +152,35 @@ function WhatsAppEmojiIcon() {
 }
 
 function WhatsAppStickerIcon() {
+  // Sticker WhatsApp : carré aux coins très arrondis, coin inférieur
+  // droit replié vers l’intérieur, aucun visage dessiné.
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M15.5 3.5H7a3.5 3.5 0 0 0-3.5 3.5v10A3.5 3.5 0 0 0 7 20.5h8.5a3.5 3.5 0 0 0 3.5-3.5V7a3.5 3.5 0 0 0-3.5-3.5Z" stroke="currentColor" strokeWidth="1.7" />
-      <path d="M15.5 3.5c.2 2.5 1.5 3.8 4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M9 10.6c.6.9 1.4 1.3 2.3 1.3s1.7-.4 2.3-1.3M7.9 9.3h.01M16.1 9.3h.01" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M7.5 3.5h9a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4h-9a4 4 0 0 1-4-4v-9a4 4 0 0 1 4-4Z" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M16.9 20.5v-2.8c0-.6.4-1 1-1h2.6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="m16.9 20.5 3.6-3.7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
     </svg>
   )
 }
 
 function WhatsAppHdIcon() {
+  // HD WhatsApp : les lettres HD dans un cadre arrondi, petit engrenage
+  // en bas à droite. L’état actif colore l’icône elle-même (toolOn).
   return (
-    <svg width="26" height="24" viewBox="0 0 28 24" fill="none" aria-hidden="true">
-      <rect x="2" y="5" width="18" height="14" rx="3" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M7 9v6M13 9v6M7 12h6M13 10.4v3.2M20 9h3M20 15h3M20 12h2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    <svg width="27" height="24" viewBox="0 0 27 24" fill="none" aria-hidden="true">
+      <rect x="2.4" y="4" width="16" height="13.5" rx="2.4" stroke="currentColor" strokeWidth="1.6" />
+      <text x="10.4" y="11.1" textAnchor="middle" dominantBaseline="central" fontSize="6.9" fontWeight="700" fill="currentColor">HD</text>
+      <path d="M20 14.9v2M20 21.4v2M16.7 18.4h-2M23.3 18.4h2M17.7 16.1l-1.4-1.4M22.3 20.6l1.4 1.4M22.3 16.1l1.4-1.4M17.7 20.6l-1.4 1.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="20" cy="18.2" r="2.3" stroke="currentColor" strokeWidth="1.5" fill="none" />
+    </svg>
+  )
+}
+
+function WhatsAppDownloadIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 3.8v10.4M7.6 10.4 12 14.8l4.4-4.4" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4.8 19.8h14.4" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
     </svg>
   )
 }
@@ -619,21 +642,27 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
           </div>
         ) : showTools ? (
           <div className={styles.toolRow}>
-            <button type="button" className={styles.iconBtn} title={t('messaging.cancel', 'Fermer')} aria-label={t('messaging.cancel', 'Fermer')} onClick={close}><X size={24} /></button>
-            <button type="button" className={styles.iconBtn} disabled={!canUndo} title={t('messaging.undo', 'Annuler')} aria-label={t('messaging.undo', 'Annuler')} onClick={undo}><Undo2 size={21} /></button>
-            <button type="button" className={styles.iconBtn} disabled={!canRedo} title={t('messaging.redo', 'Rétablir')} aria-label={t('messaging.redo', 'Rétablir')} onClick={redo}><Redo2 size={21} /></button>
-            <button type="button" className={styles.iconBtn} title={t('messaging.rotate', 'Pivoter')} aria-label={t('messaging.rotate', 'Pivoter')} onClick={() => updateEdit((e) => ({ ...e, rotation: (e.rotation + 90) % 360 }))}><WhatsAppRotateIcon /></button>
-            <button type="button" className={`${styles.iconBtn} ${edit?.enhance ? styles.toolOn : ''}`} title={t('messaging.enhance', 'Améliorer')} aria-label={t('messaging.enhance', 'Améliorer')} onClick={() => updateEdit((e) => ({ ...e, enhance: !e.enhance }))}><WhatsAppEnhanceIcon /></button>
-            <button type="button" className={`${styles.iconBtn} ${tool === 'draw' ? styles.toolOn : ''}`} title={t('messaging.draw', 'Dessiner')} aria-label={t('messaging.draw', 'Dessiner')} onClick={() => { setTool(tool === 'draw' ? null : 'draw'); setShowEmoji(null) }}><WhatsAppDrawIcon /></button>
-            <button type="button" className={`${styles.iconBtn} ${tool === 'text' ? styles.toolOn : ''}`} title={t('messaging.addText', 'Ajouter du texte')} aria-label={t('messaging.addText', 'Ajouter du texte')} onClick={() => { setTool(tool === 'text' ? null : 'text'); setShowEmoji(null) }}><WhatsAppTextIcon /></button>
-            <button type="button" className={`${styles.iconBtn} ${tool === 'shape' ? styles.toolOn : ''}`} title={t('messaging.shapes', 'Formes')} aria-label={t('messaging.shapes', 'Formes')} onClick={() => { setTool(tool === 'shape' ? null : 'shape'); setShowEmoji(null) }}><WhatsAppCropIcon /></button>
-            <button type="button" className={`${styles.iconBtn} ${edit?.pixelate ? styles.toolOn : ''}`} title={t('messaging.blur', 'Flouter')} aria-label={t('messaging.blur', 'Flouter')} onClick={() => updateEdit((e) => ({ ...e, pixelate: !e.pixelate }))}><WhatsAppBlurIcon /></button>
-            <button type="button" className={`${styles.iconBtn} ${showEmoji === 'emoji' ? styles.toolOn : ''}`} title={t('messaging.emoji', 'Emoji')} aria-label={t('messaging.emoji', 'Emoji')} onClick={() => { setShowEmoji(showEmoji === 'emoji' ? null : 'emoji'); setTool(null) }}><WhatsAppEmojiIcon /></button>
-            <button type="button" className={`${styles.iconBtn} ${showEmoji === 'sticker' ? styles.toolOn : ''}`} title={t('messaging.stickers', 'Stickers')} aria-label={t('messaging.stickers', 'Stickers')} onClick={() => { setShowEmoji(showEmoji === 'sticker' ? null : 'sticker'); setTool(null) }}><WhatsAppStickerIcon /></button>
-            <button type="button" className={`${styles.iconBtn} ${hd ? styles.toolOn : ''}`} title="HD" aria-label="HD" onClick={() => setHd((v) => !v)}><WhatsAppHdIcon /></button>
+            <div className={styles.toolGroup}>
+              <button type="button" className={styles.iconBtn} title={t('messaging.cancel', 'Fermer')} aria-label={t('messaging.cancel', 'Fermer')} onClick={close}><X size={24} /></button>
+              <button type="button" className={styles.iconBtn} disabled={!canUndo} title={t('messaging.undo', 'Annuler')} aria-label={t('messaging.undo', 'Annuler')} onClick={undo}><Undo2 size={21} /></button>
+              <button type="button" className={styles.iconBtn} disabled={!canRedo} title={t('messaging.redo', 'Rétablir')} aria-label={t('messaging.redo', 'Rétablir')} onClick={redo}><Redo2 size={21} /></button>
+            </div>
+            <div className={`${styles.toolGroup} ${styles.toolGroupMiddle}`}>
+              <button type="button" className={styles.iconBtn} title={t('messaging.rotate', 'Pivoter')} aria-label={t('messaging.rotate', 'Pivoter')} onClick={() => updateEdit((e) => ({ ...e, rotation: (e.rotation + 90) % 360 }))}><WhatsAppRotateIcon /></button>
+              <button type="button" className={`${styles.iconBtn} ${edit?.enhance ? styles.toolOn : ''}`} title={t('messaging.enhance', 'Améliorer')} aria-label={t('messaging.enhance', 'Améliorer')} onClick={() => updateEdit((e) => ({ ...e, enhance: !e.enhance }))}><WhatsAppEnhanceIcon /></button>
+              <button type="button" className={`${styles.iconBtn} ${tool === 'draw' ? styles.toolOn : ''}`} title={t('messaging.draw', 'Dessiner')} aria-label={t('messaging.draw', 'Dessiner')} onClick={() => { setTool(tool === 'draw' ? null : 'draw'); setShowEmoji(null) }}><WhatsAppDrawIcon /></button>
+              <button type="button" className={`${styles.iconBtn} ${tool === 'text' ? styles.toolOn : ''}`} title={t('messaging.addText', 'Ajouter du texte')} aria-label={t('messaging.addText', 'Ajouter du texte')} onClick={() => { setTool(tool === 'text' ? null : 'text'); setShowEmoji(null) }}><WhatsAppTextIcon /></button>
+              <button type="button" className={`${styles.iconBtn} ${tool === 'shape' ? styles.toolOn : ''}`} title={t('messaging.shapes', 'Formes')} aria-label={t('messaging.shapes', 'Formes')} onClick={() => { setTool(tool === 'shape' ? null : 'shape'); setShowEmoji(null) }}><WhatsAppShapeIcon /></button>
+              <button type="button" className={`${styles.iconBtn} ${edit?.pixelate ? styles.toolOn : ''}`} title={t('messaging.blur', 'Flouter')} aria-label={t('messaging.blur', 'Flouter')} onClick={() => updateEdit((e) => ({ ...e, pixelate: !e.pixelate }))}><WhatsAppBlurIcon /></button>
+              <button type="button" className={`${styles.iconBtn} ${showEmoji === 'emoji' ? styles.toolOn : ''}`} title={t('messaging.emoji', 'Emoji')} aria-label={t('messaging.emoji', 'Emoji')} onClick={() => { setShowEmoji(showEmoji === 'emoji' ? null : 'emoji'); setTool(null) }}><WhatsAppEmojiIcon /></button>
+              <button type="button" className={`${styles.iconBtn} ${showEmoji === 'sticker' ? styles.toolOn : ''}`} title={t('messaging.stickers', 'Stickers')} aria-label={t('messaging.stickers', 'Stickers')} onClick={() => { setShowEmoji(showEmoji === 'sticker' ? null : 'sticker'); setTool(null) }}><WhatsAppStickerIcon /></button>
+              <button type="button" className={`${styles.iconBtn} ${hd ? styles.toolOn : ''}`} title="HD" aria-label="HD" onClick={() => setHd((v) => !v)}><WhatsAppHdIcon /></button>
+            </div>
             <div className={styles.toolSpacer} />
-            <button type="button" className={styles.iconBtn} title={t('messaging.duplicate', 'Dupliquer')} aria-label={t('messaging.duplicate', 'Dupliquer')} onClick={duplicate}><Copy size={20} /></button>
-            <a className={styles.iconBtn} href={current.url} download={current.name} title={t('messaging.download', 'Télécharger')} aria-label={t('messaging.download', 'Télécharger')}><Download size={20} /></a>
+            <div className={styles.toolGroup}>
+              <button type="button" className={styles.iconBtn} title={t('messaging.duplicate', 'Dupliquer')} aria-label={t('messaging.duplicate', 'Dupliquer')} onClick={duplicate}><Copy size={20} /></button>
+              <a className={`${styles.iconBtn} ${styles.downloadBtn}`} href={current.url} download={current.name} title={t('messaging.download', 'Télécharger')} aria-label={t('messaging.download', 'Télécharger')}><WhatsAppDownloadIcon /></a>
+            </div>
           </div>
         ) : (
           <div className={styles.docTopBar}>
@@ -697,7 +726,7 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
         <div className={styles.stage}>
           {current.kind === 'image' && (
             <div ref={canvasRef} className={styles.canvas} style={aspectStyle} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPointer} onPointerLeave={endPointer} onClick={onCanvasClick}>
-              <img src={current.url} alt={current.name} draggable={false} style={{ transform: `rotate(${edit?.rotation ?? 0}deg)`, filter }} />
+              <img src={current.url} alt={current.name} draggable={false} style={{ transform: `rotate(${edit?.rotation ?? 0}deg)`, filter, ...(aspectStyle ? { width: '100%', height: '100%' } : {}) }} />
               <svg className={styles.overlay} viewBox="0 0 100 100" preserveAspectRatio="none">
                 {edit?.strokes.map((s) => <polyline key={s.id} points={s.points.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={s.color} strokeWidth={s.width} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />)}
                 {edit?.shapes.map((s) => {
@@ -760,12 +789,18 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
               )}
             </div>
           )}
-          {hd && current.kind === 'image' && <span className={styles.hdBadge}>HD</span>}
         </div>
 
         <div className={styles.captionArea}>
           <div className={styles.captionRow}>
-            <input value={caption} onChange={(e) => setCaption(e.target.value)} placeholder={t('messaging.addCaption', 'Ajouter une légende')} onKeyDown={(e) => { if (e.key === 'Enter') void sendNow() }} />
+            <textarea
+              rows={1}
+              value={caption}
+              onChange={(e) => setCaption(e.target.value)}
+              onInput={(e) => { const el = e.currentTarget; el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 120)}px` }}
+              placeholder={t('messaging.addCaption', 'Ajouter une légende')}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void sendNow() } }}
+            />
             {showEmoji === 'caption' && <div className={styles.captionEmoji}><EmojiPicker placement="inline" onPick={(value, kind) => {
               if (kind === 'emoji') setCaption((c) => c + value)
               else updateEdit((ed) => ({ ...ed, emojis: [...ed.emojis, { id: uid(), x: 50, y: 50, value, kind: 'sticker', size: 9 }] }))
@@ -782,10 +817,7 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
               aria-label={t('messaging.viewOnce.singleView', 'Vue unique')}
               aria-pressed={viewOnce}
             >
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.7" strokeDasharray="3 3" strokeLinecap="round" />
-                <path d="M10.2 15.2 7 12l3.2-3.2M7.6 12H14a3.2 3.2 0 0 1 3.2 3.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <ViewOnceIcon size={27} />
             </button>
           )}
         </div>
@@ -808,7 +840,7 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
               <Clock size={27} strokeWidth={1.8} />
             </button>
             <button type="button" className={styles.sendBtn} onClick={() => void sendNow()} disabled={busy} aria-label={t('messaging.send', 'Envoyer')}>
-              {busy ? <Loader2 size={30} className={styles.spin} /> : <Send size={32} />}
+              {busy ? <Loader2 size={25} className={styles.spin} /> : <Send size={25} />}
             </button>
           </div>
         </div>

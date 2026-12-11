@@ -72,7 +72,7 @@ export default function ScheduleSendModal({ onClose, onConfirm }: Props) {
 
         <div className={styles.actions}>
           <button type="button" className={styles.sendBtn} onClick={() => void confirm()} disabled={!valid || busy} aria-label={t('messaging.schedule.confirm', 'Planifier l’envoi')}>
-            <Send size={30} />
+            <Send size={25} />
           </button>
         </div>
       </div>

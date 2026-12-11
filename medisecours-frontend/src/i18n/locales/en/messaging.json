@@ -228,6 +228,8 @@
     "type": "Type",
     "gif": "GIF",
     "searchMedia": "Search a GIF or a sticker",
+    "searchGif": "Search a GIF",
+    "searchSticker": "Search a sticker",
     "clear": "Clear",
     "noResult": "No result",
     "categories": "Categories",

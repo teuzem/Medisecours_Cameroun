@@ -30,6 +30,7 @@ import PollCreateModal from './PollCreateModal'
 import EmojiPicker from './EmojiPicker'
 import VoicePlayer from './VoicePlayer'
 import ViewOnceMedia from './ViewOnceMedia'
+import ViewOnceIcon from './ViewOnceIcon'
 import DocumentCard from './DocumentCard'
 import NewConversationModal from './NewConversationModal'
 import CreateGroupModal from './CreateGroupModal'
@@ -1518,7 +1519,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
           <div className={styles.bubbleMeta}>
             {m.estModifie && <span style={{ fontSize: 9 }}>{t('messaging.edited', 'modifié')}</span>}
-            {Boolean(m.payload?.viewOnce) && <span aria-hidden="true" title={t('messaging.viewOnce.singleView', 'Vue unique')} style={{ display: 'inline-flex', alignItems: 'center' }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" strokeDasharray="3 3" strokeLinecap="round" /><path d="M10.2 15.2 7 12l3.2-3.2M7.6 12H14a3.2 3.2 0 0 1 3.2 3.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}
+            {Boolean(m.payload?.viewOnce) && <span aria-hidden="true" title={t('messaging.viewOnce.singleView', 'Vue unique')} style={{ display: 'inline-flex', alignItems: 'center' }}><ViewOnceIcon size={14} /></span>}
             {m.statut === 'PLANIFIE' && m.planifiePour && <span title={t('messaging.schedule.plannedFor', 'Envoi prévu le {{date}}', { date: new Date(m.planifiePour).toLocaleString('fr-FR') })} style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><Clock size={12} /> {new Date(m.planifiePour).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>}
             <span>{fmtTime(m.createdAt)}</span>
             {mine && !deleted && m.statut !== 'PLANIFIE' && (m._sending ? <Clock size={13} className={styles.tick} /> : m.statut === 'ENVOYE' ? <Check size={14} className={styles.tick} /> : m.statut === 'LIVRE' ? <CheckCheck size={14} className={styles.tick} /> : <CheckCheck size={14} className={styles.tickSeen} />)}
@@ -2108,10 +2109,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                       {recordPaused ? <Play size={19} /> : <Pause size={19} />}
                     </button>
                     <button type="button" className={`${styles.viewOnceButton} ${recordViewOnce ? styles.viewOnceButtonActive : ''}`} onClick={() => { const next = !recordViewOnce; setRecordViewOnce(next); recordViewOnceRef.current = next }} title={t('messaging.viewOnce.singleView', 'Vue unique')} aria-label={t('messaging.viewOnce.singleView', 'Vue unique')} aria-pressed={recordViewOnce}>
-                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.7" strokeDasharray="3 3" strokeLinecap="round" />
-                        <path d="M10.2 15.2 7 12l3.2-3.2M7.6 12H14a3.2 3.2 0 0 1 3.2 3.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
+                      <ViewOnceIcon size={26} />
                     </button>
                     {(recordPaused || recordPreviewPlaying) && <button type="button" className={styles.recPlay} onClick={() => void startRecording()} title={t('messaging.resumeRecording', 'Reprendre lâ€™enregistrement')} aria-label={t('messaging.resumeRecording', 'Reprendre lâ€™enregistrement')}><Mic size={20} color="#ea4335" /></button>}
                   </div>

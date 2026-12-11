@@ -104,14 +104,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 72px;
-  height: 72px;
+  width: 56px;
+  height: 56px;
   border: none;
   border-radius: 50%;
   background: #00a884;
   color: #fff;
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(0, 168, 132, 0.35);
+  box-shadow: 0 3px 10px rgba(0, 168, 132, 0.32);
+  flex-shrink: 0;
 }
 
 .sendBtn:hover:not(:disabled) { background: #019369; }
@@ -125,5 +126,5 @@
 
 @media (max-width: 560px) {
   .fields { grid-template-columns: 1fr; gap: 14px; }
-  .sendBtn { width: 64px; height: 64px; }
+  .sendBtn { width: 50px; height: 50px; }
 }
