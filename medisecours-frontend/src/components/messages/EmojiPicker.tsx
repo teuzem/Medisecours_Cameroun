@@ -8,7 +8,7 @@
  * sans CORS) ; les GIF viennent du CDN public de Giphy.
  */
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as Picker from 'emoji-picker-react/primitives'
 import type { EmojiClickData } from 'emoji-picker-react'
@@ -109,10 +109,32 @@ export default function EmojiPicker({ onPick, onClose, mode = 'emoji', placement
   const [tab, setTab] = useState<PickKind>(mode === 'sticker' ? 'sticker' : 'emoji')
   const [query, setQuery] = useState('')
 
+  // Le mode demandé peut changer sans démontage (Emoji → Stickers) :
+  // l’onglet affiché suit alors la demande (ajustement pendant le rendu).
+  const [prevMode, setPrevMode] = useState(mode)
+  if (mode !== prevMode) {
+    setPrevMode(mode)
+    if (mode === 'sticker') setTab('sticker')
+  }
+  // Bibliothèque complète (public/stickers/index.json, ~1800 stickers),
+  // chargée à la première ouverture de l’onglet ; repli sur la sélection
+  // intégrée tant que le chargement n’est pas terminé ou s’il échoue.
+  const [allStickers, setAllStickers] = useState<Array<{ code: string; names: string }> | null>(null)
+
+  useEffect(() => {
+    if (tab !== 'sticker' || allStickers) return
+    let cancelled = false
+    fetch('/stickers/index.json')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('index'))))
+      .then((data: Array<{ code: string; names: string }>) => { if (!cancelled && Array.isArray(data) && data.length > 0) setAllStickers(data) })
+      .catch(() => { /* la sélection intégrée reste utilisée */ })
+    return () => { cancelled = true }
+  }, [tab, allStickers])
+
   const q = query.trim().toLowerCase()
   const visibleStickers = useMemo(
-    () => STICKERS.filter((s) => !q || s.names.includes(q) || s.code.includes(q)),
-    [q],
+    () => (allStickers ?? STICKERS).filter((s) => !q || s.names.toLowerCase().includes(q) || s.code.includes(q)),
+    [q, allStickers],
   )
   const visibleGifs = useMemo(
     () => GIF_ITEMS.filter((g) => !q || g.label.toLowerCase().includes(q)),

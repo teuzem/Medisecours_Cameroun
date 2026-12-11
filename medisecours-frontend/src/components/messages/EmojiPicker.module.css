@@ -183,6 +183,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 84px;
 }
 
 .stickerItem:hover { background: #f5f6f6; }

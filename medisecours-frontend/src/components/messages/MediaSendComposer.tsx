@@ -636,14 +636,14 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
       <div className={styles.editor}>
         {isDocument ? (
           <div className={styles.docTopBar}>
-            <button type="button" className={styles.iconBtn} title={t('messaging.cancel', 'Fermer')} aria-label={t('messaging.cancel', 'Fermer')} onClick={close}><X size={24} /></button>
+            <button type="button" className={styles.iconBtn} title={t('messaging.close', 'Fermer')} aria-label={t('messaging.close', 'Fermer')} onClick={close}><X size={24} /></button>
             <span className={styles.docTitle} title={current.name}>{current.name}</span>
             <span className={styles.docTopSpacer} aria-hidden="true" />
           </div>
         ) : showTools ? (
           <div className={styles.toolRow}>
             <div className={styles.toolGroup}>
-              <button type="button" className={styles.iconBtn} title={t('messaging.cancel', 'Fermer')} aria-label={t('messaging.cancel', 'Fermer')} onClick={close}><X size={24} /></button>
+              <button type="button" className={styles.iconBtn} title={t('messaging.close', 'Fermer')} aria-label={t('messaging.close', 'Fermer')} onClick={close}><X size={24} /></button>
               <button type="button" className={styles.iconBtn} disabled={!canUndo} title={t('messaging.undo', 'Annuler')} aria-label={t('messaging.undo', 'Annuler')} onClick={undo}><Undo2 size={21} /></button>
               <button type="button" className={styles.iconBtn} disabled={!canRedo} title={t('messaging.redo', 'Rétablir')} aria-label={t('messaging.redo', 'Rétablir')} onClick={redo}><Redo2 size={21} /></button>
             </div>
@@ -666,7 +666,7 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
           </div>
         ) : (
           <div className={styles.docTopBar}>
-            <button type="button" className={styles.iconBtn} title={t('messaging.cancel', 'Fermer')} aria-label={t('messaging.cancel', 'Fermer')} onClick={close}><X size={24} /></button>
+            <button type="button" className={styles.iconBtn} title={t('messaging.close', 'Fermer')} aria-label={t('messaging.close', 'Fermer')} onClick={close}><X size={24} /></button>
             <span className={styles.docTopSpacer} aria-hidden="true" />
           </div>
         )}
@@ -716,7 +716,7 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
           </div>
         )}
         {showEmoji && (showEmoji === 'emoji' || showEmoji === 'sticker') && showTools && current.edit && (
-          <div className={styles.emojiPopup}><EmojiPicker placement="inline" mode={showEmoji === 'sticker' ? 'sticker' : 'emoji'} onPick={(value, kind) => {
+          <div className={styles.emojiPopup}><EmojiPicker key={showEmoji} placement="inline" mode={showEmoji === 'sticker' ? 'sticker' : 'emoji'} onPick={(value, kind) => {
             const isUrl = /^https?:\/\//.test(value)
             updateEdit((ed) => ({ ...ed, emojis: [...ed.emojis, { id: uid(), x: 50, y: 50, value, kind: kind === 'gif' || kind === 'sticker' || isUrl ? 'sticker' : 'emoji', size: 9 }] }))
             setShowEmoji(null)
