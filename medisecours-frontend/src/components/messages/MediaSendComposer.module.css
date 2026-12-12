@@ -77,7 +77,6 @@
 }
 
 .toolGroupMiddle {
-  margin-left: clamp(20px, 13%, 160px);
   gap: 8px;
   flex-shrink: 1;
   min-width: 0;
@@ -98,7 +97,100 @@
   min-width: 38px !important;
 }
 
-.toolSpacer { flex: 1 1 auto; min-width: 12px; }
+/* Les deux inter-blocs partagent l’espace libre à égalité. */
+.toolSpacer { flex: 1 1 auto; min-width: 10px; }
+
+/* Popup de qualité HD, ancré sous l’icône HD (comme WhatsApp). */
+.hdWrap { position: relative; display: inline-flex; flex-shrink: 0; }
+.hdBlurred { opacity: 0.45; filter: grayscale(0.7); }
+.hdBackdrop { position: fixed; inset: 0; z-index: 55; cursor: default; }
+
+.hdPopup {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(11, 20, 26, 0.28);
+  padding: 10px 0 4px;
+  z-index: 60;
+  text-align: left;
+}
+
+.hdOption {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.hdOption:hover { background: #f5f6f6; }
+.hdOptionDisabled { opacity: 0.45; cursor: not-allowed; }
+.hdOptionDisabled:hover { background: none; }
+
+.hdOptionText { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hdOptionText strong { font-size: 16px; font-weight: 500; color: #111b21; }
+.hdOptionText small { font-size: 13px; color: #667781; }
+.hdOptionCheck { color: #00a884; flex-shrink: 0; margin-top: 2px; }
+
+.hdInfo {
+  padding: 12px 20px 14px;
+  margin: 0;
+  border-top: 1px solid #e9edef;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #54656f;
+}
+
+/* Dialogue « Impossible de passer en HD ». */
+.hdAlertBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  background: rgba(11, 20, 26, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.hdAlertCard {
+  background: #fff;
+  border-radius: 16px;
+  max-width: 380px;
+  width: 100%;
+  padding: 24px 24px 14px;
+  box-shadow: 0 20px 60px rgba(11, 20, 26, 0.35);
+}
+
+.hdAlertCard h3 { margin: 0 0 10px; font-size: 18px; font-weight: 700; color: #111b21; }
+.hdAlertCard p { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: #3b4a54; }
+
+.hdAlertOk {
+  display: block;
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: #00a884;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 8px 14px;
+  cursor: pointer;
+  border-radius: 8px;
+  font-family: inherit;
+}
+
+.hdAlertOk:hover { background: #e7f6ec; }
 
 .textField {
   align-self: center;
@@ -294,12 +386,13 @@
   align-items: flex-end;
   justify-content: flex-start;
   gap: 14px;
-  width: min(680px, 88%);
+  width: min(620px, 82%);
   align-self: center;
   margin-bottom: 14px;
 }
 
-/* Légende WhatsApp : bordures très fines, hauteur qui suit le texte. */
+/* Légende WhatsApp : bordures très fines, hauteur qui suit le texte,
+   texte centré verticalement sur une seule ligne. */
 .captionRow {
   position: relative;
   flex: 1;
@@ -309,7 +402,7 @@
   gap: 8px;
   background: #f5f3f0;
   border-radius: 10px;
-  padding: 9px 14px;
+  padding: 10px 16px;
   min-height: 44px;
 }
 
@@ -321,7 +414,8 @@
   background: transparent;
   font-family: inherit;
   font-size: 16px;
-  line-height: 1.35;
+  line-height: 24px;
+  height: 24px;
   color: #111b21;
   text-align: left;
   resize: none;
@@ -337,8 +431,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 24px;
   border: none;
   border-radius: 50%;
   background: transparent;

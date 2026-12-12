@@ -180,6 +180,16 @@
     "textSize": "Taille",
     "thickness": "Épaisseur",
     "toolOptions": "Options de l’outil",
+    "hd": {
+      "title": "Qualité de la photo",
+      "standard": "Qualité standard",
+      "quality": "Qualité HD",
+      "info": "Les photos HD sont plus nettes. Les photos standard utilisent moins d’espace de stockage et s’envoient plus rapidement.",
+      "impossibleTitle": "Impossible de passer en HD",
+      "alreadyHd": "Cette image est déjà en haute définition.",
+      "degraded": "Cette image est trop dégradée pour être convertie en haute définition.",
+      "ok": "OK"
+    },
     "playbackSpeed": "Vitesse de lecture",
     "broadcastList": "Liste de diffusion",
     "broadcastNoContacts": "Chargement des contacts…",

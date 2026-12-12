@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  Clock, Copy, FileText, Loader2, Plus, Redo2, Send, Smile, Undo2, X,
+  Check, Clock, Copy, FileText, Loader2, Plus, Redo2, Send, Smile, Undo2, X,
 } from 'lucide-react'
 import EmojiPicker from './EmojiPicker'
 import ScheduleSendModal from './ScheduleSendModal'
@@ -98,13 +98,14 @@ function WhatsAppRotateIcon() {
 }
 
 function WhatsAppEnhanceIcon() {
-  // Amélioration WhatsApp : baguette magique inclinée, étincelles en haut à gauche.
+  // Amélioration WhatsApp : baguette diagonale (manche en bas à gauche,
+  // pointe en haut à droite) avec éclats qui jaillissent de la pointe.
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M8.6 15.4 16.8 7.2" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" />
-      <path d="M6.1 2.9l.85 2.05L9 5.8l-2.05.85L6.1 8.7l-.85-2.05L3.2 5.8l2.05-.85L6.1 2.9Z" fill="currentColor" />
-      <path d="M11.6 3.4l.55 1.3 1.3.55-1.3.55-.55 1.3-.55-1.3-1.3-.55 1.3-.55.55-1.3Z" fill="currentColor" />
-      <circle cx="3.6" cy="11" r="1" fill="currentColor" />
+      <path d="M6.2 17.8 15.8 8.2" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      <path d="M17.6 2.6v2.6M20.6 3.8l-1.7 2M14.6 3.8l1.7 2" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+      <path d="M5.9 3.1l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8.8-1.9Z" fill="currentColor" />
+      <circle cx="11.4" cy="4.4" r="1" fill="currentColor" />
     </svg>
   )
 }
@@ -206,9 +207,12 @@ function ShapeGlyph({ kind }: { kind: PhotoShapeItem['kind'] }) {
 async function bakeImage(item: MediaSendItem, hd: boolean): Promise<File> {
   const edit = item.edit
   const bitmap = await createImageBitmap(item.file)
-  const extra = hd ? 2 : 1
-  const maxSide = hd ? 4096 : 2048
-  const scale = Math.min(extra, maxSide / Math.max(bitmap.width, bitmap.height), 3)
+  const longest = Math.max(bitmap.width, bitmap.height)
+  // HD : montée vers 1920 px sur le plus grand côté (plafond 2560),
+  // comme le popup WhatsApp (1200×1600 → 1920×2560).
+  const scale = hd
+    ? Math.min(2.5, Math.max(1, 1920 / longest), 2560 / longest)
+    : Math.min(1, 2048 / longest)
   const rotated = edit && [90, 270].includes(((edit.rotation % 360) + 360) % 360)
   const sourceW = Math.max(1, Math.round(bitmap.width * scale))
   const sourceH = Math.max(1, Math.round(bitmap.height * scale))
@@ -354,6 +358,9 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
   const [selectedTextId, setSelectedTextId] = useState<string | null>(null)
   const [selectedStickerId, setSelectedStickerId] = useState<string | null>(null)
   const [hd, setHd] = useState(false)
+  const [hdPopup, setHdPopup] = useState(false)
+  const [hdAlert, setHdAlert] = useState<'already' | 'degraded' | null>(null)
+  const [hdInfo, setHdInfo] = useState<Record<string, { w: number; h: number; eligible: boolean; reason: 'ready' | 'already' | 'degraded' }>>({})
   const [showSchedule, setShowSchedule] = useState(false)
   const [confirmAbandon, setConfirmAbandon] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -435,6 +442,31 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
     })()
     return () => { cancelled = true }
   }, [current, isDocument])
+
+  // Dimensions réelles de l’image active : éligibilité HD
+  // (déjà en HD ≥ 1920 px, ou trop dégradée / trop petite / trop compressée).
+  useEffect(() => {
+    if (!current || current.kind !== 'image') return undefined
+    let cancelled = false
+    const itemId = current.id
+    const file = current.file
+    void (async () => {
+      try {
+        const bmp = await createImageBitmap(file)
+        const w = bmp.width
+        const h = bmp.height
+        bmp.close()
+        if (cancelled) return
+        const longest = Math.max(w, h)
+        const bpp = file.size / Math.max(1, w * h)
+        const reason: 'ready' | 'already' | 'degraded' = longest >= 1920 ? 'already' : (longest < 640 || bpp < 0.12) ? 'degraded' : 'ready'
+        setHdInfo((prev) => ({ ...prev, [itemId]: { w, h, eligible: reason === 'ready', reason } }))
+      } catch {
+        if (!cancelled) setHdInfo((prev) => ({ ...prev, [itemId]: { w: 0, h: 0, eligible: false, reason: 'degraded' } }))
+      }
+    })()
+    return () => { cancelled = true }
+  }, [current])
 
   const commit = useCallback((next: MediaSendItem[]) => {
     setPast((p) => [...p, items].slice(-30))
@@ -659,14 +691,32 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
 
   const filter = useMemo(() => {
     const e = current?.edit
-    return [e?.enhance ? 'brightness(1.15) contrast(1.12) saturate(1.1)' : '', e?.pixelate ? 'blur(3px)' : ''].filter(Boolean).join(' ') || 'none'
-  }, [current])
+    return [
+      e?.enhance ? 'brightness(1.15) contrast(1.12) saturate(1.1)' : '',
+      // Aperçu HD visiblement renforcé dès la sélection dans le popup qualité.
+      hd ? 'contrast(1.08) saturate(1.14) brightness(1.03)' : '',
+      e?.pixelate ? 'blur(3px)' : '',
+    ].filter(Boolean).join(' ') || 'none'
+  }, [current, hd])
 
   const aspectStyle = current?.edit?.aspect === 'square' ? { aspectRatio: '1 / 1' }
     : current?.edit?.aspect === 'wide' ? { aspectRatio: '16 / 9' } : undefined
 
   if (!current) return null
   const edit = current.edit
+  const hdCurrent = hdInfo[current.id]
+  const hdLongest = hdCurrent ? Math.max(hdCurrent.w, hdCurrent.h) : 0
+  const hdScale = hdLongest > 0 ? Math.min(2.5, Math.max(1, 1920 / hdLongest)) : 1
+  const hdDims = hdCurrent && hdLongest > 0 ? { w: Math.round(hdCurrent.w * hdScale), h: Math.round(hdCurrent.h * hdScale) } : null
+  const hdEstBytes = Math.round(current.size * Math.pow(hdScale, 1.5))
+  const canHd = hdCurrent?.eligible ?? false
+  const onHdClick = () => {
+    if (hdCurrent && !hdCurrent.eligible) {
+      setHdAlert(hdCurrent.reason === 'already' ? 'already' : 'degraded')
+    } else {
+      setHdPopup((v) => !v)
+    }
+  }
 
   return (
     <div className={styles.backdrop}>
@@ -684,6 +734,7 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
               <button type="button" className={styles.iconBtn} disabled={!canUndo} title={t('messaging.undo', 'Annuler')} aria-label={t('messaging.undo', 'Annuler')} onClick={undo}><Undo2 size={21} /></button>
               <button type="button" className={styles.iconBtn} disabled={!canRedo} title={t('messaging.redo', 'Rétablir')} aria-label={t('messaging.redo', 'Rétablir')} onClick={redo}><Redo2 size={21} /></button>
             </div>
+            <div className={styles.toolSpacer} />
             <div className={`${styles.toolGroup} ${styles.toolGroupMiddle}`}>
               <button type="button" className={styles.iconBtn} title={t('messaging.rotate', 'Pivoter')} aria-label={t('messaging.rotate', 'Pivoter')} onClick={() => updateEdit((e) => ({ ...e, rotation: (e.rotation + 90) % 360 }))}><WhatsAppRotateIcon /></button>
               <button type="button" className={`${styles.iconBtn} ${edit?.enhance ? styles.toolOn : ''}`} title={t('messaging.enhance', 'Améliorer')} aria-label={t('messaging.enhance', 'Améliorer')} onClick={() => updateEdit((e) => ({ ...e, enhance: !e.enhance }))}><WhatsAppEnhanceIcon /></button>
@@ -693,7 +744,49 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
               <button type="button" className={`${styles.iconBtn} ${edit?.pixelate ? styles.toolOn : ''}`} title={t('messaging.blur', 'Flouter')} aria-label={t('messaging.blur', 'Flouter')} onClick={() => updateEdit((e) => ({ ...e, pixelate: !e.pixelate }))}><WhatsAppBlurIcon /></button>
               <button type="button" className={`${styles.iconBtn} ${showEmoji === 'emoji' ? styles.toolOn : ''}`} title={t('messaging.emoji', 'Emoji')} aria-label={t('messaging.emoji', 'Emoji')} onClick={() => { setShowEmoji(showEmoji === 'emoji' ? null : 'emoji'); setTool(null) }}><WhatsAppEmojiIcon /></button>
               <button type="button" className={`${styles.iconBtn} ${showEmoji === 'sticker' ? styles.toolOn : ''}`} title={t('messaging.stickers', 'Stickers')} aria-label={t('messaging.stickers', 'Stickers')} onClick={() => { setShowEmoji(showEmoji === 'sticker' ? null : 'sticker'); setTool(null) }}><WhatsAppStickerIcon /></button>
-              <button type="button" className={`${styles.iconBtn} ${hd ? styles.toolOn : ''}`} title="HD" aria-label="HD" onClick={() => setHd((v) => !v)}><WhatsAppHdIcon /></button>
+              <span className={styles.hdWrap}>
+                <button
+                  type="button"
+                  className={`${styles.iconBtn} ${hd ? styles.toolOn : ''} ${hdCurrent && !hdCurrent.eligible ? styles.hdBlurred : ''}`}
+                  title="HD"
+                  aria-label="HD"
+                  aria-haspopup="menu"
+                  aria-expanded={hdPopup}
+                  onClick={onHdClick}
+                >
+                  <WhatsAppHdIcon />
+                </button>
+                {hdPopup && (
+                  <>
+                    <span className={styles.hdBackdrop} onClick={() => setHdPopup(false)} aria-hidden="true" />
+                    <div className={styles.hdPopup} role="menu" aria-label={t('messaging.hd.title', 'Qualité de la photo')}>
+                      <button type="button" className={styles.hdOption} onClick={() => { setHd(false); setHdPopup(false) }}>
+                        <span className={styles.hdOptionText}>
+                          <strong>{t('messaging.hd.standard', 'Qualité standard')}</strong>
+                          <small>{formatSize(current.size)}{hdCurrent && hdLongest > 0 ? ` · ${hdCurrent.w} x ${hdCurrent.h}` : ''}</small>
+                        </span>
+                        {!hd && <Check size={20} className={styles.hdOptionCheck} />}
+                      </button>
+                      <button
+                        type="button"
+                        className={`${styles.hdOption} ${canHd ? '' : styles.hdOptionDisabled}`}
+                        aria-disabled={!canHd}
+                        onClick={() => {
+                          if (!canHd) { setHdPopup(false); setHdAlert(hdCurrent?.reason === 'already' ? 'already' : 'degraded'); return }
+                          setHd(true); setHdPopup(false)
+                        }}
+                      >
+                        <span className={styles.hdOptionText}>
+                          <strong>{t('messaging.hd.quality', 'Qualité HD')}</strong>
+                          <small>{hdDims ? `${formatSize(hdEstBytes)} · ${hdDims.w} x ${hdDims.h}` : ''}</small>
+                        </span>
+                        {hd && <Check size={20} className={styles.hdOptionCheck} />}
+                      </button>
+                      <p className={styles.hdInfo}>{t('messaging.hd.info', 'Les photos HD sont plus nettes. Les photos standard utilisent moins d’espace de stockage et s’envoient plus rapidement.')}</p>
+                    </div>
+                  </>
+                )}
+              </span>
             </div>
             <div className={styles.toolSpacer} />
             <div className={styles.toolGroup}>
@@ -895,6 +988,18 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
           </div>
         </div>
       </div>
+
+      {hdAlert && (
+        <div className={styles.hdAlertBackdrop} onClick={() => setHdAlert(null)}>
+          <div className={styles.hdAlertCard} role="alertdialog" aria-modal="true" aria-label={t('messaging.hd.impossibleTitle', 'Impossible de passer en HD')} onClick={(e) => e.stopPropagation()}>
+            <h3>{t('messaging.hd.impossibleTitle', 'Impossible de passer en HD')}</h3>
+            <p>{hdAlert === 'already'
+              ? t('messaging.hd.alreadyHd', 'Cette image est déjà en haute définition.')
+              : t('messaging.hd.degraded', 'Cette image est trop dégradée pour être convertie en haute définition.')}</p>
+            <button type="button" className={styles.hdAlertOk} onClick={() => setHdAlert(null)}>{t('messaging.hd.ok', 'OK')}</button>
+          </div>
+        </div>
+      )}
 
       {showSchedule && <ScheduleSendModal onClose={() => setShowSchedule(false)} onConfirm={sendScheduled} />}
       {confirmAbandon && (
