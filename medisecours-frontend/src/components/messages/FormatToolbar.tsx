@@ -25,11 +25,13 @@ const BUTTONS: Array<{ kind: FormatKind; icon: typeof Bold; key: string }> = [
   { kind: 'quote', icon: Quote, key: 'stories.editor.quote' },
 ]
 
-export default function FormatToolbar({ draft, start, end, onApply }: {
+export default function FormatToolbar({ draft, start, end, onApply, inline = false }: {
   draft: string
   start: number
   end: number
   onApply: (next: string, selectionStart: number, selectionEnd: number) => void
+  /** Rendu dans un conteneur positionné par l’appelant (légende de l’éditeur). */
+  inline?: boolean
 }) {
   const { t } = useTranslation()
 
@@ -86,17 +88,17 @@ export default function FormatToolbar({ draft, start, end, onApply }: {
   }
 
   return (
-    <div className={styles.toolbar} onMouseDown={(event) => event.preventDefault()}>
-      {BUTTONS.map(({ kind, icon: Icon, key }, index) => (
+    <div className={`${styles.toolbar} ${inline ? styles.toolbarInline : ''}`} onMouseDown={(event) => event.preventDefault()}>
+      {BUTTONS.map(({ kind, icon: Icon, key }) => (
         <button
           key={kind}
           type="button"
-          className={`${styles.button} ${index === 0 ? styles.buttonAccent : ''}`}
+          className={styles.button}
           title={t(key)}
           aria-label={t(key)}
           onClick={() => apply(kind)}
         >
-          <Icon size={19} />
+          <Icon size={17} strokeWidth={2.5} />
         </button>
       ))}
     </div>

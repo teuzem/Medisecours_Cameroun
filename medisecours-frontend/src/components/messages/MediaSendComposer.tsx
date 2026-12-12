@@ -13,6 +13,7 @@ import {
   AlignCenter, AlignLeft, AlignRight, Check, ChevronDown, ChevronUp, Clock, Copy, FileText, Loader2, Plus, Redo2, Send, Smile, Trash2, Undo2, X,
 } from 'lucide-react'
 import EmojiPicker from './EmojiPicker'
+import FormatToolbar from './FormatToolbar'
 import ScheduleSendModal from './ScheduleSendModal'
 import ViewOnceIcon from './ViewOnceIcon'
 import { docTypeMeta, renderDocumentPreview } from './documentPreview'
@@ -549,6 +550,8 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
   const [drawColorMenuOpen, setDrawColorMenuOpen] = useState(false)
   const [drawHex, setDrawHex] = useState('#ff5252')
   const [textEmojiPop, setTextEmojiPop] = useState<null | { x: number; y: number; targetId: string | null }>(null)
+  const captionRef = useRef<HTMLTextAreaElement>(null)
+  const [capSel, setCapSel] = useState<{ start: number; end: number } | null>(null)
   const editingInputRef = useRef<HTMLTextAreaElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const [stageSize, setStageSize] = useState<{ w: number; h: number } | null>(null)
@@ -867,6 +870,16 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
   /** Sauvegarde du brouillon de texte en cours avant de changer d’outil. */
   const commitDraftIfNeeded = () => {
     if (tool === 'text' && !editingTextId) placeTextAtCenter()
+  }
+
+  const applyCaptionFormat = (next: string, selectionStart: number, selectionEnd: number) => {
+    setCaption(next)
+    requestAnimationFrame(() => {
+      const el = captionRef.current
+      el?.focus()
+      el?.setSelectionRange(selectionStart, selectionEnd)
+      setCapSel(selectionEnd > selectionStart ? { start: selectionStart, end: selectionEnd } : null)
+    })
   }
 
   const finishTextEditing = () => {
@@ -1660,11 +1673,21 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
 
         {!stickerMode && (
         <div className={styles.captionArea}>
+          {capSel && (
+            <div className={styles.captionFormatWrap}>
+              <FormatToolbar inline draft={caption} start={capSel.start} end={capSel.end} onApply={applyCaptionFormat} />
+            </div>
+          )}
           <div className={styles.captionRow}>
             <textarea
+              ref={captionRef}
               rows={1}
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
+              onSelect={(e) => { const t = e.currentTarget; setCapSel(t.selectionStart !== t.selectionEnd ? { start: t.selectionStart, end: t.selectionEnd } : null) }}
+              onKeyUp={(e) => { const t = e.currentTarget; setCapSel(t.selectionStart !== t.selectionEnd ? { start: t.selectionStart, end: t.selectionEnd } : null) }}
+              onMouseUp={(e) => { const t = e.currentTarget; setCapSel(t.selectionStart !== t.selectionEnd ? { start: t.selectionStart, end: t.selectionEnd } : null) }}
+              onBlur={() => setCapSel(null)}
               onInput={(e) => { const el = e.currentTarget; el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 120)}px` }}
               placeholder={t('messaging.addCaption', 'Ajouter une légende')}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void sendNow() } }}

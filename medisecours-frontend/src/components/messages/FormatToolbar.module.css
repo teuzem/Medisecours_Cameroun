@@ -1,34 +1,44 @@
+/* Pastille de mise en forme WhatsApp : fond blanc, boutons petits et très gras. */
 .toolbar {
   position: absolute;
-  bottom: 54px;
-  left: 8px;
+  bottom: 56px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 50;
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: 5px 8px;
+  padding: 6px 10px;
   background: #fff;
-  border-radius: 24px;
-  box-shadow: 0 8px 28px rgba(0,0,0,.18);
+  border: 1px solid #e9edef;
+  border-radius: 999px;
+  box-shadow: 0 6px 24px rgba(11, 20, 26, 0.28);
   max-width: calc(100vw - 24px);
+  white-space: nowrap;
 }
+
+.toolbarInline {
+  position: static;
+  transform: none;
+  box-shadow: 0 6px 24px rgba(11, 20, 26, 0.28);
+}
+
 .button {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: #54656f;
+  color: #111b21;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  flex-shrink: 0;
 }
-.button:hover { background: #f0f2f5; color: #00a884; }
-.buttonAccent { background: #d9fdd3; color: #075e54; }
-.buttonAccent:hover { background: #c9f7bf; color: #075e54; }
+.button:hover { background: #f0f2f5; color: #111b21; }
 
 @media (max-width: 700px) {
-  .toolbar { left: 4px; bottom: 58px; padding: 4px 6px; gap: 0; }
+  .toolbar { bottom: 58px; padding: 5px 8px; gap: 0; }
   .button { width: 30px; height: 30px; }
 }

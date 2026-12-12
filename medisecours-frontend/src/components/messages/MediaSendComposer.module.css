@@ -941,6 +941,18 @@
 
 .doneBtn:hover { background: rgba(11, 20, 26, 0.07); }
 
+/* Dans le bandeau d’effets, « Terminé » est centré face aux cartes vignettes. */
+.filterBar .doneBtn { align-self: center; }
+
+/* Pastille de mise en forme au-dessus de la légende, centrée sur la zone. */
+.captionFormatWrap {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(100% + 8px);
+  z-index: 60;
+}
+
 .textBar .colorDot { width: 26px; height: 26px; }
 
 .chevronBtn {
