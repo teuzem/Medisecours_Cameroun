@@ -1045,20 +1045,21 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     }
   }
 
-  const sendComposerItems = async (items: MediaSendItem[], caption: string, options: { viewOnce: boolean; scheduledFor: Date | null }) => {
-    if (!activeId || items.length === 0) return
+  const sendComposerItems = async (items: MediaSendItem[], caption: string, options: { viewOnce: boolean; scheduledFor: Date | null }): Promise<boolean> => {
+    if (!activeId || items.length === 0) return false
     const isDocumentMode = items.every((item) => item.kind === 'document')
     if (!isDocumentMode && items.length > 1 && items.every((item) => item.kind === 'image')) {
       await sendGallery(activeId, items, caption, false, options.scheduledFor)
-      return
+      return true
     }
     if (items.length === 1) {
-      await onFile(items[0].file, undefined, options.viewOnce, caption || undefined, options.scheduledFor)
-      return
+      return onFile(items[0].file, undefined, options.viewOnce, caption || undefined, options.scheduledFor)
     }
     for (const item of items) {
-      await onFile(item.file, undefined, false, caption || undefined, options.scheduledFor)
+      const ok = await onFile(item.file, undefined, false, caption || undefined, options.scheduledFor)
+      if (!ok) return false
     }
+    return true
   }
 
   const autoResize = useCallback((el: HTMLTextAreaElement | null) => {
@@ -2005,7 +2006,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                     onClose={() => setMediaComposerFiles(null)}
                     onSend={async (items, caption, options) => {
                       try {
-                        await sendComposerItems(items, caption, options)
+                        const ok = await sendComposerItems(items, caption, options)
+                        if (!ok) throw new Error('send_failed')
                         setMediaComposerFiles(null)
                         notify?.(options.scheduledFor ? t('messaging.schedule.scheduled', 'Message planifié.') : t('messaging.sent', 'Message envoyé.'))
                       } catch {
@@ -2034,7 +2036,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                     onClose={() => setDocumentComposerFiles(null)}
                     onSend={async (items, caption, options) => {
                       try {
-                        await sendComposerItems(items, caption, options)
+                        const ok = await sendComposerItems(items, caption, options)
+                        if (!ok) throw new Error('send_failed')
                         setDocumentComposerFiles(null)
                         notify?.(options.scheduledFor ? t('messaging.schedule.scheduled', 'Message planifié.') : t('messaging.documentSent', 'Document envoyé.'))
                       } catch {

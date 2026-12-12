@@ -461,10 +461,11 @@
   pointer-events: none;
   color: #111b21;
 }
+.composerPreview :global(strong) { font-weight: 400; text-shadow: 0 0 0.7px currentColor; }
 .composerPreview :global(blockquote) { margin: 0; padding-left: 10px; }
 .composerPreview :global(ul), .composerPreview :global(ol) { margin: 0; padding-left: 22px; }
 .textInputTransparent { color: transparent !important; caret-color: #111b21; position: relative; }
-.textInputTransparent::selection { background: rgba(37, 211, 102, 0.45); color: transparent; }
+.textInputTransparent::selection { background: rgba(0, 200, 132, 0.5); color: transparent; }
 .textInputTransparent::placeholder { color: #8696a0; }
 .textInput::placeholder { color: #8696a0; }
 .sendBtn { width: 38px; height: 38px; border: none; border-radius: 50%; background: #00a884; color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }

@@ -449,10 +449,13 @@
   pointer-events: none;
   color: #111b21;
 }
+/* Gras simulé sans élargir les glyphes : le surlignage de sélection
+   (textarea) couvre alors toute la sélection de l’aperçu, sans débord. */
+.captionPreview :global(strong) { font-weight: 400; text-shadow: 0 0 0.7px currentColor; }
 .captionPreview :global(blockquote) { margin: 0; padding-left: 10px; }
 .captionPreview :global(ul), .captionPreview :global(ol) { margin: 0; padding-left: 22px; }
 .captionTextareaTransparent { color: transparent !important; caret-color: #111b21; position: relative; }
-.captionTextareaTransparent::selection { background: rgba(37, 211, 102, 0.45); color: transparent; }
+.captionTextareaTransparent::selection { background: rgba(0, 200, 132, 0.5); color: transparent; }
 .captionTextareaTransparent::placeholder { color: #8696a0; }
 
 .captionEmojiBtn {

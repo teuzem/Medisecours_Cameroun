@@ -493,7 +493,29 @@ async function bakeImage(item: MediaSendItem, hd: boolean): Promise<File> {
     }
   }
 
-  const blob = await new Promise<Blob | null>((resolve) => finalCanvas.toBlob(resolve, 'image/jpeg', hd ? 0.92 : 0.88))
+  // Garde-fou taille serveur (images ≤ 2 Mo) : qualité puis dimensions
+  // réduites jusqu’à rentrer dans la limite, jamais d’échec d’envoi silencieux.
+  const MAX_IMAGE_BYTES = 1_900_000
+  const encodeJpeg = (src: HTMLCanvasElement, quality: number) =>
+    new Promise<Blob | null>((resolve) => src.toBlob(resolve, 'image/jpeg', quality))
+  let quality = hd ? 0.92 : 0.88
+  let blob = await encodeJpeg(finalCanvas, quality)
+  while (blob && blob.size > MAX_IMAGE_BYTES && quality > 0.45) {
+    quality -= 0.12
+    blob = await encodeJpeg(finalCanvas, quality)
+  }
+  if (blob && blob.size > MAX_IMAGE_BYTES) {
+    const smaller = document.createElement('canvas')
+    smaller.width = Math.max(1, Math.round(finalCanvas.width * 0.72))
+    smaller.height = Math.max(1, Math.round(finalCanvas.height * 0.72))
+    const sctx = smaller.getContext('2d')
+    if (sctx) {
+      sctx.fillStyle = '#ffffff'
+      sctx.fillRect(0, 0, smaller.width, smaller.height)
+      sctx.drawImage(finalCanvas, 0, 0, smaller.width, smaller.height)
+      blob = (await encodeJpeg(smaller, 0.72)) ?? blob
+    }
+  }
   if (!blob) return item.file
   const base = item.name.replace(/\.[^.]+$/, '') || 'image'
   return new File([blob], `${base}.jpg`, { type: 'image/jpeg' })
@@ -1032,7 +1054,13 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
     const prepared: MediaSendItem[] = []
     for (const item of items) {
       if (item.kind !== 'image' || !item.edit) { prepared.push(item); continue }
-      const edited = await bakeImage(item, hd)
+      let edited: File
+      try {
+        edited = await bakeImage(item, hd)
+      } catch {
+        prepared.push(item)
+        continue
+      }
       prepared.push({
         ...item,
         file: edited,
