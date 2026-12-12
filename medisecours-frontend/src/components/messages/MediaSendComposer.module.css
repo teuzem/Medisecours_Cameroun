@@ -435,6 +435,26 @@
 
 .captionRow textarea::placeholder { color: #8696a0; }
 
+/* Aperçu formaté en direct sous le texte de la légende (gras noir, italique…). */
+.captionEditWrap { position: relative; flex: 1; min-width: 0; display: flex; }
+.captionPreview {
+  position: absolute;
+  inset: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-family: inherit;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow: hidden;
+  pointer-events: none;
+  color: #111b21;
+}
+.captionPreview :global(blockquote) { margin: 0; padding-left: 10px; }
+.captionPreview :global(ul), .captionPreview :global(ol) { margin: 0; padding-left: 22px; }
+.captionTextareaTransparent { color: transparent !important; caret-color: #111b21; position: relative; }
+.captionTextareaTransparent::selection { background: rgba(37, 211, 102, 0.45); color: transparent; }
+.captionTextareaTransparent::placeholder { color: #8696a0; }
+
 .captionEmojiBtn {
   display: inline-flex;
   align-items: center;

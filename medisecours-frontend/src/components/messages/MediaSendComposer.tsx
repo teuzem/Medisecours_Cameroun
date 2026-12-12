@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import EmojiPicker from './EmojiPicker'
 import FormatToolbar from './FormatToolbar'
+import FormattedText from './FormattedText'
 import ScheduleSendModal from './ScheduleSendModal'
 import ViewOnceIcon from './ViewOnceIcon'
 import { docTypeMeta, renderDocumentPreview } from './documentPreview'
@@ -1679,8 +1680,11 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
             </div>
           )}
           <div className={styles.captionRow}>
+            <span className={styles.captionEditWrap}>
+              <span className={styles.captionPreview} aria-hidden="true"><FormattedText text={caption} /></span>
             <textarea
               ref={captionRef}
+              className={styles.captionTextareaTransparent}
               rows={1}
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
@@ -1692,6 +1696,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
               placeholder={t('messaging.addCaption', 'Ajouter une légende')}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void sendNow() } }}
             />
+            </span>
             {showEmoji === 'caption' && <div className={styles.captionEmoji}><EmojiPicker placement="inline" onPick={(value, kind) => {
               if (kind === 'emoji') setCaption((c) => c + value)
               else updateEdit((ed) => ({ ...ed, emojis: [...ed.emojis, { id: uid(), x: 50, y: 50, value, kind: 'sticker', size: 9 }] }))

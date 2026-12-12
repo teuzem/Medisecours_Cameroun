@@ -39,6 +39,7 @@ import ChatHeaderMenu from './ChatHeaderMenu'
 import EventCreateModal from './EventCreateModal'
 import EventMessageCard from './EventMessageCard'
 import FormatToolbar from './FormatToolbar'
+import FormattedText from './FormattedText'
 import WhatsAppChatIcon from './WhatsAppChatIcon'
 import InviteRelativeModal from './InviteRelativeModal'
 import DocumentSendModal from './DocumentSendModal'
@@ -2146,7 +2147,9 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                     {(recordPaused || recordPreviewPlaying) && <button type="button" className={styles.recPlay} onClick={() => void startRecording()} title={t('messaging.resumeRecording', 'Reprendre lâ€™enregistrement')} aria-label={t('messaging.resumeRecording', 'Reprendre lâ€™enregistrement')}><Mic size={20} color="#ea4335" /></button>}
                   </div>
                 ) : (<>
-                <textarea ref={textRef} className={styles.textInput} rows={1} value={draft}
+                <span className={styles.inputEditWrap}>
+                  <span className={styles.composerPreview} aria-hidden="true"><FormattedText text={draft} /></span>
+                  <textarea ref={textRef} className={`${styles.textInput} ${styles.textInputTransparent}`} rows={1} value={draft}
                   onChange={(e) => { onInput(e.target.value); updateSelection(e.currentTarget) }}
                   onSelect={(e) => updateSelection(e.currentTarget)}
                   onMouseUp={(e) => updateSelection(e.currentTarget)}
@@ -2154,6 +2157,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                   onBlur={() => setSelection(null)}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void doSend() } }}
                   placeholder={t('messaging.typeHere', 'Ã‰crivez un message')} />
+                </span>
                 {selection && !picker && !mentionOpen && (
                   <FormatToolbar
                     draft={draft}

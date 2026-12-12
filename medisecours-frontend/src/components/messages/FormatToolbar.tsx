@@ -118,7 +118,7 @@ export default function FormatToolbar({ draft, start, end, onApply, inline = fal
             disabled={disabledByCode}
             onClick={() => apply(kind)}
           >
-            <Icon size={17} strokeWidth={2.5} />
+            <Icon size={17} strokeWidth={kind === 'bold' ? 3 : 2.5} />
           </button>
         )
       })}
