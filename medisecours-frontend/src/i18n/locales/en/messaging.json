@@ -179,6 +179,7 @@
     "textSelectedHint": "Selected text: drag it, pull the corner to resize it.",
     "textSize": "Size",
     "textBackground": "Background",
+    "done": "Done",
     "textInputPlaceholder": "Type something",
     "textFont": "Text font",
     "textAlign": "Text alignment",

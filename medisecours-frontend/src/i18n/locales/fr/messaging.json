@@ -179,6 +179,7 @@
     "textSelectedHint": "Texte sélectionné : glissez-le, tirez le coin pour changer sa taille.",
     "textSize": "Taille",
     "textBackground": "Arrière-plan",
+    "done": "Terminé",
     "textInputPlaceholder": "Saisissez du contenu",
     "textFont": "Police du texte",
     "textAlign": "Alignement du texte",

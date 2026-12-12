@@ -836,6 +836,19 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
     setTool(null)
   }
 
+  /** Sauvegarde du brouillon de texte en cours avant de changer d’outil. */
+  const commitDraftIfNeeded = () => {
+    if (tool === 'text' && !editingTextId) placeTextAtCenter()
+  }
+
+  const finishTextEditing = () => {
+    if (editingTextId) commitEditingText()
+    else placeTextAtCenter()
+    setFontMenuOpen(false)
+    setColorMenuOpen(false)
+    setTool(null)
+  }
+
   const placeTextAtCenter = () => {
     if (!current?.edit || !textValue.trim()) return
     const id = uid()
@@ -1073,12 +1086,12 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
             <div className={`${styles.toolGroup} ${styles.toolGroupMiddle}`}>
               <button type="button" className={styles.iconBtn} title={t('messaging.rotate', 'Pivoter')} aria-label={t('messaging.rotate', 'Pivoter')} onClick={() => updateEdit((e) => ({ ...e, rotation: (e.rotation + 90) % 360 }))}><WhatsAppRotateIcon /></button>
               <button type="button" className={`${styles.iconBtn} ${edit?.enhance ? styles.toolOn : ''}`} title={t('messaging.enhance', 'Améliorer')} aria-label={t('messaging.enhance', 'Améliorer')} onClick={() => updateEdit((e) => ({ ...e, enhance: !e.enhance }))}><WhatsAppEnhanceIcon /></button>
-              <button type="button" className={`${styles.iconBtn} ${tool === 'draw' ? styles.toolOn : ''}`} title={t('messaging.draw', 'Dessiner')} aria-label={t('messaging.draw', 'Dessiner')} onClick={() => { setTool(tool === 'draw' ? null : 'draw'); setShowEmoji(null) }}><WhatsAppDrawIcon /></button>
-              <button type="button" className={`${styles.iconBtn} ${tool === 'text' ? styles.toolOn : ''}`} title={t('messaging.addText', 'Ajouter du texte')} aria-label={t('messaging.addText', 'Ajouter du texte')} onClick={() => { setTool(tool === 'text' ? null : 'text'); setShowEmoji(null) }}><WhatsAppTextIcon /></button>
-              <button type="button" className={`${styles.iconBtn} ${tool === 'shape' ? styles.toolOn : ''}`} title={t('messaging.shapes', 'Formes')} aria-label={t('messaging.shapes', 'Formes')} onClick={() => { setTool(tool === 'shape' ? null : 'shape'); setShowEmoji(null) }}><WhatsAppShapeIcon /></button>
+              <button type="button" className={`${styles.iconBtn} ${tool === 'draw' ? styles.toolOn : ''}`} title={t('messaging.draw', 'Dessiner')} aria-label={t('messaging.draw', 'Dessiner')} onClick={() => { commitDraftIfNeeded(); setTool(tool === 'draw' ? null : 'draw'); setShowEmoji(null) }}><WhatsAppDrawIcon /></button>
+              <button type="button" className={`${styles.iconBtn} ${tool === 'text' ? styles.toolOn : ''}`} title={t('messaging.addText', 'Ajouter du texte')} aria-label={t('messaging.addText', 'Ajouter du texte')} onClick={() => { if (tool === 'text') { placeTextAtCenter(); } setTool(tool === 'text' ? null : 'text'); setShowEmoji(null) }}><WhatsAppTextIcon /></button>
+              <button type="button" className={`${styles.iconBtn} ${tool === 'shape' ? styles.toolOn : ''}`} title={t('messaging.shapes', 'Formes')} aria-label={t('messaging.shapes', 'Formes')} onClick={() => { commitDraftIfNeeded(); setTool(tool === 'shape' ? null : 'shape'); setShowEmoji(null) }}><WhatsAppShapeIcon /></button>
               <button type="button" className={`${styles.iconBtn} ${edit?.pixelate ? styles.toolOn : ''}`} title={t('messaging.blur', 'Flouter')} aria-label={t('messaging.blur', 'Flouter')} onClick={() => updateEdit((e) => ({ ...e, pixelate: !e.pixelate }))}><WhatsAppBlurIcon /></button>
-              <button type="button" className={`${styles.iconBtn} ${showEmoji === 'emoji' ? styles.toolOn : ''}`} title={t('messaging.emoji', 'Emoji')} aria-label={t('messaging.emoji', 'Emoji')} onClick={() => { setShowEmoji(showEmoji === 'emoji' ? null : 'emoji'); setTool(null) }}><WhatsAppEmojiIcon /></button>
-              <button type="button" className={`${styles.iconBtn} ${showEmoji === 'sticker' ? styles.toolOn : ''}`} title={t('messaging.stickers', 'Stickers')} aria-label={t('messaging.stickers', 'Stickers')} onClick={() => { setShowEmoji(showEmoji === 'sticker' ? null : 'sticker'); setTool(null) }}><WhatsAppStickerIcon /></button>
+              <button type="button" className={`${styles.iconBtn} ${showEmoji === 'emoji' ? styles.toolOn : ''}`} title={t('messaging.emoji', 'Emoji')} aria-label={t('messaging.emoji', 'Emoji')} onClick={() => { commitDraftIfNeeded(); setShowEmoji(showEmoji === 'emoji' ? null : 'emoji'); setTool(null) }}><WhatsAppEmojiIcon /></button>
+              <button type="button" className={`${styles.iconBtn} ${showEmoji === 'sticker' ? styles.toolOn : ''}`} title={t('messaging.stickers', 'Stickers')} aria-label={t('messaging.stickers', 'Stickers')} onClick={() => { commitDraftIfNeeded(); setShowEmoji(showEmoji === 'sticker' ? null : 'sticker'); setTool(null) }}><WhatsAppStickerIcon /></button>
               <span className={styles.hdWrap}>
                 <button
                   type="button"
@@ -1208,6 +1221,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
                 </button>
               ))}
             </div>
+            <button type="button" className={styles.doneBtn} onClick={() => { setDrawColorMenuOpen(false); setTool(null) }}>{t('messaging.done', 'Terminé')}</button>
           </div>
         )}
         {tool === 'text' && showTools && (
@@ -1340,6 +1354,9 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
             >
               <Trash2 size={20} />
             </button>
+            <button type="button" className={styles.doneBtn} onClick={finishTextEditing}>
+              {t('messaging.done', 'Terminé')}
+            </button>
           </div>
         )}
         {tool === 'shape' && showTools && (
@@ -1356,6 +1373,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
               ))}
             </div>
             {selectedShape && <button type="button" className={styles.deleteSelectedBtn} onClick={deleteSelected}>{t('messaging.delete', 'Supprimer')}</button>}
+            <button type="button" className={styles.doneBtn} onClick={() => setTool(null)}>{t('messaging.done', 'Terminé')}</button>
           </div>
         )}
         {(selectedText || selectedSticker || selectedShape) && (
@@ -1407,6 +1425,10 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
                   }}
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={(e) => e.stopPropagation()}
+                  onBlur={(e) => {
+                    // Bascule vers un bouton de commande : le brouillon est sauvegardé sur l’image.
+                    if ((e.relatedTarget as HTMLElement | null)?.closest('button')) placeTextAtCenter()
+                  }}
                   placeholder={t('messaging.textInputPlaceholder', 'Saisissez du contenu')}
                   aria-label={t('messaging.textInputPlaceholder', 'Saisissez du contenu')}
                   style={{
