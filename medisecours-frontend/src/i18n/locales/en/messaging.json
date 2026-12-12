@@ -251,6 +251,21 @@
     "searchGif": "Search a GIF",
     "searchSticker": "Search a sticker",
     "gifCategories": "GIF categories",
+    "searchStickerGiphy": "Search stickers via WhatsApp and GIPHY",
+    "stickerCategories": "Sticker categories",
+    "stickerRecents": "Recents",
+    "stickerFavorites": "Favorites",
+    "noRecentSticker": "No recent stickers yet",
+    "noFavoriteSticker": "No favorites yet — right-click a sticker to add it",
+    "favoriteHint": "right-click: favorite",
+    "stickerChips": {
+      "love": "LOVE",
+      "hello": "GREETINGS",
+      "happy": "HAPPY",
+      "sad": "SAD",
+      "angry": "ANGRY",
+      "party": "CELEBRATION"
+    },
     "gifChips": {
       "trending": "Trending",
       "funny": "Funny",

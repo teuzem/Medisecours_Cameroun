@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next'
 import * as Picker from 'emoji-picker-react/primitives'
 import type { EmojiClickData } from 'emoji-picker-react'
 import frData from 'emoji-picker-react/data/emojis-fr'
-import { Search, Smile } from 'lucide-react'
+import { Clock, Search, Smile, Star } from 'lucide-react'
 import styles from './EmojiPicker.module.css'
 
 export type PickKind = 'emoji' | 'gif' | 'sticker'
@@ -181,15 +181,60 @@ export default function EmojiPicker({ onPick, onClose, mode = 'emoji', placement
     return GIF_ITEMS.filter((g) => !q || g.label.toLowerCase().includes(q))
   }, [apiGifs, q])
 
+  // Stickers : vrais stickers Giphy via /api/gifs?type=stickers (repli
+  // serveur Commons/GIF, puis banque Twemoji locale intégrée).
+  const [apiStickers, setApiStickers] = useState<Array<{ url: string; label: string }> | null>(null)
+  const [stickerLoading, setStickerLoading] = useState(false)
+  const [stickerView, setStickerView] = useState<'api' | 'recent' | 'fav'>('api')
+  const loadStored = (key: string): string[] => {
+    try { const v = JSON.parse(window.localStorage.getItem(key) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [] } catch { return [] }
+  }
+  const [recentStickers, setRecentStickers] = useState<string[]>(() => (typeof window !== 'undefined' ? loadStored('ms-recent-stickers') : []))
+  const [favStickers, setFavStickers] = useState<string[]>(() => (typeof window !== 'undefined' ? loadStored('ms-fav-stickers') : []))
+
+  useEffect(() => {
+    if (tab !== 'sticker' || stickerView !== 'api') return
+    let cancelled = false
+    const timer = setTimeout(() => {
+      if (!cancelled) setStickerLoading(true)
+      fetch(`/api/gifs?type=stickers&q=${encodeURIComponent(query.trim())}&limit=36`)
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error('stickers'))))
+        .then((data: { items?: Array<{ url: string; label: string }> }) => {
+          if (cancelled) return
+          setApiStickers(Array.isArray(data?.items) && data.items.length > 0 ? data.items : null)
+        })
+        .catch(() => { if (!cancelled) setApiStickers(null) })
+        .finally(() => { if (!cancelled) setStickerLoading(false) })
+    }, 320)
+    return () => { cancelled = true; clearTimeout(timer) }
+  }, [tab, query, stickerView])
+
+  // Persistance synchrone AVANT le setState : le sélecteur se démonte
+  // dès le choix, une mise à jour différée serait perdue.
+  const saveRecent = (url: string) => {
+    const next = [url, ...recentStickers.filter((u) => u !== url)].slice(0, 24)
+    try { window.localStorage.setItem('ms-recent-stickers', JSON.stringify(next)) } catch { /* stockage indisponible */ }
+    setRecentStickers(next)
+  }
+
+  const toggleFav = (url: string) => {
+    const next = favStickers.includes(url) ? favStickers.filter((u) => u !== url) : [url, ...favStickers].slice(0, 48)
+    try { window.localStorage.setItem('ms-fav-stickers', JSON.stringify(next)) } catch { /* stockage indisponible */ }
+    setFavStickers(next)
+  }
+
+  const pickStickerUrl = (url: string) => {
+    saveRecent(url)
+    onPick(url, 'sticker')
+    onClose()
+  }
+
   const handleEmojiClick = (data: EmojiClickData) => {
     onPick(data.emoji, 'emoji')
     onClose()
   }
 
-  const pickSticker = (code: string) => {
-    onPick(stickerUrl(code), 'sticker')
-    onClose()
-  }
+  const pickSticker = (code: string) => pickStickerUrl(stickerUrl(code))
 
   const pickGif = (url: string) => {
     onPick(url, 'gif')
@@ -197,7 +242,7 @@ export default function EmojiPicker({ onPick, onClose, mode = 'emoji', placement
   }
 
   return (
-    <div className={`${styles.wrapper} ${placement === 'inline' ? styles.wrapperInline : styles.wrapperFloating}`}>
+    <div className={`${styles.wrapper} ${mode === 'reaction' ? styles.wrapperReaction : ''} ${placement === 'inline' ? styles.wrapperInline : styles.wrapperFloating}`}>
       {tab === 'emoji' ? (
         <Picker.Root
           appearance="default"
@@ -228,30 +273,113 @@ export default function EmojiPicker({ onPick, onClose, mode = 'emoji', placement
             <Search size={16} aria-hidden="true" />
             <input
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={tab === 'gif' ? t('messaging.searchGif', 'Rechercher un GIF') : t('messaging.searchSticker', 'Rechercher un sticker')}
-              aria-label={tab === 'gif' ? t('messaging.searchGif', 'Rechercher un GIF') : t('messaging.searchSticker', 'Rechercher un sticker')}
+              onChange={(e) => { setQuery(e.target.value); if (tab === 'sticker' && stickerView !== 'api') setStickerView('api') }}
+              placeholder={tab === 'gif' ? t('messaging.searchGif', 'Rechercher un GIF') : t('messaging.searchStickerGiphy', 'Recherchez des stickers via WhatsApp et GIPHY')}
+              aria-label={tab === 'gif' ? t('messaging.searchGif', 'Rechercher un GIF') : t('messaging.searchStickerGiphy', 'Recherchez des stickers via WhatsApp et GIPHY')}
             />
           </div>
           {tab === 'sticker' ? (
-            visibleStickers.length > 0 ? (
-              <div className={styles.stickerGrid}>
-                {visibleStickers.map((s, i) => (
+            <>
+              <div className={styles.gifChips} role="tablist" aria-label={t('messaging.stickerCategories', 'Catégories de stickers')}>
+                <button
+                  type="button"
+                  className={`${styles.gifChip} ${styles.gifChipIcon} ${stickerView === 'recent' ? styles.gifChipOn : ''}`}
+                  aria-pressed={stickerView === 'recent'}
+                  aria-label={t('messaging.stickerRecents', 'Récents')}
+                  title={t('messaging.stickerRecents', 'Récents')}
+                  onClick={() => setStickerView('recent')}
+                >
+                  <Clock size={16} />
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.gifChip} ${styles.gifChipIcon} ${stickerView === 'fav' ? styles.gifChipOn : ''}`}
+                  aria-pressed={stickerView === 'fav'}
+                  aria-label={t('messaging.stickerFavorites', 'Favoris')}
+                  title={t('messaging.stickerFavorites', 'Favoris')}
+                  onClick={() => setStickerView('fav')}
+                >
+                  <Star size={16} />
+                </button>
+                {[
+                  { q: 'love', label: t('messaging.stickerChips.love', 'AMOUR') },
+                  { q: 'hello', label: t('messaging.stickerChips.hello', 'SALUTATIONS') },
+                  { q: 'happy', label: t('messaging.stickerChips.happy', 'JOIE') },
+                  { q: 'sad', label: t('messaging.stickerChips.sad', 'TRISTE') },
+                  { q: 'angry', label: t('messaging.stickerChips.angry', 'COLÈRE') },
+                  { q: 'celebration', label: t('messaging.stickerChips.party', 'CÉLÉBRATION') },
+                ].map((chip) => (
                   <button
-                    key={`${s.code}-${i}`}
+                    key={chip.q}
                     type="button"
-                    className={styles.stickerItem}
-                    onClick={() => pickSticker(s.code)}
-                    aria-label={s.names}
-                    title={s.names}
+                    className={`${styles.gifChip} ${stickerView === 'api' && query.trim() === chip.q ? styles.gifChipOn : ''}`}
+                    aria-pressed={stickerView === 'api' && query.trim() === chip.q}
+                    onClick={() => { setStickerView('api'); setQuery(chip.q) }}
                   >
-                    <img src={stickerUrl(s.code)} alt="" loading="lazy" draggable={false} />
+                    {chip.label}
                   </button>
                 ))}
               </div>
-            ) : (
-              <div className={styles.empty}>{t('messaging.noResult', 'Aucun résultat')}</div>
-            )
+              {stickerView === 'recent' ? (
+                recentStickers.length > 0 ? (
+                  <div className={styles.stickerGrid}>
+                    {recentStickers.map((url, i) => (
+                      <button key={`${url}-${i}`} type="button" className={styles.stickerItem} onClick={() => pickStickerUrl(url)} aria-label={url} title={url}>
+                        <img src={url} alt="" loading="lazy" draggable={false} />
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className={styles.empty}>{t('messaging.noRecentSticker', 'Aucun sticker récent pour le moment')}</div>
+                )
+              ) : stickerView === 'fav' ? (
+                favStickers.length > 0 ? (
+                  <div className={styles.stickerGrid}>
+                    {favStickers.map((url, i) => (
+                      <button key={`${url}-${i}`} type="button" className={styles.stickerItem} onClick={() => pickStickerUrl(url)} aria-label={url} title={url}>
+                        <img src={url} alt="" loading="lazy" draggable={false} />
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className={styles.empty}>{t('messaging.noFavoriteSticker', 'Aucun favori — clic droit sur un sticker pour l’ajouter')}</div>
+                )
+              ) : apiStickers && apiStickers.length > 0 ? (
+                <div className={styles.stickerGrid}>
+                  {apiStickers.map((s, i) => (
+                    <button
+                      key={`${s.url}-${i}`}
+                      type="button"
+                      className={`${styles.stickerApiItem} ${favStickers.includes(s.url) ? styles.favRing : ''}`}
+                      onClick={() => pickStickerUrl(s.url)}
+                      onContextMenu={(e) => { e.preventDefault(); toggleFav(s.url) }}
+                      aria-label={s.label}
+                      title={`${s.label} — ${t('messaging.favoriteHint', 'clic droit : favori')}`}
+                    >
+                      <img src={s.url} alt={s.label} loading="lazy" draggable={false} />
+                      <small>{s.label}</small>
+                    </button>
+                  ))}
+                </div>
+              ) : visibleStickers.length > 0 ? (
+                <div className={styles.stickerGrid}>
+                  {visibleStickers.map((s, i) => (
+                    <button
+                      key={`${s.code}-${i}`}
+                      type="button"
+                      className={styles.stickerItem}
+                      onClick={() => pickSticker(s.code)}
+                      aria-label={s.names}
+                      title={s.names}
+                    >
+                      <img src={stickerUrl(s.code)} alt="" loading="lazy" draggable={false} />
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className={styles.empty}>{stickerLoading ? t('messaging.loading', 'Chargement…') : t('messaging.noResult', 'Aucun résultat')}</div>
+              )}
+            </>
           ) : (
             <>
               <div className={styles.gifChips} role="tablist" aria-label={t('messaging.gifCategories', 'Catégories de GIF')}>

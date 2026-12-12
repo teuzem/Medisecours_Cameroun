@@ -53,6 +53,26 @@ async function giphySearch(q: string, limit: number): Promise<GifOut[] | null> {
   return items.length > 0 ? items : null
 }
 
+/** Stickers Giphy (endpoints dédiés /v1/stickers/*) : le vrai catalogue WhatsApp. */
+async function giphyStickers(q: string, limit: number): Promise<GifOut[] | null> {
+  const key = giphyKey()
+  if (!key) return null
+  const base = q.trim()
+    ? `https://api.giphy.com/v1/stickers/search?api_key=${encodeURIComponent(key)}&q=${encodeURIComponent(q.trim())}&limit=${limit}&rating=g&lang=fr`
+    : `https://api.giphy.com/v1/stickers/trending?api_key=${encodeURIComponent(key)}&limit=${limit}&rating=g`
+  const j = await fetchJson(base)
+  const data: any[] = Array.isArray(j?.data) ? j.data : []
+  const items: GifOut[] = data
+    .map((g): GifOut | null => {
+      const url = g?.images?.fixed_height?.url || g?.images?.downsized?.url || g?.images?.original?.url
+      if (!url || typeof url !== 'string') return null
+      const label = typeof g?.title === 'string' && g.title.trim() ? g.title.trim() : q
+      return { url, label, source: 'giphy', id: typeof g?.id === 'string' ? g.id : undefined }
+    })
+    .filter((x): x is GifOut => x !== null)
+  return items.length > 0 ? items : null
+}
+
 async function commonsSearch(q: string, limit: number): Promise<GifOut[]> {
   const first = await commonsSearchTerm(q.trim() || 'funny animation gif', limit)
   if (first.length > 0) return first
@@ -90,15 +110,22 @@ async function commonsSearchTerm(term: string, limit: number): Promise<GifOut[]>
 
 export async function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams.get('q') ?? ''
+  const type = request.nextUrl.searchParams.get('type') === 'stickers' ? 'stickers' : 'gifs'
   const limitRaw = Number(request.nextUrl.searchParams.get('limit') ?? '30')
   const limit = Number.isFinite(limitRaw) ? Math.min(50, Math.max(1, Math.floor(limitRaw))) : 30
-  const cacheKey = `${q.trim().toLowerCase()}|${limit}`
+  const cacheKey = `${type}|${q.trim().toLowerCase()}|${limit}`
   const hit = cache.get(cacheKey)
   if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
     return NextResponse.json({ items: hit.data, source: hit.data[0]?.source ?? 'cache' }, { headers: { 'cache-control': 'public, s-maxage=600, stale-while-revalidate=1800' } })
   }
 
-  const fromGiphy = await giphySearch(q, limit)
+  let fromGiphy: GifOut[] | null = null
+  if (type === 'stickers') {
+    fromGiphy = await giphyStickers(q, limit)
+    if (!fromGiphy) fromGiphy = await giphySearch(q, limit).catch(() => null)
+  } else {
+    fromGiphy = await giphySearch(q, limit)
+  }
   if (fromGiphy) {
     cache.set(cacheKey, { at: Date.now(), data: fromGiphy })
     return NextResponse.json({ items: fromGiphy, source: 'giphy' }, { headers: { 'cache-control': 'public, s-maxage=600, stale-while-revalidate=1800' } })

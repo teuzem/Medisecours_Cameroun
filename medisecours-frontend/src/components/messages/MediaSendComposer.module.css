@@ -213,6 +213,8 @@
   z-index: 40;
   top: 118px;
   right: 40px;
+  width: 640px;
+  max-width: calc(100vw - 32px);
 }
 
 .stage {
@@ -1115,7 +1117,7 @@
 
 .textEmojiBtn:hover { background: #f5f6f6; }
 .textEmojiBackdrop { position: fixed; inset: 0; z-index: 79; }
-.textEmojiPop { position: fixed; z-index: 80; }
+.textEmojiPop { position: fixed; z-index: 80; width: 640px; max-width: calc(100vw - 16px); }
 
 @media (max-width: 700px) {
   .topBar { padding: 6px 12px 2px; }
