@@ -190,6 +190,35 @@
 .stickerItem:hover { background: #f5f6f6; }
 .stickerItem img { width: 100%; height: auto; display: block; pointer-events: none; }
 
+/* Pastilles de catégories GIF (tendances, drôle, joie…). */
+.gifChips {
+  display: flex;
+  gap: 6px;
+  padding: 8px 14px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.gifChips::-webkit-scrollbar { display: none; }
+
+.gifChip {
+  border: 1px solid #e9edef;
+  background: #f0f2f5;
+  color: #3b4a54;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-family: inherit;
+  padding: 5px 12px;
+  border-radius: 16px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.gifChip:hover { background: #e9edef; }
+.gifChipOn { background: #00a884; border-color: #00a884; color: #fff; }
+
 .gifGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

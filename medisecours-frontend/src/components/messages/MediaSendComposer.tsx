@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  Check, Clock, Copy, FileText, Loader2, Plus, Redo2, Send, Smile, Undo2, X,
+  AlignCenter, AlignLeft, AlignRight, Check, ChevronDown, ChevronUp, Clock, Copy, FileText, Loader2, Plus, Redo2, Send, Smile, Trash2, Undo2, X,
 } from 'lucide-react'
 import EmojiPicker from './EmojiPicker'
 import ScheduleSendModal from './ScheduleSendModal'
@@ -18,7 +18,32 @@ import ViewOnceIcon from './ViewOnceIcon'
 import { docTypeMeta, renderDocumentPreview } from './documentPreview'
 import styles from './MediaSendComposer.module.css'
 
-export type PhotoTextItem = { id: string; x: number; y: number; value: string; color: string; size: number }
+export type PhotoTextItem = {
+  id: string; x: number; y: number; value: string; color: string; size: number
+  font?: string
+  align?: 'left' | 'center' | 'right'
+  bgOn?: boolean
+  /** Largeur de la boîte de texte en % de l’image (texte qui se replie dedans). */
+  w?: number
+}
+
+/** Polices de l’éditeur WhatsApp : sans, serif, scripts et Oswald. */
+export const TEXT_FONTS = [
+  { id: 'sans', label: 'Sans Serif', family: "system-ui, 'Segoe UI', Roboto, sans-serif", weight: 600 },
+  { id: 'serif', label: 'Serif', family: "Georgia, 'Times New Roman', serif", weight: 600 },
+  { id: 'norican', label: 'Norican', family: "'Norican', cursive", weight: 400 },
+  { id: 'bryndan', label: 'Bryndan Write', family: "'Bryndan Write', cursive", weight: 400 },
+  { id: 'oswald', label: 'Oswald', family: "'Oswald', sans-serif", weight: 600 },
+] as const
+
+export function textFontMeta(id?: string) {
+  return TEXT_FONTS.find((f) => f.id === id) ?? TEXT_FONTS[0]
+}
+
+/** Texte lisible sur un fond de couleur donnée (arrière-plan de texte). */
+function contrastOn(hex: string): string {
+  return hex.toLowerCase() === '#ffffff' ? '#111b21' : '#ffffff'
+}
 export type PhotoStickerItem = { id: string; x: number; y: number; value: string; kind: 'emoji' | 'sticker'; size: number }
 export type PhotoShapeItem = { id: string; kind: 'rect' | 'circle' | 'line' | 'arrow'; x: number; y: number; w: number; h: number; color: string; fill: boolean; strokeWidth: number }
 export type PhotoStroke = { id: string; points: Array<{ x: number; y: number }>; color: string; width: number }
@@ -46,6 +71,8 @@ export type MediaSendItem = {
 type Props = {
   files: File[]
   kind?: 'media' | 'document'
+  /** Création de sticker façon WhatsApp : export 512×512 carré, sans légende ni planification. */
+  stickerMode?: boolean
   onClose: () => void
   onSend: (items: MediaSendItem[], caption: string, options: { viewOnce: boolean; scheduledFor: Date | null }) => void | Promise<void>
   onAddFiles?: (files: File[]) => void
@@ -53,7 +80,8 @@ type Props = {
 
 const MAX_ITEMS = 20
 const uid = () => Math.random().toString(36).slice(2, 10)
-const DRAW_COLORS = ['#111b21', '#e11d48', '#f59e0b', '#00a884', '#1976d2', '#ffffff']
+/** Palette partagée partout où la couleur est intégrée (texte, dessin, formes). */
+const DRAW_COLORS = ['#424242', '#9aa5ad', '#ffffff', '#29b6f6', '#66cc33', '#b06fe8', '#ff9800', '#ff5252']
 const emptyEdit = (): PhotoEditData => ({ rotation: 0, enhance: false, pixelate: false, aspect: 'free', texts: [], emojis: [], strokes: [], shapes: [] })
 
 function kindOf(file: File): MediaSendItem['kind'] {
@@ -285,14 +313,48 @@ async function bakeImage(item: MediaSendItem, hd: boolean): Promise<File> {
     for (const txt of edit.texts) {
       const np = toNorm(txt.x, txt.y)
       const fontSize = Math.max(12, txt.size * cropW / 100)
-      ctx.font = `700 ${fontSize}px Arial, sans-serif`
-      ctx.textAlign = 'center'
+      const fontMeta = textFontMeta(txt.font)
+      ctx.font = `${fontMeta.weight} ${fontSize}px ${fontMeta.family}`
       ctx.textBaseline = 'middle'
-      ctx.lineWidth = Math.max(2, fontSize / 8)
-      ctx.strokeStyle = 'rgba(0,0,0,0.45)'
-      ctx.strokeText(txt.value, px(np.x), py(np.y))
-      ctx.fillStyle = txt.color
-      ctx.fillText(txt.value, px(np.x), py(np.y))
+      const cx = px(np.x)
+      const cy = py(np.y)
+      const pad = fontSize * 0.32
+      const boxW = txt.w ? relW(txt.w) : undefined
+      const maxTextW = boxW ? Math.max(10, boxW - pad * 2) : undefined
+      const words = txt.value.split(/\s+/).filter(Boolean)
+      const lines: string[] = []
+      if (maxTextW && words.length > 0) {
+        let line = words[0]
+        for (const word of words.slice(1)) {
+          if (ctx.measureText(`${line} ${word}`).width > maxTextW) { lines.push(line); line = word } else line = `${line} ${word}`
+        }
+        lines.push(line)
+      } else {
+        lines.push(...txt.value.split('\n'))
+      }
+      const lineH = fontSize * 1.28
+      const textW = Math.max(...lines.map((l) => ctx.measureText(l).width), 10)
+      const blockW = boxW ?? textW + pad * 2
+      const blockH = lines.length * lineH + pad * 1.4
+      const align = txt.align ?? 'center'
+      if (txt.bgOn) {
+        ctx.fillStyle = txt.color
+        ctx.beginPath()
+        ctx.roundRect(cx - blockW / 2, cy - blockH / 2, blockW, blockH, fontSize * 0.28)
+        ctx.fill()
+      }
+      lines.forEach((line, i) => {
+        const ly = cy - blockH / 2 + pad * 0.7 + lineH * (i + 0.5)
+        const lx = align === 'left' ? cx - blockW / 2 + pad : align === 'right' ? cx + blockW / 2 - pad : cx
+        ctx.textAlign = align
+        if (!txt.bgOn) {
+          ctx.lineWidth = Math.max(2, fontSize / 8)
+          ctx.strokeStyle = 'rgba(0,0,0,0.45)'
+          ctx.strokeText(line, lx, ly)
+        }
+        ctx.fillStyle = txt.bgOn ? contrastOn(txt.color) : txt.color
+        ctx.fillText(line, lx, ly)
+      })
     }
     for (const sticker of edit.emojis) {
       const np = toNorm(sticker.x, sticker.y)
@@ -334,7 +396,26 @@ async function bakeImage(item: MediaSendItem, hd: boolean): Promise<File> {
   return new File([blob], `${base}.jpg`, { type: 'image/jpeg' })
 }
 
-export default function MediaSendComposer({ files, kind = 'media', onClose, onSend, onAddFiles }: Props) {
+/** Export sticker WhatsApp : image retouchée recadrée au carré, 512×512 PNG. */
+async function bakeSticker(item: MediaSendItem): Promise<File> {
+  const baked = await bakeImage(item, false)
+  const bmp = await createImageBitmap(baked)
+  const side = Math.min(bmp.width, bmp.height)
+  const sx = Math.round((bmp.width - side) / 2)
+  const sy = Math.round((bmp.height - side) / 2)
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = 512
+  const ctx = canvas.getContext('2d')
+  if (!ctx) { bmp.close(); return baked }
+  ctx.drawImage(bmp, sx, sy, side, side, 0, 0, 512, 512)
+  bmp.close()
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+  if (!blob) return baked
+  return new File([blob], 'sticker.png', { type: 'image/png' })
+}
+
+export default function MediaSendComposer({ files, kind = 'media', stickerMode = false, onClose, onSend, onAddFiles }: Props) {
   const { t } = useTranslation()
   const isDocument = kind === 'document'
   const [items, setItems] = useState<MediaSendItem[]>(() => files.slice(0, MAX_ITEMS).map((file) => ({
@@ -354,7 +435,15 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
   const [textValue, setTextValue] = useState('')
   const [textColor, setTextColor] = useState('#ffffff')
   const [textSize, setTextSize] = useState(7)
-  const [drawColor, setDrawColor] = useState('#e11d48')
+  const [drawColor, setDrawColor] = useState('#ff5252')
+  const [textFont, setTextFont] = useState<string>('sans')
+  const [textAlign, setTextAlign] = useState<'left' | 'center' | 'right'>('center')
+  const [textBgOn, setTextBgOn] = useState(false)
+  const [editingTextId, setEditingTextId] = useState<string | null>(null)
+  const [editingValue, setEditingValue] = useState('')
+  const [fontMenuOpen, setFontMenuOpen] = useState(false)
+  const [colorMenuOpen, setColorMenuOpen] = useState(false)
+  const [customHex, setCustomHex] = useState('#00a884')
   const [drawWidth, setDrawWidth] = useState(0.7)
   const [shapeKind, setShapeKind] = useState<PhotoShapeItem['kind']>('rect')
   const [shapeFill, setShapeFill] = useState(false)
@@ -380,13 +469,16 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
   const drawingRef = useRef<string | null>(null)
   const shapeStartRef = useRef<{ x: number; y: number } | null>(null)
   const dragRef = useRef<{ kind: 'text' | 'sticker' | 'shape'; id: string; dx: number; dy: number } | null>(null)
-  const resizeRef = useRef<{ kind: 'text' | 'sticker'; id: string } | null>(null)
+  const resizeRef = useRef<{
+    kind: 'text' | 'sticker'; id: string; dir: string
+    startX: number; startY: number; cx: number; cy: number; startSize: number; startW: number
+  } | null>(null)
 
   const current = items[active]
   const canUndo = past.length > 0
   const canRedo = future.length > 0
   const isSingle = items.length === 1
-  const canViewOnce = isSingle && current && ['image', 'video', 'audio'].includes(current.kind)
+  const canViewOnce = !stickerMode && isSingle && current && ['image', 'video', 'audio'].includes(current.kind)
   const showTools = !isDocument && current?.kind === 'image'
   const pdfPreview = current ? pdfPreviews[current.id] ?? null : null
   const pdfError = current ? Boolean(pdfErrors[current.id]) : false
@@ -588,11 +680,19 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
     }
     if (resizeRef.current) {
       const resize = resizeRef.current
-      const nextSize = clamp(p.x, 3, 30)
-      setEditLive((ed) => {
-        if (resize.kind === 'text') return { ...ed, texts: ed.texts.map((txt) => txt.id === resize.id ? { ...txt, size: nextSize } : txt) }
-        return { ...ed, emojis: ed.emojis.map((s) => s.id === resize.id ? { ...s, size: nextSize } : s) }
-      })
+      if (resize.kind === 'text') {
+        // Coins : la distance au centre règle la taille, le déplacement
+        // horizontal règle la largeur de la boîte (texte qui se replie).
+        const d0 = Math.max(1, Math.hypot(resize.startX - resize.cx, resize.startY - resize.cy))
+        const d1 = Math.hypot(p.x - resize.cx, p.y - resize.cy)
+        const nextSize = clamp(resize.startSize * (d1 / d0), 2.5, 32)
+        const horiz = resize.dir.includes('e') ? p.x - resize.startX : resize.dir.includes('w') ? resize.startX - p.x : 0
+        const nextW = clamp(resize.startW + horiz, 10, 96)
+        setEditLive((ed) => ({ ...ed, texts: ed.texts.map((txt) => txt.id === resize.id ? { ...txt, size: nextSize, w: nextW } : txt) }))
+      } else {
+        const nextSize = clamp(p.x, 3, 30)
+        setEditLive((ed) => ({ ...ed, emojis: ed.emojis.map((s) => s.id === resize.id ? { ...s, size: nextSize } : s) }))
+      }
       return
     }
     if (drawingRef.current) {
@@ -621,29 +721,143 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
   }
 
   const onCanvasClick = (e: React.MouseEvent) => {
-    if (!current?.edit || tool !== 'text') return
+    if (!current?.edit || tool !== 'text' || editingTextId) return
+    if ((e.target as HTMLElement).closest('input, textarea')) return
+    if ((e.target as HTMLElement).closest('[class*="textOverlay"], [class*="stickerOverlay"], [class*="shapeHit"]')) return
     const p = point(e as unknown as React.PointerEvent)
-    updateEdit((ed) => ({ ...ed, texts: [...ed.texts, { id: uid(), x: p.x, y: p.y, value: textValue || t('messaging.photoText', 'Texte'), color: textColor, size: textSize }] }))
+    const id = uid()
+    updateEdit((ed) => ({
+      ...ed,
+      texts: [...ed.texts, {
+        id, x: p.x, y: p.y,
+        value: textValue.trim() || t('messaging.photoText', 'Texte'),
+        color: textColor, size: textSize, font: textFont, align: textAlign, bgOn: textBgOn,
+      }],
+    }))
+    setSelectedTextId(id)
+    setSelectedStickerId(null)
+    setSelectedShapeId(null)
     setTextValue('')
     setTool(null)
   }
+
+  const placeTextAtCenter = () => {
+    if (!current?.edit || !textValue.trim()) return
+    const id = uid()
+    updateEdit((ed) => ({
+      ...ed,
+      texts: [...ed.texts, {
+        id, x: 50, y: 45, value: textValue.trim(),
+        color: textColor, size: textSize, font: textFont, align: textAlign, bgOn: textBgOn,
+      }],
+    }))
+    setSelectedTextId(id)
+    setSelectedStickerId(null)
+    setSelectedShapeId(null)
+    setTextValue('')
+  }
+
+  const lastTextTapRef = useRef<{ id: string; at: number }>({ id: '', at: 0 })
 
   const startDrag = (kind: 'text' | 'sticker' | 'shape', id: string, x: number, y: number) => (e: React.PointerEvent) => {
     e.preventDefault()
     e.stopPropagation()
     const p = point(e)
     dragRef.current = { kind, id, dx: p.x - x, dy: p.y - y }
-    if (kind === 'text') { setSelectedTextId(id); setSelectedStickerId(null); setSelectedShapeId(null) }
+    if (kind === 'text') {
+      setSelectedTextId(id); setSelectedStickerId(null); setSelectedShapeId(null)
+      // Double-clic manuel : le preventDefault du glisser supprime l’événement dblclick natif.
+      const now = Date.now()
+      const prevTap = lastTextTapRef.current
+      if (prevTap.id === id && now - prevTap.at < 450) {
+        const tx = current?.edit?.texts.find((txt) => txt.id === id)
+        if (tx) { setEditingTextId(id); setEditingValue(tx.value) }
+        lastTextTapRef.current = { id: '', at: 0 }
+        dragRef.current = null
+        return
+      }
+      lastTextTapRef.current = { id, at: now }
+    }
     if (kind === 'sticker') { setSelectedStickerId(id); setSelectedTextId(null); setSelectedShapeId(null) }
     if (kind === 'shape') setSelectedShapeId(id)
     e.currentTarget.setPointerCapture(e.pointerId)
   }
 
-  const startResize = (kind: 'text' | 'sticker', id: string) => (e: React.PointerEvent) => {
+  const startResize = (kind: 'text' | 'sticker', id: string, dir = 'se') => (e: React.PointerEvent) => {
     e.preventDefault()
     e.stopPropagation()
-    resizeRef.current = { kind, id }
+    const p = point(e)
+    const item = kind === 'text'
+      ? current?.edit?.texts.find((txt) => txt.id === id)
+      : current?.edit?.emojis.find((s) => s.id === id)
+    resizeRef.current = {
+      kind,
+      id,
+      dir,
+      startX: p.x,
+      startY: p.y,
+      cx: item?.x ?? 50,
+      cy: item?.y ?? 50,
+      startSize: item?.size ?? 7,
+      startW: kind === 'text' && item && 'w' in item && item.w ? item.w : 40,
+    }
     e.currentTarget.setPointerCapture(e.pointerId)
+    // Écouteurs fenêtre : le redimensionnement suit le pointeur même
+    // lorsque la capture du pointeur détourne les événements du canevas.
+    const canvasEl = canvasRef.current
+    if (!canvasEl) return
+    const onMove = (ev: PointerEvent) => {
+      const resize = resizeRef.current
+      if (!resize || resize.id !== id) return
+      const rect = canvasEl.getBoundingClientRect()
+      if (rect.width === 0 || rect.height === 0) return
+      const px2 = ((ev.clientX - rect.left) / rect.width) * 100
+      const py2 = ((ev.clientY - rect.top) / rect.height) * 100
+      if (resize.kind === 'text') {
+        const d0 = Math.max(1, Math.hypot(resize.startX - resize.cx, resize.startY - resize.cy))
+        const d1 = Math.hypot(px2 - resize.cx, py2 - resize.cy)
+        const nextSize = clamp(resize.startSize * (d1 / d0), 2.5, 32)
+        const horiz = resize.dir.includes('e') ? px2 - resize.startX : resize.dir.includes('w') ? resize.startX - px2 : 0
+        const nextW = clamp(resize.startW + horiz, 10, 96)
+        setEditLive((ed) => ({ ...ed, texts: ed.texts.map((txt) => txt.id === resize.id ? { ...txt, size: nextSize, w: nextW } : txt) }))
+      } else {
+        const nextSize = clamp(px2, 3, 30)
+        setEditLive((ed) => ({ ...ed, emojis: ed.emojis.map((s) => s.id === resize.id ? { ...s, size: nextSize } : s) }))
+      }
+    }
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove)
+      resizeRef.current = null
+    }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp, { once: true })
+  }
+
+  const commitEditingText = () => {
+    if (!editingTextId) return
+    const value = editingValue.trim()
+    if (value) {
+      updateEdit((ed) => ({ ...ed, texts: ed.texts.map((txt) => txt.id === editingTextId ? { ...txt, value } : txt) }))
+    }
+    setEditingTextId(null)
+    setEditingValue('')
+  }
+
+  const applyTextColor = (color: string) => {
+    setTextColor(color)
+    setCustomHex(color)
+    if (selectedText) {
+      updateEdit((ed) => ({ ...ed, texts: ed.texts.map((txt) => txt.id === selectedText.id ? { ...txt, color } : txt) }))
+    }
+  }
+
+  const toggleTextBg = () => {
+    if (selectedText) {
+      const next = !selectedText.bgOn
+      updateEdit((ed) => ({ ...ed, texts: ed.texts.map((txt) => txt.id === selectedText.id ? { ...txt, bgOn: next } : txt) }))
+    } else {
+      setTextBgOn((v) => !v)
+    }
   }
 
   const deleteSelected = () => {
@@ -659,6 +873,10 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
   const close = () => setConfirmAbandon(true)
 
   const prepareItems = async () => {
+    if (stickerMode && items[0]) {
+      const file = await bakeSticker(items[0])
+      return [{ ...items[0], file, name: file.name, size: file.size, url: URL.createObjectURL(file), edit: emptyEdit() }]
+    }
     const prepared: MediaSendItem[] = []
     for (const item of items) {
       if (item.kind !== 'image' || !item.edit) { prepared.push(item); continue }
@@ -816,15 +1034,149 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
           </div>
         )}
         {tool === 'text' && showTools && (
-          <div className={styles.toolOptions}>
-            <input autoFocus className={styles.textField} value={textValue} onChange={(e) => setTextValue(e.target.value)} placeholder={t('messaging.photoText', 'Texte à placer sur la photo')} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault() }} />
+          <div className={styles.textBar}>
             <div className={styles.colorRow}>
               {DRAW_COLORS.map((color) => (
-                <button key={color} type="button" className={`${styles.colorDot} ${textColor === color ? styles.colorDotOn : ''}`} style={{ background: color }} onClick={() => setTextColor(color)} aria-label={color} />
+                <button
+                  key={color}
+                  type="button"
+                  className={`${styles.colorDot} ${(selectedText?.color ?? textColor) === color ? styles.colorDotOn : ''}`}
+                  style={{ background: color }}
+                  onClick={() => applyTextColor(color)}
+                  aria-label={color}
+                  aria-pressed={(selectedText?.color ?? textColor) === color}
+                />
               ))}
             </div>
-            <label>{t('messaging.textSize', 'Taille')}<input type="range" min="3" max="16" step="0.5" value={textSize} onChange={(e) => setTextSize(Number(e.target.value))} /></label>
-            <span className={styles.toolHint}>{selectedText ? t('messaging.textSelectedHint', 'Texte sélectionné : glissez-le, tirez le coin pour changer sa taille.') : t('messaging.textPlaceHint', 'Écrivez, puis touchez l’image pour placer le texte.')}</span>
+            <span className={styles.colorExpandWrap}>
+              <button
+                type="button"
+                className={styles.chevronBtn}
+                aria-expanded={colorMenuOpen}
+                aria-label={t('messaging.customColor', 'Couleur personnalisée')}
+                title={t('messaging.customColor', 'Couleur personnalisée')}
+                onClick={() => { setColorMenuOpen((v) => !v); setFontMenuOpen(false) }}
+              >
+                {colorMenuOpen ? <ChevronDown size={20} /> : <ChevronUp size={20} />}
+              </button>
+              {colorMenuOpen && (
+                <div className={styles.colorPop} role="dialog" aria-label={t('messaging.customColor', 'Couleur personnalisée')}>
+                  <div className={styles.colorPopRow}>
+                    <input
+                      type="color"
+                      value={customHex}
+                      onChange={(e) => setCustomHex(e.target.value)}
+                      aria-label={t('messaging.customColor', 'Couleur personnalisée')}
+                    />
+                    <input
+                      className={styles.hexInput}
+                      value={customHex}
+                      onChange={(e) => setCustomHex(e.target.value)}
+                      aria-label={t('messaging.hexCode', 'Code hexadécimal')}
+                      spellCheck={false}
+                    />
+                    <button
+                      type="button"
+                      className={styles.hexApply}
+                      onClick={() => {
+                        if (/^#[0-9a-fA-F]{6}$/.test(customHex)) applyTextColor(customHex)
+                        setColorMenuOpen(false)
+                      }}
+                    >
+                      OK
+                    </button>
+                  </div>
+                  <div className={styles.colorPopGrid}>
+                    {DRAW_COLORS.map((color) => (
+                      <button
+                        key={color}
+                        type="button"
+                        style={{ background: color }}
+                        aria-label={color}
+                        onClick={() => { applyTextColor(color); setColorMenuOpen(false) }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </span>
+            <span className={styles.fontWrap}>
+              <button
+                type="button"
+                className={styles.fontBtn}
+                aria-expanded={fontMenuOpen}
+                aria-haspopup="menu"
+                onClick={() => { setFontMenuOpen((v) => !v); setColorMenuOpen(false) }}
+              >
+                <span className={styles.fontBtnA} aria-hidden="true">A</span>
+                <span>{textFontMeta(selectedText?.font ?? textFont).label}</span>
+                {fontMenuOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+              </button>
+              {fontMenuOpen && (
+                <div className={styles.fontMenu} role="menu" aria-label={t('messaging.textFont', 'Police du texte')}>
+                  {TEXT_FONTS.map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={(selectedText?.font ?? textFont) === f.id}
+                      className={styles.fontMenuItem}
+                      style={{ fontFamily: f.family, fontWeight: f.weight }}
+                      onClick={() => {
+                        setTextFont(f.id)
+                        if (selectedText) updateEdit((ed) => ({ ...ed, texts: ed.texts.map((txt) => txt.id === selectedText.id ? { ...txt, font: f.id } : txt) }))
+                      }}
+                    >
+                      <span>{f.label}</span>
+                      {(selectedText?.font ?? textFont) === f.id && <Check size={18} />}
+                    </button>
+                  ))}
+                  <div className={styles.fontMenuAlign} role="radiogroup" aria-label={t('messaging.textAlign', 'Alignement du texte')}>
+                    {([
+                      { id: 'left' as const, Icon: AlignLeft, label: t('messaging.alignLeft', 'Aligner à gauche') },
+                      { id: 'center' as const, Icon: AlignCenter, label: t('messaging.alignCenter', 'Centrer') },
+                      { id: 'right' as const, Icon: AlignRight, label: t('messaging.alignRight', 'Aligner à droite') },
+                    ]).map(({ id, Icon, label }) => (
+                      <button
+                        key={id}
+                        type="button"
+                        role="radio"
+                        aria-checked={(selectedText?.align ?? textAlign) === id}
+                        aria-label={label}
+                        title={label}
+                        onClick={() => {
+                          setTextAlign(id)
+                          if (selectedText) updateEdit((ed) => ({ ...ed, texts: ed.texts.map((txt) => txt.id === selectedText.id ? { ...txt, align: id } : txt) }))
+                        }}
+                      >
+                        <Icon size={20} />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </span>
+            <button
+              type="button"
+              className={styles.bgToggle}
+              aria-pressed={selectedText ? !!selectedText.bgOn : textBgOn}
+              onClick={toggleTextBg}
+            >
+              <span className={`${styles.bgToggleIcon} ${(selectedText ? !!selectedText.bgOn : textBgOn) ? styles.bgToggleIconOn : ''}`} aria-hidden="true">
+                {(selectedText ? !!selectedText.bgOn : textBgOn) && <Check size={13} />}
+              </span>
+              {t('messaging.textBackground', 'Arrière-plan')}
+            </button>
+            <button
+              type="button"
+              className={styles.trashBtn}
+              onClick={deleteSelected}
+              disabled={!selectedText}
+              aria-label={t('messaging.delete', 'Supprimer')}
+              title={t('messaging.delete', 'Supprimer')}
+            >
+              <Trash2 size={20} />
+            </button>
           </div>
         )}
         {tool === 'shape' && showTools && (
@@ -843,9 +1195,9 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
             {selectedShape && <button type="button" className={styles.deleteSelectedBtn} onClick={deleteSelected}>{t('messaging.delete', 'Supprimer')}</button>}
           </div>
         )}
-        {(selectedText || selectedSticker) && (
+        {(selectedText || selectedSticker || selectedShape) && (
           <div className={styles.selectionBar}>
-            <span>{selectedText ? t('messaging.textSelected', 'Texte sélectionné') : t('messaging.stickerSelected', 'Sticker sélectionné')}</span>
+            <span>{selectedText ? t('messaging.textSelected', 'Texte sélectionné') : selectedSticker ? t('messaging.stickerSelected', 'Sticker sélectionné') : t('messaging.shapes', 'Formes')}</span>
             <button type="button" onClick={deleteSelected}>{t('messaging.delete', 'Supprimer')}</button>
           </div>
         )}
@@ -871,17 +1223,104 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
                   return <rect key={s.id} {...common} x={s.x} y={s.y} width={s.w} height={s.h} />
                 })}
               </svg>
-              {edit?.texts.map((tx) => (
-                <span
-                  key={tx.id}
-                  className={`${styles.textOverlay} ${selectedTextId === tx.id ? styles.overlaySelected : ''}`}
-                  style={{ left: `${tx.x}%`, top: `${tx.y}%`, color: tx.color, fontSize: `${clamp(tx.size * 4.2, 12, 64)}px` }}
-                  onPointerDown={startDrag('text', tx.id, tx.x, tx.y)}
-                >
-                  {tx.value}
-                  {selectedTextId === tx.id && <i className={styles.resizeHandle} onPointerDown={startResize('text', tx.id)} aria-hidden="true" />}
-                </span>
-              ))}
+              {(tool === 'text' || editingTextId) && (
+                <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bryndan+Write&family=Norican&family=Oswald:wght@500;600;700&display=swap" />
+              )}
+              {tool === 'text' && !editingTextId && !selectedText && (
+                <input
+                  autoFocus
+                  className={styles.inlineTextInput}
+                  value={textValue}
+                  onChange={(e) => setTextValue(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') { e.preventDefault(); placeTextAtCenter() }
+                    if (e.key === 'Escape') setTool(null)
+                  }}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => e.stopPropagation()}
+                  placeholder={t('messaging.textInputPlaceholder', 'Saisissez du contenu')}
+                  aria-label={t('messaging.textInputPlaceholder', 'Saisissez du contenu')}
+                  style={{
+                    left: '50%', top: '45%',
+                    fontFamily: textFontMeta(textFont).family,
+                    fontWeight: textFontMeta(textFont).weight,
+                    color: textBgOn ? contrastOn(textColor) : textColor,
+                    background: textBgOn ? textColor : '#fff',
+                    textAlign,
+                  }}
+                />
+              )}
+              {edit?.texts.map((tx) => {
+                const f = textFontMeta(tx.font)
+                if (editingTextId === tx.id) {
+                  return (
+                    <input
+                      key={tx.id}
+                      autoFocus
+                      className={styles.inlineTextInput}
+                      value={editingValue}
+                      onChange={(e) => setEditingValue(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') { e.preventDefault(); commitEditingText() }
+                        if (e.key === 'Escape') { setEditingTextId(null); setEditingValue('') }
+                      }}
+                      onBlur={commitEditingText}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => e.stopPropagation()}
+                      onDoubleClick={(e) => e.stopPropagation()}
+                      aria-label={t('messaging.textInputPlaceholder', 'Saisissez du contenu')}
+                      style={{
+                        left: `${tx.x}%`, top: `${tx.y}%`,
+                        fontFamily: f.family, fontWeight: f.weight,
+                        fontSize: `${clamp(tx.size * 4.2, 12, 64)}px`,
+                        textAlign: tx.align ?? 'center',
+                        color: tx.bgOn ? contrastOn(tx.color) : tx.color,
+                        background: tx.bgOn ? tx.color : '#fff',
+                        width: tx.w ? `${tx.w}%` : undefined,
+                      }}
+                    />
+                  )
+                }
+                return (
+                  <span
+                    key={tx.id}
+                    className={`${styles.textOverlay} ${selectedTextId === tx.id ? styles.textOverlaySelected : ''}`}
+                    style={{
+                      left: `${tx.x}%`, top: `${tx.y}%`,
+                      color: tx.bgOn ? contrastOn(tx.color) : tx.color,
+                      background: tx.bgOn ? tx.color : undefined,
+                      padding: tx.bgOn ? '0.12em 0.38em' : undefined,
+                      borderRadius: tx.bgOn ? 8 : undefined,
+                      fontSize: `${clamp(tx.size * 4.2, 12, 64)}px`,
+                      fontFamily: f.family,
+                      fontWeight: f.weight,
+                      textAlign: tx.align ?? 'center',
+                      width: tx.w ? `${tx.w}%` : undefined,
+                      whiteSpace: tx.w ? 'normal' : 'nowrap',
+                    }}
+                    onPointerDown={startDrag('text', tx.id, tx.x, tx.y)}
+                    onDoubleClick={(e) => {
+                      e.stopPropagation()
+                      setSelectedTextId(tx.id)
+                      setSelectedStickerId(null)
+                      setSelectedShapeId(null)
+                      setEditingTextId(tx.id)
+                      setEditingValue(tx.value)
+                    }}
+                    title={t('messaging.editTextHint', 'Double-cliquez pour modifier')}
+                  >
+                    {tx.value}
+                    {selectedTextId === tx.id && ([
+                      { dir: 'nw', cls: styles.chNW },
+                      { dir: 'ne', cls: styles.chNE },
+                      { dir: 'sw', cls: styles.chSW },
+                      { dir: 'se', cls: styles.chSE },
+                    ] as const).map(({ dir, cls }) => (
+                      <i key={dir} className={`${styles.cornerHandle} ${cls}`} onPointerDown={startResize('text', tx.id, dir)} aria-hidden="true" />
+                    ))}
+                  </span>
+                )
+              })}
               {edit?.emojis.map((st) => (
                 <span
                   key={st.id}
@@ -938,6 +1377,7 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
           )}
         </div>
 
+        {!stickerMode && (
         <div className={styles.captionArea}>
           <div className={styles.captionRow}>
             <textarea
@@ -968,6 +1408,7 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
             </button>
           )}
         </div>
+        )}
 
         <div className={styles.bottomRow}>
           <div className={styles.thumbs}>
@@ -977,15 +1418,17 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
                 <span className={styles.thumbRemove} onClick={(e) => { e.stopPropagation(); removeItem(item.id) }}><X size={12} /></span>
               </button>
             ))}
-            {items.length < MAX_ITEMS && (
+            {!stickerMode && items.length < MAX_ITEMS && (
               <button type="button" className={styles.addThumb} onClick={() => fileRef.current?.click()} aria-label={t('messaging.addMore', 'Ajouter')}><Plus size={24} /></button>
             )}
             <input ref={fileRef} type="file" accept={isDocument ? '*/*' : 'image/*,video/*,audio/*'} multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = '' }} />
           </div>
           <div className={styles.sendWrap}>
-            <button type="button" className={styles.scheduleBtn} onClick={() => setShowSchedule(true)} title={t('messaging.schedule.title', 'Planifier un message')} aria-label={t('messaging.schedule.title', 'Planifier un message')}>
-              <Clock size={27} strokeWidth={1.8} />
-            </button>
+            {!stickerMode && (
+              <button type="button" className={styles.scheduleBtn} onClick={() => setShowSchedule(true)} title={t('messaging.schedule.title', 'Planifier un message')} aria-label={t('messaging.schedule.title', 'Planifier un message')}>
+                <Clock size={27} strokeWidth={1.8} />
+              </button>
+            )}
             <button type="button" className={styles.sendBtn} onClick={() => void sendNow()} disabled={busy} aria-label={t('messaging.send', 'Envoyer')}>
               {busy ? <Loader2 size={25} className={styles.spin} /> : <Send size={25} />}
               {items.length > 1 && <span className={styles.sendBadge} aria-hidden="true">{items.length}</span>}

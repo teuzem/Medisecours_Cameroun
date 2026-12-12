@@ -170,6 +170,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
   const [mediaComposerFiles, setMediaComposerFiles] = useState<File[] | null>(null)
   const [documentComposerFiles, setDocumentComposerFiles] = useState<File[] | null>(null)
+  const [stickerComposerFiles, setStickerComposerFiles] = useState<File[] | null>(null)
   const [scheduleTextOpen, setScheduleTextOpen] = useState(false)
   const [viewOnceGrants, setViewOnceGrants] = useState<Record<number, { token: string }>>({})
   const [forwardFor, setForwardFor] = useState<ChatMessage | null>(null)
@@ -219,6 +220,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const mentionAllRef = useRef(false)
   const textRef = useRef<HTMLTextAreaElement>(null)
   const docInputRef = useRef<HTMLInputElement>(null)
+  const stickerInputRef = useRef<HTMLInputElement>(null)
   const [mediaCounts, setMediaCounts] = useState({ medias: 0, documents: 0, links: 0 })
   const [infoOpen, setInfoOpen] = useState(false)
   const [infoMessage, setInfoMessage] = useState<ChatMessage | null>(null)
@@ -1006,23 +1008,40 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     } catch { notify?.(t('messaging.micDenied', 'Microphone refusé.'), 'error') }
   }
 
-  const onFile = async (file: File, targetId?: number, viewOnce = false, caption?: string, scheduledFor: Date | null = null): Promise<boolean> => {
+  const onFile = async (file: File, targetId?: number, viewOnce = false, caption?: string, scheduledFor: Date | null = null, asSticker = false): Promise<boolean> => {
     const destinationId = targetId ?? activeId
     if (!destinationId) return false
     try {
       const up = await uploadMedia(file)
       const mime = file.type
-      const type: ChatMessage['typeMessage'] = mime.startsWith('image/') ? 'IMAGE'
+      const type: ChatMessage['typeMessage'] = asSticker ? 'STICKER'
+        : mime.startsWith('image/') ? 'IMAGE'
         : mime.startsWith('video/') ? 'VIDEO' : mime.startsWith('audio/') ? 'VOIX' : 'FICHIER'
       const canViewOnce = viewOnce && ['IMAGE', 'VIDEO', 'VOIX'].includes(type)
-      await sendMessage(destinationId, caption?.trim() ? caption.trim() : file.name, {
+      await sendMessage(destinationId, asSticker ? '' : (caption?.trim() ? caption.trim() : file.name), {
         typeMessage: type,
         media: up['@id'],
-        payload: { mimeType: file.type, size: file.size, pages: up.pages ?? null, ...(canViewOnce ? { viewOnce: true } : {}) },
+        payload: { mimeType: file.type, size: file.size, pages: up.pages ?? null, ...(canViewOnce ? { viewOnce: true } : {}), ...(asSticker ? { sticker: true } : {}) },
         planifiePour: scheduledFor,
       })
       return true
     } catch { notify?.(t('messaging.attachError', 'Piéce jointe refusée.'), 'error'); return false }
+  }
+
+  /** Sticker créé dans l’éditeur : envoi comme sticker, puis téléversement opportuniste vers Giphy. */
+  const sendCreatedSticker = async (file: File) => {
+    const ok = await onFile(file, undefined, false, undefined, null, true)
+    if (ok) {
+      void (async () => {
+        try {
+          const fd = new FormData()
+          fd.append('file', file)
+          fd.append('tags', 'medisecours, sticker')
+          await fetch('/api/gifs', { method: 'POST', body: fd })
+        } catch { /* la bibliothèque Giphy est un bonus, jamais bloquant */ }
+      })()
+      notify?.(t('messaging.sent', 'Message envoyé.'))
+    }
   }
 
   const sendComposerItems = async (items: MediaSendItem[], caption: string, options: { viewOnce: boolean; scheduledFor: Date | null }) => {
@@ -1976,7 +1995,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               </div>
             )}
 
-            {mediaComposerFiles || documentComposerFiles ? (
+            {mediaComposerFiles || documentComposerFiles || stickerComposerFiles ? (
               <div className={styles.mediaComposerPane}>
                 {mediaComposerFiles && (
                   <MediaSendComposer
@@ -1991,6 +2010,19 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                       } catch {
                         notify?.(t('messaging.sendError', 'Message non envoyé.'), 'error')
                       }
+                    }}
+                  />
+                )}
+                {stickerComposerFiles && (
+                  <MediaSendComposer
+                    files={stickerComposerFiles}
+                    kind="media"
+                    stickerMode
+                    onClose={() => setStickerComposerFiles(null)}
+                    onSend={async (items) => {
+                      const first = items[0]
+                      if (first) await sendCreatedSticker(first.file)
+                      setStickerComposerFiles(null)
                     }}
                   />
                 )}
@@ -2072,7 +2104,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 <AttachmentMenu role={role} onFile={(f, kind) => { if (kind === 'document') setDocumentComposerFiles([f]); else if (kind === 'media' || kind === 'camera' || kind === 'audio') setMediaComposerFiles([f]); else void onFile(f) }} onSingleMedia={(f) => setMediaComposerFiles([f])} onPhotos={setMediaComposerFiles}
                   onContact={() => setShowContact(true)} onLocation={() => setShowLocation(true)}
                   onPoll={() => setShowPoll(true)} onEvent={() => setShowEvent(true)}
-                  onSticker={() => setPicker({ mode: 'sticker' })} />
+                  onSticker={() => stickerInputRef.current?.click()} />
                 <button className={styles.iconBtn} title={t('messaging.mention', 'Mentionner')} onClick={() => setMentionOpen((v) => !v)}>@</button>
                 <button className={styles.iconBtn} onClick={() => setPicker({ mode: 'emoji' })}><Smile size={23} /></button>
                 {mentionOpen && <MentionPicker conversation={active} onPick={insertMention} onClose={() => setMentionOpen(false)} />}
@@ -2428,6 +2460,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       )}
       <input ref={docInputRef} type="file" hidden multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.txt,.md,.csv,.rtf,.zip"
         onChange={(event) => { const files = Array.from(event.target.files ?? []); if (files.length) setDocumentComposerFiles(files); event.target.value = '' }} />
+      <input ref={stickerInputRef} type="file" hidden accept="image/*"
+        onChange={(event) => { const f = event.target.files?.[0]; if (f) setStickerComposerFiles([f]); event.target.value = '' }} />
       {documentToSend && (
         <DocumentSendModal
           fileName={documentToSend.name}

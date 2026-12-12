@@ -31,24 +31,24 @@ const GIF_ITEMS: Array<{ url: string; label: string }> = [
   { url: 'https://media.giphy.com/media/3o7qE1YN7aBOFPRw8E/giphy.gif', label: 'Applaudissements bravo' },
   { url: 'https://media.giphy.com/media/1d7F9xyq6j7C1ojbC5/giphy.gif', label: 'Merci' },
   { url: 'https://media.giphy.com/media/aVgaFxzKX9E64/giphy.gif', label: 'Merci' },
-  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Cat_funny_gif.gif/330px-Cat_funny_gif.gif', label: 'Chat drôle marrant' },
-  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Wedding_dance_animation_during_a_performance_at_Skansen.gif/330px-Wedding_dance_animation_during_a_performance_at_Skansen.gif', label: 'Danser mariage fête' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Cat_funny_gif.gif/330px-Cat_funny_gif.gif', label: 'Chat drôle marrant cat' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Wedding_dance_animation_during_a_performance_at_Skansen.gif/330px-Wedding_dance_animation_during_a_performance_at_Skansen.gif', label: 'Danser mariage fête dance party' },
   { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Skipping_rope_dance_2021-02-09.gif/330px-Skipping_rope_dance_2021-02-09.gif', label: 'Danser corde sauter' },
   { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Scratch_BG_hearth-shape-drawing-1.gif/330px-Scratch_BG_hearth-shape-drawing-1.gif', label: 'Cœur dessin amour' },
-  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Greek-russian-heart-animated.gif/330px-Greek-russian-heart-animated.gif', label: 'Cœur animé amour' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Greek-russian-heart-animated.gif/330px-Greek-russian-heart-animated.gif', label: 'Cœur animé amour love heart' },
   { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/3D-british-heart-animated.gif/330px-3D-british-heart-animated.gif', label: 'Cœur 3D amour' },
   { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Austrian-heart-jumping.gif/330px-Austrian-heart-jumping.gif', label: 'Cœur qui saute amour' },
   { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/British-heart-jumping.gif/330px-British-heart-jumping.gif', label: 'Cœur qui saute amour' },
-  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Animated_Fireworks.gif/330px-Animated_Fireworks.gif', label: 'Feux d’artifice fête célébration' },
-  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_02.gif/330px-Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_02.gif', label: 'Feux d’artifice fête célébration' },
-  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_01.gif/330px-Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_01.gif', label: 'Feux d’artifice fête célébration' },
-  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_04.gif/330px-Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_04.gif', label: 'Feux d’artifice fête célébration' },
-  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_06.gif/330px-Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_06.gif', label: 'Feux d’artifice fête célébration' },
-  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Dog_wiggling_tail.gif/330px-Dog_wiggling_tail.gif', label: 'Chien content qui remue la queue' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Animated_Fireworks.gif/330px-Animated_Fireworks.gif', label: 'Feux d’artifice fête célébration fireworks' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_02.gif/330px-Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_02.gif', label: 'Feux d’artifice fête célébration fireworks' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_01.gif/330px-Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_01.gif', label: 'Feux d’artifice fête célébration fireworks' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_04.gif/330px-Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_04.gif', label: 'Feux d’artifice fête célébration fireworks' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_06.gif/330px-Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_06.gif', label: 'Feux d’artifice fête célébration fireworks' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Dog_wiggling_tail.gif/330px-Dog_wiggling_tail.gif', label: 'Chien content qui remue la queue dog happy' },
   { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Happy_New_Year%21.gif/330px-Happy_New_Year%21.gif', label: 'Bonne année fête célébration' },
-  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Thumbsup.gif/330px-Thumbsup.gif', label: 'Pouce levé super bravo' },
-  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Wikipedia20_animated_Confetti.gif/330px-Wikipedia20_animated_Confetti.gif', label: 'Confettis fête célébration' },
-  { url: 'https://upload.wikimedia.org/wikipedia/commons/5/51/Conf1921.gif', label: 'Confettis fête célébration' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Thumbsup.gif/330px-Thumbsup.gif', label: 'Pouce levé super bravo thumbs up' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Wikipedia20_animated_Confetti.gif/330px-Wikipedia20_animated_Confetti.gif', label: 'Confettis fête célébration confetti party' },
+  { url: 'https://upload.wikimedia.org/wikipedia/commons/5/51/Conf1921.gif', label: 'Confettis fête célébration confetti party' },
 ]
 
 /** Stickers Twemoji (jsDelivr) : code Unicode → mots-clés FR pour la recherche. */
@@ -153,10 +153,33 @@ export default function EmojiPicker({ onPick, onClose, mode = 'emoji', placement
     () => (allStickers ?? STICKERS).filter((s) => !q || s.names.toLowerCase().includes(q) || s.code.includes(q)),
     [q, allStickers],
   )
-  const visibleGifs = useMemo(
-    () => GIF_ITEMS.filter((g) => !q || g.label.toLowerCase().includes(q)),
-    [q],
-  )
+
+  // GIF : banque servie par /api/gifs (Giphy via la clé serveur, repli
+  // Commons côté serveur, repli local intégré si tout échoue).
+  const [apiGifs, setApiGifs] = useState<Array<{ url: string; label: string }> | null>(null)
+  const [gifLoading, setGifLoading] = useState(false)
+
+  useEffect(() => {
+    if (tab !== 'gif') return
+    let cancelled = false
+    const timer = setTimeout(() => {
+      if (!cancelled) setGifLoading(true)
+      fetch(`/api/gifs?q=${encodeURIComponent(query.trim())}&limit=36`)
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error('gifs'))))
+        .then((data: { items?: Array<{ url: string; label: string }> }) => {
+          if (cancelled) return
+          setApiGifs(Array.isArray(data?.items) && data.items.length > 0 ? data.items : null)
+        })
+        .catch(() => { if (!cancelled) setApiGifs(null) })
+        .finally(() => { if (!cancelled) setGifLoading(false) })
+    }, 320)
+    return () => { cancelled = true; clearTimeout(timer) }
+  }, [tab, query])
+
+  const visibleGifs = useMemo(() => {
+    if (apiGifs) return apiGifs
+    return GIF_ITEMS.filter((g) => !q || g.label.toLowerCase().includes(q))
+  }, [apiGifs, q])
 
   const handleEmojiClick = (data: EmojiClickData) => {
     onPick(data.emoji, 'emoji')
@@ -229,23 +252,47 @@ export default function EmojiPicker({ onPick, onClose, mode = 'emoji', placement
             ) : (
               <div className={styles.empty}>{t('messaging.noResult', 'Aucun résultat')}</div>
             )
-          ) : visibleGifs.length > 0 ? (
-            <div className={styles.gifGrid}>
-              {visibleGifs.map((g, i) => (
-                <button
-                  key={`${g.url}-${i}`}
-                  type="button"
-                  className={styles.gifItem}
-                  onClick={() => pickGif(g.url)}
-                  aria-label={g.label}
-                  title={g.label}
-                >
-                  <img src={g.url} alt={g.label} loading="lazy" draggable={false} />
-                </button>
-              ))}
-            </div>
           ) : (
-            <div className={styles.empty}>{t('messaging.noResult', 'Aucun résultat')}</div>
+            <>
+              <div className={styles.gifChips} role="tablist" aria-label={t('messaging.gifCategories', 'Catégories de GIF')}>
+                {[
+                  { q: '', label: t('messaging.gifChips.trending', 'Tendances') },
+                  { q: 'funny', label: t('messaging.gifChips.funny', 'Drôle') },
+                  { q: 'happy', label: t('messaging.gifChips.joy', 'Joie') },
+                  { q: 'love', label: t('messaging.gifChips.love', 'Amour') },
+                  { q: 'applause', label: t('messaging.gifChips.bravo', 'Bravo') },
+                  { q: 'celebration', label: t('messaging.gifChips.party', 'Fête') },
+                ].map((chip) => (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    className={`${styles.gifChip} ${query.trim() === chip.q ? styles.gifChipOn : ''}`}
+                    aria-pressed={query.trim() === chip.q}
+                    onClick={() => setQuery(chip.q)}
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+              {visibleGifs.length > 0 ? (
+                <div className={styles.gifGrid}>
+                  {visibleGifs.map((g, i) => (
+                    <button
+                      key={`${g.url}-${i}`}
+                      type="button"
+                      className={styles.gifItem}
+                      onClick={() => pickGif(g.url)}
+                      aria-label={g.label}
+                      title={g.label}
+                    >
+                      <img src={g.url} alt={g.label} loading="lazy" draggable={false} />
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className={styles.empty}>{gifLoading ? t('messaging.loading', 'Chargement…') : t('messaging.noResult', 'Aucun résultat')}</div>
+              )}
+            </>
           )}
         </div>
       )}
