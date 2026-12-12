@@ -394,17 +394,18 @@ async function bakeImage(item: MediaSendItem, hd: boolean): Promise<File> {
       const cy = py(np.y)
       const pad = fontSize * 0.32
       const boxW = txt.w ? relW(txt.w) : undefined
-      const maxTextW = boxW ? Math.max(10, boxW - pad * 2) : undefined
-      const words = txt.value.split(/\s+/).filter(Boolean)
+      // Toujours contenu dans la largeur de l’image : le texte se replie
+      // au lieu de déborder (aperçu et fichier exporté restent entiers).
+      const maxTextW = boxW ? Math.max(10, boxW - pad * 2) : Math.max(10, cropW * 0.96 - pad * 2)
       const lines: string[] = []
-      if (maxTextW && words.length > 0) {
+      for (const para of txt.value.split('\n')) {
+        const words = para.split(/\s+/).filter(Boolean)
+        if (words.length === 0) { lines.push(''); continue }
         let line = words[0]
         for (const word of words.slice(1)) {
           if (ctx.measureText(`${line} ${word}`).width > maxTextW) { lines.push(line); line = word } else line = `${line} ${word}`
         }
         lines.push(line)
-      } else {
-        lines.push(...txt.value.split('\n'))
       }
       const lineH = fontSize * 1.28
       const textW = Math.max(...lines.map((l) => ctx.measureText(l).width), 10)
@@ -1344,6 +1345,9 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
               </span>
               {t('messaging.textBackground', 'Arrière-plan')}
             </button>
+            <button type="button" className={styles.doneBtn} onClick={finishTextEditing}>
+              {t('messaging.done', 'Terminé')}
+            </button>
             <button
               type="button"
               className={styles.trashBtn}
@@ -1353,9 +1357,6 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
               title={t('messaging.delete', 'Supprimer')}
             >
               <Trash2 size={20} />
-            </button>
-            <button type="button" className={styles.doneBtn} onClick={finishTextEditing}>
-              {t('messaging.done', 'Terminé')}
             </button>
           </div>
         )}
@@ -1493,7 +1494,9 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
                       fontWeight: f.weight,
                       textAlign: tx.align ?? 'center',
                       width: tx.w ? `${tx.w}%` : undefined,
-                      whiteSpace: tx.w ? 'normal' : 'nowrap',
+                      maxWidth: '96%',
+                      whiteSpace: 'normal',
+                      wordBreak: 'break-word',
                     }}
                     onPointerDown={startDrag('text', tx.id, tx.x, tx.y)}
                     onDoubleClick={(e) => {
@@ -1530,7 +1533,9 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
                   onClick={(e) => {
                     e.stopPropagation()
                     const r = e.currentTarget.getBoundingClientRect()
-                    setTextEmojiPop({ x: r.left + r.width / 2, y: r.top, targetId: emojiAnchorText?.id ?? null })
+                    const cr = canvasRef.current?.getBoundingClientRect()
+                    const centerX = cr ? cr.left + cr.width / 2 : r.left + r.width / 2
+                    setTextEmojiPop({ x: centerX, y: r.top, targetId: emojiAnchorText?.id ?? null })
                   }}
                 >
                   <WhatsAppEmojiIcon />
@@ -1658,8 +1663,9 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
           <div
             className={styles.textEmojiPop}
             style={{
-              left: Math.min(Math.max(textEmojiPop.x - 230, 8), Math.max(8, window.innerWidth - 468)),
-              top: Math.max(8, textEmojiPop.y - 396),
+              left: Math.min(Math.max(textEmojiPop.x - 320, 8), Math.max(8, window.innerWidth - 648)),
+              // Au-dessus de la boîte de texte si la place le permet, sinon juste en dessous du bouton.
+              top: textEmojiPop.y > 470 ? textEmojiPop.y - 452 : textEmojiPop.y + 50,
             }}
           >
             <EmojiPicker
