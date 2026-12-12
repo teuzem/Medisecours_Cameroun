@@ -114,6 +114,28 @@ export function textFontMeta(id?: string) {
   return TEXT_FONTS.find((f) => f.id === id) ?? TEXT_FONTS[0]
 }
 
+/**
+ * Presets d’amélioration de la baguette magique, dans l’ordre WhatsApp
+ * (Aucun, Pop, N&B, Froid, Chrome, Film) plus deux transformations
+ * pertinentes ajoutées : Document (netteté des scans) et Vif.
+ * Chaque preset est une vraie transformation CSS appliquée à l’aperçu
+ * et cuite dans le fichier envoyé.
+ */
+export const FILTER_PRESETS = [
+  { id: 'none', labelKey: 'none', label: 'Aucun', filter: '' },
+  { id: 'pop', labelKey: 'pop', label: 'Pop', filter: 'saturate(1.5) contrast(1.12) brightness(1.05)' },
+  { id: 'nb', labelKey: 'nb', label: 'N&B', filter: 'grayscale(1) contrast(1.08) brightness(1.03)' },
+  { id: 'froid', labelKey: 'cold', label: 'Froid', filter: 'sepia(0.35) hue-rotate(180deg) saturate(0.7) brightness(1.08)' },
+  { id: 'chrome', labelKey: 'chrome', label: 'Chrome', filter: 'contrast(1.18) saturate(0.82) brightness(1.04)' },
+  { id: 'film', labelKey: 'film', label: 'Film', filter: 'sepia(0.55) contrast(1.08) saturate(0.9) brightness(1.0)' },
+  { id: 'document', labelKey: 'document', label: 'Document', filter: 'grayscale(0.55) contrast(1.35) brightness(1.18)' },
+  { id: 'vif', labelKey: 'vivid', label: 'Vif', filter: 'saturate(1.35) contrast(1.18) brightness(1.06)' },
+] as const
+
+export function filterPresetCss(id?: string): string {
+  return FILTER_PRESETS.find((p) => p.id === id)?.filter ?? ''
+}
+
 /** Texte lisible sur un fond de couleur donnée (arrière-plan de texte). */
 function contrastOn(hex: string): string {
   return hex.toLowerCase() === '#ffffff' ? '#111b21' : '#ffffff'
@@ -124,6 +146,8 @@ export type PhotoStroke = { id: string; points: Array<{ x: number; y: number }>;
 export type PhotoEditData = {
   rotation: number
   enhance: boolean
+  /** Preset d’amélioration sélectionné via la baguette magique (voir FILTER_PRESETS). */
+  filter?: string
   pixelate: boolean
   aspect: 'free' | 'square' | 'wide'
   texts: PhotoTextItem[]
@@ -328,9 +352,11 @@ async function bakeImage(item: MediaSendItem, hd: boolean): Promise<File> {
   ctx.save()
   ctx.translate(canvas.width / 2, canvas.height / 2)
   ctx.rotate(((edit?.rotation ?? 0) * Math.PI) / 180)
+  const presetCss = filterPresetCss(edit?.filter)
   ctx.filter = [
-    edit?.enhance ? 'brightness(1.15) contrast(1.12) saturate(1.1)' : '',
-    hd && !edit?.enhance ? 'contrast(1.08) saturate(1.12) brightness(1.02)' : '',
+    presetCss,
+    !presetCss && edit?.enhance ? 'brightness(1.15) contrast(1.12) saturate(1.1)' : '',
+    hd && !edit?.enhance && !presetCss ? 'contrast(1.08) saturate(1.12) brightness(1.02)' : '',
     edit?.pixelate ? 'blur(3px)' : '',
   ].filter(Boolean).join(' ') || 'none'
   ctx.drawImage(bitmap, -sourceW / 2, -sourceH / 2, sourceW, sourceH)
@@ -519,6 +545,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
   const [fontMenuOpen, setFontMenuOpen] = useState(false)
   const [colorMenuOpen, setColorMenuOpen] = useState(false)
   const [customHex, setCustomHex] = useState('#00a884')
+  const [filterBarOpen, setFilterBarOpen] = useState(false)
   const [drawColorMenuOpen, setDrawColorMenuOpen] = useState(false)
   const [drawHex, setDrawHex] = useState('#ff5252')
   const [textEmojiPop, setTextEmojiPop] = useState<null | { x: number; y: number; targetId: string | null }>(null)
@@ -1024,8 +1051,10 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
 
   const filter = useMemo(() => {
     const e = current?.edit
+    const presetCss = filterPresetCss(e?.filter)
     return [
-      e?.enhance ? 'brightness(1.15) contrast(1.12) saturate(1.1)' : '',
+      presetCss,
+      !presetCss && e?.enhance ? 'brightness(1.15) contrast(1.12) saturate(1.1)' : '',
       // Aperçu HD visiblement renforcé dès la sélection dans le popup qualité.
       hd ? 'contrast(1.08) saturate(1.14) brightness(1.03)' : '',
       e?.pixelate ? 'blur(3px)' : '',
@@ -1086,13 +1115,13 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
             <div className={styles.toolSpacer} />
             <div className={`${styles.toolGroup} ${styles.toolGroupMiddle}`}>
               <button type="button" className={styles.iconBtn} title={t('messaging.rotate', 'Pivoter')} aria-label={t('messaging.rotate', 'Pivoter')} onClick={() => updateEdit((e) => ({ ...e, rotation: (e.rotation + 90) % 360 }))}><WhatsAppRotateIcon /></button>
-              <button type="button" className={`${styles.iconBtn} ${edit?.enhance ? styles.toolOn : ''}`} title={t('messaging.enhance', 'Améliorer')} aria-label={t('messaging.enhance', 'Améliorer')} onClick={() => updateEdit((e) => ({ ...e, enhance: !e.enhance }))}><WhatsAppEnhanceIcon /></button>
-              <button type="button" className={`${styles.iconBtn} ${tool === 'draw' ? styles.toolOn : ''}`} title={t('messaging.draw', 'Dessiner')} aria-label={t('messaging.draw', 'Dessiner')} onClick={() => { commitDraftIfNeeded(); setTool(tool === 'draw' ? null : 'draw'); setShowEmoji(null) }}><WhatsAppDrawIcon /></button>
-              <button type="button" className={`${styles.iconBtn} ${tool === 'text' ? styles.toolOn : ''}`} title={t('messaging.addText', 'Ajouter du texte')} aria-label={t('messaging.addText', 'Ajouter du texte')} onClick={() => { if (tool === 'text') { placeTextAtCenter(); } setTool(tool === 'text' ? null : 'text'); setShowEmoji(null) }}><WhatsAppTextIcon /></button>
-              <button type="button" className={`${styles.iconBtn} ${tool === 'shape' ? styles.toolOn : ''}`} title={t('messaging.shapes', 'Formes')} aria-label={t('messaging.shapes', 'Formes')} onClick={() => { commitDraftIfNeeded(); setTool(tool === 'shape' ? null : 'shape'); setShowEmoji(null) }}><WhatsAppShapeIcon /></button>
+              <button type="button" className={`${styles.iconBtn} ${(edit?.filter && edit.filter !== 'none') || edit?.enhance ? styles.toolOn : ''}`} title={t('messaging.enhance', 'Améliorer')} aria-label={t('messaging.enhance', 'Améliorer')} aria-expanded={filterBarOpen} onClick={() => { commitDraftIfNeeded(); setTool(null); setFilterBarOpen((v) => !v); setShowEmoji(null) }}><WhatsAppEnhanceIcon /></button>
+              <button type="button" className={`${styles.iconBtn} ${tool === 'draw' ? styles.toolOn : ''}`} title={t('messaging.draw', 'Dessiner')} aria-label={t('messaging.draw', 'Dessiner')} onClick={() => { commitDraftIfNeeded(); setTool(tool === 'draw' ? null : 'draw'); setShowEmoji(null); setFilterBarOpen(false) }}><WhatsAppDrawIcon /></button>
+              <button type="button" className={`${styles.iconBtn} ${tool === 'text' ? styles.toolOn : ''}`} title={t('messaging.addText', 'Ajouter du texte')} aria-label={t('messaging.addText', 'Ajouter du texte')} onClick={() => { if (tool === 'text') { placeTextAtCenter(); } setTool(tool === 'text' ? null : 'text'); setShowEmoji(null); setFilterBarOpen(false) }}><WhatsAppTextIcon /></button>
+              <button type="button" className={`${styles.iconBtn} ${tool === 'shape' ? styles.toolOn : ''}`} title={t('messaging.shapes', 'Formes')} aria-label={t('messaging.shapes', 'Formes')} onClick={() => { commitDraftIfNeeded(); setTool(tool === 'shape' ? null : 'shape'); setShowEmoji(null); setFilterBarOpen(false) }}><WhatsAppShapeIcon /></button>
               <button type="button" className={`${styles.iconBtn} ${edit?.pixelate ? styles.toolOn : ''}`} title={t('messaging.blur', 'Flouter')} aria-label={t('messaging.blur', 'Flouter')} onClick={() => updateEdit((e) => ({ ...e, pixelate: !e.pixelate }))}><WhatsAppBlurIcon /></button>
-              <button type="button" className={`${styles.iconBtn} ${showEmoji === 'emoji' ? styles.toolOn : ''}`} title={t('messaging.emoji', 'Emoji')} aria-label={t('messaging.emoji', 'Emoji')} onClick={() => { commitDraftIfNeeded(); setShowEmoji(showEmoji === 'emoji' ? null : 'emoji'); setTool(null) }}><WhatsAppEmojiIcon /></button>
-              <button type="button" className={`${styles.iconBtn} ${showEmoji === 'sticker' ? styles.toolOn : ''}`} title={t('messaging.stickers', 'Stickers')} aria-label={t('messaging.stickers', 'Stickers')} onClick={() => { commitDraftIfNeeded(); setShowEmoji(showEmoji === 'sticker' ? null : 'sticker'); setTool(null) }}><WhatsAppStickerIcon /></button>
+              <button type="button" className={`${styles.iconBtn} ${showEmoji === 'emoji' ? styles.toolOn : ''}`} title={t('messaging.emoji', 'Emoji')} aria-label={t('messaging.emoji', 'Emoji')} onClick={() => { commitDraftIfNeeded(); setShowEmoji(showEmoji === 'emoji' ? null : 'emoji'); setTool(null); setFilterBarOpen(false) }}><WhatsAppEmojiIcon /></button>
+              <button type="button" className={`${styles.iconBtn} ${showEmoji === 'sticker' ? styles.toolOn : ''}`} title={t('messaging.stickers', 'Stickers')} aria-label={t('messaging.stickers', 'Stickers')} onClick={() => { commitDraftIfNeeded(); setShowEmoji(showEmoji === 'sticker' ? null : 'sticker'); setTool(null); setFilterBarOpen(false) }}><WhatsAppStickerIcon /></button>
               <span className={styles.hdWrap}>
                 <button
                   type="button"
@@ -1375,6 +1404,33 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
             </div>
             {selectedShape && <button type="button" className={styles.deleteSelectedBtn} onClick={deleteSelected}>{t('messaging.delete', 'Supprimer')}</button>}
             <button type="button" className={styles.doneBtn} onClick={() => setTool(null)}>{t('messaging.done', 'Terminé')}</button>
+          </div>
+        )}
+        {filterBarOpen && !tool && !showEmoji && showTools && (
+          <div className={styles.filterBar} role="radiogroup" aria-label={t('messaging.filters.title', 'Effets')}>
+            {FILTER_PRESETS.map((preset) => {
+              const active = (edit?.filter ?? 'none') === preset.id
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  aria-label={t(`messaging.filters.${preset.labelKey}`, preset.label)}
+                  className={styles.filterThumbWrap}
+                  onClick={() => updateEdit((e) => ({ ...e, filter: preset.id, enhance: false }))}
+                >
+                  <span className={styles.filterThumb}>
+                    <img src={current.url} alt="" draggable={false} style={preset.filter ? { filter: preset.filter } : undefined} />
+                    {active && <span className={styles.filterCheck}><Check size={22} /></span>}
+                  </span>
+                  <span className={`${styles.filterLabel} ${active ? styles.filterLabelOn : ''}`}>
+                    {t(`messaging.filters.${preset.labelKey}`, preset.label)}
+                  </span>
+                </button>
+              )
+            })}
+            <button type="button" className={styles.doneBtn} onClick={() => setFilterBarOpen(false)}>{t('messaging.done', 'Terminé')}</button>
           </div>
         )}
         {(selectedText || selectedSticker || selectedShape) && (

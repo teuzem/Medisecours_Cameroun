@@ -180,6 +180,17 @@
     "textSize": "Taille",
     "textBackground": "Arrière-plan",
     "done": "Terminé",
+    "filters": {
+      "title": "Effets",
+      "none": "Aucun",
+      "pop": "Pop",
+      "nb": "N&B",
+      "cold": "Froid",
+      "chrome": "Chrome",
+      "film": "Film",
+      "document": "Document",
+      "vivid": "Vif"
+    },
     "textInputPlaceholder": "Saisissez du contenu",
     "textFont": "Police du texte",
     "textAlign": "Alignement du texte",

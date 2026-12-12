@@ -180,6 +180,17 @@
     "textSize": "Size",
     "textBackground": "Background",
     "done": "Done",
+    "filters": {
+      "title": "Effects",
+      "none": "None",
+      "pop": "Pop",
+      "nb": "B&W",
+      "cold": "Cold",
+      "chrome": "Chrome",
+      "film": "Film",
+      "document": "Document",
+      "vivid": "Vivid"
+    },
     "textInputPlaceholder": "Type something",
     "textFont": "Text font",
     "textAlign": "Text alignment",
