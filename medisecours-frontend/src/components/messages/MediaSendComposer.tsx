@@ -522,6 +522,22 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
   const [drawHex, setDrawHex] = useState('#ff5252')
   const [textEmojiPop, setTextEmojiPop] = useState<null | { x: number; y: number; targetId: string | null }>(null)
   const editingInputRef = useRef<HTMLInputElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const [stageSize, setStageSize] = useState<{ w: number; h: number } | null>(null)
+  const [naturalSize, setNaturalSize] = useState<{ id: string; w: number; h: number } | null>(null)
+
+  useEffect(() => {
+    const el = stageRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return undefined
+    const measure = () => {
+      const r = el.getBoundingClientRect()
+      if (r.width > 0 && r.height > 0) setStageSize({ w: r.width, h: r.height })
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   const [drawWidth, setDrawWidth] = useState(0.7)
   const [shapeKind, setShapeKind] = useState<PhotoShapeItem['kind']>('rect')
   const [shapeFill, setShapeFill] = useState(false)
@@ -800,7 +816,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
 
   const onCanvasClick = (e: React.MouseEvent) => {
     if (!current?.edit || tool !== 'text' || editingTextId) return
-    if (Date.now() - lastOverlayTapRef.current < 500) return
+    if (e.timeStamp - lastOverlayTapRef.current < 500) return
     if ((e.target as HTMLElement).closest('input, textarea')) return
     if ((e.target as HTMLElement).closest('[class*="textOverlay"], [class*="stickerOverlay"], [class*="shapeHit"]')) return
     const p = point(e as unknown as React.PointerEvent)
@@ -844,11 +860,11 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
     e.stopPropagation()
     const p = point(e)
     dragRef.current = { kind, id, dx: p.x - x, dy: p.y - y }
-    lastOverlayTapRef.current = Date.now()
+    lastOverlayTapRef.current = e.timeStamp
     if (kind === 'text') {
       setSelectedTextId(id); setSelectedStickerId(null); setSelectedShapeId(null)
       // Double-clic manuel : le preventDefault du glisser supprime l’événement dblclick natif.
-      const now = Date.now()
+      const now = e.timeStamp
       const prevTap = lastTextTapRef.current
       if (prevTap.id === id && now - prevTap.at < 450) {
         const tx = current?.edit?.texts.find((txt) => txt.id === id)
@@ -1008,6 +1024,21 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
   if (!current) return null
   const edit = current.edit
   const emojiAnchorText = (editingTextId ? edit?.texts.find((txt) => txt.id === editingTextId) : undefined) ?? selectedText ?? null
+
+  // Boîte d’aperçu calculée : image entière visible, ratio respecté, aucun rognage.
+  const rotationDeg = edit?.rotation ?? 0
+  const rotatedSwap = [90, 270].includes(((rotationDeg % 360) + 360) % 360)
+  const natForCurrent = naturalSize && naturalSize.id === current.id ? naturalSize : null
+  let canvasBoxStyle: React.CSSProperties | undefined
+  if (natForCurrent && stageSize) {
+    const ratio = aspectStyle
+      ? (current.edit?.aspect === 'square' ? 1 : 16 / 9)
+      : (rotatedSwap ? natForCurrent.h / natForCurrent.w : natForCurrent.w / natForCurrent.h)
+    const maxW = Math.min(480, Math.max(240, stageSize.w * 0.62))
+    const maxH = Math.max(180, stageSize.h - 28)
+    const boxW = Math.min(maxW, maxH * ratio)
+    canvasBoxStyle = { width: Math.round(boxW), height: Math.round(boxW / ratio) }
+  }
   const hdCurrent = hdInfo[current.id]
   const hdLongest = hdCurrent ? Math.max(hdCurrent.w, hdCurrent.h) : 0
   const hdScale = hdLongest > 0 ? Math.min(2.5, Math.max(1, 1920 / hdLongest)) : 1
@@ -1341,10 +1372,16 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
           }} onClose={() => setShowEmoji(null)} /></div>
         )}
 
-        <div className={styles.stage}>
+        <div className={styles.stage} ref={stageRef}>
           {current.kind === 'image' && (
-            <div ref={canvasRef} className={styles.canvas} style={aspectStyle} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPointer} onPointerLeave={endPointer} onClick={onCanvasClick}>
-              <img src={current.url} alt={current.name} draggable={false} style={{ transform: `rotate(${edit?.rotation ?? 0}deg)`, filter, ...(aspectStyle ? { width: '100%', height: '100%' } : {}) }} />
+            <div ref={canvasRef} className={styles.canvas} style={{ ...aspectStyle, ...canvasBoxStyle }} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPointer} onPointerLeave={endPointer} onClick={onCanvasClick}>
+              <img
+                src={current.url}
+                alt={current.name}
+                draggable={false}
+                onLoad={(e) => setNaturalSize({ id: current.id, w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
+                style={{ transform: `rotate(${edit?.rotation ?? 0}deg)`, filter, ...(aspectStyle || canvasBoxStyle ? { width: '100%', height: '100%' } : {}) }}
+              />
               <svg className={styles.overlay} viewBox="0 0 100 100" preserveAspectRatio="none">
                 {edit?.strokes.map((s) => <polyline key={s.id} points={s.points.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={s.color} strokeWidth={s.width} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />)}
                 {edit?.shapes.map((s) => {

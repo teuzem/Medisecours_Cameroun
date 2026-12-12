@@ -228,9 +228,9 @@
 
 .canvas {
   position: relative;
-  /* Aperçu contenu : ni trop large ni trop haut, tout visible d’un coup. */
-  max-width: min(460px, 86%);
-  max-height: min(430px, 72%);
+  /* La boîte explicite (calculée en JS) gouverne ; ceci n’est que le repli avant mesure. */
+  max-width: 96%;
+  max-height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;

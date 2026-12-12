@@ -20,14 +20,14 @@ function giphyKey(): string | null {
 }
 
 async function fetchJson(url: string, timeoutMs = 12000): Promise<any | null> {
-  const backoffs = [700, 1800]
+  const backoffs = [600, 1500, 3000]
   for (let attempt = 0; attempt <= backoffs.length; attempt++) {
     try {
-      const r = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), headers: { accept: 'application/json', 'user-agent': 'MediSecoursPlus/1.0 (messaging-gif-proxy)' } })
+      const r = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), headers: { accept: 'application/json', 'user-agent': 'MediSecoursPlus/1.0 (+https://medisecours.batirlepays.com; messaging-gif-proxy)' } })
       if (r.ok) return await r.json().catch(() => null)
       if (r.status !== 429 && r.status < 500) return null
     } catch {
-      // nouvelle tentative ci-dessous (limites transitoires Giphy)
+      // nouvelle tentative ci-dessous (limites transitoires des fournisseurs)
     }
     if (attempt < backoffs.length) await new Promise((resolve) => setTimeout(resolve, backoffs[attempt]))
   }
@@ -54,7 +54,12 @@ async function giphySearch(q: string, limit: number): Promise<GifOut[] | null> {
 }
 
 async function commonsSearch(q: string, limit: number): Promise<GifOut[]> {
-  const term = q.trim() || 'funny animation gif'
+  const first = await commonsSearchTerm(q.trim() || 'funny animation gif', limit)
+  if (first.length > 0) return first
+  return commonsSearchTerm('animation gif', limit)
+}
+
+async function commonsSearchTerm(term: string, limit: number): Promise<GifOut[]> {
   const params = new URLSearchParams({
     action: 'query',
     format: 'json',
@@ -103,8 +108,13 @@ export async function GET(request: NextRequest) {
   // Jamais de mise en cache d’un résultat vide : un échec transitoire
   // (quota, réseau) ne doit pas empoisonner la banque pendant le TTL.
   if (fromCommons.length > 0) cache.set(cacheKey, { at: Date.now(), data: fromCommons })
+  if (fromCommons.length === 0) {
+    // Indisponibilité totale des deux fournisseurs : le client bascule
+    // sur sa banque locale intégrée (jamais d’écran vide).
+    return NextResponse.json({ items: [], source: 'none' }, { status: 503 })
+  }
   return NextResponse.json(
-    { items: fromCommons, source: fromCommons.length > 0 ? 'commons' : 'none' },
+    { items: fromCommons, source: 'commons' },
     { headers: { 'cache-control': 'public, s-maxage=300, stale-while-revalidate=900' } },
   )
 }
