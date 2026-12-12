@@ -16,10 +16,8 @@
   display: flex;
   flex-direction: column;
   background: #fff;
-  /* Défilement libre de tout l’éditeur, même pendant l’édition de texte. */
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #c3ccd1 transparent;
+  /* Tout le canvas tient à l’écran sans défilement (comme WhatsApp). */
+  overflow: hidden;
 }
 
 .docTopBar {
@@ -219,8 +217,8 @@
 
 .stage {
   position: relative;
-  flex: 1 0 auto;
-  min-height: 220px;
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -230,8 +228,9 @@
 
 .canvas {
   position: relative;
-  max-width: min(500px, 88%);
-  max-height: 100%;
+  /* Aperçu contenu : ni trop large ni trop haut, tout visible d’un coup. */
+  max-width: min(460px, 86%);
+  max-height: min(430px, 72%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -890,8 +889,63 @@
   z-index: 65;
 }
 
-.colorPopRow { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
-.colorPopRow input[type="color"] { width: 46px; height: 38px; border: 1px solid #d1d7db; border-radius: 8px; padding: 2px; background: #fff; cursor: pointer; flex-shrink: 0; }
+.colorPopRow { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+
+/* Plan chromatique : teinte en abscisse, blanc → teinte pure → noir en ordonnée. */
+.spectrum {
+  width: 100%;
+  height: 148px;
+  border-radius: 10px;
+  position: relative;
+  cursor: crosshair;
+  touch-action: none;
+  background:
+    linear-gradient(to bottom, #ffffff 0%, rgba(255, 255, 255, 0) 50%),
+    linear-gradient(to top, #000000 0%, rgba(0, 0, 0, 0) 50%),
+    linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+}
+
+.spectrumThumb {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.5px solid #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 4px rgba(0, 0, 0, 0.3);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.colorPopHexDot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #d1d7db;
+  flex-shrink: 0;
+}
+
+.toolBarCenter { justify-content: center; }
+
+.brushSizes { display: inline-flex; align-items: center; gap: 6px; margin-left: 18px; }
+
+.brushDotBtn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  min-width: 34px;
+  min-height: 34px;
+}
+
+.brushDot { display: block; border-radius: 50%; background: #9aa3ab; }
+.brushDotBtn[aria-checked="true"] .brushDot { background: #424242; }
+
+/* Barres d’options sans fond (formes comme texte et dessin). */
+.toolOptionsBare { background: transparent; border-top: none; border-bottom: none; }
 
 .hexInput {
   flex: 1;
@@ -953,6 +1007,8 @@
   position: absolute;
   top: calc(100% + 10px);
   left: 0;
+  max-height: 62dvh;
+  overflow-y: auto;
   width: 300px;
   max-width: calc(100vw - 32px);
   background: #fff;

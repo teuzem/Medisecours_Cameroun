@@ -29,12 +29,86 @@ export type PhotoTextItem = {
 
 /** Polices de l’éditeur WhatsApp : sans, serif, scripts et Oswald. */
 export const TEXT_FONTS = [
+  { id: 'poppins', label: 'Poppins', family: "'Poppins', sans-serif", weight: 600 },
+  { id: 'times', label: 'Times New Roman', family: "'Times New Roman', Times, serif", weight: 600 },
   { id: 'sans', label: 'Sans Serif', family: "system-ui, 'Segoe UI', Roboto, sans-serif", weight: 600 },
   { id: 'serif', label: 'Serif', family: "Georgia, 'Times New Roman', serif", weight: 600 },
   { id: 'norican', label: 'Norican', family: "'Norican', cursive", weight: 400 },
   { id: 'bryndan', label: 'Bryndan Write', family: "'Bryndan Write', cursive", weight: 400 },
   { id: 'oswald', label: 'Oswald', family: "'Oswald', sans-serif", weight: 600 },
 ] as const
+
+function hexToHsv(hex: string): { h: number; s: number; v: number } {
+  const m = /^#?([0-9a-fA-F]{6})$/.exec(hex.trim())
+  if (!m) return { h: 0, s: 0, v: 0.27 }
+  const n = parseInt(m[1], 16)
+  const r = ((n >> 16) & 255) / 255
+  const g = ((n >> 8) & 255) / 255
+  const b = (n & 255) / 255
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const d = max - min
+  let h = 0
+  if (d > 0) {
+    if (max === r) h = ((g - b) / d) % 6
+    else if (max === g) h = (b - r) / d + 2
+    else h = (r - g) / d + 4
+    h *= 60
+    if (h < 0) h += 360
+  }
+  return { h, s: max === 0 ? 0 : d / max, v: max }
+}
+
+function hsvToHex(h: number, s: number, v: number): string {
+  const c = v * s
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1))
+  const mm = v - c
+  let r = 0, g = 0, b = 0
+  if (h < 60) { r = c; g = x } else if (h < 120) { r = x; g = c } else if (h < 180) { g = c; b = x } else if (h < 240) { g = x; b = c } else if (h < 300) { r = x; b = c } else { r = c; b = x }
+  const to = (n: number) => Math.round((n + mm) * 255).toString(16).padStart(2, '0')
+  return `#${to(r)}${to(g)}${to(b)}`
+}
+
+/** Sélecteur chromatique spectral (saturation/luminosité sur spectre de teintes). */
+function ColorSpectrum({ value, onChange }: { value: string; onChange: (hex: string) => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const draggingRef = useRef(false)
+  const hsv = hexToHsv(value)
+  const pickSv = (clientX: number, clientY: number) => {
+    const rect = ref.current?.getBoundingClientRect()
+    if (!rect || rect.width === 0) return
+    const fx = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width))
+    const fy = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height))
+    // x = teinte ; y : blanc en haut, teinte pure au milieu, noir en bas.
+    const s = fy <= 0.5 ? fy * 2 : 1
+    const v = fy <= 0.5 ? 1 : 1 - (fy - 0.5) * 2
+    onChange(hsvToHex(fx * 360, s, v))
+  }
+  return (
+    <div
+      ref={ref}
+      className={styles.spectrum}
+      role="slider"
+      aria-label="Spectre de couleurs"
+      aria-valuemin={0}
+      aria-valuemax={360}
+      aria-valuenow={Math.round(hsv.h)}
+      onPointerDown={(e) => { draggingRef.current = true; (e.target as HTMLElement).setPointerCapture?.(e.pointerId); pickSv(e.clientX, e.clientY) }}
+      onPointerMove={(e) => { if (draggingRef.current) pickSv(e.clientX, e.clientY) }}
+      onPointerUp={() => { draggingRef.current = false }}
+    >
+      <span
+        className={styles.spectrumThumb}
+        style={{
+          left: `${(hsv.h / 360) * 100}%`,
+          top: `${(hsv.s < 1 ? hsv.s / 2 : 1 - hsv.v / 2) * 100}%`,
+          background: value,
+        }}
+        aria-hidden="true"
+      />
+    </div>
+  )
+}
 
 export function textFontMeta(id?: string) {
   return TEXT_FONTS.find((f) => f.id === id) ?? TEXT_FONTS[0]
@@ -444,6 +518,8 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
   const [fontMenuOpen, setFontMenuOpen] = useState(false)
   const [colorMenuOpen, setColorMenuOpen] = useState(false)
   const [customHex, setCustomHex] = useState('#00a884')
+  const [drawColorMenuOpen, setDrawColorMenuOpen] = useState(false)
+  const [drawHex, setDrawHex] = useState('#ff5252')
   const [drawWidth, setDrawWidth] = useState(0.7)
   const [shapeKind, setShapeKind] = useState<PhotoShapeItem['kind']>('rect')
   const [shapeFill, setShapeFill] = useState(false)
@@ -1024,13 +1100,77 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
         )}
 
         {tool === 'draw' && showTools && (
-          <div className={styles.toolOptions} aria-label={t('messaging.toolOptions', 'Options de dessin')}>
+          <div className={`${styles.textBar} ${styles.toolBarCenter}`} aria-label={t('messaging.toolOptions', 'Options de dessin')}>
             <div className={styles.colorRow}>
               {DRAW_COLORS.map((color) => (
-                <button key={color} type="button" className={`${styles.colorDot} ${drawColor === color ? styles.colorDotOn : ''}`} style={{ background: color }} onClick={() => setDrawColor(color)} aria-label={color} />
+                <button
+                  key={color}
+                  type="button"
+                  className={`${styles.colorDot} ${drawColor === color ? styles.colorDotOn : ''}`}
+                  style={{ background: color }}
+                  onClick={() => { setDrawColor(color); setDrawHex(color) }}
+                  aria-label={color}
+                  aria-pressed={drawColor === color}
+                />
               ))}
             </div>
-            <label>{t('messaging.thickness', 'Épaisseur')}<input type="range" min="0.25" max="2.2" step="0.1" value={drawWidth} onChange={(e) => setDrawWidth(Number(e.target.value))} /></label>
+            <span className={styles.colorExpandWrap}>
+              <button
+                type="button"
+                className={styles.chevronBtn}
+                aria-expanded={drawColorMenuOpen}
+                aria-label={t('messaging.customColor', 'Couleur personnalisée')}
+                title={t('messaging.customColor', 'Couleur personnalisée')}
+                onClick={() => setDrawColorMenuOpen((v) => !v)}
+              >
+                {drawColorMenuOpen ? <ChevronDown size={20} /> : <ChevronUp size={20} />}
+              </button>
+              {drawColorMenuOpen && (
+                <div className={styles.colorPop} role="dialog" aria-label={t('messaging.customColor', 'Couleur personnalisée')}>
+                  <ColorSpectrum value={drawColor} onChange={(hex) => { setDrawColor(hex); setDrawHex(hex) }} />
+                  <div className={styles.colorPopRow}>
+                    <span className={styles.colorPopHexDot} style={{ background: drawColor }} aria-hidden="true" />
+                    <input
+                      className={styles.hexInput}
+                      value={drawHex}
+                      onChange={(e) => setDrawHex(e.target.value)}
+                      aria-label={t('messaging.hexCode', 'Code hexadécimal')}
+                      spellCheck={false}
+                    />
+                    <button
+                      type="button"
+                      className={styles.hexApply}
+                      onClick={() => {
+                        if (/^#[0-9a-fA-F]{6}$/.test(drawHex)) setDrawColor(drawHex)
+                        setDrawColorMenuOpen(false)
+                      }}
+                    >
+                      OK
+                    </button>
+                  </div>
+                </div>
+              )}
+            </span>
+            <div className={styles.brushSizes} role="radiogroup" aria-label={t('messaging.thickness', 'Épaisseur')}>
+              {[
+                { w: 0.4, px: 7 },
+                { w: 0.9, px: 11 },
+                { w: 1.5, px: 16 },
+                { w: 2.2, px: 22 },
+              ].map(({ w, px }) => (
+                <button
+                  key={w}
+                  type="button"
+                  role="radio"
+                  aria-checked={drawWidth === w}
+                  aria-label={`${t('messaging.thickness', 'Épaisseur')} ${w}`}
+                  className={styles.brushDotBtn}
+                  onClick={() => setDrawWidth(w)}
+                >
+                  <span className={styles.brushDot} style={{ width: px, height: px }} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
           </div>
         )}
         {tool === 'text' && showTools && (
@@ -1061,13 +1201,9 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
               </button>
               {colorMenuOpen && (
                 <div className={styles.colorPop} role="dialog" aria-label={t('messaging.customColor', 'Couleur personnalisée')}>
+                  <ColorSpectrum value={selectedText?.color ?? textColor} onChange={(hex) => applyTextColor(hex)} />
                   <div className={styles.colorPopRow}>
-                    <input
-                      type="color"
-                      value={customHex}
-                      onChange={(e) => setCustomHex(e.target.value)}
-                      aria-label={t('messaging.customColor', 'Couleur personnalisée')}
-                    />
+                    <span className={styles.colorPopHexDot} style={{ background: selectedText?.color ?? textColor }} aria-hidden="true" />
                     <input
                       className={styles.hexInput}
                       value={customHex}
@@ -1085,17 +1221,6 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
                     >
                       OK
                     </button>
-                  </div>
-                  <div className={styles.colorPopGrid}>
-                    {DRAW_COLORS.map((color) => (
-                      <button
-                        key={color}
-                        type="button"
-                        style={{ background: color }}
-                        aria-label={color}
-                        onClick={() => { applyTextColor(color); setColorMenuOpen(false) }}
-                      />
-                    ))}
                   </div>
                 </div>
               )}
@@ -1125,6 +1250,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
                       onClick={() => {
                         setTextFont(f.id)
                         if (selectedText) updateEdit((ed) => ({ ...ed, texts: ed.texts.map((txt) => txt.id === selectedText.id ? { ...txt, font: f.id } : txt) }))
+                        setFontMenuOpen(false)
                       }}
                     >
                       <span>{f.label}</span>
@@ -1180,7 +1306,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
           </div>
         )}
         {tool === 'shape' && showTools && (
-          <div className={styles.toolOptions}>
+          <div className={`${styles.toolOptions} ${styles.toolOptionsBare}`}>
             <div className={styles.shapeRow} role="radiogroup" aria-label={t('messaging.shapes', 'Formes')}>
               {(['rect', 'circle', 'line', 'arrow'] as const).map((kind) => (
                 <button key={kind} type="button" className={`${styles.shapeBtn} ${shapeKind === kind ? styles.shapeBtnOn : ''}`} onClick={() => setShapeKind(kind)} aria-label={kind} aria-pressed={shapeKind === kind}><ShapeGlyph kind={kind} /></button>
@@ -1224,7 +1350,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
                 })}
               </svg>
               {(tool === 'text' || editingTextId) && (
-                <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bryndan+Write&family=Norican&family=Oswald:wght@500;600;700&display=swap" />
+                <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bryndan+Write&family=Norican&family=Oswald:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" />
               )}
               {tool === 'text' && !editingTextId && !selectedText && (
                 <input
