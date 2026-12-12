@@ -203,12 +203,13 @@
 
 .gifItem {
   border: none;
-  background: transparent;
+  background: #f0f2f5;
   cursor: pointer;
   padding: 0;
   border-radius: 10px;
   overflow: hidden;
+  height: 140px;
 }
 
 .gifItem:hover { opacity: 0.85; }
-.gifItem img { width: 100%; height: auto; display: block; pointer-events: none; }
+.gifItem img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }

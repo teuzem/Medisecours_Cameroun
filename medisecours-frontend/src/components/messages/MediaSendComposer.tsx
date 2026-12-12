@@ -226,7 +226,11 @@ async function bakeImage(item: MediaSendItem, hd: boolean): Promise<File> {
   ctx.save()
   ctx.translate(canvas.width / 2, canvas.height / 2)
   ctx.rotate(((edit?.rotation ?? 0) * Math.PI) / 180)
-  ctx.filter = [edit?.enhance ? 'brightness(1.15) contrast(1.12) saturate(1.1)' : '', edit?.pixelate ? 'blur(3px)' : ''].filter(Boolean).join(' ') || 'none'
+  ctx.filter = [
+    edit?.enhance ? 'brightness(1.15) contrast(1.12) saturate(1.1)' : '',
+    hd && !edit?.enhance ? 'contrast(1.08) saturate(1.12) brightness(1.02)' : '',
+    edit?.pixelate ? 'blur(3px)' : '',
+  ].filter(Boolean).join(' ') || 'none'
   ctx.drawImage(bitmap, -sourceW / 2, -sourceH / 2, sourceW, sourceH)
   ctx.restore()
   ctx.filter = 'none'
@@ -789,7 +793,7 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
               </span>
             </div>
             <div className={styles.toolSpacer} />
-            <div className={styles.toolGroup}>
+            <div className={`${styles.toolGroup} ${styles.toolGroupRight}`}>
               <button type="button" className={styles.iconBtn} title={t('messaging.duplicate', 'Dupliquer')} aria-label={t('messaging.duplicate', 'Dupliquer')} onClick={duplicate}><Copy size={20} /></button>
               <a className={`${styles.iconBtn} ${styles.downloadBtn}`} href={current.url} download={current.name} title={t('messaging.download', 'Télécharger')} aria-label={t('messaging.download', 'Télécharger')}><WhatsAppDownloadIcon /></a>
             </div>
@@ -984,6 +988,7 @@ export default function MediaSendComposer({ files, kind = 'media', onClose, onSe
             </button>
             <button type="button" className={styles.sendBtn} onClick={() => void sendNow()} disabled={busy} aria-label={t('messaging.send', 'Envoyer')}>
               {busy ? <Loader2 size={25} className={styles.spin} /> : <Send size={25} />}
+              {items.length > 1 && <span className={styles.sendBadge} aria-hidden="true">{items.length}</span>}
             </button>
           </div>
         </div>

@@ -100,6 +100,9 @@
 /* Les deux inter-blocs partagent l’espace libre à égalité. */
 .toolSpacer { flex: 1 1 auto; min-width: 10px; }
 
+/* Couple dupliquer/télécharger : petit espacement entre les deux jumeaux. */
+.toolGroupRight { gap: 10px; }
+
 /* Popup de qualité HD, ancré sous l’icône HD (comme WhatsApp). */
 .hdWrap { position: relative; display: inline-flex; flex-shrink: 0; }
 .hdBlurred { opacity: 0.45; filter: grayscale(0.7); }
@@ -589,6 +592,7 @@
 .scheduleBtn:hover { background: #f0f2f5; }
 
 .sendBtn {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -601,6 +605,27 @@
   cursor: pointer;
   box-shadow: 0 3px 10px rgba(0, 168, 132, 0.32);
   flex-shrink: 0;
+}
+
+/* Compteur de médias à envoyer, pastille blanche en haut à droite. */
+.sendBadge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 23px;
+  height: 23px;
+  padding: 0 6px;
+  border-radius: 12px;
+  background: #fff;
+  color: #111b21;
+  border: 1px solid #e9edef;
+  box-shadow: 0 1px 4px rgba(11, 20, 26, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .sendBtn:hover:not(:disabled) { background: #019369; }

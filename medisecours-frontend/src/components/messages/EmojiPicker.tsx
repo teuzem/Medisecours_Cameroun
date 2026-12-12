@@ -18,20 +18,37 @@ import styles from './EmojiPicker.module.css'
 
 export type PickKind = 'emoji' | 'gif' | 'sticker'
 
-/** GIF publics Giphy : diffusés par leur CDN, sans clé d'API requise. */
-const GIF_ITEMS = [
-  { gifId: '3o7abKhOpu0NwenH3O', label: 'Oui' },
-  { gifId: '26FLdmIp6wJr91JAI', label: 'Super' },
-  { gifId: 'gPhN8h25PBpTM', label: 'Bravo' },
-  { gifId: 'd5HtyLodzPhdG', label: 'Merci' },
-  { gifId: '3o6Zs9Isk6bcU', label: 'Joie' },
-  { gifId: '3o7TKMt1VVNkHV2PaE', label: 'Félicitations' },
-  { gifId: '3o85xIO33l7RlmLR4I', label: 'Danser' },
-  { gifId: '3o7qE1YN7aBOFPRw8E', label: 'Applaudissements' },
-  { gifId: 'l0HlNQ03J5JxX6sI0', label: 'Cool' },
-  { gifId: 'xT9IgG38g9cSbtwuji', label: 'Fier' },
-  { gifId: '26FLdmIp6wJr91JAI', label: 'Génial' },
-  { gifId: '3o7abKhOpu0NwenH3O', label: 'Parfait' },
+/**
+ * Banque GIF vérifiée un par un (chaque URL répond en image/gif) :
+ * réactions Giphy encore actives + animations libres Wikimedia Commons.
+ * Les anciens identifiants morts (404) ont été retirés.
+ */
+const GIF_ITEMS: Array<{ url: string; label: string }> = [
+  { url: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif', label: 'Oui parfait' },
+  { url: 'https://media.giphy.com/media/26FLdmIp6wJr91JAI/giphy.gif', label: 'Super génial' },
+  { url: 'https://media.giphy.com/media/3o7TKMt1VVNkHV2PaE/giphy.gif', label: 'Félicitations bravo fête' },
+  { url: 'https://media.giphy.com/media/3o85xIO33l7RlmLR4I/giphy.gif', label: 'Danser joie fête' },
+  { url: 'https://media.giphy.com/media/3o7qE1YN7aBOFPRw8E/giphy.gif', label: 'Applaudissements bravo' },
+  { url: 'https://media.giphy.com/media/1d7F9xyq6j7C1ojbC5/giphy.gif', label: 'Merci' },
+  { url: 'https://media.giphy.com/media/aVgaFxzKX9E64/giphy.gif', label: 'Merci' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Cat_funny_gif.gif/330px-Cat_funny_gif.gif', label: 'Chat drôle marrant' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Wedding_dance_animation_during_a_performance_at_Skansen.gif/330px-Wedding_dance_animation_during_a_performance_at_Skansen.gif', label: 'Danser mariage fête' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Skipping_rope_dance_2021-02-09.gif/330px-Skipping_rope_dance_2021-02-09.gif', label: 'Danser corde sauter' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Scratch_BG_hearth-shape-drawing-1.gif/330px-Scratch_BG_hearth-shape-drawing-1.gif', label: 'Cœur dessin amour' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Greek-russian-heart-animated.gif/330px-Greek-russian-heart-animated.gif', label: 'Cœur animé amour' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/3D-british-heart-animated.gif/330px-3D-british-heart-animated.gif', label: 'Cœur 3D amour' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Austrian-heart-jumping.gif/330px-Austrian-heart-jumping.gif', label: 'Cœur qui saute amour' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/British-heart-jumping.gif/330px-British-heart-jumping.gif', label: 'Cœur qui saute amour' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Animated_Fireworks.gif/330px-Animated_Fireworks.gif', label: 'Feux d’artifice fête célébration' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_02.gif/330px-Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_02.gif', label: 'Feux d’artifice fête célébration' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_01.gif/330px-Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_01.gif', label: 'Feux d’artifice fête célébration' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_04.gif/330px-Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_04.gif', label: 'Feux d’artifice fête célébration' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_06.gif/330px-Fogos_artificiais_-_Fuegos_artificiales_-_Fireworks_-_Santa_Minia_2014_-_Brion_-_Animacion_-_06.gif', label: 'Feux d’artifice fête célébration' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Dog_wiggling_tail.gif/330px-Dog_wiggling_tail.gif', label: 'Chien content qui remue la queue' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Happy_New_Year%21.gif/330px-Happy_New_Year%21.gif', label: 'Bonne année fête célébration' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Thumbsup.gif/330px-Thumbsup.gif', label: 'Pouce levé super bravo' },
+  { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Wikipedia20_animated_Confetti.gif/330px-Wikipedia20_animated_Confetti.gif', label: 'Confettis fête célébration' },
+  { url: 'https://upload.wikimedia.org/wikipedia/commons/5/51/Conf1921.gif', label: 'Confettis fête célébration' },
 ]
 
 /** Stickers Twemoji (jsDelivr) : code Unicode → mots-clés FR pour la recherche. */
@@ -151,8 +168,8 @@ export default function EmojiPicker({ onPick, onClose, mode = 'emoji', placement
     onClose()
   }
 
-  const pickGif = (gifId: string) => {
-    onPick(`https://media.giphy.com/media/${gifId}/giphy.gif`, 'gif')
+  const pickGif = (url: string) => {
+    onPick(url, 'gif')
     onClose()
   }
 
@@ -216,14 +233,14 @@ export default function EmojiPicker({ onPick, onClose, mode = 'emoji', placement
             <div className={styles.gifGrid}>
               {visibleGifs.map((g, i) => (
                 <button
-                  key={`${g.gifId}-${i}`}
+                  key={`${g.url}-${i}`}
                   type="button"
                   className={styles.gifItem}
-                  onClick={() => pickGif(g.gifId)}
+                  onClick={() => pickGif(g.url)}
                   aria-label={g.label}
                   title={g.label}
                 >
-                  <img src={`https://media.giphy.com/media/${g.gifId}/giphy.gif`} alt={g.label} loading="lazy" draggable={false} />
+                  <img src={g.url} alt={g.label} loading="lazy" draggable={false} />
                 </button>
               ))}
             </div>
