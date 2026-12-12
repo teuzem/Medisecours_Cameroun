@@ -508,7 +508,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
   const [tool, setTool] = useState<'draw' | 'text' | 'shape' | null>(null)
   const [textValue, setTextValue] = useState('')
   const [textColor, setTextColor] = useState('#ffffff')
-  const [textSize, setTextSize] = useState(7)
+  const [textSize, setTextSize] = useState(4.2)
   const [drawColor, setDrawColor] = useState('#ff5252')
   const [textFont, setTextFont] = useState<string>('sans')
   const [textAlign, setTextAlign] = useState<'left' | 'center' | 'right'>('center')
@@ -520,6 +520,8 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
   const [customHex, setCustomHex] = useState('#00a884')
   const [drawColorMenuOpen, setDrawColorMenuOpen] = useState(false)
   const [drawHex, setDrawHex] = useState('#ff5252')
+  const [textEmojiPop, setTextEmojiPop] = useState<null | { x: number; y: number; targetId: string | null }>(null)
+  const editingInputRef = useRef<HTMLInputElement>(null)
   const [drawWidth, setDrawWidth] = useState(0.7)
   const [shapeKind, setShapeKind] = useState<PhotoShapeItem['kind']>('rect')
   const [shapeFill, setShapeFill] = useState(false)
@@ -798,6 +800,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
 
   const onCanvasClick = (e: React.MouseEvent) => {
     if (!current?.edit || tool !== 'text' || editingTextId) return
+    if (Date.now() - lastOverlayTapRef.current < 500) return
     if ((e.target as HTMLElement).closest('input, textarea')) return
     if ((e.target as HTMLElement).closest('[class*="textOverlay"], [class*="stickerOverlay"], [class*="shapeHit"]')) return
     const p = point(e as unknown as React.PointerEvent)
@@ -834,12 +837,14 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
   }
 
   const lastTextTapRef = useRef<{ id: string; at: number }>({ id: '', at: 0 })
+  const lastOverlayTapRef = useRef<number>(0)
 
   const startDrag = (kind: 'text' | 'sticker' | 'shape', id: string, x: number, y: number) => (e: React.PointerEvent) => {
     e.preventDefault()
     e.stopPropagation()
     const p = point(e)
     dragRef.current = { kind, id, dx: p.x - x, dy: p.y - y }
+    lastOverlayTapRef.current = Date.now()
     if (kind === 'text') {
       setSelectedTextId(id); setSelectedStickerId(null); setSelectedShapeId(null)
       // Double-clic manuel : le preventDefault du glisser supprime l’événement dblclick natif.
@@ -1002,6 +1007,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
 
   if (!current) return null
   const edit = current.edit
+  const emojiAnchorText = (editingTextId ? edit?.texts.find((txt) => txt.id === editingTextId) : undefined) ?? selectedText ?? null
   const hdCurrent = hdInfo[current.id]
   const hdLongest = hdCurrent ? Math.max(hdCurrent.w, hdCurrent.h) : 0
   const hdScale = hdLongest > 0 ? Math.min(2.5, Math.max(1, 1920 / hdLongest)) : 1
@@ -1246,7 +1252,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
                       role="menuitemradio"
                       aria-checked={(selectedText?.font ?? textFont) === f.id}
                       className={styles.fontMenuItem}
-                      style={{ fontFamily: f.family, fontWeight: f.weight }}
+                      style={{ fontFamily: f.family, fontWeight: f.id === 'oswald' ? 600 : 400 }}
                       onClick={() => {
                         setTextFont(f.id)
                         if (selectedText) updateEdit((ed) => ({ ...ed, texts: ed.texts.map((txt) => txt.id === selectedText.id ? { ...txt, font: f.id } : txt) }))
@@ -1370,7 +1376,8 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
                     left: '50%', top: '45%',
                     fontFamily: textFontMeta(textFont).family,
                     fontWeight: textFontMeta(textFont).weight,
-                    color: textBgOn ? contrastOn(textColor) : textColor,
+                    fontSize: `${clamp(textSize * 4.2, 12, 64)}px`,
+                    color: textBgOn ? contrastOn(textColor) : (textColor === '#ffffff' ? '#111b21' : textColor),
                     background: textBgOn ? textColor : '#fff',
                     textAlign,
                   }}
@@ -1382,6 +1389,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
                   return (
                     <input
                       key={tx.id}
+                      ref={editingInputRef}
                       autoFocus
                       className={styles.inlineTextInput}
                       value={editingValue}
@@ -1390,7 +1398,11 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
                         if (e.key === 'Enter') { e.preventDefault(); commitEditingText() }
                         if (e.key === 'Escape') { setEditingTextId(null); setEditingValue('') }
                       }}
-                      onBlur={commitEditingText}
+                      onBlur={(e) => {
+                        // Ne pas fermer l’édition quand le focus part vers le sélecteur emoji du texte.
+                        if ((e.relatedTarget as HTMLElement | null)?.closest('[class*="textEmojiPop"]')) return
+                        commitEditingText()
+                      }}
                       onPointerDown={(e) => e.stopPropagation()}
                       onClick={(e) => e.stopPropagation()}
                       onDoubleClick={(e) => e.stopPropagation()}
@@ -1400,7 +1412,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
                         fontFamily: f.family, fontWeight: f.weight,
                         fontSize: `${clamp(tx.size * 4.2, 12, 64)}px`,
                         textAlign: tx.align ?? 'center',
-                        color: tx.bgOn ? contrastOn(tx.color) : tx.color,
+                        color: tx.bgOn ? contrastOn(tx.color) : (tx.color === '#ffffff' ? '#111b21' : tx.color),
                         background: tx.bgOn ? tx.color : '#fff',
                         width: tx.w ? `${tx.w}%` : undefined,
                       }}
@@ -1442,11 +1454,29 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
                       { dir: 'sw', cls: styles.chSW },
                       { dir: 'se', cls: styles.chSE },
                     ] as const).map(({ dir, cls }) => (
-                      <i key={dir} className={`${styles.cornerHandle} ${cls}`} onPointerDown={startResize('text', tx.id, dir)} aria-hidden="true" />
+                      <i key={dir} className={`${styles.cornerHandle} ${cls}`} onPointerDown={startResize('text', tx.id, dir)} onClick={(e) => e.stopPropagation()} aria-hidden="true" />
                     ))}
                   </span>
                 )
               })}
+              {tool === 'text' && showTools && (
+                <button
+                  type="button"
+                  className={styles.textEmojiBtn}
+                  style={{ left: `${emojiAnchorText?.x ?? 50}%`, top: `${emojiAnchorText?.y ?? 45}%` }}
+                  aria-label={t('messaging.emoji', 'Emoji')}
+                  title={t('messaging.emoji', 'Emoji')}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    const r = e.currentTarget.getBoundingClientRect()
+                    setTextEmojiPop({ x: r.left + r.width / 2, y: r.top, targetId: emojiAnchorText?.id ?? null })
+                  }}
+                >
+                  <WhatsAppEmojiIcon />
+                </button>
+              )}
               {edit?.emojis.map((st) => (
                 <span
                   key={st.id}
@@ -1562,6 +1592,41 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
           </div>
         </div>
       </div>
+
+      {textEmojiPop && (
+        <>
+          <div className={styles.textEmojiBackdrop} onClick={() => setTextEmojiPop(null)} aria-hidden="true" />
+          <div
+            className={styles.textEmojiPop}
+            style={{
+              left: Math.min(Math.max(textEmojiPop.x - 230, 8), Math.max(8, window.innerWidth - 468)),
+              top: Math.max(8, textEmojiPop.y - 396),
+            }}
+          >
+            <EmojiPicker
+              placement="inline"
+              mode="emoji"
+              onPick={(value, kind) => {
+                if (kind === 'emoji') {
+                  if (textEmojiPop.targetId) {
+                    if (textEmojiPop.targetId === editingTextId) {
+                      setEditingValue((v) => v + value)
+                      setTimeout(() => editingInputRef.current?.focus(), 0)
+                    } else updateEdit((ed) => ({ ...ed, texts: ed.texts.map((txt) => txt.id === textEmojiPop.targetId ? { ...txt, value: txt.value + value } : txt) }))
+                  } else {
+                    setTextValue((v) => v + value)
+                  }
+                } else {
+                  const anchor = textEmojiPop.targetId ? current?.edit?.texts.find((txt) => txt.id === textEmojiPop.targetId) : undefined
+                  updateEdit((ed) => ({ ...ed, emojis: [...ed.emojis, { id: uid(), x: anchor?.x ?? 50, y: anchor?.y ?? 45, value, kind: 'sticker', size: 9 }] }))
+                }
+                setTextEmojiPop(null)
+              }}
+              onClose={() => setTextEmojiPop(null)}
+            />
+          </div>
+        </>
+      )}
 
       {hdAlert && (
         <div className={styles.hdAlertBackdrop} onClick={() => setHdAlert(null)}>

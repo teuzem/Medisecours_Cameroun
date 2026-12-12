@@ -1007,9 +1007,7 @@
   position: absolute;
   top: calc(100% + 10px);
   left: 0;
-  max-height: 62dvh;
-  overflow-y: auto;
-  width: 300px;
+  width: 280px;
   max-width: calc(100vw - 32px);
   background: #fff;
   border-radius: 16px;
@@ -1023,11 +1021,12 @@
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  padding: 10px 22px;
+  padding: 6px 20px;
   background: none;
   border: none;
   cursor: pointer;
-  font-size: 19px;
+  font-size: 15px;
+  line-height: 1.35;
   color: #111b21;
   text-align: left;
   font-family: inherit;
@@ -1094,6 +1093,29 @@
 
 .trashBtn:disabled { opacity: 0.35; cursor: default; }
 .trashBtn:not(:disabled):hover { color: #b42318; }
+
+/* Bouton emoji juste au-dessus de la boîte de texte (comme sur WhatsApp). */
+.textEmojiBtn {
+  position: absolute;
+  transform: translate(-50%, -165%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid #e9edef;
+  box-shadow: 0 2px 8px rgba(11, 20, 26, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 9;
+  color: #111b21;
+  padding: 0;
+}
+
+.textEmojiBtn:hover { background: #f5f6f6; }
+.textEmojiBackdrop { position: fixed; inset: 0; z-index: 79; }
+.textEmojiPop { position: fixed; z-index: 80; }
 
 @media (max-width: 700px) {
   .topBar { padding: 6px 12px 2px; }
