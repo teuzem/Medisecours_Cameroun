@@ -451,6 +451,23 @@
 
 .captionEmojiBtn:hover { background: #e9edef; color: #111b21; }
 
+/* Croix noire d’effacement de la légende, à côté de l’emoji. */
+.captionClearBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #111b21;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.captionClearBtn:hover { background: #e9edef; }
+
 .captionEmoji {
   position: absolute;
   z-index: 40;

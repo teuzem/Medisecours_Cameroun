@@ -38,6 +38,13 @@
 }
 .button:hover { background: #f0f2f5; color: #111b21; }
 
+/* Format actif sur la sélection : fond vert fin, comme sur WhatsApp. */
+.buttonOn { background: #d9fdd3; color: #111b21; }
+.buttonOn:hover { background: #c9f7bf; color: #111b21; }
+
+.button:disabled { opacity: 0.35; cursor: default; color: #8696a0; }
+.button:disabled:hover { background: transparent; }
+
 @media (max-width: 700px) {
   .toolbar { bottom: 58px; padding: 5px 8px; gap: 0; }
   .button { width: 30px; height: 30px; }

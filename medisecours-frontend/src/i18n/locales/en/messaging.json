@@ -180,6 +180,7 @@
     "textSize": "Size",
     "textBackground": "Background",
     "done": "Done",
+    "clearCaption": "Clear caption",
     "filters": {
       "title": "Effects",
       "none": "None",

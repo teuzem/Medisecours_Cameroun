@@ -35,6 +35,20 @@ export default function FormatToolbar({ draft, start, end, onApply, inline = fal
 }) {
   const { t } = useTranslation()
 
+  // Format actif sur la sélection : marqueurs autour ou juste à l’extérieur du texte sélectionné.
+  const isActive = (kind: FormatKind): boolean => {
+    const token = INLINE[kind]
+    if (!token) return false
+    const selected = draft.slice(start, end)
+    if (selected.length > token.length * 2 && selected.startsWith(token) && selected.endsWith(token)) return true
+    // Marqueurs possiblement imbriqués autour de la sélection (ex. **_texte_**).
+    const preRun = draft.slice(0, start).match(/(?:\*\*|~~|_|`)+$/)?.[0] ?? ''
+    const sufRun = draft.slice(end).match(/^(?:\*\*|~~|_|`)+/)?.[0] ?? ''
+    return preRun.includes(token) && sufRun.includes(token)
+  }
+
+  const codeActive = isActive('code')
+
   const apply = (kind: FormatKind) => {
     const token = INLINE[kind]
     if (token) {
@@ -89,18 +103,25 @@ export default function FormatToolbar({ draft, start, end, onApply, inline = fal
 
   return (
     <div className={`${styles.toolbar} ${inline ? styles.toolbarInline : ''}`} onMouseDown={(event) => event.preventDefault()}>
-      {BUTTONS.map(({ kind, icon: Icon, key }) => (
-        <button
-          key={kind}
-          type="button"
-          className={styles.button}
-          title={t(key)}
-          aria-label={t(key)}
-          onClick={() => apply(kind)}
-        >
-          <Icon size={17} strokeWidth={2.5} />
-        </button>
-      ))}
+      {BUTTONS.map(({ kind, icon: Icon, key }) => {
+        const active = isActive(kind)
+        // Le code (monospace) exclut gras et italique, comme sur WhatsApp.
+        const disabledByCode = codeActive && (kind === 'bold' || kind === 'italic')
+        return (
+          <button
+            key={kind}
+            type="button"
+            className={`${styles.button} ${active ? styles.buttonOn : ''}`}
+            title={t(key)}
+            aria-label={t(key)}
+            aria-pressed={active}
+            disabled={disabledByCode}
+            onClick={() => apply(kind)}
+          >
+            <Icon size={17} strokeWidth={2.5} />
+          </button>
+        )
+      })}
     </div>
   )
 }

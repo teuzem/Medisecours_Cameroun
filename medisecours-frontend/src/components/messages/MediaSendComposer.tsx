@@ -1697,6 +1697,17 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
               else updateEdit((ed) => ({ ...ed, emojis: [...ed.emojis, { id: uid(), x: 50, y: 50, value, kind: 'sticker', size: 9 }] }))
               setShowEmoji(null)
             }} onClose={() => setShowEmoji(null)} /></div>}
+            {caption.length > 0 && (
+              <button
+                type="button"
+                className={styles.captionClearBtn}
+                onClick={() => { setCaption(''); setCapSel(null); captionRef.current?.focus() }}
+                aria-label={t('messaging.clearCaption', 'Effacer la légende')}
+                title={t('messaging.clearCaption', 'Effacer la légende')}
+              >
+                <X size={18} strokeWidth={2.4} />
+              </button>
+            )}
             <button type="button" className={styles.captionEmojiBtn} onClick={() => setShowEmoji(showEmoji === 'caption' ? null : 'caption')} aria-label={t('messaging.emoji', 'Emoji')}><WhatsAppEmojiIcon /></button>
           </div>
           {canViewOnce && (

@@ -180,6 +180,7 @@
     "textSize": "Taille",
     "textBackground": "Arrière-plan",
     "done": "Terminé",
+    "clearCaption": "Effacer la légende",
     "filters": {
       "title": "Effets",
       "none": "Aucun",
