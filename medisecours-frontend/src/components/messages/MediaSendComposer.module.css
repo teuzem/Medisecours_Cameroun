@@ -844,11 +844,15 @@
   font-family: inherit;
   font-size: 20px;
   line-height: 1.3;
-  /* Jamais plus large que le canvas : les bordures restent toujours visibles. */
+  /* Largeur pilotée en ligne (150 % sans fond, 125 % avec fond) :
+     la boîte peut dépasser l’image — ses bordures restent visibles
+     car le canvas ne rogne plus pendant l’édition de texte. */
   min-width: 0;
-  width: min(320px, calc(100% - 8px));
-  max-width: calc(100% - 8px);
+  max-width: none;
   box-sizing: border-box;
+  resize: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.22);
   background: #fff;
   color: #111b21;
@@ -1126,7 +1130,7 @@
 /* Bouton emoji juste au-dessus de la boîte de texte (comme sur WhatsApp). */
 .textEmojiBtn {
   position: absolute;
-  transform: translate(-50%, calc(-100% - 12px));
+  transform: translate(-50%, calc(-100% - 34px));
   width: 38px;
   height: 38px;
   border-radius: 50%;

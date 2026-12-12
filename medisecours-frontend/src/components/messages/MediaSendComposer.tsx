@@ -522,7 +522,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
   const [drawColorMenuOpen, setDrawColorMenuOpen] = useState(false)
   const [drawHex, setDrawHex] = useState('#ff5252')
   const [textEmojiPop, setTextEmojiPop] = useState<null | { x: number; y: number; targetId: string | null }>(null)
-  const editingInputRef = useRef<HTMLInputElement>(null)
+  const editingInputRef = useRef<HTMLTextAreaElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const [stageSize, setStageSize] = useState<{ w: number; h: number } | null>(null)
   const [naturalSize, setNaturalSize] = useState<{ id: string; w: number; h: number } | null>(null)
@@ -827,7 +827,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
       texts: [...ed.texts, {
         id, x: p.x, y: p.y,
         value: textValue.trim() || t('messaging.photoText', 'Texte'),
-        color: textColor, size: textSize, font: textFont, align: textAlign, bgOn: textBgOn,
+        color: textColor, size: textSize, font: textFont, align: textAlign, bgOn: textBgOn, w: textBgOn ? 125 : 155,
       }],
     }))
     setSelectedTextId(id)
@@ -857,7 +857,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
       ...ed,
       texts: [...ed.texts, {
         id, x: 50, y: 45, value: textValue.trim(),
-        color: textColor, size: textSize, font: textFont, align: textAlign, bgOn: textBgOn,
+        color: textColor, size: textSize, font: textFont, align: textAlign, bgOn: textBgOn, w: textBgOn ? 125 : 155,
       }],
     }))
     setSelectedTextId(id)
@@ -948,7 +948,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
     if (!editingTextId) return
     const value = editingValue.trim()
     if (value) {
-      updateEdit((ed) => ({ ...ed, texts: ed.texts.map((txt) => txt.id === editingTextId ? { ...txt, value } : txt) }))
+      updateEdit((ed) => ({ ...ed, texts: ed.texts.map((txt) => txt.id === editingTextId ? { ...txt, value, w: txt.w ?? (txt.bgOn ? 125 : 155) } : txt) }))
     }
     setEditingTextId(null)
     setEditingValue('')
@@ -1393,7 +1393,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
 
         <div className={styles.stage} ref={stageRef}>
           {current.kind === 'image' && (
-            <div ref={canvasRef} className={styles.canvas} style={{ ...aspectStyle, ...canvasBoxStyle }} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPointer} onPointerLeave={endPointer} onClick={onCanvasClick}>
+            <div ref={canvasRef} className={styles.canvas} style={{ ...aspectStyle, ...canvasBoxStyle, ...(tool === 'text' || editingTextId ? { overflow: 'visible' as const } : {}) }} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPointer} onPointerLeave={endPointer} onClick={onCanvasClick}>
               <img
                 src={current.url}
                 alt={current.name}
@@ -1415,13 +1415,15 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
                 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bryndan+Write&family=Norican&family=Oswald:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" />
               )}
               {tool === 'text' && !editingTextId && !selectedText && (
-                <input
+                <textarea
                   autoFocus
+                  rows={1}
                   className={styles.inlineTextInput}
                   value={textValue}
                   onChange={(e) => setTextValue(e.target.value)}
+                  onInput={(e) => { const el = e.currentTarget; el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 120)}px` }}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') { e.preventDefault(); placeTextAtCenter() }
+                    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); placeTextAtCenter() }
                     if (e.key === 'Escape') setTool(null)
                   }}
                   onPointerDown={(e) => e.stopPropagation()}
@@ -1434,11 +1436,12 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
                   aria-label={t('messaging.textInputPlaceholder', 'Saisissez du contenu')}
                   style={{
                     left: '50%', top: '45%',
+                    width: textBgOn ? 'min(450px, 125%)' : 'min(540px, 155%)',
                     fontFamily: textFontMeta(textFont).family,
                     fontWeight: textFontMeta(textFont).weight,
                     fontSize: `${clamp(textSize * 4.2, 12, 64)}px`,
                     color: textBgOn ? contrastOn(textColor) : (textColor === '#ffffff' ? '#111b21' : textColor),
-                    background: textBgOn ? textColor : '#fff',
+                    background: textBgOn ? textColor : 'transparent',
                     textAlign,
                   }}
                 />
@@ -1447,15 +1450,17 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
                 const f = textFontMeta(tx.font)
                 if (editingTextId === tx.id) {
                   return (
-                    <input
+                    <textarea
                       key={tx.id}
                       ref={editingInputRef}
                       autoFocus
+                      rows={1}
                       className={styles.inlineTextInput}
                       value={editingValue}
                       onChange={(e) => setEditingValue(e.target.value)}
+                      onInput={(e) => { const el = e.currentTarget; el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 120)}px` }}
                       onKeyDown={(e) => {
-                        if (e.key === 'Enter') { e.preventDefault(); commitEditingText() }
+                        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); commitEditingText() }
                         if (e.key === 'Escape') { setEditingTextId(null); setEditingValue('') }
                       }}
                       onBlur={(e) => {
@@ -1473,8 +1478,8 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
                         fontSize: `${clamp(tx.size * 4.2, 12, 64)}px`,
                         textAlign: tx.align ?? 'center',
                         color: tx.bgOn ? contrastOn(tx.color) : (tx.color === '#ffffff' ? '#111b21' : tx.color),
-                        background: tx.bgOn ? tx.color : '#fff',
-                        width: tx.w ? `${tx.w}%` : undefined,
+                        background: tx.bgOn ? tx.color : 'transparent',
+                        width: tx.w ? `${tx.w}%` : (tx.bgOn ? 'min(450px, 125%)' : 'min(540px, 155%)'),
                       }}
                     />
                   )
@@ -1494,7 +1499,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
                       fontWeight: f.weight,
                       textAlign: tx.align ?? 'center',
                       width: tx.w ? `${tx.w}%` : undefined,
-                      maxWidth: '96%',
+                      maxWidth: tx.w && tx.w > 100 ? 'none' : '96%',
                       whiteSpace: 'normal',
                       wordBreak: 'break-word',
                     }}
