@@ -247,6 +247,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
         </>
       )}
       <video
+        key="vp"
         ref={(el) => { vidRef.current = el; if (videoRef) videoRef.current = el }}
         src={activeSrc || undefined}
         style={poster && !canPlayReady ? { opacity: 0 } : undefined}
