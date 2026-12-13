@@ -10,11 +10,31 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  ArrowLeft, Check, ChevronRight, Loader2, Maximize, Minimize, MoreVertical, Pause, PictureInPicture2, Play, Volume2, VolumeX,
+  ArrowLeft, Check, ChevronRight, Loader2, Maximize, Minimize, MoreVertical, Pause, Play, Volume2, VolumeX,
 } from 'lucide-react'
 import styles from './VideoPlayer.module.css'
 
 const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
+
+/** Icône « Vitesse de lecture » WhatsApp : cercle pointillé autour d’un triangle de lecture. */
+function WhatsAppSpeedIcon({ size = 22 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray="3.2 3.55" transform="rotate(-90 12 12)" />
+      <path d="M10.2 8.6v6.8L16 12z" fill="currentColor" />
+    </svg>
+  )
+}
+
+/** Icône « Image dans l’image » WhatsApp : cadre avec petite fenêtre en bas à droite. */
+function WhatsAppPipIcon({ size = 22 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" strokeWidth="1.8" />
+      <rect x="12.2" y="12.8" width="6.2" height="4.4" rx="1" fill="currentColor" />
+    </svg>
+  )
+}
 
 type Props = {
   src: string
@@ -102,7 +122,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
   const openMenu = (kind: 'main' | 'speed', anchor: HTMLElement) => {
     const vw = window.innerWidth
     const vh = window.innerHeight
-    const estH = kind === 'speed' ? 226 : 104
+    const estH = kind === 'speed' ? 210 : 104
     let right: number
     let bottom: number
     let width: number
@@ -110,7 +130,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
     const wrapEl = wrapRef.current
     if (fit === 'contain' && !document.fullscreenElement && wrapEl) {
       const wr = wrapEl.getBoundingClientRect()
-      width = Math.min(330, wr.width * 0.92, vw - 16)
+      width = Math.min(340, wr.width * 0.94, vw - 16)
       right = vw - (wr.left + (wr.width - width) / 2 + width)
       bottom = vh - wr.bottom + 54
       // Hauteur réglée ci-dessous pour le sous-menu des vitesses.
@@ -122,7 +142,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
     }
     // Sous-menu des vitesses : hauteur mesurée pour montrer d’emblée
     // « Options » jusqu’à « Normale » sans défilement (comme WhatsApp).
-    if (kind === 'speed') maxHeight = Math.min(226, vh - 24)
+    if (kind === 'speed') maxHeight = Math.min(210, vh - 24)
     right = Math.min(Math.max(8, right), Math.max(8, vw - width - 8))
     bottom = Math.min(Math.max(8, bottom), Math.max(8, vh - Math.min(estH, maxHeight ?? estH) - 8))
     setMenuPos({ right, bottom, width, maxHeight })
@@ -276,12 +296,12 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
           {menu === 'main' && (
             <div ref={menuBoxRef} className={styles.menu} role="menu" style={menuPos ? { position: 'fixed', right: menuPos.right, bottom: menuPos.bottom, width: menuPos.width, maxHeight: menuPos.maxHeight } : undefined}>
               <button type="button" className={styles.menuItem} onClick={(e) => openMenu('speed', menuBtnRef.current ?? e.currentTarget)}>
-                <Play size={19} />
+                <WhatsAppSpeedIcon size={22} />
                 <span>{t('messaging.playbackSpeed', 'Vitesse de lecture')}</span>
                 <ChevronRight size={16} className={styles.menuChevron} />
               </button>
               <button type="button" className={styles.menuItem} onClick={() => void togglePip()}>
-                <PictureInPicture2 size={19} />
+                <WhatsAppPipIcon size={22} />
                 <span>{t('messaging.pictureInPicture', 'Image dans l’image')}</span>
               </button>
             </div>

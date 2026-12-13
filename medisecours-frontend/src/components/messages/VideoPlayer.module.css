@@ -138,7 +138,7 @@
   border: 1px solid #e9edef;
   border-radius: 4px;
   box-shadow: 0 10px 36px rgba(11, 20, 26, 0.35);
-  padding: 2px 6px 6px;
+  padding: 2px 4px 4px;
   z-index: 80;
 }
 
@@ -149,19 +149,21 @@
 .menu::-webkit-scrollbar-track { background: transparent; }
 
 /* Ligne active/survolée pleine largeur, bord à bord comme WhatsApp. */
-.menuItemActive { background: #f0f2f5; margin: 0 -6px; padding-left: 18px; padding-right: 18px; border-radius: 0; }
+.menuItemActive { background: #f0f2f5; margin: 0 -4px; padding-left: 12px; padding-right: 12px; border-radius: 0; }
 
 /* Textes tous de la même taille (en-tête inclus), lignes aérées et plates. */
+/* Marges gauche/droite réduites, police plus petite : aucun texte tronqué. */
 .menuItem {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  padding: 12px;
+  padding: 11px 8px;
   background: none;
   border: none;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1.35;
   color: #111b21;
   font-family: inherit;
@@ -169,8 +171,8 @@
   border-radius: 3px;
 }
 
-.menuItem > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.menuItem:hover { background: #f0f2f5; margin: 0 -6px; padding-left: 18px; padding-right: 18px; border-radius: 0; }
+.menuItem > span { min-width: 0; white-space: normal; overflow: visible; }
+.menuItem:hover { background: #f0f2f5; margin: 0 -4px; padding-left: 12px; padding-right: 12px; border-radius: 0; }
 .menuItem > svg { flex-shrink: 0; }
 .menuChevron { margin-left: auto; color: #8696a0; }
 .menuCheck { margin-left: auto; color: #00a884; flex-shrink: 0; }
