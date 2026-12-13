@@ -21,8 +21,8 @@ const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
 function WhatsAppSpeedIcon({ size = 22 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 20.6A8.6 8.6 0 0 1 12 3.4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray="2.6 2.3" />
-      <path d="M12 3.4A8.6 8.6 0 0 1 12 20.6" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+      <path d="M12 20.6A8.6 8.6 0 0 1 12 3.4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeDasharray="2.6 2.3" />
+      <path d="M12 3.4A8.6 8.6 0 0 1 12 20.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
       <path d="M10.4 8.7v6.6L15.9 12z" fill="currentColor" />
     </svg>
   )
@@ -32,7 +32,7 @@ function WhatsAppSpeedIcon({ size = 22 }: { size?: number }) {
 function WhatsAppPipIcon({ size = 22 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" strokeWidth="1.8" />
+      <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" strokeWidth="1.4" />
       <rect x="12.2" y="12.8" width="6.2" height="4.4" rx="1" fill="currentColor" />
     </svg>
   )
@@ -124,7 +124,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
   const openMenu = (kind: 'main' | 'speed', anchor: HTMLElement) => {
     const vw = window.innerWidth
     const vh = window.innerHeight
-    const estH = kind === 'speed' ? 228 : 104
+    const estH = kind === 'speed' ? 248 : 104
     let right: number
     let bottom: number
     let width: number
@@ -144,7 +144,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
     }
     // Sous-menu des vitesses : hauteur mesurée pour montrer d’emblée
     // « Options » jusqu’à « Normale » sans défilement (comme WhatsApp).
-    if (kind === 'speed') maxHeight = Math.min(228, vh - 24)
+    if (kind === 'speed') maxHeight = Math.min(248, vh - 24)
     right = Math.min(Math.max(8, right), Math.max(8, vw - width - 8))
     bottom = Math.min(Math.max(8, bottom), Math.max(8, vh - Math.min(estH, maxHeight ?? estH) - 8))
     setMenuPos({ right, bottom, width, maxHeight })
