@@ -181,6 +181,7 @@
     "textBackground": "Background",
     "done": "Done",
     "clearCaption": "Clear caption",
+    "mediaPreview": "Media preview",
     "filters": {
       "title": "Effects",
       "none": "None",

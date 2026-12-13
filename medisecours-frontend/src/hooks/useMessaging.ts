@@ -251,7 +251,7 @@ export function useMessaging(activeConversationId?: number | null) {
   const uploadMedia = useCallback(async (file: File) => {
     const data = new FormData()
     data.append('file', file)
-    const response = await api.post('/api/messages/media/upload', data)
+    const response = await api.post('/api/messages/media/upload', data, { timeout: 300000 })
     return response.data as { '@id': string; contentUrl: string; originalName: string; mimeType: string; size: number; pages?: number | null }
   }, [])
 

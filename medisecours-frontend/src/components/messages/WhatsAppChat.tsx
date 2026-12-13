@@ -217,6 +217,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   }, [broadcastOpen])
   const [frequent, setFrequent] = useState<any[]>([])
   const [previewDoc, setPreviewDoc] = useState<{ url: string; name: string; mimeType?: string; size?: number; message: ChatMessage | null } | null>(null)
+  const [mediaLightbox, setMediaLightbox] = useState<string | null>(null)
   const mentionIdsRef = useRef<string[]>([])
   const mentionAllRef = useRef(false)
   const textRef = useRef<HTMLTextAreaElement>(null)
@@ -1295,7 +1296,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             )}
           </span>
         )}
-        <div className={`${styles.bubble} ${mine ? styles.out : styles.in} ${deleted ? styles.deleted : ''} ${highlighted ? styles.accent : ''} ${isPinned ? styles.pinned : ''} ${importantIds.includes(m.id) ? styles.important : ''} ${Array.isArray(m.payload?.gallery) ? styles.bubbleGallery : ''} ${m.typeMessage === 'SONDAGE' ? styles.bubblePoll : ''}`}
+        <div className={`${styles.bubble} ${mine ? styles.out : styles.in} ${deleted ? styles.deleted : ''} ${highlighted ? styles.accent : ''} ${isPinned ? styles.pinned : ''} ${importantIds.includes(m.id) ? styles.important : ''} ${Array.isArray(m.payload?.gallery) ? styles.bubbleGallery : ''} ${m.typeMessage === 'SONDAGE' ? styles.bubblePoll : ''} ${((m.typeMessage === 'IMAGE' && m.media && !m.payload?.gallery) || (m.typeMessage === 'VIDEO' && m.media)) && !m.payload?.viewOnce ? styles.bubbleMedia : ''}`}
           onDoubleClick={() => setReplyTo(m)}>
 
           {reactionFor === m.id && (
@@ -1389,8 +1390,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               onClose={() => void refresh()}
             />
           )}
-          {!(m.payload?.viewOnce) && m.typeMessage === 'IMAGE' && m.media && <img src={mediaUrl(m)} alt="" className={styles.mediaImg} />}
-          {!(m.payload?.viewOnce) && m.typeMessage === 'VIDEO' && m.media && <video src={mediaUrl(m)} controls playsInline style={{ maxWidth: '100%', borderRadius: 6 }} />}
+          {!(m.payload?.viewOnce) && m.typeMessage === 'IMAGE' && m.media && <img src={mediaUrl(m)} alt="" className={styles.mediaImg} onClick={() => setMediaLightbox(mediaUrl(m))} />}
+          {!(m.payload?.viewOnce) && m.typeMessage === 'VIDEO' && m.media && <video src={mediaUrl(m)} controls playsInline className={styles.mediaImg} />}
+          {!(m.payload?.viewOnce) && (m.typeMessage === 'IMAGE' || m.typeMessage === 'VIDEO') && m.media && m.contenu && m.contenu !== m.media.originalName && (
+            <div className={styles.bubbleText} style={{ marginTop: 2 }}><MentionText text={m.contenu} mentions={[]} query={chatSearchOpen ? chatSearch : ''} format /></div>
+          )}
           {!(m.payload?.viewOnce) && m.typeMessage === 'VOIX' && m.media && <VoicePlayer src={mediaUrl(m)} duration={m.dureeVoix} bars={(m.payload?.wave as number[]) ?? undefined} />}
           {m.typeMessage === 'FICHIER' && m.media && (
             <DocumentCard message={m} onOpen={() => setPreviewDoc({
@@ -2469,6 +2473,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         onChange={(event) => { const files = Array.from(event.target.files ?? []); if (files.length) setDocumentComposerFiles(files); event.target.value = '' }} />
       <input ref={stickerInputRef} type="file" hidden accept="image/*"
         onChange={(event) => { const f = event.target.files?.[0]; if (f) setStickerComposerFiles([f]); event.target.value = '' }} />
+      {mediaLightbox && (
+        <div className={styles.mediaLightbox} onClick={() => setMediaLightbox(null)} role="dialog" aria-modal="true" aria-label={t('messaging.mediaPreview', 'Aperçu du média')}>
+          <img src={mediaLightbox} alt="" onClick={(e) => e.stopPropagation()} />
+        </div>
+      )}
       {documentToSend && (
         <DocumentSendModal
           fileName={documentToSend.name}

@@ -181,6 +181,7 @@
     "textBackground": "Arrière-plan",
     "done": "Terminé",
     "clearCaption": "Effacer la légende",
+    "mediaPreview": "Aperçu du média",
     "filters": {
       "title": "Effets",
       "none": "Aucun",
