@@ -102,7 +102,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
   const openMenu = (kind: 'main' | 'speed', anchor: HTMLElement) => {
     const vw = window.innerWidth
     const vh = window.innerHeight
-    const estH = kind === 'speed' ? 296 : 104
+    const estH = kind === 'speed' ? 226 : 104
     let right: number
     let bottom: number
     let width: number
@@ -110,19 +110,19 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
     const wrapEl = wrapRef.current
     if (fit === 'contain' && !document.fullscreenElement && wrapEl) {
       const wr = wrapEl.getBoundingClientRect()
-      width = Math.min(280, wr.width * 0.86, vw - 16)
+      width = Math.min(330, wr.width * 0.92, vw - 16)
       right = vw - (wr.left + (wr.width - width) / 2 + width)
       bottom = vh - wr.bottom + 54
       // Hauteur réglée ci-dessous pour le sous-menu des vitesses.
     } else {
       const r = anchor.getBoundingClientRect()
-      width = Math.min(240, vw - 16)
+      width = Math.min(300, vw - 16)
       right = vw - r.right
       bottom = vh - r.top + 8
     }
     // Sous-menu des vitesses : hauteur mesurée pour montrer d’emblée
     // « Options » jusqu’à « Normale » sans défilement (comme WhatsApp).
-    if (kind === 'speed') maxHeight = Math.min(296, vh - 24)
+    if (kind === 'speed') maxHeight = Math.min(226, vh - 24)
     right = Math.min(Math.max(8, right), Math.max(8, vw - width - 8))
     bottom = Math.min(Math.max(8, bottom), Math.max(8, vh - Math.min(estH, maxHeight ?? estH) - 8))
     setMenuPos({ right, bottom, width, maxHeight })
