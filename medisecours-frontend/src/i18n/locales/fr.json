@@ -1147,6 +1147,7 @@
     "sendError": "Message non envoyé.",
     "voiceMessage": "Message vocal",
     "attachError": "Pièce jointe refusée.",
+    "attachTooLarge": "Fichier trop volumineux pour le serveur.",
     "title": "Messages",
     "refresh": "Actualiser",
     "searchPlaceholder": "Rechercher une conversation",

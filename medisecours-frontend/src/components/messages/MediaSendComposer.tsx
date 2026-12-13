@@ -760,6 +760,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
   const stageRef = useRef<HTMLDivElement>(null)
   const [stageSize, setStageSize] = useState<{ w: number; h: number } | null>(null)
   const [naturalSize, setNaturalSize] = useState<{ id: string; w: number; h: number } | null>(null)
+  const [videoNatural, setVideoNatural] = useState<{ id: string; w: number; h: number } | null>(null)
 
   useEffect(() => {
     const el = stageRef.current
@@ -899,6 +900,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
     const item = items.find((i) => i.kind === 'video' && !i.poster && !posterTriedRef.current.has(i.id))
     if (!item) return
     posterTriedRef.current.add(item.id)
+    if (info.width > 0 && info.height > 0) setVideoNatural({ id: item.id, w: info.width, h: info.height })
     const vid = info.video
     void (async () => {
       try {
@@ -1399,6 +1401,26 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
     const maxH = Math.max(180, stageSize.h - 28)
     const boxW = Math.min(maxW, maxH * ratio)
     canvasBoxStyle = { width: Math.round(boxW), height: Math.round(boxW / ratio) }
+  }
+
+  // Boîte vidéo calculée sur la zone réellement disponible (stage) : largeur
+  // et hauteur réduites ensemble, ratio natif conservé, bas de la vidéo
+  // toujours au-dessus de la barre de légende, quel que soit le format.
+  let videoBoxStyle: React.CSSProperties | undefined
+  if (current.kind === 'video' && stageSize) {
+    const vidNat = videoNatural && videoNatural.id === current.id
+      ? videoNatural
+      : (current.width && current.height ? { w: current.width, h: current.height } : null)
+    const maxW = Math.min(420, Math.max(200, stageSize.w * 0.62), Math.max(160, stageSize.w - 48))
+    if (vidNat) {
+      const ratio = vidNat.w / vidNat.h
+      const maxH = Math.max(160, stageSize.h - 52)
+      const boxW = Math.min(maxW, maxH * ratio)
+      videoBoxStyle = { width: Math.round(boxW), height: Math.round(boxW / ratio) }
+    } else {
+      // Avant les métadonnées : boîte contenue par défaut, jamais débordante.
+      videoBoxStyle = { width: Math.round(maxW), aspectRatio: '16 / 9' }
+    }
   }
   const hdCurrent = hdInfo[current.id]
   const hdLongest = hdCurrent ? Math.max(hdCurrent.w, hdCurrent.h) : 0
@@ -1944,7 +1966,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
           )}
           {current.kind === 'video' && (
             <>
-              <VideoPlayer src={current.url} fit="contain" className={styles.videoFrame} onMetadata={handleVideoMetadata} />
+              <VideoPlayer src={current.url} fit="contain" className={styles.videoFrame} style={videoBoxStyle} onMetadata={handleVideoMetadata} />
               {compressingId === current.id && (
                 <span className={styles.compressChip} role="status">
                   <Loader2 size={16} className={styles.spin} />

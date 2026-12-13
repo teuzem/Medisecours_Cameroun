@@ -1035,7 +1035,17 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         planifiePour: scheduledFor,
       })
       return true
-    } catch { notify?.(t('messaging.attachError', 'Piéce jointe refusée.'), 'error'); return false }
+    } catch (err) {
+      // Message réel du serveur (taille, quota, type…) plutôt qu’un générique :
+      // l’utilisateur sait exactement pourquoi sa vidéo a été refusée.
+      const resp = (err as { response?: { status?: number; data?: { detail?: string; error?: string; message?: string } } })?.response
+      const data = resp?.data
+      const detail = data?.detail || data?.error || data?.message
+        || (resp?.status === 413 ? t('messaging.attachTooLarge', 'Fichier trop volumineux pour le serveur.') : '')
+        || t('messaging.attachError', 'Pièce jointe refusée.')
+      notify?.(detail, 'error')
+      return false
+    }
   }
 
   /** Sticker créé dans l’éditeur : envoi comme sticker, puis téléversement opportuniste vers Giphy. */

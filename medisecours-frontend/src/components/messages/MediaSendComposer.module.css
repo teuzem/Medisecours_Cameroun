@@ -264,12 +264,14 @@
 .textOverlay { font-size: 20px; }
 .emojiOverlay { font-size: 38px; }
 
+/* La taille est pilotée en ligne (boîte calculée sur le stage) :
+   aucun plafond CSS qui déformerait le ratio ou laisserait déborder. */
 .videoFrame {
-  max-width: min(440px, 90%);
   margin: 0 auto;
   border-radius: 10px;
   box-shadow: 0 6px 30px rgba(0, 0, 0, 0.16);
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 /* Indicateur de compression vidéo en cours. */

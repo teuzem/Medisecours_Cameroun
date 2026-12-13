@@ -11,6 +11,7 @@
     "typeHere": "Type a message",
     "sendError": "Message not sent.",
     "attachError": "Attachment rejected.",
+    "attachTooLarge": "File too large for the server.",
     "voiceMessage": "Voice message",
     "edited": "edited",
     "you": "You",

@@ -11,6 +11,7 @@
     "typeHere": "Écrivez un message",
     "sendError": "Message non envoyé.",
     "attachError": "Pièce jointe refusée.",
+    "attachTooLarge": "Fichier trop volumineux pour le serveur.",
     "voiceMessage": "Message vocal",
     "edited": "modifié",
     "you": "Vous",

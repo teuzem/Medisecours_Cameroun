@@ -33,13 +33,37 @@ class UploadMessageMediaController extends AbstractController
             ], Response::HTTP_TOO_MANY_REQUESTS);
         }
 
+        // Corps de requête au-dessus de post_max_size : PHP vide $_FILES en
+        // silence. Sans ce contrôle, une vidéo valide de plus de 20-30 Mo
+        // échouait avec un message générique incompréhensible.
+        $contentLength = (int) $request->headers->get('Content-Length', '0');
+        $postMax = self::iniBytes((string) ini_get('post_max_size'));
+        if ($contentLength > 0 && $postMax > 0 && $contentLength >= $postMax) {
+            return $this->json([
+                'error' => 'Fichier trop volumineux pour le serveur (50 Mo maximum par vidéo). Réduisez la vidéo ou découpez-la.',
+            ], Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
+        }
+
         $file = $request->files->get('file');
 
         if (!$file instanceof UploadedFile) {
             return $this->json(['error' => 'Aucun fichier fourni.'], Response::HTTP_BAD_REQUEST);
         }
 
-        $mime = (string) $file->getMimeType();
+        if ($file->getError() !== \UPLOAD_ERR_OK) {
+            return $this->json([
+                'error' => match ($file->getError()) {
+                    \UPLOAD_ERR_INI_SIZE, \UPLOAD_ERR_FORM_SIZE => 'Fichier trop volumineux (50 Mo maximum par vidéo, 25 Mo par document, 2 Mo par image).',
+                    \UPLOAD_ERR_PARTIAL => 'Envoi interrompu : veuillez réessayer.',
+                    \UPLOAD_ERR_NO_FILE => 'Aucun fichier fourni.',
+                    default => 'Fichier illisible ou envoi interrompu : veuillez réessayer.',
+                },
+            ], \UPLOAD_ERR_INI_SIZE === $file->getError() || \UPLOAD_ERR_FORM_SIZE === $file->getError()
+                ? Response::HTTP_REQUEST_ENTITY_TOO_LARGE
+                : Response::HTTP_BAD_REQUEST);
+        }
+
+        $mime = (string) ($file->getMimeType() ?: $file->getClientMimeType() ?: '');
         $size = (int) $file->getSize();
         $isImage = str_starts_with($mime, 'image/');
         $isVideo = str_starts_with($mime, 'video/');
@@ -116,6 +140,23 @@ class UploadMessageMediaController extends AbstractController
             'size' => $media->getSize(),
             'pages' => $pages,
         ]);
+    }
+
+    /** Convertit une directive php.ini (8M, 512K, 2G) en octets. */
+    private static function iniBytes(string $value): int
+    {
+        $value = trim($value);
+        if ($value === '') {
+            return 0;
+        }
+        $number = (int) $value;
+
+        return match (strtoupper(substr($value, -1))) {
+            'G' => $number * 1024 * 1024 * 1024,
+            'M' => $number * 1024 * 1024,
+            'K' => $number * 1024,
+            default => $number,
+        };
     }
 
     /** Nombre approximatif de pages d'un PDF (compte des objets /Type /Page). */

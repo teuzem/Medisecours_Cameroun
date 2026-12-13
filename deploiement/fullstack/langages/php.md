@@ -133,9 +133,9 @@ Le conteneur embarque son propre nginx (écoute 8000) pour rester uniforme avec 
 autres langages ; **nginx de l'hôte reste le seul exposé** et fait un `proxy_pass`
 simple. Les trois endroits à garder cohérents pour les uploads :
 
-1. `php.ini` (dans le Dockerfile) : `upload_max_filesize=20M`, `post_max_size=25M`
-2. nginx interne (dans le Dockerfile) : `client_max_body_size 20m`
-3. `nginx/site.conf` sur l'hôte : `client_max_body_size 20m`
+1. `php.ini` (dans le Dockerfile) : `upload_max_filesize=50M`, `post_max_size=55M`
+2. nginx interne (dans le Dockerfile) : `client_max_body_size 55m`
+3. `nginx/site.conf` sur l'hôte : `client_max_body_size 55m`
 
 Si un des trois dit `10m`, l'upload de 15 Mo échoue **à cet endroit-là** et
 personne d'autre ne voit jamais la requête.

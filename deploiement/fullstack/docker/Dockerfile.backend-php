@@ -67,8 +67,8 @@ RUN printf '%s\n' \
 #   3) SUR L'HÔTE: client_max_body_size dans nginx/site.conf (sinon nginx REJETTE
 #                  la requête AVANT qu'elle n'atteigne PHP → erreur 413).
 RUN printf '%s\n' \
-      'upload_max_filesize=20M' \
-      'post_max_size=25M'      \
+      'upload_max_filesize=50M' \
+      'post_max_size=55M'      \
       'max_file_uploads=20'    \
     > /usr/local/etc/php/conf.d/uploads.ini
 
@@ -140,7 +140,7 @@ RUN printf '%s\n' \
       '  error_log     /dev/stderr warn;' \
       '  sendfile      on;' \
       '  keepalive_timeout 65;' \
-      '  client_max_body_size 20m;' \
+      '  client_max_body_size 55m;' \
       '  client_body_temp_path /tmp/nginx_client_body;' \
       '  proxy_temp_path       /tmp/nginx_proxy;' \
       '  fastcgi_temp_path     /tmp/nginx_fastcgi;' \
@@ -167,7 +167,7 @@ RUN printf '%b\n' \
       '  server_name _;' \
       '  root /var/www/html/public;' \
       '  index index.php;' \
-      '  client_max_body_size 20m;' \
+      '  client_max_body_size 55m;' \
       '  location / {' \
       '    try_files \044uri \044uri/ /index.php?\044query_string;' \
       '  }' \
@@ -176,7 +176,7 @@ RUN printf '%b\n' \
       '    fastcgi_pass 127.0.0.1:9000;' \
       '    fastcgi_index index.php;' \
       '    fastcgi_param SCRIPT_FILENAME \044document_root\044fastcgi_script_name;' \
-      '    fastcgi_read_timeout 60s;' \
+      '    fastcgi_read_timeout 300s;' \
       '  }' \
       '  location ~ /\\. { deny all; }' \
       '}' \

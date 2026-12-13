@@ -29,9 +29,11 @@ type Props = {
   ratioHint?: string
   videoRef?: React.RefObject<HTMLVideoElement | null>
   onMetadata?: (info: { duration: number; width: number; height: number; video: HTMLVideoElement }) => void
+  /** Boîte explicite du lecteur (éditeur : taille calculée sur la zone disponible). */
+  style?: React.CSSProperties
 }
 
-export default function VideoPlayer({ src, fit = 'contain', className = '', poster, durationHint, hdHint, ratioHint, videoRef, onMetadata }: Props) {
+export default function VideoPlayer({ src, fit = 'contain', className = '', poster, durationHint, hdHint, ratioHint, videoRef, onMetadata, style }: Props) {
   const { t } = useTranslation()
   const wrapRef = useRef<HTMLDivElement>(null)
   const vidRef = useRef<HTMLVideoElement>(null)
@@ -40,6 +42,8 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
   const [muted, setMuted] = useState(true)
   const [rate, setRate] = useState(1)
   const [menu, setMenu] = useState<null | 'main' | 'speed'>(null)
+  const [menuPos, setMenuPos] = useState<{ right: number; bottom: number } | null>(null)
+  const menuBtnRef = useRef<HTMLButtonElement>(null)
   const [isFs, setIsFs] = useState(false)
   const [progress, setProgress] = useState(0)
   const [duration, setDuration] = useState(durationHint ?? 0)
@@ -62,6 +66,30 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
     document.addEventListener('fullscreenchange', onFs)
     return () => document.removeEventListener('fullscreenchange', onFs)
   }, [])
+
+  // Le menu « … » est positionné en fixe depuis le bouton : jamais rogné par
+  // la vidéo (portrait étroite, bulle basse), toujours entièrement visible.
+  const openMenu = (kind: 'main' | 'speed', anchor: HTMLElement) => {
+    const r = anchor.getBoundingClientRect()
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+    const estH = kind === 'speed' ? 196 : 104
+    const right = Math.min(Math.max(8, vw - r.right), Math.max(8, vw - 248))
+    const bottom = Math.min(Math.max(8, vh - r.top + 8), Math.max(8, vh - estH - 8))
+    setMenuPos({ right, bottom })
+    setMenu(kind)
+  }
+
+  useEffect(() => {
+    if (!menu) return undefined
+    const close = () => { setMenu(null); setMenuPos(null) }
+    window.addEventListener('scroll', close, true)
+    window.addEventListener('resize', close)
+    return () => {
+      window.removeEventListener('scroll', close, true)
+      window.removeEventListener('resize', close)
+    }
+  }, [menu])
 
   const togglePlay = () => {
     const v = vidRef.current
@@ -101,7 +129,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
   const fmtDuration = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
   return (
-    <div ref={wrapRef} className={`${styles.wrap} ${fit === 'cover' ? styles.wrapCover : styles.wrapContain} ${className}`} style={fit === 'cover' && ratioHint ? { aspectRatio: ratioHint } : undefined}>
+    <div ref={wrapRef} className={`${styles.wrap} ${fit === 'cover' ? styles.wrapCover : styles.wrapContain} ${className}`} style={{ ...(fit === 'cover' && ratioHint ? { aspectRatio: ratioHint } : {}), ...style }}>
       {poster && <img src={poster} alt="" className={styles.posterImg} aria-hidden="true" draggable={false} />}
       {fit === 'cover' && !playing && (
         <button type="button" className={styles.centerPlay} onClick={togglePlay} aria-label={t('messaging.play', 'Lecture')}>
@@ -167,18 +195,19 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
         </button>
         <span className={styles.menuWrap}>
           <button
+            ref={menuBtnRef}
             type="button"
             className={styles.ctlBtn}
             aria-label={t('messaging.more', 'Plus')}
             aria-expanded={menu !== null}
             aria-haspopup="menu"
-            onClick={() => setMenu((m) => (m ? null : 'main'))}
+            onClick={(e) => { if (menu) { setMenu(null); setMenuPos(null) } else openMenu('main', e.currentTarget) }}
           >
             <MoreVertical size={20} />
           </button>
           {menu === 'main' && (
-            <div className={styles.menu} role="menu">
-              <button type="button" className={styles.menuItem} onClick={() => setMenu('speed')}>
+            <div className={styles.menu} role="menu" style={menuPos ? { position: 'fixed', right: menuPos.right, bottom: menuPos.bottom } : undefined}>
+              <button type="button" className={styles.menuItem} onClick={(e) => openMenu('speed', menuBtnRef.current ?? e.currentTarget)}>
                 <Play size={19} />
                 <span>{t('messaging.playbackSpeed', 'Vitesse de lecture')}</span>
                 <ChevronRight size={16} className={styles.menuChevron} />
@@ -190,7 +219,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
             </div>
           )}
           {menu === 'speed' && (
-            <div className={styles.menu} role="menu" aria-label={t('messaging.playbackSpeed', 'Vitesse de lecture')}>
+            <div className={styles.menu} role="menu" aria-label={t('messaging.playbackSpeed', 'Vitesse de lecture')} style={menuPos ? { position: 'fixed', right: menuPos.right, bottom: menuPos.bottom } : undefined}>
               {SPEEDS.map((s) => (
                 <button
                   key={s}

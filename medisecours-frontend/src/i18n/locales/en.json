@@ -1147,6 +1147,7 @@
     "sendError": "Message not sent.",
     "voiceMessage": "Voice message",
     "attachError": "Attachment rejected.",
+    "attachTooLarge": "File too large for the server.",
     "title": "Messages",
     "refresh": "Refresh",
     "searchPlaceholder": "Search a conversation",
