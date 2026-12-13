@@ -10,11 +10,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  Check, ChevronRight, Maximize, Minimize, MoreVertical, Pause, PictureInPicture2, Play, Volume2, VolumeX,
+  ArrowLeft, Check, ChevronRight, Loader2, Maximize, Minimize, MoreVertical, Pause, PictureInPicture2, Play, Volume2, VolumeX,
 } from 'lucide-react'
 import styles from './VideoPlayer.module.css'
 
-const SPEEDS = [0.5, 1, 1.5, 2]
+const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
 
 type Props = {
   src: string
@@ -44,17 +44,46 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
   const [menu, setMenu] = useState<null | 'main' | 'speed'>(null)
   const [menuPos, setMenuPos] = useState<{ right: number; bottom: number; width: number } | null>(null)
   const menuBtnRef = useRef<HTMLButtonElement>(null)
+  const menuBoxRef = useRef<HTMLDivElement>(null)
   const [isFs, setIsFs] = useState(false)
   const [progress, setProgress] = useState(0)
   const [duration, setDuration] = useState(durationHint ?? 0)
   const [isHd, setIsHd] = useState(hdHint ?? false)
   const [canPlayReady, setCanPlayReady] = useState(false)
+  const [buffering, setBuffering] = useState(false)
+  // Bulle : le flux ne se charge que lorsque la vidéo approche de l’écran
+  // (la miniature capturée s’affiche en attendant). Évite de saturer le
+  // serveur et les connexions avec des dizaines de préchargements.
+  const [activeSrc, setActiveSrc] = useState(fit === 'cover' ? '' : src)
+  const pendingPlayRef = useRef(false)
 
   const [lastSrc, setLastSrc] = useState(src)
   if (src !== lastSrc) {
     setLastSrc(src)
     setCanPlayReady(false)
+    setActiveSrc(fit === 'cover' ? '' : src)
   }
+
+  useEffect(() => {
+    if (fit !== 'cover') return undefined
+    const el = wrapRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setActiveSrc(src)
+        io.disconnect()
+      }
+    }, { rootMargin: '240px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [fit, src])
+
+  useEffect(() => {
+    if (pendingPlayRef.current && activeSrc && vidRef.current) {
+      pendingPlayRef.current = false
+      void vidRef.current.play().catch(() => {}).finally(() => setBuffering(false))
+    }
+  }, [activeSrc])
 
   useEffect(() => {
     const v = vidRef.current
@@ -73,7 +102,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
   const openMenu = (kind: 'main' | 'speed', anchor: HTMLElement) => {
     const vw = window.innerWidth
     const vh = window.innerHeight
-    const estH = kind === 'speed' ? 196 : 104
+    const estH = kind === 'speed' ? 336 : 104
     let right: number
     let bottom: number
     let width: number
@@ -97,7 +126,11 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
 
   useEffect(() => {
     if (!menu) return undefined
-    const close = () => { setMenu(null); setMenuPos(null) }
+    const close = (e: Event) => {
+      // Le défilement interne du sous-menu des vitesses ne le ferme pas.
+      if (e.target instanceof Node && menuBoxRef.current?.contains(e.target)) return
+      setMenu(null); setMenuPos(null)
+    }
     window.addEventListener('scroll', close, true)
     window.addEventListener('resize', close)
     return () => {
@@ -109,11 +142,21 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
   const togglePlay = () => {
     const v = vidRef.current
     if (!v) return
-    if (v.paused) void v.play().catch(() => {})
-    else v.pause()
+    if (v.paused) {
+      // Retour visuel immédiat : le flux se charge, puis la lecture démarre
+      // dès les premières images (spinner sur le bouton central en attendant).
+      setBuffering(true)
+      if (!activeSrc) {
+        pendingPlayRef.current = true
+        setActiveSrc(src)
+        return
+      }
+      void v.play().catch(() => {}).finally(() => setBuffering(false))
+    } else v.pause()
   }
 
   const toggleFullscreen = async () => {
+    if (!activeSrc) setActiveSrc(src)
     try {
       if (document.fullscreenElement) await document.exitFullscreen()
       else await wrapRef.current?.requestFullscreen()
@@ -148,7 +191,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
       {poster && <img src={poster} alt="" className={styles.posterImg} aria-hidden="true" draggable={false} />}
       {fit === 'cover' && !playing && (
         <button type="button" className={styles.centerPlay} onClick={togglePlay} aria-label={t('messaging.play', 'Lecture')}>
-          <Play size={22} fill="currentColor" />
+          {buffering ? <Loader2 size={22} className={styles.spin} /> : <Play size={22} fill="currentColor" />}
         </button>
       )}
       {fit === 'cover' && (
@@ -164,15 +207,17 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
       )}
       <video
         ref={(el) => { vidRef.current = el; if (videoRef) videoRef.current = el }}
-        src={src}
+        src={activeSrc || undefined}
         style={poster && !canPlayReady ? { opacity: 0 } : undefined}
         onCanPlay={() => setCanPlayReady(true)}
         className={fit === 'cover' ? styles.videoCover : styles.videoContain}
         playsInline
-        preload="auto"
+        preload={fit === 'cover' ? 'metadata' : 'auto'}
         muted={muted}
         onClick={togglePlay}
-        onPlay={() => setPlaying(true)}
+        onWaiting={() => setBuffering(true)}
+        onPlay={() => { setPlaying(true); setBuffering(false) }}
+        onPlaying={() => setBuffering(false)}
         onPause={() => setPlaying(false)}
         onLoadedMetadata={(e) => {
           e.currentTarget.playbackRate = rate
@@ -224,7 +269,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
             <MoreVertical size={20} />
           </button>
           {menu === 'main' && (
-            <div className={styles.menu} role="menu" style={menuPos ? { position: 'fixed', right: menuPos.right, bottom: menuPos.bottom, width: menuPos.width } : undefined}>
+            <div ref={menuBoxRef} className={styles.menu} role="menu" style={menuPos ? { position: 'fixed', right: menuPos.right, bottom: menuPos.bottom, width: menuPos.width } : undefined}>
               <button type="button" className={styles.menuItem} onClick={(e) => openMenu('speed', menuBtnRef.current ?? e.currentTarget)}>
                 <Play size={19} />
                 <span>{t('messaging.playbackSpeed', 'Vitesse de lecture')}</span>
@@ -237,21 +282,26 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
             </div>
           )}
           {menu === 'speed' && (
-            <div className={styles.menu} role="menu" aria-label={t('messaging.playbackSpeed', 'Vitesse de lecture')} style={menuPos ? { position: 'fixed', right: menuPos.right, bottom: menuPos.bottom, width: menuPos.width } : undefined}>
+            <div ref={menuBoxRef} className={styles.menu} role="menu" aria-label={t('messaging.playbackSpeed', 'Vitesse de lecture')} style={menuPos ? { position: 'fixed', right: menuPos.right, bottom: menuPos.bottom, width: menuPos.width } : undefined}>
+              <button type="button" className={styles.menuItem} onClick={(e) => openMenu('main', menuBtnRef.current ?? e.currentTarget)}>
+                <ArrowLeft size={18} />
+                <span>{t('messaging.options', 'Options')}</span>
+              </button>
               {SPEEDS.map((s) => (
                 <button
                   key={s}
                   type="button"
                   role="menuitemradio"
                   aria-checked={rate === s}
-                  className={styles.menuItem}
+                  className={`${styles.menuItem} ${rate === s ? styles.menuItemActive : ''}`}
                   onClick={() => {
                     setRate(s)
                     if (vidRef.current) vidRef.current.playbackRate = s
                     setMenu(null)
+                    setMenuPos(null)
                   }}
                 >
-                  <span>{s === 1 ? t('messaging.speedNormal', 'Normale') : `${String(s).replace('.', ',')}×`}</span>
+                  <span>{s === 1 ? t('messaging.speedNormal', 'Normale') : String(s).replace('.', ',')}</span>
                   {rate === s && <Check size={17} className={styles.menuCheck} />}
                 </button>
               ))}
