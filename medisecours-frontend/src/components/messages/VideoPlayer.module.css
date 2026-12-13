@@ -171,6 +171,9 @@
   border-radius: 3px;
 }
 
+/* Menu principal : lignes légèrement plus hautes (popup un peu plus haut). */
+.menuItemMain { padding-top: 13px; padding-bottom: 13px; }
+
 .menuItem > span { min-width: 0; white-space: normal; overflow: visible; }
 .menuItem:hover { background: #f0f2f5; margin: 0 -4px; padding-left: 12px; padding-right: 12px; border-radius: 0; }
 .menuItem > svg { flex-shrink: 0; }

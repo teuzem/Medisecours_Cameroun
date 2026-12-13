@@ -122,7 +122,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
   const openMenu = (kind: 'main' | 'speed', anchor: HTMLElement) => {
     const vw = window.innerWidth
     const vh = window.innerHeight
-    const estH = kind === 'speed' ? 210 : 104
+    const estH = kind === 'speed' ? 222 : 104
     let right: number
     let bottom: number
     let width: number
@@ -142,7 +142,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
     }
     // Sous-menu des vitesses : hauteur mesurée pour montrer d’emblée
     // « Options » jusqu’à « Normale » sans défilement (comme WhatsApp).
-    if (kind === 'speed') maxHeight = Math.min(210, vh - 24)
+    if (kind === 'speed') maxHeight = Math.min(222, vh - 24)
     right = Math.min(Math.max(8, right), Math.max(8, vw - width - 8))
     bottom = Math.min(Math.max(8, bottom), Math.max(8, vh - Math.min(estH, maxHeight ?? estH) - 8))
     setMenuPos({ right, bottom, width, maxHeight })
@@ -295,12 +295,12 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
           </button>
           {menu === 'main' && (
             <div ref={menuBoxRef} className={styles.menu} role="menu" style={menuPos ? { position: 'fixed', right: menuPos.right, bottom: menuPos.bottom, width: menuPos.width, maxHeight: menuPos.maxHeight } : undefined}>
-              <button type="button" className={styles.menuItem} onClick={(e) => openMenu('speed', menuBtnRef.current ?? e.currentTarget)}>
+              <button type="button" className={`${styles.menuItem} ${styles.menuItemMain}`} onClick={(e) => openMenu('speed', menuBtnRef.current ?? e.currentTarget)}>
                 <WhatsAppSpeedIcon size={22} />
                 <span>{t('messaging.playbackSpeed', 'Vitesse de lecture')}</span>
                 <ChevronRight size={16} className={styles.menuChevron} />
               </button>
-              <button type="button" className={styles.menuItem} onClick={() => void togglePip()}>
+              <button type="button" className={`${styles.menuItem} ${styles.menuItemMain}`} onClick={() => void togglePip()}>
                 <WhatsAppPipIcon size={22} />
                 <span>{t('messaging.pictureInPicture', 'Image dans l’image')}</span>
               </button>
