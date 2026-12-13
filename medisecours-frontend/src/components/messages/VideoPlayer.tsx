@@ -102,7 +102,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
   const openMenu = (kind: 'main' | 'speed', anchor: HTMLElement) => {
     const vw = window.innerWidth
     const vh = window.innerHeight
-    const estH = kind === 'speed' ? 368 : 104
+    const estH = kind === 'speed' ? 520 : 104
     let right: number
     let bottom: number
     let width: number
@@ -113,8 +113,9 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
       width = Math.min(280, wr.width * 0.86, vw - 16)
       right = vw - (wr.left + (wr.width - width) / 2 + width)
       bottom = vh - wr.bottom + 54
-      // Hauteur bornée au cadre : le popup reste parfaitement intégré dedans.
-      maxHeight = Math.max(180, Math.min(360, wr.height - 64, vh - 24))
+      // Hauteur du popup ≈ hauteur de la vidéo (proportion de la référence) :
+      // ancré au-dessus des commandes, il dépasse vers le haut du cadre.
+      maxHeight = Math.max(200, Math.min(560, wr.height, vh - 24))
     } else {
       const r = anchor.getBoundingClientRect()
       width = Math.min(240, vw - 16)
