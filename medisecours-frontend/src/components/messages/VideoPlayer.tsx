@@ -102,7 +102,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
   const openMenu = (kind: 'main' | 'speed', anchor: HTMLElement) => {
     const vw = window.innerWidth
     const vh = window.innerHeight
-    const estH = kind === 'speed' ? 336 : 104
+    const estH = kind === 'speed' ? 238 : 104
     let right: number
     let bottom: number
     let width: number
@@ -283,10 +283,12 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
           )}
           {menu === 'speed' && (
             <div ref={menuBoxRef} className={styles.menu} role="menu" aria-label={t('messaging.playbackSpeed', 'Vitesse de lecture')} style={menuPos ? { position: 'fixed', right: menuPos.right, bottom: menuPos.bottom, width: menuPos.width } : undefined}>
-              <button type="button" className={styles.menuItem} onClick={(e) => openMenu('main', menuBtnRef.current ?? e.currentTarget)}>
+              {/* En-tête fixe : toujours visible, jamais emporté par le défilement */}
+              <button type="button" className={`${styles.menuItem} ${styles.menuHead}`} onClick={(e) => openMenu('main', menuBtnRef.current ?? e.currentTarget)}>
                 <ArrowLeft size={18} />
                 <span>{t('messaging.options', 'Options')}</span>
               </button>
+              <div className={styles.menuScroll}>
               {SPEEDS.map((s) => (
                 <button
                   key={s}
@@ -305,6 +307,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
                   {rate === s && <Check size={17} className={styles.menuCheck} />}
                 </button>
               ))}
+              </div>
             </div>
           )}
         </span>
