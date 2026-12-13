@@ -16,12 +16,14 @@ import styles from './VideoPlayer.module.css'
 
 const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
 
-/** Icône « Vitesse de lecture » WhatsApp : cercle pointillé autour d’un triangle de lecture. */
+/** Icône « Vitesse de lecture » WhatsApp : demi-arc pointillé à gauche,
+ *  demi-arc plein et gras à droite, triangle de lecture au centre. */
 function WhatsAppSpeedIcon({ size = 22 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="8.6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray="3.2 3.55" transform="rotate(-90 12 12)" />
-      <path d="M10.2 8.6v6.8L16 12z" fill="currentColor" />
+      <path d="M12 20.6A8.6 8.6 0 0 1 12 3.4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray="2.6 2.3" />
+      <path d="M12 3.4A8.6 8.6 0 0 1 12 20.6" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+      <path d="M10.4 8.7v6.6L15.9 12z" fill="currentColor" />
     </svg>
   )
 }
@@ -122,7 +124,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
   const openMenu = (kind: 'main' | 'speed', anchor: HTMLElement) => {
     const vw = window.innerWidth
     const vh = window.innerHeight
-    const estH = kind === 'speed' ? 222 : 104
+    const estH = kind === 'speed' ? 228 : 104
     let right: number
     let bottom: number
     let width: number
@@ -142,7 +144,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
     }
     // Sous-menu des vitesses : hauteur mesurée pour montrer d’emblée
     // « Options » jusqu’à « Normale » sans défilement (comme WhatsApp).
-    if (kind === 'speed') maxHeight = Math.min(222, vh - 24)
+    if (kind === 'speed') maxHeight = Math.min(228, vh - 24)
     right = Math.min(Math.max(8, right), Math.max(8, vw - width - 8))
     bottom = Math.min(Math.max(8, bottom), Math.max(8, vh - Math.min(estH, maxHeight ?? estH) - 8))
     setMenuPos({ right, bottom, width, maxHeight })

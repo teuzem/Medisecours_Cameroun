@@ -158,7 +158,7 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 11px 8px;
+  padding: 13px 8px;
   background: none;
   border: none;
   cursor: pointer;
@@ -172,7 +172,7 @@
 }
 
 /* Menu principal : lignes légèrement plus hautes (popup un peu plus haut). */
-.menuItemMain { padding-top: 13px; padding-bottom: 13px; }
+.menuItemMain { padding-top: 15px; padding-bottom: 15px; }
 
 .menuItem > span { min-width: 0; white-space: normal; overflow: visible; }
 .menuItem:hover { background: #f0f2f5; margin: 0 -4px; padding-left: 12px; padding-right: 12px; border-radius: 0; }
