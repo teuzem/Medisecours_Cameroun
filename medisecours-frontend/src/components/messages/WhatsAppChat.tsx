@@ -44,7 +44,7 @@ import VideoPlayer from './VideoPlayer'
 import WhatsAppChatIcon from './WhatsAppChatIcon'
 import InviteRelativeModal from './InviteRelativeModal'
 import DocumentSendModal from './DocumentSendModal'
-import MediaSendComposer, { type MediaSendItem } from './MediaSendComposer'
+import MediaSendComposer, { captureVideoMeta, type MediaSendItem, type VideoMeta } from './MediaSendComposer'
 import GroupInfoPanel from './GroupInfoPanel'
 import QrInviteModal from './QrInviteModal'
 import MediaLibraryModal from './MediaLibraryModal'
@@ -1011,7 +1011,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     } catch { notify?.(t('messaging.micDenied', 'Microphone refusé.'), 'error') }
   }
 
-  const onFile = async (file: File, targetId?: number, viewOnce = false, caption?: string, scheduledFor: Date | null = null, asSticker = false): Promise<boolean> => {
+  const onFile = async (file: File, targetId?: number, viewOnce = false, caption?: string, scheduledFor: Date | null = null, asSticker = false, videoMeta?: { poster?: string; duration?: number; width?: number; height?: number }): Promise<boolean> => {
     const destinationId = targetId ?? activeId
     if (!destinationId) return false
     try {
@@ -1024,7 +1024,14 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       await sendMessage(destinationId, asSticker ? '' : (caption?.trim() ? caption.trim() : file.name), {
         typeMessage: type,
         media: up['@id'],
-        payload: { mimeType: file.type, size: file.size, pages: up.pages ?? null, ...(canViewOnce ? { viewOnce: true } : {}), ...(asSticker ? { sticker: true } : {}) },
+        payload: {
+          mimeType: file.type, size: file.size, pages: up.pages ?? null,
+          ...(canViewOnce ? { viewOnce: true } : {}), ...(asSticker ? { sticker: true } : {}),
+          ...(videoMeta?.poster ? { poster: videoMeta.poster } : {}),
+          ...(videoMeta?.duration ? { duration: videoMeta.duration } : {}),
+          ...(videoMeta?.width ? { width: videoMeta.width } : {}),
+          ...(videoMeta?.height ? { height: videoMeta.height } : {}),
+        },
         planifiePour: scheduledFor,
       })
       return true
@@ -1054,11 +1061,25 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       await sendGallery(activeId, items, caption, false, options.scheduledFor)
       return true
     }
+    // Miniature/durée garanties au moment de l’envoi, même si l’aperçu
+    // n’a pas encore fini sa capture (WebM à durée infinie, envoi rapide…).
+    const metaFor = async (item: MediaSendItem): Promise<VideoMeta> => {
+      const meta: VideoMeta = { poster: item.poster, duration: item.duration, width: item.width, height: item.height }
+      if (item.kind === 'video' && (!meta.poster || !meta.duration || !meta.width || !meta.height)) {
+        const cap = await captureVideoMeta(item.file).catch((): VideoMeta => ({}))
+        meta.poster = meta.poster ?? cap.poster
+        meta.duration = meta.duration ?? cap.duration
+        meta.width = meta.width ?? cap.width
+        meta.height = meta.height ?? cap.height
+      }
+      return meta
+    }
     if (items.length === 1) {
-      return onFile(items[0].file, undefined, options.viewOnce, caption || undefined, options.scheduledFor)
+      const it = items[0]
+      return onFile(it.file, undefined, options.viewOnce, caption || undefined, options.scheduledFor, false, await metaFor(it))
     }
     for (const item of items) {
-      const ok = await onFile(item.file, undefined, false, caption || undefined, options.scheduledFor)
+      const ok = await onFile(item.file, undefined, false, caption || undefined, options.scheduledFor, false, await metaFor(item))
       if (!ok) return false
     }
     return true
@@ -1392,7 +1413,16 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             />
           )}
           {!(m.payload?.viewOnce) && m.typeMessage === 'IMAGE' && m.media && <img src={mediaUrl(m)} alt="" className={styles.mediaImg} onClick={() => setMediaLightbox(mediaUrl(m))} />}
-          {!(m.payload?.viewOnce) && m.typeMessage === 'VIDEO' && m.media && <VideoPlayer src={mediaUrl(m)} fit="cover" />}
+          {!(m.payload?.viewOnce) && m.typeMessage === 'VIDEO' && m.media && (
+            <VideoPlayer
+              src={mediaUrl(m)}
+              fit="cover"
+              poster={typeof m.payload?.poster === 'string' ? m.payload.poster : undefined}
+              durationHint={typeof m.payload?.duration === 'number' ? m.payload.duration : undefined}
+              hdHint={((m.payload?.width as number | undefined) ?? 0) >= 720 && ((m.payload?.height as number | undefined) ?? 0) >= 720}
+              ratioHint={typeof m.payload?.width === 'number' && typeof m.payload?.height === 'number' ? `${m.payload.width} / ${m.payload.height}` : undefined}
+            />
+          )}
           {!(m.payload?.viewOnce) && (m.typeMessage === 'IMAGE' || m.typeMessage === 'VIDEO') && m.media && m.contenu && m.contenu !== m.media.originalName && (
             <div className={styles.bubbleText} style={{ marginTop: 2 }}><MentionText text={m.contenu} mentions={[]} query={chatSearchOpen ? chatSearch : ''} format /></div>
           )}

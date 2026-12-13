@@ -167,6 +167,11 @@ export type MediaSendItem = {
   url: string
   kind: 'image' | 'video' | 'audio' | 'document'
   edit?: PhotoEditData
+  /** Première image de la vidéo (miniature de bulle) et métadonnées connues à l’envoi. */
+  poster?: string
+  duration?: number
+  width?: number
+  height?: number
 }
 
 type Props = {
@@ -638,6 +643,77 @@ async function compressVideoFile(file: File, onProgress: (pct: number) => void):
   }
 }
 
+export type VideoMeta = { poster?: string; duration?: number; width?: number; height?: number }
+
+/**
+ * Miniature + durée/dimensions réelles d’une vidéo, capturées dans un lecteur
+ * séparé. Indispensable pour les WebM dont la durée annoncée est infinie :
+ * on force la révélation de la vraie durée, puis on capture une image nette.
+ */
+export async function captureVideoMeta(file: File): Promise<VideoMeta> {
+  const url = URL.createObjectURL(file)
+  const vid = document.createElement('video')
+  vid.muted = true
+  vid.playsInline = true
+  vid.preload = 'auto'
+  vid.src = url
+  const waitEvent = (name: string, timeoutMs: number) => new Promise<void>((resolve) => {
+    const timer = setTimeout(() => { vid.removeEventListener(name, onHit); resolve() }, timeoutMs)
+    const onHit = () => { clearTimeout(timer); vid.removeEventListener(name, onHit); resolve() }
+    vid.addEventListener(name, onHit)
+  })
+  try {
+    await Promise.race([
+      new Promise<void>((resolve, reject) => {
+        vid.onloadedmetadata = () => resolve()
+        vid.onerror = () => reject(new Error('video_load'))
+      }),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('video_timeout')), 12000)),
+    ])
+    const width = vid.videoWidth || undefined
+    const height = vid.videoHeight || undefined
+    let duration: number | undefined = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : undefined
+    if (vid.readyState < 2) await waitEvent('loadeddata', 8000)
+    if (!duration) {
+      duration = await new Promise<number | undefined>((resolve) => {
+        const timer = setTimeout(() => { vid.removeEventListener('durationchange', onDur); resolve(undefined) }, 8000)
+        const onDur = () => {
+          if (Number.isFinite(vid.duration) && vid.duration > 0) {
+            clearTimeout(timer)
+            vid.removeEventListener('durationchange', onDur)
+            resolve(vid.duration)
+          }
+        }
+        vid.addEventListener('durationchange', onDur)
+        try { vid.currentTime = 1e7 } catch { clearTimeout(timer); vid.removeEventListener('durationchange', onDur); resolve(undefined) }
+      })
+    }
+    const target = duration ? Math.min(1, Math.max(0.1, duration * 0.25)) : 0.25
+    if (Math.abs(vid.currentTime - target) > 0.05) {
+      try { vid.currentTime = target } catch { /* image courante ci-dessous */ }
+    }
+    await waitEvent('seeked', 4000)
+    const w = Math.min(480, width || 480)
+    const h = Math.max(1, Math.round((w * (height || 270)) / Math.max(1, width || 480)))
+    const canvas = document.createElement('canvas')
+    canvas.width = w
+    canvas.height = h
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return { duration: duration ? Math.round(duration * 10) / 10 : undefined, width, height }
+    ctx.drawImage(vid, 0, 0, w, h)
+    return {
+      poster: canvas.toDataURL('image/jpeg', 0.82),
+      duration: duration ? Math.round(duration * 10) / 10 : undefined,
+      width,
+      height,
+    }
+  } catch {
+    return {}
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
 export default function MediaSendComposer({ files, kind = 'media', stickerMode = false, onClose, onSend, onAddFiles }: Props) {
   const { t } = useTranslation()
   const isDocument = kind === 'document'
@@ -816,6 +892,59 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
     })()
     return () => { cancelled = true }
   }, [current])
+
+  // Miniature + métadonnées capturées depuis l’aperçu dès ses métadonnées prêtes.
+  const posterTriedRef = useRef<Set<string>>(new Set())
+  const handleVideoMetadata = (info: { duration: number; width: number; height: number; video: HTMLVideoElement }) => {
+    const item = items.find((i) => i.kind === 'video' && !i.poster && !posterTriedRef.current.has(i.id))
+    if (!item) return
+    posterTriedRef.current.add(item.id)
+    const vid = info.video
+    void (async () => {
+      try {
+        // Image décodée d’abord : sans seek pour les durées infinies (WebM),
+        // la première image suffit et arrive immédiatement.
+        if (vid.readyState < 2) {
+          await Promise.race([
+            new Promise<void>((resolve) => {
+              const h = () => { vid.removeEventListener('loadeddata', h); resolve() }
+              vid.addEventListener('loadeddata', h)
+            }),
+            new Promise<never>((_, reject) => setTimeout(() => reject(new Error('data_timeout')), 8000)),
+          ]).catch(() => {})
+        }
+        if (info.duration > 0) {
+          const target = Math.min(1, Math.max(0.1, info.duration * 0.25))
+          if (Math.abs(vid.currentTime - target) > 0.05) {
+            vid.currentTime = target
+            await Promise.race([
+              new Promise<void>((resolve) => {
+                const h = () => { vid.removeEventListener('seeked', h); resolve() }
+                vid.addEventListener('seeked', h)
+              }),
+              new Promise<never>((_, reject) => setTimeout(() => reject(new Error('seek_timeout')), 3000)),
+            ]).catch(() => {})
+          }
+        }
+        const w = Math.min(480, info.width || 480)
+        const h = Math.max(1, Math.round((w * (info.height || 270)) / Math.max(1, info.width || 480)))
+        const canvas = document.createElement('canvas')
+        canvas.width = w
+        canvas.height = h
+        const ctx = canvas.getContext('2d')
+        if (!ctx) return
+        ctx.drawImage(vid, 0, 0, w, h)
+        const poster = canvas.toDataURL('image/jpeg', 0.82)
+        setItems((prev) => prev.map((it) => (it.id === item.id ? {
+          ...it,
+          poster,
+          duration: info.duration > 0 ? Math.round(info.duration * 10) / 10 : undefined,
+          width: info.width || undefined,
+          height: info.height || undefined,
+        } : it)))
+      } catch { /* pas de miniature : la bulle affichera le flux de la vidéo */ }
+    })()
+  }
 
   // Vidéos au-delà de 30 Mo : compression réelle tentée, sinon rejet expliqué.
   useEffect(() => {
@@ -1815,7 +1944,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
           )}
           {current.kind === 'video' && (
             <>
-              <VideoPlayer src={current.url} fit="contain" className={styles.videoFrame} />
+              <VideoPlayer src={current.url} fit="contain" className={styles.videoFrame} onMetadata={handleVideoMetadata} />
               {compressingId === current.id && (
                 <span className={styles.compressChip} role="status">
                   <Loader2 size={16} className={styles.spin} />

@@ -21,9 +21,17 @@ type Props = {
   /** contain : toute la vidéo visible (éditeur) ; cover : remplissage borné (bulle). */
   fit?: 'contain' | 'cover'
   className?: string
+  /** Première image capturée à l’envoi, affichée instantanément dans la bulle. */
+  poster?: string
+  durationHint?: number
+  hdHint?: boolean
+  /** Ratio d’origine « l/h » pour caler la boîte de bulle avant chargement du flux. */
+  ratioHint?: string
+  videoRef?: React.RefObject<HTMLVideoElement | null>
+  onMetadata?: (info: { duration: number; width: number; height: number; video: HTMLVideoElement }) => void
 }
 
-export default function VideoPlayer({ src, fit = 'contain', className = '' }: Props) {
+export default function VideoPlayer({ src, fit = 'contain', className = '', poster, durationHint, hdHint, ratioHint, videoRef, onMetadata }: Props) {
   const { t } = useTranslation()
   const wrapRef = useRef<HTMLDivElement>(null)
   const vidRef = useRef<HTMLVideoElement>(null)
@@ -34,6 +42,15 @@ export default function VideoPlayer({ src, fit = 'contain', className = '' }: Pr
   const [menu, setMenu] = useState<null | 'main' | 'speed'>(null)
   const [isFs, setIsFs] = useState(false)
   const [progress, setProgress] = useState(0)
+  const [duration, setDuration] = useState(durationHint ?? 0)
+  const [isHd, setIsHd] = useState(hdHint ?? false)
+  const [canPlayReady, setCanPlayReady] = useState(false)
+
+  const [lastSrc, setLastSrc] = useState(src)
+  if (src !== lastSrc) {
+    setLastSrc(src)
+    setCanPlayReady(false)
+  }
 
   useEffect(() => {
     const v = vidRef.current
@@ -81,14 +98,35 @@ export default function VideoPlayer({ src, fit = 'contain', className = '' }: Pr
     setProgress(ratio * 100)
   }
 
+  const fmtDuration = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+
   return (
-    <div ref={wrapRef} className={`${styles.wrap} ${className}`}>
+    <div ref={wrapRef} className={`${styles.wrap} ${fit === 'cover' ? styles.wrapCover : styles.wrapContain} ${className}`} style={fit === 'cover' && ratioHint ? { aspectRatio: ratioHint } : undefined}>
+      {poster && <img src={poster} alt="" className={styles.posterImg} aria-hidden="true" draggable={false} />}
+      {fit === 'cover' && !playing && (
+        <button type="button" className={styles.centerPlay} onClick={togglePlay} aria-label={t('messaging.play', 'Lecture')}>
+          <Play size={26} fill="currentColor" />
+        </button>
+      )}
+      {fit === 'cover' && (
+        <>
+          <span className={styles.durBadge}>
+            {isHd && <span className={styles.hdBadge}>HD</span>}
+            {duration > 0 && <span>{fmtDuration(duration)}</span>}
+          </span>
+          <button type="button" className={styles.expandBtn} onClick={() => void toggleFullscreen()} aria-label={isFs ? t('messaging.exitFullscreen', 'Quitter le plein écran') : t('messaging.fullscreen', 'Plein écran')}>
+            {isFs ? <Minimize size={16} /> : <Maximize size={16} />}
+          </button>
+        </>
+      )}
       <video
-        ref={vidRef}
+        ref={(el) => { vidRef.current = el; if (videoRef) videoRef.current = el }}
         src={src}
+        style={poster && !canPlayReady ? { opacity: 0 } : undefined}
+        onCanPlay={() => setCanPlayReady(true)}
         className={fit === 'cover' ? styles.videoCover : styles.videoContain}
         playsInline
-        preload="metadata"
+        preload="auto"
         muted={muted}
         onClick={togglePlay}
         onPlay={() => setPlaying(true)}
@@ -96,6 +134,14 @@ export default function VideoPlayer({ src, fit = 'contain', className = '' }: Pr
         onLoadedMetadata={(e) => {
           e.currentTarget.playbackRate = rate
           e.currentTarget.muted = true
+          setDuration(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0)
+          setIsHd(e.currentTarget.videoWidth >= 720 && e.currentTarget.videoHeight >= 720)
+          onMetadata?.({
+            duration: Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0,
+            width: e.currentTarget.videoWidth,
+            height: e.currentTarget.videoHeight,
+            video: e.currentTarget,
+          })
         }}
         onTimeUpdate={(e) => {
           const v = e.currentTarget

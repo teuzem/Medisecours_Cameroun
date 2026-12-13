@@ -12,13 +12,33 @@
   align-items: center;
   justify-content: center;
   background: #000;
+  width: 100%;
+  height: 100%;
+  max-height: none;
 }
 
-.wrap:fullscreen video { max-height: 100%; width: auto; max-width: 100%; }
+/* Visionneuse : l’élément remplit l’écran, la vidéo intégrale en contain. */
+.wrap:fullscreen video {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+}
+
+/* Miniature en contain dans les bandes : jamais recadrée, visible avant le flux. */
+.wrap:fullscreen .posterImg { object-fit: contain; }
+.wrap:fullscreen .centerPlay,
+.wrap:fullscreen .expandBtn,
+.wrap:fullscreen .durBadge { display: none; }
+
+/* Éditeur : la boîte épouse le ratio réel de la vidéo, centrée, sans bandes. */
+.wrapContain { width: fit-content; max-width: 100%; margin: 0 auto; }
+.wrapCover { width: 100%; max-height: 340px; }
 
 .videoContain {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: auto;
   max-height: min(430px, 68dvh);
   object-fit: contain;
@@ -29,10 +49,23 @@
 .videoCover {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   max-height: 340px;
   object-fit: cover;
-  background: #000;
+  background: transparent;
+  position: relative;
+  z-index: 1;
+  transition: opacity 0.2s ease;
+}
+
+/* Première image de la vidéo, affichée le temps du chargement du flux. */
+.posterImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .controls {
@@ -118,3 +151,69 @@
 .menuItem > svg { flex-shrink: 0; }
 .menuChevron { margin-left: auto; color: #8696a0; }
 .menuCheck { margin-left: auto; color: #00a884; flex-shrink: 0; }
+
+/* Bulle : lecture centrale, badge HD/durée en bas à gauche, plein écran en haut à gauche. */
+.centerPlay {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 4;
+  padding: 0;
+}
+
+.centerPlay svg { margin-left: 3px; }
+.centerPlay:hover { background: rgba(0, 0, 0, 0.6); }
+
+.durBadge {
+  position: absolute;
+  left: 8px;
+  bottom: 46px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.hdBadge {
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.expandBtn {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  border: none;
+  background: rgba(0, 0, 0, 0.38);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 4;
+  padding: 0;
+}
+
+.expandBtn:hover { background: rgba(0, 0, 0, 0.58); }

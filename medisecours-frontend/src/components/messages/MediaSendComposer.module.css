@@ -265,7 +265,8 @@
 .emojiOverlay { font-size: 38px; }
 
 .videoFrame {
-  width: min(440px, 90%);
+  max-width: min(440px, 90%);
+  margin: 0 auto;
   border-radius: 10px;
   box-shadow: 0 6px 30px rgba(0, 0, 0, 0.16);
   overflow: hidden;

@@ -258,7 +258,7 @@ export function useMessaging(activeConversationId?: number | null) {
   /** Envoie un bloc de jusqu'à 20 images dans un seul message galerie. */
   const sendGallery = useCallback(async (
     conversationId: number,
-    photos: Array<{ file: File; name: string; size: number; edit?: Record<string, unknown> }>,
+    photos: Array<{ file: File; name: string; size: number; edit?: Record<string, unknown>; poster?: string; duration?: number; width?: number; height?: number }>,
     caption: string,
     viewOnce = false,
     scheduledFor: Date | null = null,
@@ -284,6 +284,10 @@ export function useMessaging(activeConversationId?: number | null) {
         size: photo.size,
         mimeType: up.mimeType,
         edit: photo.edit ?? null,
+        ...(photo.poster ? { poster: photo.poster } : {}),
+        ...(photo.duration ? { duration: photo.duration } : {}),
+        ...(photo.width ? { width: photo.width } : {}),
+        ...(photo.height ? { height: photo.height } : {}),
       })
     }
     const uuidValue = newUuid()
