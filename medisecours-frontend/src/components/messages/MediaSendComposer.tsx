@@ -15,6 +15,7 @@ import {
 import EmojiPicker from './EmojiPicker'
 import FormatToolbar from './FormatToolbar'
 import FormattedText from './FormattedText'
+import VideoPlayer from './VideoPlayer'
 import ScheduleSendModal from './ScheduleSendModal'
 import ViewOnceIcon from './ViewOnceIcon'
 import { docTypeMeta, renderDocumentPreview } from './documentPreview'
@@ -540,6 +541,103 @@ async function bakeSticker(item: MediaSendItem): Promise<File> {
   return new File([blob], 'sticker.png', { type: 'image/png' })
 }
 
+/** Limite fixe d’envoi vidéo (30 Mo) ; au-delà, compression tentée jusqu’à 120 Mo. */
+const MAX_VIDEO_BYTES = 30_000_000
+const MAX_COMPRESSIBLE_BYTES = 120_000_000
+
+/**
+ * Réencode une vidéo trop lourde sous la limite de 30 Mo via MediaRecorder
+ * (flux natif de l’élément vidéo si disponible, sinon canevas réduit à 720p).
+ * Retourne null si la compression est impossible ou reste trop lourde.
+ */
+async function compressVideoFile(file: File, onProgress: (pct: number) => void): Promise<File | null> {
+  const url = URL.createObjectURL(file)
+  const vid = document.createElement('video')
+  vid.muted = true
+  vid.playsInline = true
+  vid.preload = 'auto'
+  vid.src = url
+  let cleanupDraw: (() => void) | null = null
+  try {
+    await Promise.race([
+      new Promise<void>((resolve, reject) => {
+        vid.onloadedmetadata = () => resolve()
+        vid.onerror = () => reject(new Error('video_load'))
+      }),
+      // Fichier illisible ou corrompu : ne jamais rester bloqué en compression.
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('video_timeout')), 15000)),
+    ])
+    const duration = vid.duration
+    if (!Number.isFinite(duration) || duration <= 0) return null
+
+    let stream: MediaStream | null = null
+    const anyVid = vid as HTMLVideoElement & { captureStream?: () => MediaStream }
+    if (typeof anyVid.captureStream === 'function') {
+      try { stream = anyVid.captureStream() } catch { stream = null }
+    }
+    if (!stream) {
+      const scale = Math.min(1, 1280 / Math.max(1, vid.videoWidth))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(2, Math.round((vid.videoWidth * scale) / 2) * 2)
+      canvas.height = Math.max(2, Math.round((vid.videoHeight * scale) / 2) * 2)
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return null
+      const draw = () => { ctx.drawImage(vid, 0, 0, canvas.width, canvas.height) }
+      vid.addEventListener('timeupdate', draw)
+      draw()
+      cleanupDraw = () => vid.removeEventListener('timeupdate', draw)
+      stream = (canvas as HTMLCanvasElement & { captureStream: (fps: number) => MediaStream }).captureStream(30)
+    }
+
+    const mime = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+      .find((m) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m))
+    if (!mime) return null
+    const targetBps = Math.min(6_000_000, Math.max(600_000, ((28_000_000 * 8) / duration) * 0.92))
+    const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: targetBps, audioBitsPerSecond: 128_000 })
+    const chunks: Blob[] = []
+    recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data) }
+    const stopped = new Promise<Blob | null>((resolve) => { recorder.onstop = () => resolve(new Blob(chunks, { type: mime.split(';')[0] })) })
+    const onTime = () => onProgress(Math.min(100, Math.round((vid.currentTime / duration) * 100)))
+    vid.addEventListener('timeupdate', onTime)
+    recorder.start(400)
+    const played = await Promise.race([
+      vid.play().then(() => true).catch(() => false),
+      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 10000)),
+    ])
+    if (!played) {
+      if (recorder.state !== 'inactive') recorder.stop()
+      return null
+    }
+    // Borne dure + chien de garde de progression : une lecture qui ne se
+    // termine jamais (ou n’avance jamais) ne doit pas bloquer l’envoi.
+    await Promise.race([
+      new Promise<void>((resolve) => { vid.onended = () => resolve() }),
+      new Promise<never>((_, reject) => {
+        let lastT = -1
+        let stalls = 0
+        const iv = setInterval(() => {
+          if (vid.currentTime > lastT + 0.05) { lastT = vid.currentTime; stalls = 0 } else if (++stalls >= 3) {
+            clearInterval(iv)
+            reject(new Error('compress_stalled'))
+          }
+        }, 4000)
+        setTimeout(() => { clearInterval(iv); reject(new Error('compress_timeout')) }, duration * 1000 + 15000)
+      }),
+    ])
+    if (recorder.state !== 'inactive') recorder.stop()
+    vid.removeEventListener('timeupdate', onTime)
+    const blob = await stopped
+    if (!blob || blob.size > MAX_VIDEO_BYTES) return null
+    const ext = mime.includes('mp4') ? 'mp4' : 'webm'
+    return new File([blob], `${file.name.replace(/\.[^.]+$/, '') || 'video'}-comprimée.${ext}`, { type: mime.split(';')[0] })
+  } catch {
+    return null
+  } finally {
+    cleanupDraw?.()
+    URL.revokeObjectURL(url)
+  }
+}
+
 export default function MediaSendComposer({ files, kind = 'media', stickerMode = false, onClose, onSend, onAddFiles }: Props) {
   const { t } = useTranslation()
   const isDocument = kind === 'document'
@@ -570,6 +668,13 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
   const [colorMenuOpen, setColorMenuOpen] = useState(false)
   const [customHex, setCustomHex] = useState('#00a884')
   const [filterBarOpen, setFilterBarOpen] = useState(false)
+  const [compressingId, setCompressingId] = useState<string | null>(null)
+  const [compressProgress, setCompressProgress] = useState(0)
+  const [videoReject, setVideoReject] = useState<'heavy' | 'failed' | null>(null)
+  const [rejectedVideoId, setRejectedVideoId] = useState<string | null>(null)
+  const compressTriedRef = useRef<Set<string>>(new Set())
+  const itemsRef = useRef<MediaSendItem[]>([])
+  useEffect(() => { itemsRef.current = items }, [items])
   const [drawColorMenuOpen, setDrawColorMenuOpen] = useState(false)
   const [drawHex, setDrawHex] = useState('#ff5252')
   const [textEmojiPop, setTextEmojiPop] = useState<null | { x: number; y: number; targetId: string | null }>(null)
@@ -711,6 +816,37 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
     })()
     return () => { cancelled = true }
   }, [current])
+
+  // Vidéos au-delà de 30 Mo : compression réelle tentée, sinon rejet expliqué.
+  useEffect(() => {
+    const oversized = items.filter((i) => i.kind === 'video' && i.file.size > MAX_VIDEO_BYTES && !compressTriedRef.current.has(i.id))
+    if (oversized.length === 0) return undefined
+    oversized.forEach((i) => compressTriedRef.current.add(i.id))
+    let cancelled = false
+    void (async () => {
+      for (const item of oversized) {
+        if (cancelled) return
+        if (item.file.size > MAX_COMPRESSIBLE_BYTES) {
+          setRejectedVideoId(item.id)
+          setVideoReject('heavy')
+          continue
+        }
+        setCompressingId(item.id)
+        setCompressProgress(0)
+        const out = await compressVideoFile(item.file, (p) => { if (!cancelled) setCompressProgress(p) }).catch(() => null)
+        // Nettoyage inconditionnel : même si l’effet a été nettoyé entre-temps,
+        // la puce et le dialogue de rejet doivent toujours se résoudre.
+        setCompressingId(null)
+        if (out) {
+          setItems((prev) => prev.map((it) => (it.id === item.id ? { ...it, file: out, name: out.name, size: out.size, url: URL.createObjectURL(out) } : it)))
+        } else {
+          setRejectedVideoId(item.id)
+          setVideoReject('failed')
+        }
+      }
+    })()
+    return () => { cancelled = true }
+  }, [items])
 
   const commit = useCallback((next: MediaSendItem[]) => {
     setPast((p) => [...p, items].slice(-30))
@@ -1109,6 +1245,17 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
   if (!current) return null
   const edit = current.edit
   const emojiAnchorText = (editingTextId ? edit?.texts.find((txt) => txt.id === editingTextId) : undefined) ?? selectedText ?? null
+
+  const dismissVideoReject = () => {
+    setVideoReject(null)
+    if (rejectedVideoId) {
+      const next = itemsRef.current.filter((i) => i.id !== rejectedVideoId)
+      setRejectedVideoId(null)
+      setItems(next)
+      if (next.length === 0) onClose()
+      else setActive((a) => Math.min(a, next.length - 1))
+    }
+  }
 
   // Boîte d’aperçu calculée : image entière visible, ratio respecté, aucun rognage.
   const rotationDeg = edit?.rotation ?? 0
@@ -1666,7 +1813,17 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
               ))}
             </div>
           )}
-          {current.kind === 'video' && <video src={current.url} controls playsInline preload="metadata" className={styles.video} />}
+          {current.kind === 'video' && (
+            <>
+              <VideoPlayer src={current.url} fit="contain" className={styles.videoFrame} />
+              {compressingId === current.id && (
+                <span className={styles.compressChip} role="status">
+                  <Loader2 size={16} className={styles.spin} />
+                  {t('messaging.compressingVideo', 'Compression de la vidéo')}… {compressProgress}%
+                </span>
+              )}
+            </>
+          )}
           {current.kind === 'audio' && (
             <div className={styles.audioPreview}>
               <FileText size={42} />
@@ -1819,6 +1976,27 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
             />
           </div>
         </>
+      )}
+
+      {videoReject && (
+        <div
+          className={styles.hdAlertBackdrop}
+          onClick={dismissVideoReject}
+        >
+          <div className={styles.hdAlertCard} role="alertdialog" aria-modal="true" aria-label={t('messaging.videoTooLargeTitle', 'Vidéo trop volumineuse')} onClick={(e) => e.stopPropagation()}>
+            <h3>{t('messaging.videoTooLargeTitle', 'Vidéo trop volumineuse')}</h3>
+            <p>{videoReject === 'heavy'
+              ? t('messaging.videoTooLargeHeavy', 'Ce fichier vidéo est trop lourd pour être compressé (limite d’envoi : 30 Mo). Essayez une vidéo plus courte ou plus légère.')
+              : t('messaging.videoCompressFailed', 'La compression n’a pas permis de passer sous la limite de 30 Mo. Cette vidéo ne peut pas être envoyée.')}</p>
+            <button
+              type="button"
+              className={styles.hdAlertOk}
+              onClick={dismissVideoReject}
+            >
+              OK
+            </button>
+          </div>
+        </div>
       )}
 
       {hdAlert && (

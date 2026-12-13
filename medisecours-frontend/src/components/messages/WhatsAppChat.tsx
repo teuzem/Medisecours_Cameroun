@@ -40,6 +40,7 @@ import EventCreateModal from './EventCreateModal'
 import EventMessageCard from './EventMessageCard'
 import FormatToolbar from './FormatToolbar'
 import FormattedText from './FormattedText'
+import VideoPlayer from './VideoPlayer'
 import WhatsAppChatIcon from './WhatsAppChatIcon'
 import InviteRelativeModal from './InviteRelativeModal'
 import DocumentSendModal from './DocumentSendModal'
@@ -1391,7 +1392,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             />
           )}
           {!(m.payload?.viewOnce) && m.typeMessage === 'IMAGE' && m.media && <img src={mediaUrl(m)} alt="" className={styles.mediaImg} onClick={() => setMediaLightbox(mediaUrl(m))} />}
-          {!(m.payload?.viewOnce) && m.typeMessage === 'VIDEO' && m.media && <video src={mediaUrl(m)} controls playsInline className={styles.mediaImg} />}
+          {!(m.payload?.viewOnce) && m.typeMessage === 'VIDEO' && m.media && <VideoPlayer src={mediaUrl(m)} fit="cover" />}
           {!(m.payload?.viewOnce) && (m.typeMessage === 'IMAGE' || m.typeMessage === 'VIDEO') && m.media && m.contenu && m.contenu !== m.media.originalName && (
             <div className={styles.bubbleText} style={{ marginTop: 2 }}><MentionText text={m.contenu} mentions={[]} query={chatSearchOpen ? chatSearch : ''} format /></div>
           )}
