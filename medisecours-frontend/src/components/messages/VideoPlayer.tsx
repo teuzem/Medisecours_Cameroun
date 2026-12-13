@@ -42,7 +42,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
   const [muted, setMuted] = useState(true)
   const [rate, setRate] = useState(1)
   const [menu, setMenu] = useState<null | 'main' | 'speed'>(null)
-  const [menuPos, setMenuPos] = useState<{ right: number; bottom: number; width: number } | null>(null)
+  const [menuPos, setMenuPos] = useState<{ right: number; bottom: number; width: number; maxHeight?: number } | null>(null)
   const menuBtnRef = useRef<HTMLButtonElement>(null)
   const menuBoxRef = useRef<HTMLDivElement>(null)
   const [isFs, setIsFs] = useState(false)
@@ -102,16 +102,19 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
   const openMenu = (kind: 'main' | 'speed', anchor: HTMLElement) => {
     const vw = window.innerWidth
     const vh = window.innerHeight
-    const estH = kind === 'speed' ? 238 : 104
+    const estH = kind === 'speed' ? 368 : 104
     let right: number
     let bottom: number
     let width: number
+    let maxHeight: number | undefined
     const wrapEl = wrapRef.current
     if (fit === 'contain' && !document.fullscreenElement && wrapEl) {
       const wr = wrapEl.getBoundingClientRect()
       width = Math.min(280, wr.width * 0.86, vw - 16)
       right = vw - (wr.left + (wr.width - width) / 2 + width)
       bottom = vh - wr.bottom + 54
+      // Hauteur bornée au cadre : le popup reste parfaitement intégré dedans.
+      maxHeight = Math.max(180, Math.min(360, wr.height - 64, vh - 24))
     } else {
       const r = anchor.getBoundingClientRect()
       width = Math.min(240, vw - 16)
@@ -119,8 +122,8 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
       bottom = vh - r.top + 8
     }
     right = Math.min(Math.max(8, right), Math.max(8, vw - width - 8))
-    bottom = Math.min(Math.max(8, bottom), Math.max(8, vh - estH - 8))
-    setMenuPos({ right, bottom, width })
+    bottom = Math.min(Math.max(8, bottom), Math.max(8, vh - Math.min(estH, maxHeight ?? estH) - 8))
+    setMenuPos({ right, bottom, width, maxHeight })
     setMenu(kind)
   }
 
@@ -269,7 +272,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
             <MoreVertical size={20} />
           </button>
           {menu === 'main' && (
-            <div ref={menuBoxRef} className={styles.menu} role="menu" style={menuPos ? { position: 'fixed', right: menuPos.right, bottom: menuPos.bottom, width: menuPos.width } : undefined}>
+            <div ref={menuBoxRef} className={styles.menu} role="menu" style={menuPos ? { position: 'fixed', right: menuPos.right, bottom: menuPos.bottom, width: menuPos.width, maxHeight: menuPos.maxHeight } : undefined}>
               <button type="button" className={styles.menuItem} onClick={(e) => openMenu('speed', menuBtnRef.current ?? e.currentTarget)}>
                 <Play size={19} />
                 <span>{t('messaging.playbackSpeed', 'Vitesse de lecture')}</span>
@@ -282,7 +285,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
             </div>
           )}
           {menu === 'speed' && (
-            <div ref={menuBoxRef} className={styles.menu} role="menu" aria-label={t('messaging.playbackSpeed', 'Vitesse de lecture')} style={menuPos ? { position: 'fixed', right: menuPos.right, bottom: menuPos.bottom, width: menuPos.width } : undefined}>
+            <div ref={menuBoxRef} className={styles.menu} role="menu" aria-label={t('messaging.playbackSpeed', 'Vitesse de lecture')} style={menuPos ? { position: 'fixed', right: menuPos.right, bottom: menuPos.bottom, width: menuPos.width, maxHeight: menuPos.maxHeight } : undefined}>
               {/* En-tête fixe : toujours visible, jamais emporté par le défilement */}
               <button type="button" className={`${styles.menuItem} ${styles.menuHead}`} onClick={(e) => openMenu('main', menuBtnRef.current ?? e.currentTarget)}>
                 <ArrowLeft size={18} />

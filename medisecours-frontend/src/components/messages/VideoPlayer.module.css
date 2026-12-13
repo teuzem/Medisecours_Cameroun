@@ -121,16 +121,19 @@
 
 /* Position fixe pilotée en JS depuis le bouton « … » (right/bottom en ligne) :
    le menu ne déborde jamais de l’écran ni de la vidéo, même portrait étroite. */
+/* Hauteur bien mesurée (proportion de la référence WhatsApp), coins
+   presque plats et bordure très fine. */
 .menu {
   position: fixed;
   display: flex;
   flex-direction: column;
   width: 240px;
   max-width: calc(100vw - 32px);
-  max-height: min(230px, calc(100dvh - 24px));
+  max-height: min(360px, calc(100dvh - 24px));
   overflow: hidden;
   background: #fff;
-  border-radius: 14px;
+  border: 1px solid #e9edef;
+  border-radius: 4px;
   box-shadow: 0 10px 36px rgba(11, 20, 26, 0.35);
   padding: 6px;
   z-index: 80;
@@ -153,20 +156,22 @@
 
 .menuItemActive { background: #f0f2f5; }
 
+/* Textes tous de la même taille (en-tête inclus), lignes aérées et plates. */
 .menuItem {
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 10px 12px;
+  padding: 12px;
   background: none;
   border: none;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 15px;
+  line-height: 1.35;
   color: #111b21;
   font-family: inherit;
   text-align: left;
-  border-radius: 9px;
+  border-radius: 3px;
 }
 
 .menuItem > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
