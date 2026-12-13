@@ -79,6 +79,8 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
   const [activeSrc, setActiveSrc] = useState(fit === 'cover' ? '' : src)
   const pendingPlayRef = useRef(false)
 
+  const [natRatio, setNatRatio] = useState<number | null>(null)
+
   const [lastSrc, setLastSrc] = useState(src)
   if (src !== lastSrc) {
     setLastSrc(src)
@@ -213,8 +215,20 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
 
   const fmtDuration = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
+  // Boîte de bulle WhatsApp : média ajusté dans 336×340 max en préservant
+  // son ratio (portrait plus étroite, paysage plus large, jamais recadré).
+  const hintRatio = (() => {
+    if (!ratioHint) return null
+    const [w, h] = ratioHint.split('/').map(Number)
+    return w && h ? w / h : null
+  })()
+  const fitRatio = fit === 'cover' ? (hintRatio ?? natRatio) : null
+  const coverStyle: React.CSSProperties = fitRatio
+    ? { aspectRatio: String(fitRatio), width: `min(336px, 92vw, ${Math.round(340 * fitRatio)}px)` }
+    : {}
+
   return (
-    <div ref={wrapRef} className={`${styles.wrap} ${fit === 'cover' ? styles.wrapCover : styles.wrapContain} ${className}`} style={{ ...(fit === 'cover' && ratioHint ? { aspectRatio: ratioHint } : {}), ...style }}>
+    <div ref={wrapRef} className={`${styles.wrap} ${fit === 'cover' ? styles.wrapCover : styles.wrapContain} ${className}`} style={{ ...coverStyle, ...style }}>
       {poster && <img src={poster} alt="" className={styles.posterImg} aria-hidden="true" draggable={false} />}
       {fit === 'cover' && !playing && (
         <button type="button" className={styles.centerPlay} onClick={togglePlay} aria-label={t('messaging.play', 'Lecture')}>
@@ -251,6 +265,9 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
           e.currentTarget.muted = true
           setDuration(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0)
           setIsHd(e.currentTarget.videoWidth >= 720 && e.currentTarget.videoHeight >= 720)
+          if (e.currentTarget.videoWidth > 0 && e.currentTarget.videoHeight > 0) {
+            setNatRatio(e.currentTarget.videoWidth / e.currentTarget.videoHeight)
+          }
           onMetadata?.({
             duration: Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0,
             width: e.currentTarget.videoWidth,

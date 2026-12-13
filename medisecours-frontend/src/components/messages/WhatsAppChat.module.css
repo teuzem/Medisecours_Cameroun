@@ -327,14 +327,16 @@
 .tick { color: #8696a0; }
 .tickSeen { color: #53bdeb; }
 
-/* Bulle média unique : dimensions WhatsApp (336 px de large, hauteur bornée). */
-.bubble.bubbleMedia { width: min(336px, 100%); max-width: min(92vw, 336px); padding: 4px 4px 6px; }
+/* Bulle média unique : boîte WhatsApp 336×340 max, ratio naturel préservé.
+   La bulle épouse la largeur du média (portrait plus étroite que paysage). */
+.bubble.bubbleMedia { width: fit-content; max-width: min(92vw, 336px); padding: 4px 4px 6px; }
 .bubble.bubbleMedia img.mediaImg { display: block; }
 .mediaImg {
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: auto;
-  max-height: 600px;
-  object-fit: cover;
+  max-height: 340px;
+  object-fit: contain;
   border-radius: 6px;
   display: block;
   margin-bottom: 4px;
