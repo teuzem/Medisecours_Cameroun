@@ -102,7 +102,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
   const openMenu = (kind: 'main' | 'speed', anchor: HTMLElement) => {
     const vw = window.innerWidth
     const vh = window.innerHeight
-    const estH = kind === 'speed' ? 520 : 104
+    const estH = kind === 'speed' ? 296 : 104
     let right: number
     let bottom: number
     let width: number
@@ -113,15 +113,16 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
       width = Math.min(280, wr.width * 0.86, vw - 16)
       right = vw - (wr.left + (wr.width - width) / 2 + width)
       bottom = vh - wr.bottom + 54
-      // Hauteur du popup ≈ hauteur de la vidéo (proportion de la référence) :
-      // ancré au-dessus des commandes, il dépasse vers le haut du cadre.
-      maxHeight = Math.max(200, Math.min(560, wr.height, vh - 24))
+      // Hauteur réglée ci-dessous pour le sous-menu des vitesses.
     } else {
       const r = anchor.getBoundingClientRect()
       width = Math.min(240, vw - 16)
       right = vw - r.right
       bottom = vh - r.top + 8
     }
+    // Sous-menu des vitesses : hauteur mesurée pour montrer d’emblée
+    // « Options » jusqu’à « Normale » sans défilement (comme WhatsApp).
+    if (kind === 'speed') maxHeight = Math.min(296, vh - 24)
     right = Math.min(Math.max(8, right), Math.max(8, vw - width - 8))
     bottom = Math.min(Math.max(8, bottom), Math.max(8, vh - Math.min(estH, maxHeight ?? estH) - 8))
     setMenuPos({ right, bottom, width, maxHeight })
@@ -287,12 +288,11 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
           )}
           {menu === 'speed' && (
             <div ref={menuBoxRef} className={styles.menu} role="menu" aria-label={t('messaging.playbackSpeed', 'Vitesse de lecture')} style={menuPos ? { position: 'fixed', right: menuPos.right, bottom: menuPos.bottom, width: menuPos.width, maxHeight: menuPos.maxHeight } : undefined}>
-              {/* En-tête fixe : toujours visible, jamais emporté par le défilement */}
-              <button type="button" className={`${styles.menuItem} ${styles.menuHead}`} onClick={(e) => openMenu('main', menuBtnRef.current ?? e.currentTarget)}>
+              {/* En-tête dans la liste défilante, comme WhatsApp (non figé) */}
+              <button type="button" className={styles.menuItem} onClick={(e) => openMenu('main', menuBtnRef.current ?? e.currentTarget)}>
                 <ArrowLeft size={18} />
                 <span>{t('messaging.options', 'Options')}</span>
               </button>
-              <div className={styles.menuScroll}>
               {SPEEDS.map((s) => (
                 <button
                   key={s}
@@ -311,7 +311,6 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
                   {rate === s && <Check size={17} className={styles.menuCheck} />}
                 </button>
               ))}
-              </div>
             </div>
           )}
         </span>
