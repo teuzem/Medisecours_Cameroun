@@ -42,7 +42,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
   const [muted, setMuted] = useState(true)
   const [rate, setRate] = useState(1)
   const [menu, setMenu] = useState<null | 'main' | 'speed'>(null)
-  const [menuPos, setMenuPos] = useState<{ right: number; bottom: number } | null>(null)
+  const [menuPos, setMenuPos] = useState<{ right: number; bottom: number; width: number } | null>(null)
   const menuBtnRef = useRef<HTMLButtonElement>(null)
   const [isFs, setIsFs] = useState(false)
   const [progress, setProgress] = useState(0)
@@ -67,16 +67,31 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
     return () => document.removeEventListener('fullscreenchange', onFs)
   }, [])
 
-  // Le menu « … » est positionné en fixe depuis le bouton : jamais rogné par
-  // la vidéo (portrait étroite, bulle basse), toujours entièrement visible.
+  // Le menu « … » est positionné en fixe : dans l’éditeur, il est intégré
+  // dans le cadre de la vidéo (centré, marges internes, comme WhatsApp) ;
+  // en plein écran, il est ancré au bouton. Jamais rogné, jamais débordant.
   const openMenu = (kind: 'main' | 'speed', anchor: HTMLElement) => {
-    const r = anchor.getBoundingClientRect()
     const vw = window.innerWidth
     const vh = window.innerHeight
     const estH = kind === 'speed' ? 196 : 104
-    const right = Math.min(Math.max(8, vw - r.right), Math.max(8, vw - 248))
-    const bottom = Math.min(Math.max(8, vh - r.top + 8), Math.max(8, vh - estH - 8))
-    setMenuPos({ right, bottom })
+    let right: number
+    let bottom: number
+    let width: number
+    const wrapEl = wrapRef.current
+    if (fit === 'contain' && !document.fullscreenElement && wrapEl) {
+      const wr = wrapEl.getBoundingClientRect()
+      width = Math.min(280, wr.width * 0.86, vw - 16)
+      right = vw - (wr.left + (wr.width - width) / 2 + width)
+      bottom = vh - wr.bottom + 54
+    } else {
+      const r = anchor.getBoundingClientRect()
+      width = Math.min(240, vw - 16)
+      right = vw - r.right
+      bottom = vh - r.top + 8
+    }
+    right = Math.min(Math.max(8, right), Math.max(8, vw - width - 8))
+    bottom = Math.min(Math.max(8, bottom), Math.max(8, vh - estH - 8))
+    setMenuPos({ right, bottom, width })
     setMenu(kind)
   }
 
@@ -133,7 +148,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
       {poster && <img src={poster} alt="" className={styles.posterImg} aria-hidden="true" draggable={false} />}
       {fit === 'cover' && !playing && (
         <button type="button" className={styles.centerPlay} onClick={togglePlay} aria-label={t('messaging.play', 'Lecture')}>
-          <Play size={26} fill="currentColor" />
+          <Play size={22} fill="currentColor" />
         </button>
       )}
       {fit === 'cover' && (
@@ -143,7 +158,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
             {duration > 0 && <span>{fmtDuration(duration)}</span>}
           </span>
           <button type="button" className={styles.expandBtn} onClick={() => void toggleFullscreen()} aria-label={isFs ? t('messaging.exitFullscreen', 'Quitter le plein écran') : t('messaging.fullscreen', 'Plein écran')}>
-            {isFs ? <Minimize size={16} /> : <Maximize size={16} />}
+            {isFs ? <Minimize size={20} /> : <Maximize size={20} />}
           </button>
         </>
       )}
@@ -176,6 +191,9 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
           if (Number.isFinite(v.duration) && v.duration > 0) setProgress((v.currentTime / v.duration) * 100)
         }}
       />
+      {/* Barre de commandes complète : éditeur et plein écran uniquement.
+          Dans la bulle, WhatsApp n’affiche que lecture centrale, HD/durée. */}
+      {(fit !== 'cover' || isFs) && (
       <div className={styles.controls}>
         <button type="button" className={styles.ctlBtn} onClick={togglePlay} aria-label={playing ? t('messaging.pause', 'Pause') : t('messaging.play', 'Lecture')}>
           {playing ? <Pause size={20} /> : <Play size={20} />}
@@ -206,7 +224,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
             <MoreVertical size={20} />
           </button>
           {menu === 'main' && (
-            <div className={styles.menu} role="menu" style={menuPos ? { position: 'fixed', right: menuPos.right, bottom: menuPos.bottom } : undefined}>
+            <div className={styles.menu} role="menu" style={menuPos ? { position: 'fixed', right: menuPos.right, bottom: menuPos.bottom, width: menuPos.width } : undefined}>
               <button type="button" className={styles.menuItem} onClick={(e) => openMenu('speed', menuBtnRef.current ?? e.currentTarget)}>
                 <Play size={19} />
                 <span>{t('messaging.playbackSpeed', 'Vitesse de lecture')}</span>
@@ -219,7 +237,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
             </div>
           )}
           {menu === 'speed' && (
-            <div className={styles.menu} role="menu" aria-label={t('messaging.playbackSpeed', 'Vitesse de lecture')} style={menuPos ? { position: 'fixed', right: menuPos.right, bottom: menuPos.bottom } : undefined}>
+            <div className={styles.menu} role="menu" aria-label={t('messaging.playbackSpeed', 'Vitesse de lecture')} style={menuPos ? { position: 'fixed', right: menuPos.right, bottom: menuPos.bottom, width: menuPos.width } : undefined}>
               {SPEEDS.map((s) => (
                 <button
                   key={s}
@@ -241,6 +259,8 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
           )}
         </span>
       </div>
+      )}
+      {(fit === 'contain' || isFs || playing) && (
       <div
         ref={seekBarRef}
         className={styles.seek}
@@ -259,6 +279,7 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
       >
         <div className={styles.seekFill} style={{ width: `${progress}%` }} />
       </div>
+      )}
     </div>
   )
 }
