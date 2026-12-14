@@ -9,8 +9,54 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  ArrowLeft, Check, ChevronRight, Download, MoreVertical, Pause, Play, Volume2, VolumeX,
+  ArrowLeft, Check, ChevronRight, Download,
 } from 'lucide-react'
+
+/** Icônes fines de la pilule audio, dessinées au millimètre comme WhatsApp. */
+function PlayIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M4 2.4v11.2L13.2 8z" fill="currentColor" />
+    </svg>
+  )
+}
+
+function PauseIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+      <rect x="3.4" y="2.8" width="2.4" height="10.4" rx="0.8" fill="currentColor" />
+      <rect x="10.2" y="2.8" width="2.4" height="10.4" rx="0.8" fill="currentColor" />
+    </svg>
+  )
+}
+
+function VolumeOnIcon() {
+  return (
+    <svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M2.2 8v4h3.1L10 15.6V4.4L5.3 8H2.2z" fill="currentColor" />
+      <path d="M12.8 6.6a4.6 4.6 0 0 1 0 6.8M15 4.4a8 8 0 0 1 0 11.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function VolumeOffIcon() {
+  return (
+    <svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M2.2 8v4h3.1L10 15.6V4.4L5.3 8H2.2z" fill="currentColor" />
+      <path d="M12.6 7.4l4.8 5.2M17.4 7.4l-4.8 5.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function DotsIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="4.2" r="1.5" fill="currentColor" />
+      <circle cx="10" cy="10" r="1.5" fill="currentColor" />
+      <circle cx="10" cy="15.8" r="1.5" fill="currentColor" />
+    </svg>
+  )
+}
 import { SPEEDS, WhatsAppSpeedIcon } from './VideoPlayer'
 import styles from './AudioPlayer.module.css'
 
@@ -61,12 +107,12 @@ export default function AudioPlayer({ src, filename, onDuration }: Props) {
     const r = anchor.getBoundingClientRect()
     const vw = window.innerWidth
     const vh = window.innerHeight
-    const estH = kind === 'speed' ? 210 : 104
-    const width = Math.min(300, vw - 16)
+    const estH = kind === 'speed' ? 272 : 104
+    const width = Math.min(260, vw - 16)
     let right = vw - r.right
     let bottom = vh - r.top + 8
     let maxHeight: number | undefined
-    if (kind === 'speed') maxHeight = Math.min(210, vh - 24)
+    if (kind === 'speed') maxHeight = Math.min(272, vh - 24)
     right = Math.min(Math.max(8, right), Math.max(8, vw - width - 8))
     bottom = Math.min(Math.max(8, bottom), Math.max(8, vh - Math.min(estH, maxHeight ?? estH) - 8))
     setMenuPos({ right, bottom, width, maxHeight })
@@ -110,7 +156,7 @@ export default function AudioPlayer({ src, filename, onDuration }: Props) {
         onEnded={() => setPlaying(false)}
       />
       <button type="button" className={styles.ctlBtn} onClick={togglePlay} aria-label={playing ? t('messaging.pause', 'Pause') : t('messaging.play', 'Lecture')}>
-        {playing ? <Pause size={19} fill="currentColor" /> : <Play size={19} fill="currentColor" />}
+        {playing ? <PauseIcon /> : <PlayIcon />}
       </button>
       <span className={styles.time}>{fmt(current)} / {fmt(duration)}</span>
       <div
@@ -138,7 +184,7 @@ export default function AudioPlayer({ src, filename, onDuration }: Props) {
         aria-label={muted ? t('messaging.volumeUnmute', 'Activer le son') : t('messaging.volumeMute', 'Couper le son')}
         aria-pressed={muted}
       >
-        {muted ? <VolumeX size={20} fill="currentColor" /> : <Volume2 size={20} fill="currentColor" />}
+        {muted ? <VolumeOffIcon /> : <VolumeOnIcon />}
       </button>
       <span className={styles.menuWrap}>
         <button
@@ -150,7 +196,7 @@ export default function AudioPlayer({ src, filename, onDuration }: Props) {
           aria-haspopup="menu"
           onClick={(e) => { if (menu) { setMenu(null); setMenuPos(null) } else openMenu('main', e.currentTarget) }}
         >
-          <MoreVertical size={20} />
+          <DotsIcon />
         </button>
         {menu === 'main' && (
           <div ref={menuBoxRef} className={styles.menu} role="menu" style={menuStyle}>
