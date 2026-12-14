@@ -452,6 +452,7 @@
   background: transparent; border-radius: 8px; cursor: pointer; font-size: 14px; color: #111b21; text-align: left;
 }
 .menuItem:hover { background: #f5f6f6; }
+.menuItemHighlight { background: #f0f2f5; }
 .menuItemDanger { color: #d92d20; }
 .menuItemDanger:hover { background: #fdeef1; }
 .menuSep { height: 1px; background: #e9edef; margin: 5px 4px; }
