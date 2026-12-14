@@ -45,13 +45,13 @@ import WhatsAppChatIcon from './WhatsAppChatIcon'
 
 /** Icône « Transférer » WhatsApp : double flèche courbée vers la droite,
  *  queue balayant depuis le bas à gauche, comme la référence. */
-function WhatsAppForwardIcon({ size = 17 }: { size?: number }) {
+function WhatsAppForwardIcon({ size = 18 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4.5 19.5v-2A6 6 0 0 1 10.5 11.5H16" />
-      <path d="M12.4 7.7 16.2 11.5l-3.8 3.8" />
-      <path d="M7.3 19.5v-1A3.2 3.2 0 0 1 10.5 15.3h1.6" />
-      <path d="M10.4 13.4l2 1.9-2.1 2.2" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 20v-2.8A7 7 0 0 1 11 10.2h5" />
+      <path d="M12.6 6.4 16.2 10.2l-3.8 3.8" />
+      <path d="M7.2 20v-1.6a3.8 3.8 0 0 1 3.8-3.8h1.2" />
+      <path d="M10.6 12.2l1.8 2.4-1.9 2.3" />
     </svg>
   )
 }

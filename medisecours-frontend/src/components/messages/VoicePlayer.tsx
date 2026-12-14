@@ -105,20 +105,20 @@ export default function VoicePlayer({ src, duration, bars, onForward, secure = f
           }}
           onError={() => { setPlaying(false); setError(true) }}
           style={{ display: 'none' }} />
-        <div style={{ width: 52, height: 52, borderRadius: '50%', background: '#ffae00', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-          <Headphones size={26} color="#fff" strokeWidth={2} />
+        <div style={{ width: 44, height: 44, borderRadius: '50%', background: '#ffae00', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <Headphones size={23} color="#fff" strokeWidth={2} />
         </div>
         <button onClick={toggle} aria-label={playing ? t('messaging.pause', 'Pause') : t('messaging.play', 'Lecture')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#111b21', display: 'flex', padding: 2, flexShrink: 0 }}>
-          {playing ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
+          {playing ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}
         </button>
         <div style={{ flex: 1, minWidth: 120 }}>
           <div
             ref={trackRef}
             onClick={(e) => seekFile(e.clientX)}
-            style={{ position: 'relative', height: 4, borderRadius: 999, background: '#d4d9de', cursor: 'pointer' }}
+            style={{ position: 'relative', height: 3, borderRadius: 999, background: '#d4d9de', cursor: 'pointer' }}
           >
             <div style={{ height: '100%', width: `${progress * 100}%`, background: '#29a9e0', borderRadius: 999 }} />
-            <span style={{ position: 'absolute', top: '50%', left: `${progress * 100}%`, transform: 'translate(-50%,-50%)', width: 13, height: 13, borderRadius: '50%', background: '#1da1f2' }} />
+            <span style={{ position: 'absolute', top: '50%', left: `${progress * 100}%`, transform: 'translate(-50%,-50%)', width: 11, height: 11, borderRadius: '50%', background: '#1da1f2' }} />
           </div>
           <div style={{ fontSize: 12, marginTop: 4, fontVariantNumeric: 'tabular-nums', color: error ? '#b42318' : '#111b21' }}>
             {error ? t('messaging.playbackError', 'Lecture impossible') : fmt(realDuration || (duration ?? undefined))}
