@@ -2,7 +2,7 @@
 
 .wrapper {
   z-index: 45;
-  width: min(640px, calc(100vw - 24px));
+  width: min(640px, calc(100vw - 24px), calc(100cqw - 8px));
   max-width: calc(100vw - 24px);
   background: #fff;
   border-radius: 12px;
