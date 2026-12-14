@@ -149,6 +149,13 @@ export default function VideoPlayer({ src, fit = 'contain', className = '', post
     if (kind === 'speed') maxHeight = Math.min(248, vh - 24)
     right = Math.min(Math.max(8, right), Math.max(8, vw - width - 8))
     bottom = Math.min(Math.max(8, bottom), Math.max(8, vh - Math.min(estH, maxHeight ?? estH) - 8))
+    // Jamais tronqué sous l’en-tête de la messagerie dans l’éditeur.
+    const stage = anchor.closest('[class*="stage"]')
+    if (stage && !document.fullscreenElement) {
+      const sr = stage.getBoundingClientRect()
+      const popupH = Math.min(estH, maxHeight ?? estH)
+      bottom = Math.min(bottom, Math.max(8, vh - sr.top - 8 - popupH))
+    }
     setMenuPos({ right, bottom, width, maxHeight })
     setMenu(kind)
   }

@@ -3,7 +3,8 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  width: min(380px, 92%);
+  width: fit-content;
+  max-width: 92%;
   margin: 0 auto;
   background: #f0f2f5;
   border-radius: 999px;
@@ -31,8 +32,8 @@
 }
 
 .seek {
-  flex: 0 1 96px;
-  width: 96px;
+  flex: 1 1 110px;
+  width: 110px;
   min-width: 60px;
   height: 4px;
   border-radius: 999px;
@@ -67,7 +68,7 @@
   border-radius: 4px;
   box-shadow: 0 10px 36px rgba(11, 20, 26, 0.35);
   padding: 2px 4px 4px;
-  z-index: 80;
+  z-index: 200;
 }
 
 .menu::-webkit-scrollbar { width: 4px; }
