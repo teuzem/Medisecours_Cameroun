@@ -63,7 +63,13 @@ export default function VoicePlayer({ src, duration, bars, onForward, secure = f
     if (playing) { a.pause(); setPlaying(false) }
     else {
       setError(false)
-      a.play().then(() => setPlaying(true)).catch(() => setError(true))
+      a.play().then(() => setPlaying(true)).catch((e) => {
+        // Interruption par un re-rendu pendant le chargement : on réessaie
+        // dès que le flux est prêt, au lieu d’afficher une erreur définitive.
+        if ((e as Error)?.name === 'AbortError') {
+          a.addEventListener('canplay', () => { void a.play().catch(() => {}) }, { once: true })
+        } else setError(true)
+      })
     }
   }
 
@@ -82,8 +88,8 @@ export default function VoicePlayer({ src, duration, bars, onForward, secure = f
 
   if (fileMode) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 280, color: '#111b21' }}>
-        <audio ref={audioRef} src={src} preload="metadata"
+      <div className="audioFilePlayer" style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 316, color: '#111b21' }}>
+        <audio key="audio" ref={audioRef} src={src} preload="none"
           onLoadedMetadata={(e) => setRealDuration(e.currentTarget.duration || null)}
           onTimeUpdate={(e) => {
             const a = e.currentTarget
@@ -99,8 +105,8 @@ export default function VoicePlayer({ src, duration, bars, onForward, secure = f
           }}
           onError={() => { setPlaying(false); setError(true) }}
           style={{ display: 'none' }} />
-        <div style={{ width: 64, height: 64, borderRadius: '50%', background: '#ffae00', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-          <Headphones size={32} color="#fff" strokeWidth={2} />
+        <div style={{ width: 52, height: 52, borderRadius: '50%', background: '#ffae00', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <Headphones size={26} color="#fff" strokeWidth={2} />
         </div>
         <button onClick={toggle} aria-label={playing ? t('messaging.pause', 'Pause') : t('messaging.play', 'Lecture')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#111b21', display: 'flex', padding: 2, flexShrink: 0 }}>
           {playing ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
@@ -114,7 +120,7 @@ export default function VoicePlayer({ src, duration, bars, onForward, secure = f
             <div style={{ height: '100%', width: `${progress * 100}%`, background: '#29a9e0', borderRadius: 999 }} />
             <span style={{ position: 'absolute', top: '50%', left: `${progress * 100}%`, transform: 'translate(-50%,-50%)', width: 13, height: 13, borderRadius: '50%', background: '#1da1f2' }} />
           </div>
-          <div style={{ fontSize: 12, marginTop: 6, fontVariantNumeric: 'tabular-nums', color: error ? '#b42318' : '#111b21' }}>
+          <div style={{ fontSize: 12, marginTop: 4, fontVariantNumeric: 'tabular-nums', color: error ? '#b42318' : '#111b21' }}>
             {error ? t('messaging.playbackError', 'Lecture impossible') : fmt(realDuration || (duration ?? undefined))}
           </div>
         </div>
@@ -124,7 +130,7 @@ export default function VoicePlayer({ src, duration, bars, onForward, secure = f
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 260, color: '#111b21' }}>
-      <audio ref={audioRef} src={src} preload={secure ? 'none' : 'metadata'} controlsList="nodownload"
+      <audio key="audio" ref={audioRef} src={src} preload="none" controlsList="nodownload"
         onLoadedMetadata={(e) => setRealDuration(e.currentTarget.duration || null)}
         onTimeUpdate={(e) => {
           const a = e.currentTarget
