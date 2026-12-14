@@ -577,7 +577,8 @@
   cursor: pointer;
 }
 
-.thumbActive { border-color: #00a884; }
+/* Sélection WhatsApp : double bordure verte (anneau extérieur + anneau intérieur). */
+.thumbActive { border-color: #00a884; box-shadow: inset 0 0 0 2px #00a884; }
 
 .thumb img,
 .thumb video {
@@ -598,7 +599,11 @@
   border-radius: 5px;
   background: #ffae00;
   color: #fff;
+  transition: filter 0.15s ease;
 }
+
+/* Au survol, la vignette audio s’assombrit et la croix fine apparaît dedans. */
+.thumb:hover .thumbAudio { filter: brightness(0.82); }
 
 .thumbDoc {
   width: 100%;
@@ -615,19 +620,28 @@
 
 .thumbDoc small { font-size: 8px; font-weight: 700; color: #667781; }
 
+/* Croix fine noire DANS la case (pas sur la bordure), visible au survol seulement. */
 .thumbRemove {
   position: absolute;
-  top: -4px;
-  right: -4px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #111b21;
-  color: #fff;
+  top: 3px;
+  right: 3px;
+  width: auto;
+  height: auto;
+  background: transparent;
+  color: #111b21;
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.thumb:hover .thumbRemove { opacity: 1; pointer-events: auto; }
+
+@media (hover: none) {
+  .thumbRemove { opacity: 0.85; pointer-events: auto; }
 }
 
 .addThumb {

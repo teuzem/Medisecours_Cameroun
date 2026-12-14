@@ -2009,7 +2009,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
           )}
         </div>
 
-        {!stickerMode && (
+        {!stickerMode && current.kind !== 'audio' && (
         <div className={styles.captionArea}>
           {capSel && (
             <div className={styles.captionFormatWrap}>
@@ -2072,7 +2072,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
             {items.map((item, i) => (
               <button key={item.id} type="button" className={`${styles.thumb} ${i === active ? styles.thumbActive : ''}`} onClick={() => setActive(i)}>
                 {item.kind === 'image' ? <img src={item.url} alt={item.name} /> : item.kind === 'video' ? <video src={item.url} preload="metadata" muted /> : item.kind === 'audio' ? <span className={styles.thumbAudio}><Headphones size={26} strokeWidth={2.2} /></span> : <span className={styles.thumbDoc}><DocTypeIcon file={item.file} /><small>{extensionLabel(item.name, item.file.type)}</small></span>}
-                <span className={styles.thumbRemove} onClick={(e) => { e.stopPropagation(); removeItem(item.id) }}><X size={12} /></span>
+                <span className={styles.thumbRemove} onClick={(e) => { e.stopPropagation(); removeItem(item.id) }}><X size={14} strokeWidth={2.2} /></span>
               </button>
             ))}
             {!stickerMode && items.length < MAX_ITEMS && (
