@@ -10,12 +10,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  AlignCenter, AlignLeft, AlignRight, Check, ChevronDown, ChevronUp, Clock, Copy, FileText, Loader2, Plus, Redo2, Send, Smile, Trash2, Undo2, X,
+  AlignCenter, AlignLeft, AlignRight, Check, ChevronDown, ChevronUp, Clock, Copy, FileText, Headphones, Loader2, Plus, Redo2, Send, Smile, Trash2, Undo2, X,
 } from 'lucide-react'
 import EmojiPicker from './EmojiPicker'
 import FormatToolbar from './FormatToolbar'
 import FormattedText from './FormattedText'
 import VideoPlayer from './VideoPlayer'
+import AudioPlayer from './AudioPlayer'
 import ScheduleSendModal from './ScheduleSendModal'
 import ViewOnceIcon from './ViewOnceIcon'
 import { docTypeMeta, renderDocumentPreview } from './documentPreview'
@@ -1976,11 +1977,11 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
             </>
           )}
           {current.kind === 'audio' && (
-            <div className={styles.audioPreview}>
-              <FileText size={42} />
-              <strong>{current.name}</strong>
-              <audio src={current.url} controls preload="metadata" />
-            </div>
+            <AudioPlayer
+              src={current.url}
+              filename={current.name}
+              onDuration={(seconds) => setItems((prev) => prev.map((it) => (it.id === current.id && it.duration !== seconds ? { ...it, duration: seconds } : it)))}
+            />
           )}
           {current.kind === 'document' && (
             <div className={styles.docPreview}>
@@ -2070,7 +2071,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
           <div className={styles.thumbs}>
             {items.map((item, i) => (
               <button key={item.id} type="button" className={`${styles.thumb} ${i === active ? styles.thumbActive : ''}`} onClick={() => setActive(i)}>
-                {item.kind === 'image' ? <img src={item.url} alt={item.name} /> : item.kind === 'video' ? <video src={item.url} preload="metadata" muted /> : <span className={styles.thumbDoc}><DocTypeIcon file={item.file} /><small>{extensionLabel(item.name, item.file.type)}</small></span>}
+                {item.kind === 'image' ? <img src={item.url} alt={item.name} /> : item.kind === 'video' ? <video src={item.url} preload="metadata" muted /> : item.kind === 'audio' ? <span className={styles.thumbAudio}><Headphones size={26} strokeWidth={2.2} /></span> : <span className={styles.thumbDoc}><DocTypeIcon file={item.file} /><small>{extensionLabel(item.name, item.file.type)}</small></span>}
                 <span className={styles.thumbRemove} onClick={(e) => { e.stopPropagation(); removeItem(item.id) }}><X size={12} /></span>
               </button>
             ))}

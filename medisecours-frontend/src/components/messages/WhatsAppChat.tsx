@@ -1024,6 +1024,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       await sendMessage(destinationId, asSticker ? '' : (caption?.trim() ? caption.trim() : file.name), {
         typeMessage: type,
         media: up['@id'],
+        dureeVoix: type === 'VOIX' && videoMeta?.duration ? Math.round(videoMeta.duration) : undefined,
         payload: {
           mimeType: file.type, size: file.size, pages: up.pages ?? null,
           ...(canViewOnce ? { viewOnce: true } : {}), ...(asSticker ? { sticker: true } : {}),

@@ -14,11 +14,11 @@ import {
 } from 'lucide-react'
 import styles from './VideoPlayer.module.css'
 
-const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
+export const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
 
 /** Icône « Vitesse de lecture » WhatsApp : demi-arc pointillé à gauche,
  *  demi-arc plein et gras à droite, triangle de lecture au centre. */
-function WhatsAppSpeedIcon({ size = 22 }: { size?: number }) {
+export function WhatsAppSpeedIcon({ size = 22 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M12 20.6A8.6 8.6 0 0 1 12 3.4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeDasharray="2.6 2.3" />

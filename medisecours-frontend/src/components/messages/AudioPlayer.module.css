@@ -1,0 +1,104 @@
+/* Canvas audio WhatsApp : pilule centrée, temps, progression, volume, « … ». */
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: min(430px, 92%);
+  margin: 0 auto;
+  background: #f0f2f5;
+  border-radius: 999px;
+  padding: 17px 22px;
+  color: #111b21;
+}
+
+.ctlBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: #111b21;
+  padding: 2px;
+  cursor: pointer;
+}
+
+.time {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.seek {
+  flex: 0 1 118px;
+  width: 118px;
+  min-width: 70px;
+  height: 5px;
+  border-radius: 999px;
+  background: #d9dee2;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.seekFill {
+  height: 100%;
+  border-radius: 999px;
+  background: #111b21;
+  pointer-events: none;
+}
+
+.menuWrap { position: relative; display: inline-flex; flex-shrink: 0; }
+
+/* Menu « … » partagé avec la vidéo : même position fixe et mêmes proportions. */
+.menu {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  max-width: calc(100vw - 32px);
+  max-height: min(480px, calc(100dvh - 24px));
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(17, 27, 33, 0.18) transparent;
+  background: #fff;
+  border: 1px solid #e9edef;
+  border-radius: 4px;
+  box-shadow: 0 10px 36px rgba(11, 20, 26, 0.35);
+  padding: 2px 4px 4px;
+  z-index: 80;
+}
+
+.menu::-webkit-scrollbar { width: 3px; }
+.menu::-webkit-scrollbar-thumb { background: rgba(17, 27, 33, 0.18); border-radius: 3px; }
+.menu::-webkit-scrollbar-track { background: transparent; }
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 13px 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #111b21;
+  font-family: inherit;
+  text-align: left;
+  border-radius: 3px;
+  text-decoration: none;
+}
+
+.menuItemMain { padding-top: 15px; padding-bottom: 15px; }
+
+.menuItem > span { min-width: 0; white-space: normal; overflow: visible; }
+.menuItem > svg { flex-shrink: 0; }
+.menuItem:hover { background: #f0f2f5; margin: 0 -4px; padding-left: 12px; padding-right: 12px; border-radius: 0; }
+
+.menuItemActive { background: #f0f2f5; margin: 0 -4px; padding-left: 12px; padding-right: 12px; border-radius: 0; }
+.menuChevron { margin-left: auto; color: #8696a0; }
+.menuCheck { margin-left: auto; color: #00a884; flex-shrink: 0; }
