@@ -391,6 +391,43 @@
 }
 .messageActions button:hover { color: #00a884; }
 
+/* Médias : chevron à l’intérieur en haut à droite, comme WhatsApp. */
+.messageActionsMedia.messageActionsOut,
+.messageActionsMedia.messageActionsIn { left: auto; right: 6px; top: 6px; transform: none; }
+
+/* Actions de gauche des médias : transférer toujours visible, emoji au survol. */
+.mediaLeftActions {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 6px;
+  z-index: 8;
+}
+.mediaLeftOut { right: calc(100% + 8px); }
+.mediaLeftIn { left: calc(100% + 8px); flex-direction: row-reverse; }
+.mediaLeftActions button {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  color: #111b21;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .18);
+  padding: 0;
+}
+.mediaLeftActions button:hover { color: #00a884; }
+.mediaForwardBtn { flex-shrink: 0; }
+.mediaReactBtn { opacity: 0; pointer-events: none; transition: opacity .15s ease; }
+.bubbleRow:hover .mediaReactBtn,
+.mediaReactBtn[data-open='true'] { opacity: 1; pointer-events: auto; }
+
+.themeDark .mediaLeftActions button { background: #2a3942; color: #e9edef; }
+
 /* Réactions sous la bulle (pastille blanche) */
 .reactionsSummary { display: flex; gap: 3px; position: absolute; bottom: -12px; z-index: 2; }
 .reactionBadge { background: #fff; border: 1px solid #e9edef; border-radius: 12px; padding: 1px 6px; font-size: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }

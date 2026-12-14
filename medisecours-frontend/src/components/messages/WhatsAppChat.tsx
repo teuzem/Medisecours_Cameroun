@@ -1250,6 +1250,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     const reactions = (m.reactionSummary ?? m.payload?.reactions) as Array<{ emoji: string; count: number }> | undefined
     const isPinned = Boolean(m.pineAt)
     const highlighted = results.some((r) => r.id === m.id)
+    const isMediaBubble = !m.payload?.viewOnce && !deleted && Boolean(m.media) && ['IMAGE', 'VIDEO', 'VOIX'].includes(m.typeMessage)
     const senderParticipant = active?.participants?.find((p) => String(p.id) === String(m.expediteur?.id ?? ''))
     const senderName = `${senderParticipant?.prenom ?? m.expediteur?.prenom ?? ''} ${senderParticipant?.nom ?? m.expediteur?.nom ?? ''}`.trim()
     const senderPhone = displayPhone(senderParticipant?.telephone ?? m.expediteur?.telephone)
@@ -1602,11 +1603,33 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             <div className={styles.reactionsSummary}>{reactions.map((r, i) => <span key={i} className={styles.reactionBadge}>{r.emoji} {r.count}</span>)}</div>
           )}
 
-          <div className={`${styles.messageActions} ${mine ? styles.messageActionsOut : styles.messageActionsIn}`}
+          {isMediaBubble && (
+            <div className={`${styles.mediaLeftActions} ${mine ? styles.mediaLeftOut : styles.mediaLeftIn}`}>
+              <button
+                type="button"
+                className={styles.mediaReactBtn}
+                title={t('messaging.react', 'Réagir')}
+                aria-label={t('messaging.react', 'Réagir')}
+                data-open={reactionFor === m.id ? 'true' : undefined}
+                onClick={() => setReactionFor(reactionFor === m.id ? null : m.id)}
+              ><Smile size={17} strokeWidth={1.8} /></button>
+              <button
+                type="button"
+                className={styles.mediaForwardBtn}
+                title={t('messaging.forward', 'Transférer')}
+                aria-label={t('messaging.forward', 'Transférer')}
+                onClick={() => setForwardFor(m)}
+              ><Forward size={17} strokeWidth={1.8} /></button>
+            </div>
+          )}
+
+          <div className={`${styles.messageActions} ${mine ? styles.messageActionsOut : styles.messageActionsIn} ${isMediaBubble ? styles.messageActionsMedia : ''}`}
             data-open={reactionFor === m.id || menuId === m.id ? 'true' : undefined}>
-            <button title={t('messaging.react', 'Réagir')}
-              onClick={() => setReactionFor(reactionFor === m.id ? null : m.id)}><Smile size={14} /></button>
-            <button title={t('messaging.more', 'Plus')} onClick={() => setMenuId(menuId === m.id ? null : m.id)}><MoreVertical size={14} /></button>
+            {!isMediaBubble && (
+              <button title={t('messaging.react', 'Réagir')}
+                onClick={() => setReactionFor(reactionFor === m.id ? null : m.id)}><Smile size={14} /></button>
+            )}
+            <button title={t('messaging.more', 'Plus')} onClick={() => setMenuId(menuId === m.id ? null : m.id)}>{isMediaBubble ? <ChevronDown size={15} /> : <MoreVertical size={14} />}</button>
           </div>
         </div>
       </div>
