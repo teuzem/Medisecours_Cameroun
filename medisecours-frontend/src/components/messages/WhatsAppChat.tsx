@@ -53,6 +53,48 @@ function WhatsAppForwardIcon({ size = 15 }: { size?: number }) {
     </svg>
   )
 }
+/** Icône « Envoyer le document » : feuille avec coin plié et lignes de texte. */
+function DocShortcutIcon() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 3h6l4 4v12a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19V4.5A1.5 1.5 0 0 1 7 3z" />
+      <path d="M13 3v4h4" />
+      <path d="M9.2 12.2h5.6M9.2 15.6h5.6" />
+    </svg>
+  )
+}
+
+/** Icône « Ajouter le contact » : personne avec un plus en haut à droite. */
+function AddContactIcon() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="10" cy="8" r="3.4" />
+      <path d="M4.2 20c1-3.4 3.2-5.2 5.8-5.2s4.8 1.8 5.8 5.2" />
+      <path d="M17.4 4.8v5.4M14.7 7.5h5.4" />
+    </svg>
+  )
+}
+
+/** Icône « Inviter un proche » : enveloppe fermée. */
+function InviteIcon() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="6" width="18" height="12.5" rx="2" />
+      <path d="M4 7.8l8 5.4 8-5.4" />
+    </svg>
+  )
+}
+
+/** Icône « Nouvel appel » : caméra vidéo avec un plus dans le cadre. */
+function NewCallIcon() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2.8" y="6" width="12.2" height="12" rx="2" />
+      <path d="M15 10.6l6.2-3.4v9.6L15 13.4" />
+      <path d="M8.9 9.7v4.6M6.6 12h4.6" />
+    </svg>
+  )
+}
 import InviteRelativeModal from './InviteRelativeModal'
 import DocumentSendModal from './DocumentSendModal'
 import MediaSendComposer, { captureVideoMeta, type MediaSendItem, type VideoMeta } from './MediaSendComposer'
@@ -1913,25 +1955,25 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 </div>
                 <div className={styles.emptyLaptopBase} />
               </div>
-              <h3 className={styles.emptyCardTitle}>{t('messaging.callsPage.emptyTitle', 'Appels vocaux et vidéo')}</h3>
-              <p className={styles.emptyCardText}>{t('messaging.emptyPaneDescription', 'Passez et rejoignez des appels vocaux et vidéo sécurisés depuis votre messagerie.')}</p>
-              <button className={styles.emptyCta} onClick={() => setShowCalls(true)}>{t('messaging.openCalls', 'Accéder aux Appels')}</button>
+              <h3 className={styles.emptyCardTitle}>{t('messaging.callsPage.emptyTitle', 'Les appels vocaux et vidéo sont désormais disponibles')}</h3>
+              <p className={styles.emptyCardText}>{t('messaging.emptyPaneDescription', 'Vous pouvez désormais passer et rejoindre des appels sur MediSecours+.')}</p>
+              <button className={styles.emptyCta} onClick={() => setShowCalls(true)}>{t('messaging.openCalls', 'Accéder à Appels')}</button>
             </div>
             <div className={styles.emptyActions}>
               <button className={styles.emptyAction} onClick={() => docInputRef.current?.click()}>
-                <span className={styles.emptyActionCircle}><FileText size={24} /></span>
+                <span className={styles.emptyActionCircle}><DocShortcutIcon /></span>
                 <span>{t('messaging.sendDocument', 'Envoyer le document')}</span>
               </button>
               <button className={styles.emptyAction} onClick={() => setNewContactOpen(true)}>
-                <span className={styles.emptyActionCircle}><Contact size={24} /></span>
+                <span className={styles.emptyActionCircle}><AddContactIcon /></span>
                 <span>{t('messaging.newContact', 'Ajouter le contact')}</span>
               </button>
               <button className={styles.emptyAction} onClick={() => setInviteRelativeOpen(true)}>
-                <span className={styles.emptyActionCircle}><Users size={24} /></span>
+                <span className={styles.emptyActionCircle}><InviteIcon /></span>
                 <span>{t('messaging.inviteRelative', 'Inviter un proche')}</span>
               </button>
               <button className={styles.emptyAction} onClick={() => setShowCalls(true)}>
-                <span className={styles.emptyActionCircle}><Video size={24} /></span>
+                <span className={styles.emptyActionCircle}><NewCallIcon /></span>
                 <span>{t('messaging.callsPage.newCall', 'Nouvel appel')}</span>
               </button>
               <Link href={teleconsultationHref} className={styles.emptyAction}>
