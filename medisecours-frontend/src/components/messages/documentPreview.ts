@@ -80,7 +80,7 @@ async function renderSheet(file: File, container: HTMLElement): Promise<boolean>
   return holder.querySelector('table') !== null
 }
 
-function parseCsv(text: string): string[][] {
+export function parseCsv(text: string): string[][] {
   const firstLine = text.split(/\r?\n/, 1)[0] ?? ''
   const delimiter = (firstLine.match(/;/g)?.length ?? 0) > (firstLine.match(/,/g)?.length ?? 0) ? ';' : ','
   const rows: string[][] = []

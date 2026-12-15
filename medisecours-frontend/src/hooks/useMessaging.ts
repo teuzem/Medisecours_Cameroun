@@ -255,6 +255,23 @@ export function useMessaging(activeConversationId?: number | null) {
     return response.data as { '@id': string; contentUrl: string; originalName: string; mimeType: string; size: number; pages?: number | null }
   }, [])
 
+  /** Remplace le fichier d’un message document par une version annotée (même message). */
+  const replaceDocument = useCallback(async (messageId: number, file: File) => {
+    const data = new FormData()
+    data.append('file', file)
+    const response = await api.post(`/api/messages/${messageId}/document/replace`, data, { timeout: 300000 })
+    if (activeConversationId) await mutateGlobal(messagesKey(activeConversationId))
+    return response.data as {
+      ok: boolean
+      id: number
+      media?: { '@id'?: string; contentUrl?: string | null; originalName?: string | null; mimeType?: string | null; size?: number | null; pages?: number | null } | null
+      mimeType?: string
+      size?: number
+      pages?: number | null
+      modifieAt?: string
+    }
+  }, [activeConversationId])
+
   /** Envoie un bloc de jusqu'à 20 images dans un seul message galerie. */
   const sendGallery = useCallback(async (
     conversationId: number,
@@ -405,6 +422,7 @@ export function useMessaging(activeConversationId?: number | null) {
     remove,
     sendTyping,
     uploadMedia,
+    replaceDocument,
     sendGallery,
     search,
     votePoll,

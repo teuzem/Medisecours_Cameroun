@@ -336,7 +336,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
   const {
     conversations, messages, sendMessage, markAsRead, react, edit, remove,
-    sendTyping, uploadMedia, sendGallery, search: apiSearch, votePoll, resultsPoll, mediaLibrary, createContact, frequentContacts, createCommunity, createBroadcast, votersPoll, joinGroup, leaveGroup, forward, pinMessage, unpinMessage, refresh,
+    sendTyping, uploadMedia, replaceDocument, sendGallery, search: apiSearch, votePoll, resultsPoll, mediaLibrary, createContact, frequentContacts, createCommunity, createBroadcast, votersPoll, joinGroup, leaveGroup, forward, pinMessage, unpinMessage, refresh,
   } = useMessaging(activeId)
 
   const active = conversations.find((c) => c.id === activeId) ?? null
@@ -2626,6 +2626,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         pinned={Boolean(previewDoc?.message?.pineAt)}
         important={previewDoc?.message ? importantIds.includes(previewDoc.message.id) : false}
         onToggleImportant={(msg) => toggleImportant(msg.id)}
+        onSaveDocument={async (msg, file) => { await replaceDocument(msg.id, file) }}
+        notify={notify}
       />
       {forwardFor && (
         <ForwardModal conversations={conversations} excludeId={activeId} onClose={() => setForwardFor(null)}

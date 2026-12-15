@@ -207,7 +207,7 @@ export function useWebSocket(userId: string, token: string | null, handlers: {
           // Sans ce relais, l'appel entrant ne sonnait jamais et la saisie
           // au clavier de l'interlocuteur n'apparaissait pas.
           if (evt === 'message.reaction' || evt === 'message.pinned' || evt === 'message.unpinned'
-            || evt === 'message.edited' || evt === 'message.deleted'
+            || evt === 'message.edited' || evt === 'message.deleted' || evt === 'message.document_replaced'
             || evt === 'call.signal' || evt === 'call.ended' || evt === 'typing'
             || evt === 'conversation.ephemeral' || evt === 'conversation.updated' || evt === 'event.updated'
             || evt === 'view_once.opened'
