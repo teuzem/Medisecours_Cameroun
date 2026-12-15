@@ -34,7 +34,7 @@
    texte noir primaire bien foncé, rayon très arrondi, hauteur courte. */
 .popup {
   position: absolute;
-  bottom: 42px;
+  bottom: 44px;
   left: 0;
   z-index: 41;
   width: max-content;

@@ -506,10 +506,12 @@
 /* ---------- Composeur ---------- */
 /* Aucun arrière-plan supplémentaire sous la tuile : le bandeau est
    transparent, la tuile flotte directement sur le papier peint de la
-   discussion, comme la capture (le motif continue sous la tuile). */
+   discussion, comme la capture (le motif continue sous la tuile). Petit
+   padding bas (8px) : espace raisonnable entre la tuile et le bas de page,
+   sans la comprimer contre le bord. */
 .composer {
   position: relative; z-index: 3; display: flex; align-items: center; gap: 8px;
-  padding: 8px 10px 0; background: transparent;
+  padding: 8px 10px; background: transparent;
   container-type: inline-size;
 }
 .roundBtn {
@@ -520,13 +522,13 @@
 .micBtn { background: transparent; color: #111b21; }
 /* Pilule blanche pure très arrondie, comme WhatsApp : fond #fff, rayon
    maximal, ombre très légère ; contrôles noirs fins, sans fond coloré. */
-.composerBox { flex: 1; display: flex; align-items: center; gap: 2px; background: #fff; border-radius: 999px; padding: 6px 14px; min-height: 42px; box-shadow: 0 1px 3px rgba(11, 20, 26, .14); }
+.composerBox { flex: 1; display: flex; align-items: center; gap: 2px; background: #fff; border-radius: 999px; padding: 6px 14px; min-height: 44px; box-shadow: 0 1px 3px rgba(11, 20, 26, .14); }
 .composerCtrl { color: #111b21; flex-shrink: 0; }
 .composerCtrl:hover { background: #e9edef; }
 /* Le « @ » ne fait pas partie du composer WhatsApp de la capture : il reste
    discret pour ne pas casser l’alignement plus / emoji / champ / micro. */
 .mentionBtn { display: none; }
-.textInput { flex: 1; border: none; outline: none; resize: none; font-size: 14.5px; color: #111b21; height: 24px; max-height: 120px; background: transparent; line-height: 1.4; overflow-y: hidden; }
+.textInput { flex: 1; border: none; outline: none; resize: none; font-size: 14.5px; color: #111b21; height: 26px; max-height: 122px; background: transparent; line-height: 1.4; overflow-y: hidden; }
 
 /* Aperçu formaté en direct sous le texte du composeur (gras noir, italique…). */
 .inputEditWrap { position: relative; flex: 1; display: flex; min-width: 0; }
