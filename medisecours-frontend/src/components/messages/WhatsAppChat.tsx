@@ -53,6 +53,28 @@ function WhatsAppForwardIcon({ size = 15 }: { size?: number }) {
     </svg>
   )
 }
+/** Icône emoji du composeur : visage WhatsApp, trait noir fin, bouche ouverte. */
+function ComposerEmojiIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.6" stroke="#111b21" strokeWidth="1.8" />
+      <path d="M8.4 13.8c.8 1.5 2.1 2.3 3.6 2.3s2.8-.8 3.6-2.3" stroke="#111b21" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="8.8" cy="9.4" r="1.1" fill="#111b21" />
+      <circle cx="15.2" cy="9.4" r="1.1" fill="#111b21" />
+    </svg>
+  )
+}
+
+/** Micro du composeur : capsule arrondie sur pied, trait noir fin. */
+function ComposerMicIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111b21" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.7V21" />
+    </svg>
+  )
+}
+
 /** Icône « Envoyer le document » : vraie page carrée au coin plié en diagonale, lignes de texte. */
 function DocShortcutIcon() {
   return (
@@ -2266,8 +2288,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                   onContact={() => setShowContact(true)} onLocation={() => setShowLocation(true)}
                   onPoll={() => setShowPoll(true)} onEvent={() => setShowEvent(true)}
                   onSticker={() => stickerInputRef.current?.click()} />
-                <button className={styles.iconBtn} title={t('messaging.mention', 'Mentionner')} onClick={() => setMentionOpen((v) => !v)}>@</button>
-                <button className={styles.iconBtn} onClick={() => setPicker({ mode: 'emoji' })}><Smile size={23} /></button>
+                <button className={`${styles.iconBtn} ${styles.composerCtrl} ${styles.mentionBtn}`} title={t('messaging.mention', 'Mentionner')} onClick={() => setMentionOpen((v) => !v)} aria-label={t('messaging.mention', 'Mentionner')}>@</button>
+                <button className={`${styles.iconBtn} ${styles.composerCtrl}`} onClick={() => setPicker({ mode: 'emoji' })} aria-label={t('messaging.emoji', 'Emoji')}><ComposerEmojiIcon /></button>
                 {mentionOpen && <MentionPicker conversation={active} onPick={insertMention} onClose={() => setMentionOpen(false)} />}
                 {picker && picker.mode !== 'reaction' && (
                   <EmojiPicker mode={picker.mode}
@@ -2326,7 +2348,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                     onApply={applyFormat}
                   />
                 )}
-                {!draft.trim() && <button className={`${styles.iconBtn} ${styles.micBtn}`} onClick={() => void startRecording()}><Mic size={19} /></button>}
+                {!draft.trim() && <button className={`${styles.iconBtn} ${styles.composerCtrl}`} onClick={() => void startRecording()} aria-label={t('messaging.voiceMessage', 'Message vocal')} title={t('messaging.voiceMessage', 'Message vocal')}><ComposerMicIcon /></button>}
                 </>)}
               </div>
               {draft.trim() && !recording && (

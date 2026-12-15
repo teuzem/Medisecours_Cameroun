@@ -2,16 +2,14 @@
 
 /**
  * Menu d'attachement WhatsApp : document, photos et vidéos, caméra, audio,
- * contact, position, sondage, événement et sticker. Les actions dépendent du
- * rôle : un patient ne peut pas, par exemple, envoyer un contact professionnel.
+ * contact, sondage et nouveau sticker. Les actions dépendent du rôle : un
+ * patient ne peut pas, par exemple, envoyer un contact professionnel.
+ * Icônes reconstruites une à une, fidèles aux couleurs officielles.
  */
 
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  BarChart3, CalendarDays, Camera, Contact, FileText, Image as ImageIcon,
-  MapPin, Mic, Plus, Sticker,
-} from 'lucide-react'
+import styles from './AttachmentMenu.module.css'
 
 type Props = {
   onFile: (file: File, kind: 'document' | 'media' | 'camera' | 'audio') => void
@@ -25,17 +23,81 @@ type Props = {
   role?: string
 }
 
-/** Couleurs officielles des icônes du menu WhatsApp. */
-const ICON_COLORS = {
-  document: '#7C5CE7',
-  media: '#2196F3',
-  camera: '#E91E8C',
-  audio: '#FF8A00',
-  contact: '#2196F3',
-  location: '#E91E8C',
-  poll: '#FF9F0A',
-  event: '#E91E63',
-  sticker: '#00A884',
+function PlusIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  )
+}
+
+function DocIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M7 3h6.5l4.5 4.5V20a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 7 20z" fill="#7C5CE7" />
+      <path d="M13.5 3v4.5H18" fill="none" stroke="#5b3fd4" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M9.8 11.4h5.4M9.8 14.6h5.4M9.8 17.8h3.4" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function MediaIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="2.5" fill="#2196F3" />
+      <path d="M3.5 16.5l4.5-4.5 3.5 3.5L15 12l5.5 5.5" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <circle cx="8.5" cy="9" r="1.6" fill="#fff" />
+    </svg>
+  )
+}
+
+function CameraIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" fill="#E91E8C" />
+      <path d="M7.2 10.2h9.6a1 1 0 0 1 1 1v3.6a1 1 0 0 1-1 1H7.2a1 1 0 0 1-1-1v-3.6a1 1 0 0 1 1-1z" fill="#fff" />
+      <circle cx="12" cy="13" r="2" fill="#E91E8C" />
+      <path d="M9.6 8.4l.9-1.4h3l.9 1.4" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </svg>
+  )
+}
+
+function AudioIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4.5 16.5v-3a7.5 7.5 0 0 1 15 0v3" stroke="#FF8A00" strokeWidth="2" strokeLinecap="round" />
+      <rect x="3" y="14.5" width="4.4" height="6.4" rx="2" fill="#FF8A00" />
+      <rect x="16.6" y="14.5" width="4.4" height="6.4" rx="2" fill="#FF8A00" />
+    </svg>
+  )
+}
+
+function ContactIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="8.2" r="3.6" fill="#2196F3" />
+      <path d="M4.8 20.4c1.2-3.8 4-5.6 7.2-5.6s6 1.8 7.2 5.6" fill="#2196F3" />
+    </svg>
+  )
+}
+
+function PollIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 7.5h11M5 12h14M5 16.5h8" stroke="#FF9F0A" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="19.5" cy="7.5" r="2" fill="#FF9F0A" />
+    </svg>
+  )
+}
+
+function StickerIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M7 3.5h9a4.5 4.5 0 0 1 4.5 4.5v9A4.5 4.5 0 0 1 16 21.5H7A4.5 4.5 0 0 1 2.5 17V8A4.5 4.5 0 0 1 7 3.5z" fill="#00A884" />
+      <path d="M15.6 21.5v-3.1a1.4 1.4 0 0 1 1.4-1.4h3.5" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 8.2v5.6M9.2 11h5.6" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" />
+    </svg>
+  )
 }
 
 export default function AttachmentMenu({ onFile, onSingleMedia, onPhotos, onContact, onLocation, onPoll, onEvent, onSticker, role }: Props) {
@@ -47,19 +109,18 @@ export default function AttachmentMenu({ onFile, onSingleMedia, onPhotos, onCont
   const cameraRef = useRef<HTMLInputElement>(null)
 
   const close = () => setOpen(false)
-  const pick = (ref: React.RefObject<HTMLInputElement>) => { ref.current?.click(); close() }
   const canContact = role !== 'patient'
 
   return (
-    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+    <div className={styles.wrap}>
       <button
         type="button"
+        className={styles.plusBtn}
         onClick={() => setOpen((v) => !v)}
         aria-label={t('messaging.attach', 'Joindre')}
         aria-expanded={open}
-        style={{ border: 'none', background: 'transparent', color: '#54656f', cursor: 'pointer', padding: 4, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
       >
-        <Plus size={24} />
+        <PlusIcon />
       </button>
 
       <input ref={docRef} type="file" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.txt,.md,.csv,.rtf,.zip"
@@ -80,38 +141,18 @@ export default function AttachmentMenu({ onFile, onSingleMedia, onPhotos, onCont
 
       {open && (
         <>
-          <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={close} />
-          <div style={{
-            position: 'absolute', bottom: 42, left: 0, zIndex: 41, width: 250,
-            background: '#fff', borderRadius: 12, boxShadow: '0 8px 30px rgba(0,0,0,.18)', overflow: 'hidden', padding: 6,
-          }}>
-            <Item icon={<FileText size={20} color={ICON_COLORS.document} />} label={t('messaging.attachDocument', 'Document')} onClick={() => pick(docRef)} />
-            <Item icon={<ImageIcon size={20} color={ICON_COLORS.media} />} label={t('messaging.attachPhotosVideos', 'Photos et vidéos')} onClick={() => pick(mediaRef)} />
-            <Item icon={<Camera size={20} color={ICON_COLORS.camera} />} label={t('messaging.attachCamera', 'Caméra')} onClick={() => pick(cameraRef)} />
-            <Item icon={<Mic size={20} color={ICON_COLORS.audio} />} label={t('messaging.attachAudio', 'Audio')} onClick={() => pick(audioRef)} />
-            {canContact && <Item icon={<Contact size={20} color={ICON_COLORS.contact} />} label={t('messaging.attachContact', 'Contact')} onClick={() => { onContact(); close() }} />}
-            <Item icon={<MapPin size={20} color={ICON_COLORS.location} />} label={t('messaging.attachLocation', 'Position')} onClick={() => { onLocation(); close() }} />
-            <Item icon={<BarChart3 size={20} color={ICON_COLORS.poll} />} label={t('messaging.attachPoll', 'Sondage')} onClick={() => { onPoll(); close() }} />
-            <Item icon={<CalendarDays size={20} color={ICON_COLORS.event} />} label={t('messaging.attachEvent', 'Événement')} onClick={() => { onEvent(); close() }} />
-            <Item icon={<Sticker size={20} color={ICON_COLORS.sticker} />} label={t('messaging.attachSticker', 'Nouveau sticker')} onClick={() => { onSticker(); close() }} />
+          <div className={styles.scrim} onClick={close} />
+          <div className={styles.popup} role="menu">
+            <button type="button" className={styles.item} role="menuitem" onClick={() => { docRef.current?.click(); close() }}><span className={styles.itemIcon}><DocIcon /></span><span>{t('messaging.attachDocument', 'Document')}</span></button>
+            <button type="button" className={styles.item} role="menuitem" onClick={() => { mediaRef.current?.click(); close() }}><span className={styles.itemIcon}><MediaIcon /></span><span>{t('messaging.attachPhotosVideos', 'Photos et vidéos')}</span></button>
+            <button type="button" className={styles.item} role="menuitem" onClick={() => { cameraRef.current?.click(); close() }}><span className={styles.itemIcon}><CameraIcon /></span><span>{t('messaging.attachCamera', 'Caméra')}</span></button>
+            <button type="button" className={styles.item} role="menuitem" onClick={() => { audioRef.current?.click(); close() }}><span className={styles.itemIcon}><AudioIcon /></span><span>{t('messaging.attachAudio', 'Audio')}</span></button>
+            {canContact && <button type="button" className={styles.item} role="menuitem" onClick={() => { onContact(); close() }}><span className={styles.itemIcon}><ContactIcon /></span><span>{t('messaging.attachContact', 'Contact')}</span></button>}
+            <button type="button" className={styles.item} role="menuitem" onClick={() => { onPoll(); close() }}><span className={styles.itemIcon}><PollIcon /></span><span>{t('messaging.attachPoll', 'Sondage')}</span></button>
+            <button type="button" className={styles.item} role="menuitem" onClick={() => { onSticker(); close() }}><span className={styles.itemIcon}><StickerIcon /></span><span>{t('messaging.attachSticker', 'Nouveau sticker')}</span></button>
           </div>
         </>
       )}
     </div>
-  )
-}
-
-function Item({ icon, label, onClick }: { icon: React.ReactNode; label: string; onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} style={{
-      display: 'flex', alignItems: 'center', gap: 14, width: '100%', textAlign: 'left',
-      padding: '10px 12px', border: 'none', background: 'transparent', borderRadius: 8,
-      cursor: 'pointer', color: '#111b21', fontSize: 14,
-    }}
-      onMouseEnter={(e) => { e.currentTarget.style.background = '#f5f6f6' }}
-      onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
-    >
-      {icon}<span>{label}</span>
-    </button>
   )
 }

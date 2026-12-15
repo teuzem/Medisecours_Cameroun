@@ -429,10 +429,13 @@
   margin-bottom: 14px;
 }
 
-/* Bloc document : légende nettement réduite (500px) ; l’aperçu à fond gris
-   garde EXACTEMENT la même largeur (voir .docPreview). Les médias gardent
-   leur légende large inchangée. */
+/* Légende réduite à 500px partout où une légende est ajoutée (document ET
+   médias). Pour le document, l’aperçu à fond gris garde EXACTEMENT cette
+   même largeur (voir .docPreview). */
 .captionAreaDoc {
+  width: min(500px, 82%);
+}
+.captionAreaMedia {
   width: min(500px, 82%);
 }
 
