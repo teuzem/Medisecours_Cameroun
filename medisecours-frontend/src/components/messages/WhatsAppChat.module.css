@@ -681,18 +681,23 @@
 .emptyAction:hover .emptyActionCircle { background: #e9edef; color: #111b21; }
 .emptyAction > span:last-child { display: block; white-space: nowrap; overflow: visible; text-overflow: clip; }
 
-/* Tablette / panneau étroit : raccourcis en deux colonnes, sans scrollbar. */
-@container (max-width: 640px) {
-  .emptyActions { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 12px; max-width: 360px; margin-inline: auto; overflow: visible; }
-  .emptyAction { min-width: 0; }
-  .emptyAction > span:last-child { white-space: normal; line-height: 1.3; }
-  /* Carte compacte sur tablette : bloc plus bas, textes réduits, tout remonte dans le canvas. */
-  .emptyChat { overflow-y: auto; gap: 18px; }
+/* Tablette / panneau étroit : « Nouvel appel » et « Téléconsultation » masqués,
+   les trois liens restants sur une seule ligne pleine largeur, comme en desktop.
+   Le bloc est centré en « safe center » : quand il est trop haut, il s’aligne
+   en haut du canvas au lieu d’être coupé en haut et en bas. Seuil jusqu’à 760px :
+   un panneau iPad étroit (641 à 760px) reste lui aussi en mode tablette compact,
+   jamais en mode desktop avec bloc coupé. */
+@container (max-width: 760px) {
+  .emptyChat { overflow-y: auto; justify-content: safe center; gap: 18px; padding-inline: 20px; }
   .emptyCard { padding: 16px 18px; }
   .emptyIllustration { width: 148px; margin-bottom: 12px; }
   .emptyCardTitle { font-size: 18px; margin-bottom: 6px; }
   .emptyCardText { font-size: 12.5px; line-height: 1.45; }
   .emptyCta { padding: 7px 16px; font-size: 13px; margin-top: 12px; }
+  .emptyActions { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 10px; width: 100%; max-width: none; overflow: visible; }
+  .emptyAction { min-width: 0; flex: 1 1 0; padding: 0 2px; }
+  .emptyAction > span:last-child { white-space: normal; line-height: 1.3; }
+  .emptyActionHideTablet { display: none !important; }
   .emptyActionCircle { width: 60px; height: 42px; }
   .emptyActionCircle svg { width: 22px; height: 22px; }
   .emptyAction { gap: 7px; font-size: 12px; }
@@ -705,7 +710,7 @@
 .listScroll::-webkit-scrollbar-thumb:hover, .archivedScroll::-webkit-scrollbar-thumb:hover, .messagesScroll::-webkit-scrollbar-thumb:hover { background: rgba(134,150,160,.6); }
 
 /* Panneau étroit (tablette) : aucune barre de défilement visible, après les règles fines ci-dessus. */
-@container (max-width: 640px) {
+@container (max-width: 760px) {
   .messagesScroll, .emptyChat { scrollbar-width: none; }
   .messagesScroll::-webkit-scrollbar, .emptyChat::-webkit-scrollbar { display: none; }
 }

@@ -53,13 +53,13 @@ function WhatsAppForwardIcon({ size = 15 }: { size?: number }) {
     </svg>
   )
 }
-/** Icône « Envoyer le document » : page au coin plié en diagonale, lignes de texte. */
+/** Icône « Envoyer le document » : vraie page carrée au coin plié en diagonale, lignes de texte. */
 function DocShortcutIcon() {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M7.5 3.5h5.5l4 4.5V20a1 1 0 0 1-1 1h-8.5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z" />
-      <path d="M13 3.5V8h4" />
-      <path d="M9.5 12h5M9.5 15.5h5" />
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 3.5h6.5l5.5 5.5V20a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V4.8a1.3 1.3 0 0 1 2-1.3z" />
+      <path d="M12.5 3.5V9H18" />
+      <path d="M8.3 13h7.4M8.3 16.6h7.4" />
     </svg>
   )
 }
@@ -1979,11 +1979,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 <span className={styles.emptyActionCircle}><InviteIcon /></span>
                 <span>{t('messaging.inviteRelative', 'Inviter un proche')}</span>
               </button>
-              <button className={styles.emptyAction} onClick={() => setShowCalls(true)}>
+              <button className={`${styles.emptyAction} ${styles.emptyActionHideTablet}`} onClick={() => setShowCalls(true)}>
                 <span className={styles.emptyActionCircle}><NewCallIcon /></span>
                 <span>{t('messaging.callsPage.newCall', 'Nouvel appel')}</span>
               </button>
-              <Link href={teleconsultationHref} className={styles.emptyAction}>
+              <Link href={teleconsultationHref} className={`${styles.emptyAction} ${styles.emptyActionHideTablet}`}>
                 <span className={styles.emptyActionCircle}><Stethoscope size={24} strokeWidth={1.7} /></span>
                 <span>{t('teleconsultation.nav.patient', 'Téléconsultation')}</span>
               </Link>
