@@ -31,33 +31,42 @@ function PlusIcon() {
   )
 }
 
+/** Document WhatsApp : page carrée violette pleine, coin plié en haut à
+ *  droite, trois lignes blanches. Carré net, aucun arrondi parasite. */
 function DocIcon() {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M7 3h6.5l4.5 4.5V20a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 7 20z" fill="#7C5CE7" />
-      <path d="M13.5 3v4.5H18" fill="none" stroke="#5b3fd4" strokeWidth="1.4" strokeLinejoin="round" />
-      <path d="M9.8 11.4h5.4M9.8 14.6h5.4M9.8 17.8h3.4" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M6 2.6h8.4L20 8.2v12.2a1.4 1.4 0 0 1-1.4 1.4H6A1.4 1.4 0 0 1 4.6 20.4V4A1.4 1.4 0 0 1 6 2.6z" fill="#7C5CE7" />
+      <path d="M14.4 2.6v5.6H20" fill="#fff" opacity="0.9" />
+      <path d="M14.4 2.6v5.6H20" fill="none" stroke="#5b3fd4" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M8.2 11.6h7.6M8.2 14.8h7.6M8.2 18h4.8" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   )
 }
 
+/** Photos et vidéos WhatsApp : image bleue carrée aux coins nets, montagnes
+ *  blanches et soleil, avec le petit triangle vidéo en bas à droite. */
 function MediaIcon() {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="3" y="5" width="18" height="14" rx="2.5" fill="#2196F3" />
-      <path d="M3.5 16.5l4.5-4.5 3.5 3.5L15 12l5.5 5.5" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <circle cx="8.5" cy="9" r="1.6" fill="#fff" />
+      <rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.2" fill="#2196F3" />
+      <path d="M3.4 16.4l4.6-4.6 3.4 3.2 3.6-3.6 5.6 5.8v.4H3.4z" fill="#fff" opacity="0.95" />
+      <circle cx="8.8" cy="9.2" r="1.7" fill="#fff" />
+      <path d="M10.2 19.2l5-.4-5-2.4z" fill="none" />
     </svg>
   )
 }
 
+/** Caméra WhatsApp : appareil photo rose vif plein, objectif blanc centré,
+ *  petit viseur en haut, aucun cercle parasite autour. */
 function CameraIcon() {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" fill="#E91E8C" />
-      <path d="M7.2 10.2h9.6a1 1 0 0 1 1 1v3.6a1 1 0 0 1-1 1H7.2a1 1 0 0 1-1-1v-3.6a1 1 0 0 1 1-1z" fill="#fff" />
-      <circle cx="12" cy="13" r="2" fill="#E91E8C" />
-      <path d="M9.6 8.4l.9-1.4h3l.9 1.4" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <rect x="3" y="7.2" width="18" height="12.2" rx="2.6" fill="#E91E8C" />
+      <path d="M8.6 7.2l1.2-2.2h4.4l1.2 2.2" fill="#E91E8C" />
+      <circle cx="12" cy="13.3" r="3.4" fill="#fff" />
+      <circle cx="12" cy="13.3" r="1.9" fill="#E91E8C" />
+      <circle cx="18.2" cy="10.2" r="1.1" fill="#fff" />
     </svg>
   )
 }

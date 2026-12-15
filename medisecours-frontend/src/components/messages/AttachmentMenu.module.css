@@ -29,15 +29,15 @@
   z-index: 40;
 }
 
-/* Popup WhatsApp très petit et resserré : largeur réduite, écriture petite,
-   hauteur courte, fond blanc très foncé en contraste (texte noir primaire),
-   rayon très arrondi. */
+/* Popup WhatsApp : largeur automatique, juste ce qu’il faut au-delà du mot
+   le plus long (« Photos et vidéos »), comme WhatsApp. Fond blanc pur,
+   texte noir primaire bien foncé, rayon très arrondi, hauteur courte. */
 .popup {
   position: absolute;
   bottom: 42px;
   left: 0;
   z-index: 41;
-  width: 210px;
+  width: max-content;
   max-width: calc(100vw - 24px);
   background: #fff;
   border-radius: 20px;
@@ -50,14 +50,16 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  width: 100%;
+  width: max-content;
+  max-width: 100%;
+  white-space: nowrap;
   text-align: left;
-  padding: 6px 14px;
+  padding: 6px 16px 6px 14px;
   border: none;
   background: transparent;
   cursor: pointer;
   color: #111b21;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.25;
   font-family: inherit;
