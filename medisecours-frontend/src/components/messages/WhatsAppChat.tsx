@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowDown, ArrowLeft, BadgeCheck, BarChart3, Bell, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight,
-  Ban, CalendarDays, Camera, Clock, Contact, Copy, Download, Eye, FileText, Flag, Forward, Image as ImageIcon, Info, Link2, Loader2, Mail, Tag,
+  Ban, CalendarDays, Camera, Clock, Contact, Copy, Download, Eye, FileText, Flag, Image as ImageIcon, Info, Link2, Loader2, Mail, Tag,
   Lock, LockKeyhole, MapPin, MessageCircle, Mic, MoreVertical, Pause, Phone, PhoneOff, Pin, Play, Plus, RotateCcw, Search,
   Send, Smile, Star, Stethoscope, Timer, Trash2, UserPlus, UserRound, Users, UsersRound, Video, X,
 } from 'lucide-react'
@@ -46,7 +46,7 @@ import WhatsAppChatIcon from './WhatsAppChatIcon'
 /** Icône « Transférer » WhatsApp : une flèche courbée, deux têtes collées à sa pointe. */
 function WhatsAppForwardIcon({ size = 15 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M4.5 19.8v-2.6A6.4 6.4 0 0 1 10.9 10.8h4.9" />
       <path d="M12.6 6.6 16.3 10.8l-3.7 4.2" />
       <path d="M13.4 8.9l2.2 2.1-2.2 2.2" />
@@ -1549,7 +1549,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               </div>
               <div className={styles.contactCardActions}>
                 <button onClick={() => void openContactChat(m.payload)}>{t('messaging.message', 'Message')}</button>
-                <button title={t('messaging.forward', 'Transférer')} onClick={() => { setForwardFor(m); setMenuId(null) }}><Forward size={18} color="#00a884" /></button>
+                <button title={t('messaging.forward', 'Transférer')} onClick={() => { setForwardFor(m); setMenuId(null) }}><WhatsAppForwardIcon size={18} /></button>
               </div>
             </div>
           )}
