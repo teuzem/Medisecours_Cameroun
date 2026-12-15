@@ -410,8 +410,8 @@
 .mediaLeftOut { right: calc(100% + 8px); }
 .mediaLeftIn { left: calc(100% + 8px); flex-direction: row-reverse; }
 .mediaLeftActions button {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border: none;
   border-radius: 50%;
   background: #fff;
