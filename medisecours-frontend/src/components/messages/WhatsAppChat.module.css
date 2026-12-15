@@ -665,13 +665,8 @@
 /* État vide façon WhatsApp Web : carte illustrative et actions rapides. */
 .emptyChat { gap: 32px; justify-content: center; padding: 24px 32px 40px; }
 .emptyCard { width: min(540px, 100%); background: #fff; border-radius: 18px; padding: 26px 28px 24px; text-align: center; box-shadow: 0 2px 18px rgba(0,0,0,.05); }
-.emptyIllustration { width: 180px; margin: 0 auto 18px; }
-.emptyLaptop { display: flex; width: 152px; height: 94px; margin: 0 auto; border: 2px solid #111b21; border-radius: 9px; overflow: hidden; background: #f7f1e4; }
-.emptyLaptopGreen { position: relative; width: 42%; background: #00a884; padding: 14px 10px; display: flex; flex-direction: column; gap: 8px; }
-.emptyLaptopGreen::after { content: '×'; position: absolute; top: 1px; left: 5px; color: #fff; font-size: 10px; line-height: 1; }
-.emptyLaptopGreen span { height: 3px; border-radius: 2px; background: #fff; width: 85%; }
-.emptyLaptopCream { flex: 1; display: flex; align-items: center; justify-content: center; }
-.emptyLaptopBase { width: 168px; height: 9px; margin: 3px auto 0; border: 2px solid #111b21; border-top: 0; border-radius: 0 0 7px 7px; background: #f0f2f5; }
+.emptyIllustration { width: 204px; margin: 0 auto 18px; }
+.emptyIllustration svg { display: block; width: 100%; height: auto; }
 .emptyCardTitle { margin: 0 0 8px; font-size: 23px; line-height: 1.28; font-weight: 600; color: #111b21; }
 .emptyCardText { margin: 0 auto; max-width: 360px; color: #667781; font-size: 14px; line-height: 1.5; }
 .emptyCta { margin-top: 20px; border: none; border-radius: 20px; background: #d9fdd3; color: #075e54; padding: 10px 22px; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
@@ -681,8 +676,9 @@
 .emptyActions { display: flex; flex-wrap: nowrap; justify-content: center; gap: 14px; width: 100%; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 4px 2px 8px; scrollbar-width: none; }
 .emptyActions::-webkit-scrollbar { display: none; }
 .emptyAction { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; gap: 9px; min-width: max-content; padding: 0 4px; border: none; background: transparent; color: #111b21; font-size: 12.5px; cursor: pointer; text-decoration: none; text-align: center; }
-.emptyActionCircle { width: 56px; height: 56px; border-radius: 50%; background: #f0f2f5; display: flex; align-items: center; justify-content: center; color: #54656f; }
-.emptyAction:hover .emptyActionCircle { background: #e9edef; color: #00a884; }
+/* Fonds ovales gris clair, icônes noires fines, comme la référence. */
+.emptyActionCircle { width: 62px; height: 44px; border-radius: 999px; background: #f0f2f5; display: flex; align-items: center; justify-content: center; color: #111b21; }
+.emptyAction:hover .emptyActionCircle { background: #e9edef; color: #111b21; }
 .emptyAction > span:last-child { display: block; white-space: nowrap; overflow: visible; text-overflow: clip; }
 
 /* Tablette / panneau étroit : raccourcis en deux colonnes, sans scrollbar. */

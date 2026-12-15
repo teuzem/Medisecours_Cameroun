@@ -56,10 +56,10 @@ function WhatsAppForwardIcon({ size = 15 }: { size?: number }) {
 /** Icône « Envoyer le document » : feuille avec coin plié et lignes de texte. */
 function DocShortcutIcon() {
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M7 3h6l4 4v12a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19V4.5A1.5 1.5 0 0 1 7 3z" />
-      <path d="M13 3v4h4" />
-      <path d="M9.2 12.2h5.6M9.2 15.6h5.6" />
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 3.5h6.5L17.5 7.5V20a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z" />
+      <path d="M13.5 3.5V7.5h4" />
+      <path d="M9.5 12h5M9.5 15.5h5" />
     </svg>
   )
 }
@@ -1949,11 +1949,19 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           <div className={styles.emptyChat}>
             <div className={styles.emptyCard}>
               <div className={styles.emptyIllustration} aria-hidden="true">
-                <div className={styles.emptyLaptop}>
-                  <div className={styles.emptyLaptopGreen}><span /><span /><span /></div>
-                  <div className={styles.emptyLaptopCream}><Phone size={40} fill="#00a884" stroke="#111b21" strokeWidth={1.6} /></div>
-                </div>
-                <div className={styles.emptyLaptopBase} />
+                <svg viewBox="0 0 220 150" width="100%" height="auto" fill="none">
+                  <path d="M28 140.5h164l-5.5-11H33.5z" fill="#dcf3e4" stroke="#111b21" strokeWidth="2" strokeLinejoin="round" />
+                  <path d="M98 129.5a12 12 0 0 0 24 0" stroke="#111b21" strokeWidth="2" />
+                  <rect x="18" y="22" width="86" height="104" rx="8" fill="#dcf3e4" stroke="#111b21" strokeWidth="2" />
+                  <rect x="48" y="12" width="150" height="112" rx="10" fill="#fdf6ec" />
+                  <path d="M58 12h52v112H58a10 10 0 0 1-10-10V22a10 10 0 0 1 10-10z" fill="#00a884" />
+                  <rect x="48" y="12" width="150" height="112" rx="10" stroke="#111b21" strokeWidth="2" />
+                  <path d="M57 23l6 6M63 23l-6 6" stroke="#111b21" strokeWidth="2" strokeLinecap="round" />
+                  <path d="M62 52h34M62 68h34" stroke="#111b21" strokeWidth="2.4" strokeLinecap="round" />
+                  <g transform="translate(126 54) scale(1.9)">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" fill="#00a884" stroke="#111b21" strokeWidth="0.9" strokeLinejoin="round" />
+                  </g>
+                </svg>
               </div>
               <h3 className={styles.emptyCardTitle}>{t('messaging.callsPage.emptyTitle', 'Les appels vocaux et vidéo sont désormais disponibles')}</h3>
               <p className={styles.emptyCardText}>{t('messaging.emptyPaneDescription', 'Vous pouvez désormais passer et rejoindre des appels sur MediSecours+.')}</p>
