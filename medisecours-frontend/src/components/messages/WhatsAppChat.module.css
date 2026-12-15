@@ -504,9 +504,11 @@
 @keyframes pulse { 0%, 60%, 100% { opacity: .35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
 
 /* ---------- Composeur ---------- */
+/* Bandeau blanc pur pleine largeur : aucun dégradé teinté en dessous de la
+   tuile, fond blanc primaire uniforme comme la capture. */
 .composer {
   position: relative; z-index: 3; display: flex; align-items: center; gap: 8px;
-  padding: 8px 14px; min-height: 62px; background: #f0f2f5;
+  padding: 8px 14px; min-height: 62px; background: #fff;
   container-type: inline-size;
 }
 .roundBtn {
@@ -517,7 +519,7 @@
 .micBtn { background: transparent; color: #111b21; }
 /* Pilule blanche pure très arrondie, comme WhatsApp : fond #fff, rayon
    maximal, ombre très légère ; contrôles noirs fins, sans fond coloré. */
-.composerBox { flex: 1; display: flex; align-items: center; gap: 2px; background: #fff; border-radius: 999px; padding: 6px 14px; min-height: 42px; box-shadow: 0 1px 2px rgba(11, 20, 26, .06); }
+.composerBox { flex: 1; display: flex; align-items: center; gap: 2px; background: #fff; border-radius: 999px; padding: 6px 14px; min-height: 42px; box-shadow: none; }
 .composerCtrl { color: #111b21; flex-shrink: 0; }
 .composerCtrl:hover { background: #e9edef; }
 /* Le « @ » ne fait pas partie du composer WhatsApp de la capture : il reste
