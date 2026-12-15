@@ -2010,7 +2010,7 @@ export default function MediaSendComposer({ files, kind = 'media', stickerMode =
         </div>
 
         {!stickerMode && current.kind !== 'audio' && (
-        <div className={styles.captionArea}>
+        <div className={`${styles.captionArea} ${current.kind === 'document' ? styles.captionAreaDoc : ''}`}>
           {capSel && (
             <div className={styles.captionFormatWrap}>
               <FormatToolbar inline draft={caption} start={capSel.start} end={capSel.end} onApply={applyCaptionFormat} />

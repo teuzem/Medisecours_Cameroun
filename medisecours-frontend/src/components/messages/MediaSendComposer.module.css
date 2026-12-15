@@ -326,7 +326,9 @@
   align-items: center;
   justify-content: safe center;
   gap: 12px;
-  width: min(920px, 96%);
+  /* Même largeur que la légende réduite du bloc document (voir
+     .captionAreaDoc) : l’aperçu à fond gris s’aligne exactement dessus. */
+  width: min(500px, 82%);
   height: 100%;
   min-height: 0;
   padding: 24px 24px;
@@ -381,7 +383,7 @@
 
 /* Boîte de rendu réel du document (DOCX, tableur, texte, diapositives…). */
 .docRender {
-  width: min(920px, 100%);
+  width: 100%;
   flex: 0 1 auto;
   min-height: 0;
   max-height: 100%;
@@ -425,6 +427,13 @@
   width: min(620px, 82%);
   align-self: center;
   margin-bottom: 14px;
+}
+
+/* Bloc document : légende nettement réduite (500px) ; l’aperçu à fond gris
+   garde EXACTEMENT la même largeur (voir .docPreview). Les médias gardent
+   leur légende large inchangée. */
+.captionAreaDoc {
+  width: min(500px, 82%);
 }
 
 /* Légende WhatsApp : bordures très fines, hauteur qui suit le texte,
