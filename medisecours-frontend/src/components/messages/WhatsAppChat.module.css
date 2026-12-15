@@ -507,11 +507,11 @@
 /* Aucun arrière-plan supplémentaire sous la tuile : le bandeau est
    transparent, la tuile flotte directement sur le papier peint de la
    discussion, comme la capture (le motif continue sous la tuile). Padding
-   bas de 10px : espace raisonnable entre la tuile et le bas de page, sans
+   bas de 11px : espace raisonnable entre la tuile et le bas de page, sans
    la comprimer contre le bord. */
 .composer {
   position: relative; z-index: 3; display: flex; align-items: center; gap: 8px;
-  padding: 8px 10px 10px; background: transparent;
+  padding: 8px 10px 11px; background: transparent;
   container-type: inline-size;
 }
 .roundBtn {
@@ -519,10 +519,15 @@
   color: #54656f; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
   box-shadow: 0 1px 2px rgba(0,0,0,.05);
 }
+/* Micro vocal : au repos trait noir fin sur transparent ; au survol, le
+   bouton devient le cercle vert exact de WhatsApp (#00a884, extrait de la
+   capture du bouton vocal) avec le micro blanc centré, comme l’original. */
 .micBtn { background: transparent; color: #111b21; }
+.micBtn:hover { background: #00a884; color: #fff; }
+.micBtn:hover svg { stroke: #fff; }
 /* Pilule blanche pure très arrondie, comme WhatsApp : fond #fff, rayon
    maximal, ombre très légère ; contrôles noirs fins, sans fond coloré. */
-.composerBox { flex: 1; display: flex; align-items: center; gap: 2px; background: #fff; border-radius: 999px; padding: 6px 14px; min-height: 44px; box-shadow: 0 1px 3px rgba(11, 20, 26, .14); }
+.composerBox { flex: 1; display: flex; align-items: center; gap: 2px; background: #fff; border-radius: 999px; padding: 6px 14px; min-height: 46px; box-shadow: 0 1px 3px rgba(11, 20, 26, .14); }
 .composerCtrl { color: #111b21; flex-shrink: 0; }
 .composerCtrl:hover { background: #e9edef; }
 /* Le « @ » ne fait pas partie du composer WhatsApp de la capture : il reste

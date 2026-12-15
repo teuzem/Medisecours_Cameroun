@@ -2348,7 +2348,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                     onApply={applyFormat}
                   />
                 )}
-                {!draft.trim() && <button className={`${styles.iconBtn} ${styles.composerCtrl}`} onClick={() => void startRecording()} aria-label={t('messaging.voiceMessage', 'Message vocal')} title={t('messaging.voiceMessage', 'Message vocal')}><ComposerMicIcon /></button>}
+                {!draft.trim() && <button className={`${styles.iconBtn} ${styles.micBtn}`} onClick={() => void startRecording()} aria-label={t('messaging.voiceMessage', 'Message vocal')} title={t('messaging.voiceMessage', 'Message vocal')}><ComposerMicIcon /></button>}
                 </>)}
               </div>
               {draft.trim() && !recording && (
