@@ -5,7 +5,9 @@
  * PDF : traité par pdfjs dans le composant (première page en image).
  */
 
-export type DocPreviewKind = 'docx' | 'sheet' | 'csv' | 'text' | 'slides' | 'odt' | 'zip' | 'other'
+import type { SevenZipModuleFactory } from '7z-wasm'
+
+export type DocPreviewKind = 'docx' | 'sheet' | 'csv' | 'text' | 'slides' | 'odt' | 'zip' | 'archive' | 'other'
 
 const MAX_BYTES = 25 * 1024 * 1024
 const MAX_TEXT_BYTES = 10 * 1024 * 1024
@@ -23,6 +25,7 @@ export function docPreviewKind(file: File): DocPreviewKind {
   if (ext === 'pptx' || ext === 'ppt' || mime.includes('presentationml') || mime.includes('ms-powerpoint')) return 'slides'
   if (ext === 'odt' || mime === 'application/vnd.oasis.opendocument.text') return 'odt'
   if (ext === 'zip' || mime === 'application/zip' || mime === 'application/x-zip-compressed') return 'zip'
+  if (ext === 'rar' || ext === '7z') return 'archive'
   if (ext === 'txt' || ext === 'md' || ext === 'rtf' || mime.startsWith('text/')) return 'text'
   // Anciens formats binaires (.doc) : pas de moteur fiable côté navigateur.
   return 'other'
@@ -220,6 +223,137 @@ async function renderZip(file: File, container: HTMLElement): Promise<boolean> {
   return true
 }
 
+/* ------------------------------------------------------------------ */
+/* Archives RAR / 7z : listing seul (noms + tailles décompressées),    */
+/* sans extraction. Les bibliothèques sont importées paresseusement   */
+/* et leurs modules WebAssembly sont servis depuis /vendor/.          */
+/* ------------------------------------------------------------------ */
+
+export type ArchiveEntryInfo = { name: string; size: number }
+
+const wasmBinaryCache = new Map<string, Promise<ArrayBuffer>>()
+
+function fetchWasmBinary(url: string): Promise<ArrayBuffer> {
+  const cached = wasmBinaryCache.get(url)
+  if (cached) return cached
+  const pending = (async () => {
+    const res = await fetch(url)
+    if (!res.ok) throw new Error(`WASM introuvable : ${url}`)
+    return res.arrayBuffer()
+  })()
+  wasmBinaryCache.set(url, pending)
+  pending.catch(() => wasmBinaryCache.delete(url))
+  return pending
+}
+
+/** Liste les entrées d’une archive RAR via node-unrar-js (WASM). */
+export async function listRarEntries(blob: Blob): Promise<ArchiveEntryInfo[]> {
+  const [{ createExtractorFromData }, wasmBinary] = await Promise.all([
+    import('node-unrar-js'),
+    fetchWasmBinary('/vendor/unrar.wasm'),
+  ])
+  const extractor = await createExtractorFromData({ data: await blob.arrayBuffer(), wasmBinary })
+  const { fileHeaders } = extractor.getFileList()
+  const entries: ArchiveEntryInfo[] = []
+  for (const header of fileHeaders) {
+    if (!header.flags.directory) entries.push({ name: header.name, size: header.unpSize })
+  }
+  return entries
+}
+
+function parseSevenZipListing(lines: string[]): ArchiveEntryInfo[] {
+  const separator = lines.findIndex((l) => l.trim() === '----------')
+  if (separator < 0) return []
+  const entries: ArchiveEntryInfo[] = []
+  let current: Record<string, string> | null = null
+  const flush = () => {
+    if (current?.Path && current.Folder !== '+') {
+      entries.push({ name: current.Path, size: Number.parseInt(current.Size ?? '0', 10) || 0 })
+    }
+  }
+  for (const line of lines.slice(separator + 1)) {
+    if (!line.trim()) { flush(); current = null; continue }
+    const match = line.match(/^([^=]+?) = (.*)$/)
+    if (match) {
+      current = current ?? {}
+      current[match[1].trim()] = match[2].trim()
+    }
+  }
+  flush()
+  return entries
+}
+
+/**
+ * Charge la factory 7-Zip (glue UMD de 7z-wasm) depuis /vendor/ : le glue
+ * Emscripten référence des builtins Node (`module`, `fs`) que le bundler
+ * navigateur ne peut pas résoudre — il est donc servi tel quel, comme le
+ * worker pdf.js, et expose la globale `window.SevenZip`.
+ */
+let sevenZipFactoryPromise: Promise<SevenZipModuleFactory> | null = null
+
+function loadSevenZipFactory(): Promise<SevenZipModuleFactory> {
+  if (!sevenZipFactoryPromise) {
+    sevenZipFactoryPromise = (async () => {
+      const w = window as unknown as { SevenZip?: SevenZipModuleFactory }
+      if (!w.SevenZip) {
+        await new Promise<void>((resolve, reject) => {
+          const script = document.createElement('script')
+          script.src = '/vendor/7zz.umd.js'
+          script.onload = () => resolve()
+          script.onerror = () => reject(new Error('Chargement de 7zz.umd.js impossible'))
+          document.head.appendChild(script)
+        })
+      }
+      if (!w.SevenZip) throw new Error('Factory 7-Zip introuvable')
+      return w.SevenZip
+    })()
+    sevenZipFactoryPromise.catch(() => { sevenZipFactoryPromise = null })
+  }
+  return sevenZipFactoryPromise
+}
+
+/** Liste les entrées d’une archive 7z via 7z-wasm (`l -slt`, sans extraction). */
+export async function list7zEntries(blob: Blob): Promise<ArchiveEntryInfo[]> {
+  const SevenZip = await loadSevenZipFactory()
+  const wasmBinary = await fetchWasmBinary('/vendor/7zz.wasm')
+  const lines: string[] = []
+  const mod = await SevenZip({
+    wasmBinary,
+    print: (s: string) => lines.push(String(s)),
+    printErr: (s: string) => lines.push(String(s)),
+  })
+  const data = new Uint8Array(await blob.arrayBuffer())
+  const stream = mod.FS.open('archive.7z', 'w+')
+  mod.FS.write(stream, data, 0, data.length)
+  mod.FS.close(stream)
+  try {
+    mod.callMain(['l', '-slt', 'archive.7z'])
+  } catch { /* code de sortie non nul : la sortie capturée reste exploitable */ }
+  return parseSevenZipListing(lines)
+}
+
+async function renderArchive(file: File, container: HTMLElement): Promise<boolean> {
+  const entries = extensionOf(file.name) === 'rar' ? await listRarEntries(file) : await list7zEntries(file)
+  if (entries.length === 0) return false
+  const head = document.createElement('p')
+  head.className = 'docZipHead'
+  head.textContent = `${entries.length} fichier${entries.length > 1 ? 's' : ''} dans l’archive`
+  container.appendChild(head)
+  const list = document.createElement('ul')
+  list.className = 'docZipList'
+  entries.slice(0, 100).forEach((entry) => {
+    const li = document.createElement('li')
+    const name = document.createElement('span')
+    name.textContent = entry.name
+    const size = document.createElement('small')
+    size.textContent = formatBytes(entry.size)
+    li.append(name, size)
+    list.appendChild(li)
+  })
+  container.appendChild(list)
+  return true
+}
+
 /**
  * Rend l’aperçu du document dans le conteneur fourni.
  * Retourne false si aucun moteur ne peut afficher ce fichier.
@@ -256,6 +390,7 @@ export async function renderDocumentPreview(file: File, container: HTMLElement):
       case 'slides': ok = await renderSlides(file, staging); break
       case 'odt': ok = await renderOdt(file, staging); break
       case 'zip': ok = await renderZip(file, staging); break
+      case 'archive': ok = await renderArchive(file, staging); break
       default: ok = false
     }
   } catch {

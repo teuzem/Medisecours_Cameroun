@@ -806,6 +806,7 @@
       "saveModifications": "Save changes",
       "saving": "Saving…",
       "saved": "Changes saved",
+      "convertedToPdf": "saved as PDF",
       "saveError": "Saving failed. Your annotations are still here, please try again.",
       "replaceForbidden": "Only the sender of this document can edit it.",
       "undoAnnotation": "Undo last stroke",

@@ -806,6 +806,7 @@
       "saveModifications": "Enregistrer les modifications",
       "saving": "Enregistrement…",
       "saved": "Modifications enregistrées",
+      "convertedToPdf": "enregistré au format PDF",
       "saveError": "L’enregistrement a échoué. Vos annotations sont toujours là, réessayez.",
       "replaceForbidden": "Seul l’expéditeur de ce document peut le modifier.",
       "undoAnnotation": "Annuler le dernier trait",

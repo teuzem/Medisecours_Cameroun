@@ -19,7 +19,7 @@ import {
 import api from '@/api/axios'
 import type { ChatMessage } from '@/hooks/useMessaging'
 import UserAvatar from './UserAvatar'
-import { parseCsv } from './documentPreview'
+import { list7zEntries, listRarEntries, parseCsv } from './documentPreview'
 import styles from './DocumentViewer.module.css'
 
 export type ViewerDoc = {
@@ -56,6 +56,9 @@ type DocKind = 'pdf' | 'image' | 'video' | 'audio' | 'text' | 'csv' | 'sheet' | 
 type StrokeMode = 'draw' | 'highlight' | 'underline' | 'strike'
 type Pt = { x: number; y: number }
 type Stroke = { id: number; mode: StrokeMode; color: string; width: number; points: Pt[] }
+
+/** Ligne de texte détectée pour l’accrochage soulignement/barré (coordonnées du calque). */
+type SnapLine = { left: number; right: number; top: number; bottom: number; baseline: number; mid: number }
 
 function kindOf(name: string, mime?: string): DocKind {
   const ext = (name.split('.').pop() || '').toLowerCase()
@@ -144,6 +147,32 @@ function drawStrokePath(ctx: CanvasRenderingContext2D, stroke: Stroke, map: (p: 
   ctx.restore()
 }
 
+function hexToRgbTuple(hex: string): [number, number, number] {
+  let h = hex.replace('#', '')
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('')
+  const v = Number.parseInt(h || '000000', 16)
+  return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255]
+}
+
+/** Découpe un segment à un rectangle (Liang-Barsky) ; null s’il est entièrement dehors. */
+function clipSegmentToRect(
+  x1: number, y1: number, x2: number, y2: number,
+  maxX: number, maxY: number,
+): [number, number, number, number] | null {
+  let t0 = 0
+  let t1 = 1
+  const dx = x2 - x1
+  const dy = y2 - y1
+  const edges: Array<[number, number]> = [[-dx, x1], [dx, maxX - x1], [-dy, y1], [dy, maxY - y1]]
+  for (const [p, q] of edges) {
+    if (p === 0) { if (q < 0) return null; continue }
+    const t = q / p
+    if (p < 0) { if (t > t1) return null; t0 = Math.max(t0, t) }
+    else { if (t < t0) return null; t1 = Math.min(t1, t) }
+  }
+  return [x1 + dx * t0, y1 + dy * t0, x1 + dx * t1, y1 + dy * t1]
+}
+
 function WhatsAppForwardIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -176,6 +205,9 @@ export default function DocumentViewer({ doc, senderLabel, senderPhoto, dateLabe
   const [activeSheet, setActiveSheet] = useState('')
   const [zipEntries, setZipEntries] = useState<Array<{ name: string; size: number }>>([])
   const [zipTotal, setZipTotal] = useState(0)
+  const [archiveEntries, setArchiveEntries] = useState<Array<{ name: string; size: number }>>([])
+  const [archiveTotal, setArchiveTotal] = useState(0)
+  const [archiveFailed, setArchiveFailed] = useState(false)
   const [slides, setSlides] = useState<Array<{ title: string; lines: string[] }>>([])
   const [odtParas, setOdtParas] = useState<string[]>([])
   const [odtRows, setOdtRows] = useState<string[][]>([])
@@ -187,6 +219,7 @@ export default function DocumentViewer({ doc, senderLabel, senderPhoto, dateLabe
   const [strokeWidth, setStrokeWidth] = useState(3)
   const [saving, setSaving] = useState(false)
   const [savedBanner, setSavedBanner] = useState(false)
+  const [convertedToPdf, setConvertedToPdf] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [reloadNonce, setReloadNonce] = useState(0)
   const [override, setOverride] = useState<{ forId: number | null; name: string; mimeType?: string; size?: number } | null>(null)
@@ -204,6 +237,10 @@ export default function DocumentViewer({ doc, senderLabel, senderPhoto, dateLabe
   const strokesRef = useRef<Stroke[]>([])
   const currentStrokeIdRef = useRef<number | null>(null)
   const strokeSeqRef = useRef(0)
+  const dragStartRef = useRef<Pt | null>(null)
+  const dragGroupRef = useRef<number[]>([])
+  const pdfTextItemsRef = useRef<Array<Array<{ str: string; transform: number[]; width: number; height: number }>>>([])
+  const lastDocIdRef = useRef<number | null>(null)
 
   useEffect(() => { strokesRef.current = strokes }, [strokes])
 
@@ -243,13 +280,21 @@ export default function DocumentViewer({ doc, senderLabel, senderPhoto, dateLabe
       setActiveSheet('')
       setZipEntries([])
       setZipTotal(0)
+      setArchiveEntries([])
+      setArchiveTotal(0)
+      setArchiveFailed(false)
+      pdfTextItemsRef.current = []
       setSlides([])
       setOdtParas([])
       setOdtRows([])
       setPdfTextByPage([])
       setEditing(false)
       setStrokes([])
-      if (reloadNonce === 0) setSavedBanner(false)
+      if (reloadNonce === 0 || lastDocIdRef.current !== (doc.message?.id ?? null)) {
+        setSavedBanner(false)
+        setConvertedToPdf(false)
+      }
+      lastDocIdRef.current = doc.message?.id ?? null
       setSaveError('')
       pdfDocRef.current = null
       pdfPageSizesRef.current = []
@@ -296,6 +341,7 @@ export default function DocumentViewer({ doc, senderLabel, senderPhoto, dateLabe
         setPageCount(pdf.numPages)
         const texts: string[] = []
         const sizes: Array<{ w: number; h: number }> = []
+        const itemsByPage: Array<Array<{ str: string; transform: number[]; width: number; height: number }>> = []
         for (let p = 1; p <= pdf.numPages; p++) {
           const pg = await pdf.getPage(p)
           const base = pg.getViewport({ scale: 1 })
@@ -303,8 +349,12 @@ export default function DocumentViewer({ doc, senderLabel, senderPhoto, dateLabe
           try {
             const tc = await pg.getTextContent()
             texts.push(tc.items.map((it: any) => ('str' in it ? it.str : '')).join(' '))
-          } catch { texts.push('') }
+            itemsByPage.push(tc.items.filter((it: any) => 'str' in it).map((it: any) => ({
+              str: String(it.str ?? ''), transform: it.transform, width: it.width ?? 0, height: it.height ?? 0,
+            })))
+          } catch { texts.push(''); itemsByPage.push([]) }
         }
+        pdfTextItemsRef.current = itemsByPage
         if (cancelled) return
         pdfPageSizesRef.current = sizes
         setPdfTextByPage(texts)
@@ -511,6 +561,28 @@ export default function DocumentViewer({ doc, senderLabel, senderPhoto, dateLabe
     return () => { cancelled = true }
   }, [blobObj, kind])
 
+  /* Archive RAR/7z : listing seul ; tout échec retombe sur la carte générique */
+  useEffect(() => {
+    if (!blobObj || kind !== 'archive') return undefined
+    const ext = (effectiveName.split('.').pop() || '').toLowerCase()
+    if (ext !== 'rar' && ext !== '7z') return undefined
+    let cancelled = false
+    void (async () => {
+      try {
+        const entries = ext === 'rar' ? await listRarEntries(blobObj) : await list7zEntries(blobObj)
+        if (cancelled) return
+        setArchiveTotal(entries.length)
+        setArchiveEntries(entries.slice(0, 100))
+        setRenderedText(entries.map((e) => e.name).join('\n'))
+        if (entries.length === 0) setArchiveFailed(true)
+      } catch {
+        if (!cancelled) setArchiveFailed(true)
+      }
+    })()
+    return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blobObj, kind])
+
   /* Calque d’annotation : taille et redessin */
   const drawOverlay = useCallback(() => {
     const canvas = overlayRef.current
@@ -634,25 +706,139 @@ export default function DocumentViewer({ doc, senderLabel, senderPhoto, dateLabe
     return { x: e.clientX - rect.left, y: e.clientY - rect.top }
   }
 
+  /**
+   * Lignes de texte du contenu rendu, en coordonnées du calque.
+   * PDF : baselines calculées depuis les items pdf.js (transform) mappées
+   * sur les canevas de pages. Autres aperçus : rects des nœuds de texte DOM.
+   */
+  const getSnapLines = useCallback((): SnapLine[] => {
+    const originEl = overlayRef.current ?? contentRef.current
+    if (!originEl) return []
+    const origin = originEl.getBoundingClientRect()
+    if (kind === 'pdf') {
+      const container = pdfContainerRef.current
+      if (!container) return []
+      const lines: SnapLine[] = []
+      const wraps = container.querySelectorAll<HTMLElement>('[data-page]')
+      wraps.forEach((wrap, idx) => {
+        const canvas = wrap.querySelector('canvas') as HTMLCanvasElement | null
+        const items = pdfTextItemsRef.current[idx]
+        const size = pdfPageSizesRef.current[idx]
+        if (!canvas || !items || !size || canvas.width === 0) return
+        const wr = wrap.getBoundingClientRect()
+        const dx = wr.left - origin.left
+        const dy = wr.top - origin.top
+        const sx = wr.width / canvas.width
+        const sy = wr.height / canvas.height
+        const scale = canvas.width / Math.max(1, size.w)
+        for (const item of items) {
+          if (!item.str.trim()) continue
+          const t = item.transform
+          const vx = t[4] * scale
+          const baselineY = (size.h - t[5]) * scale
+          const fontH = Math.hypot(t[2], t[3]) * scale
+          lines.push({
+            left: dx + vx * sx,
+            right: dx + (vx + (item.width || 0) * scale) * sx,
+            top: dy + (baselineY - fontH * 0.8) * sy,
+            bottom: dy + (baselineY + fontH * 0.25) * sy,
+            baseline: dy + (baselineY + fontH * 0.15) * sy,
+            mid: dy + (baselineY - fontH * 0.35) * sy,
+          })
+        }
+      })
+      return lines
+    }
+    const content = contentRef.current
+    if (!content) return []
+    const lines: SnapLine[] = []
+    const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT)
+    let node: Node | null
+    while ((node = walker.nextNode())) {
+      if (!(node.textContent ?? '').trim()) continue
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      for (const r of Array.from(range.getClientRects())) {
+        if (r.width === 0 || r.height === 0) continue
+        lines.push({
+          left: r.left - origin.left,
+          right: r.right - origin.left,
+          top: r.top - origin.top,
+          bottom: r.bottom - origin.top,
+          baseline: r.bottom - 2 - origin.top,
+          mid: (r.top + r.bottom) / 2 - origin.top,
+        })
+      }
+    }
+    return lines
+  }, [kind])
+
+  /** Segments horizontaux accrochés aux lignes de texte intersectées par le glissement. */
+  const buildSnapSegments = useCallback((from: Pt, to: Pt, mode: StrokeMode, color: string, width: number): Stroke[] => {
+    const yMin = Math.min(from.y, to.y)
+    const yMax = Math.max(from.y, to.y)
+    const x1 = Math.min(from.x, to.x)
+    const x2 = Math.max(from.x, to.x)
+    const lines = getSnapLines().filter((l) => yMax >= l.top && yMin <= l.bottom)
+    const makeStroke = (sx: number, sy: number, ex: number): Stroke => {
+      strokeSeqRef.current += 1
+      return { id: strokeSeqRef.current, mode, color, width, points: [{ x: sx, y: sy }, { x: ex, y: sy }] }
+    }
+    if (lines.length === 0) {
+      // Aucune ligne de texte (image, marges) : segment horizontal simple au départ.
+      return x2 - x1 >= 2 ? [makeStroke(x1, from.y, x2)] : []
+    }
+    const strokes: Stroke[] = []
+    for (const line of lines) {
+      const sx = Math.max(x1, line.left)
+      const ex = Math.min(x2, line.right)
+      if (ex - sx < 2) continue
+      strokes.push(makeStroke(sx, mode === 'underline' ? line.baseline : line.mid, ex))
+    }
+    return strokes
+  }, [getSnapLines])
+
+  const isSnapMode = editMode === 'underline' || editMode === 'strike'
+
   const onAnnotationDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!editing) return
     e.preventDefault()
     try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* capture optionnelle */ }
+    const pt = overlayPoint(e)
+    if (isSnapMode) {
+      dragStartRef.current = pt
+      const segments = buildSnapSegments(pt, pt, editMode, strokeColor, strokeWidth)
+      dragGroupRef.current = segments.map((s) => s.id)
+      currentStrokeIdRef.current = segments[0]?.id ?? null
+      setStrokes((prev) => [...prev, ...segments])
+      return
+    }
     strokeSeqRef.current += 1
     const stroke: Stroke = {
       id: strokeSeqRef.current,
       mode: editMode,
       color: editMode === 'highlight' ? '#facc15' : strokeColor,
       width: strokeWidth,
-      points: [overlayPoint(e)],
+      points: [pt],
     }
     currentStrokeIdRef.current = stroke.id
     setStrokes((prev) => [...prev, stroke])
   }
 
   const onAnnotationMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!editing || currentStrokeIdRef.current === null) return
+    if (!editing) return
     const pt = overlayPoint(e)
+    if (isSnapMode) {
+      const start = dragStartRef.current
+      if (!start) return
+      const segments = buildSnapSegments(start, pt, editMode, strokeColor, strokeWidth)
+      const previousIds = new Set(dragGroupRef.current)
+      dragGroupRef.current = segments.map((s) => s.id)
+      currentStrokeIdRef.current = segments[0]?.id ?? null
+      setStrokes((prev) => [...prev.filter((s) => !previousIds.has(s.id)), ...segments])
+      return
+    }
+    if (currentStrokeIdRef.current === null) return
     const id = currentStrokeIdRef.current
     setStrokes((prev) => prev.map((s) => {
       if (s.id !== id) return s
@@ -662,12 +848,17 @@ export default function DocumentViewer({ doc, senderLabel, senderPhoto, dateLabe
     }))
   }
 
-  const onAnnotationUp = () => { currentStrokeIdRef.current = null }
+  const onAnnotationUp = () => {
+    currentStrokeIdRef.current = null
+    dragStartRef.current = null
+    dragGroupRef.current = []
+  }
 
   const startEdit = (mode: StrokeMode) => {
     setEditMode(mode)
     setEditing(true)
     setSavedBanner(false)
+    setConvertedToPdf(false)
     setSaveError('')
     setMenuOpen(false)
   }
@@ -678,10 +869,103 @@ export default function DocumentViewer({ doc, senderLabel, senderPhoto, dateLabe
     setSaveError('')
   }
 
+  /**
+   * PDF : annotations dessinées en vecteur dans le PDF d’origine (pdf-lib),
+   * texte/images d’origine préservés. Repli raster jsPDF si le chargement échoue.
+   */
+  const bakePdfWithPdfLib = useCallback(async (currentStrokes: Stroke[], safeBase: string): Promise<File> => {
+    if (!blobObj) throw new Error('Document source introuvable.')
+    const container = pdfContainerRef.current
+    const contentEl = contentRef.current
+    if (!container || !contentEl) throw new Error('Aperçu introuvable.')
+    const PDFLib: any = await import('pdf-lib')
+    const pdfDoc = await PDFLib.PDFDocument.load(new Uint8Array(await blobObj.arrayBuffer()), { ignoreEncryption: true })
+    if (pdfDoc.getPageCount() === 0) throw new Error('PDF illisible.')
+    const wraps = Array.from(container.querySelectorAll<HTMLElement>('[data-page]'))
+    if (wraps.length === 0) throw new Error('Pages non rendues.')
+    const contentRect = contentEl.getBoundingClientRect()
+
+    const ensureAlphaState = (page: any, alpha: number): any => {
+      const key = `MedAnnot${Math.round(alpha * 1000)}`
+      const gsRef = pdfDoc.context.register(pdfDoc.context.obj({ Type: 'ExtGState', CA: alpha, ca: alpha }))
+      let resources = page.node.lookup(PDFLib.PDFName.of('Resources'))
+      if (!resources) {
+        resources = pdfDoc.context.obj({})
+        page.node.set(PDFLib.PDFName.of('Resources'), pdfDoc.context.register(resources))
+      }
+      let extGStates = resources.lookup(PDFLib.PDFName.of('ExtGState'))
+      if (!extGStates) {
+        extGStates = pdfDoc.context.obj({})
+        resources.set(PDFLib.PDFName.of('ExtGState'), pdfDoc.context.register(extGStates))
+      }
+      extGStates.set(PDFLib.PDFName.of(key), gsRef)
+      return PDFLib.PDFName.of(key)
+    }
+
+    for (let i = 0; i < wraps.length && i < pdfDoc.getPageCount(); i++) {
+      const wrap = wraps[i]
+      const page = pdfDoc.getPage(i)
+      const { width: pageW, height: pageH } = page.getSize()
+      const wr = wrap.getBoundingClientRect()
+      if (wr.width === 0 || wr.height === 0) continue
+      const dx = wr.left - contentRect.left
+      const dy = wr.top - contentRect.top
+      const scaleX = pageW / wr.width
+      const scaleY = pageH / wr.height
+      const toPdfTop = (p: Pt) => ({ x: (p.x - dx) * scaleX, y: (p.y - dy) * scaleY })
+      for (const stroke of currentStrokes) {
+        const [r, g, b] = hexToRgbTuple(stroke.color)
+        const displayWidth = stroke.mode === 'highlight' ? Math.max(10, stroke.width * 4)
+          : stroke.mode === 'underline' || stroke.mode === 'strike' ? Math.max(2, stroke.width)
+          : Math.max(1, stroke.width)
+        const ops: any[] = []
+        if (stroke.mode === 'highlight') {
+          ops.push(PDFLib.pushGraphicsState(), PDFLib.setGraphicsState(ensureAlphaState(page, 0.42)))
+        }
+        ops.push(
+          PDFLib.setStrokingRgbColor(r, g, b),
+          PDFLib.setLineWidth(displayWidth * scaleX),
+          PDFLib.setLineCap(PDFLib.LineCapStyle?.Round ?? 1),
+          PDFLib.setLineJoin(PDFLib.LineJoinStyle?.Round ?? 1),
+        )
+        const pts = stroke.points
+        const segments: Array<[number, number, number, number]> = []
+        if (pts.length === 1) {
+          const a = toPdfTop(pts[0])
+          segments.push([a.x, a.y, a.x + 0.01, a.y + 0.01])
+        } else {
+          for (let s = 0; s + 1 < pts.length; s++) {
+            const a = toPdfTop(pts[s])
+            const c = toPdfTop(pts[s + 1])
+            const clipped = clipSegmentToRect(a.x, a.y, c.x, c.y, pageW, pageH)
+            if (clipped) segments.push(clipped)
+          }
+        }
+        if (segments.length === 0) {
+          if (stroke.mode === 'highlight') ops.push(PDFLib.popGraphicsState())
+          continue
+        }
+        for (const [x1, yTop1, x2, yTop2] of segments) {
+          ops.push(PDFLib.moveTo(x1, pageH - yTop1), PDFLib.lineTo(x2, pageH - yTop2), PDFLib.stroke())
+        }
+        if (stroke.mode === 'highlight') ops.push(PDFLib.popGraphicsState())
+        page.pushOperators(...ops)
+      }
+    }
+    const bytes: Uint8Array = await pdfDoc.save()
+    const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' })
+    return new File([blob], effectiveName.toLowerCase().endsWith('.pdf') ? effectiveName : `${safeBase}.pdf`, { type: 'application/pdf' })
+  }, [blobObj, effectiveName])
+
   /* Enregistrement : cuisson des annotations dans un nouveau fichier */
   const bakeAnnotations = useCallback(async (): Promise<File> => {
     const currentStrokes = strokesRef.current
     const safeBase = baseName(effectiveName || doc?.name || 'document')
+    if (kind === 'pdf') {
+      try {
+        return await bakePdfWithPdfLib(currentStrokes, safeBase)
+      } catch { /* pdf-lib indisponible ou PDF illisible : repli raster ci-dessous */ }
+    }
     if (kind === 'pdf') {
       const container = pdfContainerRef.current
       const contentEl = contentRef.current
@@ -742,11 +1026,18 @@ export default function DocumentViewer({ doc, senderLabel, senderPhoto, dateLabe
       for (const stroke of currentStrokes) {
         drawStrokePath(ctx, stroke, (p) => ({ x: (p.x - dx) * scaleX, y: (p.y - dy) * scaleY }))
       }
-      const isPng = (effectiveMime ?? '').includes('png') || effectiveName.toLowerCase().endsWith('.png')
-      const type = isPng ? 'image/png' : 'image/jpeg'
+      const lowerName = effectiveName.toLowerCase()
+      const lowerMime = (effectiveMime ?? '').toLowerCase()
+      let type = 'image/jpeg'
+      let ext = 'jpg'
+      if (lowerMime.includes('png') || lowerName.endsWith('.png')) { type = 'image/png'; ext = 'png' }
+      else if (lowerMime.includes('webp') || lowerName.endsWith('.webp')) { type = 'image/webp'; ext = 'webp' }
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.92))
       if (!blob) throw new Error('Enregistrement impossible.')
-      return new File([blob], effectiveName || `${safeBase}.jpg`, { type })
+      const fileName = lowerName.endsWith(`.${ext}`) || (ext === 'jpg' && lowerName.endsWith('.jpeg'))
+        ? effectiveName
+        : `${safeBase}.${ext}`
+      return new File([blob], fileName, { type })
     }
 
     // Autres types : capture de l’aperçu rendu, annotations par-dessus, PDF via jsPDF.
@@ -790,7 +1081,7 @@ export default function DocumentViewer({ doc, senderLabel, senderPhoto, dateLabe
     }
     const blob: Blob = pdf.output('blob')
     return new File([blob], `${safeBase}.pdf`, { type: 'application/pdf' })
-  }, [doc?.name, effectiveMime, effectiveName, kind])
+  }, [bakePdfWithPdfLib, doc?.name, effectiveMime, effectiveName, kind])
 
   const handleSave = async () => {
     if (saving || strokesRef.current.length === 0) return
@@ -810,6 +1101,7 @@ export default function DocumentViewer({ doc, senderLabel, senderPhoto, dateLabe
       }
       setStrokes([])
       setEditing(false)
+      setConvertedToPdf(kind !== 'pdf' && kind !== 'image' && file.type === 'application/pdf')
       setSavedBanner(true)
       if (message) {
         setOverride({ forId: message.id, name: file.name, mimeType: file.type || undefined, size: file.size })
@@ -843,7 +1135,9 @@ export default function DocumentViewer({ doc, senderLabel, senderPhoto, dateLabe
     scrollToPdfPage(pdfMatchPages[next])
   }
 
-  const showGracefulCard = failed || engineFailed || kind === 'other' || kind === 'archive'
+  const archiveExt = (effectiveName.split('.').pop() || '').toLowerCase()
+  const isRar7z = kind === 'archive' && (archiveExt === 'rar' || archiveExt === '7z')
+  const showGracefulCard = failed || engineFailed || kind === 'other' || (kind === 'archive' && (!isRar7z || archiveFailed))
   const extLabel = (effectiveName.split('.').pop() || effectiveMime || '').toUpperCase().slice(0, 8)
   const pagesLabel = kind === 'pdf' && pageCount ? `${pageCount} ${t('messaging.viewer.pagesLabel', 'pages')}` : sheetNames.length ? `${sheetNames.length} ${t('messaging.viewer.pagesLabel', 'pages')}` : ''
 
@@ -954,7 +1248,7 @@ export default function DocumentViewer({ doc, senderLabel, senderPhoto, dateLabe
 
       {savedBanner && (
         <div className={styles.savedBanner} role="status">
-          <Check size={17} /> {t('messaging.viewer.saved', 'Modifications enregistrées')}
+          <Check size={17} /> {t('messaging.viewer.saved', 'Modifications enregistrées')}{convertedToPdf && <> — {t('messaging.viewer.convertedToPdf', 'enregistré au format PDF')}</>}
           <button type="button" onClick={() => setSavedBanner(false)} aria-label={t('messaging.close', 'Fermer')}><X size={15} /></button>
         </div>
       )}
@@ -1050,6 +1344,16 @@ export default function DocumentViewer({ doc, senderLabel, senderPhoto, dateLabe
                   <p className={styles.zipHead}>{zipTotal > 0 ? `${zipTotal} ${t('messaging.viewer.archiveContents', 'Contenu de l’archive')}` : ''}</p>
                   <ul className={styles.zipList}>
                     {zipEntries.map((entry, i) => (
+                      <li key={i}><span>{entry.name}</span><small>{formatSize(entry.size)}</small></li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {isRar7z && (
+                <div className={styles.zipArea}>
+                  <p className={styles.zipHead}>{archiveTotal > 0 ? `${archiveTotal} ${t('messaging.viewer.archiveContents', 'Contenu de l’archive')}` : ''}</p>
+                  <ul className={styles.zipList}>
+                    {archiveEntries.map((entry, i) => (
                       <li key={i}><span>{entry.name}</span><small>{formatSize(entry.size)}</small></li>
                     ))}
                   </ul>
