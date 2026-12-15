@@ -48,9 +48,10 @@ import WhatsAppChatIcon from './WhatsAppChatIcon'
 function WhatsAppForwardIcon({ size = 18 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4.5 19.8v-2.6A6.4 6.4 0 0 1 10.9 10.8H16.4" />
-      <path d="M13 6.9l3.9 3.9-3.9 3.9" />
-      <path d="M7.3 19.8v-1.4a3.6 3.6 0 0 1 3.6-3.6h2.9" />
+      <path d="M4.5 19.8v-2.6A6.2 6.2 0 0 1 10.7 11h5.3" />
+      <path d="M12.8 7 16.5 11.2l-3.7 3.7" />
+      <path d="M7.8 19.8v-1.4a3.4 3.4 0 0 1 3.4-3.4h2.1" />
+      <path d="M11.4 11.9l2.4 2.2-2.2 2.3" />
     </svg>
   )
 }
@@ -1366,11 +1367,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                       setMenuId(null)
                     }} />
                   )}
-                  {!m.payload?.viewOnce && <MenuItem icon={<WhatsAppForwardIcon size={17} />} label={t('messaging.forward', 'Transférer')} onClick={() => { setForwardFor(m); setMenuId(null) }} />}
+                  {!m.payload?.viewOnce && <MenuItem icon={<WhatsAppForwardIcon size={16} />} label={t('messaging.forward', 'Transférer')} onClick={() => { setForwardFor(m); setMenuId(null) }} />}
                 </>
               ) : (
                 <>
-                  {!m.payload?.viewOnce && <MenuItem icon={<WhatsAppForwardIcon size={17} />} label={t('messaging.forward', 'Transférer')} onClick={() => { setForwardFor(m); setMenuId(null) }} />}
+                  {!m.payload?.viewOnce && <MenuItem icon={<WhatsAppForwardIcon size={16} />} label={t('messaging.forward', 'Transférer')} onClick={() => { setForwardFor(m); setMenuId(null) }} />}
                   {!m.payload?.viewOnce && messageItems(m).length > 0 && (
                     <MenuItem icon={<Download size={17} />} label={messageItems(m).length > 1 ? t('messaging.downloadAll', 'Tout télécharger') : t('messaging.download', 'Télécharger')} onClick={() => {
                       void downloadMessage(m).catch(() => notify?.(t('messaging.downloadError', 'Téléchargement impossible.'), 'error'))
@@ -1652,14 +1653,14 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 aria-label={t('messaging.react', 'Réagir')}
                 data-open={reactionFor === m.id ? 'true' : undefined}
                 onClick={() => setReactionFor(reactionFor === m.id ? null : m.id)}
-              ><Smile size={17} strokeWidth={1.8} /></button>
+              ><Smile size={15} strokeWidth={1.8} /></button>
               <button
                 type="button"
                 className={styles.mediaForwardBtn}
                 title={t('messaging.forward', 'Transférer')}
                 aria-label={t('messaging.forward', 'Transférer')}
                 onClick={() => setForwardFor(m)}
-              ><WhatsAppForwardIcon size={17} /></button>
+              ><WhatsAppForwardIcon size={16} /></button>
             </div>
           )}
 
