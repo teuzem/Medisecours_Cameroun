@@ -673,11 +673,11 @@
 .emptyCta:hover { background: #c9f7bf; }
 /* Les cinq raccourcis restent toujours sur une seule ligne. Le texte n'est
    jamais tronqué : le groupe défile horizontalement sur les petits écrans. */
-.emptyActions { display: flex; flex-wrap: nowrap; justify-content: center; gap: 14px; width: 100%; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 4px 2px 8px; scrollbar-width: none; }
+.emptyActions { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 14px; width: 100%; overflow: visible; padding: 4px 2px 8px; }
 .emptyActions::-webkit-scrollbar { display: none; }
 .emptyAction { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; gap: 9px; min-width: max-content; padding: 0 4px; border: none; background: transparent; color: #111b21; font-size: 12.5px; cursor: pointer; text-decoration: none; text-align: center; }
 /* Fonds ovales gris clair, icônes noires fines, comme la référence. */
-.emptyActionCircle { width: 62px; height: 44px; border-radius: 999px; background: #f0f2f5; display: flex; align-items: center; justify-content: center; color: #111b21; }
+.emptyActionCircle { width: 68px; height: 46px; border-radius: 999px; background: #f0f2f5; display: flex; align-items: center; justify-content: center; color: #111b21; }
 .emptyAction:hover .emptyActionCircle { background: #e9edef; color: #111b21; }
 .emptyAction > span:last-child { display: block; white-space: nowrap; overflow: visible; text-overflow: clip; }
 
@@ -686,17 +686,34 @@
   .emptyActions { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 12px; max-width: 360px; margin-inline: auto; overflow: visible; }
   .emptyAction { min-width: 0; }
   .emptyAction > span:last-child { white-space: normal; line-height: 1.3; }
+  /* Carte compacte sur tablette : bloc plus bas, textes réduits, tout remonte dans le canvas. */
+  .emptyChat { overflow-y: auto; gap: 18px; }
+  .emptyCard { padding: 16px 18px; }
+  .emptyIllustration { width: 148px; margin-bottom: 12px; }
+  .emptyCardTitle { font-size: 18px; margin-bottom: 6px; }
+  .emptyCardText { font-size: 12.5px; line-height: 1.45; }
+  .emptyCta { padding: 7px 16px; font-size: 13px; margin-top: 12px; }
+  .emptyActionCircle { width: 60px; height: 42px; }
+  .emptyActionCircle svg { width: 22px; height: 22px; }
+  .emptyAction { gap: 7px; font-size: 12px; }
 }
-
-/* Aucune barre de défilement visible sur les zones de conversation (tablette). */
-.listScroll, .messagesScroll { scrollbar-width: none; }
-.listScroll::-webkit-scrollbar, .messagesScroll::-webkit-scrollbar { display: none; }
 
 /* Barres de défilement très fines et discrètes, comme WhatsApp Web. */
 .listScroll, .archivedScroll, .messagesScroll { scrollbar-width: thin; scrollbar-color: rgba(134,150,160,.35) transparent; }
 .listScroll::-webkit-scrollbar, .archivedScroll::-webkit-scrollbar, .messagesScroll::-webkit-scrollbar { width: 4px; height: 4px; }
 .listScroll::-webkit-scrollbar-thumb, .archivedScroll::-webkit-scrollbar-thumb, .messagesScroll::-webkit-scrollbar-thumb { background: rgba(134,150,160,.35); border: none; border-radius: 999px; }
 .listScroll::-webkit-scrollbar-thumb:hover, .archivedScroll::-webkit-scrollbar-thumb:hover, .messagesScroll::-webkit-scrollbar-thumb:hover { background: rgba(134,150,160,.6); }
+
+/* Panneau étroit (tablette) : aucune barre de défilement visible, après les règles fines ci-dessus. */
+@container (max-width: 640px) {
+  .messagesScroll, .emptyChat { scrollbar-width: none; }
+  .messagesScroll::-webkit-scrollbar, .emptyChat::-webkit-scrollbar { display: none; }
+}
+/* La liste des conversations est hors du panneau chat : media query largeurs tablette. */
+@media (max-width: 1024px) {
+  .listScroll { scrollbar-width: none; }
+  .listScroll::-webkit-scrollbar { display: none; }
+}
 
 /* Vue unique dans les bulles et en lecture sécurisée. */
 .viewOnceTrigger { display: flex; align-items: center; gap: 10px; min-width: min(320px, 72vw); border: 1px solid #d1d7db; background: #f0f2f5; border-radius: 10px; padding: 12px 14px; cursor: pointer; text-align: left; color: #111b21; }

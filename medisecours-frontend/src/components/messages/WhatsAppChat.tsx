@@ -53,12 +53,12 @@ function WhatsAppForwardIcon({ size = 15 }: { size?: number }) {
     </svg>
   )
 }
-/** Icône « Envoyer le document » : feuille avec coin plié et lignes de texte. */
+/** Icône « Envoyer le document » : page au coin plié en diagonale, lignes de texte. */
 function DocShortcutIcon() {
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M7 3.5h6.5L17.5 7.5V20a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z" />
-      <path d="M13.5 3.5V7.5h4" />
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7.5 3.5h5.5l4 4.5V20a1 1 0 0 1-1 1h-8.5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z" />
+      <path d="M13 3.5V8h4" />
       <path d="M9.5 12h5M9.5 15.5h5" />
     </svg>
   )
@@ -67,7 +67,7 @@ function DocShortcutIcon() {
 /** Icône « Ajouter le contact » : personne avec un plus en haut à droite. */
 function AddContactIcon() {
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <circle cx="10" cy="8" r="3.4" />
       <path d="M4.2 20c1-3.4 3.2-5.2 5.8-5.2s4.8 1.8 5.8 5.2" />
       <path d="M17.4 4.8v5.4M14.7 7.5h5.4" />
@@ -78,20 +78,20 @@ function AddContactIcon() {
 /** Icône « Inviter un proche » : enveloppe fermée. */
 function InviteIcon() {
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <rect x="3" y="6" width="18" height="12.5" rx="2" />
       <path d="M4 7.8l8 5.4 8-5.4" />
     </svg>
   )
 }
 
-/** Icône « Nouvel appel » : caméra vidéo avec un plus dans le cadre. */
+/** Icône « Nouvel appel » : caméra vidéo avec un plus bien visible dans le cadre. */
 function NewCallIcon() {
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="2.8" y="6" width="12.2" height="12" rx="2" />
-      <path d="M15 10.6l6.2-3.4v9.6L15 13.4" />
-      <path d="M8.9 9.7v4.6M6.6 12h4.6" />
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2.8" y="6.2" width="11.7" height="11.6" rx="2" />
+      <path d="M14.5 10.9l6-3.2v8.6l-6-3.2" />
+      <path d="M8.65 9.8v4.4M6.45 12h4.4" />
     </svg>
   )
 }
@@ -1950,14 +1950,13 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             <div className={styles.emptyCard}>
               <div className={styles.emptyIllustration} aria-hidden="true">
                 <svg viewBox="0 0 220 150" width="100%" height="auto" fill="none">
-                  <path d="M28 140.5h164l-5.5-11H33.5z" fill="#dcf3e4" stroke="#111b21" strokeWidth="2" strokeLinejoin="round" />
-                  <path d="M98 129.5a12 12 0 0 0 24 0" stroke="#111b21" strokeWidth="2" />
-                  <rect x="18" y="22" width="86" height="104" rx="8" fill="#dcf3e4" stroke="#111b21" strokeWidth="2" />
+                  <path d="M16 124h82q12 9 24 0h82l8 14a6 6 0 0 1-6 8H14a6 6 0 0 1-6-8z" fill="#dcf3e4" stroke="#111b21" strokeWidth="2" strokeLinejoin="round" />
+                  <rect x="18" y="20" width="86" height="104" rx="8" fill="#dcf3e4" stroke="#111b21" strokeWidth="2" />
                   <rect x="48" y="12" width="150" height="112" rx="10" fill="#fdf6ec" />
-                  <path d="M58 12h52v112H58a10 10 0 0 1-10-10V22a10 10 0 0 1 10-10z" fill="#00a884" />
+                  <path d="M48 22a10 10 0 0 1 10-10h52v112H58a10 10 0 0 1-10-10z" fill="#00a884" />
                   <rect x="48" y="12" width="150" height="112" rx="10" stroke="#111b21" strokeWidth="2" />
                   <path d="M57 23l6 6M63 23l-6 6" stroke="#111b21" strokeWidth="2" strokeLinecap="round" />
-                  <path d="M62 52h34M62 68h34" stroke="#111b21" strokeWidth="2.4" strokeLinecap="round" />
+                  <path d="M60 52h36M60 68h36" stroke="#111b21" strokeWidth="2.4" strokeLinecap="round" />
                   <g transform="translate(126 54) scale(1.9)">
                     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" fill="#00a884" stroke="#111b21" strokeWidth="0.9" strokeLinejoin="round" />
                   </g>
@@ -1985,7 +1984,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 <span>{t('messaging.callsPage.newCall', 'Nouvel appel')}</span>
               </button>
               <Link href={teleconsultationHref} className={styles.emptyAction}>
-                <span className={styles.emptyActionCircle}><Stethoscope size={24} /></span>
+                <span className={styles.emptyActionCircle}><Stethoscope size={24} strokeWidth={1.7} /></span>
                 <span>{t('teleconsultation.nav.patient', 'Téléconsultation')}</span>
               </Link>
             </div>
