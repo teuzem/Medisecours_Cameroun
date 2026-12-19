@@ -181,6 +181,16 @@
 .chatHeader {
   display: flex; align-items: center; gap: 10px; padding: 8px 16px;
   background: #f0f2f5; border-bottom: 1px solid #e4e6eb; z-index: 2; height: 64px;
+  flex-shrink: 0;
+}
+/* Cibles d'icône de 40px dans l'en-tête, comme WhatsApp Web (34px mesurés avant). */
+.chatHeader .iconBtn { width: 40px; height: 40px; }
+/* Bouton « Plus » du menu d'en-tête (28px mesurés) : même cible de 40px. */
+.chatHeader > div:last-child > button { width: 40px; height: 40px; align-items: center; justify-content: center; }
+/* Pas de flèche retour quand la liste est visible (largeurs > téléphone) ;
+   elle reste indispensable en vue téléphone unique. */
+@media (min-width: 701px) {
+  .chatHeader > button:first-of-type { display: none; }
 }
 .chatHeaderInfo { flex: 1; min-width: 0; }
 .chatName { font-weight: 600; font-size: 15px; color: #111b21; display: flex; align-items: center; gap: 5px; }
@@ -206,7 +216,8 @@
 .senderNameBtn { border: none; background: transparent; padding: 0; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 600; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .senderNameBtn:hover { text-decoration: underline; }
 .senderPhone { font-size: 12px; color: #667781; white-space: nowrap; flex-shrink: 0; }
-.bubbleAvatar { width: 28px; flex-shrink: 0; margin-top: 2px; }
+/* WhatsApp Web : aucun avatar dans les bulles de groupe (nom coloré au-dessus). */
+.bubbleAvatar { display: none; }
 .bubbleAvatarBtn { border: none; background: transparent; padding: 0; cursor: pointer; border-radius: 50%; display: flex; }
 .bubbleAvatarBtn:hover { opacity: .85; }
 .quoteBox { background: rgba(11,20,26,.05); border-left: 3px solid #00a884; border-radius: 6px; padding: 6px 9px; margin-bottom: 5px; cursor: pointer; }
@@ -260,9 +271,60 @@
 }
 .bubble.in { background: #fff; border-top-left-radius: 0; }
 .bubble.out { background: #d9fdd3; border-top-right-radius: 0; }
-/* Galerie : la bulle enveloppe toutes les vignettes, quel que soit le lot. */
-.bubble.bubbleGallery { max-width: min(92vw, 360px); width: min(300px, 100%); padding: 4px 4px 6px; }
+/* Les cartes internes (document min-width inline 260px, contact, localisation)
+   ne doivent jamais dépasser la bulle sur panneau étroit : la bulle plafonne
+   à 68% mais le contenu gardait sa largeur minimale inline (mesuré : carte
+   document débordant de 53px à 390px). */
+.bubble > div { min-width: 0 !important; }
+/* Album multi-médias : une seule bulle 336px max (comme un média unique)
+   qui épouse la grille de vignettes, légende et horodatage inclus. */
+.bubble.bubbleGallery { width: min(336px, 100%); max-width: min(92vw, 336px); padding: 4px 4px 6px; }
 .bubble.bubbleGallery img { display: block; }
+.albumWrap { width: 100%; }
+.albumGrid { display: grid; gap: 2px; width: 100%; overflow: hidden; border-radius: 6px; }
+.albumGrid.albumCount1 { grid-template-columns: 1fr; }
+.albumGrid.albumCount1 .albumTile { aspect-ratio: 4 / 3; }
+.albumGrid.albumCount2 { grid-template-columns: repeat(2, 1fr); }
+.albumGrid.albumCount2 .albumTile { aspect-ratio: 4 / 3; }
+.albumGrid.albumCount3 { grid-template-columns: repeat(2, 1fr); }
+.albumGrid.albumCount3 .albumTile { aspect-ratio: 3 / 2; }
+.albumGrid.albumCount3 .albumTile:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+.albumGrid.albumCount4, .albumGrid.albumCount5 { grid-template-columns: repeat(2, 1fr); }
+.albumGrid.albumCount4 .albumTile, .albumGrid.albumCount5 .albumTile { aspect-ratio: 1 / 1; }
+.albumTile {
+  position: relative; display: block; padding: 0; border: 0; min-width: 0;
+  background: #e9edef; overflow: hidden; cursor: pointer;
+}
+.albumTile img, .albumTile video { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Vignette audio d’album : carré orange, casque blanc, comme la vignette audio unique. */
+.albumAudioTile {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%; background: #ffae00; color: #fff;
+}
+/* Badges HD/durée collés en bas à gauche, comme sur la vidéo unique. */
+.albumDurBadge {
+  position: absolute; left: 6px; bottom: 6px; z-index: 2; pointer-events: none;
+  display: inline-flex; align-items: center; gap: 4px;
+  color: #fff; font-size: 11px; font-weight: 600;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+.albumHdBadge {
+  background: #fff; color: #111b21; border-radius: 4px; padding: 1px 4px;
+  font-size: 10px; font-weight: 800; letter-spacing: 0.02em; line-height: 1.3; text-shadow: none;
+}
+/* Surcouche « +N » de la 4e vignette quand l’album dépasse 4 médias. */
+.albumMore {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.5); color: #fff; font-size: 26px; font-weight: 600;
+}
+/* Légende sous l’album : texte à gauche, horodatage/ticks alignés à droite sur la même ligne. */
+.albumCaptionRow { display: flex; align-items: flex-end; gap: 6px; margin-top: 4px; padding: 0 2px; }
+.albumCaption { flex: 1 1 auto; min-width: 0; }
+.albumCaptionRow .albumMeta { float: none; clear: none; margin-top: 0; margin-left: auto; flex-shrink: 0; }
+@media (max-width: 700px) {
+  .albumMore { font-size: 22px; }
+}
 /* Sondage : la bulle englobe options, barres et avatars de votants. */
 .bubble.bubblePoll { max-width: min(92vw, 340px); width: min(300px, 100%); padding: 10px 12px 8px; }
 .bubble.bubblePoll .pollWrap { min-width: 0; width: 100%; overflow: hidden; }
@@ -279,7 +341,14 @@
 .bubble.pinned { box-shadow: inset 3px 0 0 #00a884, 0 1px .5px rgba(0,0,0,.08); }
 .bubble.important { box-shadow: inset 3px 0 0 #f5c518, 0 1px .5px rgba(0,0,0,.08); }
 .bubble.important.pinned { box-shadow: inset 6px 0 0 #00a884, inset 3px 0 0 #f5c518, 0 1px .5px rgba(0,0,0,.08); }
-.bubbleText { white-space: pre-wrap; }
+/* Texte en ligne : le meta flottant (heure+ticks) se place sur la dernière
+   ligne s'il y a la place, sinon dessous — comme WhatsApp. En bloc, il
+   tombait toujours sur sa propre ligne (clear + boîte pleine largeur). */
+.bubbleText { white-space: pre-wrap; display: inline; }
+/* Même traitement pour le wrapper bloc position:relative qui enveloppe le
+   texte des bulles simples (il reçoit le chevron « voir plus ») : sans lui,
+   le meta flottant retombe sous le texte malgré la place libre en fin de ligne. */
+.bubble > div:has(> [class*="bubbleText"]) { display: inline; }
 .seeMore { border: none; background: transparent; color: #00a884; font-weight: 700; font-size: inherit; cursor: pointer; padding: 0; display: inline; }
 .seeMore:hover { text-decoration: underline; }
 .mention { color: #00a884; font-weight: 700; background: rgba(0, 168, 132, .08); border-radius: 3px; padding: 0 2px; }
@@ -323,7 +392,9 @@
   cursor: pointer;
   padding: 2px;
 }
-.bubbleMeta { display: flex; align-items: center; justify-content: flex-end; gap: 3px; margin-top: 2px; font-size: 10px; color: #667781; float: right; clear: both; }
+.bubbleMeta { display: flex; align-items: center; justify-content: flex-end; gap: 3px; margin-top: 2px; margin-left: 8px; font-size: 10px; color: #667781; float: right; }
+/* Étoile de l’image active marquée importante, juste à côté de l’heure. */
+.itemStarMeta { display: inline-flex; align-items: center; line-height: 0; }
 /* Bulle fichier audio : horodatage sur la même ligne que la durée (compact). */
 .bubble:has([class*="audioFilePlayer"]) .bubbleMeta { clear: none; margin-top: -18px; }
 .tick { color: #8696a0; }
@@ -335,6 +406,8 @@
 .bubble.bubbleMedia img.mediaImg { display: block; }
 .mediaImg {
   width: auto;
+  min-width: 118px;
+  min-height: 88px;
   max-width: 100%;
   height: auto;
   max-height: 340px;
@@ -494,6 +567,11 @@
 .replyBar {
   display: flex; align-items: center; gap: 8px; padding: 7px 12px;
   background: #f0f2f5; border-left: 3px solid #06cf9c; font-size: 12px; color: #111b21;
+  /* La barre est rendue en tête du contenu défilant : sans ancrage elle est
+     hors écran dès qu'on défile. Collée en bas du viewport de défilement
+     (seuil haut relatif au scrollport), elle reste visible juste au-dessus
+     du composeur, comme WhatsApp. */
+  position: sticky; top: calc(100% - 54px); z-index: 5;
 }
 .replyBar .replyText { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #667781; }
 
@@ -764,3 +842,36 @@
 
 /* Le titre de la carte d’accueil se replie sur deux lignes (tablette comprise). */
 .emptyCardTitle { white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* --- Balayage responsive (bloc ajouté en fin de feuille) --- */
+/* Bandeau d'installation PWA fixe (56px, z-index 200, layout racine) : les
+   routes messagerie contournent la coque qui le compense (padding-top dans
+   globals.css), donc le bandeau recouvrait l'en-tête de discussion et la
+   première ligne de la liste. Même décalage que globals.css, ici. */
+:global(html.pwa-banner-visible) .shell { padding-top: 56px; }
+/* Chaîne de rétrécissement du composeur : sans min-width:0 sur la pilule,
+   sa taille automatique (min-content) empêche la rangée d'enregistrement
+   (vaguelette fixe de 40 barres) de rétrécir dans un panneau étroit
+   (mesuré à 768px : pilule 504px dans un panneau de 384px). */
+.composerBox { min-width: 0; }
+.textInput { min-width: 0; }
+.searchInput { min-width: 0; }
+/* Modales : hauteur bornée au viewport avec défilement interne. Sans cela,
+   une carte plus haute que l'écran est centrée (flex) et son haut devient
+   inaccessible au défilement du backdrop (70-520px de hauteur en paysage). */
+.modalCard { max-height: calc(100dvh - 40px); overflow-y: auto; }
+/* Actions latérales de bulle média (hors bulle, à gauche pour les sortants) :
+   dans un panneau étroit, une bulle album presque pleine largeur les projette
+   hors du panneau (mesuré -31px à 390px, rognées au bord). On les rabat dans
+   la bulle, au bord opposé, sous 760px de conteneur. (Règle bulle ajoutée en
+   fin de feuille, à faire valider par le propriétaire des règles bulles.) */
+@container (max-width: 760px) {
+  .mediaLeftOut { right: 6px; }
+  .mediaLeftIn { left: 6px; }
+}
+/* Pendant l'enregistrement, la rangée vocale doit garder toute la largeur :
+   masquer le bouton « + » (wrap AttachmentMenu, premier enfant de la pilule)
+   et le bouton emoji ; sinon la vaguelette est écrasée à ~12px à 390px.
+   (Règle ajoutée en fin de feuille.) */
+.composerBox:has([class*="recording"]) > div:first-child { display: none; }
+.composerBox:has([class*="recording"]) .composerCtrl { display: none; }

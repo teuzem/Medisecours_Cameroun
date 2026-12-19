@@ -5,11 +5,11 @@
  * Les conversations sont déterminées côté serveur depuis le contexte de soin.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowDown, ArrowLeft, BadgeCheck, BarChart3, Bell, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight,
-  Ban, CalendarDays, Camera, Clock, Contact, Copy, Download, Eye, FileText, Flag, Image as ImageIcon, Info, Link2, Loader2, Mail, Tag,
+  Ban, CalendarDays, Camera, Clock, Contact, Copy, Download, Eye, FileText, Flag, Headphones, Image as ImageIcon, Info, Link2, Loader2, Mail, Tag,
   Lock, LockKeyhole, MapPin, MessageCircle, Mic, MoreVertical, Pause, Phone, PhoneOff, Pin, Play, Plus, RotateCcw, Search,
   Send, Smile, Star, Stethoscope, Timer, Trash2, UserPlus, UserRound, Users, UsersRound, Video, X,
 } from 'lucide-react'
@@ -124,7 +124,7 @@ import GroupInfoPanel from './GroupInfoPanel'
 import QrInviteModal from './QrInviteModal'
 import MediaLibraryModal from './MediaLibraryModal'
 
-import PhotoGallery, { type GalleryImage } from './PhotoGallery'
+import GalleryViewer from './GalleryViewer'
 import ForwardModal from './ForwardModal'
 import ExpandableText from './ExpandableText'
 import MentionPicker from './MentionPicker'
@@ -146,7 +146,12 @@ const QUICK_REACTIONS = ['\u{1F44D}', '\u2764\uFE0F', '\u{1F602}', '\u{1F62E}', 
 const PAGE_SIZE = 30
 
 function peerOf(conv: ChatConversation, meId: string) {
-  return conv.participants?.find((p) => String(p.id) !== String(meId)) ?? conv.participants?.[0]
+  // Le pair est le participant qui n’est pas moi. Si mon id n’est pas encore
+  // connu (session en cours de chargement), on ne doit JAMAIS retomber sur
+  // le premier participant : ce serait moi-même dans les conversations où
+  // je suis listé en premier, d’où un en-tête à mon propre nom.
+  if (!meId) return conv.participants?.find((p) => p.id) ?? null
+  return conv.participants?.find((p) => String(p.id) !== String(meId)) ?? null
 }
 function fmtTime(iso?: string) {
   if (!iso) return ''
@@ -159,6 +164,50 @@ function fmtDay(iso?: string) {
 function mediaUrl(m: ChatMessage) {
   if (Boolean((m.payload as Record<string, any> | null | undefined)?.viewOnce)) return ''
   return m.media?.contentUrl ?? m.media?.['@id'] ?? ''
+}
+
+/** Élément d’un album (`payload.gallery`) : image, vidéo (affiche/durée) ou audio. */
+type AlbumItem = {
+  url?: string
+  name?: string
+  size?: number
+  mimeType?: string
+  edit?: { rotation?: number; enhance?: boolean; pixelate?: boolean } | null
+  poster?: string
+  duration?: number
+  width?: number
+  height?: number
+}
+
+function albumItemKind(im: AlbumItem): 'image' | 'video' | 'audio' {
+  const mime = String(im.mimeType ?? '').toLowerCase()
+  if (mime.startsWith('audio/')) return 'audio'
+  if (mime.startsWith('video/')) return 'video'
+  if (mime.startsWith('image/')) return 'image'
+  const ref = `${im.name ?? ''} ${im.url ?? ''}`.toLowerCase()
+  if (/\.(mp3|wav|ogg|oga|m4a|aac|flac|opus)(\?|#|$)/.test(ref)) return 'audio'
+  if (/\.(mp4|webm|mov|m4v|mkv)(\?|#|$)/.test(ref)) return 'video'
+  if (im.poster || im.duration) return 'video'
+  return 'image'
+}
+
+function fmtAlbumDuration(seconds?: number): string {
+  if (!seconds || !Number.isFinite(seconds) || seconds <= 0) return ''
+  const total = Math.floor(seconds)
+  const h = Math.floor(total / 3600)
+  const min = Math.floor((total % 3600) / 60)
+  const sec = total % 60
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return h > 0 ? `${h}:${pad(min)}:${pad(sec)}` : `${min}:${pad(sec)}`
+}
+
+/** Rendu des retouches photo d’une vignette d’album (même filtre que l’éditeur). */
+function albumEditStyle(edit: AlbumItem['edit']): CSSProperties {
+  const filter = [
+    edit?.enhance ? 'brightness(1.15) contrast(1.12) saturate(1.1)' : '',
+    edit?.pixelate ? 'blur(3px)' : '',
+  ].filter(Boolean).join(' ') || 'none'
+  return { transform: `rotate(${edit?.rotation ?? 0}deg)`, filter }
 }
 
 const SENDER_COLORS = ['#e11d48', '#1976d2', '#00897b', '#8e24aa', '#ef6c00', '#5d4037']
@@ -294,6 +343,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [frequent, setFrequent] = useState<any[]>([])
   const [previewDoc, setPreviewDoc] = useState<{ url: string; name: string; mimeType?: string; size?: number; message: ChatMessage | null } | null>(null)
   const [mediaLightbox, setMediaLightbox] = useState<string | null>(null)
+  const [galleryOpen, setGalleryOpen] = useState<{ messageId: number | string; index: number; nonce: number } | null>(null)
   const mentionIdsRef = useRef<string[]>([])
   const mentionAllRef = useRef(false)
   const textRef = useRef<HTMLTextAreaElement>(null)
@@ -307,6 +357,15 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [importantIds, setImportantIds] = useState<number[]>(() => {
     if (typeof window === 'undefined') return []
     try { return JSON.parse(localStorage.getItem('ms-important-messages') ?? '[]') } catch { return [] }
+  })
+  // Importance PAR IMAGE d’un album (clé « messageId#index ») : les étoiles
+  // de la conversation par image, jamais tout l’album d’un coup.
+  const [importantItems, setImportantItems] = useState<string[]>(() => {
+    if (typeof window === 'undefined') return []
+    try {
+      const raw = JSON.parse(localStorage.getItem('ms-important-gallery-items') ?? '[]')
+      return Array.isArray(raw) ? raw.filter((x) => typeof x === 'string') : []
+    } catch { return [] }
   })
   const [chatTheme, setChatTheme] = useState<'default' | 'dark' | 'light'>(() => {
     if (typeof window === 'undefined') return 'default'
@@ -336,8 +395,21 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
   const {
     conversations, messages, sendMessage, markAsRead, react, edit, remove,
-    sendTyping, uploadMedia, replaceDocument, sendGallery, search: apiSearch, votePoll, resultsPoll, mediaLibrary, createContact, frequentContacts, createCommunity, createBroadcast, votersPoll, joinGroup, leaveGroup, forward, pinMessage, unpinMessage, refresh,
+    sendTyping, uploadMedia, replaceDocument, removeGalleryItem, sendGallery, search: apiSearch, votePoll, resultsPoll, mediaLibrary, createContact, frequentContacts, createCommunity, createBroadcast, votersPoll, joinGroup, leaveGroup, forward, pinMessage, unpinMessage, refresh,
   } = useMessaging(activeId)
+
+  /** Ouverture de la visionneuse galerie demandée par une bulle album. */
+  useEffect(() => {
+    const onOpenGallery = (e: Event) => {
+      const detail = (e as CustomEvent<{ messageId?: number | string; index?: number }>).detail ?? {}
+      if (detail.messageId == null) return
+      const target = messages.find((m) => String(m.id) === String(detail.messageId))
+      if (!target) return
+      setGalleryOpen({ messageId: target.id, index: typeof detail.index === 'number' ? detail.index : 0, nonce: Date.now() })
+    }
+    window.addEventListener('medisecours:open-gallery', onOpenGallery)
+    return () => window.removeEventListener('medisecours:open-gallery', onOpenGallery)
+  }, [messages])
 
   const active = conversations.find((c) => c.id === activeId) ?? null
   const isGroupLike = (conversation: any) => Boolean(['GROUPE', 'COMMUNAUTE', 'EQUIPE_SOINS'].includes(conversation?.type ?? '') || (conversation?.participants?.length ?? 0) > 2)
@@ -454,6 +526,17 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       return next
     })
     notify?.(t('messaging.importantToggled', 'Importance du message mise à  jour.'))
+  }, [notify, t])
+
+  /** Bascule l’importance d’UNE image d’album (clé « messageId#index »). */
+  const toggleImportantItem = useCallback((messageId: number | string, index: number) => {
+    const key = `${messageId}#${index}`
+    setImportantItems((prev) => {
+      const next = prev.includes(key) ? prev.filter((x) => x !== key) : [...prev, key]
+      try { localStorage.setItem('ms-important-gallery-items', JSON.stringify(next)) } catch { /* stockage indisponible */ }
+      return next
+    })
+    notify?.(t('messaging.gallery.itemImportantToggled', 'Importance de l’image mise à jour.'))
   }, [notify, t])
 
   const toggleSelected = (id: number) => setSelectedMsgs((s) => s.includes(id) ? s.filter((x) => x !== id) : [...s, id])
@@ -1143,10 +1226,6 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const sendComposerItems = async (items: MediaSendItem[], caption: string, options: { viewOnce: boolean; scheduledFor: Date | null }): Promise<boolean> => {
     if (!activeId || items.length === 0) return false
     const isDocumentMode = items.every((item) => item.kind === 'document')
-    if (!isDocumentMode && items.length > 1 && items.every((item) => item.kind === 'image')) {
-      await sendGallery(activeId, items, caption, false, options.scheduledFor)
-      return true
-    }
     // Miniature/durée garanties au moment de l’envoi, même si l’aperçu
     // n’a pas encore fini sa capture (WebM à durée infinie, envoi rapide…).
     const metaFor = async (item: MediaSendItem): Promise<VideoMeta> => {
@@ -1159,6 +1238,43 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         meta.height = meta.height ?? cap.height
       }
       return meta
+    }
+    // Album WhatsApp : images/vidéos/audios mélangés (>1) partent en UN seul
+    // message galerie ; affiche, durée et dimensions sont enrichies au passage
+    // pour que chaque vignette affiche ses badges (HD, durée) dès l’envoi.
+    const isAlbumMode = !isDocumentMode && !options.viewOnce && items.length > 1
+      && items.every((item) => item.kind === 'image' || item.kind === 'video' || item.kind === 'audio')
+    if (isAlbumMode) {
+      const enriched = await Promise.all(items.map(async (item) => {
+        if (item.kind === 'video') {
+          const meta = await metaFor(item)
+          return { ...item, poster: meta.poster, duration: meta.duration, width: meta.width, height: meta.height }
+        }
+        if (item.kind === 'image' && (!item.width || !item.height)) {
+          try {
+            const bmp = await createImageBitmap(item.file)
+            const dims = { width: bmp.width, height: bmp.height }
+            bmp.close()
+            return { ...item, ...dims }
+          } catch { return item }
+        }
+        if (item.kind === 'audio' && !item.duration) {
+          const objectUrl = URL.createObjectURL(item.file)
+          try {
+            const duration = await new Promise<number>((resolve, reject) => {
+              const audio = new Audio()
+              audio.preload = 'metadata'
+              audio.onloadedmetadata = () => resolve(audio.duration)
+              audio.onerror = () => reject(new Error('audio'))
+              audio.src = objectUrl
+            })
+            return Number.isFinite(duration) && duration > 0 ? { ...item, duration } : item
+          } catch { return item } finally { URL.revokeObjectURL(objectUrl) }
+        }
+        return item
+      }))
+      await sendGallery(activeId, enriched, caption, false, options.scheduledFor)
+      return true
     }
     if (items.length === 1) {
       const it = items[0]
@@ -1325,7 +1441,33 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     const reactions = (m.reactionSummary ?? m.payload?.reactions) as Array<{ emoji: string; count: number }> | undefined
     const isPinned = Boolean(m.pineAt)
     const highlighted = results.some((r) => r.id === m.id)
-    const isMediaBubble = !m.payload?.viewOnce && !deleted && Boolean(m.media) && ['IMAGE', 'VIDEO', 'VOIX'].includes(m.typeMessage)
+    // Album multi-médias : un seul message `payload.gallery` (sans `media`
+    // individuel) traité comme une bulle média pour les actions de gauche,
+    // le chevron interne et le menu (télécharger/transférer/supprimer).
+    const galleryItems: AlbumItem[] = Array.isArray(m.payload?.gallery) ? (m.payload.gallery as AlbumItem[]) : []
+    const isAlbum = !deleted && !m.payload?.viewOnce && galleryItems.length > 0
+    const albumShown = galleryItems.slice(0, galleryItems.length === 3 ? 3 : 4)
+    const albumExtra = galleryItems.length - albumShown.length
+    const isMediaBubble = !m.payload?.viewOnce && !deleted && ((Boolean(m.media) && ['IMAGE', 'VIDEO', 'VOIX'].includes(m.typeMessage)) || isAlbum)
+    /** Clic sur une vignette d’album : la visionneuse galerie (agent visionneuse) écoute cet événement. */
+    const openAlbumTile = (index: number) => {
+      window.dispatchEvent(new CustomEvent('medisecours:open-gallery', { detail: { messageId: m.id, index } }))
+    }
+    /** Ligne horodatage/ticks, réutilisée sous la légende d’album ou en bas de bulle. */
+    const renderMeta = (extraClass = '', albumIndex?: number) => (
+      <div className={`${styles.bubbleMeta} ${extraClass}`}>
+        {typeof albumIndex === 'number' && importantItems.includes(`${m.id}#${albumIndex}`) && (
+          <span className={styles.itemStarMeta} data-item-star={albumIndex} title={t('messaging.gallery.itemImportant', 'Image importante')} aria-label={t('messaging.gallery.itemImportant', 'Image importante')}>
+            <Star size={12} fill="#f5c518" color="#e3a008" />
+          </span>
+        )}
+        {m.estModifie && <span style={{ fontSize: 9 }}>{t('messaging.edited', 'modifié')}</span>}
+        {Boolean(m.payload?.viewOnce) && <span aria-hidden="true" title={t('messaging.viewOnce.singleView', 'Vue unique')} style={{ display: 'inline-flex', alignItems: 'center' }}><ViewOnceIcon size={14} /></span>}
+        {m.statut === 'PLANIFIE' && m.planifiePour && <span title={t('messaging.schedule.plannedFor', 'Envoi prévu le {{date}}', { date: new Date(m.planifiePour).toLocaleString('fr-FR') })} style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><Clock size={12} /> {new Date(m.planifiePour).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>}
+        <span>{fmtTime(m.createdAt)}</span>
+        {mine && !deleted && m.statut !== 'PLANIFIE' && (m._sending ? <Clock size={13} className={styles.tick} /> : m.statut === 'ENVOYE' ? <Check size={14} className={styles.tick} /> : m.statut === 'LIVRE' ? <CheckCheck size={14} className={styles.tick} /> : <CheckCheck size={14} className={styles.tickSeen} />)}
+      </div>
+    )
     const senderParticipant = active?.participants?.find((p) => String(p.id) === String(m.expediteur?.id ?? ''))
     const senderName = `${senderParticipant?.prenom ?? m.expediteur?.prenom ?? ''} ${senderParticipant?.nom ?? m.expediteur?.nom ?? ''}`.trim()
     const senderPhone = displayPhone(senderParticipant?.telephone ?? m.expediteur?.telephone)
@@ -1405,7 +1547,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             )}
           </span>
         )}
-        <div className={`${styles.bubble} ${mine ? styles.out : styles.in} ${deleted ? styles.deleted : ''} ${highlighted ? styles.accent : ''} ${isPinned ? styles.pinned : ''} ${importantIds.includes(m.id) ? styles.important : ''} ${Array.isArray(m.payload?.gallery) ? styles.bubbleGallery : ''} ${m.typeMessage === 'SONDAGE' ? styles.bubblePoll : ''} ${((m.typeMessage === 'IMAGE' && m.media && !m.payload?.gallery) || (m.typeMessage === 'VIDEO' && m.media)) && !m.payload?.viewOnce ? styles.bubbleMedia : ''}`}
+        <div className={`${styles.bubble} ${mine ? styles.out : styles.in} ${deleted ? styles.deleted : ''} ${highlighted ? styles.accent : ''} ${isPinned ? styles.pinned : ''} ${importantIds.includes(m.id) ? styles.important : ''} ${isAlbum ? styles.bubbleGallery : ''} ${m.typeMessage === 'SONDAGE' ? styles.bubblePoll : ''} ${((m.typeMessage === 'IMAGE' && m.media && !m.payload?.gallery) || (m.typeMessage === 'VIDEO' && m.media)) && !m.payload?.viewOnce ? styles.bubbleMedia : ''}`}
           onDoubleClick={() => setReplyTo(m)}>
 
           {(reactionFor === m.id || (isMediaBubble && menuId === m.id)) && (
@@ -1504,13 +1646,51 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             </div>
           )}
 
-          {m.typeMessage === 'IMAGE' && Array.isArray(m.payload?.gallery) && (
-            <div>
-              <PhotoGallery images={(m.payload.gallery as GalleryImage[]).map((im) => ({
-                url: String(im.url ?? ''), name: im.name ? String(im.name) : undefined,
-                size: Number(im.size ?? 0), edit: (im.edit as GalleryImage['edit']) ?? null,
-              }))} />
-              {m.contenu && <div className={styles.bubbleText} style={{ marginTop: 6 }}><MentionText text={m.contenu} mentions={[]} query={chatSearchOpen ? chatSearch : ''} format /></div>}
+          {isAlbum && (
+            <div className={styles.albumWrap} data-album-count={galleryItems.length}>
+              <div className={`${styles.albumGrid} ${galleryItems.length === 2 ? styles.albumCount2 : galleryItems.length === 3 ? styles.albumCount3 : galleryItems.length === 4 ? styles.albumCount4 : galleryItems.length >= 5 ? styles.albumCount5 : styles.albumCount1}`}>
+                {albumShown.map((im, i) => {
+                  const kind = albumItemKind(im)
+                  const isMore = albumExtra > 0 && i === albumShown.length - 1
+                  const dur = fmtAlbumDuration(im.duration)
+                  const isHd = kind === 'video'
+                    ? (im.width ?? 0) >= 720 && (im.height ?? 0) >= 720
+                    : kind === 'image' && Math.max(im.width ?? 0, im.height ?? 0) >= 1920
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      className={styles.albumTile}
+                      data-album-index={i}
+                      data-album-kind={kind}
+                      title={im.name ?? undefined}
+                      aria-label={im.name ?? ''}
+                      onClick={(e) => { e.stopPropagation(); openAlbumTile(i) }}
+                    >
+                      {kind === 'audio' ? (
+                        <span className={styles.albumAudioTile}><Headphones size={26} strokeWidth={2.2} /></span>
+                      ) : kind === 'video' ? (
+                        im.poster
+                          ? <img src={im.poster} alt="" draggable={false} />
+                          : <video src={String(im.url ?? '')} muted playsInline preload="metadata" />
+                      ) : (
+                        <img src={String(im.url ?? '')} alt="" draggable={false} style={albumEditStyle(im.edit)} />
+                      )}
+                      {(isHd || dur) && (
+                        <span className={styles.albumDurBadge}>
+                          {isHd && <span className={styles.albumHdBadge}>HD</span>}
+                          {dur && <span>{dur}</span>}
+                        </span>
+                      )}
+                      {isMore && <span className={styles.albumMore} data-album-more={`+${albumExtra}`}>+{albumExtra}</span>}
+                    </button>
+                  )
+                })}
+              </div>
+              <div className={styles.albumCaptionRow}>
+                {m.contenu && <div className={`${styles.bubbleText} ${styles.albumCaption}`}><MentionText text={m.contenu} mentions={[]} query={chatSearchOpen ? chatSearch : ''} format /></div>}
+                {renderMeta(styles.albumMeta, galleryItems.findIndex((_, idx) => importantItems.includes(`${m.id}#${idx}`)) >= 0 ? galleryItems.findIndex((_, idx) => importantItems.includes(`${m.id}#${idx}`)) : undefined)}
+              </div>
             </div>
           )}
           {['IMAGE', 'VIDEO', 'VOIX'].includes(m.typeMessage) && Boolean(m.payload?.viewOnce) && (
@@ -1527,8 +1707,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               onClose={() => void refresh()}
             />
           )}
-          {!(m.payload?.viewOnce) && m.typeMessage === 'IMAGE' && m.media && <img src={mediaUrl(m)} alt="" className={styles.mediaImg} onClick={() => setMediaLightbox(mediaUrl(m))} />}
-          {!(m.payload?.viewOnce) && m.typeMessage === 'VIDEO' && m.media && (
+          {!(m.payload?.viewOnce) && !isAlbum && m.typeMessage === 'IMAGE' && m.media && <img src={mediaUrl(m)} alt="" className={styles.mediaImg} onClick={() => setGalleryOpen({ messageId: m.id, index: 0, nonce: Date.now() })} />}
+          {!(m.payload?.viewOnce) && !isAlbum && m.typeMessage === 'VIDEO' && m.media && (
             <VideoPlayer
               src={mediaUrl(m)}
               fit="cover"
@@ -1688,13 +1868,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           )}
           {deleted && <div style={{ display: 'flex', alignItems: 'center', gap: 6 }} className={styles.bubbleText}><Trash2 size={13} /> {t('messaging.deletedMessage', 'Message supprimé')}</div>}
 
-          <div className={styles.bubbleMeta}>
-            {m.estModifie && <span style={{ fontSize: 9 }}>{t('messaging.edited', 'modifié')}</span>}
-            {Boolean(m.payload?.viewOnce) && <span aria-hidden="true" title={t('messaging.viewOnce.singleView', 'Vue unique')} style={{ display: 'inline-flex', alignItems: 'center' }}><ViewOnceIcon size={14} /></span>}
-            {m.statut === 'PLANIFIE' && m.planifiePour && <span title={t('messaging.schedule.plannedFor', 'Envoi prévu le {{date}}', { date: new Date(m.planifiePour).toLocaleString('fr-FR') })} style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><Clock size={12} /> {new Date(m.planifiePour).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>}
-            <span>{fmtTime(m.createdAt)}</span>
-            {mine && !deleted && m.statut !== 'PLANIFIE' && (m._sending ? <Clock size={13} className={styles.tick} /> : m.statut === 'ENVOYE' ? <Check size={14} className={styles.tick} /> : m.statut === 'LIVRE' ? <CheckCheck size={14} className={styles.tick} /> : <CheckCheck size={14} className={styles.tickSeen} />)}
-          </div>
+          {/* Album : horodatage déjà rendu sur la ligne de la légende ci-dessus. */}
+          {!isAlbum && renderMeta()}
 
           {selectMode && (
             <button onClick={() => toggleSelected(m.id)} style={{ position: 'absolute', top: 6, right: mine ? -26 : -26, zIndex: 8, width: 20, height: 20, borderRadius: 4, border: `2px solid ${selectedMsgs.includes(m.id) ? '#00a884' : '#8696a0'}`, background: selectedMsgs.includes(m.id) ? '#00a884' : '#fff', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
@@ -2236,7 +2411,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               )}
               {replyTo && (
                 <div className={styles.replyBar}>
-                  <div style={{ flex: 1, minWidth: 0 }}><strong style={{ fontSize: 12 }}>{replyTo.expediteur?.prenom || t('messaging.you', 'Vous')}</strong><div className={styles.replyText}>{replyTo.contenu}</div></div>
+                  <div style={{ flex: 1, minWidth: 0 }}><strong style={{ fontSize: 12 }}>{replyTo.expediteur?.prenom || t('messaging.you', 'Vous')}</strong><div className={styles.replyText}>{Array.isArray((replyTo.payload as Record<string, unknown> | null)?.gallery) ? t('messaging.replyPhoto', 'Photo') : replyTo.contenu?.trim() ? replyTo.contenu : replyTo.typeMessage === 'VIDEO' ? t('messaging.replyVideo', 'Vidéo') : replyTo.typeMessage === 'VOIX' ? t('messaging.replyVoice', 'Message vocal') : replyTo.typeMessage === 'FICHIER' ? t('messaging.replyDocument', 'Document') : t('messaging.replyPhoto', 'Photo')}</div></div>
                   <button className={styles.iconBtn} onClick={() => setReplyTo(null)}><X size={16} /></button>
                 </div>
               )}
@@ -2629,6 +2804,54 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         onSaveDocument={async (msg, file) => { await replaceDocument(msg.id, file) }}
         notify={notify}
       />
+      {galleryOpen && (
+        <GalleryViewer
+          key={`${galleryOpen.messageId}-${galleryOpen.nonce}`}
+          messages={messages}
+          initialMessageId={galleryOpen.messageId}
+          initialIndex={galleryOpen.index}
+          meId={meId}
+          importantIds={importantIds}
+          onClose={() => setGalleryOpen(null)}
+          onReply={(msg) => { setReplyTo(msg); setGalleryOpen(null) }}
+          onGoToMessage={(msg) => { setGalleryOpen(null); requestAnimationFrame(() => scrollTo(msg.id)) }}
+          onForward={(msg) => { setGalleryOpen(null); setForwardFor(msg) }}
+          onReact={(msg, emoji) => fireReaction(msg.id, emoji)}
+          onToggleImportantItem={(msg, index) => toggleImportantItem(msg.id, index)}
+          isItemImportant={(messageId, index) => importantItems.includes(`${messageId}#${index}`)}
+          onToggleImportant={(msg) => toggleImportant(msg.id)}
+          onPinToggle={(msg) => {
+            if (msg.pineAt) void unpinMessage(msg.id).catch(() => notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error'))
+            else { setGalleryOpen(null); setPinFor(msg.id) }
+          }}
+          onDelete={async (msg, opts) => {
+            if (opts?.mode === 'file' && typeof opts.index === 'number') {
+              // Album : retire UNE image du tableau, réindexe ses étoiles.
+              await removeGalleryItem(msg.id, opts.index)
+              setImportantItems((prev) => {
+                const next = prev.flatMap((key) => {
+                  const [mid, idxStr] = key.split('#')
+                  if (String(mid) !== String(msg.id)) return [key]
+                  const idx = Number(idxStr)
+                  if (idx === opts.index) return []
+                  return idx > opts.index ? [`${mid}#${idx - 1}`] : [key]
+                })
+                try { localStorage.setItem('ms-important-gallery-items', JSON.stringify(next)) } catch { /* stockage indisponible */ }
+                return next
+              })
+              notify?.(t('messaging.gallery.itemRemoved', 'Image supprimée de l’album.'))
+              return
+            }
+            if (String(msg.expediteur?.id ?? '') === meId) {
+              await remove(msg.id, 'pour_tous')
+              notify?.(t('messaging.deletedForEveryone', 'Message supprimé pour tout le monde.'))
+            } else {
+              await remove(msg.id, 'pour_moi')
+            }
+          }}
+          notify={notify}
+        />
+      )}
       {forwardFor && (
         <ForwardModal conversations={conversations} excludeId={activeId} onClose={() => setForwardFor(null)}
           onForward={async (ids) => {

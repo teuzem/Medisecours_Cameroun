@@ -476,6 +476,42 @@ class MessagingInteractionController extends AbstractController
         return new JsonResponse(['ok' => true, 'mode' => 'pour_tous']);
     }
 
+    /**
+     * Retire UNE image d’un album (payload.gallery) sans toucher aux autres.
+     * Seul l’expéditeur peut retirer une image pour tout le monde ; les
+     * étoiles « par image » sont une préférence locale réindexée côté client.
+     */
+    #[Route('/api/messages/{id}/gallery/{index}', name: 'api_messaging_message_gallery_remove_item', methods: ['DELETE'], requirements: ['id' => '\d+', 'index' => '\d+'])]
+    public function deleteGalleryItem(int $id, int $index, Request $request): JsonResponse
+    {
+        $user = $this->requireUser();
+        $message = $this->findMessage($id, $user);
+        if ((string) ($message->getExpediteur()?->getId() ?? '') !== (string) $user->getId()) {
+            throw new AccessDeniedHttpException('Seul l’expéditeur peut retirer une image de la galerie.');
+        }
+        $payload = $message->getPayload() ?? [];
+        $gallery = $payload['gallery'] ?? null;
+        if (!\is_array($gallery) || $gallery === [] || !isset($gallery[$index])) {
+            throw new BadRequestHttpException('Image introuvable dans la galerie.');
+        }
+        array_splice($gallery, $index, 1);
+        $payload['gallery'] = array_values($gallery);
+        if ($gallery === []) {
+            $message->setSupprimePourTousAt(new \DateTimeImmutable())->setContenu('Message supprimé');
+            $message->setMedia(null);
+        }
+        $message->setPayload($payload)->setEstModifie(true)->setModifieAt(new \DateTimeImmutable());
+        $this->em->flush();
+        $this->broadcastToConversation($message, 'message.gallery_item_removed', [
+            'id' => $id,
+            'uuid' => $message->getUuid(),
+            'conversationId' => (string) $message->getConversation()?->getId(),
+            'index' => $index,
+            'remaining' => \count($gallery),
+        ]);
+        return new JsonResponse(['ok' => true, 'remaining' => \count($gallery)]);
+    }
+
     /** Signalement d'indicateur de frappe, relayé aux autres participants. */
     #[Route('/api/conversations/{id}/typing', name: 'api_messaging_typing', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function typing(int $id, Request $request): JsonResponse

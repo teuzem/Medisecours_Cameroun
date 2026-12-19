@@ -255,6 +255,14 @@ export function useMessaging(activeConversationId?: number | null) {
     return response.data as { '@id': string; contentUrl: string; originalName: string; mimeType: string; size: number; pages?: number | null }
   }, [])
 
+  /** Retire UNE image d’un album (payload.gallery raccourci) : le message
+   *  reste, les autres images restent, leurs étoiles sont réindexées. */
+  const removeGalleryItem = useCallback(async (messageId: number, index: number) => {
+    const response = await api.delete(`/api/messages/${messageId}/gallery/${index}`)
+    if (activeConversationId) await mutateGlobal(messagesKey(activeConversationId))
+    return response.data as { ok: boolean; remaining: number }
+  }, [activeConversationId])
+
   /** Remplace le fichier d’un message document par une version annotée (même message). */
   const replaceDocument = useCallback(async (messageId: number, file: File) => {
     const data = new FormData()
@@ -423,6 +431,7 @@ export function useMessaging(activeConversationId?: number | null) {
     sendTyping,
     uploadMedia,
     replaceDocument,
+    removeGalleryItem,
     sendGallery,
     search,
     votePoll,

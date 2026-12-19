@@ -116,7 +116,11 @@ class MessageProcessor implements ProcessorInterface
             }
 
             $media = $data->getMedia();
-            if (trim((string) $data->getContenu()) === '' && $media === null) {
+            // Une galerie (payload.gallery non vide) vaut média : un album
+            // sans légende est un message valide, comme sur WhatsApp.
+            $payloadEarly = $data->getPayload() ?? [];
+            $hasGallery = isset($payloadEarly['gallery']) && \is_array($payloadEarly['gallery']) && $payloadEarly['gallery'] !== [];
+            if (trim((string) $data->getContenu()) === '' && $media === null && !$hasGallery) {
                 throw new BadRequestHttpException('Un message doit contenir du texte ou un média.');
             }
 
