@@ -350,6 +350,9 @@ class MessageProcessor implements ProcessorInterface
                     'expediteurId' => $message->getMessageParent()->getExpediteur() ? (string) $message->getMessageParent()->getExpediteur()->getId() : null,
                     'expediteurPhotoProfil' => $message->getMessageParent()->getExpediteur()?->getPhotoProfil(),
                     'telephone' => $message->getMessageParent()->getExpediteur()?->getTelephone(),
+                    // Cible précise d’album (réponse depuis la visionneuse) :
+                    // portée par le payload du message enfant.
+                    'replyTarget' => ($message->getPayload() ?? [])['replyTarget'] ?? null,
                 ] : null,
                 'createdAt' => $message->getCreatedAt()?->format('c'),
                 'expediteur' => [

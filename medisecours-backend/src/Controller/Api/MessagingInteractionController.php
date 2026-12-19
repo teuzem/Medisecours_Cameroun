@@ -645,6 +645,9 @@ class MessagingInteractionController extends AbstractController
                     'expediteurId' => $parentExpediteur ? (string) $parentExpediteur->getId() : null,
                     'expediteurPhotoProfil' => $parentExpediteur?->getPhotoProfil(),
                     'telephone' => $parentExpediteur?->getTelephone(),
+                    // Cible précise d’album (réponse depuis la visionneuse) :
+                    // portée par le payload du message enfant.
+                    'replyTarget' => ($message->getPayload() ?? [])['replyTarget'] ?? null,
                 ] : null,
             ];
         }

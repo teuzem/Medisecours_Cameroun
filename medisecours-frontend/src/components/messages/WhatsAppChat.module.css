@@ -225,6 +225,11 @@
 .quoteAuthor { font-size: 12px; font-weight: 600; color: #00a884; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .quotePhone { font-size: 11.5px; color: #667781; white-space: nowrap; flex-shrink: 0; }
 .quoteText { font-size: 12.5px; color: #54656f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Citation d’une image d’album : vignette de l’image active à droite. */
+.quoteBody { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.quoteBody .quoteText { flex: 1 1 auto; min-width: 0; }
+.quoteThumb { width: 42px; height: 42px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
+.replyThumb { width: 38px; height: 38px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
 .bubble.out .quoteBox { background: rgba(11,20,26,.08); }
 .bubbleRow.systemRow { justify-content: center; }
 .encryptionNotice {

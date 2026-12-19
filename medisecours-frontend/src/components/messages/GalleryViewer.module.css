@@ -48,9 +48,14 @@
 .iconBtn:disabled { opacity: .32; cursor: default; }
 
 .menuWrap { position: relative; display: inline-flex; flex-shrink: 0; }
+/* Popup « ⋮ » : carte blanche arrondie ancrée sous le bouton, TOUJOURS
+   entièrement visible (jamais coupée par l’en-tête, défilement interne
+   au besoin, jamais hors écran à droite). */
 .menu {
-  position: absolute; top: calc(100% + 6px); right: 0; z-index: 6;
-  min-width: 250px; max-width: calc(100vw - 16px); background: #fff; border-radius: 12px; padding: 6px;
+  position: fixed; top: 64px; right: 12px; z-index: 60;
+  width: min(290px, calc(100vw - 24px)); max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 84px); overflow-y: auto;
+  background: #fff; border-radius: 16px; padding: 6px;
   box-shadow: 0 8px 30px rgba(0,0,0,.22);
 }
 .menu a, .menu button {
@@ -105,10 +110,10 @@
 .confirmDelete:hover:not(:disabled) { background: #019369; }
 .confirmDelete:disabled { opacity: .5; cursor: default; }
 
-/* Pastille de réactions centrée horizontalement sous l’en-tête, comme
-   WhatsApp : le bouton emoji ouvre cette bulle par défaut. */
+/* Pastille de réactions juste sous le bouton emoji, alignée à droite
+   comme WhatsApp (capture : bulle sous l’icône, pas centrée écran). */
 .reactRow {
-  position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 6;
+  position: fixed; top: 64px; right: 12px; z-index: 60;
   display: flex; gap: 2px; background: #fff; border-radius: 999px; padding: 6px 12px;
   box-shadow: 0 8px 30px rgba(0,0,0,.22); white-space: nowrap; max-width: calc(100vw - 16px);
 }
@@ -251,6 +256,13 @@
   position: absolute; right: 4px; bottom: 4px; pointer-events: none;
   background: rgba(11, 20, 26, .72); color: #fff; font-size: 10.5px; font-weight: 600;
   border-radius: 5px; padding: 1px 5px; line-height: 1.4;
+}
+/* Étoile de la vignette marquée importante (bas-droite, comme WhatsApp). */
+.thumbStar {
+  position: absolute; right: 4px; bottom: 4px; z-index: 2; pointer-events: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: rgba(255,255,255,.92); box-shadow: 0 1px 3px rgba(11,20,26,.35);
 }
 
 /* Tablette portrait/paysage */

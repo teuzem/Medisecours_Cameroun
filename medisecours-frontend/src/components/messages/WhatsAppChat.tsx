@@ -250,6 +250,9 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [results, setResults] = useState<ChatMessage[]>([])
   const [resultIdx, setResultIdx] = useState(0)
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null)
+  // Réponse ciblée sur UNE image active d’album (depuis la visionneuse) :
+  // la barre affiche la vignette de cette image, comme WhatsApp.
+  const [replyTarget, setReplyTarget] = useState<{ index: number; kind: 'image' | 'video' | 'audio'; thumb?: string } | null>(null)
   const [menuId, setMenuId] = useState<number | null>(null)
   const [reactionFor, setReactionFor] = useState<number | null>(null)
   const [picker, setPicker] = useState<{ mode: 'emoji' | 'reaction' | 'sticker'; messageId?: number } | null>(null)
@@ -940,9 +943,12 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     const mentionAll = mentionAllRef.current
     const options: { messageParent?: number; payload?: Record<string, unknown>; planifiePour?: Date | null } = {}
     if (parent) options.messageParent = parent
-    if (mentions.length || mentionAll) options.payload = { mentions, mentionAll }
+    const replyPayload: Record<string, unknown> = {}
+    if (mentions.length || mentionAll) { replyPayload.mentions = mentions; replyPayload.mentionAll = mentionAll }
+    if (replyTarget) replyPayload.replyTarget = replyTarget
+    if (Object.keys(replyPayload).length) options.payload = replyPayload
     if (scheduledFor) options.planifiePour = scheduledFor
-    setDraft(''); setSelection(null); setReplyTo(null); void sendTyping(activeId, false)
+    setDraft(''); setSelection(null); setReplyTo(null); setReplyTarget(null); void sendTyping(activeId, false)
     mentionIdsRef.current = []; mentionAllRef.current = false
     try {
       await sendMessage(activeId, text, options)
@@ -1642,7 +1648,12 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 <strong className={styles.quoteAuthor} style={{ color: parentColor }}>{parentLabel}</strong>
                 {activeIsGroup && !parentIsMe && parent?.telephone && <span className={styles.quotePhone}>{displayPhone(parent.telephone)}</span>}
               </span>
-              <div className={styles.quoteText}>{m.messageParent.contenu}</div>
+              <span className={styles.quoteBody}>
+                {m.messageParent.replyTarget?.thumb && (
+                  <img src={m.messageParent.replyTarget.thumb} alt="" className={styles.quoteThumb} draggable={false} />
+                )}
+                <span className={styles.quoteText}>{m.messageParent.replyTarget ? (m.messageParent.replyTarget.kind === 'video' ? t('messaging.replyVideo', 'Vidéo') : m.messageParent.replyTarget.kind === 'audio' ? t('messaging.replyVoice', 'Message vocal') : t('messaging.replyPhoto', 'Photo')) : m.messageParent.contenu}</span>
+              </span>
             </div>
           )}
 
@@ -1977,6 +1988,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                     setShowArchived(false)
                     setActiveId(c.id)
                     setReplyTo(null)
+                    setReplyTarget(null)
                     setMobileChat(true)
                   }}>
                     <UserAvatar user={c as any} size={56} className={styles.avatar} variant={['GROUPE', 'COMMUNAUTE', 'EQUIPE_SOINS'].includes(c.type ?? '') || (c.participants?.length ?? 0) > 2 ? (c.type === 'COMMUNAUTE' ? 'community' : 'group') : 'user'} />
@@ -2064,7 +2076,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 )}
                 <button className={`${styles.convItem} ${activeId === c.id ? styles.convItemActive : ''}`} style={convSelectMode ? { paddingLeft: 46 } : undefined} onClick={() => {
                   if (convSelectMode) toggleConvSelected(c.id)
-                  else { setActiveId(c.id); setReplyTo(null); setMobileChat(true) }
+                  else { setActiveId(c.id); setReplyTo(null); setReplyTarget(null); setMobileChat(true) }
                 }}>
                 <span style={{ position: 'relative', flexShrink: 0 }}>
                   <UserAvatar user={c as any} size={49} className={styles.avatar} variant={['GROUPE', 'COMMUNAUTE', 'EQUIPE_SOINS'].includes(c.type ?? '') || (c.participants?.length ?? 0) > 2 ? (c.type === 'COMMUNAUTE' ? 'community' : 'group') : 'user'} />
@@ -2411,8 +2423,9 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               )}
               {replyTo && (
                 <div className={styles.replyBar}>
-                  <div style={{ flex: 1, minWidth: 0 }}><strong style={{ fontSize: 12 }}>{replyTo.expediteur?.prenom || t('messaging.you', 'Vous')}</strong><div className={styles.replyText}>{Array.isArray((replyTo.payload as Record<string, unknown> | null)?.gallery) ? t('messaging.replyPhoto', 'Photo') : replyTo.contenu?.trim() ? replyTo.contenu : replyTo.typeMessage === 'VIDEO' ? t('messaging.replyVideo', 'Vidéo') : replyTo.typeMessage === 'VOIX' ? t('messaging.replyVoice', 'Message vocal') : replyTo.typeMessage === 'FICHIER' ? t('messaging.replyDocument', 'Document') : t('messaging.replyPhoto', 'Photo')}</div></div>
-                  <button className={styles.iconBtn} onClick={() => setReplyTo(null)}><X size={16} /></button>
+                  <div style={{ flex: 1, minWidth: 0 }}><strong style={{ fontSize: 12 }}>{replyTo.expediteur?.prenom || t('messaging.you', 'Vous')}</strong><div className={styles.replyText}>{replyTarget ? (replyTarget.kind === 'video' ? t('messaging.replyVideo', 'Vidéo') : replyTarget.kind === 'audio' ? t('messaging.replyVoice', 'Message vocal') : t('messaging.replyPhoto', 'Photo')) : Array.isArray((replyTo.payload as Record<string, unknown> | null)?.gallery) ? t('messaging.replyPhoto', 'Photo') : replyTo.contenu?.trim() ? replyTo.contenu : replyTo.typeMessage === 'VIDEO' ? t('messaging.replyVideo', 'Vidéo') : replyTo.typeMessage === 'VOIX' ? t('messaging.replyVoice', 'Message vocal') : replyTo.typeMessage === 'FICHIER' ? t('messaging.replyDocument', 'Document') : t('messaging.replyPhoto', 'Photo')}</div></div>
+                  {replyTarget?.thumb && <img src={replyTarget.thumb} alt="" className={styles.replyThumb} draggable={false} />}
+                  <button className={styles.iconBtn} onClick={() => { setReplyTo(null); setReplyTarget(null) }}><X size={16} /></button>
                 </div>
               )}
               {active && !['SOS', 'SUPPORT_ADMIN'].includes(String(active.type ?? '')) && (
@@ -2813,7 +2826,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           meId={meId}
           importantIds={importantIds}
           onClose={() => setGalleryOpen(null)}
-          onReply={(msg) => { setReplyTo(msg); setGalleryOpen(null) }}
+          onReply={(msg, target) => { setReplyTo(msg); setReplyTarget(target ?? null); setGalleryOpen(null) }}
           onGoToMessage={(msg) => { setGalleryOpen(null); requestAnimationFrame(() => scrollTo(msg.id)) }}
           onForward={(msg) => { setGalleryOpen(null); setForwardFor(msg) }}
           onReact={(msg, emoji) => fireReaction(msg.id, emoji)}

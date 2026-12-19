@@ -39,7 +39,8 @@ type Props = {
   meId: string
   importantIds?: number[]
   onClose: () => void
-  onReply: (message: ChatMessage) => void
+  /** Répondre à l’image ACTIVE (album : index + vignette), pas seulement au message. */
+  onReply: (message: ChatMessage, target?: { index: number; kind: 'image' | 'video' | 'audio'; thumb?: string }) => void
   onGoToMessage?: (message: ChatMessage) => void
   onForward: (message: ChatMessage) => void
   onReact: (message: ChatMessage, emoji: string) => void
@@ -91,10 +92,13 @@ function ReplyIcon() {
   )
 }
 
+/** Étoile WhatsApp : contour au repos ; quand l’image active est déjà
+ *  importante, étoile contour barrée d’un trait (capture : « retirer »). */
 function StarIcon({ active }: { active?: boolean }) {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill={active ? '#f5c518' : 'none'} stroke={active ? '#e3a008' : 'currentColor'} strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
       <path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z" />
+      {active && <path d="M4.5 4.5 19.5 19.5" />}
     </svg>
   )
 }
@@ -344,9 +348,6 @@ export default function GalleryViewer({
   onClose, onReply, onGoToMessage, onForward, onReact, onToggleImportant, onToggleImportantItem, isItemImportant,
   onPinToggle, onDelete, notify,
 }: Props) {
-  // Évite le doublon de nom : Props.onToggleImportant = message entier,
-  // onToggleImportantItem = une seule image d’album.
-  void onToggleImportant
   const { t } = useTranslation()
   const [contextId, setContextId] = useState<string>(String(initialMessageId))
   const [albumIndex, setAlbumIndex] = useState<number>(Math.max(0, initialIndex))
@@ -544,6 +545,8 @@ export default function GalleryViewer({
     : false
   const toggleCurrentImportant = () => {
     if (!current) return
+    // Média simple (pas d’album) : bascule du message entier via le parent.
+    if (items.length <= 1) { onToggleImportant(current.message); return }
     if (onToggleImportantItem) { onToggleImportantItem(current.message, current.albumIndex); return }
     const key = itemKey(current.message.id, current.albumIndex)
     setLocalImportantItems((prev) => {
@@ -552,6 +555,30 @@ export default function GalleryViewer({
       return next
     })
     notify?.(t('messaging.gallery.itemImportantToggled', 'Importance de l’image mise à jour.'))
+  }
+  const handleReplyCurrent = () => {
+    if (!current) return
+    const thumb = current.kind === 'video' ? current.poster : current.kind === 'image' ? current.url : undefined
+    onReply(current.message, { index: current.albumIndex, kind: current.kind, thumb })
+  }
+  const handleDownloadCurrent = async () => {
+    if (!current) return
+    setMenuOpen(false)
+    try {
+      const res = await fetch(current.url)
+      if (!res.ok) throw new Error('download')
+      const blob = await res.blob()
+      const obj = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = obj
+      a.download = current.name ?? 'media'
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      window.setTimeout(() => URL.revokeObjectURL(obj), 4000)
+    } catch {
+      window.open(current.url, '_blank', 'noopener,noreferrer')
+    }
   }
   const deviceLabel = deviceNoun()
 
@@ -565,7 +592,7 @@ export default function GalleryViewer({
 
   const msg = current.message
   const isMine = String(msg.expediteur?.id ?? '') === meId
-  const isImportant = currentItemImportant
+  const isImportant = items.length > 1 ? currentItemImportant : importantIds.includes(msg.id)
   const isPinned = Boolean(msg.pineAt)
   const isImage = current.kind === 'image'
   const zoomDisabled = !isImage
@@ -608,7 +635,7 @@ export default function GalleryViewer({
             <SearchIcon />,
           )}
           {pillBtn(
-            { label: t('messaging.reply', 'Répondre'), onClick: () => onReply(msg), testId: 'gallery-reply' },
+            { label: t('messaging.reply', 'Répondre'), onClick: handleReplyCurrent, testId: 'gallery-reply' },
             <ReplyIcon />,
           )}
           {pillBtn(
@@ -710,9 +737,9 @@ export default function GalleryViewer({
                 <button type="button" onClick={() => { setMenuOpen(false); if (onGoToMessage) onGoToMessage(msg); else onClose() }}>
                   <span className={styles.menuIcon}><GoToMessageIcon /></span><span>{t('messaging.gallery.goToMessage', 'Aller au message')}</span>
                 </button>
-                <a href={current.url} download={current.name ?? ''} onClick={() => setMenuOpen(false)}>
+                <button type="button" onClick={() => void handleDownloadCurrent()} data-testid="gallery-menu-download">
                   <span className={styles.menuIcon}><DownloadMenuIcon /></span><span>{t('messaging.download', 'Télécharger')}</span>
-                </a>
+                </button>
               </div>
             )}
           </span>
@@ -900,6 +927,9 @@ export default function GalleryViewer({
           {stripItems.map((item, i) => {
             const isCurrent = item.key === current.key
             const dur = fmtDuration(item.duration)
+            const thumbImportant = isItemImportant
+              ? isItemImportant(item.message.id, item.albumIndex)
+              : localImportantItems.includes(itemKey(item.message.id, item.albumIndex))
             return (
               <button
                 key={item.key}
@@ -927,6 +957,7 @@ export default function GalleryViewer({
                   <span className={styles.thumbPlay}><PlayGlyph size={16} /></span>
                 )}
                 {dur && <span className={styles.thumbDur}>{dur}</span>}
+                {thumbImportant && <span className={styles.thumbStar} data-thumb-star={item.key}><StarSmallIcon active /></span>}
               </button>
             )
           })}

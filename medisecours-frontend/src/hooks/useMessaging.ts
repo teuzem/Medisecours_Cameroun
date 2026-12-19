@@ -37,7 +37,11 @@ export interface ChatMessage {
   supprimePourTousAt?: string | null
   vuUniqueAt?: string | null
   planifiePour?: string | null
-  messageParent?: { id: number; contenu: string | null; expediteur?: string; expediteurId?: string | null; expediteurPhotoProfil?: string | null; telephone?: string | null } | null
+  messageParent?: {
+    id: number; contenu: string | null; expediteur?: string; expediteurId?: string | null; expediteurPhotoProfil?: string | null; telephone?: string | null
+    /** Cible précise dans un album (réponse depuis la visionneuse galerie). */
+    replyTarget?: { index: number; kind: 'image' | 'video' | 'audio'; thumb?: string } | null
+  } | null
   expediteur: { id: string; nom?: string | null; prenom?: string | null; photoProfil?: string | null; telephone?: string | null }
   media?: {
     '@id'?: string
