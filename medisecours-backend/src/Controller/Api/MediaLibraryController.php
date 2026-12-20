@@ -108,11 +108,17 @@ class MediaLibraryController extends AbstractController
             // Blocs de plusieurs images envoyés en un seul message.
             $gallery = $message->getPayload()['gallery'] ?? null;
             if (\is_array($gallery)) {
-                foreach ($gallery as $image) {
+                foreach ($gallery as $index => $image) {
                     if (!\is_array($image) || empty($image['url'])) {
                         continue;
                     }
                     $medias[] = $base + [
+                        // Clé unique par vignette : sans elle, toutes les
+                        // images d’un même album partageaient l’id du message
+                        // et React montait des clés dupliquées (écran d’erreur).
+                        'id' => $message->getId() . '_' . $index,
+                        'messageId' => $message->getId(),
+                        'albumIndex' => $index,
                         'type' => Message::TYPE_IMAGE,
                         'url' => (string) $image['url'],
                         'name' => $image['name'] ?? null,

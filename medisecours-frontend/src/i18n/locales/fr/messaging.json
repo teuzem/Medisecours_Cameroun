@@ -387,7 +387,8 @@
       "deleteError": "La suppression a échoué.",
       "loadError": "Impossible d’afficher ce média.",
       "stripLabel": "Médias de la conversation",
-      "goToMessage": "Aller au message"
+      "goToMessage": "Aller au message",
+      "openInConversation": "Ouvrir dans la conversation"
     },
     "markAllImportant": "Tout marquer comme important",
     "allMarkedImportant": "Tous les messages sont marqués comme importants.",

@@ -24,7 +24,7 @@ type Library = {
 
 const EMPTY: Library = { medias: [], documents: [], links: [], counts: { medias: 0, documents: 0, links: 0 } }
 
-export default function MediaLibraryModal({ onClose, load, meId, conversationId = null, onToggleImportant, onChanged }: {
+export default function MediaLibraryModal({ onClose, load, meId, conversationId = null, onToggleImportant, onChanged, onOpenInConversation }: {
   onClose: () => void
   load: () => Promise<Library>
   meId: string
@@ -32,6 +32,8 @@ export default function MediaLibraryModal({ onClose, load, meId, conversationId 
   conversationId?: number | null
   onToggleImportant?: (ids: number[]) => void
   onChanged?: () => void
+  /** Ouvre l’image hors galerie dans GalleryViewer (icône « message »). */
+  onOpenInConversation?: (item: { messageId: number; index: number; conversationId: number }) => void
 }) {
   const { t } = useTranslation()
   const [tab, setTab] = useState<Tab>('medias')
@@ -45,7 +47,7 @@ export default function MediaLibraryModal({ onClose, load, meId, conversationId 
   const [selectionMode, setSelectionMode] = useState(false)
   const [selected, setSelected] = useState<number[]>([])
   const [expanded, setExpanded] = useState<number[]>([])
-  const [lightbox, setLightbox] = useState<{ url: string; name?: string; meta?: string } | null>(null)
+  const [lightbox, setLightbox] = useState<{ url: string; name?: string; meta?: string; messageId?: number; index?: number; conversationId?: number } | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -220,10 +222,10 @@ export default function MediaLibraryModal({ onClose, load, meId, conversationId 
               </div>
               <div className={styles.grid}>
                 {rows.map((it) => (
-                  <button key={it.id} className={styles.mediaCell}
+                  <button key={String(it.id)} className={styles.mediaCell}
                     title={`${it.name || ''} · ${dayLabel(it.createdAt)} ${timeLabel(it.createdAt)}`}
-                    onClick={() => { if (!selectionMode) setLightbox({ url: it.url, name: it.name, meta: `${dayLabel(it.createdAt)} · ${timeLabel(it.createdAt)} · ${sizeLabel(it.size)}` }) }}>
-                    <img src={it.url} alt={it.name || ''} loading="lazy" />
+                    onClick={() => { if (!selectionMode) setLightbox({ url: it.url, name: it.name, meta: `${dayLabel(it.createdAt)} · ${timeLabel(it.createdAt)} · ${sizeLabel(it.size)}`, messageId: it.messageId, index: it.albumIndex ?? 0, conversationId: it.conversationId }) }}>
+                    <img src={it.url} alt={it.name || ''} loading="lazy" onError={(e) => { e.currentTarget.style.opacity = '0' }} />
                     <span className={styles.mediaSender}>@{it.expediteur?.prenom || t('messaging.unknown', 'Inconnu')}</span>
                     {selectionMode && (
                       <span className={styles.cellCheck} onClick={(e) => { e.stopPropagation(); toggle(it.id) }}>
@@ -313,11 +315,23 @@ export default function MediaLibraryModal({ onClose, load, meId, conversationId 
 
       {lightbox && (
         <div className={styles.lightbox} onClick={() => setLightbox(null)}>
-          <img src={lightbox.url} alt={lightbox.name || ''} />
+          <img src={lightbox.url} alt={lightbox.name || ''} onError={(e) => { e.currentTarget.style.opacity = '0' }} />
           <div className={styles.lightboxMeta}>
             <strong>{lightbox.name}</strong>
             <span>{lightbox.meta}</span>
           </div>
+          {onOpenInConversation && lightbox.messageId != null && lightbox.conversationId != null && (
+            <button
+              className={styles.lightboxMsgBtn}
+              title={t('messaging.gallery.openInConversation', 'Ouvrir dans la conversation')}
+              aria-label={t('messaging.gallery.openInConversation', 'Ouvrir dans la conversation')}
+              onClick={(e) => { e.stopPropagation(); if (lightbox.messageId != null && lightbox.conversationId != null) onOpenInConversation({ messageId: lightbox.messageId, index: lightbox.index ?? 0, conversationId: lightbox.conversationId }) }}
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H12l-4.5 3.8v-3.8H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5z" />
+              </svg>
+            </button>
+          )}
           <button onClick={() => setLightbox(null)}><X size={26} /></button>
         </div>
       )}

@@ -38,6 +38,14 @@ type Props = {
   initialIndex?: number
   meId: string
   importantIds?: number[]
+  /**
+   * Contexte d’ouverture depuis la bibliothèque de médias : la visionneuse
+   * est ouverte HORS conversation (image unique d’un message). L’icône
+   * « message » apparaît alors et renvoie à l’emplacement exact du message
+   * dans sa conversation. Fournir onOpenMessage pour l’activer.
+   */
+  externalContext?: boolean
+  onOpenMessage?: (message: ChatMessage, index?: number) => void
   onClose: () => void
   /** Répondre à l’image ACTIVE (album : index + vignette), pas seulement au message. */
   onReply: (message: ChatMessage, target?: { index: number; kind: 'image' | 'video' | 'audio'; thumb?: string }) => void
@@ -154,6 +162,17 @@ function InfoIcon() {
       <circle cx="12" cy="12" r="8.8" />
       <path d="M12 11v5" />
       <circle cx="12" cy="8" r="0.6" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+/** Icône « message » (bulle de discussion) : apparaît pour une image
+ *  unique ouverte hors galerie (bibliothèque de médias) et renvoie à
+ *  l’emplacement exact du message dans sa conversation. */
+function MessageIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H12l-4.5 3.8v-3.8H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5z" />
     </svg>
   )
 }
@@ -344,7 +363,7 @@ function fmtDateLabel(iso?: string): string {
 /* ---------------- Composant ---------------- */
 
 export default function GalleryViewer({
-  messages, initialMessageId, initialIndex = 0, meId, importantIds = [],
+  messages, initialMessageId, initialIndex = 0, meId, importantIds = [], externalContext = false, onOpenMessage,
   onClose, onReply, onGoToMessage, onForward, onReact, onToggleImportant, onToggleImportantItem, isItemImportant,
   onPinToggle, onDelete, notify,
 }: Props) {
@@ -633,6 +652,18 @@ export default function GalleryViewer({
           {pillBtn(
             { label: t('messaging.gallery.zoomIn', 'Zoomer'), onClick: zoomIn, disabled: zoomDisabled || scale >= 3, testId: 'gallery-zoom-in' },
             <SearchIcon />,
+          )}
+          {externalContext && onOpenMessage && (
+            <span className={styles.menuWrap}>
+              {pillBtn(
+                {
+                  label: t('messaging.gallery.openInConversation', 'Ouvrir dans la conversation'),
+                  onClick: () => onOpenMessage(msg, current.albumIndex),
+                  testId: 'gallery-message',
+                },
+                <MessageIcon />,
+              )}
+            </span>
           )}
           {pillBtn(
             { label: t('messaging.reply', 'Répondre'), onClick: handleReplyCurrent, testId: 'gallery-reply' },

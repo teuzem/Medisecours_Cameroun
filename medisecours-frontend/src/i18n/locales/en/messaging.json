@@ -387,7 +387,8 @@
       "deleteError": "Deletion failed.",
       "loadError": "This media could not be displayed.",
       "stripLabel": "Conversation media",
-      "goToMessage": "Go to message"
+      "goToMessage": "Go to message",
+      "openInConversation": "Open in conversation"
     },
     "markAllImportant": "Mark all as important",
     "allMarkedImportant": "All messages are marked as important.",

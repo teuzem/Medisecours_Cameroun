@@ -355,3 +355,7 @@
   justify-content: center;
   cursor: pointer;
 }
+.lightboxMsgBtn {
+  right: 80px !important;
+  background: rgba(255, 255, 255, .15) !important;
+}

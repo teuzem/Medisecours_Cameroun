@@ -2422,10 +2422,27 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 </div>
               )}
               {replyTo && (
-                <div className={styles.replyBar}>
-                  <div style={{ flex: 1, minWidth: 0 }}><strong style={{ fontSize: 12 }}>{replyTo.expediteur?.prenom || t('messaging.you', 'Vous')}</strong><div className={styles.replyText}>{replyTarget ? (replyTarget.kind === 'video' ? t('messaging.replyVideo', 'Vidéo') : replyTarget.kind === 'audio' ? t('messaging.replyVoice', 'Message vocal') : t('messaging.replyPhoto', 'Photo')) : Array.isArray((replyTo.payload as Record<string, unknown> | null)?.gallery) ? t('messaging.replyPhoto', 'Photo') : replyTo.contenu?.trim() ? replyTo.contenu : replyTo.typeMessage === 'VIDEO' ? t('messaging.replyVideo', 'Vidéo') : replyTo.typeMessage === 'VOIX' ? t('messaging.replyVoice', 'Message vocal') : replyTo.typeMessage === 'FICHIER' ? t('messaging.replyDocument', 'Document') : t('messaging.replyPhoto', 'Photo')}</div></div>
-                  {replyTarget?.thumb && <img src={replyTarget.thumb} alt="" className={styles.replyThumb} draggable={false} />}
-                  <button className={styles.iconBtn} onClick={() => { setReplyTo(null); setReplyTarget(null) }}><X size={16} /></button>
+                <div className={styles.replyBar} data-testid="reply-bar">
+                  <div className={styles.replyMain}>
+                    <strong className={styles.replyAuthor}>{replyTo.expediteur?.prenom || t('messaging.you', 'Vous')}</strong>
+                    <div className={styles.replyText}>
+                      {(() => {
+                        const isAlbumTarget = Boolean(replyTarget)
+                        const isMediaReply = isAlbumTarget || Array.isArray((replyTo.payload as Record<string, unknown> | null)?.gallery) || ['IMAGE', 'VIDEO', 'VOIX', 'FICHIER'].includes(replyTo.typeMessage)
+                        const kind = replyTarget?.kind ?? (replyTo.typeMessage === 'VIDEO' ? 'video' : replyTo.typeMessage === 'VOIX' ? 'audio' : replyTo.typeMessage === 'FICHIER' ? 'doc' : 'image')
+                        const label = kind === 'video' ? t('messaging.replyVideo', 'Vidéo') : kind === 'audio' ? t('messaging.replyVoice', 'Message vocal') : kind === 'doc' ? t('messaging.replyDocument', 'Document') : t('messaging.replyPhoto', 'Photo')
+                        if (!isMediaReply) return replyTo.contenu
+                        return (
+                          <>
+                            <span className={styles.replyTextIcon} aria-hidden="true"><ImageIcon size={15} /></span>
+                            <span>{label}</span>
+                          </>
+                        )
+                      })()}
+                    </div>
+                  </div>
+                  {Boolean(replyTarget) && replyTarget?.thumb && <img src={replyTarget.thumb} alt="" className={styles.replyThumb} draggable={false} />}
+                  <button className={`${styles.iconBtn} ${styles.replyClose}`} onClick={() => { setReplyTo(null); setReplyTarget(null) }} aria-label="Fermer"><X size={18} /></button>
                 </div>
               )}
               {active && !['SOS', 'SUPPORT_ADMIN'].includes(String(active.type ?? '')) && (
@@ -2885,6 +2902,17 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           conversationId={mediaForConversationId}
           onToggleImportant={toggleImportantMany}
           onChanged={() => void refresh()}
+          onOpenInConversation={({ messageId, index, conversationId }) => {
+            setMediaOpen(false)
+            setMediaForConversationId(null)
+            setActiveId(conversationId)
+            setMobileChat(true)
+            setReplyTo(null)
+            setReplyTarget(null)
+            // L’icône « message » renvoie à l’emplacement exact du message :
+            // on ouvre la galerie sur CE message, dans SA conversation.
+            setGalleryOpen({ messageId, index, nonce: Date.now() })
+          }}
         />
       )}
       <input ref={docInputRef} type="file" hidden multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.txt,.md,.csv,.rtf,.zip"
