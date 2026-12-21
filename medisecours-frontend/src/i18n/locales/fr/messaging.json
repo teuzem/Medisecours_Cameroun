@@ -585,6 +585,7 @@
       "missed": "Manqué",
       "outgoing": "Sortant",
       "incoming": "Entrant",
+      "callOptions": "Options de l’appel",
       "emptyTitle": "Les appels vocaux et vidéo sont désormais disponibles",
       "emptyDescription": "Partagez votre écran, réagissez avec des emoji et plus encore, avec jusqu'à 32 personnes.",
       "startCall": "Démarrer l'appel",

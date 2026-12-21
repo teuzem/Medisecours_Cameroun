@@ -131,6 +131,37 @@ function DotsIcon() {
   return <WhatsAppMoreDotsIcon size={24} color="#111b21" />
 }
 
+/** Petit chevron vers le bas, sous l’heure, qui ouvre le menu de l’appel. */
+function ChevronDownIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 9.5l6 6 6-6" />
+    </svg>
+  )
+}
+
+/** Icône « Message » du menu d’appel : bulle avec lignes, fidèle à WhatsApp. */
+function MessageMenuIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4.5 5h15a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H11l-4.5 3.8v-3.8h-2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" />
+      <path d="M7.5 9.2h9M7.5 12.4h6" />
+    </svg>
+  )
+}
+
+/** Icône « Supprimer » du menu d’appel : corbeille à couvercle. */
+function TrashMenuIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 6.5h16" />
+      <path d="M9.5 6.5V4.6h5v1.9" />
+      <path d="M6 6.5l.9 13.2h10.2L18 6.5" />
+      <path d="M10 10.2v6.4M14 10.2v6.4" />
+    </svg>
+  )
+}
+
 /** Ligne de favori en mode édition : glisser par la poignée « = », retirer par ✕. */
 function FavoriteEditRow({ favorite, onRemove }: { favorite: Favorite; onRemove: (id: string) => void }) {
   const dragControls = useDragControls()
@@ -157,10 +188,12 @@ function FavoriteEditRow({ favorite, onRemove }: { favorite: Favorite; onRemove:
 
 type Role = 'patient' | 'medecin' | 'personnel' | 'admin' | 'etablissement'
 
-export default function CallsWorkspace({ role, onClose, notify }: {
+export default function CallsWorkspace({ role, onClose, notify, onOpenConversation }: {
   role: Role
   onClose: () => void
   notify?: (message: string, kind?: 'success' | 'error') => void
+  /** Ouvre la conversation d’un appel depuis le menu « Message ». */
+  onOpenConversation?: (conversationId: number) => void
 }) {
   const { t } = useTranslation()
   const { user } = useAuth()
@@ -177,7 +210,7 @@ export default function CallsWorkspace({ role, onClose, notify }: {
   const [contacts, setContacts] = useState<Contact[]>([])
   const [dialValue, setDialValue] = useState('')
   const [loading, setLoading] = useState(true)
-  const [sheetGroup, setSheetGroup] = useState<CallGroup | null>(null)
+  const [menuFor, setMenuFor] = useState<string | null>(null)
   const [confirmClear, setConfirmClear] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [soundSettings, setSoundSettings] = useState<CallSoundSettings>({ ringtone: true, vibration: true })
@@ -235,7 +268,7 @@ export default function CallsWorkspace({ role, onClose, notify }: {
       saveHiddenCalls(next)
       return next
     })
-    setSheetGroup(null)
+    setMenuFor(null)
   }, [])
 
   const clearHistory = useCallback(() => {
@@ -287,6 +320,18 @@ export default function CallsWorkspace({ role, onClose, notify }: {
     }
     await startCall(Number(item.conversationId), kind)
   }, [callContact, startCall])
+
+  /** « Message » : ouvre la discussion de l’appel (la crée si besoin). */
+  const openMessage = useCallback((item: CallItem) => {
+    if (item.conversationId && onOpenConversation) { onOpenConversation(Number(item.conversationId)); return }
+    if (!item.peer?.id) return
+    void api.post('/api/messaging/direct', { userId: item.peer.id })
+      .then((r) => {
+        const id = r.data?.conversation?.id
+        if (id && onOpenConversation) onOpenConversation(Number(id))
+      })
+      .catch(() => notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error'))
+  }, [onOpenConversation, notify, t])
 
   const filteredFavorites = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -423,21 +468,55 @@ export default function CallsWorkspace({ role, onClose, notify }: {
               {!loading && filteredCalls.length === 0 && <p className={styles.emptyList}>{t('messaging.callsPage.noRecents')}</p>}
               {groupedCalls.map((group) => {
                 const item = group.representative
+                const open = menuFor === group.key
                 return (
-                  <div className={styles.row} key={group.key} role="button" tabIndex={0}
-                    onClick={() => setSheetGroup(group)}
-                    onContextMenu={(e) => { e.preventDefault(); deleteCalls(group.items.map((i) => i.id)) }}>
-                    <UserAvatar user={item.peer as any} size={50} className={styles.avatar} />
-                    <div className={styles.rowBody}>
-                      <div className={styles.rowName}>{labelOf(item.peer)}{group.items.length > 1 ? ` (${group.items.length})` : ''}</div>
-                      <div className={styles.rowMeta}>
-                        {item.missed ? <WhatsAppPhoneMissedIcon size={15} /> : item.direction === 'IN' ? <WhatsAppPhoneIncomingIcon size={15} color="#54656f" /> : <WhatsAppPhoneOutgoingIcon size={15} color="#54656f" />}
-                        <span className={item.missed ? styles.missed : undefined}>
-                          {item.missed ? t('messaging.callsPage.missed') : item.direction === 'IN' ? t('messaging.callsPage.incoming') : t('messaging.callsPage.outgoing')}
-                        </span>
+                  <div className={styles.rowWrap} key={group.key}>
+                    <div className={`${styles.row} ${open ? styles.rowOpen : ''}`} role="button" tabIndex={0}
+                      onClick={() => setMenuFor(open ? null : group.key)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMenuFor(open ? null : group.key) } }}
+                      aria-expanded={open}
+                      onContextMenu={(e) => { e.preventDefault(); deleteCalls(group.items.map((i) => i.id)) }}>
+                      <UserAvatar user={item.peer as any} size={50} className={styles.avatar} />
+                      <div className={styles.rowBody}>
+                        <div className={styles.rowName}>{labelOf(item.peer)}{group.items.length > 1 ? ` (${group.items.length})` : ''}</div>
+                        <div className={styles.rowMeta}>
+                          {item.missed ? <WhatsAppPhoneMissedIcon size={15} /> : item.direction === 'IN' ? <WhatsAppPhoneIncomingIcon size={15} color="#54656f" /> : <WhatsAppPhoneOutgoingIcon size={15} color="#54656f" />}
+                          <span className={item.missed ? styles.missed : undefined}>
+                            {item.missed ? t('messaging.callsPage.missed') : item.direction === 'IN' ? t('messaging.callsPage.incoming') : t('messaging.callsPage.outgoing')}
+                          </span>
+                        </div>
                       </div>
+                      <span className={styles.rowTimeCol}>
+                        <span className={styles.rowTime}>{formatCallTime(item.createdAt, document.documentElement.lang || 'fr-FR')}</span>
+                        <button
+                          type="button"
+                          className={styles.chevronBtn}
+                          aria-label={t('messaging.callsPage.callOptions', 'Options de l’appel')}
+                          title={t('messaging.callsPage.callOptions', 'Options de l’appel')}
+                          aria-expanded={open}
+                          onClick={(e) => { e.stopPropagation(); setMenuFor(open ? null : group.key) }}
+                        >
+                          <ChevronDownIcon />
+                        </button>
+                      </span>
                     </div>
-                    <span className={styles.rowTime}>{formatCallTime(item.createdAt, document.documentElement.lang || 'fr-FR')}</span>
+                    {open && (
+                      <div className={styles.callMenu} role="menu" data-testid="call-row-menu">
+                        <button type="button" className={styles.callMenuItem} role="menuitem" onClick={() => { setMenuFor(null); openMessage(item) }}>
+                          <MessageMenuIcon /> {t('messaging.message', 'Message')}
+                        </button>
+                        <button type="button" className={styles.callMenuItem} role="menuitem" onClick={() => { setMenuFor(null); void callRecent(item, 'VIDEO') }}>
+                          <WhatsAppVideoIcon size={20} /> {t('messaging.callsPage.videoCall', 'Appel vidéo')}
+                        </button>
+                        <button type="button" className={styles.callMenuItem} role="menuitem" onClick={() => { setMenuFor(null); void callRecent(item, 'AUDIO') }}>
+                          <WhatsAppPhoneIcon size={19} /> {t('messaging.callsPage.voiceCall', 'Appel vocal')}
+                        </button>
+                        <div className={styles.callMenuSep} />
+                        <button type="button" className={styles.callMenuItem} role="menuitem" onClick={() => deleteCalls(group.items.map((i) => i.id))}>
+                          <TrashMenuIcon /> {t('messaging.delete', 'Supprimer')}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )
               })}
@@ -449,8 +528,9 @@ export default function CallsWorkspace({ role, onClose, notify }: {
           <>
             {listHeader(t('messaging.callsPage.allFavorites'), (
               <>
-                <button className={styles.iconButton} title={t('messaging.callsPage.addFavorite')} onClick={() => setPickerMode('favorite')}><Plus size={22} /></button>
+                {/* Ordre fidèle à WhatsApp : crayon puis plus, collés à droite. */}
                 <button className={styles.iconButton} title={t('messaging.callsPage.editFavorites')} onClick={() => { setDraftFavorites(favorites); setView('favoritesEdit') }}><Pencil size={20} /></button>
+                <button className={styles.iconButton} title={t('messaging.callsPage.addFavorite')} onClick={() => setPickerMode('favorite')}><Plus size={22} /></button>
               </>
             ), () => setView('history'))}
             <div className={styles.scroll}>
@@ -613,34 +693,6 @@ export default function CallsWorkspace({ role, onClose, notify }: {
         </div>
         <div className={styles.privacy}><Lock size={15} /> {t('messaging.callsPage.encrypted')}</div>
       </section>
-
-      {sheetGroup && (
-        <div className={styles.sheetBackdrop} onClick={() => setSheetGroup(null)}>
-          <div className={styles.sheet} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-            <div className={styles.sheetHead}>
-              <UserAvatar user={sheetGroup.representative.peer as any} size={48} />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div className={styles.sheetName}>{labelOf(sheetGroup.representative.peer)}{sheetGroup.items.length > 1 ? ` (${sheetGroup.items.length})` : ''}</div>
-                <div className={styles.sheetMeta}>
-                  {sheetGroup.representative.missed ? t('messaging.callsPage.missed') : sheetGroup.representative.direction === 'IN' ? t('messaging.callsPage.incoming') : t('messaging.callsPage.outgoing')}
-                  {' · '}{new Intl.DateTimeFormat(document.documentElement.lang || 'fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(sheetGroup.representative.createdAt))}
-                  {sheetGroup.representative.duree > 0 ? ` · ${formatDurationLabel(sheetGroup.representative.duree)}` : ''}
-                </div>
-              </div>
-              <button className={styles.iconButton} onClick={() => setSheetGroup(null)}><X size={20} /></button>
-            </div>
-            <button className={styles.sheetAction} onClick={() => { const item = sheetGroup.representative; setSheetGroup(null); void callRecent(item, 'AUDIO') }}>
-              <WhatsAppPhoneIcon size={20} color="#00a884" /> {t('messaging.callsPage.voiceCall')}
-            </button>
-            <button className={styles.sheetAction} onClick={() => { const item = sheetGroup.representative; setSheetGroup(null); void callRecent(item, 'VIDEO') }}>
-              <WhatsAppVideoIcon size={22} color="#00a884" /> {t('messaging.callsPage.videoCall')}
-            </button>
-            <button className={styles.sheetAction} style={{ color: '#e11d48' }} onClick={() => deleteCalls(sheetGroup.items.map((i) => i.id))}>
-              <Trash2 size={18} /> {t('messaging.callsPage.deleteFromHistory')}
-            </button>
-          </div>
-        </div>
-      )}
 
       {settingsOpen && (
         <div className={styles.sheetBackdrop} onClick={() => setSettingsOpen(false)}>

@@ -1962,7 +1962,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       </aside>
 
       {showCalls ? (
-        <CallsWorkspace role={role} onClose={() => setShowCalls(false)} notify={notify} />
+        <CallsWorkspace role={role} onClose={() => setShowCalls(false)} notify={notify}
+          onOpenConversation={(id) => { setActiveId(id); setShowCalls(false); setMobileChat(true) }} />
       ) : (
         <>
       <aside className={`${styles.listPane} ${mobileChat ? styles.mobileHidden : ''}`}>

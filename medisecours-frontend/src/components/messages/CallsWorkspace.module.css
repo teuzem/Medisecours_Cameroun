@@ -19,8 +19,32 @@
 .seeAll { border: 1px solid #d1d7db; border-radius: 18px; background: #fff; color: #00a884; font-size: 13px; font-weight: 600; padding: 6px 16px; cursor: pointer; }
 .seeAll:hover { background: #f0faf7; }
 
-.row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 22px; border: none; background: transparent; text-align: left; cursor: pointer; }
-.row:hover { background: #f5f6f6; }
+/* Ligne d’historique/favori : fond de survol gris transparent très doux,
+   arrondi et rentré des bords, comme WhatsApp. */
+.row { display: flex; align-items: center; gap: 14px; width: calc(100% - 16px); margin: 0 8px; padding: 10px 12px; border: none; border-radius: 12px; background: transparent; text-align: left; cursor: pointer; transition: background .12s ease; }
+.row:hover { background: rgba(11, 20, 26, .05); }
+.rowOpen { background: rgba(11, 20, 26, .05); }
+.rowWrap { position: relative; }
+
+/* Heure + chevron empilés à l’extrême droite. */
+.rowTimeCol { display: flex; flex-direction: column; align-items: center; gap: 1px; flex-shrink: 0; }
+.chevronBtn { border: none; background: transparent; color: #54656f; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 2px; border-radius: 50%; }
+.chevronBtn:hover { background: #e9edef; }
+
+/* Menu contextuel de l’appel (Message, Appel vidéo, Appel vocal, Supprimer). */
+.callMenu {
+  position: absolute; right: 14px; top: calc(100% - 2px); z-index: 40;
+  width: 208px; background: #fff; border-radius: 12px; padding: 6px;
+  box-shadow: 0 10px 32px rgba(11, 20, 26, .22);
+}
+.callMenuItem {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  padding: 9px 12px; border: none; border-radius: 8px; background: transparent;
+  color: #111b21; font-size: 14.5px; text-align: left; cursor: pointer; font-family: inherit;
+}
+.callMenuItem:hover { background: #f5f6f6; }
+.callMenuItem svg { flex-shrink: 0; color: #111b21; }
+.callMenuSep { height: 1px; background: #e9edef; margin: 5px 8px; }
 .avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #f9d6df; display: flex; align-items: center; justify-content: center; color: #b4236f; font-weight: 700; }
 .rowBody { flex: 1; min-width: 0; }
 /* Le nom occupe tout l’espace libre : icônes d’appel, heure et croix
@@ -28,7 +52,7 @@
 .rowName { flex: 1 1 auto; min-width: 0; font-size: 16px; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rowMeta { margin-top: 2px; font-size: 12.5px; color: #667781; display: flex; align-items: center; gap: 5px; }
 .missed { color: #e11d48; font-weight: 600; }
-.rowTime { font-size: 12px; color: #8696a0; flex-shrink: 0; }
+.rowTime { font-size: 14px; color: #667781; flex-shrink: 0; }
 .callActions { display: flex; gap: 10px; flex-shrink: 0; }
 .callIcon { width: 34px; height: 34px; border: none; border-radius: 50%; background: transparent; color: #111b21; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .callIcon:hover { background: #e9edef; color: #00a884; }
