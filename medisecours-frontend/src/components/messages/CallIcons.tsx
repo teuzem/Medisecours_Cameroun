@@ -30,23 +30,26 @@ export function WhatsAppPhoneDownIcon(props: IconProps) {
  * - sortant : flèche EN HAUT À DROITE pointant vers le haut-droite (elle
  *   « part » de vous), combiné en bas à gauche.
  */
-function DirectionalPhone({ size = 20, color = 'currentColor', className, style, direction }: IconProps & { direction: 'IN' | 'OUT' }) {
+function DirectionalPhone({ size = 19, color = 'currentColor', className, style, direction }: IconProps & { direction: 'IN' | 'OUT' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} style={style} aria-hidden="true" data-direction={direction}>
       {direction === 'IN' ? (
         <>
-          <g transform="translate(5,5) scale(0.72)"><path d={HANDSET} fill={color} /></g>
-          <g stroke={color} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4.2 5.2v4.4h4.4" />
-            <path d="M8.9 4 4.2 8.9" />
+          {/* Combiné en bas à droite, plus gros et gras pour être lisible. */}
+          <g transform="translate(5.2,5.2) scale(0.78)"><path d={HANDSET} fill={color} /></g>
+          {/* Flèche entrante en haut à gauche : tête pleine vers le bas-gauche. */}
+          <g stroke={color} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3.8 5v5h5" />
+            <path d="M9.6 3.6 3.8 9.4" />
           </g>
         </>
       ) : (
         <>
-          <g transform="translate(-1,5) scale(0.72)"><path d={HANDSET} fill={color} /></g>
-          <g stroke={color} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M19.8 8.8V4.4h-4.4" />
-            <path d="M15.1 10 19.8 5.1" />
+          <g transform="translate(-1.2,5.2) scale(0.78)"><path d={HANDSET} fill={color} /></g>
+          {/* Flèche sortante en haut à droite : tête vers le haut-droite. */}
+          <g stroke={color} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M20.2 9.2V4.2h-5" />
+            <path d="M14.4 10.6 20.2 4.8" />
           </g>
         </>
       )}

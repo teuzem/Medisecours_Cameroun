@@ -86,7 +86,8 @@
 /* Le nom occupe tout l’espace libre : icônes d’appel, heure et croix
    restent collées au bord droit, comme WhatsApp. */
 .rowName { flex: 1 1 auto; min-width: 0; font-size: 16px; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rowMeta { margin-top: 2px; font-size: 12.5px; color: #667781; display: flex; align-items: center; gap: 5px; }
+.rowMeta { margin-top: 2px; font-size: 13.5px; color: #667781; display: flex; align-items: center; gap: 6px; }
+.rowMeta svg { flex-shrink: 0; }
 .missed { color: #e11d48; font-weight: 600; }
 .rowTime { font-size: 14px; color: #667781; flex-shrink: 0; }
 .callActions { display: flex; gap: 10px; flex-shrink: 0; }

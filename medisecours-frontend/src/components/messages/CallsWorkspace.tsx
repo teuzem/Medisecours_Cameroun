@@ -412,21 +412,8 @@ export default function CallsWorkspace({ role, onClose, notify, onOpenConversati
       <aside className={styles.listPane}>
         {view === 'history' && (
           <>
-            {selectMode && (
-              <div className={styles.selectionBar} data-testid="calls-selection-bar">
-                <button className={styles.iconButton} onClick={() => { setSelectMode(false); setSelectedCallIds([]) }} aria-label={t('messaging.cancel', 'Annuler')} title={t('messaging.cancel', 'Annuler')}><X size={22} /></button>
-                <span className={styles.selectionCount} data-testid="calls-selection-count">
-                  {/* Comme la capture WhatsApp : « 0 sélectionnés », « 1 sélectionné », « 3 sélectionnés ». */}
-                  {selectedCallIds.length} {selectedCallIds.length === 1 ? t('messaging.callsPage.selected', 'sélectionné') : t('messaging.callsPage.selectedPlural', 'sélectionnés')}
-                </span>
-                {selectedCallIds.length > 0 && (
-                  <button className={`${styles.iconButton} ${styles.selectionTrash}`} onClick={() => { deleteCalls(selectedCallIds); setSelectedCallIds([]); setSelectMode(false) }} aria-label={t('messaging.delete', 'Supprimer')} title={t('messaging.delete', 'Supprimer')} data-testid="calls-selection-delete">
-                    <TrashMenuIcon />
-                  </button>
-                )}
-              </div>
-            )}
-            {!selectMode && (<>
+            {/* L’en-tête « Appels » reste TOUJOURS visible ; seule la ligne
+                de recherche est remplacée par la barre de sélection. */}
             <div className={styles.header}>
               <h1 className={styles.headerTitle}>{t('messaging.callsPage.title')}</h1>
               <div style={{ position: 'relative' }}>
@@ -444,11 +431,25 @@ export default function CallsWorkspace({ role, onClose, notify, onOpenConversati
               </div>
               <button className={styles.greenButton} title={t('messaging.callsPage.newCall')} onClick={() => { setQuery(''); setView('newCall') }}><PhonePlusIcon /></button>
             </div>
-            <div className={styles.searchRow}>
-              <Search size={18} color="#8696a0" />
-              <input className={styles.searchInput} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('messaging.callsPage.searchPlaceholder')} />
-            </div>
-            </>)}
+            {selectMode ? (
+              <div className={styles.selectionBar} data-testid="calls-selection-bar">
+                <button className={styles.iconButton} onClick={() => { setSelectMode(false); setSelectedCallIds([]) }} aria-label={t('messaging.cancel', 'Annuler')} title={t('messaging.cancel', 'Annuler')}><X size={22} /></button>
+                <span className={styles.selectionCount} data-testid="calls-selection-count">
+                  {/* Comme la capture WhatsApp : « 0 sélectionnés », « 1 sélectionné », « 3 sélectionnés ». */}
+                  {selectedCallIds.length} {selectedCallIds.length === 1 ? t('messaging.callsPage.selected', 'sélectionné') : t('messaging.callsPage.selectedPlural', 'sélectionnés')}
+                </span>
+                {selectedCallIds.length > 0 && (
+                  <button className={`${styles.iconButton} ${styles.selectionTrash}`} onClick={() => { deleteCalls(selectedCallIds); setSelectedCallIds([]); setSelectMode(false) }} aria-label={t('messaging.delete', 'Supprimer')} title={t('messaging.delete', 'Supprimer')} data-testid="calls-selection-delete">
+                    <TrashMenuIcon />
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className={styles.searchRow}>
+                <Search size={18} color="#8696a0" />
+                <input className={styles.searchInput} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('messaging.callsPage.searchPlaceholder')} />
+              </div>
+            )}
             <div className={styles.scroll}>
               {!selectMode && (<>
               <div className={styles.sectionRow}>
@@ -494,7 +495,7 @@ export default function CallsWorkspace({ role, onClose, notify, onOpenConversati
                       <div className={styles.rowBody}>
                         <div className={styles.rowName}>{labelOf(item.peer)}</div>
                         <div className={styles.rowMeta}>
-                          {item.missed ? <WhatsAppPhoneMissedIcon size={15} /> : item.direction === 'IN' ? <WhatsAppPhoneIncomingIcon size={15} color="#54656f" /> : <WhatsAppPhoneOutgoingIcon size={15} color="#54656f" />}
+                          {item.missed ? <WhatsAppPhoneMissedIcon size={19} /> : item.direction === 'IN' ? <WhatsAppPhoneIncomingIcon size={19} color="#54656f" /> : <WhatsAppPhoneOutgoingIcon size={19} color="#54656f" />}
                           <span className={item.missed ? styles.missed : undefined}>{item.missed ? t('messaging.callsPage.missed') : item.direction === 'IN' ? t('messaging.callsPage.incoming') : t('messaging.callsPage.outgoing')}</span>
                         </div>
                       </div>
@@ -538,7 +539,7 @@ export default function CallsWorkspace({ role, onClose, notify, onOpenConversati
                       <div className={styles.rowBody}>
                         <div className={styles.rowName}>{labelOf(item.peer)}{group.items.length > 1 ? ` (${group.items.length})` : ''}</div>
                         <div className={styles.rowMeta}>
-                          {item.missed ? <WhatsAppPhoneMissedIcon size={15} /> : item.direction === 'IN' ? <WhatsAppPhoneIncomingIcon size={15} color="#54656f" /> : <WhatsAppPhoneOutgoingIcon size={15} color="#54656f" />}
+                          {item.missed ? <WhatsAppPhoneMissedIcon size={19} /> : item.direction === 'IN' ? <WhatsAppPhoneIncomingIcon size={19} color="#54656f" /> : <WhatsAppPhoneOutgoingIcon size={19} color="#54656f" />}
                           <span className={item.missed ? styles.missed : undefined}>
                             {item.missed ? t('messaging.callsPage.missed') : item.direction === 'IN' ? t('messaging.callsPage.incoming') : t('messaging.callsPage.outgoing')}
                           </span>
