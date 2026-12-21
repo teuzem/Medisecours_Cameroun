@@ -37,11 +37,11 @@ function DirectionalPhone({ size = 20, color = 'currentColor', className, style,
         <>
           {/* Combiné large en bas à droite : il domine l’icône, bien lisible. */}
           <g transform="translate(4.6,4.6) scale(0.8)"><path d={HANDSET} fill={color} /></g>
-          {/* Flèche entrante : sa tête ENTRE AU MILIEU du combiné (pas au-dessus
-              ni à l’extérieur), trait épais, pointe vers le bas-gauche. */}
-          <g stroke={color} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M8.4 9v4.2h4.2" />
-            <path d="M12.6 8.6 8.4 12.8" />
+          {/* Flèche entrante : sa tête plonge AU CENTRE du combiné, seule la
+              queue dépasse vers le haut-droite, comme sur WhatsApp. */}
+          <g stroke={color} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M13 9.4v4h4" />
+            <path d="M16.9 9 12.9 13" />
           </g>
         </>
       ) : (

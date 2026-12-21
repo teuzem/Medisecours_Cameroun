@@ -259,6 +259,14 @@ a {
   outline: 2px solid var(--color-primary-500);
   outline-offset: 2px;
 }
+/* Champs de saisie : pas de cadre rectangulaire au focus (surcharge visuelle
+   signalée), le curseur et le placeholder restent les repères. Les boutons
+   et liens gardent leur anneau de focus pour l'accessibilité clavier. */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
 
 .dark :focus-visible {
   outline-color: var(--color-mint-400);
@@ -2887,3 +2895,6 @@ html.pwa-banner-visible .medecin-drawer {
 .dark .story-author-card { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1); }
 .dark .story-share-rail button, .dark .story-share-rail a, .dark .story-share-mobile button, .dark .story-share-mobile a { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.12); color: #fff; }
 @media print { .story-share-rail, .story-related, .story-progress, .story-hero-scroll { display: none !important; } .story-hero { min-height: 340px; } }
+/* Fil reseau : la grille tablette remplace la marge basse des cartes (le gap fait foi). */
+.reseau-posts-grid > article { margin-bottom: 0; }
+
