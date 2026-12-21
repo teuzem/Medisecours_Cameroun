@@ -47,25 +47,23 @@ const UserAvatar = memo(function UserAvatar({ user: u, size = 40, className = ''
   className?: string
   variant?: Variant
 }) {
-  const [imgErr, setImgErr] = useState(false)
+  const [imgErrPour, setImgErrPour] = useState<string | null>(null)
   const src = (variant === 'user' ? u?.photoProfil : (u?.groupIcon ?? u?.photoProfil)) ? resolveImgPath(variant === 'user' ? u?.photoProfil : (u?.groupIcon ?? u?.photoProfil)) : null
   const name = u ? `${u.prenom || ''} ${u.nom || ''}`.trim() || String(u.displayName ?? u.titre ?? '') : '?'
   const tone = palette(variant)
-
-  if (variant === 'user' && src && !imgErr) {
-    return (
-      <img src={src} alt={name}
-        className={`${className} rounded-full object-cover ring-2 ring-white shrink-0`}
-        style={{ width: size, height: size }} onError={() => setImgErr(true)} />
-    )
-  }
+  const imgErr = src !== null && imgErrPour === src
 
   return (
     <div
-      className={`${className} rounded-full flex items-center justify-center shrink-0`}
+      className={`${className} relative rounded-full flex items-center justify-center shrink-0 overflow-hidden`}
       style={{ width: size, height: size, backgroundColor: tone.background, color: tone.color }}
     >
       {variant === 'user' ? <PersonIcon /> : <PersonIcon group={variant} />}
+      {variant === 'user' && src && !imgErr ? (
+        <img src={src} alt={name}
+          className="absolute inset-0 h-full w-full rounded-full object-cover"
+          onError={() => setImgErrPour(src)} />
+      ) : null}
     </div>
   )
 })

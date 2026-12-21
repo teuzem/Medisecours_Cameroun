@@ -236,3 +236,28 @@
   .pageRail { right: 8px; }
   .contentWide { padding-left: 8px; padding-right: 8px; }
 }
+
+/* --- Balayage responsive (bloc ajouté en fin de feuille) --- */
+/* Bandeau d'installation PWA fixe (56px) : la visionneuse plein écran
+   (inset:0) passait dessous ; même décalage que globals.css pour la coque. */
+:global(html.pwa-banner-visible) .viewer { padding-top: 56px; }
+
+/* Mobile (≤700px) : l'en-tête passe sur deux lignes — titres puis rangée
+   d'actions défilante horizontalement — la pastille « Modifier » devient
+   icône seule, et le champ de recherche peut rétrécir. Sans cela, les
+   8+ boutons d'action dépassent le bord droit à 360/390px. */
+@media (max-width: 700px) {
+  .header { flex-wrap: wrap; row-gap: 4px; }
+  .headerActions { flex-shrink: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .headerActions::-webkit-scrollbar { display: none; }
+  .editPill span { display: none; }
+  .editPill { padding: 0 10px; }
+  .headerTitle { max-width: 52vw; }
+  .headerSub { overflow: hidden; text-overflow: ellipsis; }
+  .menu { max-width: calc(100vw - 16px); }
+  .reactRow { max-width: calc(100vw - 16px); overflow-x: auto; }
+  .findBar input { min-width: 0; }
+  /* Barre d'édition enroulée sur plusieurs lignes : rayon réduit pour ne pas
+     former un grand ovale (mesuré 216x269 à 412px). */
+  .editBar { border-radius: 24px; }
+}

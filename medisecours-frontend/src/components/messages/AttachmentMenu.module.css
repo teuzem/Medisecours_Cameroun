@@ -74,3 +74,11 @@
   flex-shrink: 0;
 }
 .itemIcon svg { width: 20px; height: 20px; }
+
+/* --- Balayage responsive (bloc ajouté en fin de feuille) --- */
+/* Cibles tactiles mobiles : le bouton « + » et les entrées du menu passent
+   à 40px de haut minimum sous 700px. */
+@media (max-width: 700px) {
+  .plusBtn { width: 40px; height: 40px; }
+  .item { min-height: 40px; }
+}

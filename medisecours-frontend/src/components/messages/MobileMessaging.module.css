@@ -218,3 +218,12 @@
     box-shadow: none;
   }
 }
+
+/* --- Balayage responsive 3 (bloc ajouté en fin de feuille) --- */
+/* La feuille pleine largeur sous 1024px dépassait la largeur utile
+   « 100vw − 24px » exigée pour les modales génériques (mesuré 390px à
+   390px de viewport). On la borne à 500px / 100vw−24px : centrée par le
+   backdrop, elle garde son ancrage bas et ses coins supérieurs arrondis. */
+@media (max-width: 1024px) {
+  .sheetPanel { width: min(500px, calc(100vw - 24px)); }
+}

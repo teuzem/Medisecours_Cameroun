@@ -1346,3 +1346,37 @@
   .emojiPopup { left: 8px; right: 8px; width: auto; }
   .stage { padding: 12px; }
 }
+
+/* --- Balayage responsive (bloc ajouté en fin de feuille) --- */
+/* Panneau 461-700px (ex. tablette paysage, panneau de 640px) : l'emojiPopup
+   fixe (640px, ancré à droite:40px) dépassait le panneau de 40px et était
+   rogné par .editor (overflow:hidden). On l'étend aux deux bords comme
+   sous 460px. Les popups couleur/police sont bornés au panneau (cqw). */
+@container (max-width: 700px) {
+  .emojiPopup { left: 8px; right: 8px; width: auto; }
+  .colorPop, .fontMenu { max-width: calc(100cqw - 16px); }
+  /* Popup HD centré sur son bouton : à 640px de panneau (tablette paysage)
+     le bouton est trop à droite, la popup débordait de 57px hors panneau.
+     Même ancrage à droite que sous 460px. */
+  .hdPopup { left: auto; right: 0; transform: none; max-width: calc(100cqw - 16px); }
+}
+/* Rangée de vignettes scrollable : justify-content:center + overflow-x:auto
+   rogne le début de la liste quand elle défile (classique débord flex centré). */
+@container (max-width: 460px) {
+  .thumbs { justify-content: flex-start; }
+  /* Popup emoji de légende ancré à droite de la rangée de légende : à 390px
+     sa largeur (334px) dépasse la distance jusqu'au bord gauche du panneau
+     (mesuré left:-37px, rogné). On l'ancre à gauche de la rangée. */
+  .captionEmoji { left: -24px; right: auto; }
+}
+
+/* --- Balayage responsive 2 (bloc ajouté en fin de feuille) --- */
+/* Panneau ≤460px : la barre d’outils passait sur 3 rangées à 390px (chaque
+   groupe sur sa propre ligne, mesuré). Deux rangées seulement : commandes
+   et dupliquer/télécharger en première ligne, groupe d’outils du milieu en
+   pleine largeur sur la seconde. */
+@container (max-width: 460px) {
+  .toolRow { row-gap: 6px; }
+  .toolGroupRight { order: 2; }
+  .toolGroupMiddle { order: 3; flex: 1 1 100%; margin-left: 0; justify-content: space-between; }
+}

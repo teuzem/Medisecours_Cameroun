@@ -359,3 +359,39 @@
   right: 80px !important;
   background: rgba(255, 255, 255, .15) !important;
 }
+
+/* --- Balayage responsive 3 (bloc ajouté en fin de feuille) --- */
+/* En-tête : la grille fixe « 300px 1fr auto » débordait du panneau dès 820px
+   (mesuré à 768px : colonnes 300+214+152 + écarts = 750px dans 720px,
+   outils à +4px hors panneau, bouton Fermer rogné). Sous 1100px : titre et
+   outils sur la première ligne, onglets centrés sur la seconde. */
+@media (max-width: 1100px) {
+  .header { grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px; }
+  .headTitle { grid-column: 1; grid-row: 1; min-width: 0; }
+  .tools { grid-column: 2; grid-row: 1; }
+  .tabs { grid-column: 1 / -1; grid-row: 2; justify-self: center; gap: 28px; min-width: 0; }
+}
+/* Téléphone : panneau quasi pleine largeur (12px), grille 2 colonnes,
+   recherche compressible, menu de filtre borné au viewport, barre
+   d'actions enroulée, tableau docs/liens réduit au nom + actions
+   (légende et expéditeur masqués), boutons de la visionnette rentrés. */
+@media (max-width: 700px) {
+  .backdrop { padding: 12px; }
+  .header { padding: 12px 16px; gap: 10px; }
+  .headTitle h2 { font-size: 18px; }
+  .headTitle p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tabs { gap: 18px; }
+  .tabs button { font-size: 14px; padding: 8px 2px 10px; }
+  .tools { gap: 2px; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+  .search { width: min(220px, 42vw); min-width: 0; }
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .groupLabel { padding-left: 16px; padding-right: 16px; }
+  .filterMenu { width: min(270px, calc(100vw - 24px)); }
+  .actionBar { padding: 10px 16px; gap: 8px; flex-wrap: wrap; }
+  .tableHead, .linkHead, .tableRow, .linkRow { grid-template-columns: minmax(0, 1fr) 90px; padding-left: 16px; padding-right: 16px; }
+  .tableHead > span:nth-child(2), .tableHead > span:nth-child(3),
+  .linkHead > span:nth-child(2), .linkHead > span:nth-child(3),
+  .muted, .sender { display: none; }
+  .lightbox button { top: 12px; right: 12px; }
+  .lightboxMsgBtn { right: 64px !important; }
+}
