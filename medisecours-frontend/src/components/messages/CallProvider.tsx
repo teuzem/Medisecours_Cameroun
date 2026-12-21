@@ -11,7 +11,9 @@ import { apiErrorMessage } from '@/lib/apiError'
 import api from '@/api/axios'
 import CallModal from './CallModal'
 import IncomingCallModal from './IncomingCallModal'
-import { installAudioUnlock, stopRingtone } from './callSounds'
+import { getRingTimeoutMs, installAudioUnlock, stopRingtone } from './callSounds'
+
+export type EndedReason = 'refused' | 'noAnswer' | 'busy' | 'ended' | 'missed'
 
 export type CallKind = 'AUDIO' | 'VIDEO'
 type PeerInfo = { id?: string; prenom?: string; nom?: string; photoProfil?: string | null; displayName?: string } | null
@@ -27,6 +29,8 @@ type CallState = {
   peerTitle?: string | null
   /** Appel sortant en attente de réponse : sonnerie sortante + vibration. */
   ringing?: boolean
+  /** Raison de fin affichée brièvement avant fermeture (refusé, sans réponse…). */
+  endedReason?: EndedReason | null
 }
 
 /** Extrait l'interlocuteur à afficher depuis une conversation sérialisée. */
@@ -58,7 +62,7 @@ const Ctx = createContext<CallsContext>({
 })
 export const useCalls = () => useContext(Ctx)
 
-const RING_TIMEOUT_MS = 45_000
+/** Défaut 45 s (voir getRingTimeoutMs dans callSounds) ; surcharge test ?ringTimeout= / window.__MS_RING_TIMEOUT_MS. */
 
 export default function CallProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth()
@@ -69,6 +73,8 @@ export default function CallProvider({ children }: { children: React.ReactNode }
   const [active, setActive] = useState<CallState | null>(null)
   const [incoming, setIncoming] = useState<CallState | null>(null)
   const ringTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const incomingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const endedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const activeRef = useRef<CallState | null>(null)
   const incomingRef = useRef<CallState | null>(null)
   useEffect(() => { activeRef.current = active }, [active])
@@ -79,16 +85,41 @@ export default function CallProvider({ children }: { children: React.ReactNode }
   const clearRingTimer = useCallback(() => {
     if (ringTimerRef.current) { clearTimeout(ringTimerRef.current); ringTimerRef.current = null }
   }, [])
+  const clearIncomingTimer = useCallback(() => {
+    if (incomingTimerRef.current) { clearTimeout(incomingTimerRef.current); incomingTimerRef.current = null }
+  }, [])
+  const clearEndedTimer = useCallback(() => {
+    if (endedTimerRef.current) { clearTimeout(endedTimerRef.current); endedTimerRef.current = null }
+  }, [])
+
+  /** Affiche l'état de fin (refusé/sans réponse/occupé) ~2,6 s avant fermeture. */
+  const finishActive = useCallback((reason: EndedReason) => {
+    clearRingTimer()
+    stopRingtone()
+    const currentCall = activeRef.current
+    if (!currentCall || currentCall.endedReason) return
+    const next = { ...currentCall, ringing: false, endedReason: reason }
+    activeRef.current = next
+    setActive(next)
+    clearEndedTimer()
+    endedTimerRef.current = setTimeout(() => {
+      if (activeRef.current?.callId === currentCall.callId) { setActive(null); activeRef.current = null }
+      endedTimerRef.current = null
+    }, 2600)
+  }, [clearRingTimer, clearEndedTimer])
 
   const endActiveLocally = useCallback((notifyEnd = false) => {
     clearRingTimer()
     const currentCall = activeRef.current
-    setActive(null)
     if (notifyEnd && currentCall) {
       void api.post(`/api/calls/${currentCall.callId}/end`).catch(() => {})
-      stopRingtone()
+      finishActive('noAnswer')
+      return
     }
-  }, [clearRingTimer])
+    setActive(null)
+    activeRef.current = null
+    stopRingtone()
+  }, [clearRingTimer, finishActive])
 
   const startCall = useCallback(async (conversationId: number, kind: CallKind, peerHint?: { peer?: PeerInfo; peerTitle?: string | null }): Promise<boolean> => {
     const fallback = t('messaging.callUnavailable', 'Appel indisponible.')
@@ -130,17 +161,18 @@ export default function CallProvider({ children }: { children: React.ReactNode }
           setActive((a) => (a?.callId === state.callId ? { ...a, peer: picked.peer, peerTitle: picked.peerTitle } : a))
         }).catch(() => { /* l'écran d'appel reste utilisable sans photo */ })
       }
-      // Sans réponse après 45 s : fin d'appel propre, comme WhatsApp.
+      // Sans réponse après le délai (45 s défaut) : « Sans réponse », comme WhatsApp.
       clearRingTimer()
+      clearEndedTimer()
       ringTimerRef.current = setTimeout(() => {
         if (activeRef.current?.callId === state.callId) endActiveLocally(true)
-      }, RING_TIMEOUT_MS)
+      }, getRingTimeoutMs())
       return true
     } catch (error) {
       toast.error(apiErrorMessage(error, fallback))
       return false
     }
-  }, [t, toast, user, clearRingTimer, endActiveLocally])
+  }, [t, toast, user, clearRingTimer, clearEndedTimer, endActiveLocally])
 
   const callUser = useCallback(async (userId: string, kind: CallKind): Promise<boolean> => {
     const fallback = t('messaging.callUnavailable', 'Appel indisponible.')
@@ -167,8 +199,10 @@ export default function CallProvider({ children }: { children: React.ReactNode }
   const answer = useCallback(async () => {
     const call = incomingRef.current
     if (!call) return
+    clearIncomingTimer()
     try {
       await api.post(`/api/calls/${call.callId}/accept`)
+      stopRingtone()
       setIncoming(null)
       incomingRef.current = null
       setActive({ ...call, peer: call.caller, ringing: false })
@@ -179,28 +213,32 @@ export default function CallProvider({ children }: { children: React.ReactNode }
       incomingRef.current = null
       stopRingtone()
     }
-  }, [t, toast])
+  }, [t, toast, clearIncomingTimer])
 
   const decline = useCallback(async () => {
     const call = incomingRef.current
     if (!call) return
+    clearIncomingTimer()
     setIncoming(null)
     incomingRef.current = null
     stopRingtone()
     try { await api.post(`/api/calls/${call.callId}/decline`) } catch { /* ignore */ }
-  }, [])
+  }, [clearIncomingTimer])
 
   const hangup = useCallback(async (seconds: number) => {
     const currentCall = activeRef.current
     clearRingTimer()
+    clearEndedTimer()
+    clearIncomingTimer()
     if (!currentCall) return
     try { await api.post(`/api/calls/${currentCall.callId}/end`) } catch { /* ignore */ }
     if (seconds > 0 && currentCall.conversationId) {
       window.dispatchEvent(new CustomEvent('medisecours-call-ended', { detail: { conversationId: currentCall.conversationId } }))
     }
+    stopRingtone()
     setActive(null)
     activeRef.current = null
-  }, [clearRingTimer])
+  }, [clearRingTimer, clearEndedTimer, clearIncomingTimer])
 
   useEffect(() => subscribeToMessages((p: any) => {
     if (p?._type === 'call.signal') {
@@ -211,6 +249,11 @@ export default function CallProvider({ children }: { children: React.ReactNode }
       if (isOffer && String(p.fromUserId ?? '') !== meId && p.roomName) {
         const callId = Number(p.callId)
         if (activeRef.current?.callId === callId || incomingRef.current?.callId === callId) return
+        // Occupé : déjà en appel ou une sonnerie entrante en cours.
+        if (activeRef.current || incomingRef.current) {
+          void api.post(`/api/calls/${callId}/signal`, { kind: 'busy' }).catch(() => {})
+          return
+        }
         const state: CallState = {
           callId,
           roomName: String(p.roomName),
@@ -224,6 +267,14 @@ export default function CallProvider({ children }: { children: React.ReactNode }
         // API), puis enrichissement avec le participant de la conversation.
         setIncoming(state)
         incomingRef.current = state
+        // Délai sans réponse côté destinataire : « manqué » (pas un refus).
+        clearIncomingTimer()
+        incomingTimerRef.current = setTimeout(() => {
+          if (incomingRef.current?.callId !== callId) return
+          setIncoming(null); incomingRef.current = null
+          stopRingtone()
+          void api.post(`/api/calls/${callId}/end`).catch(() => {})
+        }, getRingTimeoutMs())
         void api.get('/api/messaging/conversations').then((r) => {
           const items = r.data.items ?? []
           const conv = items.find((c: any) => String(c.id) === String(p.conversationId))
@@ -233,27 +284,55 @@ export default function CallProvider({ children }: { children: React.ReactNode }
           }
         }).catch(() => { /* l'appel entrant sonne déjà avec les données de signalisation */ })
       }
-      if (p.kind === 'answer' && p.roomName) {
+      if (p.kind === 'answer') {
         clearRingTimer()
         stopRingtone()
-        setActive((a) => a ? { ...a, roomName: String(p.roomName), ringing: false } : a)
+        if (incomingRef.current && Number(p.callId) === incomingRef.current.callId) {
+          // Un autre participant de groupe a décroché : plus de sonnerie.
+          clearIncomingTimer()
+          setIncoming(null); incomingRef.current = null
+        }
+        if (p.roomName) {
+          setActive((a) => {
+            if (!a) return a
+            const next = { ...a, roomName: String(p.roomName), ringing: false }
+            activeRef.current = next
+            return next
+          })
+        }
       }
       if (p.kind === 'decline') {
-        // Appel de groupe refusé par un participant : arrête la sonnerie sortante.
-        clearRingTimer()
-        stopRingtone()
-        setActive(null)
-        activeRef.current = null
+        if (activeRef.current?.peerTitle) {
+          // Groupe : un participant refuse, les autres continuent de sonner.
+          toast.error(t('messaging.callsPage.declinedBy', 'Appel refusé par un participant.'))
+        } else {
+          finishActive('refused')
+        }
       }
-      if (p.kind === 'hangup') { clearRingTimer(); setActive(null); setIncoming(null); activeRef.current = null; incomingRef.current = null }
+      if (p.kind === 'busy') finishActive('busy')
+      if (p.kind === 'cancel') {
+        if (incomingRef.current && Number(p.callId) === incomingRef.current.callId) {
+          clearIncomingTimer(); setIncoming(null); incomingRef.current = null; stopRingtone()
+        } else finishActive('ended')
+      }
+      if (p.kind === 'hangup') { clearRingTimer(); clearIncomingTimer(); clearEndedTimer(); stopRingtone(); setActive(null); setIncoming(null); activeRef.current = null; incomingRef.current = null }
     }
     if (p?._type === 'call.ended') {
-      clearRingTimer()
+      clearIncomingTimer()
       stopRingtone()
-      setActive(null); setIncoming(null)
-      activeRef.current = null; incomingRef.current = null
+      if (incomingRef.current) { setIncoming(null); incomingRef.current = null }
+      const cur = activeRef.current
+      if (cur && !cur.endedReason) {
+        if (p.issue === 'REFUSE') finishActive('refused')
+        else if (cur.ringing) finishActive('noAnswer')
+        else { clearRingTimer(); setActive(null); activeRef.current = null }
+      }
     }
-  }), [meId, subscribeToMessages, clearRingTimer])
+  }), [meId, subscribeToMessages, clearRingTimer, clearIncomingTimer, clearEndedTimer, finishActive, t, toast])
+
+  useEffect(() => () => {
+    clearRingTimer(); clearIncomingTimer(); clearEndedTimer(); stopRingtone()
+  }, [clearRingTimer, clearIncomingTimer, clearEndedTimer])
 
   const value = useMemo(() => ({ startCall, callUser, activeCall: active }), [startCall, callUser, active])
 
@@ -263,7 +342,7 @@ export default function CallProvider({ children }: { children: React.ReactNode }
       {active && (
         <CallModal roomName={active.roomName} displayName={`${user?.prenom ?? ''} ${user?.nom ?? ''}`.trim() || 'MediSecours+'}
           email={user?.email ?? undefined} kind={active.kind} ringing={Boolean(active.ringing)}
-          peer={active.peer ?? null} peerTitle={active.peerTitle ?? null} onEnded={hangup} />
+          peer={active.peer ?? null} peerTitle={active.peerTitle ?? null} endedReason={active.endedReason ?? null} onEnded={hangup} />
       )}
       {incoming && <IncomingCallModal caller={incoming.caller} kind={incoming.kind} onAnswer={answer} onDecline={decline} />}
     </Ctx.Provider>

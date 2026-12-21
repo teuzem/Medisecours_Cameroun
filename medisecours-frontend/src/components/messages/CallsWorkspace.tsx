@@ -8,11 +8,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import { Reorder } from 'framer-motion'
+import { Reorder, useDragControls } from 'framer-motion'
 import {
-  ArrowLeft, Bell, Check, GripVertical, Link2, Lock, MessageCircle, MoreVertical, Pencil, Phone,
-  PhoneIncoming, PhoneMissed, PhoneOutgoing, Plus, Search, UserPlus, UserRound, UsersRound, Video, X,
+  ArrowLeft, Bell, Check, Link2, Lock, MessageCircle, Pencil,
+  Plus, Search, Trash2, UserRound, UsersRound, X,
 } from 'lucide-react'
+import { WhatsAppMoreDotsIcon, WhatsAppPhoneIcon, WhatsAppPhoneIncomingIcon, WhatsAppPhoneMissedIcon, WhatsAppPhoneOutgoingIcon, WhatsAppPhonePlusIcon, WhatsAppReorderHandleIcon, WhatsAppVideoIcon } from './CallIcons'
+import { getCallSoundSettings, setCallSoundSettings, type CallSoundSettings } from './callSounds'
 import { useAuth } from '@/hooks/useAuth'
 import { destinationForUser } from '@/lib/auth-routing'
 import api from '@/api/axios'
@@ -88,7 +90,7 @@ function CallIllustration() {
     <div className={styles.illustration} aria-hidden="true">
       <div className={styles.screen}>
         <div className={styles.greenPanel}><span /><span /><span /></div>
-        <div className={styles.creamPanel}><Phone size={42} fill="#00a884" stroke="#111b21" strokeWidth={1.6} /></div>
+        <div className={styles.creamPanel}><WhatsAppPhoneIcon size={42} color="#00a884" /></div>
       </div>
       <div className={styles.laptopBase} />
     </div>
@@ -96,19 +98,60 @@ function CallIllustration() {
 }
 
 function PhonePlusIcon() {
-  return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z" />
-      <path d="M18 2v6M15 5h6" />
-    </svg>
-  )
+  return <WhatsAppPhonePlusIcon size={26} />
 }
 
+const HIDDEN_CALLS_KEY = 'ms_hidden_call_ids'
+function loadHiddenCalls(): number[] {
+  try { return JSON.parse(window.localStorage.getItem(HIDDEN_CALLS_KEY) ?? '[]') as number[] } catch { return [] }
+}
+function saveHiddenCalls(ids: number[]) {
+  try { window.localStorage.setItem(HIDDEN_CALLS_KEY, JSON.stringify(ids)) } catch { /* stockage indisponible */ }
+}
+
+function formatCallTime(iso: string, locale: string): string {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return ''
+  const now = new Date()
+  const sameDay = date.toDateString() === now.toDateString()
+  if (sameDay) return new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(date)
+  const diffDays = Math.floor((new Date(now.toDateString()).getTime() - new Date(date.toDateString()).getTime()) / 86_400_000)
+  if (diffDays >= 1 && diffDays < 7) return new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(date)
+  return new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date)
+}
+
+function formatDurationLabel(totalSeconds: number): string {
+  const m = Math.floor(totalSeconds / 60); const s = totalSeconds % 60
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+}
+
+type CallGroup = { key: string; representative: CallItem; items: CallItem[] }
+
 function DotsIcon() {
+  return <WhatsAppMoreDotsIcon size={24} color="#111b21" />
+}
+
+/** Ligne de favori en mode édition : glisser par la poignée « = », retirer par ✕. */
+function FavoriteEditRow({ favorite, onRemove }: { favorite: Favorite; onRemove: (id: string) => void }) {
+  const dragControls = useDragControls()
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      {[4, 12, 20].map((y) => [4, 12, 20].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.6" />))}
-    </svg>
+    <Reorder.Item value={favorite} dragListener={false} dragControls={dragControls} style={{ listStyle: 'none' }}>
+      <div className={styles.row}>
+        <span
+          className={styles.dragHandle}
+          onPointerDown={(e) => dragControls.start(e)}
+          title="Réordonner"
+          aria-label="Réordonner"
+          role="button"
+          tabIndex={0}
+        >
+          <WhatsAppReorderHandleIcon size={20} color="#111b21" />
+        </span>
+        <UserAvatar user={favorite as any} size={50} className={styles.avatar} />
+        <span className={styles.rowName}>{favorite.displayName || favorite.telephone}</span>
+        <button className={styles.removeButton} title="Retirer" aria-label="Retirer des favoris" onClick={() => onRemove(favorite.id)}><X size={20} /></button>
+      </div>
+    </Reorder.Item>
   )
 }
 
@@ -122,7 +165,7 @@ export default function CallsWorkspace({ role, onClose, notify }: {
   const { t } = useTranslation()
   const { user } = useAuth()
   const toast = useToast()
-  const { startCall, callUser } = useCalls()
+  const { startCall, callUser, activeCall } = useCalls()
   const [view, setView] = useState<View>('history')
   const [query, setQuery] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
@@ -134,6 +177,12 @@ export default function CallsWorkspace({ role, onClose, notify }: {
   const [contacts, setContacts] = useState<Contact[]>([])
   const [dialValue, setDialValue] = useState('')
   const [loading, setLoading] = useState(true)
+  const [sheetGroup, setSheetGroup] = useState<CallGroup | null>(null)
+  const [confirmClear, setConfirmClear] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [soundSettings, setSoundSettings] = useState<CallSoundSettings>({ ringtone: true, vibration: true })
+  const [hiddenIds, setHiddenIds] = useState<number[]>([])
+
   const newCallScrollRef = useRef<HTMLDivElement>(null)
   const loadedRef = useRef(false)
   const dashboardHref = user ? destinationForUser(user) : `/${role}`
@@ -154,7 +203,9 @@ export default function CallsWorkspace({ role, onClose, notify }: {
       const favs = Array.isArray(settings.data?.callFavorites) ? settings.data.callFavorites : []
       setFavorites(favs)
       setDraftFavorites(favs)
-      setCalls(history.data?.items ?? [])
+      const hidden = loadHiddenCalls()
+      setHiddenIds(hidden)
+      setCalls((history.data?.items ?? []).filter((c: CallItem) => !hidden.includes(c.id)))
       setContacts(directory.data?.items ?? [])
     } catch {
       notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error')
@@ -166,8 +217,37 @@ export default function CallsWorkspace({ role, onClose, notify }: {
   useEffect(() => {
     if (loadedRef.current) return
     loadedRef.current = true
+    setSoundSettings(getCallSoundSettings())
     void Promise.resolve().then(load)
   }, [load])
+
+  // Recharger l'historique quand un appel lancé depuis cet écran se termine.
+  const prevActiveRef = useRef<unknown>(null)
+  useEffect(() => {
+    if (prevActiveRef.current && !activeCall) void load()
+    prevActiveRef.current = activeCall
+  }, [activeCall, load])
+
+  const deleteCalls = useCallback((ids: number[]) => {
+    setCalls((current) => current.filter((c) => !ids.includes(c.id)))
+    setHiddenIds((current) => {
+      const next = Array.from(new Set([...current, ...ids]))
+      saveHiddenCalls(next)
+      return next
+    })
+    setSheetGroup(null)
+  }, [])
+
+  const clearHistory = useCallback(() => {
+    setCalls((current) => {
+      const ids = current.map((c) => c.id)
+      setHiddenIds((prev) => { const next = Array.from(new Set([...prev, ...ids])); saveHiddenCalls(next); return next })
+      return []
+    })
+    setConfirmClear(false)
+    setMenuOpen(false)
+    toast.success(t('messaging.callsPage.historyCleared'))
+  }, [t, toast])
 
   const saveFavorites = useCallback(async (next: Favorite[]) => {
     setFavorites(next)
@@ -218,6 +298,19 @@ export default function CallsWorkspace({ role, onClose, notify }: {
     return calls.filter((c) => !needle || `${labelOf(c.peer)} ${c.peer?.telephone ?? ''}`.toLowerCase().includes(needle))
   }, [calls, query])
 
+  const groupedCalls = useMemo<CallGroup[]>(() => {
+    const map = new Map<string, CallGroup>()
+    const order: CallGroup[] = []
+    for (const item of filteredCalls) {
+      const day = item.createdAt ? item.createdAt.slice(0, 10) : 'unknown'
+      const key = `${item.peer?.id ?? labelOf(item.peer)}|${day}`
+      const existing = map.get(key)
+      if (existing) existing.items.push(item)
+      else { const g: CallGroup = { key, representative: item, items: [item] }; map.set(key, g); order.push(g) }
+    }
+    return order
+  }, [filteredCalls])
+
   const groupedContacts = useMemo(() => {
     const needle = query.trim().toLowerCase()
     const list = contacts.filter((c) => !needle || `${labelOf(c)} ${c.telephone ?? ''}`.toLowerCase().includes(needle))
@@ -267,14 +360,29 @@ export default function CallsWorkspace({ role, onClose, notify }: {
             <div className={styles.header}>
               <h1 className={styles.headerTitle}>{t('messaging.callsPage.title')}</h1>
               <div style={{ position: 'relative' }}>
-                <button className={styles.iconButton} onClick={() => setMenuOpen((v) => !v)} title={t('messaging.callsPage.more')}><MoreVertical size={20} /></button>
+                <button className={styles.iconButton} onClick={() => setMenuOpen((v) => !v)} title={t('messaging.callsPage.more')} aria-label={t('messaging.callsPage.more')}><WhatsAppMoreDotsIcon size={22} color="#111b21" /></button>
                 {menuOpen && (
                   <div style={{ position: 'absolute', top: 40, right: 0, zIndex: 20, width: 220, background: '#fff', borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,.15)', padding: 6 }}>
                     <button className={styles.match} onClick={() => { setMenuOpen(false); setDraftFavorites(favorites); setView('favoritesEdit') }}>
                       <Pencil size={16} /> {t('messaging.callsPage.editFavorites')}
                     </button>
                     <button className={styles.match} onClick={() => { setMenuOpen(false); setDialValue(''); setView('dialpad') }}>
-                      <Phone size={16} /> {t('messaging.callsPage.callNumber')}
+                      <WhatsAppPhoneIcon size={16} /> {t('messaging.callsPage.callNumber')}
+                    </button>
+                    <button className={styles.match} onClick={() => { setConfirmClear(true) }}>
+                      <Trash2 size={16} /> {t('messaging.callsPage.clearHistory')}
+                    </button>
+                    {confirmClear && (
+                      <div style={{ padding: '6px 10px 8px', fontSize: 13, color: '#111b21' }}>
+                        <div>{t('messaging.callsPage.clearHistoryConfirm')}</div>
+                        <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                          <button className={styles.seeAll} onClick={() => setConfirmClear(false)}>{t('messaging.cancel', 'Annuler')}</button>
+                          <button className={styles.seeAll} style={{ color: '#e11d48' }} onClick={clearHistory}>{t('messaging.delete', 'Effacer')}</button>
+                        </div>
+                      </div>
+                    )}
+                    <button className={styles.match} onClick={() => { setMenuOpen(false); setSoundSettings(getCallSoundSettings()); setSettingsOpen(true) }}>
+                      <Bell size={16} /> {t('messaging.callsPage.callSettings')}
                     </button>
                     <button className={styles.match} onClick={() => { setMenuOpen(false); onClose() }}>
                       <ArrowLeft size={16} /> {t('messaging.callsPage.backToChats')}
@@ -291,43 +399,48 @@ export default function CallsWorkspace({ role, onClose, notify }: {
             <div className={styles.scroll}>
               <div className={styles.sectionRow}>
                 <h3 className={styles.sectionTitle}>{t('messaging.callsPage.favorites')}</h3>
-                <button className={styles.seeAll} onClick={() => { setDraftFavorites(favorites); setView('favorites') }}>{t('messaging.callsPage.seeAll')}</button>
+                {favorites.length > 0 && (
+                  <button className={styles.seeAll} onClick={() => { setDraftFavorites(favorites); setView('favorites') }}>{t('messaging.callsPage.seeAll')}</button>
+                )}
               </div>
               {loading && <p className={styles.emptyList}>{t('messaging.settings.loading')}</p>}
               {!loading && filteredFavorites.length === 0 && <p className={styles.emptyList}>{t('messaging.callsPage.noFavorites')}</p>}
-              {filteredFavorites.map((favorite) => (
+              {filteredFavorites.slice(0, 3).map((favorite) => (
                 <div className={styles.row} key={favorite.id}>
                   <UserAvatar user={favorite as any} size={50} className={styles.avatar} />
                   <span className={styles.rowName}>{favorite.displayName || favorite.telephone}</span>
-                  <span className={styles.callActions}>
-                    <button className={styles.callIcon} title={t('messaging.videoCall')} onClick={() => void callContact(favorite, 'VIDEO')}><Video size={20} /></button>
-                    <button className={styles.callIcon} title={t('messaging.call')} onClick={() => void callContact(favorite, 'AUDIO')}><Phone size={19} /></button>
-                  </span>
+                  {favorite.type !== 'COMMUNAUTE' && (
+                    <span className={styles.callActions}>
+                      <button className={styles.callIcon} title={t('messaging.videoCall')} onClick={() => void callContact(favorite, 'VIDEO')}><WhatsAppVideoIcon size={22} /></button>
+                      <button className={styles.callIcon} title={t('messaging.call')} onClick={() => void callContact(favorite, 'AUDIO')}><WhatsAppPhoneIcon size={20} /></button>
+                    </span>
+                  )}
                 </div>
               ))}
               <div className={styles.sectionRow}>
                 <h3 className={styles.sectionTitle}>{t('messaging.callsPage.recents')}</h3>
               </div>
               {!loading && filteredCalls.length === 0 && <p className={styles.emptyList}>{t('messaging.callsPage.noRecents')}</p>}
-              {filteredCalls.map((item) => (
-                <div className={styles.row} key={item.id}>
-                  <UserAvatar user={item.peer as any} size={50} className={styles.avatar} />
-                  <div className={styles.rowBody}>
-                    <div className={styles.rowName}>{labelOf(item.peer)}</div>
-                    <div className={styles.rowMeta}>
-                      {item.missed ? <PhoneMissed size={14} className={styles.missed} /> : item.direction === 'IN' ? <PhoneIncoming size={14} /> : <PhoneOutgoing size={14} />}
-                      <span className={item.missed ? styles.missed : undefined}>
-                        {item.missed ? t('messaging.callsPage.missed') : item.direction === 'IN' ? t('messaging.callsPage.incoming') : t('messaging.callsPage.outgoing')}
-                      </span>
+              {groupedCalls.map((group) => {
+                const item = group.representative
+                return (
+                  <div className={styles.row} key={group.key} role="button" tabIndex={0}
+                    onClick={() => setSheetGroup(group)}
+                    onContextMenu={(e) => { e.preventDefault(); deleteCalls(group.items.map((i) => i.id)) }}>
+                    <UserAvatar user={item.peer as any} size={50} className={styles.avatar} />
+                    <div className={styles.rowBody}>
+                      <div className={styles.rowName}>{labelOf(item.peer)}{group.items.length > 1 ? ` (${group.items.length})` : ''}</div>
+                      <div className={styles.rowMeta}>
+                        {item.missed ? <WhatsAppPhoneMissedIcon size={15} /> : item.direction === 'IN' ? <WhatsAppPhoneIncomingIcon size={15} color="#54656f" /> : <WhatsAppPhoneOutgoingIcon size={15} color="#54656f" />}
+                        <span className={item.missed ? styles.missed : undefined}>
+                          {item.missed ? t('messaging.callsPage.missed') : item.direction === 'IN' ? t('messaging.callsPage.incoming') : t('messaging.callsPage.outgoing')}
+                        </span>
+                      </div>
                     </div>
+                    <span className={styles.rowTime}>{formatCallTime(item.createdAt, document.documentElement.lang || 'fr-FR')}</span>
                   </div>
-                  <span className={styles.rowTime}>{new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(new Date(item.createdAt))}</span>
-                  <span className={styles.callActions}>
-                    <button className={styles.callIcon} title={t('messaging.videoCall')} onClick={() => void callRecent(item, 'VIDEO')}><Video size={19} /></button>
-                    <button className={styles.callIcon} title={t('messaging.call')} onClick={() => void callRecent(item, 'AUDIO')}><Phone size={18} /></button>
-                  </span>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </>
         )}
@@ -346,10 +459,12 @@ export default function CallsWorkspace({ role, onClose, notify }: {
                 <div className={styles.row} key={favorite.id}>
                   <UserAvatar user={favorite as any} size={50} className={styles.avatar} />
                   <span className={styles.rowName}>{favorite.displayName || favorite.telephone}</span>
-                  <span className={styles.callActions}>
-                    <button className={styles.callIcon} title={t('messaging.videoCall')} onClick={() => void callContact(favorite, 'VIDEO')}><Video size={20} /></button>
-                    <button className={styles.callIcon} title={t('messaging.call')} onClick={() => void callContact(favorite, 'AUDIO')}><Phone size={19} /></button>
-                  </span>
+                  {favorite.type !== 'COMMUNAUTE' && (
+                    <span className={styles.callActions}>
+                      <button className={styles.callIcon} title={t('messaging.videoCall')} onClick={() => void callContact(favorite, 'VIDEO')}><WhatsAppVideoIcon size={22} /></button>
+                      <button className={styles.callIcon} title={t('messaging.call')} onClick={() => void callContact(favorite, 'AUDIO')}><WhatsAppPhoneIcon size={20} /></button>
+                    </span>
+                  )}
                 </div>
               ))}
             </div>
@@ -362,16 +477,14 @@ export default function CallsWorkspace({ role, onClose, notify }: {
               <button className={styles.iconButton} title={t('messaging.callsPage.saveFavorites')} onClick={() => { void saveFavorites(draftFavorites); setView('favorites') }}><Check size={23} /></button>
             ), () => setView('favorites'))}
             <div className={styles.scroll}>
+              {draftFavorites.length === 0 && <p className={styles.emptyList}>{t('messaging.callsPage.noFavorites')}</p>}
               <Reorder.Group axis="y" values={draftFavorites} onReorder={setDraftFavorites} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                 {draftFavorites.map((favorite) => (
-                  <Reorder.Item value={favorite} key={favorite.id} style={{ listStyle: 'none' }}>
-                    <div className={styles.row}>
-                      <span className={styles.dragHandle}><GripVertical size={20} /></span>
-                      <UserAvatar user={favorite as any} size={50} className={styles.avatar} />
-                      <span className={styles.rowName}>{favorite.displayName || favorite.telephone}</span>
-                      <button className={styles.removeButton} title={t('messaging.callsPage.removeFavorite')} onClick={() => setDraftFavorites((current) => current.filter((f) => f.id !== favorite.id))}><X size={20} /></button>
-                    </div>
-                  </Reorder.Item>
+                  <FavoriteEditRow
+                    key={favorite.id}
+                    favorite={favorite}
+                    onRemove={(id) => setDraftFavorites((current) => current.filter((f) => f.id !== id))}
+                  />
                 ))}
               </Reorder.Group>
             </div>
@@ -403,8 +516,8 @@ export default function CallsWorkspace({ role, onClose, notify }: {
                     <div className={styles.newCallRow} key={contact.id}>
                       <UserAvatar user={contact as any} size={48} />
                       <span className={styles.newCallName}>{labelOf(contact)}</span>
-                      <button className={styles.callIcon} title={t('messaging.videoCall')} onClick={() => void callContact(contact, 'VIDEO')}><Video size={20} /></button>
-                      <button className={styles.callIcon} title={t('messaging.call')} onClick={() => void callContact(contact, 'AUDIO')}><Phone size={19} /></button>
+                      <button className={styles.callIcon} title={t('messaging.videoCall')} onClick={() => void callContact(contact, 'VIDEO')}><WhatsAppVideoIcon size={22} /></button>
+                      <button className={styles.callIcon} title={t('messaging.call')} onClick={() => void callContact(contact, 'AUDIO')}><WhatsAppPhoneIcon size={20} /></button>
                     </div>
                   ))}
                 </div>
@@ -434,7 +547,7 @@ export default function CallsWorkspace({ role, onClose, notify }: {
                 <button className={styles.match} key={contact.id} onClick={() => void callContact(contact, 'AUDIO')}>
                   <UserAvatar user={contact as any} size={36} className={styles.avatar} />
                   <span style={{ flex: 1, fontSize: 14 }}>{labelOf(contact)}</span>
-                  <Phone size={17} color="#00a884" />
+                  <WhatsAppPhoneIcon size={18} color="#00a884" />
                 </button>
               ))}
               {dialValue.length >= 8 && dialMatches.length === 0 && <p className={styles.notice}>{t('messaging.callsPage.unknownNumber')}</p>}
@@ -452,7 +565,7 @@ export default function CallsWorkspace({ role, onClose, notify }: {
               </div>
               {dialMatches.length > 0 && (
                 <div className={styles.dialCall}>
-                  <button className={styles.greenButton} title={t('messaging.callsPage.callNumber')} onClick={() => void callContact(dialMatches[0], 'AUDIO')}><Phone size={22} /></button>
+                  <button className={styles.greenButton} title={t('messaging.callsPage.callNumber')} onClick={() => void callContact(dialMatches[0], 'AUDIO')}><WhatsAppPhoneIcon size={22} /></button>
                 </div>
               )}
             </div>
@@ -500,6 +613,57 @@ export default function CallsWorkspace({ role, onClose, notify }: {
         </div>
         <div className={styles.privacy}><Lock size={15} /> {t('messaging.callsPage.encrypted')}</div>
       </section>
+
+      {sheetGroup && (
+        <div className={styles.sheetBackdrop} onClick={() => setSheetGroup(null)}>
+          <div className={styles.sheet} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+            <div className={styles.sheetHead}>
+              <UserAvatar user={sheetGroup.representative.peer as any} size={48} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div className={styles.sheetName}>{labelOf(sheetGroup.representative.peer)}{sheetGroup.items.length > 1 ? ` (${sheetGroup.items.length})` : ''}</div>
+                <div className={styles.sheetMeta}>
+                  {sheetGroup.representative.missed ? t('messaging.callsPage.missed') : sheetGroup.representative.direction === 'IN' ? t('messaging.callsPage.incoming') : t('messaging.callsPage.outgoing')}
+                  {' · '}{new Intl.DateTimeFormat(document.documentElement.lang || 'fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(sheetGroup.representative.createdAt))}
+                  {sheetGroup.representative.duree > 0 ? ` · ${formatDurationLabel(sheetGroup.representative.duree)}` : ''}
+                </div>
+              </div>
+              <button className={styles.iconButton} onClick={() => setSheetGroup(null)}><X size={20} /></button>
+            </div>
+            <button className={styles.sheetAction} onClick={() => { const item = sheetGroup.representative; setSheetGroup(null); void callRecent(item, 'AUDIO') }}>
+              <WhatsAppPhoneIcon size={20} color="#00a884" /> {t('messaging.callsPage.voiceCall')}
+            </button>
+            <button className={styles.sheetAction} onClick={() => { const item = sheetGroup.representative; setSheetGroup(null); void callRecent(item, 'VIDEO') }}>
+              <WhatsAppVideoIcon size={22} color="#00a884" /> {t('messaging.callsPage.videoCall')}
+            </button>
+            <button className={styles.sheetAction} style={{ color: '#e11d48' }} onClick={() => deleteCalls(sheetGroup.items.map((i) => i.id))}>
+              <Trash2 size={18} /> {t('messaging.callsPage.deleteFromHistory')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {settingsOpen && (
+        <div className={styles.sheetBackdrop} onClick={() => setSettingsOpen(false)}>
+          <div className={styles.sheet} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+            <div className={styles.sheetHead}>
+              <h3 style={{ margin: 0, fontSize: 18, flex: 1 }}>{t('messaging.callsPage.callSettings')}</h3>
+              <button className={styles.iconButton} onClick={() => setSettingsOpen(false)}><X size={20} /></button>
+            </div>
+            <div className={styles.settingRow}>
+              <span>{t('messaging.callsPage.ringtone')}</span>
+              <button role="switch" aria-checked={soundSettings.ringtone} className={styles.switch}
+                data-on={soundSettings.ringtone ? 'true' : 'false'}
+                onClick={() => setSoundSettings(setCallSoundSettings({ ringtone: !soundSettings.ringtone }))}><span /></button>
+            </div>
+            <div className={styles.settingRow}>
+              <span>{t('messaging.callsPage.vibration')}</span>
+              <button role="switch" aria-checked={soundSettings.vibration} className={styles.switch}
+                data-on={soundSettings.vibration ? 'true' : 'false'}
+                onClick={() => setSoundSettings(setCallSoundSettings({ vibration: !soundSettings.vibration }))}><span /></button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {pickerMode && (
         <NewConversationModal

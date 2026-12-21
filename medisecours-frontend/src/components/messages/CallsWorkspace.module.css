@@ -9,21 +9,23 @@
 .greenButton:hover { background: #019369; }
 .smallGreen { width: 40px; height: 40px; font-size: 13px; }
 
-.searchRow { display: flex; align-items: center; gap: 10px; margin: 0 18px 14px; background: #f0f2f5; border-radius: 10px; padding: 11px 14px; flex-shrink: 0; }
+.searchRow { display: flex; align-items: center; gap: 12px; margin: 0 18px 14px; background: #f0f2f5; border-radius: 24px; padding: 10px 16px; flex-shrink: 0; }
 .searchInput { border: none; outline: none; background: transparent; flex: 1; min-width: 0; font-size: 14px; color: #111b21; }
 .searchInput::placeholder { color: #8696a0; }
 
 .scroll { flex: 1; min-height: 0; overflow-y: auto; }
 .sectionRow { display: flex; align-items: center; justify-content: space-between; padding: 12px 22px 8px; }
-.sectionTitle { margin: 0; font-size: 14px; font-weight: 700; color: #111b21; }
-.seeAll { border: 1px solid #d9dee1; border-radius: 18px; background: #fff; color: #00a884; font-size: 12.5px; font-weight: 600; padding: 6px 14px; cursor: pointer; }
+.sectionTitle { margin: 0; font-size: 15px; font-weight: 700; color: #111b21; }
+.seeAll { border: 1px solid #d1d7db; border-radius: 18px; background: #fff; color: #00a884; font-size: 13px; font-weight: 600; padding: 6px 16px; cursor: pointer; }
 .seeAll:hover { background: #f0faf7; }
 
 .row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 22px; border: none; background: transparent; text-align: left; cursor: pointer; }
 .row:hover { background: #f5f6f6; }
 .avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #f9d6df; display: flex; align-items: center; justify-content: center; color: #b4236f; font-weight: 700; }
 .rowBody { flex: 1; min-width: 0; }
-.rowName { font-size: 16px; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Le nom occupe tout l’espace libre : icônes d’appel, heure et croix
+   restent collées au bord droit, comme WhatsApp. */
+.rowName { flex: 1 1 auto; min-width: 0; font-size: 16px; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rowMeta { margin-top: 2px; font-size: 12.5px; color: #667781; display: flex; align-items: center; gap: 5px; }
 .missed { color: #e11d48; font-weight: 600; }
 .rowTime { font-size: 12px; color: #8696a0; flex-shrink: 0; }
@@ -53,9 +55,12 @@
 
 .backRow { display: flex; align-items: center; gap: 18px; padding: 18px 20px 14px; flex-shrink: 0; }
 .backTitle { margin: 0; font-size: 19px; font-weight: 600; color: #111b21; flex: 1; }
-.dragHandle { width: 28px; display: flex; align-items: center; justify-content: center; color: #8696a0; cursor: grab; }
-.removeButton { width: 34px; height: 34px; border: none; border-radius: 50%; background: transparent; color: #54656f; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
-.removeButton:hover { background: #f0f2f5; color: #e11d48; }
+/* Édition des favoris fidèle : poignée « = » à gauche, croix à droite. */
+.dragHandle { width: 30px; height: 34px; display: flex; align-items: center; justify-content: center; color: #111b21; cursor: grab; touch-action: none; border-radius: 8px; }
+.dragHandle:hover { background: #f0f2f5; }
+.dragHandle:active { cursor: grabbing; }
+.removeButton { width: 34px; height: 34px; border: none; border-radius: 50%; background: transparent; color: #111b21; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+.removeButton:hover { background: #f0f2f5; }
 
 .newCallSearch { display: flex; align-items: center; gap: 10px; margin: 0 20px 18px; border-bottom: 1px solid #e9edef; padding: 8px 0; flex-shrink: 0; }
 .newCallSearch input { flex: 1; min-width: 0; border: none; outline: none; font-size: 15px; color: #111b21; background: transparent; }
@@ -84,8 +89,30 @@
 .match:hover { background: #f5f6f6; }
 .notice { color: #b42318; font-size: 12.5px; text-align: center; margin-top: 8px; }
 
+.sheetBackdrop { position: fixed; inset: 0; z-index: 60; background: rgba(11,20,26,.45); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: #fff; width: min(480px, 100%); border-radius: 18px 18px 0 0; padding: 18px 20px calc(18px + env(safe-area-inset-bottom)); max-height: 85vh; overflow-y: auto; }
+.sheetHead { display: flex; align-items: center; gap: 14px; padding-bottom: 12px; }
+.sheetName { font-size: 17px; font-weight: 600; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sheetMeta { font-size: 13px; color: #667781; margin-top: 2px; }
+.sheetAction { display: flex; align-items: center; gap: 14px; width: 100%; padding: 13px 6px; border: none; border-top: 1px solid #e9edef; background: transparent; font-size: 15px; color: #111b21; cursor: pointer; text-align: left; }
+.sheetAction:hover { background: #f5f6f6; }
+.settingRow { display: flex; align-items: center; justify-content: space-between; padding: 14px 2px; border-top: 1px solid #e9edef; font-size: 15px; color: #111b21; }
+.switch { width: 46px; height: 26px; border-radius: 13px; border: none; background: #cfd4d6; position: relative; cursor: pointer; flex-shrink: 0; }
+.switch span { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s ease; }
+.switch[data-on="true"] { background: #00a884; }
+.switch[data-on="true"] span { left: 23px; }
+
+/* Tablette / mobile : un seul panneau pleine largeur (l’ancienne règle
+   « grid-column: 1 » écrasait la largeur et comprimait tout dans la première
+   colonne de 64px). La barre latérale reste visible au-dessus de 700px. */
 @media (max-width: 900px) {
-  .workspace { grid-column: 1 !important; grid-template-columns: 1fr; }
+  .workspace { grid-template-columns: 1fr; }
   .rightPane { display: none; }
   .listPane { border-right: none; }
+}
+@media (min-width: 701px) and (max-width: 900px) {
+  .workspace { grid-column: 2 / -1 !important; }
+}
+@media (max-width: 700px) {
+  .workspace { grid-column: 1 / -1 !important; }
 }

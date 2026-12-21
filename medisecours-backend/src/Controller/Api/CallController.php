@@ -74,6 +74,7 @@ class CallController extends AbstractController
                 'conversationId' => $call->getConversation()?->getId(),
                 'kind' => $call->getKind(),
                 'statut' => $call->getStatut(),
+                'issue' => $call->getIssue(),
                 'direction' => $incoming ? 'IN' : 'OUT',
                 'missed' => $call->getStartedAt() === null && in_array($call->getStatut(), [Call::STATUT_SONNERIE, Call::STATUT_REFUSE, Call::STATUT_MANQUE], true),
                 'duree' => $call->getDureeSecondes(),
@@ -210,7 +211,7 @@ class CallController extends AbstractController
         }
         $data = $request->toArray();
         $kind = (string) ($data['kind'] ?? '');
-        if (!in_array($kind, ['offer', 'answer', 'ice', 'hangup'], true)) {
+        if (!in_array($kind, ['offer', 'answer', 'ice', 'hangup', 'busy', 'cancel', 'decline'], true)) {
             throw new BadRequestHttpException('Type de signal inconnu.');
         }
         $target = (string) $user->getId() === (string) $call->getCaller()?->getId() ? $call->getCallee() : $call->getCaller();
@@ -242,9 +243,10 @@ class CallController extends AbstractController
         }
         $call->setStatut(Call::STATUT_EN_COURS);
         $this->em->flush();
-        $caller = $call->getCaller();
-        if ($caller instanceof User) {
-            $this->signal($call, $user, $caller, 'answer', [
+        // Prévenir tous les autres participants : plus de sonnerie chez eux.
+        foreach ($this->callParticipants($call) as $participant) {
+            if ((string) $participant->getId() === (string) $user->getId()) continue;
+            $this->signal($call, $user, $participant, 'answer', [
                 'callId' => $call->getId(),
                 'roomName' => $call->getRoomName(),
             ]);
@@ -323,8 +325,13 @@ class CallController extends AbstractController
 
     private function end(Call $call, string $issue): void
     {
+        // Idempotent : un second /end (timeout des deux côtés, offre tardive…)
+        // ne doit ni réécrire le statut ni dupliquer le message d'appel.
+        if ($call->getEndedAt() !== null) {
+            return;
+        }
         $now = new \DateTimeImmutable();
-        $call->setStatut($issue === 'REFUSE' ? Call::STATUT_REFUSE : Call::STATUT_TERMINE)
+        $call->setStatut($issue === 'REFUSE' ? Call::STATUT_REFUSE : ($call->getStartedAt() === null ? Call::STATUT_MANQUE : Call::STATUT_TERMINE))
             ->setIssue($issue)
             ->setEndedAt($now);
         if ($call->getStartedAt() !== null) {
@@ -402,7 +409,7 @@ class CallController extends AbstractController
         if ($policy === null) {
             return true;
         }
-        $now = new \DateTimeImmutable('Africa/Doula');
+        $now = new \DateTimeImmutable('Africa/Douala');
         $time = $now->format('H:i');
         $day = strtoupper(substr($now->format('D'), 0, 3));
         $map = ['MON' => 'LUN', 'TUE' => 'MAR', 'WED' => 'MER', 'THU' => 'JEU', 'FRI' => 'VEN', 'SAT' => 'SAM', 'SUN' => 'DIM'];

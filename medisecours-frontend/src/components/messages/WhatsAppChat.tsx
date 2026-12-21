@@ -42,6 +42,7 @@ import FormatToolbar from './FormatToolbar'
 import FormattedText from './FormattedText'
 import VideoPlayer from './VideoPlayer'
 import WhatsAppChatIcon from './WhatsAppChatIcon'
+import { WhatsAppPhoneIcon, WhatsAppPhoneMissedIcon, WhatsAppVideoIcon } from './CallIcons'
 
 /** Icône « Transférer » WhatsApp : une flèche courbée, deux têtes collées à sa pointe. */
 function WhatsAppForwardIcon({ size = 15 }: { size?: number }) {
@@ -1831,8 +1832,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           {m.typeMessage === 'APPEL' && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 180 }}>
               {String(m.payload?.statut ?? '') === 'MANQUE'
-                ? <PhoneOff size={16} color="#e11d48" />
-                : m.payload?.kind === 'VIDEO' ? <Video size={16} color="#00a884" /> : <Phone size={16} color="#00a884" />}
+                ? <WhatsAppPhoneMissedIcon size={17} />
+                : m.payload?.kind === 'VIDEO' ? <WhatsAppVideoIcon size={18} color="#00a884" /> : <WhatsAppPhoneIcon size={17} color="#00a884" />}
               <span>
                 <strong style={{ fontSize: 13 }}>{m.contenu}</strong>
                 {Number(m.payload?.duree ?? 0) > 0 && <small style={{ display: 'block', color: '#667781' }}>{Math.floor(Number(m.payload.duree) / 60)}:{String(Number(m.payload.duree) % 60).padStart(2, '0')}</small>}
@@ -1846,7 +1847,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           {m.typeMessage === 'INTERACTIF' && m.payload?.kind === 'call' && (
             <div style={{ minWidth: 220 }}>
               <strong style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#111b21' }}>
-                {m.payload?.callKind === 'AUDIO' ? <Phone size={15} color="#00a884" /> : <Video size={15} color="#00a884" />}
+                {m.payload?.callKind === 'AUDIO' ? <WhatsAppPhoneIcon size={16} color="#00a884" /> : <WhatsAppVideoIcon size={17} color="#00a884" />}
                 {t('messaging.callLinkMessage', 'Rejoignez l’appel')}
               </strong>
               {m.payload?.organizer && <span style={{ display: 'block', fontSize: 11.5, color: '#667781', marginTop: 2 }}>{t('messaging.eventOrganizer', 'Organisé par')} {String((m.payload.organizer as any).displayName ?? '')}</span>}
@@ -2295,8 +2296,12 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                   })()
                   : presenceLabel(peerOf(active, meId))}</div>
               </div>
-              {!peerBlocked && <button className={styles.iconBtn} title={t('messaging.videoCall', 'Appel vidéo')} onClick={() => active && void startCall(active.id, 'VIDEO')}><Video size={21} /></button>}
-              {!peerBlocked && <button className={styles.iconBtn} title={t('messaging.call', 'Appel audio')} onClick={() => active && void startCall(active.id, 'AUDIO')}><Phone size={20} /></button>}
+              {active.type === 'COMMUNAUTE'
+                ? <button className={styles.iconBtn} disabled title={t('messaging.callsPage.communityNoCalls', 'Les communautés ne prennent pas d’appels')} style={{ opacity: .4 }}><WhatsAppVideoIcon size={23} /></button>
+                : <>
+                    {!peerBlocked && <button className={styles.iconBtn} title={t('messaging.videoCall', 'Appel vidéo')} onClick={() => active && void startCall(active.id, 'VIDEO')}><WhatsAppVideoIcon size={23} /></button>}
+                    {!peerBlocked && <button className={styles.iconBtn} title={t('messaging.call', 'Appel audio')} onClick={() => active && void startCall(active.id, 'AUDIO')}><WhatsAppPhoneIcon size={21} /></button>}
+                  </>}
               <button className={styles.iconBtn} title={t('messaging.searchInChat', 'Rechercher')} onClick={() => setChatSearchOpen((v) => !v)}><Search size={20} /></button>
               <ChatHeaderMenu
                 isGroup={active.type === 'GROUPE' || active.type === 'COMMUNAUTE'}

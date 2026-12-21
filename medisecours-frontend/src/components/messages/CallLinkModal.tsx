@@ -4,7 +4,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Check, ChevronDown, Copy, Phone, Search, Send, Video, X } from 'lucide-react'
+import { Check, ChevronDown, Copy, Search, Send, X } from 'lucide-react'
+import { WhatsAppPhoneIcon, WhatsAppVideoIcon } from './CallIcons'
 import api from '@/api/axios'
 import { useAuth } from '@/hooks/useAuth'
 import { useMessaging } from '@/hooks/useMessaging'
@@ -128,7 +129,7 @@ export default function CallLinkModal({ onClose, notify }: { onClose: () => void
             <div style={{ display: 'flex', gap: 12, padding: '10px 26px 0' }}>
               <div style={{ position: 'relative', flexShrink: 0 }}>
                 <button onClick={() => setKindOpen((v) => !v)} style={{ display: 'flex', alignItems: 'center', gap: 8, height: 44, padding: '0 14px', border: '1px solid #d9dee1', borderRadius: 10, background: '#fff', color: '#00a884', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
-                  {kind === 'VIDEO' ? <Video size={17} /> : <Phone size={17} />}
+                  {kind === 'VIDEO' ? <WhatsAppVideoIcon size={19} /> : <WhatsAppPhoneIcon size={17} />}
                   {kind === 'VIDEO' ? t('messaging.callsPage.video', 'Vidéo') : t('messaging.callsPage.audio', 'Vocal')}
                   <ChevronDown size={15} />
                 </button>
@@ -137,7 +138,7 @@ export default function CallLinkModal({ onClose, notify }: { onClose: () => void
                     {(['VIDEO', 'AUDIO'] as Kind[]).map((value) => (
                       <button key={value} onClick={() => changeKind(value)} style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '9px 10px', border: 'none', background: 'transparent', borderRadius: 6, cursor: 'pointer', fontSize: 13, color: '#111b21' }}>
                         <span style={{ width: 18 }}>{kind === value && <Check size={15} color="#00a884" />}</span>
-                        {value === 'VIDEO' ? <Video size={17} /> : <Phone size={17} />}
+                        {value === 'VIDEO' ? <WhatsAppVideoIcon size={19} /> : <WhatsAppPhoneIcon size={17} />}
                         {value === 'VIDEO' ? t('messaging.callsPage.video', 'Vidéo') : t('messaging.callsPage.audio', 'Vocal')}
                       </button>
                     ))}

@@ -1,13 +1,14 @@
 'use client'
 
 /** Appel entrant façon WhatsApp : plein écran sombre, avatar animé,
- *  boutons refuser et répondre, sonnerie avec vibration jusqu'à réponse. */
+ *  boutons refuser et répondre, sonnerie procédurale avec vibration.
+ *  Le délai sans réponse (45 s) est géré par CallProvider. */
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Phone, User, Video } from 'lucide-react'
 import { resolveImgPath } from '../../lib/config'
 import { startRingtone, stopRingtone } from './callSounds'
+import { WhatsAppPhoneDownIcon, WhatsAppPhoneIcon, WhatsAppVideoIcon } from './CallIcons'
 import styles from './CallModal.module.css'
 
 export default function IncomingCallModal({ caller, kind, onAnswer, onDecline }: {
@@ -24,23 +25,23 @@ export default function IncomingCallModal({ caller, kind, onAnswer, onDecline }:
 
   useEffect(() => {
     startRingtone('incoming')
-    const timer = setTimeout(() => declineRef.current(), 45000)
-    return () => { clearTimeout(timer); stopRingtone() }
+    return () => stopRingtone()
   }, [])
 
+  const [photoErreur, setPhotoErreur] = useState(false)
   const name = `${caller?.prenom ?? ''} ${caller?.nom ?? ''}`.trim() || t('messaging.unknown', 'Correspondant')
   const photo = caller?.photoProfil ? resolveImgPath(caller.photoProfil) : null
 
   return (
-    <div className={styles.backdrop}>
+    <div className={styles.backdrop} data-testid="incoming-call-modal">
       <div className={styles.panel}>
         <div className={styles.stage}>
           <div className={styles.avatarScreen}>
             <div className={`${styles.callAvatar} ${styles.incomingAvatar}`} aria-hidden="true">
-              {photo ? (
-                <img src={photo} alt="" className={styles.callAvatarImg} />
+              {photo && !photoErreur ? (
+                <img src={photo} alt="" className={styles.callAvatarImg} onError={() => setPhotoErreur(true)} />
               ) : (
-                <User size={58} strokeWidth={1.4} />
+                <span style={{ fontSize: 34, fontWeight: 700 }} aria-hidden="true">{`${caller?.prenom?.[0] ?? ''}${caller?.nom?.[0] ?? ''}`.toUpperCase() || name.slice(0, 2).toUpperCase()}</span>
               )}
             </div>
             <div className={styles.peerName}>{name}</div>
@@ -55,14 +56,14 @@ export default function IncomingCallModal({ caller, kind, onAnswer, onDecline }:
             <button type="button" className={styles.declineBtn}
               title={t('messaging.decline', 'Refuser')} aria-label={t('messaging.decline', 'Refuser')}
               onClick={() => declineRef.current()}>
-              <Phone size={26} style={{ transform: 'rotate(135deg)' }} />
+              <WhatsAppPhoneDownIcon size={26} />
             </button>
           </div>
           <div className={styles.controlsRight}>
             <button type="button" className={styles.answerBtn}
               title={t('messaging.answer', 'Répondre')} aria-label={t('messaging.answer', 'Répondre')}
               onClick={() => answerRef.current()}>
-              {kind === 'VIDEO' ? <Video size={26} /> : <Phone size={26} />}
+              {kind === 'VIDEO' ? <WhatsAppVideoIcon size={26} /> : <WhatsAppPhoneIcon size={26} />}
             </button>
           </div>
         </div>

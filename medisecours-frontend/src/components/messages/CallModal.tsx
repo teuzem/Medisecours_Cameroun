@@ -6,9 +6,11 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown, Maximize, Mic, MicOff, Minimize, MonitorUp, Phone, User, Video, VideoOff } from 'lucide-react'
+import { ChevronDown, Maximize, Minimize, MonitorUp } from 'lucide-react'
 import { resolveImgPath } from '../../lib/config'
 import { startRingtone, stopRingtone } from './callSounds'
+import { WhatsAppMicIcon, WhatsAppMicOffIcon, WhatsAppPhoneDownIcon, WhatsAppVideoIcon, WhatsAppVideoOffIcon } from './CallIcons'
+import type { EndedReason } from './CallProvider'
 import styles from './CallModal.module.css'
 
 declare global {
@@ -29,7 +31,7 @@ function formatDuration(totalSeconds: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
 }
 
-export default function CallModal({ roomName, displayName, email, kind, ringing, peer, peerTitle, onEnded }: {
+export default function CallModal({ roomName, displayName, email, kind, ringing, peer, peerTitle, endedReason, onEnded }: {
   roomName: string
   displayName: string
   email?: string
@@ -40,6 +42,7 @@ export default function CallModal({ roomName, displayName, email, kind, ringing,
   peer?: CallPeer
   /** Titre d'un appel de groupe, affiché à la place du nom d'une personne. */
   peerTitle?: string | null
+  endedReason?: EndedReason | null
   onEnded: (seconds: number) => void
 }) {
   const { t } = useTranslation()
@@ -55,6 +58,8 @@ export default function CallModal({ roomName, displayName, email, kind, ringing,
   const [sharing, setSharing] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [elapsed, setElapsed] = useState(0)
+  const [reconnecting, setReconnecting] = useState(false)
+  const [photoPassee, setPhotoPassee] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -94,6 +99,14 @@ export default function CallModal({ roomName, displayName, email, kind, ringing,
           ended.current = true
           onEnded(Math.max(1, Math.round((Date.now() - started.current) / 1000)))
         }
+        try {
+          instance.addEventListener('connectionInterrupted', () => { if (!cancelled) setReconnecting(true) })
+          instance.addEventListener('connectionRestored', () => { if (!cancelled) setReconnecting(false) })
+          instance.addEventListener('participantConnectionStatusChanged', (data) => {
+            const status = String((data as { connectionStatus?: string } | undefined)?.connectionStatus ?? '')
+            if (!cancelled && status) setReconnecting(status !== 'active' && status !== 'ready')
+          })
+        } catch { /* événements réseau optionnels selon la version Jitsi */ }
         instance.addEventListener('videoConferenceLeft', finish)
         instance.addEventListener('readyToClose', finish)
         instance.addEventListener('errorOccurred', () => { if (!cancelled) setStatus('error') })
@@ -184,13 +197,23 @@ export default function CallModal({ roomName, displayName, email, kind, ringing,
     || t('messaging.unknown', 'Correspondant')
   const peerPhoto = peer?.photoProfil ? resolveImgPath(peer.photoProfil) : null
   const showAvatarScreen = kind === 'AUDIO' || status !== 'connected'
-  const statusLabel = status === 'error'
-    ? t('messaging.callError', 'Indisponible')
-    : ringing
-      ? t('messaging.callRinging', 'Appel en cours…')
-      : status === 'connected'
-        ? formatDuration(elapsed)
-        : t('messaging.callConnecting', 'Connexion…')
+  const statusLabel = endedReason === 'refused'
+    ? t('messaging.callsPage.refused', 'Refusé')
+    : endedReason === 'noAnswer'
+      ? t('messaging.callsPage.noAnswer', 'Sans réponse')
+      : endedReason === 'busy'
+        ? t('messaging.callsPage.busy', 'Occupé')
+        : endedReason
+          ? t('messaging.callsPage.callEnded', 'Appel terminé')
+          : status === 'error'
+            ? t('messaging.callError', 'Indisponible')
+            : reconnecting
+              ? t('messaging.callsPage.reconnecting', 'Reconnexion…')
+              : ringing
+                ? t('messaging.callRinging', 'Appel en cours…')
+                : status === 'connected'
+                  ? formatDuration(elapsed)
+                  : t('messaging.callConnecting', 'Connexion…')
 
   return (
     <div className={styles.backdrop}>
@@ -200,14 +223,22 @@ export default function CallModal({ roomName, displayName, email, kind, ringing,
           {showAvatarScreen && status !== 'error' && (
             <div className={styles.avatarScreen}>
               <div className={`${styles.callAvatar} ${ringing ? styles.callAvatarRinging : ''}`} aria-hidden="true">
-                {peerPhoto ? (
-                  <img src={peerPhoto} alt="" className={styles.callAvatarImg} />
+                {peerPhoto && photoPassee !== peerPhoto ? (
+                  <img src={peerPhoto} alt="" className={styles.callAvatarImg} onError={() => setPhotoPassee(peerPhoto)} />
                 ) : (
-                  <User size={58} strokeWidth={1.4} />
+                  <span style={{ fontSize: 34, fontWeight: 700 }} aria-hidden="true">{`${peer?.prenom?.[0] ?? ''}${peer?.nom?.[0] ?? ''}`.toUpperCase() || peerName.slice(0, 2).toUpperCase()}</span>
                 )}
               </div>
               {peerName && <div className={styles.peerName}>{peerName}</div>}
               <div className={styles.callStatus}>{statusLabel}</div>
+              {kind === 'AUDIO' && status === 'connected' && !endedReason && (
+                <div className={styles.waveform} aria-hidden="true"><span /><span /><span /><span /><span /></div>
+              )}
+            </div>
+          )}
+          {endedReason && (
+            <div className={styles.endedOverlay} data-testid="call-ended-overlay">
+              <div className={styles.endedLabel}>{statusLabel}</div>
             </div>
           )}
           {status === 'error' && (
@@ -226,14 +257,14 @@ export default function CallModal({ roomName, displayName, email, kind, ringing,
               title={camOn ? t('messaging.cameraOff', 'Couper la caméra') : t('messaging.cameraOn', 'Activer la caméra')}
               aria-label={camOn ? t('messaging.cameraOff', 'Couper la caméra') : t('messaging.cameraOn', 'Activer la caméra')}
               onClick={toggleCamera}>
-              {camOn ? <Video size={20} /> : <VideoOff size={20} />}
+              {camOn ? <WhatsAppVideoIcon size={22} /> : <WhatsAppVideoOffIcon size={22} />}
               <ChevronDown size={14} className={styles.pillChevron} />
             </button>
             <button type="button" className={`${styles.pill} ${!micOn ? styles.pillOff : ''}`}
               title={micOn ? t('messaging.mute', 'Couper le micro') : t('messaging.unmute', 'Activer le micro')}
               aria-label={micOn ? t('messaging.mute', 'Couper le micro') : t('messaging.unmute', 'Activer le micro')}
               onClick={toggleMic}>
-              {micOn ? <Mic size={20} /> : <MicOff size={20} />}
+              {micOn ? <WhatsAppMicIcon size={21} /> : <WhatsAppMicOffIcon size={21} />}
               <ChevronDown size={14} className={styles.pillChevron} />
             </button>
           </div>
@@ -257,7 +288,7 @@ export default function CallModal({ roomName, displayName, email, kind, ringing,
             </button>
             <button type="button" className={styles.hangupBtn} title={t('messaging.hangup', 'Raccrocher')}
               aria-label={t('messaging.hangup', 'Raccrocher')} onClick={hangup}>
-              <Phone size={22} className={styles.hangupIcon} />
+              <WhatsAppPhoneDownIcon size={22} />
             </button>
           </div>
         </div>

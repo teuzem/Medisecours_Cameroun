@@ -1,66 +1,164 @@
 'use client'
 
 /**
- * Sonneries entrante/sortante et vibrations des appels, façon WhatsApp.
+ * Sonneries d'appel procédurales WhatsApp-like (WebAudio, aucun fichier audio).
  *
- * - De vrais fichiers audio sont joués en boucle sur l'appareil.
- * - `installAudioUnlock()` précharge les lecteurs et les déverrouille au
- *   premier geste tactile/souris/clavier (les navigateurs bloquent tout son
- *   avant une interaction). Une sonnerie demandée avant ce geste est
- *   rejouée automatiquement dès qu'il a lieu.
- * - Si le navigateur refuse le fichier (politique autoplay, format…), un
- *   repli WebAudio génère la même cadence de sonnerie sur l'appareil.
- * - La vibration est réarmée à chaque cycle car Chrome/Android l'arrête en
- *   arrière-plan ; elle repart aussi au retour au premier plan.
- *   (Safari iOS n'expose aucune API vibration : limitation du système,
- *   compensée par la notification push du service worker app fermé.)
+ * Entrant : boucle marimba synthétisée — notes triangulaires descendantes
+ *   (mi → do → ré → do) avec enveloppe douce, motif ~2 s puis pause, vibration
+ *   [200,100,200,100,200,800] réarmée à chaque cycle.
+ * Sortant : tonalité retour d'appel double (440+480 Hz), 1 s on / 4 s off, douce.
+ *
+ * Testabilité : `window.__callSoundState` = { mode, running, ringtoneEnabled,
+ * vibrationEnabled, timeoutMs }. Timeout surchargeable pour les tests via
+ * `window.__MS_RING_TIMEOUT_MS` (lu par getRingTimeoutMs, défaut 45 000 ms).
+ * Réglages persiste dans localStorage `ms_call_settings` {ringtone,vibration}.
  */
 
-type Mode = 'incoming' | 'outgoing'
+export type RingMode = 'incoming' | 'outgoing'
+type Mode = RingMode
 
-const SOURCES: Record<Mode, string> = {
-  incoming: '/sounds/call-incoming.wav',
-  outgoing: '/sounds/call-outgoing.wav',
+export const RING_TIMEOUT_MS = 45_000
+const SETTINGS_KEY = 'ms_call_settings'
+
+export function getRingTimeoutMs(): number {
+  if (typeof window !== 'undefined') {
+    const override = Number((window as unknown as { __MS_RING_TIMEOUT_MS?: unknown }).__MS_RING_TIMEOUT_MS)
+    if (Number.isFinite(override) && override >= 500) return override
+    const param = new URLSearchParams(window.location.search).get('ringTimeout')
+    const parsed = param ? Number(param) : NaN
+    if (Number.isFinite(parsed) && parsed >= 500) return parsed
+  }
+  return RING_TIMEOUT_MS
+}
+
+export type CallSoundSettings = { ringtone: boolean; vibration: boolean }
+
+export function getCallSoundSettings(): CallSoundSettings {
+  if (typeof window === 'undefined') return { ringtone: true, vibration: true }
+  try {
+    const raw = window.localStorage.getItem(SETTINGS_KEY)
+    if (!raw) return { ringtone: true, vibration: true }
+    const parsed = JSON.parse(raw) as Partial<CallSoundSettings>
+    return { ringtone: parsed.ringtone !== false, vibration: parsed.vibration !== false }
+  } catch { return { ringtone: true, vibration: true } }
+}
+
+export function setCallSoundSettings(next: Partial<CallSoundSettings>): CallSoundSettings {
+  const merged = { ...getCallSoundSettings(), ...next }
+  try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(merged)) } catch { /* stockage indisponible */ }
+  publishDebug()
+  if (current && !merged.ringtone) stopScheduled()
+  else if (current && merged.ringtone && !cycleTimer) startRingtone(current)
+  publishDebug()
+  return merged
+}
+
+declare global {
+  interface Window {
+    __callSoundState?: { mode: Mode | null; running: boolean; ringtoneEnabled: boolean; vibrationEnabled: boolean; timeoutMs: number }
+    __MS_RING_TIMEOUT_MS?: number
+  }
+}
+
+function publishDebug() {
+  if (typeof window === 'undefined') return
+  const s = getCallSoundSettings()
+  window.__callSoundState = {
+    mode: current,
+    running: current !== null && s.ringtone,
+    ringtoneEnabled: s.ringtone,
+    vibrationEnabled: s.vibration,
+    timeoutMs: getRingTimeoutMs(),
+  }
 }
 
 const VIBRATIONS: Record<Mode, number[]> = {
-  incoming: [300, 150, 300, 150, 300, 1000],
-  outgoing: [120, 1880],
+  incoming: [200, 100, 200, 100, 200, 800],
+  outgoing: [150, 400],
 }
 
-const VOLUMES: Record<Mode, number> = { incoming: 0.95, outgoing: 0.55 }
+/** Motif entrant : suite descendante type marimba, offsets en secondes. */
+const INCOMING_PATTERN: Array<{ freq: number; at: number; dur: number; vol: number }> = [
+  { freq: 659.25, at: 0, dur: 0.34, vol: 0.20 },
+  { freq: 523.25, at: 0.36, dur: 0.34, vol: 0.17 },
+  { freq: 587.33, at: 0.72, dur: 0.30, vol: 0.17 },
+  { freq: 523.25, at: 1.08, dur: 0.42, vol: 0.18 },
+  { freq: 659.25, at: 1.52, dur: 0.34, vol: 0.16 },
+  { freq: 880.0, at: 1.88, dur: 0.28, vol: 0.12 },
+]
+const INCOMING_CYCLE_MS = 6000 // ~2,2 s de motif + pause
+const OUTGOING_CYCLE_MS = 5000 // 1 s on / 4 s off
 
-const players: Partial<Record<Mode, HTMLAudioElement>> = {}
-let unlocked = false
+let ctx: AudioContext | null = null
 let current: Mode | null = null
-let pending: Mode | null = null
+let unlocked = false
+let cycleTimer: ReturnType<typeof setInterval> | null = null
 let vibrationTimer: ReturnType<typeof setInterval> | null = null
-let synthTimer: ReturnType<typeof setInterval> | null = null
-let synthContext: AudioContext | null = null
-let audioFailed: Partial<Record<Mode, boolean>> = {}
+const liveNodes = new Set<AudioScheduledSourceNode>()
+const liveGains = new Set<GainNode>()
 
-function player(mode: Mode): HTMLAudioElement | null {
+function ensureContext(): AudioContext | null {
   if (typeof window === 'undefined') return null
-  if (!players[mode]) {
-    try {
-      const audio = new Audio(SOURCES[mode])
-      audio.loop = true
-      audio.preload = 'auto'
-      audio.volume = VOLUMES[mode]
-      audio.setAttribute('playsinline', '')
-      audio.addEventListener('error', () => { audioFailed[mode] = true }, { once: true })
-      players[mode] = audio
-    } catch {
-      audioFailed[mode] = true
-      return null
-    }
+  try {
+    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    if (!Ctor) return null
+    if (!ctx) ctx = new Ctor()
+    if (ctx.state === 'suspended') void ctx.resume().catch(() => {})
+    return ctx
+  } catch { return null }
+}
+
+function tone(freq: number, dur: number, vol: number, at = 0, type: OscillatorType = 'triangle') {
+  const ac = ensureContext()
+  if (!ac || !current) return
+  try {
+    const start = ac.currentTime + at
+    const osc = ac.createOscillator()
+    const gain = ac.createGain()
+    const harm = ac.createOscillator()
+    const harmGain = ac.createGain()
+    osc.type = type
+    osc.frequency.value = freq
+    harm.type = 'sine'
+    harm.frequency.value = freq * 2
+    harmGain.gain.value = 0.22
+    gain.gain.setValueAtTime(0.0001, start)
+    gain.gain.exponentialRampToValueAtTime(vol, start + 0.025)
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + dur)
+    osc.connect(gain)
+    harm.connect(harmGain).connect(gain)
+    gain.connect(ac.destination)
+    osc.start(start); harm.start(start)
+    osc.stop(start + dur + 0.05); harm.stop(start + dur + 0.05)
+    liveNodes.add(osc); liveNodes.add(harm); liveGains.add(gain)
+    const cleanup = () => { liveNodes.delete(osc); liveNodes.delete(harm); liveGains.delete(gain) }
+    osc.onended = cleanup
+  } catch { /* WebAudio indisponible : repli visuel */ }
+}
+
+function playCycle(mode: Mode) {
+  const settings = getCallSoundSettings()
+  if (!settings.ringtone) return
+  if (mode === 'incoming') {
+    for (const n of INCOMING_PATTERN) tone(n.freq, n.dur, n.vol, n.at)
+  } else {
+    tone(440, 1.0, 0.05, 0, 'sine')
+    tone(480, 1.0, 0.05, 0, 'sine')
   }
-  return players[mode] ?? null
 }
 
 function vibrate(mode: Mode) {
+  if (!getCallSoundSettings().vibration) return
   if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return
-  try { navigator.vibrate(VIBRATIONS[mode]) } catch { /* appareil sans moteur */ }
+  try { navigator.vibrate(VIBRATIONS[mode]) } catch { /* ignoré */ }
+}
+
+function stopScheduled() {
+  if (cycleTimer) { clearInterval(cycleTimer); cycleTimer = null }
+  for (const node of liveNodes) { try { node.stop() } catch { /* déjà arrêté */ } try { node.disconnect() } catch { /* ignoré */ } }
+  liveNodes.clear()
+  for (const g of liveGains) { try { g.disconnect() } catch { /* ignoré */ } }
+  liveGains.clear()
 }
 
 function stopVibration() {
@@ -70,154 +168,44 @@ function stopVibration() {
   }
 }
 
-function ensureSynthContext(): AudioContext | null {
-  if (typeof window === 'undefined') return null
-  try {
-    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-    if (!Ctor) return null
-    if (!synthContext) synthContext = new Ctor()
-    if (synthContext.state === 'suspended') void synthContext.resume().catch(() => {})
-    return synthContext
-  } catch {
-    return null
-  }
-}
-
-function synthTone(frequency: number, duration: number, volume: number, when = 0) {
-  const ctx = ensureSynthContext()
-  if (!ctx) return
-  try {
-    const osc = ctx.createOscillator()
-    const gain = ctx.createGain()
-    const start = ctx.currentTime + when
-    osc.type = 'sine'
-    osc.frequency.value = frequency
-    gain.gain.setValueAtTime(0.0001, start)
-    gain.gain.exponentialRampToValueAtTime(volume, start + 0.03)
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration)
-    osc.connect(gain).connect(ctx.destination)
-    osc.start(start)
-    osc.stop(start + duration + 0.05)
-  } catch { /* WebAudio indisponible */ }
-}
-
-function synthRing(mode: Mode) {
-  if (mode === 'incoming') {
-    synthTone(880, 0.42, 0.16)
-    synthTone(880, 0.42, 0.16, 0.55)
-  } else {
-    synthTone(440, 0.45, 0.1)
-  }
-}
-
-function startSynth(mode: Mode) {
-  if (synthTimer) { clearInterval(synthTimer); synthTimer = null }
-  synthRing(mode)
-  synthTimer = setInterval(() => { if (current === mode) synthRing(mode) }, 2000)
-}
-
-function stopSynth() {
-  if (synthTimer) { clearInterval(synthTimer); synthTimer = null }
-}
-
-/** Doit être appelé une fois au montage de l'application, côté client. */
+/** À appeler une fois au montage : déverrouille WebAudio au premier geste. */
 export function installAudioUnlock() {
   if (typeof window === 'undefined' || unlocked) return
-
-  // Précharge les deux lecteurs dès maintenant : sans cela, le déverrouillage
-  // ci-dessous n'avait aucun lecteur à déverrouiller sur les appareils qui
-  // n'avaient pas encore reçu d'appel.
-  player('incoming')
-  player('outgoing')
-
   const events = ['pointerdown', 'touchstart', 'keydown', 'click'] as const
-  const detachGestures = () => {
-    events.forEach((name) => document.removeEventListener(name, unlock, { capture: true }))
-  }
-
-  const unlock: () => void = () => {
-    if (unlocked) { detachGestures(); return }
+  const unlock = () => {
     unlocked = true
-    detachGestures()
-
-    ;(Object.keys(players) as Mode[]).forEach((mode) => {
-      const audio = players[mode]
-      if (!audio || current === mode) return
-      const previous = audio.volume
-      audio.volume = 0
-      void audio.play().then(() => {
-        audio.pause()
-        audio.currentTime = 0
-        audio.volume = previous
-      }).catch(() => { audio.volume = previous })
-    })
-
-    // Débloque aussi WebAudio (repli sonnerie) pendant le geste.
-    ensureSynthContext()
-
-    if (pending) {
-      const mode = pending
-      pending = null
-      if (current === mode) startRingtone(mode)
-    }
+    events.forEach((name) => document.removeEventListener(name, unlock, { capture: true }))
+    ensureContext()
+    if (current && getCallSoundSettings().ringtone) playCycle(current)
+    publishDebug()
   }
-
   events.forEach((name) => document.addEventListener(name, unlock, { capture: true, passive: true }))
 }
 
-function onVisibilityChange() {
-  if (document.visibilityState !== 'visible' || !current) return
-  const mode = current
-  const audio = player(mode)
-  if (audio && !audioFailed[mode] && audio.paused) {
-    void audio.play().catch(() => { if (current === mode && unlocked) startSynth(mode) })
-  }
-  vibrate(mode)
-  if (vibrationTimer) clearInterval(vibrationTimer)
-  const cycle = VIBRATIONS[mode].reduce((a, b) => a + b, 0)
-  vibrationTimer = setInterval(() => { if (current) vibrate(current) }, cycle)
-}
-
-export function startRingtone(mode: Mode) {
+export function startRingtone(mode: Mode): void {
   stopRingtone()
   current = mode
-
-  const audio = player(mode)
-  if (audio && !audioFailed[mode]) {
-    try { audio.currentTime = 0 } catch { /* média pas encore prêt */ }
-    void audio.play().catch(() => {
-      if (!unlocked) {
-        // Sonnerie arrivée avant le premier geste : rejouée au geste.
-        pending = mode
-      } else if (current === mode) {
-        // Fichier refusé par le navigateur : repli WebAudio immédiat.
-        startSynth(mode)
-      }
-    })
-  } else if (unlocked) {
-    startSynth(mode)
-  } else {
-    pending = mode
+  publishDebug()
+  if (getCallSoundSettings().ringtone) {
+    ensureContext()
+    playCycle(mode)
+    const cycle = mode === 'incoming' ? INCOMING_CYCLE_MS : OUTGOING_CYCLE_MS
+    cycleTimer = setInterval(() => { if (current === mode) playCycle(mode) }, cycle)
   }
-
-  vibrate(mode)
-  const cycle = VIBRATIONS[mode].reduce((a, b) => a + b, 0)
-  vibrationTimer = setInterval(() => { if (current) vibrate(current) }, cycle)
-  document.addEventListener('visibilitychange', onVisibilityChange)
+  if (getCallSoundSettings().vibration) {
+    vibrate(mode)
+    const vibCycle = VIBRATIONS[mode].reduce((a, b) => a + b, 0) + (mode === 'incoming' ? 1200 : 3600)
+    vibrationTimer = setInterval(() => { if (current) vibrate(current) }, vibCycle)
+  }
+  publishDebug()
 }
 
-export function stopRingtone() {
+export function stopRingtone(): void {
   current = null
-  pending = null
+  stopScheduled()
   stopVibration()
-  stopSynth()
-  document.removeEventListener('visibilitychange', onVisibilityChange)
-  ;(Object.keys(players) as Mode[]).forEach((mode) => {
-    const audio = players[mode]
-    if (!audio) return
-    try {
-      audio.pause()
-      audio.currentTime = 0
-    } catch { /* média pas encore prêt */ }
-  })
+  publishDebug()
 }
+
+// Compat : anciens appels stopRingtone() déjà idempotents.
+export const stopRinging = stopRingtone
