@@ -30,26 +30,27 @@ export function WhatsAppPhoneDownIcon(props: IconProps) {
  * - sortant : flèche EN HAUT À DROITE pointant vers le haut-droite (elle
  *   « part » de vous), combiné en bas à gauche.
  */
-function DirectionalPhone({ size = 19, color = 'currentColor', className, style, direction }: IconProps & { direction: 'IN' | 'OUT' }) {
+function DirectionalPhone({ size = 20, color = 'currentColor', className, style, direction }: IconProps & { direction: 'IN' | 'OUT' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} style={style} aria-hidden="true" data-direction={direction}>
       {direction === 'IN' ? (
         <>
-          {/* Combiné en bas à droite, plus gros et gras pour être lisible. */}
-          <g transform="translate(5.2,5.2) scale(0.78)"><path d={HANDSET} fill={color} /></g>
-          {/* Flèche entrante en haut à gauche : tête pleine vers le bas-gauche. */}
-          <g stroke={color} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3.8 5v5h5" />
-            <path d="M9.6 3.6 3.8 9.4" />
+          {/* Combiné large en bas à droite : il domine l’icône, bien lisible. */}
+          <g transform="translate(4.6,4.6) scale(0.8)"><path d={HANDSET} fill={color} /></g>
+          {/* Flèche entrante : trait épais, tête franche vers le bas-gauche,
+              glissée contre l’écouteur du combiné comme sur WhatsApp. */}
+          <g stroke={color} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3.6 4.6v5.6h5.6" />
+            <path d="M9.6 3 3.4 9.2" />
           </g>
         </>
       ) : (
         <>
-          <g transform="translate(-1.2,5.2) scale(0.78)"><path d={HANDSET} fill={color} /></g>
-          {/* Flèche sortante en haut à droite : tête vers le haut-droite. */}
-          <g stroke={color} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M20.2 9.2V4.2h-5" />
-            <path d="M14.4 10.6 20.2 4.8" />
+          <g transform="translate(-0.6,4.6) scale(0.8)"><path d={HANDSET} fill={color} /></g>
+          {/* Flèche sortante : tête franche vers le haut-droite. */}
+          <g stroke={color} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M20.4 9.4V3.8h-5.6" />
+            <path d="M14.4 11 20.6 4.8" />
           </g>
         </>
       )}
