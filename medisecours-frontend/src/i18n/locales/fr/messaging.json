@@ -586,6 +586,9 @@
       "outgoing": "Sortant",
       "incoming": "Entrant",
       "callOptions": "Options de l’appel",
+      "selectCalls": "Sélectionner des appels",
+      "selected": "sélectionné",
+      "selectedPlural": "sélectionnés",
       "emptyTitle": "Les appels vocaux et vidéo sont désormais disponibles",
       "emptyDescription": "Partagez votre écran, réagissez avec des emoji et plus encore, avec jusqu'à 32 personnes.",
       "startCall": "Démarrer l'appel",
@@ -609,7 +612,7 @@
       "connecting": "Connexion…",
       "callEnded": "Appel terminé",
       "declinedBy": "Appel refusé par un participant.",
-      "clearHistory": "Effacer l’historique des appels",
+      "clearHistory": "Effacer le journal d’appels",
       "clearHistoryConfirm": "Effacer tout l’historique des appels ?",
       "callSettings": "Paramètres d’appel",
       "ringtone": "Sonnerie",
@@ -618,7 +621,10 @@
       "callInfo": "Infos de l’appel",
       "communityNoCalls": "Les communautés ne prennent pas d’appels",
       "historyCleared": "Historique des appels effacé.",
-      "addToFavorites": "Ajouter aux favoris"
+      "addToFavorites": "Ajouter aux favoris",
+      "selectCalls": "Sélectionner des appels",
+      "selected": "sélectionné",
+      "selectedPlural": "sélectionnés"
     },
     "callLinkModal": {
       "hint": "Toute personne peut utiliser ce lien pour rejoindre l'appel, même si elle n'est pas sur MediSecours+. Partagez-le seulement avec les personnes en qui vous avez confiance.",

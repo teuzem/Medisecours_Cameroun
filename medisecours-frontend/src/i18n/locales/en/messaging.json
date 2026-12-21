@@ -586,6 +586,9 @@
       "outgoing": "Outgoing",
       "incoming": "Incoming",
       "callOptions": "Call options",
+      "selectCalls": "Select calls",
+      "selected": "selected",
+      "selectedPlural": "selected",
       "emptyTitle": "Voice and video calls are now available",
       "emptyDescription": "Share your screen, react with emojis and more, with up to 32 people.",
       "startCall": "Start a call",
@@ -618,7 +621,10 @@
       "callInfo": "Call info",
       "communityNoCalls": "Communities don't take calls",
       "historyCleared": "Call history cleared.",
-      "addToFavorites": "Add to favorites"
+      "addToFavorites": "Add to favorites",
+      "selectCalls": "Select calls",
+      "selected": "selected",
+      "selectedPlural": "selected"
     },
     "callLinkModal": {
       "hint": "Anyone can use this link to join the call, even if they are not on MediSecours+. Share it only with people you trust.",

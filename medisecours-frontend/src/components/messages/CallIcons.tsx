@@ -23,22 +23,32 @@ export function WhatsAppPhoneDownIcon(props: IconProps) {
   return <WhatsAppPhoneIcon {...props} style={{ transform: 'rotate(135deg)', ...(props.style ?? {}) }} />
 }
 
+/**
+ * Combiné + flèche de direction fidèle à WhatsApp :
+ * - entrant / manqué : flèche EN HAUT À GAUCHE pointant vers le bas-gauche
+ *   (elle « arrive » vers vous), combiné en bas à droite ;
+ * - sortant : flèche EN HAUT À DROITE pointant vers le haut-droite (elle
+ *   « part » de vous), combiné en bas à gauche.
+ */
 function DirectionalPhone({ size = 20, color = 'currentColor', className, style, direction }: IconProps & { direction: 'IN' | 'OUT' }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} style={style} aria-hidden="true">
-      <g transform={direction === 'IN' ? 'translate(-1.5,1.5) scale(0.82)' : 'translate(1.5,-1.5) scale(0.82)'}>
-        <path d={HANDSET} fill={color} />
-      </g>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} style={style} aria-hidden="true" data-direction={direction}>
       {direction === 'IN' ? (
-        <g stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3.5 14.5v6h6" />
-          <path d="M3.5 20.5 9.5 14.5" />
-        </g>
+        <>
+          <g transform="translate(5,5) scale(0.72)"><path d={HANDSET} fill={color} /></g>
+          <g stroke={color} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4.2 5.2v4.4h4.4" />
+            <path d="M8.9 4 4.2 8.9" />
+          </g>
+        </>
       ) : (
-        <g stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M14.5 3.5h6v6" />
-          <path d="M20.5 3.5 14.5 9.5" />
-        </g>
+        <>
+          <g transform="translate(-1,5) scale(0.72)"><path d={HANDSET} fill={color} /></g>
+          <g stroke={color} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M19.8 8.8V4.4h-4.4" />
+            <path d="M15.1 10 19.8 5.1" />
+          </g>
+        </>
       )}
     </svg>
   )

@@ -28,8 +28,12 @@
 
 /* Heure + chevron empilés à l’extrême droite. */
 .rowTimeCol { display: flex; flex-direction: column; align-items: center; gap: 1px; flex-shrink: 0; }
-.chevronBtn { border: none; background: transparent; color: #54656f; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 2px; border-radius: 50%; }
+/* Chevron du menu d’appel : visible UNIQUEMENT au survol (ou menu ouvert),
+   jamais en permanence, comme WhatsApp. Sur écran tactile il reste visible. */
+.chevronBtn { border: none; background: transparent; color: #54656f; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 2px; border-radius: 50%; opacity: 0; transition: opacity .12s ease; }
+.row:hover .chevronBtn, .rowOpen .chevronBtn, .chevronBtn:focus-visible { opacity: 1; }
 .chevronBtn:hover { background: #e9edef; }
+@media (hover: none) { .chevronBtn { opacity: 1; } }
 
 /* Menu contextuel de l’appel (Message, Appel vidéo, Appel vocal, Supprimer). */
 .callMenu {
@@ -45,6 +49,38 @@
 .callMenuItem:hover { background: #f5f6f6; }
 .callMenuItem svg { flex-shrink: 0; color: #111b21; }
 .callMenuSep { height: 1px; background: #e9edef; margin: 5px 8px; }
+
+/* Menu « ⋮ » de l’historique : deux commandes, carte blanche arrondie. */
+.headerMenu {
+  position: absolute; top: 40px; right: 0; z-index: 30;
+  width: 260px; background: #fff; border-radius: 12px; padding: 6px;
+  box-shadow: 0 10px 32px rgba(11, 20, 26, .22);
+}
+.headerMenuItem {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  padding: 10px 14px; border: none; border-radius: 8px; background: transparent;
+  color: #111b21; font-size: 15px; text-align: left; cursor: pointer; font-family: inherit;
+}
+.headerMenuItem:hover { background: #f5f6f6; }
+.headerMenuItem svg { flex-shrink: 0; }
+
+/* Barre de sélection multiple : croix + compteur, corbeille à droite. */
+.selectionBar {
+  display: flex; align-items: center; gap: 16px;
+  padding: 12px 20px; background: #f0f2f5; flex-shrink: 0;
+  font-size: 16px; color: #111b21;
+}
+.selectionBar .iconButton { color: #111b21; }
+.selectionCount { flex: 1; }
+.selectionTrash { color: #111b21; }
+/* Cases à cocher de sélection, à gauche de l’avatar. */
+.callCheck {
+  width: 24px; height: 24px; flex-shrink: 0; border: 2px solid #8696a0; border-radius: 5px;
+  background: #fff; display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; cursor: pointer; padding: 0;
+}
+.callCheckOn { background: #00a884; border-color: #00a884; }
+.callCheck svg { display: block; }
 .avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #f9d6df; display: flex; align-items: center; justify-content: center; color: #b4236f; font-weight: 700; }
 .rowBody { flex: 1; min-width: 0; }
 /* Le nom occupe tout l’espace libre : icônes d’appel, heure et croix

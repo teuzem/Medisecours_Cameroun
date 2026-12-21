@@ -150,6 +150,16 @@ function MessageMenuIcon() {
   )
 }
 
+/** Icône « Sélectionner des appels » : case carrée cochée. */
+function SelectCallsIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" />
+      <path d="M7.5 12.2l3 3 6-6.4" />
+    </svg>
+  )
+}
+
 /** Icône « Supprimer » du menu d’appel : corbeille à couvercle. */
 function TrashMenuIcon() {
   return (
@@ -211,7 +221,8 @@ export default function CallsWorkspace({ role, onClose, notify, onOpenConversati
   const [dialValue, setDialValue] = useState('')
   const [loading, setLoading] = useState(true)
   const [menuFor, setMenuFor] = useState<string | null>(null)
-  const [confirmClear, setConfirmClear] = useState(false)
+  const [selectMode, setSelectMode] = useState(false)
+  const [selectedCallIds, setSelectedCallIds] = useState<number[]>([])
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [soundSettings, setSoundSettings] = useState<CallSoundSettings>({ ringtone: true, vibration: true })
   const [hiddenIds, setHiddenIds] = useState<number[]>([])
@@ -277,7 +288,6 @@ export default function CallsWorkspace({ role, onClose, notify, onOpenConversati
       setHiddenIds((prev) => { const next = Array.from(new Set([...prev, ...ids])); saveHiddenCalls(next); return next })
       return []
     })
-    setConfirmClear(false)
     setMenuOpen(false)
     toast.success(t('messaging.callsPage.historyCleared'))
   }, [t, toast])
@@ -402,35 +412,32 @@ export default function CallsWorkspace({ role, onClose, notify, onOpenConversati
       <aside className={styles.listPane}>
         {view === 'history' && (
           <>
+            {selectMode && (
+              <div className={styles.selectionBar} data-testid="calls-selection-bar">
+                <button className={styles.iconButton} onClick={() => { setSelectMode(false); setSelectedCallIds([]) }} aria-label={t('messaging.cancel', 'Annuler')} title={t('messaging.cancel', 'Annuler')}><X size={22} /></button>
+                <span className={styles.selectionCount} data-testid="calls-selection-count">
+                  {/* Comme la capture WhatsApp : « 0 sélectionnés », « 1 sélectionné », « 3 sélectionnés ». */}
+                  {selectedCallIds.length} {selectedCallIds.length === 1 ? t('messaging.callsPage.selected', 'sélectionné') : t('messaging.callsPage.selectedPlural', 'sélectionnés')}
+                </span>
+                {selectedCallIds.length > 0 && (
+                  <button className={`${styles.iconButton} ${styles.selectionTrash}`} onClick={() => { deleteCalls(selectedCallIds); setSelectedCallIds([]); setSelectMode(false) }} aria-label={t('messaging.delete', 'Supprimer')} title={t('messaging.delete', 'Supprimer')} data-testid="calls-selection-delete">
+                    <TrashMenuIcon />
+                  </button>
+                )}
+              </div>
+            )}
+            {!selectMode && (<>
             <div className={styles.header}>
               <h1 className={styles.headerTitle}>{t('messaging.callsPage.title')}</h1>
               <div style={{ position: 'relative' }}>
-                <button className={styles.iconButton} onClick={() => setMenuOpen((v) => !v)} title={t('messaging.callsPage.more')} aria-label={t('messaging.callsPage.more')}><WhatsAppMoreDotsIcon size={22} color="#111b21" /></button>
+                <button className={styles.iconButton} onClick={() => setMenuOpen((v) => !v)} title={t('messaging.callsPage.more')} aria-label={t('messaging.callsPage.more')} aria-expanded={menuOpen}><WhatsAppMoreDotsIcon size={22} color="#111b21" /></button>
                 {menuOpen && (
-                  <div style={{ position: 'absolute', top: 40, right: 0, zIndex: 20, width: 220, background: '#fff', borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,.15)', padding: 6 }}>
-                    <button className={styles.match} onClick={() => { setMenuOpen(false); setDraftFavorites(favorites); setView('favoritesEdit') }}>
-                      <Pencil size={16} /> {t('messaging.callsPage.editFavorites')}
+                  <div className={styles.headerMenu} role="menu" data-testid="calls-header-menu">
+                    <button className={styles.headerMenuItem} role="menuitem" onClick={() => { setMenuOpen(false); setSelectedCallIds([]); setSelectMode(true) }}>
+                      <SelectCallsIcon /> {t('messaging.callsPage.selectCalls', 'Sélectionner des appels')}
                     </button>
-                    <button className={styles.match} onClick={() => { setMenuOpen(false); setDialValue(''); setView('dialpad') }}>
-                      <WhatsAppPhoneIcon size={16} /> {t('messaging.callsPage.callNumber')}
-                    </button>
-                    <button className={styles.match} onClick={() => { setConfirmClear(true) }}>
-                      <Trash2 size={16} /> {t('messaging.callsPage.clearHistory')}
-                    </button>
-                    {confirmClear && (
-                      <div style={{ padding: '6px 10px 8px', fontSize: 13, color: '#111b21' }}>
-                        <div>{t('messaging.callsPage.clearHistoryConfirm')}</div>
-                        <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-                          <button className={styles.seeAll} onClick={() => setConfirmClear(false)}>{t('messaging.cancel', 'Annuler')}</button>
-                          <button className={styles.seeAll} style={{ color: '#e11d48' }} onClick={clearHistory}>{t('messaging.delete', 'Effacer')}</button>
-                        </div>
-                      </div>
-                    )}
-                    <button className={styles.match} onClick={() => { setMenuOpen(false); setSoundSettings(getCallSoundSettings()); setSettingsOpen(true) }}>
-                      <Bell size={16} /> {t('messaging.callsPage.callSettings')}
-                    </button>
-                    <button className={styles.match} onClick={() => { setMenuOpen(false); onClose() }}>
-                      <ArrowLeft size={16} /> {t('messaging.callsPage.backToChats')}
+                    <button className={styles.headerMenuItem} role="menuitem" onClick={() => { setMenuOpen(false); clearHistory() }}>
+                      <TrashMenuIcon /> {t('messaging.callsPage.clearHistory', 'Effacer le journal d’appels')}
                     </button>
                   </div>
                 )}
@@ -441,7 +448,9 @@ export default function CallsWorkspace({ role, onClose, notify, onOpenConversati
               <Search size={18} color="#8696a0" />
               <input className={styles.searchInput} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('messaging.callsPage.searchPlaceholder')} />
             </div>
+            </>)}
             <div className={styles.scroll}>
+              {!selectMode && (<>
               <div className={styles.sectionRow}>
                 <h3 className={styles.sectionTitle}>{t('messaging.callsPage.favorites')}</h3>
                 {favorites.length > 0 && (
@@ -462,20 +471,69 @@ export default function CallsWorkspace({ role, onClose, notify, onOpenConversati
                   )}
                 </div>
               ))}
+              </>)}
               <div className={styles.sectionRow}>
                 <h3 className={styles.sectionTitle}>{t('messaging.callsPage.recents')}</h3>
               </div>
               {!loading && filteredCalls.length === 0 && <p className={styles.emptyList}>{t('messaging.callsPage.noRecents')}</p>}
-              {groupedCalls.map((group) => {
+              {/* En sélection, WhatsApp liste CHAQUE appel individuellement
+                  (plus de regroupement) : chaque case coche un seul appel. */}
+              {selectMode ? filteredCalls.map((item) => {
+                const checked = selectedCallIds.includes(item.id)
+                const toggleOne = () => setSelectedCallIds((cur) => cur.includes(item.id) ? cur.filter((x) => x !== item.id) : [...cur, item.id])
+                return (
+                  <div className={styles.rowWrap} key={`sel-${item.id}`}>
+                    <div className={`${styles.row} ${checked ? styles.rowOpen : ''}`} role="checkbox" aria-checked={checked} tabIndex={0}
+                      onClick={toggleOne}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleOne() } }}>
+                      <button type="button" className={`${styles.callCheck} ${checked ? styles.callCheckOn : ''}`} aria-pressed={checked} aria-label={t('messaging.select', 'Sélectionner')}
+                        onClick={(e) => { e.stopPropagation(); toggleOne() }}>
+                        {checked && <Check size={16} strokeWidth={3} />}
+                      </button>
+                      <UserAvatar user={item.peer as any} size={50} className={styles.avatar} />
+                      <div className={styles.rowBody}>
+                        <div className={styles.rowName}>{labelOf(item.peer)}</div>
+                        <div className={styles.rowMeta}>
+                          {item.missed ? <WhatsAppPhoneMissedIcon size={15} /> : item.direction === 'IN' ? <WhatsAppPhoneIncomingIcon size={15} color="#54656f" /> : <WhatsAppPhoneOutgoingIcon size={15} color="#54656f" />}
+                          <span className={item.missed ? styles.missed : undefined}>{item.missed ? t('messaging.callsPage.missed') : item.direction === 'IN' ? t('messaging.callsPage.incoming') : t('messaging.callsPage.outgoing')}</span>
+                        </div>
+                      </div>
+                      <span className={styles.rowTimeCol}><span className={styles.rowTime}>{formatCallTime(item.createdAt, document.documentElement.lang || 'fr-FR')}</span></span>
+                    </div>
+                  </div>
+                )
+              }) : groupedCalls.map((group) => {
                 const item = group.representative
                 const open = menuFor === group.key
                 return (
                   <div className={styles.rowWrap} key={group.key}>
                     <div className={`${styles.row} ${open ? styles.rowOpen : ''}`} role="button" tabIndex={0}
-                      onClick={() => setMenuFor(open ? null : group.key)}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMenuFor(open ? null : group.key) } }}
-                      aria-expanded={open}
+                      onClick={() => {
+                        if (selectMode) {
+                          const ids = group.items.map((i) => i.id)
+                          setSelectedCallIds((cur) => ids.every((id) => cur.includes(id)) ? cur.filter((id) => !ids.includes(id)) : Array.from(new Set([...cur, ...ids])))
+                          return
+                        }
+                        setMenuFor(open ? null : group.key)
+                      }}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!selectMode) setMenuFor(open ? null : group.key) } }}
+                      aria-expanded={selectMode ? undefined : open}
                       onContextMenu={(e) => { e.preventDefault(); deleteCalls(group.items.map((i) => i.id)) }}>
+                      {selectMode && (
+                        <button
+                          type="button"
+                          className={`${styles.callCheck} ${group.items.every((i) => selectedCallIds.includes(i.id)) ? styles.callCheckOn : ''}`}
+                          aria-pressed={group.items.every((i) => selectedCallIds.includes(i.id))}
+                          aria-label={t('messaging.select', 'Sélectionner')}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            const ids = group.items.map((i) => i.id)
+                            setSelectedCallIds((cur) => ids.every((id) => cur.includes(id)) ? cur.filter((id) => !ids.includes(id)) : Array.from(new Set([...cur, ...ids])))
+                          }}
+                        >
+                          {group.items.every((i) => selectedCallIds.includes(i.id)) && <Check size={16} strokeWidth={3} />}
+                        </button>
+                      )}
                       <UserAvatar user={item.peer as any} size={50} className={styles.avatar} />
                       <div className={styles.rowBody}>
                         <div className={styles.rowName}>{labelOf(item.peer)}{group.items.length > 1 ? ` (${group.items.length})` : ''}</div>
@@ -488,7 +546,7 @@ export default function CallsWorkspace({ role, onClose, notify, onOpenConversati
                       </div>
                       <span className={styles.rowTimeCol}>
                         <span className={styles.rowTime}>{formatCallTime(item.createdAt, document.documentElement.lang || 'fr-FR')}</span>
-                        <button
+                        {!selectMode && <button
                           type="button"
                           className={styles.chevronBtn}
                           aria-label={t('messaging.callsPage.callOptions', 'Options de l’appel')}
@@ -497,7 +555,7 @@ export default function CallsWorkspace({ role, onClose, notify, onOpenConversati
                           onClick={(e) => { e.stopPropagation(); setMenuFor(open ? null : group.key) }}
                         >
                           <ChevronDownIcon />
-                        </button>
+                        </button>}
                       </span>
                     </div>
                     {open && (
@@ -648,6 +706,11 @@ export default function CallsWorkspace({ role, onClose, notify, onOpenConversati
                   <button className={styles.greenButton} title={t('messaging.callsPage.callNumber')} onClick={() => void callContact(dialMatches[0], 'AUDIO')}><WhatsAppPhoneIcon size={22} /></button>
                 </div>
               )}
+              {/* Réglages de sonnerie/vibration déplacés ici : le menu ⋮ de
+                  l’historique reste fidèle aux deux commandes WhatsApp. */}
+              <button className={styles.match} onClick={() => { setSoundSettings(getCallSoundSettings()); setSettingsOpen(true) }}>
+                <Bell size={17} /> {t('messaging.callsPage.callSettings')}
+              </button>
             </div>
           </>
         )}
