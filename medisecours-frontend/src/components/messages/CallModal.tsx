@@ -6,10 +6,10 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown, Maximize, Minimize, MonitorUp } from 'lucide-react'
+import { ChevronDown, Maximize, Minimize } from 'lucide-react'
 import { resolveImgPath } from '../../lib/config'
 import { startRingtone, stopRingtone } from './callSounds'
-import { WhatsAppMicIcon, WhatsAppMicOffIcon, WhatsAppPhoneDownIcon, WhatsAppVideoIcon, WhatsAppVideoOffIcon } from './CallIcons'
+import { WhatsAppMicIcon, WhatsAppMicOffIcon, WhatsAppMonitorIcon, WhatsAppPhoneDownIcon, WhatsAppRaiseHandIcon, WhatsAppSmileIcon, WhatsAppVideoIcon, WhatsAppVideoOffIcon } from './CallIcons'
 import type { EndedReason } from './CallProvider'
 import styles from './CallModal.module.css'
 
@@ -56,6 +56,12 @@ export default function CallModal({ roomName, displayName, email, kind, ringing,
   const [micOn, setMicOn] = useState(true)
   const [camOn, setCamOn] = useState(kind === 'VIDEO')
   const [sharing, setSharing] = useState(false)
+  // Interactions d'appel (façon WhatsApp / Google Meet) : réactions emoji
+  // rapides et main levée. Repli local si l'API Jitsi n'est pas disponible.
+  const [reactionTray, setReactionTray] = useState(false)
+  const [handRaised, setHandRaised] = useState(false)
+  const [reactionBurst, setReactionBurst] = useState<string | null>(null)
+  const [reactionSeq, setReactionSeq] = useState(0)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [elapsed, setElapsed] = useState(0)
   const [reconnecting, setReconnecting] = useState(false)
@@ -102,6 +108,11 @@ export default function CallModal({ roomName, displayName, email, kind, ringing,
         try {
           instance.addEventListener('connectionInterrupted', () => { if (!cancelled) setReconnecting(true) })
           instance.addEventListener('connectionRestored', () => { if (!cancelled) setReconnecting(false) })
+          // Le vrai état du partage d'écran (accepté ou arrêté par le navigateur).
+          instance.addEventListener('screenSharingStatusChanged', (data) => {
+            const on = Boolean((data as { on?: boolean } | undefined)?.on)
+            if (!cancelled) setSharing(on)
+          })
           instance.addEventListener('participantConnectionStatusChanged', (data) => {
             const status = String((data as { connectionStatus?: string } | undefined)?.connectionStatus ?? '')
             if (!cancelled && status) setReconnecting(status !== 'active' && status !== 'ready')
@@ -183,7 +194,22 @@ export default function CallModal({ roomName, displayName, email, kind, ringing,
   const toggleShare = () => {
     const next = !sharing
     setSharing(next)
-    api.current?.executeCommand('toggleShareScreen')
+    try { api.current?.executeCommand('toggleShareScreen') } catch { /* transport indisponible : état local conservé */ }
+  }
+
+  /** Main levée : bascule l'état et prévient Jitsi quand l'API est disponible. */
+  const toggleHand = () => {
+    const next = !handRaised
+    setHandRaised(next)
+    try { api.current?.executeCommand('toggleRaiseHand') } catch { /* repli local */ }
+  }
+
+  /** Réaction : animation locale immédiate + envoi Jitsi si possible. */
+  const sendReaction = (emoji: string) => {
+    setReactionSeq((n) => n + 1)
+    setReactionBurst(emoji)
+    setReactionTray(false)
+    try { api.current?.executeCommand('sendReaction', emoji) } catch { /* repli local */ }
   }
 
   const toggleFullscreen = () => {
@@ -249,6 +275,22 @@ export default function CallModal({ roomName, displayName, email, kind, ringing,
               </a>
             </div>
           )}
+          {handRaised && (
+            <div className={styles.handChip} data-testid="call-hand-raised">
+              <WhatsAppRaiseHandIcon size={15} /> {t('messaging.handRaised', 'Main levée')}
+            </div>
+          )}
+          {reactionBurst && (
+            <span
+              key={reactionSeq}
+              className={styles.reactionBurst}
+              data-testid="call-reaction-burst"
+              onAnimationEnd={() => setReactionBurst(null)}
+              aria-hidden="true"
+            >
+              {reactionBurst}
+            </span>
+          )}
         </div>
 
         <div className={styles.controlsBar}>
@@ -269,15 +311,35 @@ export default function CallModal({ roomName, displayName, email, kind, ringing,
             </button>
           </div>
 
-          {kind === 'VIDEO' && (
-            <div className={styles.controlsCenter}>
+          <div className={styles.controlsCenter}>
+            {kind === 'VIDEO' && (
               <button type="button" className={`${styles.roundBtn} ${sharing ? styles.roundBtnActive : ''}`}
                 title={t('messaging.shareScreen', 'Partager l’écran')} aria-label={t('messaging.shareScreen', 'Partager l’écran')}
-                onClick={toggleShare}>
-                <MonitorUp size={20} />
+                aria-pressed={sharing} data-testid="call-share-screen" onClick={toggleShare}>
+                <WhatsAppMonitorIcon size={21} />
               </button>
-            </div>
-          )}
+            )}
+            <span className={styles.menuWrap}>
+              <button type="button" className={`${styles.roundBtn} ${reactionTray ? styles.roundBtnActive : ''}`}
+                title={t('messaging.react', 'Réagir')} aria-label={t('messaging.react', 'Réagir')}
+                aria-pressed={reactionTray} data-testid="call-react" onClick={() => setReactionTray((v) => !v)}>
+                <WhatsAppSmileIcon size={21} />
+              </button>
+              {reactionTray && (
+                <div className={styles.reactionTray} role="menu" aria-label={t('messaging.react', 'Réagir')} data-testid="call-reaction-tray">
+                  {['👍', '❤️', '👎', '😂', '😮', '🎉', '🙏'].map((emoji) => (
+                    <button key={emoji} type="button" role="menuitem" aria-label={emoji} onClick={() => sendReaction(emoji)}>{emoji}</button>
+                  ))}
+                </div>
+              )}
+            </span>
+            <button type="button" className={`${styles.roundBtn} ${handRaised ? styles.roundBtnActive : ''}`}
+              title={handRaised ? t('messaging.lowerHand', 'Baisser la main') : t('messaging.raiseHand', 'Lever la main')}
+              aria-label={handRaised ? t('messaging.lowerHand', 'Baisser la main') : t('messaging.raiseHand', 'Lever la main')}
+              aria-pressed={handRaised} data-testid="call-raise-hand" onClick={toggleHand}>
+              <WhatsAppRaiseHandIcon size={21} />
+            </button>
+          </div>
 
           <div className={styles.controlsRight}>
             <button type="button" className={styles.roundBtn}

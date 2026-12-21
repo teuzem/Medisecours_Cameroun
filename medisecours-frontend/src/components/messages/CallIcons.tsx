@@ -37,20 +37,21 @@ function DirectionalPhone({ size = 20, color = 'currentColor', className, style,
         <>
           {/* Combiné large en bas à droite : il domine l’icône, bien lisible. */}
           <g transform="translate(4.6,4.6) scale(0.8)"><path d={HANDSET} fill={color} /></g>
-          {/* Flèche entrante : trait épais, tête franche vers le bas-gauche,
-              glissée contre l’écouteur du combiné comme sur WhatsApp. */}
-          <g stroke={color} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3.6 4.6v5.6h5.6" />
-            <path d="M9.6 3 3.4 9.2" />
+          {/* Flèche entrante : sa tête ENTRE AU MILIEU du combiné (pas au-dessus
+              ni à l’extérieur), trait épais, pointe vers le bas-gauche. */}
+          <g stroke={color} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M8.4 9v4.2h4.2" />
+            <path d="M12.6 8.6 8.4 12.8" />
           </g>
         </>
       ) : (
         <>
           <g transform="translate(-0.6,4.6) scale(0.8)"><path d={HANDSET} fill={color} /></g>
-          {/* Flèche sortante : tête franche vers le haut-droite. */}
-          <g stroke={color} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M20.4 9.4V3.8h-5.6" />
-            <path d="M14.4 11 20.6 4.8" />
+          {/* Flèche sortante : sa tête entre au milieu du combiné par la droite,
+              pointe vers le haut-droite. */}
+          <g stroke={color} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M15.6 14.8v-4.2h-4.2" />
+            <path d="M11.4 15.2 15.6 11" />
           </g>
         </>
       )}
@@ -150,6 +151,41 @@ export function WhatsAppReorderHandleIcon({ size = 20, color = 'currentColor', c
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" className={className} style={style} aria-hidden="true">
       <path d="M5 9.5h14M5 14.5h14" />
+    </svg>
+  )
+}
+
+/** Partage d’écran / présentation : moniteur avec flèche vers le haut. */
+export function WhatsAppMonitorIcon({ size = 22, color = 'currentColor', className, style }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} style={style} aria-hidden="true">
+      <rect x="2.5" y="4.5" width="19" height="12.5" rx="1.8" />
+      <path d="M8.5 20.5h7M12 17v3.5" />
+      <path d="M12 13.5V8.2M9.7 10.4 12 8.1l2.3 2.3" />
+    </svg>
+  )
+}
+
+/** Main levée (interaction d’appel, façon Google Meet / WhatsApp). */
+export function WhatsAppRaiseHandIcon({ size = 22, color = 'currentColor', className, style }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} style={style} aria-hidden="true">
+      <path d="M8.2 11.5V5.4a1.3 1.3 0 0 1 2.6 0v5" />
+      <path d="M10.8 10V3.9a1.3 1.3 0 0 1 2.6 0V10" />
+      <path d="M13.4 10.2V5.2a1.3 1.3 0 0 1 2.6 0v6.3" />
+      <path d="M16 8.6a1.3 1.3 0 0 1 2.6 0v5.1c0 3.6-2.5 6.6-6.2 6.6-2.4 0-4.2-1-5.5-2.7l-2.5-3.4a1.4 1.4 0 0 1 2.2-1.7l1.6 1.9" />
+    </svg>
+  )
+}
+
+/** Visage souriant des réactions d’appel (même dessin que le chat). */
+export function WhatsAppSmileIcon({ size = 22, color = 'currentColor', className, style }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} style={style} aria-hidden="true">
+      <circle cx="12" cy="12" r="8.6" stroke={color} strokeWidth="1.8" />
+      <path d="M8.4 13.8c.8 1.5 2.1 2.3 3.6 2.3s2.8-.8 3.6-2.3" stroke={color} strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="8.8" cy="9.4" r="1.1" fill={color} />
+      <circle cx="15.2" cy="9.4" r="1.1" fill={color} />
     </svg>
   )
 }
