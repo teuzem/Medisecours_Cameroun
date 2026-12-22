@@ -437,7 +437,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       { revalidate: false },
     )
 
-    const request = api.patch(`/api/conversations/${normalizedId}/read`)
+    // Corps JSON vide explicite : un PATCH sans corps est rejeté en 400.
+    const request = api.patch(`/api/conversations/${normalizedId}/read`, {})
       .then((response) => {
         const markedCount = Number(response.data?.markedCount || 0)
         const notificationMarkedCount = Number(response.data?.notificationMarkedCount || 0)

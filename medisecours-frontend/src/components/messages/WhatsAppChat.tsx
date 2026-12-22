@@ -581,7 +581,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
 
   const markSelectedRead = async () => {
     try {
-      await Promise.all(selectedConvs.map((id) => api.patch(`/api/conversations/${id}/read`)))
+      // Corps JSON vide explicite : un PATCH sans corps est rejeté en 400.
+      await Promise.all(selectedConvs.map((id) => api.patch(`/api/conversations/${id}/read`, {})))
       await refresh()
       notify?.(t('messaging.allReadDone', 'Tous les messages sont marqués comme lus.'))
     } catch { notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error') }
