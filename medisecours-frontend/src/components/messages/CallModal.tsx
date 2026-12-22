@@ -172,36 +172,44 @@ export default function CallModal({ roomName, displayName, email, kind, ringing,
     return () => document.removeEventListener('fullscreenchange', onChange)
   }, [])
 
+  /** Envoi de commande Jitsi protégé : une commande inconnue de la version
+   *  déployée ne doit JAMAIS faire planter l'appel (l'état local reste juste). */
+  const runCommand = (command: string, ...args: unknown[]) => {
+    try { api.current?.executeCommand(command, ...args) } catch { /* commande indisponible : repli local */ }
+  }
+
   const hangup = () => {
     if (ended.current) return
     ended.current = true
-    api.current?.executeCommand('hangup')
-    onEnded(Math.max(1, Math.round((Date.now() - started.current) / 1000)))
+    runCommand('hangup')
+    // Durée déjà suivie par le compteur (aucun appel impur au rendu).
+    onEnded(Math.max(1, elapsed))
   }
 
   const toggleMic = () => {
     const next = !micOn
     setMicOn(next)
-    api.current?.executeCommand('setAudioMuted', !next)
+    // Commandes officielles de l'API iframe (setAudioMuted n'existe pas).
+    runCommand('toggleAudio')
   }
 
   const toggleCamera = () => {
     const next = !camOn
     setCamOn(next)
-    api.current?.executeCommand('setVideoMuted', !next)
+    runCommand('toggleVideo')
   }
 
   const toggleShare = () => {
     const next = !sharing
     setSharing(next)
-    try { api.current?.executeCommand('toggleShareScreen') } catch { /* transport indisponible : état local conservé */ }
+    runCommand('toggleShareScreen')
   }
 
   /** Main levée : bascule l'état et prévient Jitsi quand l'API est disponible. */
   const toggleHand = () => {
     const next = !handRaised
     setHandRaised(next)
-    try { api.current?.executeCommand('toggleRaiseHand') } catch { /* repli local */ }
+    runCommand('toggleRaiseHand')
   }
 
   /** Réaction : animation locale immédiate + envoi Jitsi si possible. */
@@ -209,7 +217,7 @@ export default function CallModal({ roomName, displayName, email, kind, ringing,
     setReactionSeq((n) => n + 1)
     setReactionBurst(emoji)
     setReactionTray(false)
-    try { api.current?.executeCommand('sendReaction', emoji) } catch { /* repli local */ }
+    runCommand('sendReaction', emoji)
   }
 
   const toggleFullscreen = () => {
