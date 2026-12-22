@@ -112,10 +112,11 @@ class MediaLibraryController extends AbstractController
                     if (!\is_array($image) || empty($image['url'])) {
                         continue;
                     }
-                    $medias[] = $base + [
-                        // Clé unique par vignette : sans elle, toutes les
-                        // images d’un même album partageaient l’id du message
-                        // et React montait des clés dupliquées (écran d’erreur).
+                    // array_merge (et non l’opérateur +) : la clé unique de la
+                    // vignette doit ÉCRASER l’id du message hérité de $base.
+                    // Avec « + », l’id du message gagnait et React recevait
+                    // plusieurs enfants avec la même clé.
+                    $medias[] = array_merge($base, [
                         'id' => $message->getId() . '_' . $index,
                         'messageId' => $message->getId(),
                         'albumIndex' => $index,
@@ -126,7 +127,7 @@ class MediaLibraryController extends AbstractController
                         'size' => $image['size'] ?? null,
                         'caption' => $message->getContenu(),
                         'edits' => $image['edit'] ?? null,
-                    ];
+                    ]);
                 }
             }
 

@@ -2160,7 +2160,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           <div className={styles.emptyChat}>
             <div className={styles.emptyCard}>
               <div className={styles.emptyIllustration} aria-hidden="true">
-                <svg viewBox="0 0 220 150" width="100%" height="auto" fill="none">
+                <svg viewBox="0 0 220 150" width="100%" fill="none">
                   <path d="M16 124h82q12 9 24 0h82l8 14a6 6 0 0 1-6 8H14a6 6 0 0 1-6-8z" fill="#dcf3e4" stroke="#111b21" strokeWidth="2" strokeLinejoin="round" />
                   <rect x="18" y="20" width="86" height="104" rx="8" fill="#dcf3e4" stroke="#111b21" strokeWidth="2" />
                   <rect x="48" y="12" width="150" height="112" rx="10" fill="#fdf6ec" />
