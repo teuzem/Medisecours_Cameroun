@@ -147,6 +147,21 @@
   100% { opacity: 0; transform: translate(-50%, -120px) scale(1); }
 }
 
+/* Permissions micro/caméra bloquées : message clair + réessai. */
+.permissionNotice {
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 6;
+  width: min(520px, calc(100vw - 32px));
+  background: #233138; color: #e9edef; border-radius: 12px; padding: 12px 14px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .45);
+  display: flex; align-items: center; gap: 12px;
+}
+.permissionNotice p { margin: 0; flex: 1; font-size: 13px; line-height: 1.45; }
+.permissionNotice button {
+  border: none; border-radius: 999px; background: #00a884; color: #fff;
+  font-size: 13px; font-weight: 600; padding: 8px 16px; cursor: pointer; flex-shrink: 0;
+}
+.permissionNotice button:hover { background: #019369; }
+
 /* Main levée : pastille en haut de la scène. */
 .handChip {
   position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 5;

@@ -247,7 +247,7 @@ Options -MultiViews
   #   Chaque entrée désactive une API matérielle/sensible : sans ça, un script
   #   tiers pourrait demander la caméra, le micro ou la géolocalisation.
   #   On garde la géolocalisation ({{DOMAINE}} en a besoin pour la carte).
-  Header set Permissions-Policy "camera=(), microphone=(), geolocation=(self), payment=(), usb=(), interest-cohort=()"
+  Header set Permissions-Policy "camera=(self), microphone=(self), geolocation=(self), display-capture=(self), payment=(), usb=(), interest-cohort=()"
 
   # Strict-Transport-Security (HSTS) : au moins une fois en HTTPS, le navigateur
   # doit UTILISER HTTPS pendant 180 jours, même si on lui demande explicitement

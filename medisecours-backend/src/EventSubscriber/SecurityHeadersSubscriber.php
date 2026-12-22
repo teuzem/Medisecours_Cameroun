@@ -19,7 +19,10 @@ final class SecurityHeadersSubscriber
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('Referrer-Policy', 'no-referrer');
-        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+        // Micro/caméra/partage d'écran autorisés pour nos propres pages :
+        // les appels Jitsi (iframe) en ont besoin, sinon le navigateur affiche
+        // « Bloqué par le site » et coupe le micro.
+        $response->headers->set('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(self), display-capture=(self)');
 
         if ($request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');

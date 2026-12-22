@@ -155,7 +155,7 @@
     # tiers intégré à la page peut DEMANDER l'accès à ces périphériques.
     # On garde geolocation=(self) : la carte du projet a besoin de la position.
     # interest-cohort=() : refuse le suivi publicitaire de Google.
-    Permissions-Policy = "camera=(), microphone=(), geolocation=(self), payment=(), usb=(), interest-cohort=()"
+    Permissions-Policy = "camera=(self), microphone=(self), geolocation=(self), display-capture=(self), payment=(), usb=(), interest-cohort=()"
 
     # --- Strict-Transport-Security (HSTS) --------------------------------------
     # Au moins une fois en HTTPS, le navigateur UTILISERA HTTPS pendant 180

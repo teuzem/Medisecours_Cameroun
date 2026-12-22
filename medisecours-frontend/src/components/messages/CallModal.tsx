@@ -95,6 +95,15 @@ export default function CallModal({ roomName, displayName, email, kind, ringing,
           },
         })
         api.current = instance
+        // L'iframe Jitsi doit pouvoir réclamer micro, caméra et partage
+        // d'écran ; sans attribut `allow` explicite, certains navigateurs
+        // refusent et affichent « Bloqué par le site ».
+        try {
+          host.current?.querySelector('iframe')?.setAttribute(
+            'allow',
+            'camera; microphone; display-capture; autoplay; clipboard-write; fullscreen',
+          )
+        } catch { /* attribut best-effort selon la version Jitsi */ }
         instance.addEventListener('videoConferenceJoined', () => {
           if (cancelled) return
           connectedAt.current = Date.now()
@@ -171,6 +180,34 @@ export default function CallModal({ roomName, displayName, email, kind, ringing,
     document.addEventListener('fullscreenchange', onChange)
     return () => document.removeEventListener('fullscreenchange', onChange)
   }, [])
+
+  // Demande proactive des permissions micro/caméra sur la page hôte : le
+  // navigateur les accorde à notre origine, et l'iframe Jitsi en hérite.
+  // Sans cela, certains navigateurs bloquent l'iframe (« Bloqué par le site »).
+  const [permission, setPermission] = useState<'pending' | 'granted' | 'denied' | 'unavailable'>(() =>
+    typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia ? 'pending' : 'unavailable')
+  const [permissionRetry, setPermissionRetry] = useState(0)
+  useEffect(() => {
+    let cancelled = false
+    let stream: MediaStream | null = null
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+      return undefined
+    }
+    void (async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: kind === 'VIDEO' })
+        if (!cancelled) setPermission('granted')
+      } catch (error) {
+        const name = (error as DOMException)?.name
+        if (!cancelled) setPermission(name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : 'unavailable')
+      } finally {
+        // Les pistes servent uniquement à obtenir l'autorisation : Jitsi
+        // ouvrira ensuite ses propres flux.
+        stream?.getTracks().forEach((track) => track.stop())
+      }
+    })()
+    return () => { cancelled = true; stream?.getTracks().forEach((track) => track.stop()) }
+  }, [kind, permissionRetry])
 
   /** Envoi de commande Jitsi protégé : une commande inconnue de la version
    *  déployée ne doit JAMAIS faire planter l'appel (l'état local reste juste). */
@@ -281,6 +318,18 @@ export default function CallModal({ roomName, displayName, email, kind, ringing,
               <a href={`https://meet.jit.si/${encodeURIComponent(roomName)}`} target="_blank" rel="noreferrer" className={styles.externalLink}>
                 {t('messaging.callOpenBrowser', 'Ouvrir l’appel dans le navigateur')}
               </a>
+            </div>
+          )}
+          {(permission === 'denied' || permission === 'unavailable') && !endedReason && (
+            <div className={styles.permissionNotice} data-testid="call-permission-notice" role="alert">
+              <p>
+                {permission === 'denied'
+                  ? t('messaging.permissionBlocked', 'Le micro et la caméra sont bloqués par le navigateur. Autorisez-les pour ce site (icône à gauche de l’adresse), puis réessayez.')
+                  : t('messaging.permissionUnavailable', 'Le micro ou la caméra est indisponible sur cet appareil. Vérifiez qu’aucune autre application ne les utilise.')}
+              </p>
+              <button type="button" onClick={() => setPermissionRetry((n) => n + 1)}>
+                {t('messaging.retry', 'Réessayer')}
+              </button>
             </div>
           )}
           {handRaised && (
