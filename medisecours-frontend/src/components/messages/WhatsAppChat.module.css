@@ -601,6 +601,13 @@
 .typingDot:nth-child(3) { animation-delay: .4s; }
 @keyframes pulse { 0%, 60%, 100% { opacity: .35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
 
+/* Canal d'annonces : avis à la place du composeur pour les non-admins. */
+.readOnlyBar {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 15px 16px; background: #fff; border-top: 1px solid #e9edef;
+  color: #667781; font-size: 13.5px; flex-shrink: 0;
+}
+
 /* ---------- Composeur ---------- */
 /* Aucun arrière-plan supplémentaire sous la tuile : le bandeau est
    transparent, la tuile flotte directement sur le papier peint de la

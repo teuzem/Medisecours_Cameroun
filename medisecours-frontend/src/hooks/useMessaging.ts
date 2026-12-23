@@ -75,6 +75,12 @@ export interface ChatConversation {
   communityId?: number | null
   createdAt?: string
   myRole?: 'MEMBRE' | 'MODERATEUR' | 'OBSERVATEUR' | null
+  /** Réglage « les membres peuvent envoyer » (false = canal d'annonces). */
+  membersCanSend?: boolean
+  approvalRequired?: boolean
+  membersCanAddMembers?: boolean
+  linkInviteEnabled?: boolean
+  shareHistoryNewMembers?: boolean
   pendingCount?: number
   estMuet?: boolean
   estVerrouillee?: boolean

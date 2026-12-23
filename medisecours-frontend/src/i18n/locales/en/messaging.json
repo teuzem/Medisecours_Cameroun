@@ -14,6 +14,8 @@
     "attachTooLarge": "File too large for the server.",
     "voiceMessage": "Voice message",
     "replyPhoto": "Photo",
+    "onlyAdminsCanSend": "Only admins can send messages.",
+    "viewDocument": "Open document",
     "replyVideo": "Video",
     "replyVoice": "Voice message",
     "replyDocument": "Document",

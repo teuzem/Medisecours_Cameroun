@@ -418,6 +418,15 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const active = conversations.find((c) => c.id === activeId) ?? null
   const isGroupLike = (conversation: any) => Boolean(['GROUPE', 'COMMUNAUTE', 'EQUIPE_SOINS'].includes(conversation?.type ?? '') || (conversation?.participants?.length ?? 0) > 2)
   const activeIsGroup = active ? isGroupLike(active) : false
+  // Canal d'annonces (communauté ou groupe « membres ne peuvent pas écrire ») :
+  // un membre non administrateur ne peut pas envoyer - WhatsApp remplace le
+  // composer par un avis au lieu de laisser taper puis échouer côté serveur.
+  const activeReadOnly = Boolean(
+    active
+    && ['GROUPE', 'COMMUNAUTE'].includes(active.type ?? '')
+    && active.membersCanSend === false
+    && active.myRole !== 'MODERATEUR',
+  )
   const dashboardHref = user ? destinationForUser(user) : '/patient'
   const roles: string[] = user?.roles ?? []
   const canCreateCommunity = roles.includes('ROLE_ETABLISSEMENT') || roles.includes('ROLE_ADMIN') || roles.includes('ROLE_SUPER_ADMIN')
@@ -2493,6 +2502,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 <span style={{ fontSize: 13.5, color: '#111b21', whiteSpace: 'nowrap' }}>{t('messaging.youBlockedContact', 'Vous avez bloqué ce contact.')}</span>
                 <button type="button" onClick={() => void toggleBlockCurrent()} style={{ border: 'none', background: 'transparent', color: '#00a884', fontWeight: 700, fontSize: 13.5, cursor: 'pointer', whiteSpace: 'nowrap' }}>{t('messaging.unblockAction', 'Débloquer')}</button>
               </div>
+            ) : activeReadOnly ? (
+            <div className={styles.readOnlyBar} data-testid="channel-readonly">
+              <Lock size={15} />
+              <span>{t('messaging.onlyAdminsCanSend', 'Seuls les administrateurs peuvent envoyer des messages.')}</span>
+            </div>
             ) : (
             <div className={styles.composer} onClick={() => setMenuId(null)}>
               <div className={styles.composerBox} style={{ position: 'relative' }}>
