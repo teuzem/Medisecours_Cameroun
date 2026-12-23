@@ -856,13 +856,46 @@
 .viewOnceOpenedIcon { display: inline-flex; align-items: center; justify-content: center; line-height: 0; color: #53646e; }
 .themeDark .viewOncePlaceholder, .themeDark .viewOnceOpenedIcon { color: #aeb8bd; }
 .themeDark .viewOncePlaceholder small { color: #8696a0; }
-.viewOnceSecure { min-width: min(360px, 78vw); border-radius: 12px; background: #111b21; color: #e9edef; overflow: hidden; }
-.viewOnceSecureHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; font-size: 13px; font-weight: 600; }
-.viewOnceSecureHead button { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: none; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
-.viewOnceImg { display: block; width: 100%; max-height: 420px; object-fit: contain; background: #000; }
-.viewOnceVideo { display: block; width: 100%; max-height: 420px; background: #000; }
-.viewOnceHint { margin: 0; padding: 10px 12px 12px; font-size: 11.5px; color: #aeb8bd; }
+/* Lecture sécurisée plein écran, fidèle à WhatsApp : fond noir, en-tête
+   « Vue unique » avec le ① et la croix, média centré, avertissement en bas. */
+.viewOnceSecure {
+  position: fixed; inset: 0; z-index: 2000;
+  background: #000; color: #e9edef;
+  display: flex; flex-direction: column;
+  -webkit-touch-callout: none; user-select: none;
+}
+.viewOnceSecureHead {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; flex-shrink: 0; background: rgba(0, 0, 0, .85);
+}
+.viewOnceSecureTitle { display: inline-flex; align-items: center; gap: 8px; font-size: 15.5px; font-weight: 600; }
+.viewOnceSecureKind { flex: 1; min-width: 0; text-align: right; font-size: 12.5px; color: #aeb8bd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.viewOnceSecureHead button { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: none; border-radius: 50%; background: rgba(255,255,255,.1); color: #fff; cursor: pointer; flex-shrink: 0; }
+.viewOnceSecureHead button:hover { background: rgba(255,255,255,.2); }
+.viewOnceSecureMedia { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.viewOnceImg { display: block; max-width: 100%; max-height: 100%; object-fit: contain; background: #000; -webkit-user-drag: none; }
+.viewOnceVideo { display: block; max-width: 100%; max-height: 100%; background: #000; }
+.viewOnceAudioWrap { width: min(520px, 90%); }
+.viewOnceHint { margin: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); font-size: 12.5px; color: #aeb8bd; text-align: center; flex-shrink: 0; }
+/* Masque de confidentialité : dès que la fenêtre perd le focus, le média est
+   flouté et recouvert jusqu’à un geste explicite. */
+.viewOnceMask {
+  position: absolute; inset: 0; z-index: 4;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  background: rgba(11, 20, 26, .94);
+  backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+  color: #e9edef; font-size: 14.5px; text-align: center; padding: 20px;
+}
+.viewOnceMask button {
+  border: none; border-radius: 999px; background: #00a884; color: #fff;
+  font-size: 14px; font-weight: 600; padding: 10px 22px; cursor: pointer;
+}
+.viewOnceMask button:hover { background: #019369; }
+@media print {
+  .viewOnceSecure { display: none !important; }
+}
 .viewOnceSpin { animation: spin 1s linear infinite; }
+.viewOnceLoading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #8696a0; }
 
 /* Titles always stay on a single line. */
 .convName, .chatName, .emptyCardTitle, .sectionTitle, .modalTitle, .backTitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

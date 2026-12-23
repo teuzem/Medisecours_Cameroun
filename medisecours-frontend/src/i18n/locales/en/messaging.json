@@ -155,7 +155,11 @@
       "alreadyOpened": "This media has already been opened.",
       "secureHint": "Screenshots, recording, download and sharing are disabled.",
       "onlyOnceHint": "The recipient can open it only once.",
-      "normalHint": "Regular delivery in the chat."
+      "normalHint": "Regular delivery in the chat.",
+      "title": "View once",
+      "captureBlocked": "Screenshot, copy and print are blocked for this message.",
+      "hiddenForPrivacy": "Hidden for your privacy",
+      "showAgain": "Show"
     },
     "addCaption": "Add a caption",
     "addMore": "Add",

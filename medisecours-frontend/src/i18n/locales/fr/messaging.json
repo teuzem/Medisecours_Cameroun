@@ -155,7 +155,11 @@
       "alreadyOpened": "Ce média a déjà été ouvert.",
       "secureHint": "Capture, enregistrement, téléchargement et partage sont désactivés.",
       "onlyOnceHint": "Le destinataire pourra l’ouvrir une seule fois.",
-      "normalHint": "Envoi classique dans la discussion."
+      "normalHint": "Envoi classique dans la discussion.",
+      "title": "Vue unique",
+      "captureBlocked": "Capture, copie et impression sont bloquées pour ce message.",
+      "hiddenForPrivacy": "Masqué pour votre confidentialité",
+      "showAgain": "Afficher"
     },
     "addCaption": "Ajouter une légende",
     "addMore": "Ajouter",
