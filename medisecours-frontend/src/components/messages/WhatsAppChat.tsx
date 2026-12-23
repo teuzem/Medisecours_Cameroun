@@ -29,7 +29,7 @@ import LocationPickerModal, { type SharedLocation } from './LocationPickerModal'
 import PollCreateModal from './PollCreateModal'
 import EmojiPicker from './EmojiPicker'
 import VoicePlayer from './VoicePlayer'
-import ViewOnceMedia from './ViewOnceMedia'
+import ViewOnceMedia, { ViewOnceOverlay } from './ViewOnceMedia'
 import ViewOnceIcon from './ViewOnceIcon'
 import DocumentCard from './DocumentCard'
 import NewConversationModal from './NewConversationModal'
@@ -302,7 +302,9 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const [documentComposerFiles, setDocumentComposerFiles] = useState<File[] | null>(null)
   const [stickerComposerFiles, setStickerComposerFiles] = useState<File[] | null>(null)
   const [scheduleTextOpen, setScheduleTextOpen] = useState(false)
-  const [viewOnceGrants, setViewOnceGrants] = useState<Record<number, { token: string }>>({})
+  // Vue unique : la visionneuse sécurisée vit à la RACINE (hors liste des
+  // messages), pour ne jamais être remontée par les rafraîchissements.
+  const [viewOnceOpen, setViewOnceOpen] = useState<{ message: ChatMessage; nonce: number } | null>(null)
   const [forwardFor, setForwardFor] = useState<ChatMessage | null>(null)
   const [mentionOpen, setMentionOpen] = useState(false)
   const [expandedBubbles, setExpandedBubbles] = useState<number[]>([])
@@ -1721,14 +1723,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             <ViewOnceMedia
               message={m}
               mine={mine}
-              notify={notify}
-              activeGrant={viewOnceGrants[m.id] ?? null}
-              onGrantChange={(messageId, grant) => setViewOnceGrants((current) => {
-                if (!grant) { const next = { ...current }; delete next[messageId]; return next }
-                return { ...current, [messageId]: grant }
-              })}
-              onOpened={() => undefined}
-              onClose={() => void refresh()}
+              onOpen={(msg) => setViewOnceOpen({ message: msg, nonce: Date.now() })}
             />
           )}
           {!(m.payload?.viewOnce) && !isAlbum && m.typeMessage === 'IMAGE' && m.media && <img src={mediaUrl(m)} alt="" className={styles.mediaImg} onClick={() => setGalleryOpen({ messageId: m.id, index: 0, nonce: Date.now() })} />}
@@ -2864,6 +2859,14 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         onSaveDocument={async (msg, file) => { await replaceDocument(msg.id, file) }}
         notify={notify}
       />
+      {viewOnceOpen && (
+        <ViewOnceOverlay
+          key={`${viewOnceOpen.message.id}-${viewOnceOpen.nonce}`}
+          message={viewOnceOpen.message}
+          notify={notify}
+          onClose={() => { setViewOnceOpen(null); void refresh() }}
+        />
+      )}
       {galleryOpen && (
         <GalleryViewer
           key={`${galleryOpen.messageId}-${galleryOpen.nonce}`}
