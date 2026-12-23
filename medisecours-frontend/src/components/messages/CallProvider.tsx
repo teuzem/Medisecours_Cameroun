@@ -196,24 +196,20 @@ export default function CallProvider({ children }: { children: React.ReactNode }
     }
   }, [startCall, t, toast, meId])
 
-  const answer = useCallback(async () => {
+  const answer = useCallback(() => {
     const call = incomingRef.current
     if (!call) return
+    // Comme WhatsApp : la sonnerie s'arrête et l'écran bascule IMMÉDIATEMENT
+    // au tap, sans attendre le serveur (lent sur réseau mobile).
     clearIncomingTimer()
-    try {
-      await api.post(`/api/calls/${call.callId}/accept`)
-      stopRingtone()
-      setIncoming(null)
-      incomingRef.current = null
-      setActive({ ...call, peer: call.caller, ringing: false })
-      activeRef.current = { ...call, peer: call.caller, ringing: false }
-    } catch (error) {
-      toast.error(apiErrorMessage(error, t('messaging.callUnavailable', 'Appel indisponible.')))
-      setIncoming(null)
-      incomingRef.current = null
-      stopRingtone()
-    }
-  }, [t, toast, clearIncomingTimer])
+    stopRingtone()
+    setIncoming(null)
+    incomingRef.current = null
+    const next = { ...call, peer: call.caller, ringing: false }
+    setActive(next)
+    activeRef.current = next
+    void api.post(`/api/calls/${call.callId}/accept`).catch(() => { /* la salle Jitsi reste rejoignable */ })
+  }, [clearIncomingTimer])
 
   const decline = useCallback(async () => {
     const call = incomingRef.current
@@ -231,13 +227,15 @@ export default function CallProvider({ children }: { children: React.ReactNode }
     clearEndedTimer()
     clearIncomingTimer()
     if (!currentCall) return
-    try { await api.post(`/api/calls/${currentCall.callId}/end`) } catch { /* ignore */ }
-    if (seconds > 0 && currentCall.conversationId) {
-      window.dispatchEvent(new CustomEvent('medisecours-call-ended', { detail: { conversationId: currentCall.conversationId } }))
-    }
+    // Comme WhatsApp : l'écran se ferme immédiatement ; la notification
+    // serveur part en arrière-plan sans bloquer l'interface.
     stopRingtone()
     setActive(null)
     activeRef.current = null
+    if (seconds > 0 && currentCall.conversationId) {
+      window.dispatchEvent(new CustomEvent('medisecours-call-ended', { detail: { conversationId: currentCall.conversationId } }))
+    }
+    try { await api.post(`/api/calls/${currentCall.callId}/end`) } catch { /* ignore */ }
   }, [clearRingTimer, clearEndedTimer, clearIncomingTimer])
 
   useEffect(() => subscribeToMessages((p: any) => {
