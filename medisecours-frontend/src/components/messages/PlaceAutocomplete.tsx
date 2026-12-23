@@ -51,7 +51,7 @@ async function googleSuggestions(query: string, language: string): Promise<Sugge
     try {
       const response = await AutocompleteSuggestion.fetchAutocompleteSuggestions({
         input: query,
-        includedRegionCodes: ['cm'],
+        // Monde entier : un événement peut se tenir partout.
         language,
       })
       const items = (response?.suggestions ?? []).flatMap(({ placePrediction }: { placePrediction?: any }) => {
@@ -86,7 +86,8 @@ async function googleSuggestions(query: string, language: string): Promise<Sugge
         const ServiceClass = places.AutocompleteService
         if (!ServiceClass) { resolve([]); return }
         new ServiceClass().getPlacePredictions(
-          { input: query, componentRestrictions: { country: 'cm' } },
+          // Aucune restriction de pays : lieux mondiaux.
+          { input: query },
           (preds, status) => resolve(status === 'OK' && preds ? preds : []),
         )
       } catch { resolve([]) }
@@ -120,7 +121,7 @@ async function mapboxSuggestions(query: string, signal: AbortSignal): Promise<Su
   const token = getMapboxToken()
   if (!token) return []
   const params = new URLSearchParams({
-    q: query, country: 'cm', autocomplete: 'true', limit: '6', access_token: token,
+    q: query, autocomplete: 'true', limit: '6', access_token: token,
   })
   const response = await fetch(`https://api.mapbox.com/search/geocode/v6/forward?${params}`, { signal })
   if (!response.ok) throw new Error('Recherche indisponible')
@@ -140,7 +141,7 @@ async function mapboxSuggestions(query: string, signal: AbortSignal): Promise<Su
 
 async function nominatimSuggestions(query: string, signal: AbortSignal): Promise<Suggestion[]> {
   const params = new URLSearchParams({
-    q: query, format: 'jsonv2', limit: '6', countrycodes: 'cm',
+    q: query, format: 'jsonv2', limit: '6',
     'accept-language': 'fr', addressdetails: '1',
   })
   const response = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {

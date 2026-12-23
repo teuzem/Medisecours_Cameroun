@@ -673,7 +673,10 @@
       "addCalendar": "Ajouter au calendrier",
       "searchError": "Recherche de lieu indisponible.",
       "resolveError": "Impossible de résoudre ce lieu.",
-      "searching": "Recherche…"
+      "searching": "Recherche…",
+      "revoked": "Participation retirée.",
+      "participantRemoved": "Participant retiré.",
+      "removeParticipant": "Retirer"
     },
     "approvalTitle": "Approbation requise",
     "back": "Retour",

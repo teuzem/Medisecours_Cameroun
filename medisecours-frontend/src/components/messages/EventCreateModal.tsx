@@ -45,7 +45,7 @@ export default function EventCreateModal({ conversationId, onClose, onCreate }: 
       if (!resolvedPlace && placeName.trim()) {
         try {
           const params = new URLSearchParams({
-            q: placeName.trim(), format: 'jsonv2', limit: '1', countrycodes: 'cm', 'accept-language': 'fr',
+            q: placeName.trim(), format: 'jsonv2', limit: '1', 'accept-language': 'fr',
           })
           const geo = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, { headers: { 'Accept-Language': 'fr' } })
           if (geo.ok) {

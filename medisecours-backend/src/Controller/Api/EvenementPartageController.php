@@ -93,8 +93,11 @@ class EvenementPartageController extends AbstractController
         if (!$event instanceof EvenementPartage) {
             throw new NotFoundHttpException('Événement introuvable.');
         }
-        $statut = trim((string) ($request->toArray()['statut'] ?? ''));
-        if (!in_array($statut, ParticipationEvenement::STATUTS, true)) {
+        $statut = strtoupper(trim((string) ($request->toArray()['statut'] ?? '')));
+        // « AUCUN » (ou vide) = révoquer sa participation, comme WhatsApp
+        // quand on retire sa réponse après être devenu indisponible.
+        $revoke = $statut === '' || $statut === 'AUCUN';
+        if (!$revoke && !in_array($statut, ParticipationEvenement::STATUTS, true)) {
             throw new BadRequestHttpException('Réponse invalide.');
         }
         $eventConversation = $event->getConversation();
@@ -103,15 +106,22 @@ class EvenementPartageController extends AbstractController
         }
 
         $participation = $this->em->getRepository(ParticipationEvenement::class)->findOneBy(['evenement' => $event, 'user' => $user]);
-        if (!$participation instanceof ParticipationEvenement) {
-            $participation = (new ParticipationEvenement())->setEvenement($event)->setUser($user);
-            $this->em->persist($participation);
+        if ($revoke) {
+            if ($participation instanceof ParticipationEvenement) {
+                $this->em->remove($participation);
+                $this->em->flush();
+            }
+        } else {
+            if (!$participation instanceof ParticipationEvenement) {
+                $participation = (new ParticipationEvenement())->setEvenement($event)->setUser($user);
+                $this->em->persist($participation);
+            }
+            $participation->setStatut($statut);
+            $this->em->flush();
         }
-        $participation->setStatut($statut);
-        $this->em->flush();
 
         $organizer = $event->getOrganisateur();
-        if ($organizer instanceof User && (string) $organizer->getId() !== (string) $user->getId()) {
+        if (!$revoke && $organizer instanceof User && (string) $organizer->getId() !== (string) $user->getId()) {
             $name = trim((string) $user->getPrenom() . ' ' . (string) $user->getNom());
             $this->notifications->create(
                 $organizer,
@@ -125,6 +135,61 @@ class EvenementPartageController extends AbstractController
 
         // Temps réel : les cartes d'événement des autres participants se
         // rechargent immédiatement avec les nouveaux compteurs.
+        if ($eventConversation instanceof Conversation) {
+            $targets = [];
+            foreach ($eventConversation->getParticipants() as $participant) {
+                if ($participant instanceof User && (string) $participant->getId() !== (string) $user->getId()) {
+                    $targets[] = (string) $participant->getId();
+                }
+            }
+            if ($targets !== []) {
+                try {
+                    $this->bus->dispatch(new WebSocketNotification(
+                        event: 'event.updated',
+                        payload: [
+                            'eventId' => $event->getId(),
+                            'conversationId' => (string) $eventConversation->getId(),
+                            'shareToken' => $event->getShareToken(),
+                        ],
+                        targetUserIds: $targets,
+                    ));
+                } catch (\Throwable) {
+                }
+            }
+        }
+
+        return new JsonResponse(['event' => $this->serialize($event, $user)]);
+    }
+
+    /**
+     * Retire la réponse d'un participant : l'organisateur peut gérer sa liste,
+     * chacun peut retirer la sienne. La carte est diffusée en temps réel.
+     */
+    #[Route('/api/evenements/{id}/participants/{userId}', name: 'api_evenements_remove_participant', methods: ['DELETE'], requirements: ['id' => '\d+'])]
+    public function removeParticipant(int $id, string $userId): JsonResponse
+    {
+        $user = $this->requireUser();
+        $event = $this->em->getRepository(EvenementPartage::class)->find($id);
+        if (!$event instanceof EvenementPartage) {
+            throw new NotFoundHttpException('Événement introuvable.');
+        }
+        $organizer = $event->getOrganisateur();
+        $isOrganizer = $organizer instanceof User && (string) $organizer->getId() === (string) $user->getId();
+        $isSelf = $userId === (string) $user->getId();
+        if (!$isOrganizer && !$isSelf) {
+            throw new AccessDeniedHttpException('Seul l’organisateur peut retirer un participant.');
+        }
+        $target = $this->em->getRepository(User::class)->find($userId);
+        if (!$target instanceof User) {
+            throw new NotFoundHttpException('Participant introuvable.');
+        }
+        $row = $this->em->getRepository(ParticipationEvenement::class)->findOneBy(['evenement' => $event, 'user' => $target]);
+        if ($row instanceof ParticipationEvenement) {
+            $this->em->remove($row);
+            $this->em->flush();
+        }
+
+        $eventConversation = $event->getConversation();
         if ($eventConversation instanceof Conversation) {
             $targets = [];
             foreach ($eventConversation->getParticipants() as $participant) {

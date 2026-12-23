@@ -673,7 +673,10 @@
       "addCalendar": "Add to calendar",
       "searchError": "Place search unavailable.",
       "resolveError": "Unable to resolve this place.",
-      "searching": "Searching…"
+      "searching": "Searching…",
+      "revoked": "Participation withdrawn.",
+      "participantRemoved": "Participant removed.",
+      "removeParticipant": "Remove"
     },
     "approvalTitle": "Approval required",
     "back": "Back",

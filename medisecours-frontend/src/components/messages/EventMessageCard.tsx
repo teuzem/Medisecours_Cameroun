@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CalendarDays, CalendarPlus, Check, Copy, MapPin, Users } from 'lucide-react'
 import api from '@/api/axios'
+import { useAuth } from '@/hooks/useAuth'
 import { useNotification } from '@/contexts/NotificationContext'
 import UserAvatar from './UserAvatar'
 import LocationMap, { googleMapsUrl } from './LocationMap'
@@ -32,6 +33,8 @@ export default function EventMessageCard({ payload, notify }: {
   notify?: (message: string, kind?: 'success' | 'error') => void
 }) {
   const { t } = useTranslation()
+  const { user } = useAuth()
+  const meId = String(user?.id ?? '')
   const { subscribeToMessages } = useNotification()
   const initial = useMemo<EventData>(() => ({ ...(payload as EventData), id: (payload as EventData).id ?? (payload as any).eventId }), [payload])
   const [event, setEvent] = useState<EventData>(initial)
@@ -91,15 +94,31 @@ export default function EventMessageCard({ payload, notify }: {
 
   const answer = async (statut: Statut) => {
     if (!event.id || busy) return
+    // Re-cliquer la réponse active la révoque (indisponibilité, retrait).
+    const next: Statut | 'AUCUN' = rsvp?.mine === statut ? 'AUCUN' : statut
     setBusy(true)
     try {
-      const { data } = await api.post(`/api/evenements/${event.id}/rsvp`, { statut })
+      const { data } = await api.post(`/api/evenements/${event.id}/rsvp`, { statut: next })
       setEvent((current) => ({ ...current, ...data.event }))
-      notify?.(t('messaging.eventRsvp.saved'))
+      notify?.(next === 'AUCUN' ? t('messaging.eventRsvp.revoked', 'Participation retirée.') : t('messaging.eventRsvp.saved'))
     } catch {
       notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error')
     } finally { setBusy(false) }
   }
+
+  /** Organisateur : retirer un participant de la liste. */
+  const removeAttendee = async (personId: string) => {
+    if (!event.id || busy) return
+    setBusy(true)
+    try {
+      const { data } = await api.delete(`/api/evenements/${event.id}/participants/${personId}`)
+      setEvent((current) => ({ ...current, ...data.event }))
+      notify?.(t('messaging.eventRsvp.participantRemoved', 'Participant retiré.'))
+    } catch {
+      notify?.(t('messaging.error', 'Une erreur est survenue.'), 'error')
+    } finally { setBusy(false) }
+  }
+  const isOrganizer = meId !== '' && String(event.organisateur?.id ?? '') === meId
 
   const copyLink = async () => {
     if (!event.shareUrl) return
@@ -153,7 +172,17 @@ export default function EventMessageCard({ payload, notify }: {
       {rsvp?.attendees?.length > 0 && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 8, flexWrap: 'wrap' }}>
           <Users size={13} color="#8696a0" />
-          {rsvp.attendees.slice(0, 5).map((person) => <UserAvatar key={person.id} user={person as any} size={20} />)}
+          {rsvp.attendees.slice(0, 5).map((person) => (
+            <span key={person.id} style={{ position: 'relative', display: 'inline-flex' }} title={`${person.displayName} · ${label(person.statut)}`}>
+              <UserAvatar user={person as any} size={20} />
+              {isOrganizer && (
+                <button type="button" disabled={busy} onClick={() => void removeAttendee(person.id)}
+                  aria-label={`${t('messaging.eventRsvp.removeParticipant', 'Retirer')} ${person.displayName}`}
+                  title={t('messaging.eventRsvp.removeParticipant', 'Retirer')}
+                  style={{ position: 'absolute', top: -6, right: -6, width: 15, height: 15, borderRadius: '50%', border: 'none', background: '#e11d48', color: '#fff', fontSize: 10, lineHeight: '15px', padding: 0, cursor: 'pointer' }}>×</button>
+              )}
+            </span>
+          ))}
           <span style={{ fontSize: 11, color: '#667781' }}>{rsvp.attendees.length}</span>
         </div>
       )}
