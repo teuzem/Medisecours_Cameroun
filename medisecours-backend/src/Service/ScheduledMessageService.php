@@ -8,6 +8,7 @@ use App\Entity\Conversation;
 use App\Entity\Message;
 use App\Entity\User;
 use App\Message\WebSocketNotification;
+use App\State\MessageProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 
@@ -24,6 +25,7 @@ final class ScheduledMessageService
         private readonly EntityManagerInterface $em,
         private readonly MessageBusInterface $bus,
         private readonly MessagingNotificationService $alerts,
+        private readonly MessageProcessor $messageProcessor,
     ) {
     }
 
@@ -71,13 +73,28 @@ final class ScheduledMessageService
         $message->setCreatedAt($now);
         $conversation->setDernierMessage($message)->setUpdatedAt($now);
 
-        foreach ($conversation->getParticipants() as $participant) {
-            if ($participant instanceof User && (string) $participant->getId() !== (string) $sender->getId()) {
-                try { $this->alerts->messageReceived($message, $participant); } catch (\Throwable) {}
+        if ($conversation->getType() === Conversation::TYPE_DIFFUSION) {
+            // Une liste de diffusion se livre dans la discussion DIRECTE de
+            // chaque destinataire : sans cela, un envoi planifié restait
+            // coincé dans la liste du créateur.
+            try { $this->messageProcessor->deliverBroadcast($message); } catch (\Throwable $e) {
+                error_log('MediSecours diffusion planifiée: ' . $e->getMessage());
+            }
+        } else {
+            foreach ($conversation->getParticipants() as $participant) {
+                if ($participant instanceof User && (string) $participant->getId() !== (string) $sender->getId()) {
+                    try { $this->alerts->messageReceived($message, $participant); } catch (\Throwable) {}
+                }
             }
         }
 
         $this->em->flush();
+
+        // Récurrence : programme l'occurrence suivante (même série) tant que
+        // la date de fin ou le nombre d'occurrences ne sont pas atteints.
+        try { $this->scheduleNextOccurrence($message, $now); } catch (\Throwable $e) {
+            error_log('MediSecours récurrence: ' . $e->getMessage());
+        }
 
         $targets = [];
         foreach ($conversation->getParticipants() as $participant) {
@@ -111,6 +128,77 @@ final class ScheduledMessageService
             ));
         } catch (\Throwable) {
         }
+    }
+
+    /**
+     * Programme l'occurrence suivante d'une diffusion récurrente (même
+     * série) tant que la date de fin ou le nombre d'occurrences ne sont pas
+     * atteints. Le payload JSON porte { freq, seriesId, done, count?, until? }
+     * sans aucune migration de schéma.
+     */
+    private function scheduleNextOccurrence(Message $message, \DateTimeImmutable $sentAt): void
+    {
+        $payload = $message->getPayload() ?? [];
+        $rec = $payload['recurrence'] ?? null;
+        if (!\is_array($rec)) return;
+        $freq = strtoupper((string) ($rec['freq'] ?? ''));
+        if (!\in_array($freq, ['DAILY', 'WEEKLY', 'MONTHLY'], true)) return;
+
+        $done = (int) ($rec['done'] ?? 0) + 1;
+        $count = isset($rec['count']) && (int) $rec['count'] > 0 ? (int) $rec['count'] : null;
+        $until = !empty($rec['until']) ? new \DateTimeImmutable((string) $rec['until']) : null;
+        $base = $message->getPlanifiePour() ?? $sentAt;
+        $next = $this->nextOccurrence($base, $freq);
+        // Rattrapage : jamais dans le passé (serveur arrêté plusieurs jours).
+        $guard = 0;
+        while ($next <= $sentAt && $guard < 400) { $next = $this->nextOccurrence($next, $freq); $done++; $guard++; }
+        if ($count !== null && $done >= $count) return;
+        if ($until !== null && $next > $until) return;
+
+        $seriesId = (string) ($rec['seriesId'] ?? '');
+        if ($seriesId === '') {
+            $seriesId = bin2hex(random_bytes(8));
+            $payload['recurrence'] = ['seriesId' => $seriesId] + $rec;
+        }
+        $nextPayload = $payload;
+        $nextPayload['recurrence'] = array_merge($rec, ['freq' => $freq, 'seriesId' => $seriesId, 'done' => $done]);
+        if ($count !== null) $nextPayload['recurrence']['count'] = $count;
+        if ($until !== null) $nextPayload['recurrence']['until'] = $until->format(\DATE_ATOM);
+
+        $clone = (new Message())
+            ->setConversation($message->getConversation())
+            ->setExpediteur($message->getExpediteur())
+            ->setContenu($message->getContenu())
+            ->setTypeMessage($message->getTypeMessage())
+            ->setStatut(Message::STATUT_PLANIFIE)
+            ->setMedia($message->getMedia())
+            ->setPayload($nextPayload)
+            ->setDureeVoix($message->getDureeVoix())
+            ->setPlanifiePour($next);
+        $this->em->persist($clone);
+        $this->em->flush();
+    }
+
+    private function nextOccurrence(\DateTimeImmutable $base, string $freq): \DateTimeImmutable
+    {
+        return match ($freq) {
+            'DAILY' => $base->modify('+1 day'),
+            'WEEKLY' => $base->modify('+1 week'),
+            'MONTHLY' => $this->addOneMonthClamped($base),
+            default => $base,
+        };
+    }
+
+    /** Un mois de plus, jour borné au dernier jour du mois (31 janv. → 28/29 févr.). */
+    private function addOneMonthClamped(\DateTimeImmutable $base): \DateTimeImmutable
+    {
+        $day = (int) $base->format('j');
+        $firstOfNext = $base->modify('first day of next month');
+        $daysInMonth = (int) $firstOfNext->format('t');
+
+        return $firstOfNext
+            ->setDate((int) $firstOfNext->format('Y'), (int) $firstOfNext->format('n'), min($day, $daysInMonth))
+            ->setTime((int) $base->format('G'), (int) $base->format('i'), 0);
     }
 
     /** @return array<string, mixed> */

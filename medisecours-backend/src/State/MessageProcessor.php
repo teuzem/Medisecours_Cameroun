@@ -250,6 +250,12 @@ class MessageProcessor implements ProcessorInterface
         return $result;
     }
 
+    /** Point d'entrée public : les envois planifiés réutilisent la diffusion. */
+    public function deliverBroadcast(Message $original): void
+    {
+        $this->fanOutBroadcast($original);
+    }
+
     /** Recopie un message de liste de diffusion dans chaque discussion directe. */
     private function fanOutBroadcast(Message $original): void
     {

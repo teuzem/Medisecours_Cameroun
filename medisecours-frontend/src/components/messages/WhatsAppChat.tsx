@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next'
 import {
   ArrowDown, ArrowLeft, BadgeCheck, BarChart3, Bell, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight,
   Ban, CalendarDays, Camera, Clock, Contact, Copy, Download, Eye, FileText, Flag, Headphones, Image as ImageIcon, Info, Link2, Loader2, Mail, Tag,
-  Lock, LockKeyhole, MapPin, MessageCircle, Mic, MoreVertical, Pause, Phone, PhoneOff, Pin, Play, Plus, RotateCcw, Search,
+  Lock, LockKeyhole, MapPin, MessageCircle, Mic, MoreVertical, Pause, Phone, PhoneOff, Pin, Play, Plus, Repeat, RotateCcw, Search,
   Send, Smile, Star, Stethoscope, Timer, Trash2, UserPlus, UserRound, Users, UsersRound, Video, X,
 } from 'lucide-react'
 import Link from 'next/link'
@@ -951,7 +951,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     if (page !== 1) setPage(1)
   }, [activeId]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const doSend = async (scheduledFor: Date | null = null) => {
+  const doSend = async (scheduledFor: Date | null = null, recurrence?: { freq: 'DAILY' | 'WEEKLY' | 'MONTHLY'; until?: string }) => {
     if (!activeId || !draft.trim()) return
     const text = draft.trim(); const parent = replyTo?.id
     const mentions = mentionIdsRef.current
@@ -961,6 +961,16 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     const replyPayload: Record<string, unknown> = {}
     if (mentions.length || mentionAll) { replyPayload.mentions = mentions; replyPayload.mentionAll = mentionAll }
     if (replyTarget) replyPayload.replyTarget = replyTarget
+    // Diffusion récurrente : la série est identifiée dès la première
+    // occurrence ; le serveur reprogramme la suivante après chaque envoi.
+    if (recurrence && scheduledFor) {
+      replyPayload.recurrence = {
+        freq: recurrence.freq,
+        seriesId: typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        done: 0,
+        ...(recurrence.until ? { until: recurrence.until } : {}),
+      }
+    }
     if (Object.keys(replyPayload).length) options.payload = replyPayload
     if (scheduledFor) options.planifiePour = scheduledFor
     setDraft(''); setSelection(null); setReplyTo(null); setReplyTarget(null); void sendTyping(activeId, false)
@@ -1485,6 +1495,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
         {m.estModifie && <span style={{ fontSize: 9 }}>{t('messaging.edited', 'modifié')}</span>}
         {Boolean(m.payload?.viewOnce) && <span aria-hidden="true" title={t('messaging.viewOnce.singleView', 'Vue unique')} style={{ display: 'inline-flex', alignItems: 'center' }}><ViewOnceIcon size={14} /></span>}
         {m.statut === 'PLANIFIE' && m.planifiePour && <span title={t('messaging.schedule.plannedFor', 'Envoi prévu le {{date}}', { date: new Date(m.planifiePour).toLocaleString('fr-FR') })} style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><Clock size={12} /> {new Date(m.planifiePour).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>}
+        {m.statut === 'PLANIFIE' && (m.payload?.recurrence as { freq?: string } | undefined)?.freq && (
+          <span title={t('messaging.schedule.repeat', 'Répéter')} style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }} data-testid="recurrence-chip">
+            <Repeat size={12} /> {(() => { const f = String((m.payload?.recurrence as { freq?: string })?.freq); return f === 'DAILY' ? t('messaging.schedule.daily', 'Tous les jours') : f === 'WEEKLY' ? t('messaging.schedule.weekly', 'Chaque semaine') : t('messaging.schedule.monthly', 'Chaque mois') })()}
+          </span>
+        )}
         <span>{fmtTime(m.createdAt)}</span>
         {mine && !deleted && m.statut !== 'PLANIFIE' && (m._sending ? <Clock size={13} className={styles.tick} /> : m.statut === 'ENVOYE' ? <Check size={14} className={styles.tick} /> : m.statut === 'LIVRE' ? <CheckCheck size={14} className={styles.tick} /> : <CheckCheck size={14} className={styles.tickSeen} />)}
       </div>
@@ -1622,6 +1637,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
               <div className={styles.menuSep} />
               {!isMediaBubble && mine && m.statut === 'PLANIFIE' && <MenuItem icon={<Clock size={17} color="#b42318" />} label={t('messaging.schedule.cancelScheduled', 'Annuler l’envoi planifié')} onClick={async () => {
                 try { await api.post(`/api/messages/${m.id}/schedule/cancel`); notify?.(t('messaging.schedule.cancelled', 'Envoi planifié annulé.')); void refresh() }
+                catch (e: any) { notify?.(e?.response?.data?.detail ?? t('messaging.error', 'Une erreur est survenue.'), 'error') }
+                setMenuId(null)
+              }} />}
+              {!isMediaBubble && mine && m.statut === 'PLANIFIE' && Boolean((m.payload?.recurrence as { seriesId?: string } | undefined)?.seriesId) && <MenuItem icon={<Repeat size={17} color="#b42318" />} label={t('messaging.schedule.cancelSeries', 'Annuler la série')} onClick={async () => {
+                try { const r = await api.post(`/api/messages/${m.id}/schedule/cancel?series=1`); notify?.(t('messaging.schedule.seriesCancelled', 'Série de diffusions annulée ({{count}}).', { count: r.data?.cancelled ?? 0 })); void refresh() }
                 catch (e: any) { notify?.(e?.response?.data?.detail ?? t('messaging.error', 'Une erreur est survenue.'), 'error') }
                 setMenuId(null)
               }} />}
@@ -2975,7 +2995,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
       {scheduleTextOpen && (
         <ScheduleSendModal
           onClose={() => setScheduleTextOpen(false)}
-          onConfirm={async (date) => { setScheduleTextOpen(false); await doSend(date) }}
+          allowRecurrence={active?.type === 'DIFFUSION'}
+          onConfirm={async (date, recurrence) => { setScheduleTextOpen(false); await doSend(date, recurrence) }}
         />
       )}
       {inviteRelativeOpen && <InviteRelativeModal onClose={() => setInviteRelativeOpen(false)} />}

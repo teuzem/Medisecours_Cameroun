@@ -203,7 +203,7 @@ class MessagingInteractionController extends AbstractController
      * Seul l'expéditeur peut annuler son propre envoi planifié.
      */
     #[Route('/api/messages/{id}/schedule/cancel', name: 'api_messaging_message_schedule_cancel', methods: ['POST'], requirements: ['id' => '\d+'])]
-    public function cancelScheduled(int $id): JsonResponse
+    public function cancelScheduled(int $id, Request $request): JsonResponse
     {
         $user = $this->requireUser();
         $message = $this->findMessage($id, $user);
@@ -214,6 +214,44 @@ class MessagingInteractionController extends AbstractController
             throw new BadRequestHttpException('Ce message n’est pas planifié.');
         }
 
+        // ?series=1 : annule TOUTES les occurrences encore en attente de la
+        // même série récurrente (diffusion programmée), pas seulement celle-ci.
+        if ($request->query->getBoolean('series')) {
+            $seriesId = (string) (($message->getPayload() ?? [])['recurrence']['seriesId'] ?? '');
+            if ($seriesId === '') {
+                throw new BadRequestHttpException('Cette diffusion n’est pas récurrente.');
+            }
+            $conversation = $message->getConversation();
+            $pending = $conversation instanceof Conversation
+                ? $this->em->getRepository(Message::class)->createQueryBuilder('m')
+                    ->where('m.conversation = :conv')
+                    ->andWhere('m.statut = :statut')
+                    ->setParameter('conv', $conversation)
+                    ->setParameter('statut', Message::STATUT_PLANIFIE)
+                    ->getQuery()->getResult()
+                : [];
+            $cancelled = 0;
+            foreach ($pending as $candidate) {
+                if (!$candidate instanceof Message) continue;
+                $rec = ($candidate->getPayload() ?? [])['recurrence'] ?? null;
+                if (!\is_array($rec) || (string) ($rec['seriesId'] ?? '') !== $seriesId) continue;
+                $this->cancelOneScheduled($candidate, $user);
+                $cancelled++;
+            }
+            $this->em->flush();
+
+            return new JsonResponse(['ok' => true, 'cancelled' => $cancelled]);
+        }
+
+        $this->cancelOneScheduled($message, $user);
+        $this->em->flush();
+
+        return new JsonResponse(['ok' => true, 'statut' => Message::STATUT_ENVOYE]);
+    }
+
+    /** Marque un envoi planifié comme annulé et prévient son auteur. */
+    private function cancelOneScheduled(Message $message, User $user): void
+    {
         $conversation = $message->getConversation();
         $message->setSupprimePourTousAt(new \DateTimeImmutable());
         $message->setStatut(Message::STATUT_ENVOYE);
@@ -223,7 +261,6 @@ class MessagingInteractionController extends AbstractController
         $payload = $message->getPayload() ?? [];
         $payload['scheduledCancelled'] = true;
         $message->setPayload($payload);
-        $this->em->flush();
 
         if ($conversation instanceof Conversation) {
             $this->bus->dispatch(new WebSocketNotification(
@@ -240,8 +277,6 @@ class MessagingInteractionController extends AbstractController
                 targetUserIds: [(string) $user->getId()],
             ));
         }
-
-        return new JsonResponse(['ok' => true, 'statut' => Message::STATUT_ENVOYE]);
     }
 
     /** Ajoute ou retire une réaction à un message. */
