@@ -886,10 +886,12 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     if (activeId && Number(p?.conversationId) === activeId) {
       if (p?.messageId && (p?._type === 'poll.updated' || p?.event === 'message.reaction' || p?._type === 'message.reaction')) {
         void resultsPoll(p.messageId).then((r) => setPollResults((v) => ({ ...v, [p.messageId]: r }))).catch(() => {})
+        // Liste des votants ouverte : la rafraîchir aussi en temps réel.
+        void votersPoll(p.messageId).then((r) => setVoterLists((v) => (v[p.messageId] ? { ...v, [p.messageId]: r } : v))).catch(() => {})
       }
       refresh()
     }
-  }), [activeId, refresh, resultsPoll, subscribeToMessages])
+  }), [activeId, refresh, resultsPoll, votersPoll, subscribeToMessages])
 
   useEffect(() => {
     // Le conversation ouverte ne doit plus incrémenter le badge global.
@@ -1797,8 +1799,15 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                   return (
                     <div key={i} style={{ marginBottom: 12 }}>
                       <button className={styles.pollOption} onClick={async () => {
-                        try { const r = await votePoll(m.id, i); setPollResults((v) => ({ ...v, [m.id]: r })) }
-                        catch (e: any) { notify?.(e?.response?.data?.detail ?? t('messaging.error'), 'error') }
+                        try {
+                          // Le serveur bascule l’option : en mode multiple, re-cliquer la retire.
+                          const r = await votePoll(m.id, i)
+                          setPollResults((v) => ({ ...v, [m.id]: r }))
+                          if (pollVotersFor === m.id) {
+                            const vl = await votersPoll(m.id)
+                            setVoterLists((v) => ({ ...v, [m.id]: vl }))
+                          }
+                        } catch (e: any) { notify?.(e?.response?.data?.detail ?? t('messaging.error'), 'error') }
                       }} style={{ border: 'none', background: 'transparent', padding: 0, display: 'flex', alignItems: 'center', gap: 10, width: '100%' }}>
                         <span style={{ width: 18, height: 18, borderRadius: '50%', border: `2px solid ${voted ? '#00a884' : '#8696a0'}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                           {voted && <span style={{ width: 9, height: 9, borderRadius: '50%', background: '#00a884' }} />}

@@ -16,7 +16,8 @@ export default function PollCreateModal({ onCreate, onClose }: {
   const { t } = useTranslation()
   const [question, setQuestion] = useState('')
   const [options, setOptions] = useState<Option[]>([{ text: '' }, { text: '' }])
-  const [multiple, setMultiple] = useState(true)
+  // WhatsApp : réponse unique par défaut, l’admin du groupe active le multiple.
+  const [multiple, setMultiple] = useState(false)
   const [emojiFor, setEmojiFor] = useState<number | 'question' | null>(null)
 
   const valid = question.trim().length >= 3 && options.filter((o) => o.text.trim()).length >= 2
@@ -69,7 +70,7 @@ export default function PollCreateModal({ onCreate, onClose }: {
             ))}
           </div>
 
-          <button onClick={() => setOptions([...options, { text: '' }])} disabled={options.length >= 6}
+          <button onClick={() => setOptions([...options, { text: '' }])} disabled={options.length >= 12}
             style={{ border: 'none', background: 'transparent', color: '#00a884', fontSize: 13, fontWeight: 600, cursor: 'pointer', padding: '10px 0' }}>
             + {t('messaging.addOption', 'Ajouter une option')}
           </button>
