@@ -159,7 +159,9 @@
       "title": "View once",
       "captureBlocked": "Screenshot, copy and print are blocked for this message.",
       "hiddenForPrivacy": "Hidden for your privacy",
-      "showAgain": "Show"
+      "showAgain": "Show",
+      "screenshotWarning": "Screenshots are forbidden and identified with your name.",
+      "loadFailed": "The protected media could not be loaded."
     },
     "addCaption": "Add a caption",
     "addMore": "Add",

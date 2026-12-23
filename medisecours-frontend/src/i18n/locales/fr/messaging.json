@@ -159,7 +159,9 @@
       "title": "Vue unique",
       "captureBlocked": "Capture, copie et impression sont bloquées pour ce message.",
       "hiddenForPrivacy": "Masqué pour votre confidentialité",
-      "showAgain": "Afficher"
+      "showAgain": "Afficher",
+      "screenshotWarning": "Les captures d’écran sont interdites et identifiées à votre nom.",
+      "loadFailed": "Impossible de charger le média protégé."
     },
     "addCaption": "Ajouter une légende",
     "addMore": "Ajouter",

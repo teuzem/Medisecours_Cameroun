@@ -2865,6 +2865,8 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           message={viewOnceOpen.message}
           notify={notify}
           onClose={() => { setViewOnceOpen(null); void refresh() }}
+          viewerLabel={[user?.prenom, user?.nom].filter(Boolean).join(' ') || undefined}
+          viewerContact={user?.email ?? user?.telephone ?? undefined}
         />
       )}
       {galleryOpen && (

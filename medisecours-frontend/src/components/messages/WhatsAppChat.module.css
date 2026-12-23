@@ -897,6 +897,16 @@
 .viewOnceSpin { animation: spin 1s linear infinite; }
 .viewOnceLoading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #8696a0; }
 
+/* Filigrane dynamique sur le média protégé : toute capture d'écran emporte
+   le nom du lecteur et l'heure. Non sélectionnable, non cliquable. */
+.viewOnceWatermark {
+  position: absolute; inset: -30%; z-index: 2; pointer-events: none; user-select: none;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 90px 50px;
+  align-content: center; justify-items: center;
+  transform: rotate(-28deg); opacity: .14; overflow: hidden;
+  color: #fff; font-size: 13px; font-weight: 600; letter-spacing: .02em; white-space: nowrap;
+}
+
 /* Titles always stay on a single line. */
 .convName, .chatName, .emptyCardTitle, .sectionTitle, .modalTitle, .backTitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 

@@ -85,10 +85,13 @@ export default function ViewOnceMedia({ message, mine, onOpen }: {
  * Visionneuse sécurisée plein écran, montée à la racine : elle possède son
  * jeton, son contenu et son masque, sans dépendre du cycle de rendu des bulles.
  */
-export function ViewOnceOverlay({ message, notify, onClose }: {
+export function ViewOnceOverlay({ message, notify, onClose, viewerLabel, viewerContact }: {
   message: ChatMessage
   notify?: (message: string, kind?: 'success' | 'error') => void
   onClose: () => void
+  /** Identité du lecteur, incrustée en filigrane : toute capture porte son nom. */
+  viewerLabel?: string
+  viewerContact?: string
 }) {
   const { t } = useTranslation()
   const [token, setToken] = useState<string | null>(null)
@@ -102,6 +105,11 @@ export function ViewOnceOverlay({ message, notify, onClose }: {
   const objectUrlRef = useRef<string | null>(null)
   const payload = (message.payload ?? {}) as Record<string, any>
   const label = kindLabel(message, t)
+  // Filigrane dissuasif : la capture d'écran système ne peut pas être bloquée
+  // par un navigateur, mais elle emporte alors l'identité du lecteur et l'heure.
+  const watermark = [viewerLabel, viewerContact, new Date().toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })]
+    .filter((part) => part && String(part).trim())
+    .join(' · ')
 
   useEffect(() => { tokenRef.current = token }, [token])
 
@@ -207,6 +215,11 @@ export function ViewOnceOverlay({ message, notify, onClose }: {
             <VoicePlayer src={src} duration={message.dureeVoix} bars={(payload.wave as number[]) ?? undefined} secure onEnded={burn} />
           </div>
         )}
+        {watermark && (
+          <div className={styles.viewOnceWatermark} data-testid="view-once-watermark" aria-hidden="true">
+            {Array.from({ length: 15 }).map((_, i) => <span key={i}>{watermark}</span>)}
+          </div>
+        )}
         {!src && !contentError && !openError && (
           <span className={styles.viewOnceLoading} role="status" aria-label={t('messaging.loading', 'Chargement…')}>
             <Loader2 size={30} className={styles.viewOnceSpin} />
@@ -233,7 +246,10 @@ export function ViewOnceOverlay({ message, notify, onClose }: {
           </div>
         )}
       </div>
-      <p className={styles.viewOnceHint}>{t('messaging.viewOnce.secureHint', 'Capture, enregistrement, téléchargement et partage sont désactivés.')}</p>
+      <p className={styles.viewOnceHint}>
+        {t('messaging.viewOnce.secureHint', 'Capture, enregistrement, téléchargement et partage sont désactivés.')}{' '}
+        {t('messaging.viewOnce.screenshotWarning', 'Les captures d’écran sont interdites et identifiées à votre nom.')}
+      </p>
     </div>
   )
   return typeof document !== 'undefined' ? createPortal(overlay, document.body) : overlay
