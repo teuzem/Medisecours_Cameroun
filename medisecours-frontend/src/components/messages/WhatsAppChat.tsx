@@ -899,15 +899,25 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
     }
   }), [activeId, refresh, resultsPoll, votersPoll, subscribeToMessages])
 
+  // Dernier message reçu : identifie l’arrivée d’un nouveau message.
+  const lastMsgId = messages.length ? messages[messages.length - 1]?.id : null
+  const lastMarkedReadRef = useRef<number | null>(null)
   useEffect(() => {
-    // Le conversation ouverte ne doit plus incrémenter le badge global.
+    // La conversation ouverte ne doit plus incrémenter le badge global.
     setActiveConversationId(activeId === null ? null : String(activeId))
     if (activeId && messages.length) {
       const other = [...messages].reverse().find((m) => String(m.expediteur?.id) !== meId)
-      void markAsRead(activeId, other?.id)
+      if (!other) return
+      // Comme WhatsApp : le message arrivé dans une discussion OUVERTE est
+      // marqué lu (double coche bleue chez l’expéditeur), pas seulement ceux
+      // présents à l’ouverture. Le garde évite toute boucle de rafraîchissement.
+      if (lastMarkedReadRef.current === other.id) return
+      if (document.visibilityState !== 'visible') return
+      lastMarkedReadRef.current = other.id
+      void markAsRead(activeId, other.id)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeId])
+  }, [activeId, lastMsgId])
 
   useEffect(() => { const el = scrollRef.current; if (el) el.scrollTop = el.scrollHeight }, [messages.length, activeId])
 
