@@ -420,6 +420,10 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
   const active = conversations.find((c) => c.id === activeId) ?? null
   const isGroupLike = (conversation: any) => Boolean(['GROUPE', 'COMMUNAUTE', 'EQUIPE_SOINS'].includes(conversation?.type ?? '') || (conversation?.participants?.length ?? 0) > 2)
   const activeIsGroup = active ? isGroupLike(active) : false
+  // Une liste de diffusion se comporte comme un groupe "titré" pour
+  // l'affichage et la gestion (elle ne doit jamais apparaître sous le nom
+  // du premier destinataire, comme sur WhatsApp).
+  const activeIsTitled = activeIsGroup || active?.type === 'DIFFUSION'
   // Canal d'annonces (communauté ou groupe « membres ne peuvent pas écrire ») :
   // un membre non administrateur ne peut pas envoyer - WhatsApp remplace le
   // composer par un avis au lieu de laisser taper puis échouer côté serveur.
@@ -2030,7 +2034,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                     <UserAvatar user={c as any} size={56} className={styles.avatar} variant={['GROUPE', 'COMMUNAUTE', 'EQUIPE_SOINS'].includes(c.type ?? '') || (c.participants?.length ?? 0) > 2 ? (c.type === 'COMMUNAUTE' ? 'community' : 'group') : 'user'} />
                     <div className={styles.convBody}>
                       <div className={styles.convTop}>
-                        <span className={styles.convName}>{isGroupLike(c) ? (c.titre || t('messaging.group', 'Groupe')) : (p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : t('messaging.unknown', 'Correspondant'))}</span>
+                        <span className={styles.convName}>{(isGroupLike(c) || c.type === 'DIFFUSION') ? (c.titre || t('messaging.group', 'Groupe')) : (p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : t('messaging.unknown', 'Correspondant'))}</span>
                         <span className={styles.convTime}>{fmtListTime(last?.createdAt ?? c.updatedAt)}</span>
                       </div>
                       <div className={styles.convBottom}>
@@ -2120,7 +2124,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
                 </span>
                 <div className={styles.convBody}>
                   <div className={styles.convTop}>
-                    <span className={styles.convName}>{isGroupLike(c) ? (c.titre || t('messaging.group', 'Groupe')) : (p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : t('messaging.unknown', 'Correspondant'))}</span>
+                    <span className={styles.convName}>{(isGroupLike(c) || c.type === 'DIFFUSION') ? (c.titre || t('messaging.group', 'Groupe')) : (p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : t('messaging.unknown', 'Correspondant'))}</span>
                     <span className={styles.convTime}>{fmtTime(c.dernierMessage?.createdAt ?? c.updatedAt)}</span>
                   </div>
                   <div className={styles.convBottom}>
@@ -2315,11 +2319,11 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
           <>
             <div className={styles.chatHeader}>
               <button className={styles.iconBtn} onClick={() => setMobileChat(false)}><ArrowLeft size={21} /></button>
-              <button onClick={() => activeIsGroup ? setGroupInfoOpen(true) : setInfoOpen(true)} style={{ border: 'none', background: 'transparent', padding: 0, cursor: 'pointer' }}>
-                <UserAvatar user={activeIsGroup ? (active as any) : (peerOf(active, meId) as any)} size={42} className={styles.avatar} variant={activeIsGroup ? (active?.type === 'COMMUNAUTE' ? 'community' : 'group') : 'user'} />
+              <button onClick={() => activeIsTitled ? setGroupInfoOpen(true) : setInfoOpen(true)} style={{ border: 'none', background: 'transparent', padding: 0, cursor: 'pointer' }}>
+                <UserAvatar user={activeIsTitled ? (active as any) : (peerOf(active, meId) as any)} size={42} className={styles.avatar} variant={activeIsTitled ? (active?.type === 'COMMUNAUTE' ? 'community' : 'group') : 'user'} />
               </button>
-              <div className={styles.chatHeaderInfo} onClick={() => activeIsGroup ? setGroupInfoOpen(true) : setInfoOpen(true)} style={{ cursor: 'pointer' }}>
-                <div className={styles.chatName}>{activeIsGroup ? (active.titre || t('messaging.group', 'Groupe')) : (() => { const p = peerOf(active, meId); return p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : '' })()}<BadgeCheck size={16} className={styles.tickSeen} /></div>
+              <div className={styles.chatHeaderInfo} onClick={() => activeIsTitled ? setGroupInfoOpen(true) : setInfoOpen(true)} style={{ cursor: 'pointer' }}>
+                <div className={styles.chatName}>{activeIsTitled ? (active.titre || t('messaging.group', 'Groupe')) : (() => { const p = peerOf(active, meId); return p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : '' })()}<BadgeCheck size={16} className={styles.tickSeen} /></div>
                 <div className={styles.chatContext}>{activeIsGroup
                   ? (() => {
                     const names = (active.participants ?? [])
@@ -2801,7 +2805,7 @@ export default function WhatsAppChat({ role, notify }: { role: Role; notify?: (m
             <h3 className={styles.modalTitle}>{t('messaging.lockedChats', 'Discussions restreintes')}</h3>
             {lockedConversations.map((c) => {
               const p = peerOf(c, meId)
-              const label = isGroupLike(c) ? (c.titre || t('messaging.group', 'Groupe')) : (p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : t('messaging.unknown', 'Correspondant'))
+              const label = (isGroupLike(c) || c.type === 'DIFFUSION') ? (c.titre || t('messaging.group', 'Groupe')) : (p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() : t('messaging.unknown', 'Correspondant'))
               const unlocked = unlockedIds.includes(c.id)
               return (
                 <button key={c.id} type="button" onClick={() => { if (unlocked) { setLockPickerOpen(false); setShowLocked(true); setActiveId(c.id); setMobileChat(true) } else { setLockPickerOpen(false); setLockPinInput(''); setLockPromptId(c.id) } }}
